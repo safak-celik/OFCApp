@@ -53,6 +53,14 @@ fun SurveyScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val isSubmitLoading = state.actionState is PollActionState.Loading &&
         state.actionState.action == PollAction.SUBMIT_RATINGS
+    val canSubmit = !isSubmitLoading && !state.hasUserVoted && state.isVoteStatusResolved
+
+    // Falls der User bereits abgestimmt hat, bleibt er auf dem Poll-Screen.
+    LaunchedEffect(state.hasUserVoted, state.isVotingActive) {
+        if (state.isVotingActive && state.hasUserVoted) {
+            onNavigateToPollScreen()
+        }
+    }
 
     val otherUsers = listOf(
         User(hostUser = true, name = "Spieler A", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
@@ -151,7 +159,7 @@ fun SurveyScreen(
 
             PrimaryButton(
                 onClick = { viewModel.onEvent(PollEvent.SubmitRatings(currentRatings)) },
-                enabled = !isSubmitLoading,
+                enabled = canSubmit,
                 text = "Bewertungen absenden",
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             )

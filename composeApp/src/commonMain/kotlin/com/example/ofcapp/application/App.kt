@@ -44,7 +44,9 @@ fun App() {
                         navController.popBackStack()
                     },
                     onNavigateToSurveyScreen = {
-                        navController.navigate(SurveyScreenRoute)
+                        navController.navigate(SurveyScreenRoute) {
+                            launchSingleTop = true
+                        }
                     },
                     viewModel = pollViewModel
                 )
@@ -55,7 +57,12 @@ fun App() {
                         navController.popBackStack()
                     },
                     onNavigateToPollScreen = {
-                        navController.navigate(PollScreenRoute)
+                        navController.navigate(PollScreenRoute) {
+                            popUpTo(SurveyScreenRoute) {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
                     },
                     viewModel = pollViewModel
                 )

@@ -17,6 +17,7 @@ interface PollRepository {
     suspend fun startPollAsHost(durationMs: Long): Result<Long>
     suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit>
     suspend fun endPoll(): Result<Unit>
+    suspend fun hasUserVoted(): Result<Boolean>
     fun observePollState(): Flow<Result<PollSession>>
 }
 
@@ -49,6 +50,12 @@ class FirestorePollRepository : PollRepository {
 
     override suspend fun endPoll(): Result<Unit> = runCatching {
         pollDoc.updateFields { "isActive" to false }
+    }
+
+    override suspend fun hasUserVoted(): Result<Boolean> = runCatching {
+        val userId = ensureUserId()
+        val ratingDoc = pollDoc.collection("user_ratings").document(userId)
+        ratingDoc.get().exists
     }
 
     override fun observePollState(): Flow<Result<PollSession>> {
@@ -104,6 +111,14 @@ class EndPollUseCase(
     }
 }
 
+class HasUserVotedUseCase(
+    private val repository: PollRepository
+) {
+    suspend operator fun invoke(): Result<Boolean> {
+        return repository.hasUserVoted()
+    }
+}
+
 class ObservePollStateUseCase(
     private val repository: PollRepository
 ) {
@@ -111,4 +126,3 @@ class ObservePollStateUseCase(
         return repository.observePollState()
     }
 }
-

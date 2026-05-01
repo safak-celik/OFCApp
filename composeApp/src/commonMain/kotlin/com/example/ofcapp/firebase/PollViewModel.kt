@@ -12,11 +12,13 @@ class PollViewModel(
     private val startPollAsHostUseCase: StartPollAsHostUseCase = StartPollAsHostUseCase(repository),
     private val submitRatingsUseCase: SubmitRatingsUseCase = SubmitRatingsUseCase(repository),
     private val observePollStateUseCase: ObservePollStateUseCase = ObservePollStateUseCase(repository),
-    private val endPollUseCase: EndPollUseCase = EndPollUseCase(repository)
+    private val endPollUseCase: EndPollUseCase = EndPollUseCase(repository),
+    private val hasUserVotedUseCase: HasUserVotedUseCase = HasUserVotedUseCase(repository)
 ) : BaseViewModel<PollViewState, PollEvent>(
     initialState = PollViewState()
 ) {
     private var countdownJob: Job? = null
+    private var voteStatusJob: Job? = null
 
     init {
         observePollState()
@@ -53,11 +55,27 @@ class PollViewModel(
 
     private fun submitRatings(ratingsMap: Map<String, Int>) {
         viewModelScope.launch {
+            if (!state.isVoteStatusResolved) {
+                updateFailureState(
+                    PollAction.SUBMIT_RATINGS,
+                    IllegalStateException("Vote-Status wird noch geladen. Bitte kurz warten.")
+                )
+                return@launch
+            }
+
+            if (state.isVotingActive && state.hasUserVoted) {
+                updateFailureState(
+                    PollAction.SUBMIT_RATINGS,
+                    IllegalStateException("Du hast bereits abgestimmt. Bitte warte bis der Timer abgelaufen ist.")
+                )
+                return@launch
+            }
+
             setLoading(PollAction.SUBMIT_RATINGS)
 
             val result = submitRatingsUseCase(ratingsMap)
             handleResult(action = PollAction.SUBMIT_RATINGS, result = result) {
-                updateState { copy(hasUserVoted = true) }
+                updateState { copy(hasUserVoted = true, isVoteStatusResolved = true) }
             }
         }
     }
@@ -67,18 +85,29 @@ class PollViewModel(
             observePollStateUseCase().collect { result ->
                 result
                     .onSuccess { pollSession ->
-                        updateState {
-                            copy(
-                                isVotingActive = pollSession.isActive,
-                                actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
-                                lastErrorMessage = null
-                            )
-                        }
-
                         if (pollSession.isActive) {
+                            updateState {
+                                copy(
+                                    isVotingActive = true,
+                                    isVoteStatusResolved = false,
+                                    actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
+                                    lastErrorMessage = null
+                                )
+                            }
+                            resolveHasUserVoted()
                             startLocalCountdown(pollSession.endTimeMs)
                         } else {
-                            updateState { copy(timeLeftSeconds = 0) }
+                            updateState {
+                                copy(
+                                    isVotingActive = false,
+                                    hasUserVoted = false,
+                                    isVoteStatusResolved = true,
+                                    timeLeftSeconds = 0,
+                                    actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
+                                    lastErrorMessage = null
+                                )
+                            }
+                            voteStatusJob?.cancel()
                             countdownJob?.cancel()
                         }
                     }
@@ -86,6 +115,32 @@ class PollViewModel(
                         updateFailureState(PollAction.OBSERVE_POLL, throwable)
                     }
             }
+        }
+    }
+
+    private fun resolveHasUserVoted() {
+        voteStatusJob?.cancel()
+
+        voteStatusJob = viewModelScope.launch {
+            val result = hasUserVotedUseCase()
+            result
+                .onSuccess { hasVoted ->
+                    updateState {
+                        copy(
+                            hasUserVoted = hasVoted,
+                            isVoteStatusResolved = true
+                        )
+                    }
+                }
+                .onFailure {
+                    // Bei Fehler konservativ blockieren, um Doppel-Votes nach Restart zu verhindern.
+                    updateState {
+                        copy(
+                            hasUserVoted = true,
+                            isVoteStatusResolved = true
+                        )
+                    }
+                }
         }
     }
 

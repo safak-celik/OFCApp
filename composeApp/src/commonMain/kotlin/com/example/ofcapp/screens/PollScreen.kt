@@ -68,8 +68,8 @@ fun PollScreen(
         }
     }
 
-    LaunchedEffect(state.isVotingActive, state.hasUserVoted) {
-        if (state.isVotingActive && !state.hasUserVoted) {
+    LaunchedEffect(state.isVotingActive, state.hasUserVoted, state.isVoteStatusResolved) {
+        if (state.isVotingActive && state.isVoteStatusResolved && !state.hasUserVoted) {
             onNavigateToSurveyScreen()
         }
     }
@@ -129,6 +129,10 @@ fun PollScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Deine Bewertung wurde gespeichert.")
                 Text("Warte auf die Ergebnisse der anderen...")
+            } else if (!state.isVoteStatusResolved) {
+                CircularProgressIndicator()
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Pruefe deinen Abstimmungsstatus...")
             }
         }
     }
