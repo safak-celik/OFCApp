@@ -16,8 +16,7 @@ class PollViewModel(
     private val resetAllRatingsAsHostUseCase: ResetAllRatingsAsHostUseCase = ResetAllRatingsAsHostUseCase(repository),
     private val hasUserVotedUseCase: HasUserVotedUseCase = HasUserVotedUseCase(repository),
     private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase = IsCurrentUserHostUseCase(repository),
-    private val loadCurrentPollSummaryUseCase: LoadCurrentPollSummaryUseCase = LoadCurrentPollSummaryUseCase(repository),
-    private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase = LoadPlayerRatingsUseCase(repository)
+    private val loadCurrentPollSummaryUseCase: LoadCurrentPollSummaryUseCase = LoadCurrentPollSummaryUseCase(repository)
 ) : BaseViewModel<PollViewState, PollEvent>(
     initialState = PollViewState()
 ) {
@@ -37,7 +36,6 @@ class PollViewModel(
             PollEvent.ResetAllRatingsAsHost -> resetAllRatingsAsHost()
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
             PollEvent.LoadSummary -> loadSummary()
-            is PollEvent.LoadPlayerRatings -> loadPlayerRatings(event.playerName)
             PollEvent.ConsumeActionState -> consumeActionState()
         }
     }
@@ -180,17 +178,6 @@ class PollViewModel(
         }
     }
 
-    private fun loadPlayerRatings(playerName: String) {
-        viewModelScope.launch {
-            updateState { copy(playerRatingEntries = emptyList()) }
-            setLoading(PollAction.LOAD_PLAYER_RATINGS)
-
-            val result = loadPlayerRatingsUseCase(playerName)
-            handleResult(PollAction.LOAD_PLAYER_RATINGS, result) { playerRatingEntries ->
-                updateState { copy(playerRatingEntries = playerRatingEntries) }
-            }
-        }
-    }
 
     private fun observePollState() {
         viewModelScope.launch {

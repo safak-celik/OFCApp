@@ -8,6 +8,5 @@ sealed interface PollEvent : BaseEvent {
     data object ResetAllRatingsAsHost : PollEvent
     data class SubmitRatings(val ratings: Map<String, Int>) : PollEvent
     data object LoadSummary : PollEvent
-    data class LoadPlayerRatings(val playerName: String) : PollEvent
     data object ConsumeActionState : PollEvent
 }

@@ -11,6 +11,7 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.PollScreen
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.details.PlayerRatingsDetailScreen
+import com.example.ofcapp.screens.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.survey.SurveyScreen
 import kotlinx.serialization.Serializable
@@ -106,12 +107,14 @@ fun App() {
             }
             composable<PlayerRatingsDetailRoute> { backStackEntry ->
                 val route = backStackEntry.toRoute<PlayerRatingsDetailRoute>()
+                val detailViewModel = remember(route.playerName) {
+                    PlayerRatingsDetailViewModel(playerName = route.playerName)
+                }
                 PlayerRatingsDetailScreen(
-                    playerName = route.playerName,
                     onBack = {
                         navController.popBackStack()
                     },
-                    viewModel = pollViewModel
+                    viewModel = detailViewModel
                 )
             }
         }

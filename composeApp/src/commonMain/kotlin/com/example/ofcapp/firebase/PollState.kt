@@ -8,7 +8,6 @@ enum class PollAction {
     OBSERVE_POLL,
     END_POLL,
     LOAD_SUMMARY,
-    LOAD_PLAYER_RATINGS,
     RESET_RATINGS
 }
 
@@ -42,7 +41,6 @@ data class PollViewState(
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
     val summaryEntries: List<PlayerSummary> = emptyList(),
-    val playerRatingEntries: List<PlayerRatingEntry> = emptyList(),
     val actionState: PollActionState = PollActionState.Idle,
     val lastErrorMessage: String? = null
 ) : BaseViewState

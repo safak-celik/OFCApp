@@ -34,58 +34,29 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.firebase.PlayerRatingEntry
-import com.example.ofcapp.firebase.PollAction
-import com.example.ofcapp.firebase.PollActionState
-import com.example.ofcapp.firebase.PollEvent
-import com.example.ofcapp.firebase.PollViewModel
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
-import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerRatingsDetailScreen(
-    playerName: String,
     onBack: () -> Unit,
-    viewModel: PollViewModel
+    viewModel: PlayerRatingsDetailViewModel
 ) {
     val state = viewModel.state
-    val playerEntries = state.playerRatingEntries
     val snackbarHostState = remember { SnackbarHostState() }
-    val isLoading = state.actionState is PollActionState.Loading &&
-            state.actionState.action == PollAction.LOAD_PLAYER_RATINGS
-    val averageRating =
-        if (playerEntries.isEmpty()) 0.0 else playerEntries.map { it.rating }.average()
-    val averageLabel = ((averageRating * 10.0).roundToInt() / 10.0)
-    val trend = calculateTrend(playerEntries, averageRating)
 
-    LaunchedEffect(playerName) {
-        viewModel.onEvent(PollEvent.LoadPlayerRatings(playerName))
-    }
-
-    LaunchedEffect(state.actionState) {
-        when (val actionState = state.actionState) {
-            is PollActionState.Failure -> {
-                if (actionState.action == PollAction.LOAD_PLAYER_RATINGS) {
-                    snackbarHostState.showSnackbar(actionState.message)
-                    viewModel.onEvent(PollEvent.ConsumeActionState)
-                }
-            }
-
-            is PollActionState.Success -> {
-                if (actionState.action == PollAction.LOAD_PLAYER_RATINGS) {
-                    viewModel.onEvent(PollEvent.ConsumeActionState)
-                }
-            }
-
-            else -> Unit
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            viewModel.onEvent(PlayerRatingsDetailEvent.ConsumeErrorMessage)
         }
     }
 
@@ -93,7 +64,7 @@ fun PlayerRatingsDetailScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text(playerName) },
+                title = { Text(state.playerName) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -103,7 +74,7 @@ fun PlayerRatingsDetailScreen(
         }
     ) { padding ->
         when {
-            isLoading && playerEntries.isEmpty() -> {
+            state.isLoading && state.playerEntries.isEmpty() -> {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -117,23 +88,24 @@ fun PlayerRatingsDetailScreen(
                 }
             }
 
-            playerEntries.isEmpty() -> {
+            state.playerEntries.isEmpty() -> {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(padding),
+                        .padding(padding)
+                        .padding(horizontal = 16.dp),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Keine gespeicherten Bewertungen fuer $playerName vorhanden.",
+                        text = "Keine gespeicherten Bewertungen fuer ${state.playerName} vorhanden.",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     PrimaryButton(
                         text = "Erneut laden",
-                        onClick = { viewModel.onEvent(PollEvent.LoadPlayerRatings(playerName)) },
+                        onClick = { viewModel.onEvent(PlayerRatingsDetailEvent.RefreshRatings) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
@@ -151,15 +123,15 @@ fun PlayerRatingsDetailScreen(
                     Row(modifier = Modifier.fillMaxWidth()) {
                         StatCard(
                             title = "Anzahl Bewertungen",
-                            value = playerEntries.size.toString(),
+                            value = state.ratingCount.toString(),
                             modifier = Modifier.weight(1f)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         StatCard(
                             title = "Durchschnitt",
-                            value = "$averageLabel/10",
+                            value = "${state.averageLabel}/10",
                             modifier = Modifier.weight(1f),
-                            trend = trend
+                            trend = state.trend
                         )
                     }
 
@@ -170,7 +142,7 @@ fun PlayerRatingsDetailScreen(
                         contentPadding = PaddingValues(bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        items(playerEntries) { entry ->
+                        items(state.playerEntries) { entry ->
                             RatingEntryCard(entry = entry)
                         }
                     }
@@ -180,12 +152,11 @@ fun PlayerRatingsDetailScreen(
     }
 }
 
-
 @Composable
 private fun StatCard(
     title: String,
     value: String,
-    trend: TrendDirection? = null,
+    trend: PlayerTrendDirection? = null,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -214,15 +185,15 @@ private fun StatCard(
                 if (trend != null) {
                     Icon(
                         imageVector = when (trend) {
-                            TrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                            TrendDirection.FLAT -> Icons.AutoMirrored.Filled.TrendingFlat
-                            TrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                            PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                            PlayerTrendDirection.FLAT -> Icons.AutoMirrored.Filled.TrendingFlat
+                            PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
                         },
                         contentDescription = null,
                         tint = when (trend) {
-                            TrendDirection.UP -> Color.Green
-                            TrendDirection.FLAT -> Color.Black
-                            TrendDirection.DOWN -> Color.Red
+                            PlayerTrendDirection.UP -> Color.Green
+                            PlayerTrendDirection.FLAT -> Color.Black
+                            PlayerTrendDirection.DOWN -> Color.Red
                         },
                         modifier = Modifier.padding(end = 4.dp)
                     )
@@ -232,25 +203,6 @@ private fun StatCard(
     }
 }
 
-enum class TrendDirection {
-    UP, FLAT, DOWN
-}
-
-private fun calculateTrend(
-    playerEntries: List<PlayerRatingEntry>,
-    overallAverage: Double
-): TrendDirection? {
-    if (playerEntries.size < 2) return null
-
-    val last5 = playerEntries.take(5)
-    val last5Average = last5.map { it.rating }.average()
-
-    return when {
-        last5Average > overallAverage + 0.1 -> TrendDirection.UP
-        last5Average < overallAverage - 0.1 -> TrendDirection.DOWN
-        else -> TrendDirection.FLAT
-    }
-}
 
 @Composable
 private fun RatingEntryCard(
@@ -299,4 +251,3 @@ private fun formatEuropeanDateTime(epochMillis: Long): String {
         "$day.$month.$year $hour:$minute"
     }.getOrElse { "Unbekannt" }
 }
-
