@@ -13,13 +13,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,11 +33,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ofcapp.User.User
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.firebase.PollAction
+import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 
@@ -41,67 +46,54 @@ import com.example.ofcapp.firebase.PollViewModel
 @Composable
 fun SurveyScreen(
     onBack: () -> Unit,
-    onNavigateToPollScreen: () -> Unit
+    onNavigateToPollScreen: () -> Unit,
+    viewModel: PollViewModel
 ) {
-    val viewModel = viewModel { PollViewModel() }
     val state = viewModel.state
+    val snackbarHostState = remember { SnackbarHostState() }
+    val isSubmitLoading = state.actionState is PollActionState.Loading &&
+        state.actionState.action == PollAction.SUBMIT_RATINGS
 
     val otherUsers = listOf(
-        User(
-            hostUser = true,
-            name = "Spieler A",
-            rating = 0,
-            numberOfRatings = 0,
-            ratingMedian = 0.0f
-        ),
-        User(
-            hostUser = false,
-            name = "Spieler B",
-            rating = 0,
-            numberOfRatings = 0,
-            ratingMedian = 0.0f,
-        ),
-        User(
-            hostUser = false,
-            name = "Spieler C",
-            rating = 0,
-            numberOfRatings = 0,
-            ratingMedian = 0.0f,
-        ),
-        User(
-            hostUser = false,
-            name = "Spieler D",
-            rating = 0,
-            numberOfRatings = 0,
-            ratingMedian = 0.0f,
-        ),
-        User(
-            hostUser = false,
-            name = "Spieler E",
-            rating = 0,
-            numberOfRatings = 0,
-            ratingMedian = 0.0f,
-        ),
-        User(
-            hostUser = false,
-            name = "Spieler F",
-            rating = 0,
-            numberOfRatings = 0,
-            ratingMedian = 0.0f,
-        ),
-        User(
-            hostUser = false,
-            name = "Spieler G",
-            rating = 0,
-            numberOfRatings = 0,
-            ratingMedian = 0.0f,
-        ),
+        User(hostUser = true, name = "Spieler A", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
+        User(hostUser = false, name = "Spieler B", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
+        User(hostUser = false, name = "Spieler C", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
+        User(hostUser = false, name = "Spieler D", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
+        User(hostUser = false, name = "Spieler E", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
+        User(hostUser = false, name = "Spieler F", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
+        User(hostUser = false, name = "Spieler G", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
     )
-
 
     var currentRatings by remember { mutableStateOf(mapOf<String, Int>()) }
 
+    LaunchedEffect(state.actionState) {
+        when (val actionState = state.actionState) {
+            is PollActionState.Success -> {
+                when (actionState.action) {
+                    PollAction.SUBMIT_RATINGS -> {
+                        snackbarHostState.showSnackbar("Bewertungen gespeichert")
+                        onNavigateToPollScreen()
+                    }
+                    PollAction.END_POLL -> {
+                        snackbarHostState.showSnackbar("Umfrage beendet")
+                        onNavigateToPollScreen()
+                    }
+                    else -> Unit
+                }
+                viewModel.onEvent(PollEvent.ConsumeActionState)
+            }
+            is PollActionState.Failure -> {
+                if (actionState.action == PollAction.SUBMIT_RATINGS || actionState.action == PollAction.END_POLL) {
+                    snackbarHostState.showSnackbar(actionState.message)
+                    viewModel.onEvent(PollEvent.ConsumeActionState)
+                }
+            }
+            else -> Unit
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text("Umfrage") },
@@ -124,7 +116,6 @@ fun SurveyScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-
             val timerColor =
                 if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
             Text(
@@ -153,11 +144,14 @@ fun SurveyScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            if (isSubmitLoading) {
+                CircularProgressIndicator()
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
             PrimaryButton(
-                onClick = {
-                    viewModel.onEvent(PollEvent.SubmitRatings(currentRatings))
-                    onNavigateToPollScreen()
-                },
+                onClick = { viewModel.onEvent(PollEvent.SubmitRatings(currentRatings)) },
+                enabled = !isSubmitLoading,
                 text = "Bewertungen absenden",
                 modifier = Modifier.fillMaxWidth().height(50.dp)
             )

@@ -1,50 +1,35 @@
 package com.example.ofcapp.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Star
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.ofcapp.User.User
-import com.example.ofcapp.components.RatingCard
-import com.example.ofcapp.components.StarRatingBar
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.firebase.PollAction
+import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 
@@ -53,10 +38,44 @@ import com.example.ofcapp.firebase.PollViewModel
 fun PollScreen(
     onBack: () -> Unit,
     onNavigateToSurveyScreen: () -> Unit,
+    viewModel: PollViewModel,
 ) {
-    val viewModel = viewModel { PollViewModel() }
     val state = viewModel.state
+    val snackbarHostState = remember { SnackbarHostState() }
+    val isStartLoading = state.actionState is PollActionState.Loading &&
+        state.actionState.action == PollAction.START_POLL
+
+    LaunchedEffect(state.actionState) {
+        when (val actionState = state.actionState) {
+            is PollActionState.Success -> {
+                when (actionState.action) {
+                    PollAction.START_POLL -> {
+                        snackbarHostState.showSnackbar("Umfrage gestartet")
+                        onNavigateToSurveyScreen()
+                    }
+                    PollAction.SUBMIT_RATINGS -> {
+                        snackbarHostState.showSnackbar("Bewertung erfolgreich gespeichert")
+                    }
+                    else -> Unit
+                }
+                viewModel.onEvent(PollEvent.ConsumeActionState)
+            }
+            is PollActionState.Failure -> {
+                snackbarHostState.showSnackbar(actionState.message)
+                viewModel.onEvent(PollEvent.ConsumeActionState)
+            }
+            else -> Unit
+        }
+    }
+
+    LaunchedEffect(state.isVotingActive, state.hasUserVoted) {
+        if (state.isVotingActive && !state.hasUserVoted) {
+            onNavigateToSurveyScreen()
+        }
+    }
+
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text("Umfrage") },
@@ -87,13 +106,17 @@ fun PollScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
+                if (isStartLoading) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
                 PrimaryButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = "Als Host: Umfrage starten (3 Min)",
-                    onClick = {
-                        viewModel.onEvent(PollEvent.StartPollAsHost)
-                        onNavigateToSurveyScreen()
-                    })
+                    enabled = !isStartLoading,
+                    onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) }
+                )
             }
 
             // --- ZUSTAND B: Erfolgreich abgestimmt ---
@@ -106,8 +129,6 @@ fun PollScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Deine Bewertung wurde gespeichert.")
                 Text("Warte auf die Ergebnisse der anderen...")
-            } else {
-                onNavigateToSurveyScreen()
             }
         }
     }

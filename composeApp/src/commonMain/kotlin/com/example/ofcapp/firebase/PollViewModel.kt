@@ -2,30 +2,24 @@ package com.example.ofcapp.firebase
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import dev.gitlive.firebase.Firebase
-import dev.gitlive.firebase.auth.auth
-import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
-class PollViewModel : BaseViewModel<PollViewState, PollEvent>(
-    initialState = PollViewState() // Start-Zustand
+class PollViewModel(
+    private val repository: PollRepository = FirestorePollRepository(),
+    private val startPollAsHostUseCase: StartPollAsHostUseCase = StartPollAsHostUseCase(repository),
+    private val submitRatingsUseCase: SubmitRatingsUseCase = SubmitRatingsUseCase(repository),
+    private val observePollStateUseCase: ObservePollStateUseCase = ObservePollStateUseCase(repository),
+    private val endPollUseCase: EndPollUseCase = EndPollUseCase(repository)
+) : BaseViewModel<PollViewState, PollEvent>(
+    initialState = PollViewState()
 ) {
-    private val db = Firebase.firestore
-    private val auth = Firebase.auth
-    private val pollDoc = db.collection("sessions").document("current_poll")
-
     private var countdownJob: Job? = null
 
     init {
-        viewModelScope.launch {
-            if (auth.currentUser == null) {
-                auth.signInAnonymously()
-            }
-            observePollState()
-        }
+        observePollState()
     }
 
     // Hier landen alle Events, die aus der UI (Compose) abgefeuert werden
@@ -33,84 +27,64 @@ class PollViewModel : BaseViewModel<PollViewState, PollEvent>(
         when (event) {
             is PollEvent.StartPollAsHost -> startPollAsHost()
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
+            PollEvent.ConsumeActionState -> consumeActionState()
+        }
+    }
+
+    private fun consumeActionState() {
+        updateState {
+            copy(
+                actionState = PollActionState.Idle,
+                lastErrorMessage = null
+            )
         }
     }
 
     private fun startPollAsHost() {
         viewModelScope.launch {
-            try {
-                // Wir berechnen das Ende: Jetzt + 3 Minuten
-                val durationMs = 3 * 60 * 1000
-                val nowMs = Clock.System.now().toEpochMilliseconds()
-                val endTimeMs = nowMs + durationMs
+            setLoading(PollAction.START_POLL)
 
-                pollDoc.set(mapOf(
-                    "isActive" to true,
-                    "endTime" to endTimeMs
-                ))
-
+            val result = startPollAsHostUseCase()
+            handleResult(action = PollAction.START_POLL, result = result) { endTimeMs ->
                 println("Umfrage erfolgreich gestartet bis: $endTimeMs")
-            } catch (e: Exception) {
-                // Wichtig: Hier kannst du sehen, ob es an den Rechten liegt
-                println("Fehler beim Starten der Umfrage: ${e.message}")
             }
         }
     }
 
     private fun submitRatings(ratingsMap: Map<String, Int>) {
         viewModelScope.launch {
-            if (ratingsMap.isEmpty()) {
-                println("Keine Bewertung zum Speichern vorhanden.")
-                return@launch
-            }
+            setLoading(PollAction.SUBMIT_RATINGS)
 
-            val userId = ensureUserId()
-            if (userId.isNullOrBlank()) {
-                println("Bewertung konnte nicht gespeichert werden: kein eingeloggter User.")
-                return@launch
-            }
-
-            try {
-                val ratingDoc = pollDoc.collection("user_ratings").document(userId)
-                ratingDoc.set(mapOf("ratings" to ratingsMap))
-
-                // MVI-Way: State updaten!
+            val result = submitRatingsUseCase(ratingsMap)
+            handleResult(action = PollAction.SUBMIT_RATINGS, result = result) {
                 updateState { copy(hasUserVoted = true) }
-            } catch (e: Exception) {
-                println("Fehler beim Speichern der Bewertung für UID $userId: ${e.message}")
             }
-        }
-    }
-
-    private suspend fun ensureUserId(): String? {
-        auth.currentUser?.uid?.let { return it }
-
-        return try {
-            auth.signInAnonymously()
-            auth.currentUser?.uid
-        } catch (e: Exception) {
-            println("Anonyme Anmeldung fehlgeschlagen: ${e.message}")
-            null
         }
     }
 
     private fun observePollState() {
         viewModelScope.launch {
-            pollDoc.snapshots.collect { snapshot ->
-                if (snapshot.exists) {
-                    val isActive = snapshot.get<Boolean>("isActive")
-                    val endTimeMs = snapshot.get<Long>("endTime")
+            observePollStateUseCase().collect { result ->
+                result
+                    .onSuccess { pollSession ->
+                        updateState {
+                            copy(
+                                isVotingActive = pollSession.isActive,
+                                actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
+                                lastErrorMessage = null
+                            )
+                        }
 
-                    // MVI-Way: State updaten!
-                    updateState { copy(isVotingActive = isActive) }
-
-                    if (isActive) {
-                        startLocalCountdown(endTimeMs)
-                    } else {
-                        updateState { copy(timeLeftSeconds = 0) }
-                        countdownJob?.cancel()
+                        if (pollSession.isActive) {
+                            startLocalCountdown(pollSession.endTimeMs)
+                        } else {
+                            updateState { copy(timeLeftSeconds = 0) }
+                            countdownJob?.cancel()
+                        }
                     }
-                }
+                    .onFailure { throwable ->
+                        updateFailureState(PollAction.OBSERVE_POLL, throwable)
+                    }
             }
         }
     }
@@ -124,15 +98,56 @@ class PollViewModel : BaseViewModel<PollViewState, PollEvent>(
                 val remainingMs = endTimeMs - nowMs
 
                 if (remainingMs > 0) {
-                    // MVI-Way: Timer im State aktualisieren
                     updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
                     delay(1000)
                 } else {
                     updateState { copy(timeLeftSeconds = 0) }
-                    pollDoc.updateFields { "isActive" to false }
+                    val result = endPollUseCase()
+                    handleResult(PollAction.END_POLL, result)
                     break
                 }
             }
+        }
+    }
+
+    private fun setLoading(action: PollAction) {
+        updateState {
+            copy(
+                actionState = PollActionState.Loading(action),
+                lastErrorMessage = null
+            )
+        }
+    }
+
+    private fun <T> handleResult(
+        action: PollAction,
+        result: Result<T>,
+        onSuccess: (T) -> Unit = {}
+    ) {
+        result
+            .onSuccess { value ->
+                onSuccess(value)
+                updateState {
+                    copy(
+                        actionState = PollActionState.Success(action),
+                        lastErrorMessage = null
+                    )
+                }
+            }
+            .onFailure { throwable ->
+                updateFailureState(action, throwable)
+            }
+    }
+
+    private fun updateFailureState(action: PollAction, throwable: Throwable) {
+        val message = throwable.message ?: "Unbekannter Fehler"
+        println("Fehler bei $action: $message")
+
+        updateState {
+            copy(
+                actionState = PollActionState.Failure(action, message),
+                lastErrorMessage = message
+            )
         }
     }
 }

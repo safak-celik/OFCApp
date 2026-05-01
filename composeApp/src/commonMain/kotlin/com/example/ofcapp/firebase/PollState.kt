@@ -2,8 +2,24 @@ package com.example.ofcapp.firebase
 
 import com.example.ofcapp.base.BaseViewState
 
+enum class PollAction {
+    START_POLL,
+    SUBMIT_RATINGS,
+    OBSERVE_POLL,
+    END_POLL
+}
+
+sealed interface PollActionState {
+    data object Idle : PollActionState
+    data class Loading(val action: PollAction) : PollActionState
+    data class Success(val action: PollAction) : PollActionState
+    data class Failure(val action: PollAction, val message: String) : PollActionState
+}
+
 data class PollViewState(
     val isVotingActive: Boolean = false,
     val timeLeftSeconds: Int = 0,
-    val hasUserVoted: Boolean = false
+    val hasUserVoted: Boolean = false,
+    val actionState: PollActionState = PollActionState.Idle,
+    val lastErrorMessage: String? = null
 ) : BaseViewState
