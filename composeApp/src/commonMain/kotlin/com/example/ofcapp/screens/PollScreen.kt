@@ -54,9 +54,7 @@ fun PollScreen(
                 when (actionState.action) {
                     PollAction.START_POLL -> {
                         snackbarHostState.showSnackbar("Umfrage gestartet")
-                        if (!state.isCurrentUserHost) {
-                            onNavigateToSurveyScreen()
-                        }
+                        onNavigateToSurveyScreen()
                     }
                     PollAction.SUBMIT_RATINGS -> {
                         snackbarHostState.showSnackbar("Bewertung erfolgreich gespeichert")
@@ -76,11 +74,9 @@ fun PollScreen(
         }
     }
 
-    // Teilnehmer werden bei aktiver Runde automatisch zur Abstimmung weitergeleitet.
-    // Ohne auf isVoteStatusResolved zu warten, damit es schneller geht.
-    LaunchedEffect(state.isVotingActive, state.isCurrentUserHost) {
-        if (state.isVotingActive && !state.isCurrentUserHost) {
-            // Teilnehmer -> direkt zur Abstimmung
+    // Alle Nutzer (inkl. Host) gehen bei aktiver Runde zur Abstimmung, wenn sie noch nicht abgestimmt haben.
+    LaunchedEffect(state.isVotingActive, state.isVoteStatusResolved, state.hasUserVoted) {
+        if (state.isVotingActive && state.isVoteStatusResolved && !state.hasUserVoted) {
             onNavigateToSurveyScreen()
         }
     }

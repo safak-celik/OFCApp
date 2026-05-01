@@ -22,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,8 +54,9 @@ fun SurveyScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val isSubmitLoading = state.actionState is PollActionState.Loading &&
         state.actionState.action == PollAction.SUBMIT_RATINGS
-    // Vereinfacht: Vote-Status-Auflösung ist nicht nötig zum Abstimmen
-    val canSubmit = !isSubmitLoading && !state.hasUserVoted && !state.isCurrentUserHost
+    val isEndLoading = state.actionState is PollActionState.Loading &&
+        state.actionState.action == PollAction.END_POLL
+    val canSubmit = !isSubmitLoading && !state.hasUserVoted
 
     // Wenn die Umfrage beendet wird, zeige Dank-Screen statt zurück zu navigieren
     LaunchedEffect(state.isVotingActive) {
@@ -64,16 +66,10 @@ fun SurveyScreen(
         }
     }
 
-    // Falls der User bereits abgestimmt hat und Umfrage noch aktiv, zeige Dank-Screen
-    LaunchedEffect(state.hasUserVoted, state.isVotingActive) {
-        if (state.isVotingActive && state.hasUserVoted) {
-            onNavigateToPollScreen()
-        }
-    }
-
-    // Host wird aus Survey zurück auf Poll geführt (Host steuert statt abzustimmen)
-    LaunchedEffect(state.isCurrentUserHost) {
-        if (state.isCurrentUserHost) {
+    // Teilnehmer mit bereits abgegebener Stimme gehen zurueck auf den Poll-Screen.
+    // Host bleibt auf SurveyScreen und kann dort jederzeit beenden.
+    LaunchedEffect(state.hasUserVoted, state.isVotingActive, state.isCurrentUserHost) {
+        if (state.isVotingActive && state.hasUserVoted && !state.isCurrentUserHost) {
             onNavigateToPollScreen()
         }
     }
@@ -124,6 +120,16 @@ fun SurveyScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                },
+                actions = {
+                    if (state.isCurrentUserHost && state.isVotingActive) {
+                        TextButton(
+                            onClick = { viewModel.onEvent(PollEvent.EndPollAsHost) },
+                            enabled = !isEndLoading
+                        ) {
+                            Text("Beenden")
+                        }
                     }
                 }
             )
