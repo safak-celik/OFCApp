@@ -14,16 +14,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onNavigateToPoll: () -> Unit) {
-    val viewModel = viewModel { HomeScreenViewModel() }
-    val state = viewModel.state
+fun HomeScreen(
+    onNavigateToPoll: () -> Unit,
+    pollViewModel: PollViewModel
+) {
+    val pollState = pollViewModel.state
 
     Scaffold(
         topBar = {
@@ -50,7 +51,7 @@ fun HomeScreen(onNavigateToPoll: () -> Unit) {
             PrimaryButton(
                 text = "Zur Umfrage",
                 onClick = onNavigateToPoll,
-                enabled = state.isSurveyAvailable,
+                enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
                 modifier = Modifier.fillMaxWidth()
             )
         }

@@ -53,11 +53,27 @@ fun SurveyScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val isSubmitLoading = state.actionState is PollActionState.Loading &&
         state.actionState.action == PollAction.SUBMIT_RATINGS
-    val canSubmit = !isSubmitLoading && !state.hasUserVoted && state.isVoteStatusResolved
+    // Vereinfacht: Vote-Status-Auflösung ist nicht nötig zum Abstimmen
+    val canSubmit = !isSubmitLoading && !state.hasUserVoted && !state.isCurrentUserHost
 
-    // Falls der User bereits abgestimmt hat, bleibt er auf dem Poll-Screen.
+    // Wenn die Umfrage beendet wird, zeige Dank-Screen statt zurück zu navigieren
+    LaunchedEffect(state.isVotingActive) {
+        if (!state.isVotingActive) {
+            // Verzögere leicht, damit die UI Update verarbeiten kann
+            return@LaunchedEffect
+        }
+    }
+
+    // Falls der User bereits abgestimmt hat und Umfrage noch aktiv, zeige Dank-Screen
     LaunchedEffect(state.hasUserVoted, state.isVotingActive) {
         if (state.isVotingActive && state.hasUserVoted) {
+            onNavigateToPollScreen()
+        }
+    }
+
+    // Host wird aus Survey zurück auf Poll geführt (Host steuert statt abzustimmen)
+    LaunchedEffect(state.isCurrentUserHost) {
+        if (state.isCurrentUserHost) {
             onNavigateToPollScreen()
         }
     }
@@ -124,45 +140,72 @@ fun SurveyScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            val timerColor =
-                if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
-            Text(
-                text = "Zeit übrig: ${state.timeLeftSeconds} Sekunden",
-                style = MaterialTheme.typography.headlineMedium,
-                color = timerColor,
-                fontWeight = FontWeight.Bold
-            )
+            // --- DANK-SCREEN: Umfrage beendet oder User hat abgestimmt ---
+            if (!state.isVotingActive || (state.isVotingActive && state.hasUserVoted)) {
+                Text(
+                    "Vielen Dank für deine Bewertung!",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    "Deine Stimme wurde gezählt.",
+                    style = MaterialTheme.typography.bodyLarge
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    if (state.isVotingActive) "Warte auf die Ergebnisse..." else "Die Abstimmung ist beendet.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.height(32.dp))
+                PrimaryButton(
+                    text = "Zurück zur Umfrage",
+                    onClick = { onNavigateToPollScreen() },
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+            // --- ABSTIMMUNGS-FORM: Umfrage läuft und User hat noch nicht abgestimmt ---
+            else {
+                val timerColor =
+                    if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
+                Text(
+                    text = "Zeit übrig: ${state.timeLeftSeconds} Sekunden",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = timerColor,
+                    fontWeight = FontWeight.Bold
+                )
 
-            Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-            LazyColumn(
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
-            ) {
-                items(otherUsers) { user ->
-                    RatingCard(
-                        user = user,
-                        rating = currentRatings[user.name] ?: 0,
-                        onRatingChange = { newRating ->
-                            currentRatings = currentRatings + (user.name to newRating)
-                        }
-                    )
+                LazyColumn(
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+                ) {
+                    items(otherUsers) { user ->
+                        RatingCard(
+                            user = user,
+                            rating = currentRatings[user.name] ?: 0,
+                            onRatingChange = { newRating ->
+                                currentRatings = currentRatings + (user.name to newRating)
+                            }
+                        )
+                    }
                 }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                if (isSubmitLoading) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                PrimaryButton(
+                    onClick = { viewModel.onEvent(PollEvent.SubmitRatings(currentRatings)) },
+                    enabled = canSubmit,
+                    text = "Bewertungen absenden",
+                    modifier = Modifier.fillMaxWidth().height(50.dp)
+                )
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            if (isSubmitLoading) {
-                CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(12.dp))
-            }
-
-            PrimaryButton(
-                onClick = { viewModel.onEvent(PollEvent.SubmitRatings(currentRatings)) },
-                enabled = canSubmit,
-                text = "Bewertungen absenden",
-                modifier = Modifier.fillMaxWidth().height(50.dp)
-            )
         }
     }
 }

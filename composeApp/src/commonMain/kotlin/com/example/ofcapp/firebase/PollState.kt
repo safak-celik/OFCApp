@@ -21,6 +21,8 @@ data class PollViewState(
     val timeLeftSeconds: Int = 0,
     val hasUserVoted: Boolean = false,
     val isVoteStatusResolved: Boolean = false,
+    val isCurrentUserHost: Boolean = false,
+    val isHostStatusResolved: Boolean = false,
     val actionState: PollActionState = PollActionState.Idle,
     val lastErrorMessage: String? = null
 ) : BaseViewState

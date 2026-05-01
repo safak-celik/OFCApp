@@ -35,7 +35,8 @@ fun App() {
                 HomeScreen(
                     onNavigateToPoll = {
                         navController.navigate(PollScreenRoute)
-                    }
+                    },
+                    pollViewModel = pollViewModel
                 )
             }
             composable<PollScreenRoute> {

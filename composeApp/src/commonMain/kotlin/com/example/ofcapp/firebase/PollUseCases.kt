@@ -9,6 +9,11 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
+object HostAuthorizationConfig {
+    // Trage hier DEINE Firebase UID ein.
+    const val HOST_UID: String = "lIcWcaE817POjwuzuZ9J2bAfnPk2"
+}
+
 data class PollSession(
     val isActive: Boolean,
     val endTimeMs: Long,
@@ -20,6 +25,7 @@ interface PollRepository {
     suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit>
     suspend fun endPoll(): Result<Unit>
     suspend fun hasUserVoted(): Result<Boolean>
+    suspend fun isCurrentUserHost(): Result<Boolean>
     fun observePollState(): Flow<Result<PollSession>>
 }
 
@@ -30,7 +36,9 @@ class FirestorePollRepository : PollRepository {
     private val roundsCollection = db.collection("poll_rounds")
 
     override suspend fun startPollAsHost(durationMs: Long): Result<Long> = runCatching {
-        ensureUserId()
+        require(isCurrentUserHostInternal()) {
+            "Nur der Host darf eine neue Umfrage starten."
+        }
 
         val nowMs = Clock.System.now().toEpochMilliseconds()
         val endTimeMs = nowMs + durationMs
@@ -40,7 +48,8 @@ class FirestorePollRepository : PollRepository {
             mapOf(
                 "isActive" to true,
                 "endTime" to endTimeMs,
-                "pollId" to pollId
+                "pollId" to pollId,
+                "hostUid" to HostAuthorizationConfig.HOST_UID
             )
         )
 
@@ -73,6 +82,10 @@ class FirestorePollRepository : PollRepository {
     }
 
     override suspend fun endPoll(): Result<Unit> = runCatching {
+        require(isCurrentUserHostInternal()) {
+            "Nur der Host darf die Umfrage beenden."
+        }
+
         pollDoc.updateFields { "isActive" to false }
     }
 
@@ -92,6 +105,10 @@ class FirestorePollRepository : PollRepository {
             .document(userId)
 
         ratingDoc.get().exists
+    }
+
+    override suspend fun isCurrentUserHost(): Result<Boolean> = runCatching {
+        isCurrentUserHostInternal()
     }
 
     override fun observePollState(): Flow<Result<PollSession>> {
@@ -115,6 +132,14 @@ class FirestorePollRepository : PollRepository {
         return runCatching { snapshot.get<String>("pollId") }
             .getOrElse { snapshot.id }
             .ifBlank { snapshot.id }
+    }
+
+    private suspend fun isCurrentUserHostInternal(): Boolean {
+        if (HostAuthorizationConfig.HOST_UID.isBlank()) {
+            return false
+        }
+        val userId = ensureUserId()
+        return userId == HostAuthorizationConfig.HOST_UID
     }
 
     private suspend fun ensureUserId(): String {
@@ -159,6 +184,14 @@ class HasUserVotedUseCase(
 ) {
     suspend operator fun invoke(): Result<Boolean> {
         return repository.hasUserVoted()
+    }
+}
+
+class IsCurrentUserHostUseCase(
+    private val repository: PollRepository
+) {
+    suspend operator fun invoke(): Result<Boolean> {
+        return repository.isCurrentUserHost()
     }
 }
 

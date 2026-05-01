@@ -42,8 +42,11 @@ fun PollScreen(
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
+
     val isStartLoading = state.actionState is PollActionState.Loading &&
         state.actionState.action == PollAction.START_POLL
+    val isEndLoading = state.actionState is PollActionState.Loading &&
+        state.actionState.action == PollAction.END_POLL
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -51,10 +54,15 @@ fun PollScreen(
                 when (actionState.action) {
                     PollAction.START_POLL -> {
                         snackbarHostState.showSnackbar("Umfrage gestartet")
-                        onNavigateToSurveyScreen()
+                        if (!state.isCurrentUserHost) {
+                            onNavigateToSurveyScreen()
+                        }
                     }
                     PollAction.SUBMIT_RATINGS -> {
                         snackbarHostState.showSnackbar("Bewertung erfolgreich gespeichert")
+                    }
+                    PollAction.END_POLL -> {
+                        snackbarHostState.showSnackbar("Umfrage beendet")
                     }
                     else -> Unit
                 }
@@ -68,11 +76,15 @@ fun PollScreen(
         }
     }
 
-    LaunchedEffect(state.isVotingActive, state.hasUserVoted, state.isVoteStatusResolved) {
-        if (state.isVotingActive && state.isVoteStatusResolved && !state.hasUserVoted) {
+    // Teilnehmer werden bei aktiver Runde automatisch zur Abstimmung weitergeleitet.
+    // Ohne auf isVoteStatusResolved zu warten, damit es schneller geht.
+    LaunchedEffect(state.isVotingActive, state.isCurrentUserHost) {
+        if (state.isVotingActive && !state.isCurrentUserHost) {
+            // Teilnehmer -> direkt zur Abstimmung
             onNavigateToSurveyScreen()
         }
     }
+
 
     Scaffold(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -98,28 +110,39 @@ fun PollScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            if (!state.isHostStatusResolved) {
+                CircularProgressIndicator()
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Pruefe Host-Berechtigung...")
+                return@Column
+            }
 
-            // --- ZUSTAND A: Wartezimmer ---
+            // --- ZUSTAND A: Wartezimmer / Inaktive Umfrage ---
             if (!state.isVotingActive) {
                 Text("Warte auf den Host...", style = MaterialTheme.typography.headlineLarge)
                 Text("Die Umfrage hat noch nicht begonnen oder ist bereits beendet.")
 
-                Spacer(modifier = Modifier.height(32.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-                if (isStartLoading) {
-                    CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(16.dp))
+                if (state.isCurrentUserHost) {
+                    Text("Host-Modus aktiv", style = MaterialTheme.typography.bodyMedium)
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    if (isStartLoading) {
+                        CircularProgressIndicator()
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+
+                    PrimaryButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = "Als Host: Neue Runde starten (3 Min)",
+                        enabled = !isStartLoading,
+                        onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) }
+                    )
                 }
-
-                PrimaryButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = "Als Host: Umfrage starten (3 Min)",
-                    enabled = !isStartLoading,
-                    onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) }
-                )
             }
 
-            // --- ZUSTAND B: Erfolgreich abgestimmt ---
+            // --- ZUSTAND B: Aktive Umfrage und User hat bereits abgestimmt ---
             else if (state.hasUserVoted) {
                 Text(
                     "Vielen Dank!",
@@ -129,7 +152,32 @@ fun PollScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Deine Bewertung wurde gespeichert.")
                 Text("Warte auf die Ergebnisse der anderen...")
-            } else if (!state.isVoteStatusResolved) {
+            }
+
+            // --- ZUSTAND C: Host steuert laufende Runde ---
+            else if (state.isCurrentUserHost) {
+                Text(
+                    text = "Host-Runde laeuft: ${state.timeLeftSeconds}s",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+
+                if (isEndLoading) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+
+                PrimaryButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = "Als Host: Umfrage jetzt beenden",
+                    enabled = !isEndLoading,
+                    onClick = { viewModel.onEvent(PollEvent.EndPollAsHost) }
+                )
+            }
+
+            // --- ZUSTAND D: Teilnehmer wartet auf Vote-Statusauflosung ---
+            else if (!state.isVoteStatusResolved) {
                 CircularProgressIndicator()
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Pruefe deinen Abstimmungsstatus...")

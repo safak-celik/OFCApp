@@ -13,7 +13,8 @@ class PollViewModel(
     private val submitRatingsUseCase: SubmitRatingsUseCase = SubmitRatingsUseCase(repository),
     private val observePollStateUseCase: ObservePollStateUseCase = ObservePollStateUseCase(repository),
     private val endPollUseCase: EndPollUseCase = EndPollUseCase(repository),
-    private val hasUserVotedUseCase: HasUserVotedUseCase = HasUserVotedUseCase(repository)
+    private val hasUserVotedUseCase: HasUserVotedUseCase = HasUserVotedUseCase(repository),
+    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase = IsCurrentUserHostUseCase(repository)
 ) : BaseViewModel<PollViewState, PollEvent>(
     initialState = PollViewState()
 ) {
@@ -21,15 +22,40 @@ class PollViewModel(
     private var voteStatusJob: Job? = null
 
     init {
+        resolveHostStatus()
         observePollState()
     }
 
     // Hier landen alle Events, die aus der UI (Compose) abgefeuert werden
     override fun onEvent(event: PollEvent) {
         when (event) {
-            is PollEvent.StartPollAsHost -> startPollAsHost()
+            PollEvent.StartPollAsHost -> startPollAsHost()
+            PollEvent.EndPollAsHost -> endPollAsHost()
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
             PollEvent.ConsumeActionState -> consumeActionState()
+        }
+    }
+
+    private fun resolveHostStatus() {
+        viewModelScope.launch {
+            val result = isCurrentUserHostUseCase()
+            result
+                .onSuccess { isHost ->
+                    updateState {
+                        copy(
+                            isCurrentUserHost = isHost,
+                            isHostStatusResolved = true
+                        )
+                    }
+                }
+                .onFailure {
+                    updateState {
+                        copy(
+                            isCurrentUserHost = false,
+                            isHostStatusResolved = true
+                        )
+                    }
+                }
         }
     }
 
@@ -44,12 +70,44 @@ class PollViewModel(
 
     private fun startPollAsHost() {
         viewModelScope.launch {
+            if (!state.isHostStatusResolved) {
+                updateFailureState(
+                    PollAction.START_POLL,
+                    IllegalStateException("Host-Status wird noch geladen. Bitte kurz warten.")
+                )
+                return@launch
+            }
+
+            if (!state.isCurrentUserHost) {
+                updateFailureState(
+                    PollAction.START_POLL,
+                    IllegalStateException("Nur der Host darf eine neue Runde starten.")
+                )
+                return@launch
+            }
+
             setLoading(PollAction.START_POLL)
 
             val result = startPollAsHostUseCase()
             handleResult(action = PollAction.START_POLL, result = result) { endTimeMs ->
                 println("Umfrage erfolgreich gestartet bis: $endTimeMs")
             }
+        }
+    }
+
+    private fun endPollAsHost() {
+        viewModelScope.launch {
+            if (!state.isCurrentUserHost) {
+                updateFailureState(
+                    PollAction.END_POLL,
+                    IllegalStateException("Nur der Host darf die Umfrage beenden.")
+                )
+                return@launch
+            }
+
+            setLoading(PollAction.END_POLL)
+            val result = endPollUseCase()
+            handleResult(PollAction.END_POLL, result)
         }
     }
 
@@ -86,14 +144,17 @@ class PollViewModel(
                 result
                     .onSuccess { pollSession ->
                         if (pollSession.isActive) {
+                            // Sofort: Setze isVotingActive, aber resolveHasUserVoted weiterhin async
                             updateState {
                                 copy(
                                     isVotingActive = true,
+                                    hasUserVoted = false,
                                     isVoteStatusResolved = false,
                                     actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
                                     lastErrorMessage = null
                                 )
                             }
+                            // Parallel: Vote-Status auflösen
                             resolveHasUserVoted()
                             startLocalCountdown(pollSession.endTimeMs)
                         } else {
@@ -133,7 +194,6 @@ class PollViewModel(
                     }
                 }
                 .onFailure {
-                    // Bei Fehler konservativ blockieren, um Doppel-Votes nach Restart zu verhindern.
                     updateState {
                         copy(
                             hasUserVoted = true,
@@ -157,8 +217,11 @@ class PollViewModel(
                     delay(1000)
                 } else {
                     updateState { copy(timeLeftSeconds = 0) }
-                    val result = endPollUseCase()
-                    handleResult(PollAction.END_POLL, result)
+
+                    if (state.isCurrentUserHost) {
+                        val result = endPollUseCase()
+                        handleResult(PollAction.END_POLL, result)
+                    }
                     break
                 }
             }
