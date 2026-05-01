@@ -1,0 +1,47 @@
+package com.example.ofcapp.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+
+@Composable
+fun PrimaryButton(
+    modifier: Modifier = Modifier,
+    text: String,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+
+    Box(modifier = Modifier.wrapContentSize()) {
+        val buttonColors = ButtonColors(
+            contentColor = Color.White,
+            backgroundColor = Color.Black,
+            disabledContentColor = Color.Black,
+            disabledBackgroundColor = Color.Gray,
+            pressedBackgroundColor = Color.DarkGray,
+        )
+        BasicButton(
+            modifier = modifier,
+            text = text,
+            buttonColors = buttonColors,
+            enabled = enabled,
+            onClick = onClick,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PrimaryButtonPreview() {
+    PrimaryButton(
+        modifier = Modifier.fillMaxWidth(),
+        text = "Primary Button",
+        onClick = {},
+    )
+}
+
+
