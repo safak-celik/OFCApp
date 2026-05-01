@@ -11,11 +11,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,11 +41,26 @@ fun PlayerSummaryBar(
     summary: PlayerSummary,
     onClick: () -> Unit,
 ) {
+    var hasAnimatedOnce by rememberSaveable(summary.playerName) { mutableStateOf(false) }
 
     val normalizedAverage = (summary.averageRating / MAX_RATING)
         .coerceIn(0.0, 1.0)
         .toFloat()
+    val animatedBarProgress by animateFloatAsState(
+        targetValue = if (hasAnimatedOnce) normalizedAverage else 0f,
+        animationSpec = tween(
+            durationMillis = 750,
+            easing = FastOutSlowInEasing
+        ),
+        label = "playerSummaryBarFill"
+    )
     val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
+
+    LaunchedEffect(summary.playerName) {
+        if (!hasAnimatedOnce) {
+            hasAnimatedOnce = true
+        }
+    }
 
     val barColor: Color = when {
         summary.averageRating < 3.0 -> Color.Red
@@ -88,7 +111,7 @@ fun PlayerSummaryBar(
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(normalizedAverage)
+                        .fillMaxWidth(animatedBarProgress)
                         .height(22.dp)
                         .clip(MaterialTheme.shapes.medium)
                         .background(barColor)

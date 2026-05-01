@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.summary
+package com.example.ofcapp.screens.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,8 +29,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -61,7 +59,6 @@ fun PlayerRatingsDetailScreen(
     val state = viewModel.state
     val playerEntries = state.playerRatingEntries
     val snackbarHostState = remember { SnackbarHostState() }
-    val pullToRefreshState = rememberPullToRefreshState()
     val isLoading = state.actionState is PollActionState.Loading &&
             state.actionState.action == PollAction.LOAD_PLAYER_RATINGS
     val averageRating =
@@ -105,84 +102,76 @@ fun PlayerRatingsDetailScreen(
             )
         }
     ) { padding ->
-        PullToRefreshBox(
-            state = pullToRefreshState,
-            isRefreshing = isLoading,
-            onRefresh = { viewModel.onEvent(PollEvent.LoadPlayerRatings(playerName)) },
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-        ) {
-            when {
-                isLoading && playerEntries.isEmpty() -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        CircularProgressIndicator()
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text("Lade Spielerbewertungen...")
-                    }
+        when {
+            isLoading && playerEntries.isEmpty() -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("Lade Spielerbewertungen...")
                 }
+            }
 
-                playerEntries.isEmpty() -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Text(
-                            text = "Keine gespeicherten Bewertungen fuer $playerName vorhanden.",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
+            playerEntries.isEmpty() -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Keine gespeicherten Bewertungen fuer $playerName vorhanden.",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(16.dp))
+                    PrimaryButton(
+                        text = "Erneut laden",
+                        onClick = { viewModel.onEvent(PollEvent.LoadPlayerRatings(playerName)) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            else -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(horizontal = 16.dp)
+                ) {
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        StatCard(
+                            title = "Anzahl Bewertungen",
+                            value = playerEntries.size.toString(),
+                            modifier = Modifier.weight(1f)
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        PrimaryButton(
-                            text = "Erneut laden",
-                            onClick = { viewModel.onEvent(PollEvent.LoadPlayerRatings(playerName)) },
-                            modifier = Modifier.fillMaxWidth()
+                        Spacer(modifier = Modifier.width(8.dp))
+                        StatCard(
+                            title = "Durchschnitt",
+                            value = "$averageLabel/10",
+                            modifier = Modifier.weight(1f),
+                            trend = trend
                         )
                     }
-                }
 
-                else -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(horizontal = 16.dp)
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            StatCard(
-                                title = "Anzahl Bewertungen",
-                                value = playerEntries.size.toString(),
-                                modifier = Modifier.weight(1f)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            StatCard(
-                                title = "Durchschnitt",
-                                value = "$averageLabel/10",
-                                modifier = Modifier.weight(1f),
-                                trend = trend
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(14.dp))
-
-                        LazyColumn(
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(bottom = 16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            items(playerEntries) { entry ->
-                                RatingEntryCard(entry = entry)
-                            }
+                        items(playerEntries) { entry ->
+                            RatingEntryCard(entry = entry)
                         }
                     }
                 }
@@ -190,6 +179,7 @@ fun PlayerRatingsDetailScreen(
         }
     }
 }
+
 
 @Composable
 private fun StatCard(
@@ -207,6 +197,7 @@ private fun StatCard(
             Text(
                 text = title,
                 style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(4.dp))
@@ -217,7 +208,7 @@ private fun StatCard(
             ) {
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold
                 )
                 if (trend != null) {
@@ -245,7 +236,10 @@ enum class TrendDirection {
     UP, FLAT, DOWN
 }
 
-private fun calculateTrend(playerEntries: List<PlayerRatingEntry>, overallAverage: Double): TrendDirection? {
+private fun calculateTrend(
+    playerEntries: List<PlayerRatingEntry>,
+    overallAverage: Double
+): TrendDirection? {
     if (playerEntries.size < 2) return null
 
     val last5 = playerEntries.take(5)
@@ -281,7 +275,7 @@ private fun RatingEntryCard(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = "${entry.rating}/10",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.End)
             )

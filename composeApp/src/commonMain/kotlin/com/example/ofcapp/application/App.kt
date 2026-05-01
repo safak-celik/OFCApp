@@ -10,7 +10,7 @@ import androidx.navigation.toRoute
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.PollScreen
 import com.example.ofcapp.screens.home.HomeScreen
-import com.example.ofcapp.screens.summary.PlayerRatingsDetailScreen
+import com.example.ofcapp.screens.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.survey.SurveyScreen
 import kotlinx.serialization.Serializable

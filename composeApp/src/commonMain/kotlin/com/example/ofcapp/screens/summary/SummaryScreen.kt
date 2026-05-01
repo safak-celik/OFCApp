@@ -156,7 +156,10 @@ fun SummaryScreen(
                             contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            items(state.summaryEntries) { summaryEntry ->
+                            items(
+                                items = state.summaryEntries,
+                                key = { summaryEntry -> summaryEntry.playerName }
+                            ) { summaryEntry ->
                                 PlayerSummaryBar(
                                     summary = summaryEntry,
                                     onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) }
