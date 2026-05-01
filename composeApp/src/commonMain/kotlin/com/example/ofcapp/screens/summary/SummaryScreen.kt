@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -47,6 +49,7 @@ fun SummaryScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val isLoadingSummary = state.actionState is PollActionState.Loading &&
         state.actionState.action == PollAction.LOAD_SUMMARY
+    val pullToRefreshState = rememberPullToRefreshState()
 
     LaunchedEffect(Unit) {
         viewModel.onEvent(PollEvent.LoadSummary)
@@ -82,71 +85,79 @@ fun SummaryScreen(
             )
         }
     ) { padding ->
-        Column(
+        PullToRefreshBox(
+            state = pullToRefreshState,
+            isRefreshing = isLoadingSummary,
+            onRefresh = { viewModel.onEvent(PollEvent.LoadSummary) },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(
-                    vertical = DimensionsImplementation.spacing.spacingM,
-                    horizontal = DimensionsImplementation.spacing.spacingS
-                )
         ) {
-            Text(
-                text = "Bewertungsübersicht",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Du siehst, wie oft jeder Spieler bewertet wurde und welchen Durchschnitt er aktuell hat.",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Spacer(modifier = Modifier.height(24.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(
+                        vertical = DimensionsImplementation.spacing.spacingM,
+                        horizontal = DimensionsImplementation.spacing.spacingS
+                    )
+            ) {
+                Text(
+                    text = "Bewertungsübersicht",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Du siehst, wie oft jeder Spieler bewertet wurde und welchen Durchschnitt er aktuell hat.",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.height(24.dp))
 
-            when {
-                isLoadingSummary && state.summaryEntries.isEmpty() -> {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        CircularProgressIndicator()
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Text("Lade Auswertung...")
+                when {
+                    isLoadingSummary && state.summaryEntries.isEmpty() -> {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            CircularProgressIndicator()
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text("Lade Auswertung...")
+                        }
                     }
-                }
 
-                state.summaryEntries.isEmpty() -> {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "Noch keine Bewertungen vorhanden.",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "Sobald Stimmen abgegeben wurden, erscheinen hier die Ergebnisse.",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Spacer(modifier = Modifier.height(24.dp))
-                        PrimaryButton(
-                            text = "Erneut laden",
-                            onClick = { viewModel.onEvent(PollEvent.LoadSummary) },
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                    state.summaryEntries.isEmpty() -> {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = "Noch keine Bewertungen vorhanden.",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Sobald Stimmen abgegeben wurden, erscheinen hier die Ergebnisse.",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            Spacer(modifier = Modifier.height(24.dp))
+                            PrimaryButton(
+                                text = "Erneut laden",
+                                onClick = { viewModel.onEvent(PollEvent.LoadSummary) },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                     }
-                }
 
-                else -> {
-                    LazyColumn(
-                        contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        items(state.summaryEntries) { summaryEntry ->
-                            PlayerSummaryBar(summaryEntry)
+                    else -> {
+                        LazyColumn(
+                            contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            items(state.summaryEntries) { summaryEntry ->
+                                PlayerSummaryBar(summaryEntry)
+                            }
                         }
                     }
                 }
