@@ -3,6 +3,7 @@ package com.example.ofcapp
 import android.os.Build
 
 class AndroidPlatform : Platform {
+    override val type = Platform.PlatformType.ANDROID
     override val name: String = "Android ${Build.VERSION.SDK_INT}"
 }
 

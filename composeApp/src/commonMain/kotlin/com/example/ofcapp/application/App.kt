@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.ofcapp.components.PrimaryButton
+import com.example.ofcapp.components.buttons.PrimaryButton
 
 @Composable
 @Preview
@@ -27,7 +27,6 @@ fun App() {
                 modifier = Modifier.fillMaxWidth(),
                 text = "OFC",
                 onClick = {},
-                enabled = true
             )
         }
     }

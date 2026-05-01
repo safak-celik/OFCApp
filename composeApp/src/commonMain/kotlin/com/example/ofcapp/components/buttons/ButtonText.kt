@@ -1,4 +1,4 @@
-package com.example.ofcapp.components
+package com.example.ofcapp.components.buttons
 
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
