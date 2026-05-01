@@ -28,6 +28,7 @@ interface PollRepository {
     suspend fun hasUserVoted(): Result<Boolean>
     suspend fun isCurrentUserHost(): Result<Boolean>
     suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>>
+    suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>>
     fun observePollState(): Flow<Result<PollSession>>
 }
 
@@ -247,6 +248,36 @@ class FirestorePollRepository : PollRepository {
             )
     }
 
+    override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = runCatching {
+        val requestedPlayerName = playerName.trim()
+        require(requestedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
+
+        val allRatings = db.collectionGroup("user_ratings").get()
+        val entries = mutableListOf<PlayerRatingEntry>()
+
+        allRatings.documents.forEach { document ->
+            val ratings = extractRatings(document)
+            val rating = ratings[requestedPlayerName] ?: return@forEach
+            val pathSegments = document.reference.path.split("/")
+            val pollId = pathSegments.getOrNull(1).orEmpty()
+            val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
+
+            entries += PlayerRatingEntry(
+                playerName = requestedPlayerName,
+                rating = rating,
+                voterId = document.id,
+                pollId = pollId,
+                createdAtMs = createdAtMs
+            )
+        }
+
+        entries.sortedWith(
+            compareByDescending<PlayerRatingEntry> { it.createdAtMs }
+                .thenByDescending { it.pollId }
+                .thenBy { it.voterId }
+        )
+    }
+
     private fun extractRatings(document: DocumentSnapshot): Map<String, Int> {
         runCatching { document.get<Map<String, Int>>("ratings") }
             .getOrNull()
@@ -368,6 +399,14 @@ class LoadCurrentPollSummaryUseCase(
 ) {
     suspend operator fun invoke(): Result<List<PlayerSummary>> {
         return repository.loadCurrentPollSummary()
+    }
+}
+
+class LoadPlayerRatingsUseCase(
+    private val repository: PollRepository
+) {
+    suspend operator fun invoke(playerName: String): Result<List<PlayerRatingEntry>> {
+        return repository.loadPlayerRatings(playerName)
     }
 }
 

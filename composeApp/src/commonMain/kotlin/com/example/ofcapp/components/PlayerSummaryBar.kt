@@ -2,6 +2,7 @@ package com.example.ofcapp.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,9 +29,12 @@ import kotlin.math.roundToInt
 
 private const val MAX_RATING = 10
 
-
 @Composable
-fun PlayerSummaryBar(summary: PlayerSummary) {
+fun PlayerSummaryBar(
+    summary: PlayerSummary,
+    onClick: () -> Unit,
+) {
+
     val normalizedAverage = (summary.averageRating / MAX_RATING)
         .coerceIn(0.0, 1.0)
         .toFloat()
@@ -50,7 +54,7 @@ fun PlayerSummaryBar(summary: PlayerSummary) {
         border = BorderStroke(1.dp, Color.LightGray)
     ) {
         Column(
-            Modifier.padding(8.dp)
+            Modifier.clickable(onClick = onClick).padding(8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -98,11 +102,11 @@ fun PlayerSummaryBar(summary: PlayerSummary) {
 
 @Preview
 @Composable
-fun  PlayerSummaryBarPreview() {
+fun PlayerSummaryBarPreview() {
     val sampleSummary = PlayerSummary(
         playerName = "Safak",
         averageRating = 7.3,
         ratingCount = 15
     )
-    PlayerSummaryBar(summary = sampleSummary)
+    PlayerSummaryBar(summary = sampleSummary, onClick = {})
 }

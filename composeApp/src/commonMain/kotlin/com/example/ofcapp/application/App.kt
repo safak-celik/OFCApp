@@ -3,12 +3,14 @@ package com.example.ofcapp.application
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.navigation.toRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.PollScreen
+import com.example.ofcapp.screens.summary.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.survey.SurveyScreen
 import kotlinx.serialization.Serializable
@@ -24,6 +26,9 @@ data object SurveyScreenRoute
 
 @Serializable
 data object SummaryScreenRoute
+
+@Serializable
+data class PlayerRatingsDetailRoute(val playerName: String)
 
 @Composable
 fun App() {
@@ -90,6 +95,19 @@ fun App() {
             }
             composable<SummaryScreenRoute> {
                 SummaryScreen(
+                    onBack = {
+                        navController.popBackStack()
+                    },
+                    onNavigateToPlayerDetails = { playerName ->
+                        navController.navigate(PlayerRatingsDetailRoute(playerName))
+                    },
+                    viewModel = pollViewModel
+                )
+            }
+            composable<PlayerRatingsDetailRoute> { backStackEntry ->
+                val route = backStackEntry.toRoute<PlayerRatingsDetailRoute>()
+                PlayerRatingsDetailScreen(
+                    playerName = route.playerName,
                     onBack = {
                         navController.popBackStack()
                     },

@@ -43,6 +43,7 @@ import com.example.ofcapp.firebase.PollViewModel
 @Composable
 fun SummaryScreen(
     onBack: () -> Unit,
+    onNavigateToPlayerDetails: (String) -> Unit,
     viewModel: PollViewModel
 ) {
     val state = viewModel.state
@@ -156,7 +157,10 @@ fun SummaryScreen(
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             items(state.summaryEntries) { summaryEntry ->
-                                PlayerSummaryBar(summaryEntry)
+                                PlayerSummaryBar(
+                                    summary = summaryEntry,
+                                    onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) }
+                                )
                             }
                         }
                     }
