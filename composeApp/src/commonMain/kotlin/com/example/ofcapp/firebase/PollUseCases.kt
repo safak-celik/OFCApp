@@ -2,6 +2,7 @@ package com.example.ofcapp.firebase
 
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
+import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -10,7 +11,8 @@ import kotlin.time.Clock
 
 data class PollSession(
     val isActive: Boolean,
-    val endTimeMs: Long
+    val endTimeMs: Long,
+    val pollId: String
 )
 
 interface PollRepository {
@@ -25,18 +27,23 @@ class FirestorePollRepository : PollRepository {
     private val db = Firebase.firestore
     private val auth = Firebase.auth
     private val pollDoc = db.collection("sessions").document("current_poll")
+    private val roundsCollection = db.collection("poll_rounds")
 
     override suspend fun startPollAsHost(durationMs: Long): Result<Long> = runCatching {
         ensureUserId()
 
         val nowMs = Clock.System.now().toEpochMilliseconds()
         val endTimeMs = nowMs + durationMs
+        val pollId = nowMs.toString()
+
         pollDoc.set(
             mapOf(
                 "isActive" to true,
-                "endTime" to endTimeMs
+                "endTime" to endTimeMs,
+                "pollId" to pollId
             )
         )
+
         endTimeMs
     }
 
@@ -44,8 +51,25 @@ class FirestorePollRepository : PollRepository {
         require(ratingsMap.isNotEmpty()) { "Keine Bewertung zum Speichern vorhanden." }
 
         val userId = ensureUserId()
-        val ratingDoc = pollDoc.collection("user_ratings").document(userId)
-        ratingDoc.set(mapOf("ratings" to ratingsMap))
+        val pollSnapshot = pollDoc.get()
+        require(pollSnapshot.exists) { "Keine aktive Umfrage vorhanden." }
+
+        val isActive = pollSnapshot.get<Boolean>("isActive")
+        require(isActive) { "Die Umfrage ist bereits beendet." }
+
+        val pollId = resolvePollId(pollSnapshot)
+
+        val ratingDoc = roundsCollection
+            .document(pollId)
+            .collection("user_ratings")
+            .document(userId)
+
+        ratingDoc.set(
+            mapOf(
+                "ratings" to ratingsMap,
+                "createdAt" to Clock.System.now().toEpochMilliseconds()
+            )
+        )
     }
 
     override suspend fun endPoll(): Result<Unit> = runCatching {
@@ -54,7 +78,19 @@ class FirestorePollRepository : PollRepository {
 
     override suspend fun hasUserVoted(): Result<Boolean> = runCatching {
         val userId = ensureUserId()
-        val ratingDoc = pollDoc.collection("user_ratings").document(userId)
+        val pollSnapshot = pollDoc.get()
+        if (!pollSnapshot.exists) return@runCatching false
+
+        val isActive = pollSnapshot.get<Boolean>("isActive")
+        if (!isActive) return@runCatching false
+
+        val pollId = resolvePollId(pollSnapshot)
+
+        val ratingDoc = roundsCollection
+            .document(pollId)
+            .collection("user_ratings")
+            .document(userId)
+
         ratingDoc.get().exists
     }
 
@@ -66,12 +102,19 @@ class FirestorePollRepository : PollRepository {
                 } else {
                     val isActive = snapshot.get<Boolean>("isActive")
                     val endTimeMs = snapshot.get<Long>("endTime")
-                    Result.success(PollSession(isActive = isActive, endTimeMs = endTimeMs))
+                    val pollId = resolvePollId(snapshot)
+                    Result.success(PollSession(isActive = isActive, endTimeMs = endTimeMs, pollId = pollId))
                 }
             }
             .catch { throwable ->
                 emit(Result.failure(throwable))
             }
+    }
+
+    private fun resolvePollId(snapshot: DocumentSnapshot): String {
+        return runCatching { snapshot.get<String>("pollId") }
+            .getOrElse { snapshot.id }
+            .ifBlank { snapshot.id }
     }
 
     private suspend fun ensureUserId(): String {
