@@ -1,0 +1,166 @@
+package com.example.ofcapp.screens.survey
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.ofcapp.User.User
+import com.example.ofcapp.components.RatingCard
+import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.firebase.PollEvent
+import com.example.ofcapp.firebase.PollViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SurveyScreen(
+    onBack: () -> Unit,
+    onNavigateToPollScreen: () -> Unit
+) {
+    val viewModel = viewModel { PollViewModel() }
+    val state = viewModel.state
+
+    val otherUsers = listOf(
+        User(
+            hostUser = true,
+            name = "Spieler A",
+            rating = 0,
+            numberOfRatings = 0,
+            ratingMedian = 0.0f
+        ),
+        User(
+            hostUser = false,
+            name = "Spieler B",
+            rating = 0,
+            numberOfRatings = 0,
+            ratingMedian = 0.0f,
+        ),
+        User(
+            hostUser = false,
+            name = "Spieler C",
+            rating = 0,
+            numberOfRatings = 0,
+            ratingMedian = 0.0f,
+        ),
+        User(
+            hostUser = false,
+            name = "Spieler D",
+            rating = 0,
+            numberOfRatings = 0,
+            ratingMedian = 0.0f,
+        ),
+        User(
+            hostUser = false,
+            name = "Spieler E",
+            rating = 0,
+            numberOfRatings = 0,
+            ratingMedian = 0.0f,
+        ),
+        User(
+            hostUser = false,
+            name = "Spieler F",
+            rating = 0,
+            numberOfRatings = 0,
+            ratingMedian = 0.0f,
+        ),
+        User(
+            hostUser = false,
+            name = "Spieler G",
+            rating = 0,
+            numberOfRatings = 0,
+            ratingMedian = 0.0f,
+        ),
+    )
+
+
+    var currentRatings by remember { mutableStateOf(mapOf<String, Int>()) }
+
+    Scaffold(
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text("Umfrage") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(
+                    vertical = DimensionsImplementation.spacing.spacingM,
+                    horizontal = DimensionsImplementation.spacing.spacingS
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+
+            val timerColor =
+                if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
+            Text(
+                text = "Zeit übrig: ${state.timeLeftSeconds} Sekunden",
+                style = MaterialTheme.typography.headlineMedium,
+                color = timerColor,
+                fontWeight = FontWeight.Bold
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+            ) {
+                items(otherUsers) { user ->
+                    RatingCard(
+                        user = user,
+                        rating = currentRatings[user.name] ?: 0,
+                        onRatingChange = { newRating ->
+                            currentRatings = currentRatings + (user.name to newRating)
+                        }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            PrimaryButton(
+                onClick = {
+                    viewModel.onEvent(PollEvent.SubmitRatings(currentRatings))
+                    onNavigateToPollScreen()
+                },
+                text = "Bewertungen absenden",
+                modifier = Modifier.fillMaxWidth().height(50.dp)
+            )
+        }
+    }
+}

@@ -10,7 +10,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
-
 class PollViewModel : BaseViewModel<PollViewState, PollEvent>(
     initialState = PollViewState() // Start-Zustand
 ) {
@@ -40,21 +39,37 @@ class PollViewModel : BaseViewModel<PollViewState, PollEvent>(
     private fun startPollAsHost() {
         viewModelScope.launch {
             try {
-                val endTimeMs = Clock.System.now().toEpochMilliseconds() + (3 * 60 * 1000)
+                // Wir berechnen das Ende: Jetzt + 3 Minuten
+                val durationMs = 3 * 60 * 1000
+                val nowMs = Clock.System.now().toEpochMilliseconds()
+                val endTimeMs = nowMs + durationMs
+
                 pollDoc.set(mapOf(
                     "isActive" to true,
                     "endTime" to endTimeMs
                 ))
+
+                println("Umfrage erfolgreich gestartet bis: $endTimeMs")
             } catch (e: Exception) {
+                // Wichtig: Hier kannst du sehen, ob es an den Rechten liegt
                 println("Fehler beim Starten der Umfrage: ${e.message}")
             }
         }
     }
 
     private fun submitRatings(ratingsMap: Map<String, Int>) {
-        val userId = auth.currentUser?.uid ?: return
-
         viewModelScope.launch {
+            if (ratingsMap.isEmpty()) {
+                println("Keine Bewertung zum Speichern vorhanden.")
+                return@launch
+            }
+
+            val userId = ensureUserId()
+            if (userId.isNullOrBlank()) {
+                println("Bewertung konnte nicht gespeichert werden: kein eingeloggter User.")
+                return@launch
+            }
+
             try {
                 val ratingDoc = pollDoc.collection("user_ratings").document(userId)
                 ratingDoc.set(mapOf("ratings" to ratingsMap))
@@ -62,8 +77,20 @@ class PollViewModel : BaseViewModel<PollViewState, PollEvent>(
                 // MVI-Way: State updaten!
                 updateState { copy(hasUserVoted = true) }
             } catch (e: Exception) {
-                println("Fehler beim Speichern der Bewertung: ${e.message}")
+                println("Fehler beim Speichern der Bewertung für UID $userId: ${e.message}")
             }
+        }
+    }
+
+    private suspend fun ensureUserId(): String? {
+        auth.currentUser?.uid?.let { return it }
+
+        return try {
+            auth.signInAnonymously()
+            auth.currentUser?.uid
+        } catch (e: Exception) {
+            println("Anonyme Anmeldung fehlgeschlagen: ${e.message}")
+            null
         }
     }
 
@@ -102,7 +129,7 @@ class PollViewModel : BaseViewModel<PollViewState, PollEvent>(
                     delay(1000)
                 } else {
                     updateState { copy(timeLeftSeconds = 0) }
-                    pollDoc.update("isActive" to false)
+                    pollDoc.updateFields { "isActive" to false }
                     break
                 }
             }

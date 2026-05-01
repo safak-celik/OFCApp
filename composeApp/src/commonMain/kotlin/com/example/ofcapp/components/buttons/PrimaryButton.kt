@@ -21,7 +21,7 @@ fun PrimaryButton(
             contentColor = Color.White,
             backgroundColor = Color.Black,
             disabledContentColor = Color.Black,
-            disabledBackgroundColor = Color.Gray,
+            disabledBackgroundColor = Color.LightGray,
             pressedBackgroundColor = Color.DarkGray,
         )
         BasicButton(
