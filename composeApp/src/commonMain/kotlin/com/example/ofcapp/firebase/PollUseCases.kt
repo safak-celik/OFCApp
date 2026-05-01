@@ -24,6 +24,7 @@ interface PollRepository {
     suspend fun startPollAsHost(durationMs: Long): Result<Long>
     suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit>
     suspend fun endPoll(): Result<Unit>
+    suspend fun resetAllRatingsAsHost(): Result<Unit>
     suspend fun hasUserVoted(): Result<Boolean>
     suspend fun isCurrentUserHost(): Result<Boolean>
     suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>>
@@ -112,6 +113,39 @@ class FirestorePollRepository : PollRepository {
         }
 
         pollDoc.updateFields { "isActive" to false }
+    }
+
+    override suspend fun resetAllRatingsAsHost(): Result<Unit> = runCatching {
+        require(isCurrentUserHostInternal()) {
+            "Nur der Host darf alle Bewertungen loeschen."
+        }
+
+        // Erst alle Vote-Dokumente global loeschen (auch verwaiste Dokumente ohne Parent).
+        val allRatings = db.collectionGroup("user_ratings").get()
+        allRatings.documents.forEach { ratingDoc ->
+            ratingDoc.reference.delete()
+        }
+
+        // Danach bekannte Parent-Runden loeschen.
+        val rounds = roundsCollection.get()
+        rounds.documents.forEach { roundDoc ->
+            roundsCollection.document(roundDoc.id).delete()
+        }
+
+        // Persistierte Summaries loeschen.
+        val summaries = summariesCollection.get()
+        summaries.documents.forEach { summaryDoc ->
+            summariesCollection.document(summaryDoc.id).delete()
+        }
+
+        // Aktive Session deaktivieren, damit sauber neu gestartet werden kann.
+        val pollSnapshot = pollDoc.get()
+        if (pollSnapshot.exists) {
+            pollDoc.updateFields {
+                "isActive" to false
+                "endTime" to 0L
+            }
+        }
     }
 
     private suspend fun persistSummaryForPoll(pollId: String) {
@@ -294,6 +328,14 @@ class EndPollUseCase(
 ) {
     suspend operator fun invoke(): Result<Unit> {
         return repository.endPoll()
+    }
+}
+
+class ResetAllRatingsAsHostUseCase(
+    private val repository: PollRepository
+) {
+    suspend operator fun invoke(): Result<Unit> {
+        return repository.resetAllRatingsAsHost()
     }
 }
 

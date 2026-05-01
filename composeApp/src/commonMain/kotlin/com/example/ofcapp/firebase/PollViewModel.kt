@@ -13,6 +13,7 @@ class PollViewModel(
     private val submitRatingsUseCase: SubmitRatingsUseCase = SubmitRatingsUseCase(repository),
     private val observePollStateUseCase: ObservePollStateUseCase = ObservePollStateUseCase(repository),
     private val endPollUseCase: EndPollUseCase = EndPollUseCase(repository),
+    private val resetAllRatingsAsHostUseCase: ResetAllRatingsAsHostUseCase = ResetAllRatingsAsHostUseCase(repository),
     private val hasUserVotedUseCase: HasUserVotedUseCase = HasUserVotedUseCase(repository),
     private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase = IsCurrentUserHostUseCase(repository),
     private val loadCurrentPollSummaryUseCase: LoadCurrentPollSummaryUseCase = LoadCurrentPollSummaryUseCase(repository)
@@ -32,6 +33,7 @@ class PollViewModel(
         when (event) {
             PollEvent.StartPollAsHost -> startPollAsHost()
             PollEvent.EndPollAsHost -> endPollAsHost()
+            PollEvent.ResetAllRatingsAsHost -> resetAllRatingsAsHost()
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
             PollEvent.LoadSummary -> loadSummary()
             PollEvent.ConsumeActionState -> consumeActionState()
@@ -110,6 +112,31 @@ class PollViewModel(
             setLoading(PollAction.END_POLL)
             val result = endPollUseCase()
             handleResult(PollAction.END_POLL, result)
+        }
+    }
+
+    private fun resetAllRatingsAsHost() {
+        viewModelScope.launch {
+            if (!state.isCurrentUserHost) {
+                updateFailureState(
+                    PollAction.RESET_RATINGS,
+                    IllegalStateException("Nur der Host darf alle Bewertungen loeschen.")
+                )
+                return@launch
+            }
+
+            setLoading(PollAction.RESET_RATINGS)
+            val result = resetAllRatingsAsHostUseCase()
+            handleResult(PollAction.RESET_RATINGS, result) {
+                updateState {
+                    copy(
+                        summaryEntries = emptyList(),
+                        hasUserVoted = false,
+                        isVoteStatusResolved = true,
+                        timeLeftSeconds = 0
+                    )
+                }
+            }
         }
     }
 

@@ -7,7 +7,8 @@ enum class PollAction {
     SUBMIT_RATINGS,
     OBSERVE_POLL,
     END_POLL,
-    LOAD_SUMMARY
+    LOAD_SUMMARY,
+    RESET_RATINGS
 }
 
 data class PlayerSummary(

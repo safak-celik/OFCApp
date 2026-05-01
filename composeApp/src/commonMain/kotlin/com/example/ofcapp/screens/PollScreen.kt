@@ -48,6 +48,8 @@ fun PollScreen(
         state.actionState.action == PollAction.START_POLL
     val isEndLoading = state.actionState is PollActionState.Loading &&
         state.actionState.action == PollAction.END_POLL
+    val isResetLoading = state.actionState is PollActionState.Loading &&
+        state.actionState.action == PollAction.RESET_RATINGS
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -62,6 +64,9 @@ fun PollScreen(
                     }
                     PollAction.END_POLL -> {
                         snackbarHostState.showSnackbar("Umfrage beendet")
+                    }
+                    PollAction.RESET_RATINGS -> {
+                        snackbarHostState.showSnackbar("Alle Bewertungen wurden geloescht")
                     }
                     else -> Unit
                 }
@@ -135,6 +140,15 @@ fun PollScreen(
                         text = "Als Host: Neue Runde starten (3 Min)",
                         enabled = !isStartLoading,
                         onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) }
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    PrimaryButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = if (isResetLoading) "Loesche Bewertungen..." else "Als Host: Alle Bewertungen loeschen",
+                        enabled = !isResetLoading,
+                        onClick = { viewModel.onEvent(PollEvent.ResetAllRatingsAsHost) }
                     )
                 }
             }
