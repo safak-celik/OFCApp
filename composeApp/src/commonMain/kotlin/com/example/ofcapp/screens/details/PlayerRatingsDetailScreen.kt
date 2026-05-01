@@ -56,7 +56,7 @@ fun PlayerRatingsDetailScreen(
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
-            viewModel.onEvent(PlayerRatingsDetailEvent.ConsumeErrorMessage)
+            viewModel.onEvent(PlayerRatingsDetailScreenEvent.ConsumeErrorMessage)
         }
     }
 
@@ -105,7 +105,7 @@ fun PlayerRatingsDetailScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                     PrimaryButton(
                         text = "Erneut laden",
-                        onClick = { viewModel.onEvent(PlayerRatingsDetailEvent.RefreshRatings) },
+                        onClick = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.RefreshRatingsScreen) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

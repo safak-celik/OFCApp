@@ -11,16 +11,16 @@ class SummaryViewModel(
     private val repository: PollRepository = FirestorePollRepository(),
     private val loadCurrentPollSummaryUseCase: LoadCurrentPollSummaryUseCase = LoadCurrentPollSummaryUseCase(repository),
     initialState: SummaryViewState = SummaryViewState.empty()
-) : BaseViewModel<SummaryViewState, SummaryEvent>(initialState = initialState) {
+) : BaseViewModel<SummaryViewState, SummaryScreenEvent>(initialState = initialState) {
 
     init {
         loadSummary()
     }
 
-    override fun onEvent(event: SummaryEvent) {
+    override fun onEvent(event: SummaryScreenEvent) {
         when (event) {
-            SummaryEvent.RefreshSummary -> loadSummary()
-            SummaryEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
+            SummaryScreenEvent.RefreshSummaryScreen -> loadSummary()
+            SummaryScreenEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
         }
     }
 

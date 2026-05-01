@@ -15,6 +15,7 @@ import com.example.ofcapp.screens.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
+import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -72,6 +73,7 @@ fun App() {
                 )
             }
             composable<SurveyScreenRoute> {
+                val surveyViewModel = remember { SurveyScreenViewModel() }
                 SurveyScreen(
                     onBack = {
                         navController.popBackStack()
@@ -92,7 +94,7 @@ fun App() {
                             launchSingleTop = true
                         }
                     },
-                    viewModel = pollViewModel
+                    viewModel = surveyViewModel
                 )
             }
             composable<SummaryScreenRoute> {

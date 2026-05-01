@@ -1,0 +1,9 @@
+package com.example.ofcapp.screens.details
+
+import com.example.ofcapp.base.BaseEvent
+
+sealed interface PlayerRatingsDetailScreenEvent : BaseEvent {
+    data object RefreshRatingsScreen : PlayerRatingsDetailScreenEvent
+    data object ConsumeErrorMessage : PlayerRatingsDetailScreenEvent
+}
+

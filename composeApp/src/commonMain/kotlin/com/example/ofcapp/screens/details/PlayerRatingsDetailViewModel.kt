@@ -14,7 +14,7 @@ class PlayerRatingsDetailViewModel(
     private val repository: PollRepository = FirestorePollRepository(),
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase = LoadPlayerRatingsUseCase(repository),
     initialState: PlayerRatingsDetailViewState = PlayerRatingsDetailViewState.empty(playerName)
-) : BaseViewModel<PlayerRatingsDetailViewState, PlayerRatingsDetailEvent>(
+) : BaseViewModel<PlayerRatingsDetailViewState, PlayerRatingsDetailScreenEvent>(
     initialState = initialState
 ) {
 
@@ -22,10 +22,10 @@ class PlayerRatingsDetailViewModel(
         loadPlayerRatings()
     }
 
-    override fun onEvent(event: PlayerRatingsDetailEvent) {
+    override fun onEvent(event: PlayerRatingsDetailScreenEvent) {
         when (event) {
-            PlayerRatingsDetailEvent.RefreshRatings -> loadPlayerRatings()
-            PlayerRatingsDetailEvent.ConsumeErrorMessage -> {
+            PlayerRatingsDetailScreenEvent.RefreshRatingsScreen -> loadPlayerRatings()
+            PlayerRatingsDetailScreenEvent.ConsumeErrorMessage -> {
                 updateState { copy(errorMessage = null) }
             }
         }

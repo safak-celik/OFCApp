@@ -25,23 +25,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.User.User
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PollAction
-import com.example.ofcapp.firebase.PollActionState
-import com.example.ofcapp.firebase.PollEvent
-import com.example.ofcapp.firebase.PollViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,69 +41,31 @@ fun SurveyScreen(
     onBack: () -> Unit,
     onNavigateToPollScreen: () -> Unit,
     onNavigateToSummaryScreen: () -> Unit,
-    viewModel: PollViewModel
+    viewModel: SurveyScreenViewModel
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
-    val isSubmitLoading = state.actionState is PollActionState.Loading &&
-        state.actionState.action == PollAction.SUBMIT_RATINGS
-    val isEndLoading = state.actionState is PollActionState.Loading &&
-        state.actionState.action == PollAction.END_POLL
-    val canSubmit = !isSubmitLoading && !state.hasUserVoted
 
-    // Wenn die Umfrage beendet wird, zeige Dank-Screen statt zurück zu navigieren
-    LaunchedEffect(state.isVotingActive) {
-        if (!state.isVotingActive) {
-            // Verzögere leicht, damit die UI Update verarbeiten kann
-            return@LaunchedEffect
+    LaunchedEffect(state.snackbarMessage) {
+        state.snackbarMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            viewModel.onEvent(SurveyScreenEvent.ConsumeSnackbarMessage)
         }
     }
 
-    // Teilnehmer mit bereits abgegebener Stimme gehen zurueck auf den Poll-Screen.
-    // Host bleibt auf SurveyScreen und kann dort jederzeit beenden.
-    LaunchedEffect(state.hasUserVoted, state.isVotingActive, state.isCurrentUserHost) {
-        if (state.isVotingActive && state.hasUserVoted && !state.isCurrentUserHost) {
-            onNavigateToPollScreen()
-        }
-    }
-
-    val otherUsers = listOf(
-        User(hostUser = true, name = "Yavsaki", rating = 0),
-        User(hostUser = false, name = "Otis", rating = 0),
-        User(hostUser = false, name = "King", rating = 0),
-        User(hostUser = false, name = "Ameise", rating = 0),
-        User(hostUser = false, name = "Randy", rating = 0),
-        User(hostUser = false, name = "Espresso", rating = 0),
-        User(hostUser = false, name = "Aybogen", rating = 0),
-        User(hostUser = false, name = "KKK", rating = 0),
-        User(hostUser = false, name = "Agent", rating = 0),
-    )
-
-    var currentRatings by remember { mutableStateOf(mapOf<String, Int>()) }
-
-    LaunchedEffect(state.actionState) {
-        when (val actionState = state.actionState) {
-            is PollActionState.Success -> {
-                when (actionState.action) {
-                    PollAction.SUBMIT_RATINGS -> {
-                        snackbarHostState.showSnackbar("Bewertungen gespeichert")
-                        onNavigateToSummaryScreen()
-                    }
-                    PollAction.END_POLL -> {
-                        snackbarHostState.showSnackbar("Umfrage beendet")
-                        onNavigateToSummaryScreen()
-                    }
-                    else -> Unit
-                }
-                viewModel.onEvent(PollEvent.ConsumeActionState)
+    LaunchedEffect(state.navigationTarget) {
+        when (state.navigationTarget) {
+            SurveyNavigationTarget.POLL_SCREEN -> {
+                onNavigateToPollScreen()
+                viewModel.onEvent(SurveyScreenEvent.ConsumeNavigationTarget)
             }
-            is PollActionState.Failure -> {
-                if (actionState.action == PollAction.SUBMIT_RATINGS || actionState.action == PollAction.END_POLL) {
-                    snackbarHostState.showSnackbar(actionState.message)
-                    viewModel.onEvent(PollEvent.ConsumeActionState)
-                }
+
+            SurveyNavigationTarget.SUMMARY_SCREEN -> {
+                onNavigateToSummaryScreen()
+                viewModel.onEvent(SurveyScreenEvent.ConsumeNavigationTarget)
             }
-            else -> Unit
+
+            null -> Unit
         }
     }
 
@@ -128,8 +82,8 @@ fun SurveyScreen(
                 actions = {
                     if (state.isCurrentUserHost && state.isVotingActive) {
                         TextButton(
-                            onClick = { viewModel.onEvent(PollEvent.EndPollAsHost) },
-                            enabled = !isEndLoading
+                            onClick = { viewModel.onEvent(SurveyScreenEvent.EndPollAsHost) },
+                            enabled = !state.isEndLoading
                         ) {
                             Text("Beenden")
                         }
@@ -150,7 +104,7 @@ fun SurveyScreen(
             verticalArrangement = Arrangement.Center
         ) {
             // --- DANK-SCREEN: Umfrage beendet oder User hat abgestimmt ---
-            if (!state.isVotingActive || (state.isVotingActive && state.hasUserVoted)) {
+            if (state.shouldShowThankYouState) {
                 Text(
                     "Vielen Dank für deine Bewertung!",
                     style = MaterialTheme.typography.headlineMedium,
@@ -191,12 +145,17 @@ fun SurveyScreen(
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                     contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
                 ) {
-                    items(otherUsers) { user ->
+                    items(state.users, key = { it.name }) { user ->
                         RatingCard(
                             user = user,
-                            rating = currentRatings[user.name] ?: 0,
+                            rating = state.currentRatings[user.name] ?: 0,
                             onRatingChange = { newRating ->
-                                currentRatings = currentRatings + (user.name to newRating)
+                                viewModel.onEvent(
+                                    SurveyScreenEvent.OnRatingChanged(
+                                        playerName = user.name,
+                                        rating = newRating
+                                    )
+                                )
                             }
                         )
                     }
@@ -204,14 +163,14 @@ fun SurveyScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                if (isSubmitLoading) {
+                if (state.isSubmitLoading) {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(12.dp))
                 }
 
                 PrimaryButton(
-                    onClick = { viewModel.onEvent(PollEvent.SubmitRatings(currentRatings)) },
-                    enabled = canSubmit,
+                    onClick = { viewModel.onEvent(SurveyScreenEvent.SubmitRatings) },
+                    enabled = state.canSubmit,
                     text = "Bewertungen absenden",
                     modifier = Modifier.fillMaxWidth().height(50.dp)
                 )

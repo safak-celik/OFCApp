@@ -49,7 +49,7 @@ fun SummaryScreen(
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
-            viewModel.onEvent(SummaryEvent.ConsumeErrorMessage)
+            viewModel.onEvent(SummaryScreenEvent.ConsumeErrorMessage)
         }
     }
 
@@ -69,7 +69,7 @@ fun SummaryScreen(
         PullToRefreshBox(
             state = pullToRefreshState,
             isRefreshing = state.isLoading,
-            onRefresh = { viewModel.onEvent(SummaryEvent.RefreshSummary) },
+            onRefresh = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -125,7 +125,7 @@ fun SummaryScreen(
                             Spacer(modifier = Modifier.height(24.dp))
                             PrimaryButton(
                                 text = "Erneut laden",
-                                onClick = { viewModel.onEvent(SummaryEvent.RefreshSummary) },
+                                onClick = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
