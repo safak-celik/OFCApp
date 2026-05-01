@@ -1,5 +1,6 @@
 package com.example.ofcapp.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,7 +9,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,48 +43,55 @@ fun PlayerSummaryBar(summary: PlayerSummary) {
         else -> Color.Black
     }
 
-    Column(
-        modifier = Modifier.fillMaxWidth()
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, Color.LightGray)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            Modifier.padding(8.dp)
         ) {
-            Text(
-                text = summary.playerName,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.width(12.dp))
-            Text(
-                text = "Ø $averageLabel / $MAX_RATING",
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold
-            )
-        }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = summary.playerName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(
+                    text = "Ø $averageLabel / $MAX_RATING",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
 
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = "Bewertungen: ${summary.ratingCount}",
-            style = MaterialTheme.typography.bodyMedium
-        )
-        Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Bewertungen: ${summary.ratingCount}",
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(modifier = Modifier.height(10.dp))
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(22.dp)
-                .clip(MaterialTheme.shapes.medium)
-                .background(Color(0xFFE3E3E3))
-        ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(normalizedAverage)
+                    .fillMaxWidth()
                     .height(22.dp)
                     .clip(MaterialTheme.shapes.medium)
-                    .background(barColor)
-            )
+                    .background(Color(0xFFE3E3E3))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(normalizedAverage)
+                        .height(22.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(barColor)
+                )
+            }
         }
     }
 }
