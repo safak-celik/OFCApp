@@ -76,15 +76,15 @@ fun SurveyScreen(
     }
 
     val otherUsers = listOf(
-        User(hostUser = true, name = "Yavsaki", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
-        User(hostUser = false, name = "Otis", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
-        User(hostUser = false, name = "King", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
-        User(hostUser = false, name = "Ameise", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
-        User(hostUser = false, name = "Randy", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
-        User(hostUser = false, name = "Espresso", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
-        User(hostUser = false, name = "Aybogen", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
-        User(hostUser = false, name = "KKK", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
-        User(hostUser = false, name = "Agent", rating = 0, numberOfRatings = 0, ratingMedian = 0.0f),
+        User(hostUser = true, name = "Yavsaki", rating = 0),
+        User(hostUser = false, name = "Otis", rating = 0),
+        User(hostUser = false, name = "King", rating = 0),
+        User(hostUser = false, name = "Ameise", rating = 0),
+        User(hostUser = false, name = "Randy", rating = 0),
+        User(hostUser = false, name = "Espresso", rating = 0),
+        User(hostUser = false, name = "Aybogen", rating = 0),
+        User(hostUser = false, name = "KKK", rating = 0),
+        User(hostUser = false, name = "Agent", rating = 0),
     )
 
     var currentRatings by remember { mutableStateOf(mapOf<String, Int>()) }

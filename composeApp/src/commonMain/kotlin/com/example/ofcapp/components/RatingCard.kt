@@ -101,8 +101,6 @@ fun RatingCardPreview() {
         hostUser = false,
         name = "Safak",
         rating = 8,
-        numberOfRatings = 10,
-        ratingMedian = 0.0f
     )
 
     RatingCard(

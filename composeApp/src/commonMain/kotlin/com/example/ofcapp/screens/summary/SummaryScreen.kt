@@ -2,6 +2,7 @@ package com.example.ofcapp.screens.summary
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -141,6 +142,7 @@ fun SummaryScreen(
 
                 else -> {
                     LazyColumn(
+                        contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         items(state.summaryEntries) { summaryEntry ->
