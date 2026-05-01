@@ -25,6 +25,7 @@ sealed interface PollActionState {
 
 data class PollViewState(
     val isVotingActive: Boolean = false,
+    val currentPollId: String? = null,
     val timeLeftSeconds: Int = 0,
     val hasUserVoted: Boolean = false,
     val isVoteStatusResolved: Boolean = false,

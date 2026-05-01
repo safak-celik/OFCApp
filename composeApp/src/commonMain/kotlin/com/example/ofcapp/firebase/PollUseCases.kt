@@ -35,10 +35,21 @@ class FirestorePollRepository : PollRepository {
     private val auth = Firebase.auth
     private val pollDoc = db.collection("sessions").document("current_poll")
     private val roundsCollection = db.collection("poll_rounds")
+    private val summariesCollection = db.collection("poll_summaries")
 
     override suspend fun startPollAsHost(durationMs: Long): Result<Long> = runCatching {
         require(isCurrentUserHostInternal()) {
             "Nur der Host darf eine neue Umfrage starten."
+        }
+
+        val existingPollSnapshot = pollDoc.get()
+        if (existingPollSnapshot.exists) {
+            val existingPollId = resolvePollId(existingPollSnapshot)
+            val existingSummaryExists = summariesCollection.document(existingPollId).get().exists
+            if (!existingSummaryExists) {
+                // Vor dem Start einer neuen Runde die bisherige Runde dauerhaft sichern.
+                persistSummaryForPoll(existingPollId)
+            }
         }
 
         val nowMs = Clock.System.now().toEpochMilliseconds()
@@ -51,6 +62,13 @@ class FirestorePollRepository : PollRepository {
                 "endTime" to endTimeMs,
                 "pollId" to pollId,
                 "hostUid" to HostAuthorizationConfig.HOST_UID
+            )
+        )
+
+        // Parent-Dokument anlegen, damit poll_rounds-Collection-Queries diese Runde finden.
+        roundsCollection.document(pollId).set(
+            mapOf(
+                "createdAt" to nowMs
             )
         )
 
@@ -87,7 +105,62 @@ class FirestorePollRepository : PollRepository {
             "Nur der Host darf die Umfrage beenden."
         }
 
+        val pollSnapshot = pollDoc.get()
+        if (pollSnapshot.exists) {
+            val pollId = resolvePollId(pollSnapshot)
+            persistSummaryForPoll(pollId)
+        }
+
         pollDoc.updateFields { "isActive" to false }
+    }
+
+    private suspend fun persistSummaryForPoll(pollId: String) {
+        val summary = computeSummary(pollId)
+        val summaryData = summary.map { entry ->
+            mapOf(
+                "playerName" to entry.playerName,
+                "ratingCount" to entry.ratingCount,
+                "averageRating" to entry.averageRating
+            )
+        }
+
+        summariesCollection.document(pollId).set(
+            mapOf(
+                "entries" to summaryData,
+                "savedAt" to Clock.System.now().toEpochMilliseconds()
+            )
+        )
+    }
+
+    private suspend fun computeSummary(pollId: String): List<PlayerSummary> {
+        val ratingSnapshots = roundsCollection
+            .document(pollId)
+            .collection("user_ratings")
+            .get()
+
+        val aggregates = mutableMapOf<String, Pair<Int, Int>>()
+        ratingSnapshots.documents.forEach { document ->
+            val ratings = extractRatings(document)
+            ratings.forEach { (playerName, rating) ->
+                val (count, sum) = aggregates[playerName] ?: (0 to 0)
+                aggregates[playerName] = (count + 1) to (sum + rating)
+            }
+        }
+
+        return aggregates
+            .map { (playerName, aggregate) ->
+                val (count, sum) = aggregate
+                PlayerSummary(
+                    playerName = playerName,
+                    ratingCount = count,
+                    averageRating = if (count == 0) 0.0 else sum.toDouble() / count.toDouble()
+                )
+            }
+            .sortedWith(
+                compareByDescending<PlayerSummary> { it.averageRating }
+                    .thenByDescending { it.ratingCount }
+                    .thenBy { it.playerName }
+            )
     }
 
     override suspend fun hasUserVoted(): Result<Boolean> = runCatching {
@@ -113,21 +186,11 @@ class FirestorePollRepository : PollRepository {
     }
 
     override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
-        val pollSnapshot = pollDoc.get()
-        if (!pollSnapshot.exists) return@runCatching emptyList()
-
-        val pollId = resolvePollId(pollSnapshot)
-        val ratingSnapshots = roundsCollection
-            .document(pollId)
-            .collection("user_ratings")
-            .get()
-
+        val allRatings = db.collectionGroup("user_ratings").get()
         val aggregates = mutableMapOf<String, Pair<Int, Int>>()
 
-        ratingSnapshots.documents.forEach { document ->
-            val ratings = runCatching { document.get<Map<String, Int>>("ratings") }
-                .getOrDefault(emptyMap())
-
+        allRatings.documents.forEach { document ->
+            val ratings = extractRatings(document)
             ratings.forEach { (playerName, rating) ->
                 val (count, sum) = aggregates[playerName] ?: (0 to 0)
                 aggregates[playerName] = (count + 1) to (sum + rating)
@@ -148,6 +211,22 @@ class FirestorePollRepository : PollRepository {
                     .thenByDescending { it.ratingCount }
                     .thenBy { it.playerName }
             )
+    }
+
+    private fun extractRatings(document: DocumentSnapshot): Map<String, Int> {
+        runCatching { document.get<Map<String, Int>>("ratings") }
+            .getOrNull()
+            ?.let { return it }
+
+        runCatching { document.get<Map<String, Long>>("ratings") }
+            .getOrNull()
+            ?.let { ratings -> return ratings.mapValues { it.value.toInt() } }
+
+        runCatching { document.get<Map<String, Double>>("ratings") }
+            .getOrNull()
+            ?.let { ratings -> return ratings.mapValues { it.value.toInt() } }
+
+        return emptyMap()
     }
 
     override fun observePollState(): Flow<Result<PollSession>> {
@@ -198,7 +277,7 @@ class StartPollAsHostUseCase(
     }
 
     private companion object {
-        const val DEFAULT_DURATION_MS: Long = 3 * 60 * 1000
+        const val DEFAULT_DURATION_MS: Long = 1 * 60 * 1000
     }
 }
 

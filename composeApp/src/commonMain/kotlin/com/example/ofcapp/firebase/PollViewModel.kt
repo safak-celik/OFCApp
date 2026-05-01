@@ -157,13 +157,15 @@ class PollViewModel(
                 result
                     .onSuccess { pollSession ->
                         if (pollSession.isActive) {
+                            val isNewRound = state.currentPollId != pollSession.pollId
                             // Sofort: Setze isVotingActive, aber resolveHasUserVoted weiterhin async
                             updateState {
                                 copy(
                                     isVotingActive = true,
+                                    currentPollId = pollSession.pollId,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
-                                    summaryEntries = emptyList(),
+                                    summaryEntries = if (isNewRound) emptyList() else summaryEntries,
                                     actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
                                     lastErrorMessage = null
                                 )
@@ -175,6 +177,7 @@ class PollViewModel(
                             updateState {
                                 copy(
                                     isVotingActive = false,
+                                    currentPollId = pollSession.pollId,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = true,
                                     timeLeftSeconds = 0,
