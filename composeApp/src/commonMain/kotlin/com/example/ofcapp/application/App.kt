@@ -13,6 +13,7 @@ import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.summary.SummaryScreen
+import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
 import kotlinx.serialization.Serializable
 
@@ -95,6 +96,7 @@ fun App() {
                 )
             }
             composable<SummaryScreenRoute> {
+                val summaryViewModel = remember { SummaryViewModel() }
                 SummaryScreen(
                     onBack = {
                         navController.popBackStack()
@@ -102,7 +104,7 @@ fun App() {
                     onNavigateToPlayerDetails = { playerName ->
                         navController.navigate(PlayerRatingsDetailRoute(playerName))
                     },
-                    viewModel = pollViewModel
+                    viewModel = summaryViewModel
                 )
             }
             composable<PlayerRatingsDetailRoute> { backStackEntry ->

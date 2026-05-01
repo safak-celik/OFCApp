@@ -15,8 +15,7 @@ class PollViewModel(
     private val endPollUseCase: EndPollUseCase = EndPollUseCase(repository),
     private val resetAllRatingsAsHostUseCase: ResetAllRatingsAsHostUseCase = ResetAllRatingsAsHostUseCase(repository),
     private val hasUserVotedUseCase: HasUserVotedUseCase = HasUserVotedUseCase(repository),
-    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase = IsCurrentUserHostUseCase(repository),
-    private val loadCurrentPollSummaryUseCase: LoadCurrentPollSummaryUseCase = LoadCurrentPollSummaryUseCase(repository)
+    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase = IsCurrentUserHostUseCase(repository)
 ) : BaseViewModel<PollViewState, PollEvent>(
     initialState = PollViewState()
 ) {
@@ -35,7 +34,6 @@ class PollViewModel(
             PollEvent.EndPollAsHost -> endPollAsHost()
             PollEvent.ResetAllRatingsAsHost -> resetAllRatingsAsHost()
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
-            PollEvent.LoadSummary -> loadSummary()
             PollEvent.ConsumeActionState -> consumeActionState()
         }
     }
@@ -130,7 +128,6 @@ class PollViewModel(
             handleResult(PollAction.RESET_RATINGS, result) {
                 updateState {
                     copy(
-                        summaryEntries = emptyList(),
                         hasUserVoted = false,
                         isVoteStatusResolved = true,
                         timeLeftSeconds = 0
@@ -167,25 +164,12 @@ class PollViewModel(
         }
     }
 
-    private fun loadSummary() {
-        viewModelScope.launch {
-            setLoading(PollAction.LOAD_SUMMARY)
-
-            val result = loadCurrentPollSummaryUseCase()
-            handleResult(PollAction.LOAD_SUMMARY, result) { summaryEntries ->
-                updateState { copy(summaryEntries = summaryEntries) }
-            }
-        }
-    }
-
-
     private fun observePollState() {
         viewModelScope.launch {
             observePollStateUseCase().collect { result ->
                 result
                     .onSuccess { pollSession ->
                         if (pollSession.isActive) {
-                            val isNewRound = state.currentPollId != pollSession.pollId
                             // Sofort: Setze isVotingActive, aber resolveHasUserVoted weiterhin async
                             updateState {
                                 copy(
@@ -193,7 +177,6 @@ class PollViewModel(
                                     currentPollId = pollSession.pollId,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
-                                    summaryEntries = if (isNewRound) emptyList() else summaryEntries,
                                     actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
                                     lastErrorMessage = null
                                 )

@@ -34,42 +34,22 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PollAction
-import com.example.ofcapp.firebase.PollActionState
-import com.example.ofcapp.firebase.PollEvent
-import com.example.ofcapp.firebase.PollViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SummaryScreen(
     onBack: () -> Unit,
     onNavigateToPlayerDetails: (String) -> Unit,
-    viewModel: PollViewModel
+    viewModel: SummaryViewModel
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
-    val isLoadingSummary = state.actionState is PollActionState.Loading &&
-        state.actionState.action == PollAction.LOAD_SUMMARY
     val pullToRefreshState = rememberPullToRefreshState()
 
-    LaunchedEffect(Unit) {
-        viewModel.onEvent(PollEvent.LoadSummary)
-    }
-
-    LaunchedEffect(state.actionState) {
-        when (val actionState = state.actionState) {
-            is PollActionState.Failure -> {
-                if (actionState.action == PollAction.LOAD_SUMMARY) {
-                    snackbarHostState.showSnackbar(actionState.message)
-                    viewModel.onEvent(PollEvent.ConsumeActionState)
-                }
-            }
-            is PollActionState.Success -> {
-                if (actionState.action == PollAction.LOAD_SUMMARY) {
-                    viewModel.onEvent(PollEvent.ConsumeActionState)
-                }
-            }
-            else -> Unit
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            viewModel.onEvent(SummaryEvent.ConsumeErrorMessage)
         }
     }
 
@@ -88,8 +68,8 @@ fun SummaryScreen(
     ) { padding ->
         PullToRefreshBox(
             state = pullToRefreshState,
-            isRefreshing = isLoadingSummary,
-            onRefresh = { viewModel.onEvent(PollEvent.LoadSummary) },
+            isRefreshing = state.isLoading,
+            onRefresh = { viewModel.onEvent(SummaryEvent.RefreshSummary) },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
@@ -115,7 +95,7 @@ fun SummaryScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 when {
-                    isLoadingSummary && state.summaryEntries.isEmpty() -> {
+                    state.isLoading && state.summaryEntries.isEmpty() -> {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally
@@ -145,7 +125,7 @@ fun SummaryScreen(
                             Spacer(modifier = Modifier.height(24.dp))
                             PrimaryButton(
                                 text = "Erneut laden",
-                                onClick = { viewModel.onEvent(PollEvent.LoadSummary) },
+                                onClick = { viewModel.onEvent(SummaryEvent.RefreshSummary) },
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
