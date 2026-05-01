@@ -22,6 +22,7 @@ import com.example.ofcapp.firebase.PollViewModel
 @Composable
 fun HomeScreen(
     onNavigateToPoll: () -> Unit,
+    onNavigateToSummary: () -> Unit,
     pollViewModel: PollViewModel
 ) {
     val pollState = pollViewModel.state
@@ -53,6 +54,14 @@ fun HomeScreen(
                 onClick = onNavigateToPoll,
                 enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
                 modifier = Modifier.fillMaxWidth()
+            )
+
+            PrimaryButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = DimensionsImplementation.spacing.spacingS),
+                text = "Ergebnisse ansehen",
+                onClick = onNavigateToSummary
             )
         }
     }

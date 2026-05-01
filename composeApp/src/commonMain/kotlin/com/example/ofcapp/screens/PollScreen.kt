@@ -38,6 +38,7 @@ import com.example.ofcapp.firebase.PollViewModel
 fun PollScreen(
     onBack: () -> Unit,
     onNavigateToSurveyScreen: () -> Unit,
+    onNavigateToSummaryScreen: () -> Unit,
     viewModel: PollViewModel,
 ) {
     val state = viewModel.state
@@ -148,6 +149,12 @@ fun PollScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text("Deine Bewertung wurde gespeichert.")
                 Text("Warte auf die Ergebnisse der anderen...")
+                Spacer(modifier = Modifier.height(24.dp))
+                PrimaryButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = "Ergebnisse ansehen",
+                    onClick = onNavigateToSummaryScreen
+                )
             }
 
             // --- ZUSTAND C: Host steuert laufende Runde ---

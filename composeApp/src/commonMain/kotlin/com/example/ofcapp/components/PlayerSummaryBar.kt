@@ -1,0 +1,97 @@
+package com.example.ofcapp.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.ofcapp.firebase.PlayerSummary
+import kotlin.math.roundToInt
+
+private const val MAX_RATING = 10
+
+
+@Composable
+fun PlayerSummaryBar(summary: PlayerSummary) {
+    val normalizedAverage = (summary.averageRating / MAX_RATING)
+        .coerceIn(0.0, 1.0)
+        .toFloat()
+    val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
+
+    val barColor: Color = when {
+        summary.averageRating < 3.0 -> Color.Red
+        summary.averageRating < 6.0 -> Color.Yellow
+        summary.averageRating <= 10.0 -> Color.Green
+        else -> Color.Black
+    }
+
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = summary.playerName,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                text = "Ø $averageLabel / $MAX_RATING",
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold
+            )
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = "Bewertungen: ${summary.ratingCount}",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(22.dp)
+                .clip(MaterialTheme.shapes.medium)
+                .background(Color(0xFFE3E3E3))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(normalizedAverage)
+                    .height(22.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(barColor)
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun  PlayerSummaryBarPreview() {
+    val sampleSummary = PlayerSummary(
+        playerName = "Safak",
+        averageRating = 7.3,
+        ratingCount = 15
+    )
+    PlayerSummaryBar(summary = sampleSummary)
+}

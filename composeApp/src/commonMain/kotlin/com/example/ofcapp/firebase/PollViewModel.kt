@@ -14,7 +14,8 @@ class PollViewModel(
     private val observePollStateUseCase: ObservePollStateUseCase = ObservePollStateUseCase(repository),
     private val endPollUseCase: EndPollUseCase = EndPollUseCase(repository),
     private val hasUserVotedUseCase: HasUserVotedUseCase = HasUserVotedUseCase(repository),
-    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase = IsCurrentUserHostUseCase(repository)
+    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase = IsCurrentUserHostUseCase(repository),
+    private val loadCurrentPollSummaryUseCase: LoadCurrentPollSummaryUseCase = LoadCurrentPollSummaryUseCase(repository)
 ) : BaseViewModel<PollViewState, PollEvent>(
     initialState = PollViewState()
 ) {
@@ -32,6 +33,7 @@ class PollViewModel(
             PollEvent.StartPollAsHost -> startPollAsHost()
             PollEvent.EndPollAsHost -> endPollAsHost()
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
+            PollEvent.LoadSummary -> loadSummary()
             PollEvent.ConsumeActionState -> consumeActionState()
         }
     }
@@ -138,6 +140,17 @@ class PollViewModel(
         }
     }
 
+    private fun loadSummary() {
+        viewModelScope.launch {
+            setLoading(PollAction.LOAD_SUMMARY)
+
+            val result = loadCurrentPollSummaryUseCase()
+            handleResult(PollAction.LOAD_SUMMARY, result) { summaryEntries ->
+                updateState { copy(summaryEntries = summaryEntries) }
+            }
+        }
+    }
+
     private fun observePollState() {
         viewModelScope.launch {
             observePollStateUseCase().collect { result ->
@@ -150,6 +163,7 @@ class PollViewModel(
                                     isVotingActive = true,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
+                                    summaryEntries = emptyList(),
                                     actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
                                     lastErrorMessage = null
                                 )

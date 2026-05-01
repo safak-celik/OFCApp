@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.PollScreen
+import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.survey.SurveyScreen
 import kotlinx.serialization.Serializable
 
@@ -20,6 +21,9 @@ data object PollScreenRoute
 
 @Serializable
 data object SurveyScreenRoute
+
+@Serializable
+data object SummaryScreenRoute
 
 @Composable
 fun App() {
@@ -36,6 +40,9 @@ fun App() {
                     onNavigateToPoll = {
                         navController.navigate(PollScreenRoute)
                     },
+                    onNavigateToSummary = {
+                        navController.navigate(SummaryScreenRoute)
+                    },
                     pollViewModel = pollViewModel
                 )
             }
@@ -46,6 +53,11 @@ fun App() {
                     },
                     onNavigateToSurveyScreen = {
                         navController.navigate(SurveyScreenRoute) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onNavigateToSummaryScreen = {
+                        navController.navigate(SummaryScreenRoute) {
                             launchSingleTop = true
                         }
                     },
@@ -64,6 +76,22 @@ fun App() {
                             }
                             launchSingleTop = true
                         }
+                    },
+                    onNavigateToSummaryScreen = {
+                        navController.navigate(SummaryScreenRoute) {
+                            popUpTo(SurveyScreenRoute) {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
+                    },
+                    viewModel = pollViewModel
+                )
+            }
+            composable<SummaryScreenRoute> {
+                SummaryScreen(
+                    onBack = {
+                        navController.popBackStack()
                     },
                     viewModel = pollViewModel
                 )

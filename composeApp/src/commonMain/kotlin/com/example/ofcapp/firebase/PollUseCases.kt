@@ -26,6 +26,7 @@ interface PollRepository {
     suspend fun endPoll(): Result<Unit>
     suspend fun hasUserVoted(): Result<Boolean>
     suspend fun isCurrentUserHost(): Result<Boolean>
+    suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>>
     fun observePollState(): Flow<Result<PollSession>>
 }
 
@@ -109,6 +110,44 @@ class FirestorePollRepository : PollRepository {
 
     override suspend fun isCurrentUserHost(): Result<Boolean> = runCatching {
         isCurrentUserHostInternal()
+    }
+
+    override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
+        val pollSnapshot = pollDoc.get()
+        if (!pollSnapshot.exists) return@runCatching emptyList()
+
+        val pollId = resolvePollId(pollSnapshot)
+        val ratingSnapshots = roundsCollection
+            .document(pollId)
+            .collection("user_ratings")
+            .get()
+
+        val aggregates = mutableMapOf<String, Pair<Int, Int>>()
+
+        ratingSnapshots.documents.forEach { document ->
+            val ratings = runCatching { document.get<Map<String, Int>>("ratings") }
+                .getOrDefault(emptyMap())
+
+            ratings.forEach { (playerName, rating) ->
+                val (count, sum) = aggregates[playerName] ?: (0 to 0)
+                aggregates[playerName] = (count + 1) to (sum + rating)
+            }
+        }
+
+        aggregates
+            .map { (playerName, aggregate) ->
+                val (count, sum) = aggregate
+                PlayerSummary(
+                    playerName = playerName,
+                    ratingCount = count,
+                    averageRating = if (count == 0) 0.0 else sum.toDouble() / count.toDouble()
+                )
+            }
+            .sortedWith(
+                compareByDescending<PlayerSummary> { it.averageRating }
+                    .thenByDescending { it.ratingCount }
+                    .thenBy { it.playerName }
+            )
     }
 
     override fun observePollState(): Flow<Result<PollSession>> {
@@ -202,3 +241,12 @@ class ObservePollStateUseCase(
         return repository.observePollState()
     }
 }
+
+class LoadCurrentPollSummaryUseCase(
+    private val repository: PollRepository
+) {
+    suspend operator fun invoke(): Result<List<PlayerSummary>> {
+        return repository.loadCurrentPollSummary()
+    }
+}
+

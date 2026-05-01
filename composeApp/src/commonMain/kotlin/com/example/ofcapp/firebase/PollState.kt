@@ -6,8 +6,15 @@ enum class PollAction {
     START_POLL,
     SUBMIT_RATINGS,
     OBSERVE_POLL,
-    END_POLL
+    END_POLL,
+    LOAD_SUMMARY
 }
+
+data class PlayerSummary(
+    val playerName: String,
+    val ratingCount: Int,
+    val averageRating: Double
+)
 
 sealed interface PollActionState {
     data object Idle : PollActionState
@@ -23,6 +30,7 @@ data class PollViewState(
     val isVoteStatusResolved: Boolean = false,
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
+    val summaryEntries: List<PlayerSummary> = emptyList(),
     val actionState: PollActionState = PollActionState.Idle,
     val lastErrorMessage: String? = null
 ) : BaseViewState

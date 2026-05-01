@@ -48,6 +48,7 @@ import com.example.ofcapp.firebase.PollViewModel
 fun SurveyScreen(
     onBack: () -> Unit,
     onNavigateToPollScreen: () -> Unit,
+    onNavigateToSummaryScreen: () -> Unit,
     viewModel: PollViewModel
 ) {
     val state = viewModel.state
@@ -94,11 +95,11 @@ fun SurveyScreen(
                 when (actionState.action) {
                     PollAction.SUBMIT_RATINGS -> {
                         snackbarHostState.showSnackbar("Bewertungen gespeichert")
-                        onNavigateToPollScreen()
+                        onNavigateToSummaryScreen()
                     }
                     PollAction.END_POLL -> {
                         snackbarHostState.showSnackbar("Umfrage beendet")
-                        onNavigateToPollScreen()
+                        onNavigateToSummaryScreen()
                     }
                     else -> Unit
                 }
@@ -167,8 +168,8 @@ fun SurveyScreen(
                 )
                 Spacer(modifier = Modifier.height(32.dp))
                 PrimaryButton(
-                    text = "Zurück zur Umfrage",
-                    onClick = { onNavigateToPollScreen() },
+                    text = "Ergebnisse ansehen",
+                    onClick = { onNavigateToSummaryScreen() },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
