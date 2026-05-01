@@ -268,21 +268,22 @@ private fun RatingEntryCard(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
+        Column(
+            modifier = Modifier
+                .padding(12.dp)
+                .fillMaxWidth()
+        ) {
             Text(
-                text = "${entry.rating}/10 Punkte",
+                text = "Bewertung am: ${formatEuropeanDateTime(entry.createdAtMs)}",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Zeit: ${formatEuropeanDateTime(entry.createdAtMs)}",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Text(
-                text = "Umfrage: ${entry.pollId.ifBlank { "unbekannt" }}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                text = "${entry.rating}/10",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.End)
             )
         }
     }

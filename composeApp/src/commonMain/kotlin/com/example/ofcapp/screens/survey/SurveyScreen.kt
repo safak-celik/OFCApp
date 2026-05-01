@@ -188,6 +188,7 @@ fun SurveyScreen(
 
                 LazyColumn(
                     modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                     contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
                 ) {
                     items(otherUsers) { user ->
