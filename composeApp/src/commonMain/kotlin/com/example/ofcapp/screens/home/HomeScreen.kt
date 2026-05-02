@@ -21,6 +21,7 @@ import com.example.ofcapp.firebase.PollViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
+    playerName: String,
     onNavigateToPoll: () -> Unit,
     onNavigateToSummary: () -> Unit,
     onNavigateToOtisStats: () -> Unit,
@@ -44,7 +45,7 @@ fun HomeScreen(
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = "Willkommen bei der OFC Player Rating App!",
+                text = "Willkommen $playerName bei der OFC Player Rating App!",
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.headlineMedium,
                 modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingL)

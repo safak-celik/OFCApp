@@ -89,6 +89,7 @@ fun App() {
             }
             composable<HomeScreenRoute> {
                 HomeScreen(
+                    playerName = loginState.selectedPlayer,
                     onNavigateToPoll = {
                         navController.navigate(PollScreenRoute)
                     },
