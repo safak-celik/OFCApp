@@ -179,7 +179,7 @@ private fun WinDrawLossPieChart(
 
     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
-            text = "Wins/Draws/Looses Verteilung",
+            text = "Statistiken",
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
