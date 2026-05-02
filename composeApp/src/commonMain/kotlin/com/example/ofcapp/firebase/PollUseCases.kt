@@ -1,5 +1,6 @@
 package com.example.ofcapp.firebase
 
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.auth.LoginSessionStore
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
@@ -13,11 +14,12 @@ import kotlin.time.Clock
 data class PollSession(
     val isActive: Boolean,
     val endTimeMs: Long,
-    val pollId: String
+    val pollId: String,
+    val selectedParticipants: List<String>
 )
 
 interface PollRepository {
-    suspend fun startPollAsHost(durationMs: Long): Result<Long>
+    suspend fun startPollAsHost(durationMs: Long, selectedParticipants: List<String>): Result<Long>
     suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit>
     suspend fun endPoll(): Result<Unit>
     suspend fun resetAllRatingsAsHost(): Result<Unit>
@@ -35,9 +37,17 @@ class FirestorePollRepository : PollRepository {
     private val roundsCollection = db.collection("poll_rounds")
     private val summariesCollection = db.collection("poll_summaries")
 
-    override suspend fun startPollAsHost(durationMs: Long): Result<Long> = runCatching {
+    override suspend fun startPollAsHost(durationMs: Long, selectedParticipants: List<String>): Result<Long> = runCatching {
         require(isCurrentUserHostInternal()) {
             "Nur der Host darf eine neue Umfrage starten."
+        }
+        val normalizedSelectedParticipants = selectedParticipants
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .filter { it in PlayerDirectory.players }
+        require(normalizedSelectedParticipants.isNotEmpty()) {
+            "Bitte waehle mindestens einen Teilnehmer fuer die Umfrage aus."
         }
 
         val existingPollSnapshot = pollDoc.get()
@@ -59,14 +69,16 @@ class FirestorePollRepository : PollRepository {
                 "isActive" to true,
                 "endTime" to endTimeMs,
                 "pollId" to pollId,
-                "hostUid" to (LoginSessionStore.currentSession?.playerName ?: ensureUserId())
+                "hostUid" to (LoginSessionStore.currentSession?.playerName ?: ensureUserId()),
+                "selectedParticipants" to normalizedSelectedParticipants
             )
         )
 
         // Parent-Dokument anlegen, damit poll_rounds-Collection-Queries diese Runde finden.
         roundsCollection.document(pollId).set(
             mapOf(
-                "createdAt" to nowMs
+                "createdAt" to nowMs,
+                "selectedParticipants" to normalizedSelectedParticipants
             )
         )
 
@@ -299,7 +311,15 @@ class FirestorePollRepository : PollRepository {
                     val isActive = snapshot.get<Boolean>("isActive")
                     val endTimeMs = snapshot.get<Long>("endTime")
                     val pollId = resolvePollId(snapshot)
-                    Result.success(PollSession(isActive = isActive, endTimeMs = endTimeMs, pollId = pollId))
+                    val selectedParticipants = extractSelectedParticipants(snapshot)
+                    Result.success(
+                        PollSession(
+                            isActive = isActive,
+                            endTimeMs = endTimeMs,
+                            pollId = pollId,
+                            selectedParticipants = selectedParticipants
+                        )
+                    )
                 }
             }
             .catch { throwable ->
@@ -311,6 +331,19 @@ class FirestorePollRepository : PollRepository {
         return runCatching { snapshot.get<String>("pollId") }
             .getOrElse { snapshot.id }
             .ifBlank { snapshot.id }
+    }
+
+    private fun extractSelectedParticipants(snapshot: DocumentSnapshot): List<String> {
+        runCatching { snapshot.get<List<String>>("selectedParticipants") }
+            .getOrNull()
+            ?.let { participants ->
+                return participants
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .distinct()
+            }
+
+        return PlayerDirectory.players
     }
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
@@ -353,8 +386,11 @@ class FirestorePollRepository : PollRepository {
 class StartPollAsHostUseCase(
     private val repository: PollRepository
 ) {
-    suspend operator fun invoke(durationMs: Long = DEFAULT_DURATION_MS): Result<Long> {
-        return repository.startPollAsHost(durationMs)
+    suspend operator fun invoke(
+        durationMs: Long = DEFAULT_DURATION_MS,
+        selectedParticipants: List<String>
+    ): Result<Long> {
+        return repository.startPollAsHost(durationMs, selectedParticipants)
     }
 
     private companion object {

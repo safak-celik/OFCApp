@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,9 +15,10 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 
 @Composable
 fun PollHostControlScreen(
-    isStartLoading: Boolean,
+    selectedParticipantsCount: Int,
+    totalParticipantsCount: Int,
     isResetLoading: Boolean,
-    onStartPoll: () -> Unit,
+    onOpenParticipantSelection: () -> Unit,
     onResetRatings: () -> Unit
 ) {
     Column(
@@ -32,16 +32,16 @@ fun PollHostControlScreen(
         Text("Host-Modus aktiv", style = MaterialTheme.typography.bodyMedium)
         Spacer(modifier = Modifier.height(8.dp))
 
-        if (isStartLoading) {
-            CircularProgressIndicator()
-            Spacer(modifier = Modifier.height(16.dp))
-        }
-
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = "Als Host: Neue Runde starten (3 Min)",
-            enabled = !isStartLoading,
-            onClick = onStartPoll
+            text = "Teilnehmer waehlen & Runde starten",
+            onClick = onOpenParticipantSelection
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Text(
+            text = "Ausgewaehlt: $selectedParticipantsCount von $totalParticipantsCount Nutzern",
+            style = MaterialTheme.typography.bodyMedium
         )
 
         Spacer(modifier = Modifier.height(8.dp))

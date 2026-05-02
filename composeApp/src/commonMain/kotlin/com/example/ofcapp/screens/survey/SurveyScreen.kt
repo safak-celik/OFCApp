@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -116,6 +117,22 @@ fun SurveyScreen(
                     isVotingActive = state.isVotingActive,
                     timeLeftSeconds = state.timeLeftSeconds,
                     onNavigateToSummaryScreen = onNavigateToSummaryScreen
+                )
+            }
+            else if (!state.isCurrentUserEligibleForCurrentPoll) {
+                Text(
+                    text = "Du bist fuer diese Umfrage nicht freigeschaltet.",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = "Nur die vom Host ausgewaehlten Nutzer duerfen an dieser Runde teilnehmen.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
                 )
             }
             // --- ABSTIMMUNGS-FORM: Umfrage läuft und User hat noch nicht abgestimmt ---

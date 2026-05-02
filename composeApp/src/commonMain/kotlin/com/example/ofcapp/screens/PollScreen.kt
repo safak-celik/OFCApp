@@ -27,7 +27,6 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
-import com.example.ofcapp.firebase.PollUiStage
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.poll.PollHostControlScreen
 import com.example.ofcapp.screens.poll.PollHostRunningScreen
@@ -37,6 +36,7 @@ import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
 @Composable
 fun PollScreen(
     onBack: () -> Unit,
+    onNavigateToParticipantSelection: () -> Unit,
     onNavigateToSurveyScreen: () -> Unit,
     onNavigateToSummaryScreen: () -> Unit,
     viewModel: PollViewModel,
@@ -44,8 +44,6 @@ fun PollScreen(
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val isStartLoading = state.actionState is PollActionState.Loading &&
-        state.actionState.action == PollAction.START_POLL
     val isEndLoading = state.actionState is PollActionState.Loading &&
         state.actionState.action == PollAction.END_POLL
     val isResetLoading = state.actionState is PollActionState.Loading &&
@@ -55,10 +53,6 @@ fun PollScreen(
         when (val actionState = state.actionState) {
             is PollActionState.Success -> {
                 when (actionState.action) {
-                    PollAction.START_POLL -> {
-                        snackbarHostState.showSnackbar("Umfrage gestartet")
-                        onNavigateToSurveyScreen()
-                    }
                     PollAction.SUBMIT_RATINGS -> {
                         snackbarHostState.showSnackbar("Bewertung erfolgreich gespeichert")
                     }
@@ -81,8 +75,19 @@ fun PollScreen(
     }
 
     // Alle Nutzer (inkl. Host) gehen bei aktiver Runde zur Abstimmung, wenn sie noch nicht abgestimmt haben.
-    LaunchedEffect(state.isVotingActive, state.isVoteStatusResolved, state.hasUserVoted) {
-        if (state.isVotingActive && state.isVoteStatusResolved && !state.hasUserVoted) {
+    LaunchedEffect(
+        state.isVotingActive,
+        state.isVoteStatusResolved,
+        state.hasUserVoted,
+        state.isCurrentUserHost,
+        state.isCurrentUserSelectedParticipant
+    ) {
+        if (
+            state.isVotingActive &&
+            state.isVoteStatusResolved &&
+            !state.hasUserVoted &&
+            state.isCurrentUserSelectedParticipant
+        ) {
             onNavigateToSurveyScreen()
         }
     }
@@ -112,34 +117,59 @@ fun PollScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            when (state.uiStage) {
-                PollUiStage.HOST_PERMISSION_LOADING -> {
+            when {
+                !state.isHostStatusResolved -> {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(8.dp))
                     Text("Pruefe Host-Berechtigung...")
                 }
 
-                PollUiStage.HOST_IDLE_CONTROL -> {
+                !state.isVotingActive && state.isCurrentUserHost -> {
                     PollHostControlScreen(
-                        isStartLoading = isStartLoading,
+                        selectedParticipantsCount = state.selectedParticipants.size,
+                        totalParticipantsCount = state.availableParticipants.size,
                         isResetLoading = isResetLoading,
-                        onStartPoll = { viewModel.onEvent(PollEvent.StartPollAsHost) },
+                        onOpenParticipantSelection = onNavigateToParticipantSelection,
                         onResetRatings = { viewModel.onEvent(PollEvent.ResetAllRatingsAsHost) }
                     )
                 }
 
-                PollUiStage.VOTE_SUBMITTED_WAITING -> {
+                state.hasUserVoted -> {
                     PollVoteSubmittedWaitingScreen(
                         onNavigateToSummaryScreen = onNavigateToSummaryScreen
                     )
                 }
 
-                PollUiStage.HOST_ACTIVE_CONTROL -> {
+                state.isVotingActive && state.isCurrentUserHost -> {
                     PollHostRunningScreen(
                         timeLeftSeconds = state.timeLeftSeconds,
                         isEndLoading = isEndLoading,
                         onEndPoll = { viewModel.onEvent(PollEvent.EndPollAsHost) }
                     )
+                }
+
+                !state.isVotingActive -> {
+                    Text(
+                        "Warte auf den Host...",
+                        style = androidx.compose.material3.MaterialTheme.typography.headlineLarge
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Die Umfrage hat noch nicht begonnen oder ist bereits beendet.")
+                }
+
+                !state.isVoteStatusResolved -> {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Pruefe deinen Abstimmungsstatus...")
+                }
+
+                !state.isCurrentUserSelectedParticipant -> {
+                    Text(
+                        "Du bist fuer diese Umfrage nicht freigeschaltet.",
+                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Nur die vom Host ausgewaehlten Nutzer koennen an dieser Runde teilnehmen.")
                 }
             }
         }

@@ -33,9 +33,40 @@ class PollViewModel(
             PollEvent.StartPollAsHost -> startPollAsHost()
             PollEvent.EndPollAsHost -> endPollAsHost()
             PollEvent.ResetAllRatingsAsHost -> resetAllRatingsAsHost()
+            is PollEvent.ToggleParticipantSelection -> toggleParticipantSelection(event.playerName)
+            PollEvent.SelectAllParticipants -> selectAllParticipants()
+            PollEvent.ClearParticipantSelection -> clearParticipantSelection()
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
             PollEvent.ConsumeActionState -> consumeActionState()
         }
+    }
+
+    private fun toggleParticipantSelection(playerName: String) {
+        if (!state.isCurrentUserHost || state.isVotingActive) return
+
+        val normalizedName = playerName.trim()
+        if (normalizedName.isEmpty() || normalizedName !in state.availableParticipants) return
+
+        updateState {
+            val updatedParticipants = if (normalizedName in selectedParticipants) {
+                selectedParticipants - normalizedName
+            } else {
+                (selectedParticipants + normalizedName)
+                    .distinct()
+                    .sortedBy { participant -> availableParticipants.indexOf(participant) }
+            }
+            copy(selectedParticipants = updatedParticipants)
+        }
+    }
+
+    private fun selectAllParticipants() {
+        if (!state.isCurrentUserHost || state.isVotingActive) return
+        updateState { copy(selectedParticipants = availableParticipants) }
+    }
+
+    private fun clearParticipantSelection() {
+        if (!state.isCurrentUserHost || state.isVotingActive) return
+        updateState { copy(selectedParticipants = emptyList()) }
     }
 
     private fun resolveHostStatus() {
@@ -90,7 +121,15 @@ class PollViewModel(
 
             setLoading(PollAction.START_POLL)
 
-            val result = startPollAsHostUseCase()
+            if (state.selectedParticipants.isEmpty()) {
+                updateFailureState(
+                    PollAction.START_POLL,
+                    IllegalStateException("Bitte waehle mindestens einen Teilnehmer fuer die Umfrage aus.")
+                )
+                return@launch
+            }
+
+            val result = startPollAsHostUseCase(selectedParticipants = state.selectedParticipants)
             handleResult(action = PollAction.START_POLL, result = result) { endTimeMs ->
                 println("Umfrage erfolgreich gestartet bis: $endTimeMs")
             }
@@ -173,6 +212,7 @@ class PollViewModel(
                             // Sofort: Setze isVotingActive, aber resolveHasUserVoted weiterhin async
                             updateState {
                                 copy(
+                                    selectedParticipants = pollSession.selectedParticipants,
                                     isVotingActive = true,
                                     currentPollId = pollSession.pollId,
                                     hasUserVoted = false,
@@ -187,6 +227,7 @@ class PollViewModel(
                         } else {
                             updateState {
                                 copy(
+                                    selectedParticipants = pollSession.selectedParticipants,
                                     isVotingActive = false,
                                     currentPollId = pollSession.pollId,
                                     hasUserVoted = false,

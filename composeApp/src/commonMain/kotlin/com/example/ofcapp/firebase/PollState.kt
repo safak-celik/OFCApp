@@ -1,5 +1,7 @@
 package com.example.ofcapp.firebase
 
+import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewState
 
 enum class PollAction {
@@ -31,14 +33,10 @@ sealed interface PollActionState {
     data class Failure(val action: PollAction, val message: String) : PollActionState
 }
 
-enum class PollUiStage {
-    HOST_PERMISSION_LOADING,
-    HOST_IDLE_CONTROL,
-    VOTE_SUBMITTED_WAITING,
-    HOST_ACTIVE_CONTROL
-}
-
 data class PollViewState(
+    val currentPlayerName: String = LoginSessionStore.currentSession?.playerName.orEmpty(),
+    val availableParticipants: List<String> = PlayerDirectory.players,
+    val selectedParticipants: List<String> = PlayerDirectory.players,
     val isVotingActive: Boolean = false,
     val currentPollId: String? = null,
     val timeLeftSeconds: Int = 0,
@@ -49,12 +47,7 @@ data class PollViewState(
     val actionState: PollActionState = PollActionState.Idle,
     val lastErrorMessage: String? = null
 ) : BaseViewState {
-    val uiStage: PollUiStage
-        get() = when {
-            !isHostStatusResolved -> PollUiStage.HOST_PERMISSION_LOADING
-            !isVotingActive && isCurrentUserHost -> PollUiStage.HOST_IDLE_CONTROL
-            hasUserVoted -> PollUiStage.VOTE_SUBMITTED_WAITING
-            isCurrentUserHost -> PollUiStage.HOST_ACTIVE_CONTROL
-            else -> PollUiStage.HOST_PERMISSION_LOADING
-        }
+    val isCurrentUserSelectedParticipant: Boolean
+        get() = currentPlayerName.isNotBlank() && currentPlayerName in selectedParticipants
+
 }

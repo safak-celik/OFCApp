@@ -3,6 +3,7 @@ package com.example.ofcapp.screens.survey
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.User.User
 import com.example.ofcapp.auth.FirebaseLoginRepository
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.LoginRepository
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
@@ -31,10 +32,10 @@ class SurveyScreenViewModel(
 
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
-    private var loggedInPlayerName: String? = null
+    private var loggedInPlayerName: String? = LoginSessionStore.currentSession?.playerName
 
     init {
-        loadSurveyUsers()
+        restoreLoggedInPlayer()
         resolveHostStatus()
         observePollState()
     }
@@ -57,30 +58,22 @@ class SurveyScreenViewModel(
         }
     }
 
-    private fun loadSurveyUsers() {
+    private fun restoreLoggedInPlayer() {
         viewModelScope.launch {
             loginRepository.restoreSession()
                 .onSuccess { session ->
                     loggedInPlayerName = session?.playerName
-                    val users = buildSurveyUsers(loggedInPlayerName)
-                    val validNames = users.mapTo(mutableSetOf()) { it.name }
-
-                    updateState {
-                        copy(
-                            users = users,
-                            currentRatings = currentRatings.filterKeys { key -> key in validNames }
-                        )
-                    }
+                    syncUsersForAllowedParticipants(state.allowedParticipantNames, state.isVotingActive)
                 }
                 .onFailure {
-                    val users = buildSurveyUsers(excludedPlayer = null)
-                    updateState { copy(users = users) }
+                    loggedInPlayerName = null
+                    syncUsersForAllowedParticipants(state.allowedParticipantNames, state.isVotingActive)
                 }
         }
     }
 
-    private fun buildSurveyUsers(excludedPlayer: String?): List<User> {
-        return PlayerDirectory.players
+    private fun buildSurveyUsers(participantNames: List<String>, excludedPlayer: String?): List<User> {
+        return participantNames
             .filterNot { it == excludedPlayer }
             .map { playerName ->
                 User(
@@ -89,6 +82,28 @@ class SurveyScreenViewModel(
                     rating = 0
                 )
             }
+    }
+
+    private fun syncUsersForAllowedParticipants(participantNames: List<String>, isVotingActive: Boolean) {
+        val normalizedParticipants = participantNames
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+
+        val users = buildSurveyUsers(normalizedParticipants, loggedInPlayerName)
+        val validNames = users.mapTo(mutableSetOf()) { it.name }
+        val isEligible = !isVotingActive || (
+            loggedInPlayerName != null && loggedInPlayerName in normalizedParticipants
+        )
+
+        updateState {
+            copy(
+                users = users,
+                allowedParticipantNames = normalizedParticipants,
+                isCurrentUserEligibleForCurrentPoll = isEligible,
+                currentRatings = currentRatings.filterKeys { key -> key in validNames }
+            )
+        }
     }
 
     private fun resolveHostStatus() {
@@ -119,28 +134,45 @@ class SurveyScreenViewModel(
             observePollStateUseCase().collect { result ->
                 result
                     .onSuccess { pollSession ->
+                        val selectedParticipants = pollSession.selectedParticipants
                         if (pollSession.isActive) {
                             val isNewRound = state.currentPollId != pollSession.pollId
+                            val users = buildSurveyUsers(selectedParticipants, loggedInPlayerName)
+                            val validNames = users.mapTo(mutableSetOf()) { it.name }
+                            val isEligible = loggedInPlayerName != null && loggedInPlayerName in selectedParticipants
                             updateState {
                                 copy(
+                                    users = users,
+                                    allowedParticipantNames = selectedParticipants,
                                     isVotingActive = true,
                                     currentPollId = pollSession.pollId,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
-                                    currentRatings = if (isNewRound) emptyMap() else currentRatings,
+                                    isCurrentUserEligibleForCurrentPoll = isEligible,
+                                    currentRatings = if (isNewRound) {
+                                        emptyMap()
+                                    } else {
+                                        currentRatings.filterKeys { key -> key in validNames }
+                                    },
                                     snackbarMessage = null
                                 )
                             }
                             resolveHasUserVoted()
                             startLocalCountdown(pollSession.endTimeMs)
                         } else {
+                            val users = buildSurveyUsers(selectedParticipants, loggedInPlayerName)
+                            val validNames = users.mapTo(mutableSetOf()) { it.name }
                             updateState {
                                 copy(
+                                    users = users,
+                                    allowedParticipantNames = selectedParticipants,
                                     isVotingActive = false,
                                     currentPollId = pollSession.pollId,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = true,
+                                    isCurrentUserEligibleForCurrentPoll = true,
                                     timeLeftSeconds = 0,
+                                    currentRatings = currentRatings.filterKeys { key -> key in validNames },
                                     isSubmitLoading = false,
                                     isEndLoading = false
                                 )
@@ -222,6 +254,13 @@ class SurveyScreenViewModel(
         if (state.isVotingActive && state.hasUserVoted) {
             updateState {
                 copy(snackbarMessage = "Du hast bereits abgestimmt. Bitte warte bis der Timer abgelaufen ist.")
+            }
+            return
+        }
+
+        if (state.isVotingActive && !state.isCurrentUserEligibleForCurrentPoll) {
+            updateState {
+                copy(snackbarMessage = "Du bist fuer diese Umfrage nicht freigeschaltet.")
             }
             return
         }

@@ -22,6 +22,7 @@ import com.example.ofcapp.screens.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.login.LoginScreen
 import com.example.ofcapp.screens.login.LoginViewModel
+import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
@@ -33,6 +34,9 @@ data object HomeScreenRoute
 
 @Serializable
 data object PollScreenRoute
+
+@Serializable
+data object PollParticipantSelectionRoute
 
 @Serializable
 data object SurveyScreenRoute
@@ -107,6 +111,11 @@ fun App() {
                     onBack = {
                         navController.popBackStack()
                     },
+                    onNavigateToParticipantSelection = {
+                        navController.navigate(PollParticipantSelectionRoute) {
+                            launchSingleTop = true
+                        }
+                    },
                     onNavigateToSurveyScreen = {
                         navController.navigate(SurveyScreenRoute) {
                             launchSingleTop = true
@@ -114,6 +123,22 @@ fun App() {
                     },
                     onNavigateToSummaryScreen = {
                         navController.navigate(SummaryScreenRoute) {
+                            launchSingleTop = true
+                        }
+                    },
+                    viewModel = pollViewModel
+                )
+            }
+            composable<PollParticipantSelectionRoute> {
+                PollParticipantSelectionScreen(
+                    onBack = {
+                        navController.popBackStack()
+                    },
+                    onPollStarted = {
+                        navController.navigate(SurveyScreenRoute) {
+                            popUpTo(PollParticipantSelectionRoute) {
+                                inclusive = true
+                            }
                             launchSingleTop = true
                         }
                     },
