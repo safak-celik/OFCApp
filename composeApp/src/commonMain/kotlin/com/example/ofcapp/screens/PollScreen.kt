@@ -32,7 +32,6 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.poll.PollHostControlScreen
 import com.example.ofcapp.screens.poll.PollHostRunningScreen
 import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
-import com.example.ofcapp.screens.poll.PollWaitingForHostScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -127,10 +126,6 @@ fun PollScreen(
                         onStartPoll = { viewModel.onEvent(PollEvent.StartPollAsHost) },
                         onResetRatings = { viewModel.onEvent(PollEvent.ResetAllRatingsAsHost) }
                     )
-                }
-
-                PollUiStage.USER_IDLE_WAITING -> {
-                    PollWaitingForHostScreen()
                 }
 
                 PollUiStage.VOTE_SUBMITTED_WAITING -> {

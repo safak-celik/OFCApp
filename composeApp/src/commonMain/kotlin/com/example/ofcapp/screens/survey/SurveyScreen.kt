@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -104,29 +103,19 @@ fun SurveyScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
+            if (state.navigationTarget == SurveyNavigationTarget.SUMMARY_SCREEN) {
+                CircularProgressIndicator()
+                Spacer(modifier = Modifier.height(12.dp))
+                Text("Weiterleitung zu den Ergebnissen...")
+                return@Column
+            }
+
             // --- DANK-SCREEN: Umfrage beendet oder User hat abgestimmt ---
             if (state.shouldShowThankYouState) {
-                Text(
-                    "Vielen Dank für deine Bewertung!",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    "Deine Stimme wurde gezählt.",
-                    style = MaterialTheme.typography.bodyLarge
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    if (state.isVotingActive) "Warte auf die Ergebnisse..." else "Die Abstimmung ist beendet.",
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(modifier = Modifier.height(32.dp))
-                PrimaryButton(
-                    text = "Ergebnisse ansehen",
-                    onClick = { onNavigateToSummaryScreen() },
-                    modifier = Modifier.fillMaxWidth()
+                SurveyThankYouScreen(
+                    isVotingActive = state.isVotingActive,
+                    timeLeftSeconds = state.timeLeftSeconds,
+                    onNavigateToSummaryScreen = onNavigateToSummaryScreen
                 )
             }
             // --- ABSTIMMUNGS-FORM: Umfrage läuft und User hat noch nicht abgestimmt ---

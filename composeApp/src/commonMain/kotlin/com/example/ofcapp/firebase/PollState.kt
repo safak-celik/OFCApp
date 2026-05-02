@@ -34,7 +34,6 @@ sealed interface PollActionState {
 enum class PollUiStage {
     HOST_PERMISSION_LOADING,
     HOST_IDLE_CONTROL,
-    USER_IDLE_WAITING,
     VOTE_SUBMITTED_WAITING,
     HOST_ACTIVE_CONTROL
 }
@@ -54,9 +53,8 @@ data class PollViewState(
         get() = when {
             !isHostStatusResolved -> PollUiStage.HOST_PERMISSION_LOADING
             !isVotingActive && isCurrentUserHost -> PollUiStage.HOST_IDLE_CONTROL
-            !isVotingActive -> PollUiStage.USER_IDLE_WAITING
             hasUserVoted -> PollUiStage.VOTE_SUBMITTED_WAITING
             isCurrentUserHost -> PollUiStage.HOST_ACTIVE_CONTROL
-            else -> PollUiStage.USER_IDLE_WAITING
+            else -> PollUiStage.HOST_PERMISSION_LOADING
         }
 }
