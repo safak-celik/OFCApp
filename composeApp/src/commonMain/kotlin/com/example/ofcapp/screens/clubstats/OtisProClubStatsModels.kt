@@ -17,6 +17,13 @@ data class OtisProClubStats(
     val players: List<String> = emptyList()
 )
 
+data class OtisProClubPlayerStats(
+    val playerName: String,
+    val matches: Int,
+    val goals: Int,
+    val assists: Int
+)
+
 internal object OtisProClubStatsParser {
     private const val CLUB_ID = "454995"
 
@@ -62,6 +69,67 @@ internal object OtisProClubStatsParser {
         return names.toList()
     }
 
+    fun parsePlayerStats(rawJson: String, playerName: String): OtisProClubPlayerStats? {
+        val normalizedPlayerName = playerName.trim().lowercase()
+        if (normalizedPlayerName.isEmpty()) return null
+
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
+        val playerNode = findPlayerNode(root, normalizedPlayerName) ?: return null
+
+        val matches = findInt(
+            playerNode,
+            setOf("gamesPlayed", "matchesPlayed", "games", "matches", "appearances")
+        ) ?: 0
+        val goals = findInt(playerNode, setOf("goals", "goal")) ?: 0
+        val assists = findInt(playerNode, setOf("assists", "assist")) ?: 0
+
+        return OtisProClubPlayerStats(
+            playerName = playerName,
+            matches = matches,
+            goals = goals,
+            assists = assists
+        )
+    }
+
+    fun parsePlayerStatsFromHtml(rawHtml: String, playerName: String): OtisProClubPlayerStats? {
+        val normalizedPlayerName = playerName.trim()
+        if (normalizedPlayerName.isEmpty()) return null
+
+        val escapedPlayerName = Regex.escape(normalizedPlayerName)
+        val compactHtml = rawHtml.replace("\n", " ").replace("\r", " ")
+
+        val rowMatch = Regex(
+            pattern = "(?i)(<tr[^>]*>.*?$escapedPlayerName.*?</tr>)"
+        ).find(compactHtml)?.groupValues?.getOrNull(1)
+
+        val listItemMatch = Regex(
+            pattern = "(?i)(<li[^>]*>.*?$escapedPlayerName.*?</li>)"
+        ).find(compactHtml)?.groupValues?.getOrNull(1)
+
+        val genericMatch = Regex(
+            pattern = "(?i)([^<]{0,120}$escapedPlayerName[^<]{0,220})"
+        ).find(compactHtml)?.groupValues?.getOrNull(1)
+
+        val context = rowMatch ?: listItemMatch ?: genericMatch ?: return null
+
+        val numbers = Regex("\\d+").findAll(context)
+            .map { it.value.toIntOrNull() }
+            .filterNotNull()
+            .toList()
+        if (numbers.isEmpty()) return null
+
+        val matches = numbers.getOrElse(0) { 0 }
+        val goals = numbers.getOrElse(1) { 0 }
+        val assists = numbers.getOrElse(2) { 0 }
+
+        return OtisProClubPlayerStats(
+            playerName = normalizedPlayerName,
+            matches = matches,
+            goals = goals,
+            assists = assists
+        )
+    }
+
     private fun findClubNode(element: JsonElement): JsonElement? {
         return when (element) {
             is JsonObject -> {
@@ -72,6 +140,26 @@ internal object OtisProClubStatsParser {
                 }
             }
             is JsonArray -> element.firstNotNullOfOrNull(::findClubNode)
+            else -> null
+        }
+    }
+
+    private fun findPlayerNode(element: JsonElement, normalizedPlayerName: String): JsonElement? {
+        return when (element) {
+            is JsonObject -> {
+                val hasPlayerName = element.any { (key, value) ->
+                    key.lowercase() in MEMBER_NAME_KEYS &&
+                        (value as? JsonPrimitive)?.contentOrNull
+                            ?.trim()
+                            ?.lowercase() == normalizedPlayerName
+                }
+                if (hasPlayerName) {
+                    element
+                } else {
+                    element.values.firstNotNullOfOrNull { child -> findPlayerNode(child, normalizedPlayerName) }
+                }
+            }
+            is JsonArray -> element.firstNotNullOfOrNull { child -> findPlayerNode(child, normalizedPlayerName) }
             else -> null
         }
     }

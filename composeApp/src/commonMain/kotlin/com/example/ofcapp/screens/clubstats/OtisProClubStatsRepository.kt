@@ -11,6 +11,7 @@ import io.ktor.http.isSuccess
 interface OtisProClubStatsRepository {
     suspend fun loadStats(): Result<OtisProClubStats>
     suspend fun loadPlayerNames(): Result<List<String>>
+    suspend fun loadPlayerStats(playerName: String): Result<OtisProClubPlayerStats>
 }
 
 class EaOtisProClubStatsRepository(
@@ -78,6 +79,51 @@ class EaOtisProClubStatsRepository(
         } else {
             OtisProClubStatsParser.parseMemberNamesFromHtml(htmlResponse.bodyAsText())
         }
+    }
+
+    override suspend fun loadPlayerStats(playerName: String): Result<OtisProClubPlayerStats> = runCatching {
+        val normalizedPlayerName = playerName.trim()
+        require(normalizedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
+
+        val jsonStats = runCatching {
+            val membersResponse = httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
+                url {
+                    parameters.append("platform", "common-gen5")
+                    parameters.append("clubId", "454995")
+                }
+                applyEaHeaders()
+            }
+
+            if (!membersResponse.status.isSuccess()) {
+                null
+            } else {
+                OtisProClubStatsParser.parsePlayerStats(
+                    rawJson = membersResponse.bodyAsText(),
+                    playerName = normalizedPlayerName
+                )
+            }
+        }.getOrNull()
+
+        if (jsonStats != null) {
+            return@runCatching jsonStats
+        }
+
+        val htmlResponse = httpClient.get("https://www.ea.com/de-de/games/ea-sports-fc/clubs/member-list") {
+            url {
+                parameters.append("clubId", "454995")
+                parameters.append("platform", "common-gen5")
+            }
+            applyEaHeaders()
+        }
+
+        if (!htmlResponse.status.isSuccess()) {
+            throw IllegalStateException("Spielerstatistiken konnten nicht geladen werden (HTTP ${htmlResponse.status.value}).")
+        }
+
+        OtisProClubStatsParser.parsePlayerStatsFromHtml(
+            rawHtml = htmlResponse.bodyAsText(),
+            playerName = normalizedPlayerName
+        ) ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders() {

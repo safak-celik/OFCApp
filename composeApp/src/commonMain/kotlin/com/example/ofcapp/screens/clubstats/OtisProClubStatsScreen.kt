@@ -2,6 +2,7 @@ package com.example.ofcapp.screens.clubstats
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,11 +18,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,12 +43,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OtisProClubStatsScreen(
     onBack: () -> Unit,
+    onNavigateToPlayerDetails: (String) -> Unit,
     viewModel: OtisProClubStatsViewModel
 ) {
     val state = viewModel.state
@@ -133,15 +138,31 @@ fun OtisProClubStatsScreen(
                     Spacer(modifier = Modifier.height(20.dp))
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            StatsCard(title = "Spiele", value = stats.totalMatches.toString(), modifier = Modifier.weight(1f))
+                            StatsCard(
+                                title = "Spiele",
+                                value = stats.totalMatches.toString(),
+                                modifier = Modifier.weight(1f)
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
-                            StatsCard(title = "Siege", value = stats.wins.toString(), modifier = Modifier.weight(1f))
+                            StatsCard(
+                                title = "Siege",
+                                value = stats.wins.toString(),
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            StatsCard(title = "Remis", value = stats.draws.toString(), modifier = Modifier.weight(1f))
+                            StatsCard(
+                                title = "Remis",
+                                value = stats.draws.toString(),
+                                modifier = Modifier.weight(1f)
+                            )
                             Spacer(modifier = Modifier.width(8.dp))
-                            StatsCard(title = "Niederlagen", value = stats.losses.toString(), modifier = Modifier.weight(1f))
+                            StatsCard(
+                                title = "Niederlagen",
+                                value = stats.losses.toString(),
+                                modifier = Modifier.weight(1f)
+                            )
                         }
                     }
                     Spacer(modifier = Modifier.height(20.dp))
@@ -150,6 +171,68 @@ fun OtisProClubStatsScreen(
                         draws = stats.draws,
                         losses = stats.losses
                     )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    ClubPlayersSection(
+                        players = stats.players,
+                        onPlayerSelected = { playerName ->
+                            onNavigateToPlayerDetails(playerName)
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClubPlayersSection(
+    players: List<String>,
+    onPlayerSelected: (String) -> Unit
+) {
+    Text(
+        text = "Spielerliste",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+
+    if (players.isEmpty()) {
+        Text(
+            text = "Spielernamen sind aktuell nicht verfügbar.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        return
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = DimensionsImplementation.spacing.spacingS),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            players.forEachIndexed { index, playerName ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { onPlayerSelected(playerName) }
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(text = playerName, style = MaterialTheme.typography.bodyLarge)
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = Color.Black
+                    )
+                }
+
+                if (index < players.lastIndex) {
+                    HorizontalDivider()
                 }
             }
         }
@@ -276,13 +359,17 @@ fun StatsCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
+                modifier = Modifier.fillMaxWidth(),
                 text = title,
+                textAlign = TextAlign.Start,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
+                modifier = Modifier.fillMaxWidth(),
                 text = value,
+                textAlign = TextAlign.Start,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold
             )
