@@ -75,7 +75,7 @@ class LoginViewModel(
     private fun submitLogin() {
         if (!state.canSubmit) {
             updateState {
-                copy(errorMessage = "Bitte Nutzer waehlen und 6-stelliges Kennwort eingeben.")
+                copy(errorMessage = "Bitte Nutzer wählen und 6-stelliges Kennwort eingeben.")
             }
             return
         }

@@ -98,7 +98,7 @@ fun PlayerRatingsDetailScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Keine gespeicherten Bewertungen fuer ${state.playerName} vorhanden.",
+                        text = "Keine gespeicherten Bewertungen für ${state.playerName} vorhanden.",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )

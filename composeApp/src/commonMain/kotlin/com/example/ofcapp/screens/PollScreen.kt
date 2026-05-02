@@ -60,7 +60,7 @@ fun PollScreen(
                         snackbarHostState.showSnackbar("Umfrage beendet")
                     }
                     PollAction.RESET_RATINGS -> {
-                        snackbarHostState.showSnackbar("Alle Bewertungen wurden geloescht")
+                        snackbarHostState.showSnackbar("Alle Bewertungen wurden gelöscht")
                     }
                     else -> Unit
                 }
@@ -121,7 +121,7 @@ fun PollScreen(
                 !state.isHostStatusResolved -> {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Pruefe Host-Berechtigung...")
+                    Text("Prüfe Host-Berechtigung...")
                 }
 
                 !state.isVotingActive && state.isCurrentUserHost -> {
@@ -160,16 +160,16 @@ fun PollScreen(
                 !state.isVoteStatusResolved -> {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Pruefe deinen Abstimmungsstatus...")
+                    Text("Prüfe deinen Abstimmungsstatus...")
                 }
 
                 !state.isCurrentUserSelectedParticipant -> {
                     Text(
-                        "Du bist fuer diese Umfrage nicht freigeschaltet.",
+                        "Du bist für diese Umfrage nicht freigeschaltet.",
                         style = androidx.compose.material3.MaterialTheme.typography.headlineSmall
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Nur die vom Host ausgewaehlten Nutzer koennen an dieser Runde teilnehmen.")
+                    Text("Nur die vom Host ausgewählten Nutzer können an dieser Runde teilnehmen.")
                 }
             }
         }

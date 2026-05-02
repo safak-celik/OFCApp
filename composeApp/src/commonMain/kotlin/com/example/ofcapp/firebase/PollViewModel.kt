@@ -124,7 +124,7 @@ class PollViewModel(
             if (state.selectedParticipants.isEmpty()) {
                 updateFailureState(
                     PollAction.START_POLL,
-                    IllegalStateException("Bitte waehle mindestens einen Teilnehmer fuer die Umfrage aus.")
+                    IllegalStateException("Bitte wähle mindestens einen Teilnehmer für die Umfrage aus.")
                 )
                 return@launch
             }
@@ -157,7 +157,7 @@ class PollViewModel(
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     PollAction.RESET_RATINGS,
-                    IllegalStateException("Nur der Host darf alle Bewertungen loeschen.")
+                    IllegalStateException("Nur der Host darf alle Bewertungen löschen.")
                 )
                 return@launch
             }

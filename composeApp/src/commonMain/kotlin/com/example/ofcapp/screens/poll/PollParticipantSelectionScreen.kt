@@ -72,7 +72,7 @@ fun PollParticipantSelectionScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Teilnehmer auswaehlen") },
+                title = { Text("Teilnehmer auswählen") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -91,7 +91,7 @@ fun PollParticipantSelectionScreen(
                 )
         ) {
             Text(
-                text = "Waehle vor dem Start aus, welche Nutzer an dieser Umfrage teilnehmen duerfen.",
+                text = "Wähle vor dem Start aus, welche Nutzer an dieser Umfrage teilnehmen dürfen.",
                 style = MaterialTheme.typography.bodyMedium
             )
             Spacer(modifier = Modifier.height(16.dp))

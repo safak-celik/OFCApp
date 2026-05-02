@@ -19,7 +19,7 @@ fun SurveyThankYouScreen(
     onNavigateToSummaryScreen: () -> Unit
 ) {
     Text(
-        "Vielen Dank fuer deine Bewertung!",
+        "Vielen Dank für deine Bewertung!",
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center
@@ -27,7 +27,7 @@ fun SurveyThankYouScreen(
     Spacer(modifier = Modifier.height(16.dp))
 
     Text(
-        "Deine Stimme wurde gezaehlt.",
+        "Deine Stimme wurde gezählt.",
         style = MaterialTheme.typography.bodyLarge
     )
     Spacer(modifier = Modifier.height(8.dp))

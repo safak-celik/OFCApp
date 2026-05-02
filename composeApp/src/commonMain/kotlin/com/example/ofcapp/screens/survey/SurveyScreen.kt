@@ -121,7 +121,7 @@ fun SurveyScreen(
             }
             else if (!state.isCurrentUserEligibleForCurrentPoll) {
                 Text(
-                    text = "Du bist fuer diese Umfrage nicht freigeschaltet.",
+                    text = "Du bist für diese Umfrage nicht freigeschaltet.",
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -130,7 +130,7 @@ fun SurveyScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "Nur die vom Host ausgewaehlten Nutzer duerfen an dieser Runde teilnehmen.",
+                    text = "Nur die vom Host ausgewählten Nutzer dürfen an dieser Runde teilnehmen.",
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center
                 )

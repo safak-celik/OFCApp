@@ -260,7 +260,7 @@ class SurveyScreenViewModel(
 
         if (state.isVotingActive && !state.isCurrentUserEligibleForCurrentPoll) {
             updateState {
-                copy(snackbarMessage = "Du bist fuer diese Umfrage nicht freigeschaltet.")
+                copy(snackbarMessage = "Du bist für diese Umfrage nicht freigeschaltet.")
             }
             return
         }

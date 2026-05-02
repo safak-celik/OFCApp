@@ -39,7 +39,7 @@ class FirebaseLoginRepository : LoginRepository {
         require(playerName.trim().isNotEmpty()) { "Unbekannter Nutzer." }
 
         val expectedPassword = PlayerDirectory.passwordFor(playerName)
-            ?: throw IllegalStateException("Kein Passwort fuer $playerName hinterlegt. Bitte Host kontaktieren.")
+            ?: throw IllegalStateException("Kein Passwort für $playerName hinterlegt. Bitte Host kontaktieren.")
 
         require(password == expectedPassword) {
             "Falsches Kennwort für $playerName."
@@ -67,7 +67,7 @@ class FirebaseLoginRepository : LoginRepository {
         auth.currentUser?.uid?.let { return it }
         auth.signInAnonymously()
         return auth.currentUser?.uid
-            ?: throw IllegalStateException("Kein eingeloggter User verfuegbar.")
+            ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
     }
 }
 

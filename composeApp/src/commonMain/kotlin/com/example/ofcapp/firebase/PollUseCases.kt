@@ -47,7 +47,7 @@ class FirestorePollRepository : PollRepository {
             .distinct()
             .filter { it in PlayerDirectory.players }
         require(normalizedSelectedParticipants.isNotEmpty()) {
-            "Bitte waehle mindestens einen Teilnehmer fuer die Umfrage aus."
+            "Bitte wähle mindestens einen Teilnehmer für die Umfrage aus."
         }
 
         val existingPollSnapshot = pollDoc.get()
@@ -126,7 +126,7 @@ class FirestorePollRepository : PollRepository {
 
     override suspend fun resetAllRatingsAsHost(): Result<Unit> = runCatching {
         require(isCurrentUserHostInternal()) {
-            "Nur der Host darf alle Bewertungen loeschen."
+            "Nur der Host darf alle Bewertungen löschen."
         }
 
         // Erst alle Vote-Dokumente global loeschen (auch verwaiste Dokumente ohne Parent).
@@ -379,7 +379,7 @@ class FirestorePollRepository : PollRepository {
 
         auth.signInAnonymously()
         return auth.currentUser?.uid
-            ?: throw IllegalStateException("Kein eingeloggter User verfuegbar.")
+            ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
     }
 }
 

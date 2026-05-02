@@ -26,7 +26,7 @@ fun PollHostRunningScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Host-Runde laeuft: ${timeLeftSeconds}s",
+            text = "Host-Runde läuft: ${timeLeftSeconds}s",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )

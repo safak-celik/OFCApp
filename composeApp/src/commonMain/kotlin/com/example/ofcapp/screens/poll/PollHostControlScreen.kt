@@ -34,13 +34,13 @@ fun PollHostControlScreen(
 
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = "Teilnehmer waehlen & Runde starten",
+            text = "Teilnehmer wählen & Runde starten",
             onClick = onOpenParticipantSelection
         )
 
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "Ausgewaehlt: $selectedParticipantsCount von $totalParticipantsCount Nutzern",
+            text = "Ausgewählt: $selectedParticipantsCount von $totalParticipantsCount Nutzern",
             style = MaterialTheme.typography.bodyMedium
         )
 
@@ -48,7 +48,7 @@ fun PollHostControlScreen(
 
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = if (isResetLoading) "Loesche Bewertungen..." else "Als Host: Alle Bewertungen loeschen",
+            text = if (isResetLoading) "Lösche Bewertungen..." else "Als Host: Alle Bewertungen löschen",
             enabled = !isResetLoading,
             onClick = onResetRatings
         )
