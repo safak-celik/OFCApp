@@ -52,7 +52,7 @@ fun HomeScreen(
             )
 
             PrimaryButton(
-                text = "Zur Umfrage",
+                text = if (pollState.isCurrentUserHost && !pollState.isVotingActive) " Umfrage starten" else "An einer Umfrage teilnehmen",
                 onClick = onNavigateToPoll,
                 enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
                 modifier = Modifier.fillMaxWidth()
