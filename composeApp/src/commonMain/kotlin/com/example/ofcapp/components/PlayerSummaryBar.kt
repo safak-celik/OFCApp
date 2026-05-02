@@ -40,6 +40,7 @@ private const val MAX_RATING = 10
 @Composable
 fun PlayerSummaryBar(
     summary: PlayerSummary,
+    place: Int,
     isHighlighted: Boolean = false,
     onClick: () -> Unit,
 ) {
@@ -90,7 +91,7 @@ fun PlayerSummaryBar(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = summary.playerName,
+                    text = "$place. ${summary.playerName}",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -136,5 +137,5 @@ fun PlayerSummaryBarPreview() {
         averageRating = 7.3,
         ratingCount = 15
     )
-    PlayerSummaryBar(summary = sampleSummary, isHighlighted = true, onClick = {})
+    PlayerSummaryBar(summary = sampleSummary, isHighlighted = true, onClick = {}, place = 1)
 }

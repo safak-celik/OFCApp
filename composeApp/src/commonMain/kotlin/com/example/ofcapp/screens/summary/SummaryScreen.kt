@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -137,14 +137,20 @@ fun SummaryScreen(
                             contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            items(
+                            // Nutze itemsIndexed statt items
+                            itemsIndexed(
                                 items = state.summaryEntries,
-                                key = { summaryEntry -> summaryEntry.playerName }
-                            ) { summaryEntry ->
+                                key = { _, summaryEntry -> summaryEntry.playerName }
+                            ) { index, summaryEntry -> // Hier erhältst du den Index
                                 PlayerSummaryBar(
                                     summary = summaryEntry,
-                                    isHighlighted = summaryEntry.playerName.equals(currentPlayerName, ignoreCase = true),
-                                    onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) }
+                                    isHighlighted = summaryEntry.playerName.equals(
+                                        currentPlayerName,
+                                        ignoreCase = true
+                                    ),
+                                    onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) },
+                                    // Da Indizes bei 0 starten, rechnest du für den "Platz" meist + 1
+                                    place = index + 1
                                 )
                             }
                         }
@@ -154,6 +160,7 @@ fun SummaryScreen(
         }
     }
 }
+
 
 
 
