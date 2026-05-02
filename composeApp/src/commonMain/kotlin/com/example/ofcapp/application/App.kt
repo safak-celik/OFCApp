@@ -68,7 +68,7 @@ fun App() {
         }
 
         val navController = rememberNavController()
-        val pollViewModel = remember(loginState.selectedPlayer) { PollViewModel() }
+        val pollViewModel = remember(loginState.isLoggedIn, loginState.selectedPlayer) { PollViewModel() }
 
         NavHost(
             navController = navController,
