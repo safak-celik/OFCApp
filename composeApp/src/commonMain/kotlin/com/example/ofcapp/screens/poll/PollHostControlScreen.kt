@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 
@@ -26,7 +27,10 @@ fun PollHostControlScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text("Warte auf den Host...", style = MaterialTheme.typography.headlineLarge)
-        Text("Die Umfrage hat noch nicht begonnen oder ist bereits beendet.")
+        Text(
+            "Die Umfrage hat noch nicht begonnen oder ist bereits beendet.",
+            textAlign = TextAlign.Center
+        )
 
         Spacer(modifier = Modifier.height(24.dp))
         Text("Host-Modus aktiv", style = MaterialTheme.typography.bodyMedium)

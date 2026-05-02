@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import kotlin.math.roundToInt
@@ -126,7 +127,8 @@ fun OtisProClubStatsScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Gesamtübersicht der Club-Historie aus EA Sports FC Clubs.",
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(20.dp))
                     Column(modifier = Modifier.fillMaxWidth()) {

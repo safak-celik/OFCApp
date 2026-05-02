@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
@@ -45,9 +46,9 @@ fun PollScreen(
     val snackbarHostState = remember { SnackbarHostState() }
 
     val isEndLoading = state.actionState is PollActionState.Loading &&
-        state.actionState.action == PollAction.END_POLL
+            state.actionState.action == PollAction.END_POLL
     val isResetLoading = state.actionState is PollActionState.Loading &&
-        state.actionState.action == PollAction.RESET_RATINGS
+            state.actionState.action == PollAction.RESET_RATINGS
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -56,20 +57,25 @@ fun PollScreen(
                     PollAction.SUBMIT_RATINGS -> {
                         snackbarHostState.showSnackbar("Bewertung erfolgreich gespeichert")
                     }
+
                     PollAction.END_POLL -> {
                         snackbarHostState.showSnackbar("Umfrage beendet")
                     }
+
                     PollAction.RESET_RATINGS -> {
                         snackbarHostState.showSnackbar("Alle Bewertungen wurden gelöscht")
                     }
+
                     else -> Unit
                 }
                 viewModel.onEvent(PollEvent.ConsumeActionState)
             }
+
             is PollActionState.Failure -> {
                 snackbarHostState.showSnackbar(actionState.message)
                 viewModel.onEvent(PollEvent.ConsumeActionState)
             }
+
             else -> Unit
         }
     }
@@ -154,7 +160,10 @@ fun PollScreen(
                         style = androidx.compose.material3.MaterialTheme.typography.headlineLarge
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Die Umfrage hat noch nicht begonnen oder ist bereits beendet.")
+                    Text(
+                        "Die Umfrage hat noch nicht begonnen oder ist bereits beendet.",
+                        textAlign = TextAlign.Center
+                    )
                 }
 
                 !state.isVoteStatusResolved -> {
