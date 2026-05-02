@@ -1,8 +1,14 @@
 package com.example.ofcapp.application
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -14,6 +20,8 @@ import com.example.ofcapp.screens.clubstats.OtisProClubStatsViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.details.PlayerRatingsDetailViewModel
+import com.example.ofcapp.screens.login.LoginScreen
+import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
@@ -38,16 +46,47 @@ data class PlayerRatingsDetailRoute(val playerName: String)
 @Serializable
 data object OtisProClubStatsRoute
 
+@Serializable
+data object LoginScreenRoute
+
 @Composable
 fun App() {
     MaterialTheme {
+        val loginViewModel = remember { LoginViewModel() }
+        val loginState = loginViewModel.state
+
+        if (!loginState.isSessionResolved) {
+            Surface(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Session wird geladen...")
+                }
+            }
+            return@MaterialTheme
+        }
+
         val navController = rememberNavController()
-        val pollViewModel = remember { PollViewModel() }
+        val pollViewModel = remember(loginState.selectedPlayer) { PollViewModel() }
 
         NavHost(
             navController = navController,
-            startDestination = HomeScreenRoute
+            startDestination = if (loginState.isLoggedIn) HomeScreenRoute else LoginScreenRoute
         ) {
+            composable<LoginScreenRoute> {
+                LoginScreen(
+                    viewModel = loginViewModel,
+                    onLoginSuccess = {
+                        navController.navigate(HomeScreenRoute) {
+                            popUpTo(LoginScreenRoute) {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
             composable<HomeScreenRoute> {
                 HomeScreen(
                     onNavigateToPoll = {

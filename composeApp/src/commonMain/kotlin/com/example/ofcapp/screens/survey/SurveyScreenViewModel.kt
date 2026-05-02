@@ -1,6 +1,10 @@
 package com.example.ofcapp.screens.survey
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.User.User
+import com.example.ofcapp.auth.FirebaseLoginRepository
+import com.example.ofcapp.auth.LoginRepository
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.firebase.EndPollUseCase
 import com.example.ofcapp.firebase.FirestorePollRepository
@@ -16,6 +20,7 @@ import kotlin.time.Clock
 
 class SurveyScreenViewModel(
     private val repository: PollRepository = FirestorePollRepository(),
+    private val loginRepository: LoginRepository = FirebaseLoginRepository(),
     private val submitRatingsUseCase: SubmitRatingsUseCase = SubmitRatingsUseCase(repository),
     private val observePollStateUseCase: ObservePollStateUseCase = ObservePollStateUseCase(repository),
     private val endPollUseCase: EndPollUseCase = EndPollUseCase(repository),
@@ -26,8 +31,10 @@ class SurveyScreenViewModel(
 
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
+    private var loggedInPlayerName: String? = null
 
     init {
+        loadSurveyUsers()
         resolveHostStatus()
         observePollState()
     }
@@ -43,9 +50,45 @@ class SurveyScreenViewModel(
     }
 
     private fun updateRating(playerName: String, rating: Int) {
+        if (playerName == loggedInPlayerName) return
+
         updateState {
             copy(currentRatings = currentRatings + (playerName to rating))
         }
+    }
+
+    private fun loadSurveyUsers() {
+        viewModelScope.launch {
+            loginRepository.restoreSession()
+                .onSuccess { session ->
+                    loggedInPlayerName = session?.playerName
+                    val users = buildSurveyUsers(loggedInPlayerName)
+                    val validNames = users.mapTo(mutableSetOf()) { it.name }
+
+                    updateState {
+                        copy(
+                            users = users,
+                            currentRatings = currentRatings.filterKeys { key -> key in validNames }
+                        )
+                    }
+                }
+                .onFailure {
+                    val users = buildSurveyUsers(excludedPlayer = null)
+                    updateState { copy(users = users) }
+                }
+        }
+    }
+
+    private fun buildSurveyUsers(excludedPlayer: String?): List<User> {
+        return PlayerDirectory.players
+            .filterNot { it == excludedPlayer }
+            .map { playerName ->
+                User(
+                    hostUser = PlayerDirectory.isHost(playerName),
+                    name = playerName,
+                    rating = 0
+                )
+            }
     }
 
     private fun resolveHostStatus() {
@@ -197,7 +240,20 @@ class SurveyScreenViewModel(
         }
 
         viewModelScope.launch {
-            val result = submitRatingsUseCase(state.currentRatings)
+            val ratingsWithoutSelf = state.currentRatings
+                .filterKeys { ratedPlayer -> ratedPlayer != loggedInPlayerName }
+
+            if (ratingsWithoutSelf.isEmpty()) {
+                updateState {
+                    copy(
+                        isSubmitLoading = false,
+                        snackbarMessage = "Bitte bewerte mindestens einen anderen Spieler."
+                    )
+                }
+                return@launch
+            }
+
+            val result = submitRatingsUseCase(ratingsWithoutSelf)
             result
                 .onSuccess {
                     updateState {

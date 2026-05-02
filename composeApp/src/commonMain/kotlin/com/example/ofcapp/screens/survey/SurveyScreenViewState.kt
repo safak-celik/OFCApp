@@ -30,7 +30,7 @@ data class SurveyScreenViewState(
         get() = !isVotingActive || (isVotingActive && hasUserVoted)
 
     companion object {
-        fun empty(users: List<User> = defaultSurveyUsers()): SurveyScreenViewState {
+        fun empty(users: List<User> = emptyList()): SurveyScreenViewState {
             return SurveyScreenViewState(
                 users = users,
                 currentRatings = emptyMap(),
@@ -45,20 +45,6 @@ data class SurveyScreenViewState(
                 isEndLoading = false,
                 snackbarMessage = null,
                 navigationTarget = null
-            )
-        }
-
-        private fun defaultSurveyUsers(): List<User> {
-            return listOf(
-                User(hostUser = true, name = "Yavsaki", rating = 0),
-                User(hostUser = false, name = "Otis", rating = 0),
-                User(hostUser = false, name = "King", rating = 0),
-                User(hostUser = false, name = "Ameise", rating = 0),
-                User(hostUser = false, name = "Randy", rating = 0),
-                User(hostUser = false, name = "Espresso", rating = 0),
-                User(hostUser = false, name = "Aybogen", rating = 0),
-                User(hostUser = false, name = "KKK", rating = 0),
-                User(hostUser = false, name = "Agent", rating = 0)
             )
         }
     }

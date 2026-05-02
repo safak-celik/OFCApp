@@ -1,5 +1,6 @@
 package com.example.ofcapp.firebase
 
+import com.example.ofcapp.auth.LoginSessionStore
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.DocumentSnapshot
@@ -8,11 +9,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
-
-object HostAuthorizationConfig {
-    // Trage hier DEINE Firebase UID ein.
-    const val HOST_UID: String = "lIcWcaE817POjwuzuZ9J2bAfnPk2"
-}
 
 data class PollSession(
     val isActive: Boolean,
@@ -63,7 +59,7 @@ class FirestorePollRepository : PollRepository {
                 "isActive" to true,
                 "endTime" to endTimeMs,
                 "pollId" to pollId,
-                "hostUid" to HostAuthorizationConfig.HOST_UID
+                "hostUid" to (LoginSessionStore.currentSession?.playerName ?: ensureUserId())
             )
         )
 
@@ -318,11 +314,31 @@ class FirestorePollRepository : PollRepository {
     }
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
-        if (HostAuthorizationConfig.HOST_UID.isBlank()) {
+        LoginSessionStore.currentSession?.let { session ->
+            return session.isHost
+        }
+
+        val userId = ensureUserId()
+        val sessionSnapshot = db.collection("app_sessions").document(userId).get()
+        if (!sessionSnapshot.exists) {
             return false
         }
-        val userId = ensureUserId()
-        return userId == HostAuthorizationConfig.HOST_UID
+
+        val playerName = runCatching { sessionSnapshot.get<String>("playerName") }
+            .getOrNull()
+            .orEmpty()
+            .trim()
+        if (playerName.isEmpty()) {
+            return false
+        }
+
+        val isHost = runCatching { sessionSnapshot.get<Boolean>("isHost") }
+            .getOrDefault(false)
+        LoginSessionStore.currentSession = com.example.ofcapp.auth.LoginSession(
+            playerName = playerName,
+            isHost = isHost
+        )
+        return isHost
     }
 
     private suspend fun ensureUserId(): String {

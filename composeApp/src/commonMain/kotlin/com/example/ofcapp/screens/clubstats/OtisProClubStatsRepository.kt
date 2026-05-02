@@ -1,5 +1,4 @@
 package com.example.ofcapp.screens.clubstats
-
 import io.ktor.client.HttpClient
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
@@ -11,6 +10,7 @@ import io.ktor.http.isSuccess
 
 interface OtisProClubStatsRepository {
     suspend fun loadStats(): Result<OtisProClubStats>
+    suspend fun loadPlayerNames(): Result<List<String>>
 }
 
 class EaOtisProClubStatsRepository(
@@ -39,7 +39,13 @@ class EaOtisProClubStatsRepository(
         val payload = response.bodyAsText()
         val baseStats = OtisProClubStatsParser.parse(payload)
 
-        val playerNames = runCatching {
+        val playerNames = loadPlayerNames().getOrDefault(emptyList())
+
+        baseStats.copy(players = playerNames)
+    }
+
+    override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
+        val jsonPlayers = runCatching {
             val membersResponse = httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
                 url {
                     parameters.append("platform", "common-gen5")
@@ -55,7 +61,23 @@ class EaOtisProClubStatsRepository(
             }
         }.getOrDefault(emptyList())
 
-        baseStats.copy(players = playerNames)
+        if (jsonPlayers.isNotEmpty()) {
+            return@runCatching jsonPlayers
+        }
+
+        val htmlResponse = httpClient.get("https://www.ea.com/de-de/games/ea-sports-fc/clubs/member-list") {
+            url {
+                parameters.append("clubId", "454995")
+                parameters.append("platform", "common-gen5")
+            }
+            applyEaHeaders()
+        }
+
+        if (!htmlResponse.status.isSuccess()) {
+            emptyList()
+        } else {
+            OtisProClubStatsParser.parseMemberNamesFromHtml(htmlResponse.bodyAsText())
+        }
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders() {

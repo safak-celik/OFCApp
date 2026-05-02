@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.components.buttons.PrimaryButton
 import kotlin.math.roundToInt
 
@@ -158,19 +159,14 @@ fun OtisProClubStatsScreen(
 
 @Composable
 private fun ClubPlayersSection(players: List<String>) {
+    val effectivePlayers = players.ifEmpty { PlayerDirectory.players }
+
     Text(
         text = "Spielerliste",
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold
     )
     Spacer(modifier = Modifier.height(8.dp))
-    if (players.isEmpty()) {
-        Text(
-            text = "Spielernamen sind aktuell nicht verfügbar (EA-Endpunkt liefert/erlaubt diese Daten derzeit nicht zuverlässig).",
-            style = MaterialTheme.typography.bodyMedium
-        )
-        return
-    }
 
     Column(
         modifier = Modifier
@@ -178,7 +174,7 @@ private fun ClubPlayersSection(players: List<String>) {
             .padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        players.forEachIndexed { index, player ->
+        effectivePlayers.forEachIndexed { index, player ->
             Text(
                 text = "${index + 1}. $player",
                 style = MaterialTheme.typography.bodyMedium

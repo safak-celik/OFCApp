@@ -47,6 +47,21 @@ internal object OtisProClubStatsParser {
         return names.toList()
     }
 
+    fun parseMemberNamesFromHtml(rawHtml: String): List<String> {
+        val names = linkedSetOf<String>()
+
+        HTML_NAME_REGEXES.forEach { regex ->
+            regex.findAll(rawHtml).forEach { match ->
+                val parsed = match.groupValues.getOrNull(1).orEmpty().trim()
+                if (parsed.isNotEmpty() && parsed.length <= 32 && parsed.lowercase() !in IGNORED_NAMES) {
+                    names += parsed
+                }
+            }
+        }
+
+        return names.toList()
+    }
+
     private fun findClubNode(element: JsonElement): JsonElement? {
         return when (element) {
             is JsonObject -> {
@@ -113,6 +128,16 @@ internal object OtisProClubStatsParser {
     private val MEMBER_NAME_KEYS = setOf(
         "name", "membername", "memberName", "personaName", "proName", "playerName"
     )
+
+    private val HTML_NAME_REGEXES = listOf(
+        Regex("\\\"memberName\\\"\\s*:\\s*\\\"([^\\\"]+)\\\""),
+        Regex("\\\"personaName\\\"\\s*:\\s*\\\"([^\\\"]+)\\\""),
+        Regex("\\\"proName\\\"\\s*:\\s*\\\"([^\\\"]+)\\\""),
+        Regex("\\\"playerName\\\"\\s*:\\s*\\\"([^\\\"]+)\\\""),
+        Regex("data-player-name=\\\"([^\\\"]+)\\\""),
+        Regex("<span[^>]*class=\\\"[^\\\"]*member[^\\\"]*\\\"[^>]*>([^<]+)</span>")
+    )
+
     private val IGNORED_NAMES = setOf("otis pro club")
 }
 
