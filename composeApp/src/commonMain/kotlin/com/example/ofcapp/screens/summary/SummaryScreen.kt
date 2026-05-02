@@ -38,6 +38,7 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SummaryScreen(
+    currentPlayerName: String,
     onBack: () -> Unit,
     onNavigateToPlayerDetails: (String) -> Unit,
     viewModel: SummaryViewModel
@@ -142,6 +143,7 @@ fun SummaryScreen(
                             ) { summaryEntry ->
                                 PlayerSummaryBar(
                                     summary = summaryEntry,
+                                    isHighlighted = summaryEntry.playerName.equals(currentPlayerName, ignoreCase = true),
                                     onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) }
                                 )
                             }

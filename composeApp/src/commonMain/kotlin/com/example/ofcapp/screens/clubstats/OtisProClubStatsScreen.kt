@@ -32,13 +32,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.components.buttons.PrimaryButton
 import kotlin.math.roundToInt
 
@@ -149,36 +148,8 @@ fun OtisProClubStatsScreen(
                         draws = stats.draws,
                         losses = stats.losses
                     )
-                    Spacer(modifier = Modifier.height(20.dp))
-                    ClubPlayersSection(players = stats.players)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ClubPlayersSection(players: List<String>) {
-    val effectivePlayers = players.ifEmpty { PlayerDirectory.players }
-
-    Text(
-        text = "Spielerliste",
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold
-    )
-    Spacer(modifier = Modifier.height(8.dp))
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        effectivePlayers.forEachIndexed { index, player ->
-            Text(
-                text = "${index + 1}. $player",
-                style = MaterialTheme.typography.bodyMedium
-            )
         }
     }
 }
@@ -240,14 +211,14 @@ private fun WinDrawLossPieChart(
         }
         Spacer(modifier = Modifier.height(12.dp))
         StatsLegendItem(
-            label = "Wins",
+            label = "Siege",
             count = wins,
             percent = winsPercent,
             color = Color(0xFF2E7D32)
         )
         StatsLegendItem(label = "Remis", count = draws, percent = drawsPercent, color = Color.Black)
         StatsLegendItem(
-            label = "Losses",
+            label = "Niederlagen",
             count = losses,
             percent = lossesPercent,
             color = Color(0xFFC62828)

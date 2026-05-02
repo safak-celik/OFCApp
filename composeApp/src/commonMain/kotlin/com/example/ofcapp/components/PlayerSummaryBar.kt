@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ private const val MAX_RATING = 10
 @Composable
 fun PlayerSummaryBar(
     summary: PlayerSummary,
+    isHighlighted: Boolean = false,
     onClick: () -> Unit,
 ) {
     var hasAnimatedOnce by rememberSaveable(summary.playerName) { mutableStateOf(false) }
@@ -72,7 +74,12 @@ fun PlayerSummaryBar(
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = if (isHighlighted) 4.dp else 2.dp),
+        border = if (isHighlighted) {
+            BorderStroke(3.dp, Color.Black)
+        } else {
+            null
+        }
     ) {
         Column(
             Modifier.clickable(onClick = onClick).padding(8.dp)
@@ -129,5 +136,5 @@ fun PlayerSummaryBarPreview() {
         averageRating = 7.3,
         ratingCount = 15
     )
-    PlayerSummaryBar(summary = sampleSummary, onClick = {})
+    PlayerSummaryBar(summary = sampleSummary, isHighlighted = true, onClick = {})
 }

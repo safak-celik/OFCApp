@@ -150,6 +150,7 @@ fun App() {
             composable<SummaryScreenRoute> {
                 val summaryViewModel = remember { SummaryViewModel() }
                 SummaryScreen(
+                    currentPlayerName = loginState.selectedPlayer,
                     onBack = {
                         navController.popBackStack()
                     },
