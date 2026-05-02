@@ -36,7 +36,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,12 +44,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PlayerRatingEntry
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.number
-import kotlinx.datetime.toLocalDateTime
-import kotlin.math.round
-import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,8 +53,6 @@ fun PlayerRatingsDetailScreen(
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
-    val monthGroups = remember(state.playerEntries) { buildMonthGroups(state.playerEntries) }
-    val expandedMonths = remember { mutableStateMapOf<String, Boolean>() }
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { message ->
@@ -84,7 +75,7 @@ fun PlayerRatingsDetailScreen(
         }
     ) { padding ->
         when {
-            state.isLoading && state.playerEntries.isEmpty() -> {
+            state.isLoading && state.monthGroups.isEmpty() -> {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -98,7 +89,7 @@ fun PlayerRatingsDetailScreen(
                 }
             }
 
-            state.playerEntries.isEmpty() -> {
+            state.monthGroups.isEmpty() -> {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -162,16 +153,12 @@ fun PlayerRatingsDetailScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(
-                            items = monthGroups,
+                            items = state.monthGroups,
                             key = { it.monthKey }
                         ) { group ->
                             MonthGroupCard(
                                 group = group,
-                                expanded = expandedMonths[group.monthKey] ?: false,
-                                onToggle = {
-                                    val isExpanded = expandedMonths[group.monthKey] ?: false
-                                    expandedMonths[group.monthKey] = !isExpanded
-                                }
+                                onToggle = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.ToggleMonthGroup(group.monthKey)) }
                             )
                         }
                     }
@@ -181,19 +168,9 @@ fun PlayerRatingsDetailScreen(
     }
 }
 
-private data class MonthGroupUi(
-    val monthKey: String,
-    val monthLabel: String,
-    val averageLabel: String,
-    val count: Int,
-    val entries: List<PlayerRatingEntry>,
-    val sortOrder: Int,
-)
-
 @Composable
 private fun MonthGroupCard(
-    group: MonthGroupUi,
-    expanded: Boolean,
+    group: PlayerRatingsMonthGroupUi,
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -239,13 +216,13 @@ private fun MonthGroupCard(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
-                        imageVector = if (expanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
+                        imageVector = if (group.isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
-                if (expanded) {
+                if (group.isExpanded) {
                     Spacer(modifier = Modifier.height(10.dp))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         group.entries.forEach { entry ->
@@ -316,14 +293,14 @@ private fun StatCard(
 
 @Composable
 private fun RatingEntryCard(
-    entry: PlayerRatingEntry,
+    entry: PlayerRatingEntryUi,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = formatEuropeanDateTime(entry.createdAtMs),
+            text = entry.createdAtLabel,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -332,117 +309,11 @@ private fun RatingEntryCard(
 
         Text(
             modifier = Modifier.padding(end = 32.dp),
-            text = "${entry.rating}/10",
+            text = entry.ratingLabel,
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
 
-private fun formatEuropeanDateTime(epochMillis: Long): String {
-    if (epochMillis <= 0L) return "Unbekannt"
-
-    return runCatching {
-        val dateTime = Instant.fromEpochMilliseconds(epochMillis)
-            .toLocalDateTime(TimeZone.of("Europe/Berlin"))
-
-        val day = dateTime.day.toString()
-        val month = when (dateTime.month.number) {
-            1 -> "Januar"
-            2 -> "Februar"
-            3 -> "März"
-            4 -> "April"
-            5 -> "Mai"
-            6 -> "Juni"
-            7 -> "Juli"
-            8 -> "August"
-            9 -> "September"
-            10 -> "Oktober"
-            11 -> "November"
-            12 -> "Dezember"
-            else -> return@runCatching "Unbekannt"
-        }
-        val year = dateTime.year
-        val hour = dateTime.hour.toString().padStart(2, '0')
-        val minute = dateTime.minute.toString().padStart(2, '0')
-
-        "$day $month $year, $hour:$minute"
-    }.getOrElse { "Unbekannt" }
-}
-
-private fun buildMonthGroups(entries: List<PlayerRatingEntry>): List<MonthGroupUi> {
-    return entries
-        .groupBy { resolveMonthKey(it.createdAtMs) }
-        .map { (monthKey, monthEntries) ->
-            val sortedEntries = monthEntries.sortedByDescending { it.createdAtMs }
-            val avg = monthEntries.map { it.rating }.average()
-            MonthGroupUi(
-                monthKey = monthKey,
-                monthLabel = monthLabelFromKey(monthKey),
-                averageLabel = formatRatingAverage(avg),
-                count = monthEntries.size,
-                entries = sortedEntries,
-                sortOrder = monthSortOrder(monthKey)
-            )
-        }
-        .sortedByDescending { it.sortOrder }
-}
-
-private fun resolveMonthKey(epochMillis: Long): String {
-    if (epochMillis <= 0L) return "unknown"
-
-    return runCatching {
-        val dateTime = Instant.fromEpochMilliseconds(epochMillis)
-            .toLocalDateTime(TimeZone.of("Europe/Berlin"))
-        "${dateTime.year}-${dateTime.month.number.toString().padStart(2, '0')}"
-    }.getOrElse { "unknown" }
-}
-
-private fun monthLabelFromKey(monthKey: String): String {
-    if (monthKey == "unknown") return "Unbekannter Monat"
-
-    val parts = monthKey.split("-")
-    if (parts.size != 2) return "Unbekannter Monat"
-
-    val year = parts[0].toIntOrNull() ?: return "Unbekannter Monat"
-    val month = parts[1].toIntOrNull() ?: return "Unbekannter Monat"
-
-    val monthName = when (month) {
-        1 -> "Januar"
-        2 -> "Februar"
-        3 -> "März"
-        4 -> "April"
-        5 -> "Mai"
-        6 -> "Juni"
-        7 -> "Juli"
-        8 -> "August"
-        9 -> "September"
-        10 -> "Oktober"
-        11 -> "November"
-        12 -> "Dezember"
-        else -> return "Unbekannter Monat"
-    }
-
-    return "$monthName $year"
-}
-
-private fun monthSortOrder(monthKey: String): Int {
-    if (monthKey == "unknown") return Int.MIN_VALUE
-    val parts = monthKey.split("-")
-    if (parts.size != 2) return Int.MIN_VALUE
-
-    val year = parts[0].toIntOrNull() ?: return Int.MIN_VALUE
-    val month = parts[1].toIntOrNull() ?: return Int.MIN_VALUE
-    return year * 100 + month
-}
-
-private fun formatRatingAverage(value: Double): String {
-    if (value.isNaN()) return "0"
-    val rounded = round(value * 10.0) / 10.0
-    return if (rounded % 1.0 == 0.0) {
-        rounded.toInt().toString()
-    } else {
-        rounded.toString()
-    }
-}
 
