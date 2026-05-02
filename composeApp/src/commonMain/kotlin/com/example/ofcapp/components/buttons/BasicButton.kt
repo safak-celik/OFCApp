@@ -2,6 +2,7 @@ package com.example.ofcapp.components.buttons
 
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -96,13 +97,10 @@ data class ButtonColors(
             ButtonColors(
                 contentColor = Color(0xFF292929),
                 backgroundColor = Color(0xFFF5F5F5),
+                borderColor = Color(0xFF292929),
             )
         }
     }
-}
-
-enum class ButtonSize {
-    NORMAL,
 }
 
 @Composable
@@ -152,6 +150,10 @@ internal fun BasicButton(
         else -> buttonColors.backgroundColor
     }
 
+    val borderColor = when {
+        !enabled -> buttonColors.disabledBorderColor ?: buttonColors.borderColor
+        else -> buttonColors.borderColor
+    }
 
     val shape = RoundedCornerShape(32.dp)
 
@@ -167,6 +169,17 @@ internal fun BasicButton(
         .background(
             color = backgroundColor,
             shape = shape,
+        )
+        .then(
+            if (borderColor != null) {
+                Modifier.border(
+                    width = 1.dp,
+                    color = borderColor,
+                    shape = shape,
+                )
+            } else {
+                Modifier
+            }
         )
 
     Box(

@@ -34,6 +34,7 @@ class LoginViewModel(
             }
             LoginEvent.SubmitLogin -> submitLogin()
             LoginEvent.ConsumeError -> updateState { copy(errorMessage = null) }
+            LoginEvent.Logout -> performLogout()
         }
     }
 
@@ -77,7 +78,31 @@ class LoginViewModel(
         }
     }
 
-
+    private fun performLogout() {
+        updateState { copy(isLoading = true, errorMessage = null) }
+        viewModelScope.launch {
+            loginRepository.logout()
+                .onSuccess {
+                    updateState {
+                        copy(
+                            isLoading = false,
+                            isLoggedIn = false,
+                            selectedPlayer = PlayerDirectory.players.firstOrNull().orEmpty(),
+                            passwordInput = "",
+                            errorMessage = null
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    updateState {
+                        copy(
+                            isLoading = false,
+                            errorMessage = throwable.message ?: "Logout fehlgeschlagen."
+                        )
+                    }
+                }
+        }
+    }
     private fun submitLogin() {
         if (state.isLockedOut) {
             updateState {

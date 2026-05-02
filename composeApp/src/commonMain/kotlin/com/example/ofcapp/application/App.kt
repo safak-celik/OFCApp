@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,6 +80,15 @@ fun App() {
         val navController = rememberNavController()
         val pollViewModel = remember(loginState.isLoggedIn, loginState.selectedPlayer) { PollViewModel() }
 
+        LaunchedEffect(loginState.isLoggedIn) {
+            if (!loginState.isLoggedIn) {
+                navController.navigate(LoginScreenRoute) {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
+                }
+            }
+        }
+
         NavHost(
             navController = navController,
             startDestination = if (loginState.isLoggedIn) HomeScreenRoute else LoginScreenRoute
@@ -108,7 +118,14 @@ fun App() {
                     onNavigateToOtisStats = {
                         navController.navigate(OtisProClubStatsRoute)
                     },
-                    pollViewModel = pollViewModel
+                    onLogout = {
+                        navController.navigate(LoginScreenRoute) {
+                            popUpTo(0) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    },
+                    pollViewModel = pollViewModel,
+                    loginViewModel = loginViewModel
                 )
             }
             composable<PollScreenRoute> {

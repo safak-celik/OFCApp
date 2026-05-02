@@ -8,6 +8,7 @@ import kotlin.time.Clock
 interface LoginRepository {
     suspend fun restoreSession(): Result<LoginSession?>
     suspend fun login(playerName: String, password: String): Result<LoginSession>
+    suspend fun logout(): Result<Unit>
 }
 
 class FirebaseLoginRepository : LoginRepository {
@@ -61,6 +62,14 @@ class FirebaseLoginRepository : LoginRepository {
 
         LoginSessionStore.currentSession = session
         session
+    }
+
+    override suspend fun logout(): Result<Unit> = runCatching {
+        val userId = auth.currentUser?.uid
+            ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
+
+        sessions.document(userId).delete()
+        LoginSessionStore.currentSession = null
     }
 
     private suspend fun ensureUserId(): String {
