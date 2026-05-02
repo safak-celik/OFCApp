@@ -23,6 +23,7 @@ import com.example.ofcapp.firebase.PollViewModel
 fun HomeScreen(
     onNavigateToPoll: () -> Unit,
     onNavigateToSummary: () -> Unit,
+    onNavigateToOtisStats: () -> Unit,
     pollViewModel: PollViewModel
 ) {
     val pollState = pollViewModel.state
@@ -62,6 +63,13 @@ fun HomeScreen(
                     .padding(top = DimensionsImplementation.spacing.spacingS),
                 text = "Ergebnisse ansehen",
                 onClick = onNavigateToSummary
+            )
+            PrimaryButton(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = DimensionsImplementation.spacing.spacingS),
+                text = "Otis Pro Club Statistiken",
+                onClick = onNavigateToOtisStats
             )
         }
     }

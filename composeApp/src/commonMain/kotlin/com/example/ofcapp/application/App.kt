@@ -9,6 +9,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.PollScreen
+import com.example.ofcapp.screens.clubstats.OtisProClubStatsScreen
+import com.example.ofcapp.screens.clubstats.OtisProClubStatsViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.details.PlayerRatingsDetailViewModel
@@ -33,6 +35,9 @@ data object SummaryScreenRoute
 @Serializable
 data class PlayerRatingsDetailRoute(val playerName: String)
 
+@Serializable
+data object OtisProClubStatsRoute
+
 @Composable
 fun App() {
     MaterialTheme {
@@ -50,6 +55,9 @@ fun App() {
                     },
                     onNavigateToSummary = {
                         navController.navigate(SummaryScreenRoute)
+                    },
+                    onNavigateToOtisStats = {
+                        navController.navigate(OtisProClubStatsRoute)
                     },
                     pollViewModel = pollViewModel
                 )
@@ -119,6 +127,15 @@ fun App() {
                         navController.popBackStack()
                     },
                     viewModel = detailViewModel
+                )
+            }
+            composable<OtisProClubStatsRoute> {
+                val otisProClubStatsViewModel = remember { OtisProClubStatsViewModel() }
+                OtisProClubStatsScreen(
+                    onBack = {
+                        navController.popBackStack()
+                    },
+                    viewModel = otisProClubStatsViewModel
                 )
             }
         }

@@ -1,0 +1,325 @@
+package com.example.ofcapp.screens.clubstats
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.buttons.PrimaryButton
+import kotlin.math.roundToInt
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun OtisProClubStatsScreen(
+    onBack: () -> Unit,
+    viewModel: OtisProClubStatsViewModel
+) {
+    val state = viewModel.state
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.errorMessage) {
+        state.errorMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+            viewModel.onEvent(OtisProClubStatsEvent.ConsumeErrorMessage)
+        }
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = { Text("Otis Pro Club") },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        when {
+            state.isLoading && state.stats == null -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    CircularProgressIndicator()
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("Lade Otis-Pro-Club-Statistiken...")
+                }
+            }
+
+            state.stats == null -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Live-Statistiken aktuell nicht verfügbar.",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "EA stellt zwar einen inoffiziellen Clubs-Endpunkt bereit, blockiert direkte App-Zugriffe aber teilweise mit 403. Für stabile Live-Daten wäre ein kleiner Proxy/Backend-Service am zuverlässigsten.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(24.dp))
+                    PrimaryButton(
+                        text = "Erneut versuchen",
+                        onClick = { viewModel.onEvent(OtisProClubStatsEvent.Refresh) },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
+
+            else -> {
+                val stats = state.stats
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.Top
+                ) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "Gesamtübersicht der Club-Historie aus EA Sports FC Clubs.",
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            StatsCard(title = "Spiele", value = stats.totalMatches.toString(), modifier = Modifier.weight(1f))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            StatsCard(title = "Siege", value = stats.wins.toString(), modifier = Modifier.weight(1f))
+                        }
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            StatsCard(title = "Remis", value = stats.draws.toString(), modifier = Modifier.weight(1f))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            StatsCard(title = "Niederlagen", value = stats.losses.toString(), modifier = Modifier.weight(1f))
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(20.dp))
+                    WinDrawLossPieChart(
+                        wins = stats.wins,
+                        draws = stats.draws,
+                        losses = stats.losses
+                    )
+                    Spacer(modifier = Modifier.height(20.dp))
+                    ClubPlayersSection(players = stats.players)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClubPlayersSection(players: List<String>) {
+    Text(
+        text = "Spielerliste",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    if (players.isEmpty()) {
+        Text(
+            text = "Spielernamen sind aktuell nicht verfügbar (EA-Endpunkt liefert/erlaubt diese Daten derzeit nicht zuverlässig).",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        return
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        players.forEachIndexed { index, player ->
+            Text(
+                text = "${index + 1}. $player",
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+@Composable
+private fun WinDrawLossPieChart(
+    wins: Int,
+    draws: Int,
+    losses: Int
+) {
+    val total = (wins + draws + losses).coerceAtLeast(0)
+    if (total == 0) {
+        Text(
+            text = "Noch keine ausreichenden Daten für das Kreisdiagramm.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        return
+    }
+
+    val winsSweep = 360f * wins.toFloat() / total.toFloat()
+    val drawsSweep = 360f * draws.toFloat() / total.toFloat()
+    val lossesSweep = 360f - winsSweep - drawsSweep
+
+    val winsPercent = ((wins.toDouble() / total.toDouble()) * 100.0).roundToInt()
+    val drawsPercent = ((draws.toDouble() / total.toDouble()) * 100.0).roundToInt()
+    val lossesPercent = 100 - winsPercent - drawsPercent
+
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            text = "Wins/Draws/Looses Verteilung",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        Canvas(modifier = Modifier.size(170.dp)) {
+            var startAngle = -90f
+            drawArc(
+                color = Color(0xFF2E7D32),
+                startAngle = startAngle,
+                sweepAngle = winsSweep,
+                useCenter = true
+            )
+            startAngle += winsSweep
+
+            drawArc(
+                color = Color.Black,
+                startAngle = startAngle,
+                sweepAngle = drawsSweep,
+                useCenter = true
+            )
+            startAngle += drawsSweep
+
+            drawArc(
+                color = Color(0xFFC62828),
+                startAngle = startAngle,
+                sweepAngle = lossesSweep,
+                useCenter = true
+            )
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        StatsLegendItem(
+            label = "Wins",
+            count = wins,
+            percent = winsPercent,
+            color = Color(0xFF2E7D32)
+        )
+        StatsLegendItem(label = "Remis", count = draws, percent = drawsPercent, color = Color.Black)
+        StatsLegendItem(
+            label = "Losses",
+            count = losses,
+            percent = lossesPercent,
+            color = Color(0xFFC62828)
+        )
+    }
+}
+
+@Composable
+private fun StatsLegendItem(
+    label: String,
+    count: Int,
+    percent: Int,
+    color: Color
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(12.dp)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(color)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+        }
+        Text(
+            text = "$count ($percent%)",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+@Composable
+fun StatsCard(
+    title: String,
+    value: String,
+    modifier: Modifier = Modifier
+) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = value,
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
+
+
