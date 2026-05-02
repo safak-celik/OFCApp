@@ -31,7 +31,6 @@ import com.example.ofcapp.firebase.PollUiStage
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.poll.PollHostControlScreen
 import com.example.ofcapp.screens.poll.PollHostRunningScreen
-import com.example.ofcapp.screens.poll.PollVoteStatusLoadingScreen
 import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
 import com.example.ofcapp.screens.poll.PollWaitingForHostScreen
 
@@ -146,10 +145,6 @@ fun PollScreen(
                         isEndLoading = isEndLoading,
                         onEndPoll = { viewModel.onEvent(PollEvent.EndPollAsHost) }
                     )
-                }
-
-                PollUiStage.USER_VOTE_STATUS_LOADING -> {
-                    PollVoteStatusLoadingScreen()
                 }
             }
         }

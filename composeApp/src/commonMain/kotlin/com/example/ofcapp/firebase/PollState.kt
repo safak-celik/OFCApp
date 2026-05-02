@@ -36,8 +36,7 @@ enum class PollUiStage {
     HOST_IDLE_CONTROL,
     USER_IDLE_WAITING,
     VOTE_SUBMITTED_WAITING,
-    HOST_ACTIVE_CONTROL,
-    USER_VOTE_STATUS_LOADING
+    HOST_ACTIVE_CONTROL
 }
 
 data class PollViewState(
@@ -58,6 +57,6 @@ data class PollViewState(
             !isVotingActive -> PollUiStage.USER_IDLE_WAITING
             hasUserVoted -> PollUiStage.VOTE_SUBMITTED_WAITING
             isCurrentUserHost -> PollUiStage.HOST_ACTIVE_CONTROL
-            else -> PollUiStage.USER_VOTE_STATUS_LOADING
+            else -> PollUiStage.USER_IDLE_WAITING
         }
 }
