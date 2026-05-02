@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -14,7 +13,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -24,14 +22,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
+import com.example.ofcapp.firebase.PollUiStage
 import com.example.ofcapp.firebase.PollViewModel
+import com.example.ofcapp.screens.poll.PollHostControlScreen
+import com.example.ofcapp.screens.poll.PollHostRunningScreen
+import com.example.ofcapp.screens.poll.PollVoteStatusLoadingScreen
+import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
+import com.example.ofcapp.screens.poll.PollWaitingForHostScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,92 +114,43 @@ fun PollScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            if (!state.isHostStatusResolved) {
-                CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("Pruefe Host-Berechtigung...")
-                return@Column
-            }
-
-            // --- ZUSTAND A: Wartezimmer / Inaktive Umfrage ---
-            if (!state.isVotingActive) {
-                Text("Warte auf den Host...", style = MaterialTheme.typography.headlineLarge)
-                Text("Die Umfrage hat noch nicht begonnen oder ist bereits beendet.")
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                if (state.isCurrentUserHost) {
-                    Text("Host-Modus aktiv", style = MaterialTheme.typography.bodyMedium)
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    if (isStartLoading) {
-                        CircularProgressIndicator()
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-
-                    PrimaryButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = "Als Host: Neue Runde starten (3 Min)",
-                        enabled = !isStartLoading,
-                        onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) }
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    PrimaryButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = if (isResetLoading) "Loesche Bewertungen..." else "Als Host: Alle Bewertungen loeschen",
-                        enabled = !isResetLoading,
-                        onClick = { viewModel.onEvent(PollEvent.ResetAllRatingsAsHost) }
-                    )
-                }
-            }
-
-            // --- ZUSTAND B: Aktive Umfrage und User hat bereits abgestimmt ---
-            else if (state.hasUserVoted) {
-                Text(
-                    "Vielen Dank!",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("Deine Bewertung wurde gespeichert.")
-                Text("Warte auf die Ergebnisse der anderen...")
-                Spacer(modifier = Modifier.height(24.dp))
-                PrimaryButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = "Ergebnisse ansehen",
-                    onClick = onNavigateToSummaryScreen
-                )
-            }
-
-            // --- ZUSTAND C: Host steuert laufende Runde ---
-            else if (state.isCurrentUserHost) {
-                Text(
-                    text = "Host-Runde laeuft: ${state.timeLeftSeconds}s",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-
-                if (isEndLoading) {
+            when (state.uiStage) {
+                PollUiStage.HOST_PERMISSION_LOADING -> {
                     CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text("Pruefe Host-Berechtigung...")
                 }
 
-                PrimaryButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = "Als Host: Umfrage jetzt beenden",
-                    enabled = !isEndLoading,
-                    onClick = { viewModel.onEvent(PollEvent.EndPollAsHost) }
-                )
-            }
+                PollUiStage.HOST_IDLE_CONTROL -> {
+                    PollHostControlScreen(
+                        isStartLoading = isStartLoading,
+                        isResetLoading = isResetLoading,
+                        onStartPoll = { viewModel.onEvent(PollEvent.StartPollAsHost) },
+                        onResetRatings = { viewModel.onEvent(PollEvent.ResetAllRatingsAsHost) }
+                    )
+                }
 
-            // --- ZUSTAND D: Teilnehmer wartet auf Vote-Statusauflosung ---
-            else if (!state.isVoteStatusResolved) {
-                CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(8.dp))
-                Text("Pruefe deinen Abstimmungsstatus...")
+                PollUiStage.USER_IDLE_WAITING -> {
+                    PollWaitingForHostScreen()
+                }
+
+                PollUiStage.VOTE_SUBMITTED_WAITING -> {
+                    PollVoteSubmittedWaitingScreen(
+                        onNavigateToSummaryScreen = onNavigateToSummaryScreen
+                    )
+                }
+
+                PollUiStage.HOST_ACTIVE_CONTROL -> {
+                    PollHostRunningScreen(
+                        timeLeftSeconds = state.timeLeftSeconds,
+                        isEndLoading = isEndLoading,
+                        onEndPoll = { viewModel.onEvent(PollEvent.EndPollAsHost) }
+                    )
+                }
+
+                PollUiStage.USER_VOTE_STATUS_LOADING -> {
+                    PollVoteStatusLoadingScreen()
+                }
             }
         }
     }
