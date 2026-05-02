@@ -190,9 +190,9 @@ private fun StatCard(
                         },
                         contentDescription = null,
                         tint = when (trend) {
-                            PlayerTrendDirection.UP -> Color.Green
+                            PlayerTrendDirection.UP -> Color(0xFF2E7D32)
                             PlayerTrendDirection.FLAT -> Color.Black
-                            PlayerTrendDirection.DOWN -> Color.Red
+                            PlayerTrendDirection.DOWN -> Color(0xFFC62828)
                         },
                         modifier = Modifier.padding(end = 4.dp)
                     )

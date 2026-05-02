@@ -124,7 +124,12 @@ fun App() {
                 val surveyViewModel = remember { SurveyScreenViewModel() }
                 SurveyScreen(
                     onBack = {
-                        navController.popBackStack()
+                        navController.navigate(HomeScreenRoute) {
+                            popUpTo(HomeScreenRoute) {
+                                inclusive = false
+                            }
+                            launchSingleTop = true
+                        }
                     },
                     onNavigateToPollScreen = {
                         navController.navigate(PollScreenRoute) {
