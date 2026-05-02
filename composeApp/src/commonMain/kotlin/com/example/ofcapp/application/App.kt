@@ -141,9 +141,6 @@ fun App() {
                     },
                     onNavigateToSummaryScreen = {
                         navController.navigate(SummaryScreenRoute) {
-                            popUpTo(SurveyScreenRoute) {
-                                inclusive = true
-                            }
                             launchSingleTop = true
                         }
                     },

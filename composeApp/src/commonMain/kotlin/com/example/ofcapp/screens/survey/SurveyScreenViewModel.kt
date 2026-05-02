@@ -172,13 +172,7 @@ class SurveyScreenViewModel(
                     updateState {
                         copy(
                             hasUserVoted = hasVoted,
-                            isVoteStatusResolved = true,
-                            navigationTarget = if (
-                                isVotingActive &&
-                                hasVoted &&
-                                !isCurrentUserHost &&
-                                navigationTarget == null
-                            ) SurveyNavigationTarget.POLL_SCREEN else navigationTarget
+                            isVoteStatusResolved = true
                         )
                     }
                 }
