@@ -69,10 +69,7 @@ fun SummaryScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(
-                        vertical = DimensionsImplementation.spacing.spacingM,
-                        horizontal = DimensionsImplementation.spacing.spacingS
-                    )
+                    .padding(horizontal = DimensionsImplementation.spacing.spacingS)
             ) {
                 Text(
                     text = "Du siehst, wie oft jeder Spieler bewertet wurde und welchen Durchschnitt er aktuell hat.",

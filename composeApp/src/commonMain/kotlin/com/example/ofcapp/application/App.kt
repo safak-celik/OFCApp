@@ -135,6 +135,32 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
     val summaryBackStack = rememberNavBackStack(nav3Config, SummaryScreenRoute)
     val clubStatsBackStack = rememberNavBackStack(nav3Config, OtisProClubStatsRoute)
 
+    fun navigateToTabRoot(tabIndex: Int) {
+        val tabRoot = when (tabIndex) {
+            0 -> HomeScreenRoute
+            1 -> SummaryScreenRoute
+            2 -> OtisProClubStatsRoute
+            else -> return
+        }
+
+        val targetBackStack = when (tabIndex) {
+            0 -> homeBackStack
+            1 -> summaryBackStack
+            2 -> clubStatsBackStack
+            else -> return
+        }
+
+        val isAtRoot = targetBackStack.size == 1 && targetBackStack.lastOrNull() == tabRoot
+        if (selectedTabIndex == tabIndex && isAtRoot) return
+
+        if (!isAtRoot) {
+            targetBackStack.clear()
+            targetBackStack.add(tabRoot)
+        }
+
+        selectedTabIndex = tabIndex
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
@@ -142,7 +168,7 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                 AppTab.entries.forEachIndexed { index, tab ->
                     NavigationBarItem(
                         selected = selectedTabIndex == index,
-                        onClick = { selectedTabIndex = index },
+                        onClick = { navigateToTabRoot(index) },
                         icon = tab.icon,
                         label = { Text(tab.label) }
                     )
