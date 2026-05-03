@@ -21,6 +21,7 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.login.LoginEvent
 import com.example.ofcapp.screens.login.LoginViewModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -28,8 +29,6 @@ import kotlinx.coroutines.launch
 fun HomeScreen(
     playerName: String,
     onNavigateToPoll: () -> Unit,
-    onNavigateToSummary: () -> Unit,
-    onNavigateToOtisStats: () -> Unit,
     onLogout: () -> Unit,
     pollViewModel: PollViewModel,
     loginViewModel: LoginViewModel
@@ -39,11 +38,8 @@ fun HomeScreen(
 
     val handleLogout = {
         coroutineScope.launch {
-            // Trigger logout on the login viewmodel
             loginViewModel.onEvent(LoginEvent.Logout)
-            // Small delay to ensure state and repository have updated
-            kotlinx.coroutines.delay(200)
-            // Then navigate
+            delay(200)
             onLogout()
         }
         Unit
@@ -82,21 +78,6 @@ fun HomeScreen(
                     onClick = onNavigateToPoll,
                     enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
                     modifier = Modifier.fillMaxWidth()
-                )
-
-                PrimaryButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = DimensionsImplementation.spacing.spacingS),
-                    text = "Ergebnisse ansehen",
-                    onClick = onNavigateToSummary
-                )
-                PrimaryButton(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = DimensionsImplementation.spacing.spacingS),
-                    text = "Otis Pro Club Statistiken",
-                    onClick = onNavigateToOtisStats
                 )
             }
 
