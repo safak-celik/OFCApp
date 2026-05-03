@@ -16,16 +16,19 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import androidx.navigation.NavHostController
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberDecoratedNavEntries
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.PollScreen
 import com.example.ofcapp.screens.clubstats.OtisProClubStatsScreen
@@ -43,32 +46,51 @@ import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 
-@Serializable
-data object HomeScreenRoute
+sealed interface AppRoute : NavKey
 
 @Serializable
-data object PollScreenRoute
+data object HomeScreenRoute : AppRoute
 
 @Serializable
-data object PollParticipantSelectionRoute
+data object PollScreenRoute : AppRoute
 
 @Serializable
-data object SurveyScreenRoute
+data object PollParticipantSelectionRoute : AppRoute
 
 @Serializable
-data object SummaryScreenRoute
+data object SurveyScreenRoute : AppRoute
 
 @Serializable
-data class PlayerRatingsDetailRoute(val playerName: String)
+data object SummaryScreenRoute : AppRoute
 
 @Serializable
-data object OtisProClubStatsRoute
+data class PlayerRatingsDetailRoute(val playerName: String) : AppRoute
 
 @Serializable
-data class OtisProClubPlayerDetailRoute(val playerName: String)
+data object OtisProClubStatsRoute : AppRoute
+
+@Serializable
+data class OtisProClubPlayerDetailRoute(val playerName: String) : AppRoute
+
+private val nav3Config = SavedStateConfiguration {
+    serializersModule = SerializersModule {
+        polymorphic(NavKey::class) {
+            subclass(HomeScreenRoute::class, HomeScreenRoute.serializer())
+            subclass(PollScreenRoute::class, PollScreenRoute.serializer())
+            subclass(PollParticipantSelectionRoute::class, PollParticipantSelectionRoute.serializer())
+            subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
+            subclass(SummaryScreenRoute::class, SummaryScreenRoute.serializer())
+            subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
+            subclass(OtisProClubStatsRoute::class, OtisProClubStatsRoute.serializer())
+            subclass(OtisProClubPlayerDetailRoute::class, OtisProClubPlayerDetailRoute.serializer())
+        }
+    }
+}
 
 enum class AppTab(val label: String, val icon: @Composable () -> Unit) {
     HOME("Home", { Icon(Icons.Default.Home, contentDescription = "Home") }),
@@ -106,12 +128,12 @@ fun App() {
 
 @Composable
 private fun MainTabs(loginViewModel: LoginViewModel) {
-    val selectedTabIndex = remember { mutableIntStateOf(0) }
+    var selectedTabIndex by remember { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = koinInject()
 
-    val homeNavController = rememberNavController()
-    val summaryNavController = rememberNavController()
-    val otisNavController = rememberNavController()
+    val homeBackStack = rememberNavBackStack(nav3Config, HomeScreenRoute)
+    val summaryBackStack = rememberNavBackStack(nav3Config, SummaryScreenRoute)
+    val clubStatsBackStack = rememberNavBackStack(nav3Config, OtisProClubStatsRoute)
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -119,29 +141,32 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
             NavigationBar {
                 AppTab.entries.forEachIndexed { index, tab ->
                     NavigationBarItem(
-                        selected = selectedTabIndex.intValue == index,
-                        onClick = { selectedTabIndex.intValue = index },
+                        selected = selectedTabIndex == index,
+                        onClick = { selectedTabIndex = index },
                         icon = tab.icon,
                         label = { Text(tab.label) }
                     )
                 }
             }
         }
-    ) {
-        when (selectedTabIndex.intValue) {
+    ) { rootPadding ->
+        when (selectedTabIndex) {
             0 -> HomeTabNavigation(
-                navController = homeNavController,
+                backStack = homeBackStack,
                 loginViewModel = loginViewModel,
                 pollViewModel = pollViewModel,
+                rootPadding = rootPadding
             )
 
             1 -> SummaryTabNavigation(
-                navController = summaryNavController,
+                backStack = summaryBackStack,
                 loginViewModel = loginViewModel,
+                rootPadding = rootPadding
             )
 
             2 -> ClubStatsTabNavigation(
-                navController = otisNavController,
+                backStack = clubStatsBackStack,
+                rootPadding = rootPadding
             )
         }
     }
@@ -149,148 +174,168 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
 
 @Composable
 private fun HomeTabNavigation(
-    navController: NavHostController,
+    backStack: androidx.navigation3.runtime.NavBackStack<NavKey>,
     loginViewModel: LoginViewModel,
     pollViewModel: PollViewModel,
+    rootPadding: PaddingValues,
 ) {
     val loginState = loginViewModel.state
 
-    NavHost(
-        navController = navController,
-        startDestination = HomeScreenRoute,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(PaddingValues(bottom = 56.dp))
-    ) {
-        composable<HomeScreenRoute> {
+    val decorators = listOf<androidx.navigation3.runtime.NavEntryDecorator<NavKey>>(
+        rememberSaveableStateHolderNavEntryDecorator(),
+    )
+
+    val entryProvider = entryProvider<NavKey> {
+        entry<HomeScreenRoute> {
             HomeScreen(
                 playerName = loginState.selectedPlayer,
-                onNavigateToPoll = { navController.navigate(PollScreenRoute) },
-                onLogout = { navController.popBackStack(HomeScreenRoute, false) },
+                onNavigateToPoll = { backStack.add(PollScreenRoute) },
+                onLogout = { backStack.clear(); backStack.add(HomeScreenRoute) },
                 pollViewModel = pollViewModel,
                 loginViewModel = loginViewModel
             )
         }
 
-        composable<PollScreenRoute> {
+        entry<PollScreenRoute> {
             PollScreen(
-                onBack = { navController.popBackStack() },
+                onBack = { backStack.removeLastOrNull() },
                 onNavigateToParticipantSelection = {
-                    navController.navigate(PollParticipantSelectionRoute)
+                    backStack.add(PollParticipantSelectionRoute)
                 },
                 onNavigateToSurveyScreen = {
-                    navController.navigate(SurveyScreenRoute)
+                    backStack.add(SurveyScreenRoute)
                 },
                 onNavigateToSummaryScreen = {
-                    navController.popBackStack(HomeScreenRoute, false)
+                    backStack.clear()
+                    backStack.add(HomeScreenRoute)
                 },
                 viewModel = pollViewModel
             )
         }
 
-        composable<PollParticipantSelectionRoute> {
+        entry<PollParticipantSelectionRoute> {
             PollParticipantSelectionScreen(
-                onBack = { navController.popBackStack() },
+                onBack = { backStack.removeLastOrNull() },
                 onPollStarted = {
-                    navController.navigate(SurveyScreenRoute) {
-                        popUpTo(PollParticipantSelectionRoute) { inclusive = true }
-                        launchSingleTop = true
-                    }
+                    backStack.add(SurveyScreenRoute)
                 },
                 viewModel = pollViewModel
             )
         }
 
-        composable<SurveyScreenRoute> {
+        entry<SurveyScreenRoute> {
             val surveyViewModel: SurveyScreenViewModel = koinInject()
             SurveyScreen(
                 onBack = {
-                    navController.navigate(HomeScreenRoute) {
-                        popUpTo(HomeScreenRoute) { inclusive = false }
-                        launchSingleTop = true
-                    }
+                    backStack.clear()
+                    backStack.add(HomeScreenRoute)
                 },
                 onNavigateToPollScreen = {
-                    navController.navigate(PollScreenRoute) {
-                        popUpTo(SurveyScreenRoute) { inclusive = true }
-                        launchSingleTop = true
-                    }
+                    backStack.removeLastOrNull()
+                    backStack.add(PollScreenRoute)
                 },
                 onNavigateToSummaryScreen = {
-                    navController.popBackStack(HomeScreenRoute, false)
+                    backStack.clear()
+                    backStack.add(HomeScreenRoute)
                 },
                 viewModel = surveyViewModel
             )
         }
     }
+
+    val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
+
+    NavDisplay(
+        entries = entries,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(rootPadding),
+        onBack = { backStack.removeLastOrNull() }
+    )
 }
 
 @Composable
 private fun SummaryTabNavigation(
-    navController: NavHostController,
+    backStack: androidx.navigation3.runtime.NavBackStack<NavKey>,
     loginViewModel: LoginViewModel,
+    rootPadding: PaddingValues,
 ) {
     val loginState = loginViewModel.state
 
-    NavHost(
-        navController = navController,
-        startDestination = SummaryScreenRoute,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(PaddingValues(bottom = 56.dp))
-    ) {
-        composable<SummaryScreenRoute> {
+    val decorators = listOf<androidx.navigation3.runtime.NavEntryDecorator<NavKey>>(
+        rememberSaveableStateHolderNavEntryDecorator(),
+    )
+
+    val entryProvider = entryProvider<NavKey> {
+        entry<SummaryScreenRoute> {
             val summaryViewModel: SummaryViewModel = koinInject()
             SummaryScreen(
                 currentPlayerName = loginState.selectedPlayer,
                 onNavigateToPlayerDetails = { playerName ->
-                    navController.navigate(PlayerRatingsDetailRoute(playerName))
+                    backStack.add(PlayerRatingsDetailRoute(playerName))
                 },
                 viewModel = summaryViewModel
             )
         }
 
-        composable<PlayerRatingsDetailRoute> { backStackEntry ->
-            val route = backStackEntry.toRoute<PlayerRatingsDetailRoute>()
+        entry<PlayerRatingsDetailRoute> { route ->
             val detailViewModel: PlayerRatingsDetailViewModel =
                 koinInject { parametersOf(route.playerName) }
             PlayerRatingsDetailScreen(
-                onBack = { navController.popBackStack() },
+                onBack = { backStack.removeLastOrNull() },
                 viewModel = detailViewModel
             )
         }
     }
+
+    val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
+
+    NavDisplay(
+        entries = entries,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(rootPadding),
+        onBack = { backStack.removeLastOrNull() }
+    )
 }
 
 @Composable
 private fun ClubStatsTabNavigation(
-    navController: NavHostController,
+    backStack: androidx.navigation3.runtime.NavBackStack<NavKey>,
+    rootPadding: PaddingValues,
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = OtisProClubStatsRoute,
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(PaddingValues(bottom = 56.dp))
-    ) {
-        composable<OtisProClubStatsRoute> {
+    val decorators = listOf<androidx.navigation3.runtime.NavEntryDecorator<NavKey>>(
+        rememberSaveableStateHolderNavEntryDecorator(),
+    )
+
+    val entryProvider = entryProvider<NavKey> {
+        entry<OtisProClubStatsRoute> {
             val otisProClubStatsViewModel: OtisProClubStatsViewModel = koinInject()
             OtisProClubStatsScreen(
                 onNavigateToPlayerDetails = { playerName ->
-                    navController.navigate(OtisProClubPlayerDetailRoute(playerName))
+                    backStack.add(OtisProClubPlayerDetailRoute(playerName))
                 },
                 viewModel = otisProClubStatsViewModel
             )
         }
 
-        composable<OtisProClubPlayerDetailRoute> { backStackEntry ->
-            val route = backStackEntry.toRoute<OtisProClubPlayerDetailRoute>()
+        entry<OtisProClubPlayerDetailRoute> { route ->
             val detailViewModel: OtisProClubPlayerDetailViewModel =
                 koinInject { parametersOf(route.playerName) }
             OtisProClubPlayerDetailScreen(
-                onBack = { navController.popBackStack() },
+                onBack = { backStack.removeLastOrNull() },
                 viewModel = detailViewModel
             )
         }
     }
+
+    val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
+
+    NavDisplay(
+        entries = entries,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(rootPadding),
+        onBack = { backStack.removeLastOrNull() }
+    )
 }

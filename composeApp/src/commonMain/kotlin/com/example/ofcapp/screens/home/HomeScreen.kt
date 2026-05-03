@@ -83,7 +83,7 @@ fun HomeScreen(
             Spacer(modifier = Modifier.weight(1f))
 
             SecondaryButton(
-                modifier = Modifier.fillMaxWidth().padding(bottom = DimensionsImplementation.spacing.spacingXL),
+                modifier = Modifier.fillMaxWidth(),
                 text = "Abmelden",
                 onClick = handleLogout,
                 enabled = true

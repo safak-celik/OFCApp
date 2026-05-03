@@ -17,7 +17,6 @@ kotlin {
     }
 
     listOf(
-        iosX64(),
         iosArm64(),
         iosSimulatorArm64()
     ).forEach { iosTarget ->
@@ -41,7 +40,7 @@ kotlin {
             implementation(libs.compose.material3)
             implementation(libs.compose.ui)
             implementation(libs.material.icons.extended)
-            implementation(libs.compose.navigation)
+            implementation(libs.compose.navigation3.ui)
             implementation(libs.kotlinx.serialization)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
