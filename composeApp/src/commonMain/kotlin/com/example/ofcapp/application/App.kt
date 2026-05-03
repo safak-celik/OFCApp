@@ -1,7 +1,10 @@
 package com.example.ofcapp.application
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Home
@@ -17,6 +20,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -110,6 +114,7 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
     val otisNavController = rememberNavController()
 
     Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             NavigationBar {
                 AppTab.entries.forEachIndexed { index, tab ->
@@ -127,16 +132,16 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
             0 -> HomeTabNavigation(
                 navController = homeNavController,
                 loginViewModel = loginViewModel,
-                pollViewModel = pollViewModel
+                pollViewModel = pollViewModel,
             )
 
             1 -> SummaryTabNavigation(
                 navController = summaryNavController,
-                loginViewModel = loginViewModel
+                loginViewModel = loginViewModel,
             )
 
-            2 -> OtisTabNavigation(
-                navController = otisNavController
+            2 -> ClubStatsTabNavigation(
+                navController = otisNavController,
             )
         }
     }
@@ -146,13 +151,16 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
 private fun HomeTabNavigation(
     navController: NavHostController,
     loginViewModel: LoginViewModel,
-    pollViewModel: PollViewModel
+    pollViewModel: PollViewModel,
 ) {
     val loginState = loginViewModel.state
 
     NavHost(
         navController = navController,
-        startDestination = HomeScreenRoute
+        startDestination = HomeScreenRoute,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(PaddingValues(bottom = 56.dp))
     ) {
         composable<HomeScreenRoute> {
             HomeScreen(
@@ -220,13 +228,16 @@ private fun HomeTabNavigation(
 @Composable
 private fun SummaryTabNavigation(
     navController: NavHostController,
-    loginViewModel: LoginViewModel
+    loginViewModel: LoginViewModel,
 ) {
     val loginState = loginViewModel.state
 
     NavHost(
         navController = navController,
-        startDestination = SummaryScreenRoute
+        startDestination = SummaryScreenRoute,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(PaddingValues(bottom = 56.dp))
     ) {
         composable<SummaryScreenRoute> {
             val summaryViewModel: SummaryViewModel = koinInject()
@@ -252,12 +263,15 @@ private fun SummaryTabNavigation(
 }
 
 @Composable
-private fun OtisTabNavigation(
-    navController: NavHostController
+private fun ClubStatsTabNavigation(
+    navController: NavHostController,
 ) {
     NavHost(
         navController = navController,
-        startDestination = OtisProClubStatsRoute
+        startDestination = OtisProClubStatsRoute,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(PaddingValues(bottom = 56.dp))
     ) {
         composable<OtisProClubStatsRoute> {
             val otisProClubStatsViewModel: OtisProClubStatsViewModel = koinInject()

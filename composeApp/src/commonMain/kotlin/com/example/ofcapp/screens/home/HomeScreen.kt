@@ -2,6 +2,7 @@ package com.example.ofcapp.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -56,9 +57,8 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(DimensionsImplementation.spacing.spacingM),
+                .padding(horizontal = DimensionsImplementation.spacing.spacingM),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
         ) {
             Column(
                 modifier = Modifier
@@ -80,10 +80,10 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth()
                 )
             }
+            Spacer(modifier = Modifier.weight(1f))
 
             SecondaryButton(
-                modifier = Modifier
-                    .fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(bottom = DimensionsImplementation.spacing.spacingXL),
                 text = "Abmelden",
                 onClick = handleLogout,
                 enabled = true

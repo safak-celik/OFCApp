@@ -54,7 +54,6 @@ fun PollParticipantSelectionScreen(
         when (val actionState = state.actionState) {
             is PollActionState.Success -> {
                 if (actionState.action == PollAction.START_POLL) {
-                    snackbarHostState.showSnackbar("Umfrage gestartet")
                     viewModel.onEvent(PollEvent.ConsumeActionState)
                     onPollStarted()
                 }
