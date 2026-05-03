@@ -2,14 +2,11 @@ package com.example.ofcapp.screens.summary
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.firebase.FirestorePollRepository
 import com.example.ofcapp.firebase.LoadCurrentPollSummaryUseCase
-import com.example.ofcapp.firebase.PollRepository
 import kotlinx.coroutines.launch
 
 class SummaryViewModel(
-    private val repository: PollRepository = FirestorePollRepository(),
-    private val loadCurrentPollSummaryUseCase: LoadCurrentPollSummaryUseCase = LoadCurrentPollSummaryUseCase(repository),
+    private val loadCurrentPollSummaryUseCase: LoadCurrentPollSummaryUseCase,
     initialState: SummaryViewState = SummaryViewState.empty()
 ) : BaseViewModel<SummaryViewState, SummaryScreenEvent>(initialState = initialState) {
 
@@ -50,4 +47,3 @@ class SummaryViewModel(
         }
     }
 }
-

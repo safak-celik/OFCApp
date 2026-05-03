@@ -5,7 +5,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.Box
@@ -31,6 +30,8 @@ import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import kotlinx.serialization.Serializable
+import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
 
 @Serializable
 data object HomeScreenRoute
@@ -62,8 +63,8 @@ data object LoginScreenRoute
 @Composable
 fun App() {
     MaterialTheme {
-        val loginViewModel = remember { LoginViewModel() }
-        val loginState = loginViewModel.state
+            val loginViewModel: LoginViewModel = koinInject()
+            val loginState = loginViewModel.state
 
         if (!loginState.isSessionResolved) {
             Surface(modifier = Modifier.fillMaxSize()) {
@@ -78,7 +79,7 @@ fun App() {
         }
 
         val navController = rememberNavController()
-        val pollViewModel = remember(loginState.isLoggedIn, loginState.selectedPlayer) { PollViewModel() }
+            val pollViewModel: PollViewModel = koinInject()
 
         LaunchedEffect(loginState.isLoggedIn) {
             if (!loginState.isLoggedIn) {
@@ -168,7 +169,7 @@ fun App() {
                 )
             }
             composable<SurveyScreenRoute> {
-                val surveyViewModel = remember { SurveyScreenViewModel() }
+                val surveyViewModel: SurveyScreenViewModel = koinInject()
                 SurveyScreen(
                     onBack = {
                         navController.navigate(HomeScreenRoute) {
@@ -195,7 +196,7 @@ fun App() {
                 )
             }
             composable<SummaryScreenRoute> {
-                val summaryViewModel = remember { SummaryViewModel() }
+                val summaryViewModel: SummaryViewModel = koinInject()
                 SummaryScreen(
                     currentPlayerName = loginState.selectedPlayer,
                     onBack = {
@@ -209,9 +210,7 @@ fun App() {
             }
             composable<PlayerRatingsDetailRoute> { backStackEntry ->
                 val route = backStackEntry.toRoute<PlayerRatingsDetailRoute>()
-                val detailViewModel = remember(route.playerName) {
-                    PlayerRatingsDetailViewModel(playerName = route.playerName)
-                }
+                val detailViewModel: PlayerRatingsDetailViewModel = koinInject { parametersOf(route.playerName) }
                 PlayerRatingsDetailScreen(
                     onBack = {
                         navController.popBackStack()
@@ -220,7 +219,7 @@ fun App() {
                 )
             }
             composable<OtisProClubStatsRoute> {
-                val otisProClubStatsViewModel = remember { OtisProClubStatsViewModel() }
+                val otisProClubStatsViewModel: OtisProClubStatsViewModel = koinInject()
                 OtisProClubStatsScreen(
                     onBack = {
                         navController.popBackStack()
@@ -233,9 +232,7 @@ fun App() {
             }
             composable<OtisProClubPlayerDetailRoute> { backStackEntry ->
                 val route = backStackEntry.toRoute<OtisProClubPlayerDetailRoute>()
-                val detailViewModel = remember(route.playerName) {
-                    OtisProClubPlayerDetailViewModel(playerName = route.playerName)
-                }
+                val detailViewModel: OtisProClubPlayerDetailViewModel = koinInject { parametersOf(route.playerName) }
                 OtisProClubPlayerDetailScreen(
                     onBack = {
                         navController.popBackStack()

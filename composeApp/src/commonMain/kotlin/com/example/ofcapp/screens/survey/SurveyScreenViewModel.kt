@@ -2,17 +2,14 @@ package com.example.ofcapp.screens.survey
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.User.User
-import com.example.ofcapp.auth.FirebaseLoginRepository
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.LoginRepository
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.firebase.EndPollUseCase
-import com.example.ofcapp.firebase.FirestorePollRepository
 import com.example.ofcapp.firebase.HasUserVotedUseCase
 import com.example.ofcapp.firebase.IsCurrentUserHostUseCase
 import com.example.ofcapp.firebase.ObservePollStateUseCase
-import com.example.ofcapp.firebase.PollRepository
 import com.example.ofcapp.firebase.SubmitRatingsUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -20,13 +17,12 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 class SurveyScreenViewModel(
-    private val repository: PollRepository = FirestorePollRepository(),
-    private val loginRepository: LoginRepository = FirebaseLoginRepository(),
-    private val submitRatingsUseCase: SubmitRatingsUseCase = SubmitRatingsUseCase(repository),
-    private val observePollStateUseCase: ObservePollStateUseCase = ObservePollStateUseCase(repository),
-    private val endPollUseCase: EndPollUseCase = EndPollUseCase(repository),
-    private val hasUserVotedUseCase: HasUserVotedUseCase = HasUserVotedUseCase(repository),
-    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase = IsCurrentUserHostUseCase(repository),
+    private val loginRepository: LoginRepository,
+    private val submitRatingsUseCase: SubmitRatingsUseCase,
+    private val observePollStateUseCase: ObservePollStateUseCase,
+    private val endPollUseCase: EndPollUseCase,
+    private val hasUserVotedUseCase: HasUserVotedUseCase,
+    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase,
     initialState: SurveyScreenViewState = SurveyScreenViewState.empty()
 ) : BaseViewModel<SurveyScreenViewState, SurveyScreenEvent>(initialState = initialState) {
 
@@ -348,4 +344,3 @@ class SurveyScreenViewModel(
         }
     }
 }
-

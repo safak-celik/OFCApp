@@ -2,13 +2,12 @@ package com.example.ofcapp.screens.clubstats.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.screens.clubstats.EaOtisProClubStatsRepository
 import com.example.ofcapp.screens.clubstats.OtisProClubStatsRepository
 import kotlinx.coroutines.launch
 
 class OtisProClubPlayerDetailViewModel(
     private val playerName: String,
-    private val repository: OtisProClubStatsRepository = EaOtisProClubStatsRepository(),
+    private val repository: OtisProClubStatsRepository,
     initialState: OtisProClubPlayerDetailViewState = OtisProClubPlayerDetailViewState.empty(playerName)
 ) : BaseViewModel<OtisProClubPlayerDetailViewState, OtisProClubPlayerDetailScreenEvent>(initialState = initialState) {
 
@@ -50,4 +49,3 @@ class OtisProClubPlayerDetailViewModel(
         }
     }
 }
-

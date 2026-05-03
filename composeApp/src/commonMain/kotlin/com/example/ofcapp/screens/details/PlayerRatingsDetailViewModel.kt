@@ -2,22 +2,19 @@ package com.example.ofcapp.screens.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.firebase.FirestorePollRepository
 import com.example.ofcapp.firebase.LoadPlayerRatingsUseCase
 import com.example.ofcapp.firebase.PlayerRatingEntry
-import com.example.ofcapp.firebase.PollRepository
 import com.example.ofcapp.firebase.RatingOutlierPolicy
+import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 class PlayerRatingsDetailViewModel(
     private val playerName: String,
-    private val repository: PollRepository = FirestorePollRepository(),
-    private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase = LoadPlayerRatingsUseCase(repository),
+    private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
     initialState: PlayerRatingsDetailViewState = PlayerRatingsDetailViewState.empty(playerName)
 ) : BaseViewModel<PlayerRatingsDetailViewState, PlayerRatingsDetailScreenEvent>(
     initialState = initialState
@@ -267,5 +264,3 @@ class PlayerRatingsDetailViewModel(
     }
 
 }
-
-

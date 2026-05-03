@@ -5,7 +5,7 @@ import com.example.ofcapp.base.BaseViewModel
 import kotlinx.coroutines.launch
 
 class OtisProClubStatsViewModel(
-    private val repository: OtisProClubStatsRepository = EaOtisProClubStatsRepository(),
+    private val repository: OtisProClubStatsRepository,
     initialState: OtisProClubStatsViewState = OtisProClubStatsViewState.empty()
 ) : BaseViewModel<OtisProClubStatsViewState, OtisProClubStatsEvent>(initialState = initialState) {
 
@@ -46,4 +46,3 @@ class OtisProClubStatsViewModel(
         }
     }
 }
-

@@ -1,7 +1,6 @@
 package com.example.ofcapp.screens.login
 
 import androidx.lifecycle.viewModelScope
-import com.example.ofcapp.auth.FirebaseLoginRepository
 import com.example.ofcapp.auth.LoginRepository
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
@@ -10,7 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 class LoginViewModel(
-    private val loginRepository: LoginRepository = FirebaseLoginRepository(),
+    private val loginRepository: LoginRepository,
     initialState: LoginViewState = LoginViewState.empty()
 ) : BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
     private var lockoutJob: Job? = null
@@ -218,4 +217,3 @@ class LoginViewModel(
         const val LOCKOUT_STEP_SECONDS = 30
     }
 }
-

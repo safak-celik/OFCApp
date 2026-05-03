@@ -8,14 +8,13 @@ import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 class PollViewModel(
-    private val repository: PollRepository = FirestorePollRepository(),
-    private val startPollAsHostUseCase: StartPollAsHostUseCase = StartPollAsHostUseCase(repository),
-    private val submitRatingsUseCase: SubmitRatingsUseCase = SubmitRatingsUseCase(repository),
-    private val observePollStateUseCase: ObservePollStateUseCase = ObservePollStateUseCase(repository),
-    private val endPollUseCase: EndPollUseCase = EndPollUseCase(repository),
-    private val resetAllRatingsAsHostUseCase: ResetAllRatingsAsHostUseCase = ResetAllRatingsAsHostUseCase(repository),
-    private val hasUserVotedUseCase: HasUserVotedUseCase = HasUserVotedUseCase(repository),
-    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase = IsCurrentUserHostUseCase(repository)
+    private val startPollAsHostUseCase: StartPollAsHostUseCase,
+    private val submitRatingsUseCase: SubmitRatingsUseCase,
+    private val observePollStateUseCase: ObservePollStateUseCase,
+    private val endPollUseCase: EndPollUseCase,
+    private val resetAllRatingsAsHostUseCase: ResetAllRatingsAsHostUseCase,
+    private val hasUserVotedUseCase: HasUserVotedUseCase,
+    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase
 ) : BaseViewModel<PollViewState, PollEvent>(
     initialState = PollViewState()
 ) {
