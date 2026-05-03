@@ -128,7 +128,7 @@ fun PlayerRatingsDetailScreen(
                     ) {
                         StatCard(
                             title = "Anzahl Bewertungen",
-                            value = state.ratingCount.toString(),
+                            value = state.validRatingCount.toString(),
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
@@ -311,7 +311,20 @@ private fun RatingEntryCard(
                 modifier = Modifier.padding(end = 32.dp),
                 text = entry.ratingLabel,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (entry.isValid) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.error
+                }
+            )
+        }
+
+        if (!entry.isValid) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = entry.invalidReason ?: "Nicht in Gesamtwertung enthalten",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
             )
         }
 
@@ -321,5 +334,3 @@ private fun RatingEntryCard(
         }
     }
 }
-
-

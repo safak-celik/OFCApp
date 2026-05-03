@@ -181,18 +181,63 @@ class FirestorePollRepository : PollRepository {
             .collection("user_ratings")
             .get()
 
-        val aggregates = mutableMapOf<String, Pair<Int, Int>>()
+        val allEntries = mutableListOf<PlayerRatingEntry>()
         ratingSnapshots.documents.forEach { document ->
             val ratings = extractRatings(document)
+            val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
             ratings.forEach { (playerName, rating) ->
-                val (count, sum) = aggregates[playerName] ?: (0 to 0)
-                aggregates[playerName] = (count + 1) to (sum + rating)
+                allEntries += PlayerRatingEntry(
+                    playerName = playerName,
+                    rating = rating,
+                    voterId = document.id,
+                    pollId = pollId,
+                    createdAtMs = createdAtMs
+                )
             }
         }
 
-        return aggregates
+        return aggregatePlayerSummaries(extractValidEntriesByPlayer(allEntries))
+    }
+
+    override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
+        val allRatings = db.collectionGroup("user_ratings").get()
+        val allEntries = mutableListOf<PlayerRatingEntry>()
+
+        allRatings.documents.forEach { document ->
+            val ratings = extractRatings(document)
+            val pathSegments = document.reference.path.split("/")
+            val pollId = pathSegments.getOrNull(1).orEmpty()
+            val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
+
+            ratings.forEach { (playerName, rating) ->
+                allEntries += PlayerRatingEntry(
+                    playerName = playerName,
+                    rating = rating,
+                    voterId = document.id,
+                    pollId = pollId,
+                    createdAtMs = createdAtMs
+                )
+            }
+        }
+
+        aggregatePlayerSummaries(extractValidEntriesByPlayer(allEntries))
+    }
+
+    private fun extractValidEntriesByPlayer(entries: List<PlayerRatingEntry>): Map<String, List<PlayerRatingEntry>> {
+        return entries
+            .groupBy { it.playerName }
+            .mapValues { (_, playerEntries) ->
+                val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries)
+                playerEntries.filter { RatingOutlierPolicy.entryKey(it) !in invalidKeys }
+            }
+    }
+
+    private fun aggregatePlayerSummaries(validEntriesByPlayer: Map<String, List<PlayerRatingEntry>>): List<PlayerSummary> {
+        return validEntriesByPlayer
+            .filterValues { it.isNotEmpty() }
             .map { (playerName, aggregate) ->
-                val (count, sum) = aggregate
+                val count = aggregate.size
+                val sum = aggregate.sumOf { it.rating }
                 PlayerSummary(
                     playerName = playerName,
                     ratingCount = count,
@@ -228,33 +273,6 @@ class FirestorePollRepository : PollRepository {
         isCurrentUserHostInternal()
     }
 
-    override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
-        val allRatings = db.collectionGroup("user_ratings").get()
-        val aggregates = mutableMapOf<String, Pair<Int, Int>>()
-
-        allRatings.documents.forEach { document ->
-            val ratings = extractRatings(document)
-            ratings.forEach { (playerName, rating) ->
-                val (count, sum) = aggregates[playerName] ?: (0 to 0)
-                aggregates[playerName] = (count + 1) to (sum + rating)
-            }
-        }
-
-        aggregates
-            .map { (playerName, aggregate) ->
-                val (count, sum) = aggregate
-                PlayerSummary(
-                    playerName = playerName,
-                    ratingCount = count,
-                    averageRating = if (count == 0) 0.0 else sum.toDouble() / count.toDouble()
-                )
-            }
-            .sortedWith(
-                compareByDescending<PlayerSummary> { it.averageRating }
-                    .thenByDescending { it.ratingCount }
-                    .thenBy { it.playerName }
-            )
-    }
 
     override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = runCatching {
         val requestedPlayerName = playerName.trim()

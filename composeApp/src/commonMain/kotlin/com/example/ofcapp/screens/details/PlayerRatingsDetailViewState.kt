@@ -9,6 +9,8 @@ data class PlayerRatingEntryUi(
     val createdAtLabel: String,
     val ratingLabel: String,
     val showDividerBelow: Boolean,
+    val isValid: Boolean,
+    val invalidReason: String?,
 )
 
 data class PlayerRatingsMonthGroupUi(
@@ -24,6 +26,8 @@ data class PlayerRatingsMonthGroupUi(
 data class PlayerRatingsDetailViewState(
     val playerName: String,
     val ratingCount: Int,
+    val validRatingCount: Int,
+    val invalidRatingCount: Int,
     val averageLabel: String,
     val trend: PlayerTrendDirection?,
     val monthGroups: List<PlayerRatingsMonthGroupUi>,
@@ -35,6 +39,8 @@ data class PlayerRatingsDetailViewState(
             return PlayerRatingsDetailViewState(
                 playerName = playerName,
                 ratingCount = 0,
+                validRatingCount = 0,
+                invalidRatingCount = 0,
                 averageLabel = "0.0",
                 trend = null,
                 monthGroups = emptyList(),

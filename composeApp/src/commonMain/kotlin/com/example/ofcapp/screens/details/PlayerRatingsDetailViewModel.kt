@@ -6,6 +6,7 @@ import com.example.ofcapp.firebase.FirestorePollRepository
 import com.example.ofcapp.firebase.LoadPlayerRatingsUseCase
 import com.example.ofcapp.firebase.PlayerRatingEntry
 import com.example.ofcapp.firebase.PollRepository
+import com.example.ofcapp.firebase.RatingOutlierPolicy
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
@@ -21,6 +22,12 @@ class PlayerRatingsDetailViewModel(
 ) : BaseViewModel<PlayerRatingsDetailViewState, PlayerRatingsDetailScreenEvent>(
     initialState = initialState
 ) {
+
+    private data class RatedEntry(
+        val entry: PlayerRatingEntry,
+        val isValid: Boolean,
+        val invalidReason: String? = null,
+    )
 
     init {
         loadPlayerRatings()
@@ -53,14 +60,18 @@ class PlayerRatingsDetailViewModel(
                         .filter { it.isExpanded }
                         .map { it.monthKey }
                         .toSet()
-                    val averageRating = if (entries.isEmpty()) 0.0 else entries.map { it.rating }.average()
+                    val ratedEntries = markInvalidOutliers(entries)
+                    val validEntries = ratedEntries.filter { it.isValid }
+                    val averageRating = if (validEntries.isEmpty()) 0.0 else validEntries.map { it.entry.rating }.average()
                     updateState {
                         copy(
                             playerName = playerName,
                             ratingCount = entries.size,
+                            validRatingCount = validEntries.size,
+                            invalidRatingCount = ratedEntries.size - validEntries.size,
                             averageLabel = formatAverageLabel(averageRating),
-                            trend = calculateTrend(entries, averageRating),
-                            monthGroups = buildMonthGroups(entries, expandedMonthKeys),
+                            trend = calculateTrend(validEntries.map { it.entry }, averageRating),
+                            monthGroups = buildMonthGroups(ratedEntries, expandedMonthKeys),
                             isLoading = false,
                             errorMessage = null
                         )
@@ -94,14 +105,15 @@ class PlayerRatingsDetailViewModel(
     }
 
     private fun buildMonthGroups(
-        entries: List<PlayerRatingEntry>,
+        entries: List<RatedEntry>,
         expandedMonthKeys: Set<String>
     ): List<PlayerRatingsMonthGroupUi> {
         return entries
-            .groupBy { resolveMonthKey(it.createdAtMs) }
+            .groupBy { resolveMonthKey(it.entry.createdAtMs) }
             .map { (monthKey, monthEntries) ->
-                val sortedEntries = monthEntries.sortedByDescending { it.createdAtMs }
-                val avg = if (monthEntries.isEmpty()) 0.0 else monthEntries.map { it.rating }.average()
+                val sortedEntries = monthEntries.sortedByDescending { it.entry.createdAtMs }
+                val validMonthEntries = monthEntries.filter { it.isValid }
+                val avg = if (validMonthEntries.isEmpty()) 0.0 else validMonthEntries.map { it.entry.rating }.average()
 
                 PlayerRatingsMonthGroupUi(
                     monthKey = monthKey,
@@ -112,16 +124,48 @@ class PlayerRatingsDetailViewModel(
                     entries = sortedEntries.mapIndexed { index, entry ->
                         val nextEntry = sortedEntries.getOrNull(index + 1)
                         PlayerRatingEntryUi(
-                            createdAtLabel = formatEuropeanDateTime(entry.createdAtMs),
-                            ratingLabel = "${entry.rating}/10",
+                            createdAtLabel = formatEuropeanDateTime(entry.entry.createdAtMs),
+                            ratingLabel = "${entry.entry.rating}/10",
                             // Divider nur zwischen zwei unterschiedlichen Umfragen anzeigen.
-                            showDividerBelow = nextEntry != null && nextEntry.pollId != entry.pollId
+                            showDividerBelow = nextEntry != null && nextEntry.entry.pollId != entry.entry.pollId,
+                            isValid = entry.isValid,
+                            invalidReason = entry.invalidReason
                         )
                     },
                     sortOrder = monthSortOrder(monthKey)
                 )
             }
             .sortedByDescending { it.sortOrder }
+    }
+
+    /**
+     * Markiert Bewertungen als ungültig, ohne sie zu löschen.
+     *
+     * Ablauf:
+     * 1) Bewertungen werden pro Umfrage (pollId) gruppiert.
+     * 2) Pro Gruppe werden nur klare Low-Ausreisser bestimmt.
+     * 3) Gefundene Ausreisser erhalten isValid=false und einen Hinweistext.
+     *
+     * Wichtig: Ungültige Bewertungen bleiben sichtbar in der Historie,
+     * werden aber bei Durchschnitt/Trend nicht mitgerechnet.
+     */
+    private fun markInvalidOutliers(entries: List<PlayerRatingEntry>): List<RatedEntry> {
+        if (entries.isEmpty()) return emptyList()
+
+        val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(entries)
+
+        return entries.map { entry ->
+            val key = RatingOutlierPolicy.entryKey(entry)
+            if (key in invalidKeys) {
+                RatedEntry(
+                    entry = entry,
+                    isValid = false,
+                    invalidReason = "Ausreißer - zählt nicht zur Gesamtwertung"
+                )
+            } else {
+                RatedEntry(entry = entry, isValid = true)
+            }
+        }
     }
 
     private fun formatAverageLabel(averageRating: Double): String {
@@ -221,6 +265,7 @@ class PlayerRatingsDetailViewModel(
             else -> PlayerTrendDirection.FLAT
         }
     }
+
 }
 
 
