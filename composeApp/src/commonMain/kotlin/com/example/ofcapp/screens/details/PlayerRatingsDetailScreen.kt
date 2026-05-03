@@ -118,7 +118,8 @@ fun PlayerRatingsDetailScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
@@ -147,6 +148,20 @@ fun PlayerRatingsDetailScreen(
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
+
+                    if (state.invalidRatingCount > 0) {
+                        val excludedRatingsText = if (state.invalidRatingCount == 1) {
+                            "1 Bewertung wurde nicht zur Gesamtwertung gezählt."
+                        } else {
+                            "${state.invalidRatingCount} Bewertungen wurden nicht zur Gesamtwertung gezählt."
+                        }
+                        Text(
+                            text = excludedRatingsText,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
 
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
