@@ -109,10 +109,13 @@ class PlayerRatingsDetailViewModel(
                     averageLabel = formatAverageLabel(avg),
                     count = monthEntries.size,
                     isExpanded = expandedMonthKeys.contains(monthKey),
-                    entries = sortedEntries.map { entry ->
+                    entries = sortedEntries.mapIndexed { index, entry ->
+                        val nextEntry = sortedEntries.getOrNull(index + 1)
                         PlayerRatingEntryUi(
                             createdAtLabel = formatEuropeanDateTime(entry.createdAtMs),
-                            ratingLabel = "${entry.rating}/10"
+                            ratingLabel = "${entry.rating}/10",
+                            // Divider nur zwischen zwei unterschiedlichen Umfragen anzeigen.
+                            showDividerBelow = nextEntry != null && nextEntry.pollId != entry.pollId
                         )
                     },
                     sortOrder = monthSortOrder(monthKey)

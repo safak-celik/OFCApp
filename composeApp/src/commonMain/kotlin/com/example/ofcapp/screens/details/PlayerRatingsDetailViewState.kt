@@ -8,6 +8,7 @@ enum class PlayerTrendDirection {
 data class PlayerRatingEntryUi(
     val createdAtLabel: String,
     val ratingLabel: String,
+    val showDividerBelow: Boolean,
 )
 
 data class PlayerRatingsMonthGroupUi(
