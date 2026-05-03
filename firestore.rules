@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isHostUser() {
+      return request.auth != null
+        && get(/databases/$(database)/documents/app_sessions/$(request.auth.uid)).data.isHost == true;
+    }
+
+    // Aktuelle Poll-Metadaten
+    match /sessions/current_poll {
+      allow read: if true;
+
+      // Nur Host darf Runde starten/beenden
+      allow create, update: if isHostUser();
+
+      allow delete: if false;
+    }
+
+    // Rundenbezogene Votes
+    match /poll_rounds/{pollId} {
+      allow read: if true;
+      allow create, update: if isHostUser()
+        && request.resource.data.keys().hasOnly(['createdAt', 'selectedParticipants']);
+      allow delete: if isHostUser();
+
+      match /user_ratings/{voterId} {
+        allow read: if true;
+        allow create, update: if request.auth != null
+          && request.auth.uid == voterId
+          && request.resource.data.keys().hasOnly(['ratings', 'createdAt']);
+        allow delete: if isHostUser();
+      }
+    }
+
+    // Explizite Rule fuer collectionGroup("user_ratings")
+    match /{path=**}/user_ratings/{voterId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == voterId
+        && request.resource.data.keys().hasOnly(['ratings', 'createdAt']);
+      allow delete: if isHostUser();
+    }
+
+    // Persistente Zusammenfassungen pro Runde
+    match /poll_summaries/{pollId} {
+      allow read: if true;
+
+      // Nur Host darf Summary speichern
+      allow create, update: if isHostUser();
+
+      allow delete: if isHostUser();
+    }
+
+    // Login-Session pro App-User
+    match /app_sessions/{uid} {
+      allow read, create, update, delete: if request.auth != null
+        && request.auth.uid == uid;
+    }
+  }
+}
