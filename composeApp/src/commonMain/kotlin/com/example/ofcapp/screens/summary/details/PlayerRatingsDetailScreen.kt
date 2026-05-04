@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -390,6 +391,7 @@ private fun formatOneDecimal(value: Double): String {
 private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
     val points = remember(entries) { buildPollAveragePoints(entries) }
     var selectedIndex by remember(points) { mutableIntStateOf(points.lastIndex.coerceAtLeast(0)) }
+    val yAxisLabels = listOf("10", "8", "6", "4", "2", "0")
 
     if (points.isEmpty()) {
         Text(
@@ -421,7 +423,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                                 return@detectTapGestures
                             }
 
-                            val leftPadding = 26.dp.toPx()
+                            val leftPadding = 44.dp.toPx()
                             val rightPadding = 16.dp.toPx()
                             val usableWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
                             val stepX = usableWidth / (points.size - 1)
@@ -433,7 +435,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                         }
                     }
             ) {
-                val leftPadding = 26.dp.toPx()
+                val leftPadding = 44.dp.toPx()
                 val rightPadding = 16.dp.toPx()
                 val topPadding = 16.dp.toPx()
                 val bottomPadding = 32.dp.toPx()
@@ -526,6 +528,23 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                             strokeWidth = 1.dp.toPx()
                         )
                     }
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .fillMaxHeight()
+                    .padding(top = 44.dp, start = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                yAxisLabels.forEach { label ->
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.Gray
+                    )
                 }
             }
 
