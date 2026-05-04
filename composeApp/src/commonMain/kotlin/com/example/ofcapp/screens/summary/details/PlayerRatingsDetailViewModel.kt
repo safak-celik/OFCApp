@@ -64,6 +64,11 @@ class PlayerRatingsDetailViewModel(
                         .toSet()
                     val ratedEntries = markInvalidOutliers(entries)
                     val validEntries = ratedEntries.filter { it.isValid }
+                    val pollCount = entries
+                        .map { it.pollId }
+                        .filter { it.isNotBlank() }
+                        .distinct()
+                        .size
                     val averageRatingOverall = if (validEntries.isEmpty()) 0.0 else validEntries.map { it.entry.rating }.average()
                     updateState {
                         copy(
@@ -71,6 +76,7 @@ class PlayerRatingsDetailViewModel(
                             ratingCount = entries.size,
                             validRatingCount = validEntries.size,
                             invalidRatingCount = ratedEntries.size - validEntries.size,
+                            pollCount = pollCount,
                             averageRatingOverall = averageRatingOverall,
                             trend = calculateTrend(validEntries.map { it.entry }, averageRatingOverall),
                             monthGroups = buildMonthGroups(ratedEntries, expandedMonthKeys),

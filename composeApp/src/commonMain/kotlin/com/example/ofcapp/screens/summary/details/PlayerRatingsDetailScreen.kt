@@ -106,51 +106,63 @@ fun PlayerRatingsDetailScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
+                // 1. STATS DASHBOARD (Zwei Karten nebeneinander)
                 item {
-                    Text(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = "Dein Rating beim letzten Match",
-                        textAlign = TextAlign.Start,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-
-                // 1. HIGHLIGHT CARD (Basierend auf deinem Screenshot IMG_1286.PNG)
-                item {
-                    PlayerMatchSummaryCard(
-                        matchDate = latestEntry?.createdAtLabel ?: "Keine Daten",
-                        matchAverage = latestEntry?.average ?: 0.0,
-                        individualRatings = latestEntry?.ratings ?: emptyList()
-                    )
-                }
-
-                // 2. STATS DASHBOARD (Zwei Karten nebeneinander)
-                item {
-                    val matchColor = when {
-                        state.averageRatingOverall >= 8.0 -> SoftGreen
-                        state.averageRatingOverall >= 5.0 -> SoftOrange
-                        else -> SoftRed
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        StatCard(
-                            title = "Votes",
-                            value = state.validRatingCount.toString(),
-                            modifier = Modifier.weight(1f)
+                    Column {
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = "Übersicht",
+                            textAlign = TextAlign.Start,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodyLarge
                         )
-                        StatCard(
-                            title = "Trend",
-                            value = viewModel.formatAverageLabel(state.averageRatingOverall),
-                            trend = state.trend,
-                            color = matchColor,
-                            modifier = Modifier.weight(1f)
-                        )
+                        Spacer(Modifier.height(16.dp))
+
+                        val matchColor = when {
+                            state.averageRatingOverall >= 8.0 -> SoftGreen
+                            state.averageRatingOverall >= 5.0 -> SoftOrange
+                            else -> SoftRed
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            StatCard(
+                                title = "Macthes",
+                                value = state.pollCount.toString(),
+                                modifier = Modifier.weight(1f)
+                            )
+                            StatCard(
+                                title = "Trend",
+                                value = viewModel.formatAverageLabel(state.averageRatingOverall),
+                                trend = state.trend,
+                                color = matchColor,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
                 }
+
+                // 2. HIGHLIGHT CARD (Basierend auf deinem Screenshot IMG_1286.PNG)
+                item {
+                    Column {
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = "Dein Rating beim letzten Match",
+                            textAlign = TextAlign.Start,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        PlayerMatchSummaryCard(
+                            matchDate = latestEntry?.createdAtLabel ?: "Keine Daten",
+                            matchAverage = latestEntry?.average ?: 0.0,
+                            individualRatings = latestEntry?.ratings ?: emptyList()
+                        )
+                    }
+                }
+
 
                 // 3. MONATS-GRUPPEN
                 items(state.monthGroups, key = { it.monthKey }) { group ->
@@ -269,6 +281,7 @@ fun StatCard(
     title: String,
     value: String,
     color: Color = Color.Black,
+    subtitle: String? = null,
     trend: PlayerTrendDirection? = null,
     modifier: Modifier = Modifier
 ) {
@@ -293,6 +306,14 @@ fun StatCard(
                 color = Color.Gray,
                 fontWeight = FontWeight.Bold
             )
+            subtitle?.let {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.Gray
+                )
+            }
             Spacer(Modifier.height(8.dp))
             Row(
                 Modifier.fillMaxWidth(),
