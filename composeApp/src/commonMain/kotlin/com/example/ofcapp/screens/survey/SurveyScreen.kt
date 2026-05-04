@@ -111,7 +111,6 @@ fun SurveyScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .padding(
-                    vertical = DimensionsImplementation.spacing.spacingM,
                     horizontal = DimensionsImplementation.spacing.spacingS
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,

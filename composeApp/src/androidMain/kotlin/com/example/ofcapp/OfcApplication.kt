@@ -1,0 +1,22 @@
+package com.example.ofcapp
+
+import android.app.Application
+import com.example.ofcapp.di.appModule
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.context.GlobalContext
+import org.koin.core.context.startKoin
+
+class OfcApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+
+        // Koin darf pro Prozess nur einmal gestartet werden.
+        if (GlobalContext.getOrNull() == null) {
+            startKoin {
+                androidContext(this@OfcApplication)
+                modules(appModule)
+            }
+        }
+    }
+}
+

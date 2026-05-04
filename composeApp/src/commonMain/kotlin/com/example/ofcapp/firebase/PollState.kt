@@ -14,6 +14,7 @@ enum class PollAction {
 
 data class PlayerSummary(
     val playerName: String,
+    val displayName: String = playerName,
     val ratingCount: Int,
     val averageRating: Double
 )

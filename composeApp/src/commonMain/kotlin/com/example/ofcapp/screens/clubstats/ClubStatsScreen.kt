@@ -69,7 +69,7 @@ import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OtisProClubStatsScreen(
+fun ProClubStatsScreen(
     onNavigateToPlayerDetails: (String) -> Unit,
     viewModel: ClubStatsViewModel
 ) {

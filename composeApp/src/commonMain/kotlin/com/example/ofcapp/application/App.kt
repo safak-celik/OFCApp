@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +39,7 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.PollScreen
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
-import com.example.ofcapp.screens.clubstats.OtisProClubStatsScreen
+import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.details.OtisProClubPlayerDetailScreen
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.home.HomeScreen
@@ -144,7 +145,7 @@ enum class AppTab(
 
 @Composable
 fun App() {
-    val loginViewModel: LoginViewModel = koinInject()
+    val loginViewModel: LoginViewModel = rememberKoinGet()
     val loginState = loginViewModel.state
 
     if (!loginState.isSessionResolved) {
@@ -172,9 +173,9 @@ fun App() {
 
 @Composable
 private fun MainTabs(loginViewModel: LoginViewModel) {
-    var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val pollViewModel: PollViewModel = koinInject()
-    val potdViewModel: PotdViewModel = koinInject()
+    var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    val pollViewModel: PollViewModel = rememberKoinGet()
+    val potdViewModel: PotdViewModel = rememberKoinGet()
 
     val homeBackStack = rememberNavBackStack(nav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(nav3Config, SummaryScreenRoute)
@@ -307,7 +308,7 @@ private fun HomeTabNavigation(
         }
 
         entry<SurveyScreenRoute> {
-            val surveyViewModel: SurveyScreenViewModel = koinInject()
+            val surveyViewModel: SurveyScreenViewModel = rememberKoinGet()
             SurveyScreen(
                 onBack = {
                     backStack.clear()
@@ -379,7 +380,7 @@ private fun SummaryTabNavigation(
 
     val entryProvider = entryProvider<NavKey> {
         entry<SummaryScreenRoute> {
-            val summaryViewModel: SummaryViewModel = koinInject()
+            val summaryViewModel: SummaryViewModel = rememberKoinGet()
             SummaryScreen(
                 currentPlayerName = loginState.selectedPlayer,
                 onNavigateToPlayerDetails = { playerName ->
@@ -391,7 +392,7 @@ private fun SummaryTabNavigation(
 
         entry<PlayerRatingsDetailRoute> { route ->
             val detailViewModel: PlayerRatingsDetailViewModel =
-                koinInject { parametersOf(route.playerName) }
+                rememberKoinGet(route.playerName)
             PlayerRatingsDetailScreen(
                 onBack = { backStack.removeLastOrNull() },
                 viewModel = detailViewModel
@@ -421,8 +422,8 @@ private fun ClubStatsTabNavigation(
 
     val entryProvider = entryProvider<NavKey> {
         entry<OtisProClubStatsRoute> {
-            val clubStatsViewModel: ClubStatsViewModel = koinInject()
-            OtisProClubStatsScreen(
+            val clubStatsViewModel: ClubStatsViewModel = rememberKoinGet()
+            ProClubStatsScreen(
                 onNavigateToPlayerDetails = { playerName ->
                     backStack.add(OtisProClubPlayerDetailRoute(playerName))
                 },
@@ -432,7 +433,7 @@ private fun ClubStatsTabNavigation(
 
         entry<OtisProClubPlayerDetailRoute> { route ->
             val detailViewModel: PlayerDetailViewModel =
-                koinInject { parametersOf(route.playerName) }
+                rememberKoinGet(route.playerName)
             OtisProClubPlayerDetailScreen(
                 onBack = { backStack.removeLastOrNull() },
                 viewModel = detailViewModel
@@ -450,3 +451,16 @@ private fun ClubStatsTabNavigation(
         onBack = { backStack.removeLastOrNull() }
     )
 }
+
+@Composable
+private inline fun <reified T : Any> rememberKoinGet(): T {
+    val resolved: T = koinInject()
+    return remember(resolved) { resolved }
+}
+
+@Composable
+private inline fun <reified T : Any> rememberKoinGet(param: String): T {
+    val resolved: T = koinInject { parametersOf(param) }
+    return remember(param, resolved) { resolved }
+}
+
