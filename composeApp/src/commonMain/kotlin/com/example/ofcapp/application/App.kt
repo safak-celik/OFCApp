@@ -35,6 +35,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.firebase.PollViewModel
+import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.PollScreen
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.OtisProClubStatsScreen
@@ -44,6 +45,9 @@ import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.login.LoginScreen
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
+import com.example.ofcapp.screens.poll.playeroftheday.PotdParticipantSelectionScreen
+import com.example.ofcapp.screens.poll.playeroftheday.PotdScreen
+import com.example.ofcapp.screens.poll.playeroftheday.PotdVoteScreen
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
@@ -71,6 +75,15 @@ data object PollParticipantSelectionRoute : AppRoute
 data object SurveyScreenRoute : AppRoute
 
 @Serializable
+data object PotdScreenRoute : AppRoute
+
+@Serializable
+data object PotdParticipantSelectionRoute : AppRoute
+
+@Serializable
+data object PotdVoteRoute : AppRoute
+
+@Serializable
 data object SummaryScreenRoute : AppRoute
 
 @Serializable
@@ -92,6 +105,9 @@ private val nav3Config = SavedStateConfiguration {
                 PollParticipantSelectionRoute.serializer()
             )
             subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
+            subclass(PotdScreenRoute::class, PotdScreenRoute.serializer())
+            subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())
+            subclass(PotdVoteRoute::class, PotdVoteRoute.serializer())
             subclass(SummaryScreenRoute::class, SummaryScreenRoute.serializer())
             subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
             subclass(OtisProClubStatsRoute::class, OtisProClubStatsRoute.serializer())
@@ -138,6 +154,7 @@ fun App() {
 private fun MainTabs(loginViewModel: LoginViewModel) {
     var selectedTabIndex by remember { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = koinInject()
+    val potdViewModel: PotdViewModel = koinInject()
 
     val homeBackStack = rememberNavBackStack(nav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(nav3Config, SummaryScreenRoute)
@@ -197,6 +214,7 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                 backStack = homeBackStack,
                 loginViewModel = loginViewModel,
                 pollViewModel = pollViewModel,
+                potdViewModel = potdViewModel,
                 rootPadding = rootPadding
             )
 
@@ -219,6 +237,7 @@ private fun HomeTabNavigation(
     backStack: androidx.navigation3.runtime.NavBackStack<NavKey>,
     loginViewModel: LoginViewModel,
     pollViewModel: PollViewModel,
+    potdViewModel: PotdViewModel,
     rootPadding: PaddingValues,
 ) {
     val loginState = loginViewModel.state
@@ -232,8 +251,10 @@ private fun HomeTabNavigation(
             HomeScreen(
                 playerName = loginState.selectedPlayer,
                 onNavigateToPoll = { backStack.add(PollScreenRoute) },
+                onNavigateToPotd = { backStack.add(PotdScreenRoute) },
                 onLogout = { backStack.clear(); backStack.add(HomeScreenRoute) },
                 pollViewModel = pollViewModel,
+                potdViewModel = potdViewModel,
                 loginViewModel = loginViewModel
             )
         }
@@ -281,6 +302,38 @@ private fun HomeTabNavigation(
                     backStack.add(HomeScreenRoute)
                 },
                 viewModel = surveyViewModel
+            )
+        }
+
+        entry<PotdScreenRoute> {
+            PotdScreen(
+                onBack = { backStack.removeLastOrNull() },
+                onNavigateToParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
+                onNavigateToVoteScreen = { backStack.add(PotdVoteRoute) },
+                onNavigateToSummaryScreen = {
+                    backStack.clear()
+                    backStack.add(HomeScreenRoute)
+                },
+                viewModel = potdViewModel
+            )
+        }
+
+        entry<PotdParticipantSelectionRoute> {
+            PotdParticipantSelectionScreen(
+                onBack = { backStack.removeLastOrNull() },
+                onPotdStarted = { backStack.add(PotdVoteRoute) },
+                viewModel = potdViewModel
+            )
+        }
+
+        entry<PotdVoteRoute> {
+            PotdVoteScreen(
+                onBack = { backStack.removeLastOrNull() },
+                onNavigateToSummaryScreen = {
+                    backStack.clear()
+                    backStack.add(HomeScreenRoute)
+                },
+                viewModel = potdViewModel
             )
         }
     }

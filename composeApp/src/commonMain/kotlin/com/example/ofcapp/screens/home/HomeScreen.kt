@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.login.LoginEvent
 import com.example.ofcapp.screens.login.LoginViewModel
@@ -32,11 +34,14 @@ import kotlinx.coroutines.launch
 fun HomeScreen(
     playerName: String,
     onNavigateToPoll: () -> Unit,
+    onNavigateToPotd: () -> Unit,
     onLogout: () -> Unit,
     pollViewModel: PollViewModel,
+    potdViewModel: PotdViewModel,
     loginViewModel: LoginViewModel
 ) {
     val pollState = pollViewModel.state
+    val potdState = potdViewModel.state
     val coroutineScope = rememberCoroutineScope()
 
     val handleLogout = {
@@ -83,6 +88,19 @@ fun HomeScreen(
                     text = if (pollState.isCurrentUserHost && !pollState.isVotingActive) " Umfrage starten" else "An einer Umfrage teilnehmen",
                     onClick = onNavigateToPoll,
                     enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+
+                PrimaryButton(
+                    text = if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
+                        "Player of the Day starten"
+                    } else {
+                        "An Player-of-the-Day teilnehmen"
+                    },
+                    onClick = onNavigateToPotd,
+                    enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

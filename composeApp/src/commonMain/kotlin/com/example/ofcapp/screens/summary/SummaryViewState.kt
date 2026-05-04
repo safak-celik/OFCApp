@@ -1,10 +1,12 @@
 package com.example.ofcapp.screens.summary
 
 import com.example.ofcapp.base.BaseViewState
+import com.example.ofcapp.firebase.PotdWinner
 import com.example.ofcapp.firebase.PlayerSummary
 
 data class SummaryViewState(
     val summaryEntries: List<PlayerSummary>,
+    val currentPotdWinner: PotdWinner?,
     val isLoading: Boolean,
     val errorMessage: String?
 ) : BaseViewState {
@@ -12,6 +14,7 @@ data class SummaryViewState(
         fun empty(): SummaryViewState {
             return SummaryViewState(
                 summaryEntries = emptyList(),
+                currentPotdWinner = null,
                 isLoading = false,
                 errorMessage = null
             )

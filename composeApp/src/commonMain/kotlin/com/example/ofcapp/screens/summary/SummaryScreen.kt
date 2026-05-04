@@ -3,6 +3,7 @@ package com.example.ofcapp.screens.summary
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -10,13 +11,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -33,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.firebase.PotdWinner
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,6 +83,9 @@ fun SummaryScreen(
                     .fillMaxSize()
                     .padding(horizontal = DimensionsImplementation.spacing.spacingS)
             ) {
+                PotdWinnerBanner(winner = state.currentPotdWinner)
+                Spacer(modifier = Modifier.height(16.dp))
+
                 Text(
                     text = "Du siehst, wie oft jeder Spieler bewertet wurde und welchen Durchschnitt er aktuell hat.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -146,6 +155,45 @@ fun SummaryScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun PotdWinnerBanner(winner: PotdWinner?) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = Color(0xFF66BB6A).copy(alpha = 0.12f)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.EmojiEvents,
+                    contentDescription = null,
+                    tint = Color(0xFFFFC107)
+                )
+                Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+                Text(
+                    text = "Player of the Day",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFF66BB6A)
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = winner?.playerName ?: "Noch kein Gewinner festgelegt",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }

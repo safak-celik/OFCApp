@@ -2,6 +2,7 @@ package com.example.ofcapp.screens.summary.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.firebase.LoadPlayerPotdTitlesCountUseCase
 import com.example.ofcapp.firebase.LoadPlayerRatingsUseCase
 import com.example.ofcapp.firebase.PlayerRatingEntry
 import com.example.ofcapp.firebase.RatingOutlierPolicy
@@ -15,6 +16,7 @@ import kotlin.time.Instant
 class PlayerRatingsDetailViewModel(
     private val playerName: String,
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
+    private val loadPlayerPotdTitlesCountUseCase: LoadPlayerPotdTitlesCountUseCase,
     initialState: PlayerRatingsDetailViewState = PlayerRatingsDetailViewState.empty(playerName)
 ) : BaseViewModel<PlayerRatingsDetailViewState, PlayerRatingsDetailScreenEvent>(
     initialState = initialState
@@ -56,6 +58,7 @@ class PlayerRatingsDetailViewModel(
 
         viewModelScope.launch {
             val result = loadPlayerRatingsUseCase(playerName)
+            val potdTitlesResult = loadPlayerPotdTitlesCountUseCase(playerName)
             result
                 .onSuccess { entries ->
                     val expandedMonthKeys = state.monthGroups
@@ -70,6 +73,7 @@ class PlayerRatingsDetailViewModel(
                         .distinct()
                         .size
                     val averageRatingOverall = if (validEntries.isEmpty()) 0.0 else validEntries.map { it.entry.rating }.average()
+                    val potdTitleCount = potdTitlesResult.getOrDefault(0)
                     updateState {
                         copy(
                             playerName = playerName,
@@ -77,6 +81,7 @@ class PlayerRatingsDetailViewModel(
                             validRatingCount = validEntries.size,
                             invalidRatingCount = ratedEntries.size - validEntries.size,
                             pollCount = pollCount,
+                            potdTitleCount = potdTitleCount,
                             averageRatingOverall = averageRatingOverall,
                             trend = calculateTrend(validEntries.map { it.entry }, averageRatingOverall),
                             monthGroups = buildMonthGroups(ratedEntries, expandedMonthKeys),

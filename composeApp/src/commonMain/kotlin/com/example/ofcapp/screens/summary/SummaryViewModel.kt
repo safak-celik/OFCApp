@@ -2,11 +2,13 @@ package com.example.ofcapp.screens.summary
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.firebase.LoadCurrentPotdWinnerUseCase
 import com.example.ofcapp.firebase.LoadCurrentPollSummaryUseCase
 import kotlinx.coroutines.launch
 
 class SummaryViewModel(
     private val loadCurrentPollSummaryUseCase: LoadCurrentPollSummaryUseCase,
+    private val loadCurrentPotdWinnerUseCase: LoadCurrentPotdWinnerUseCase,
     initialState: SummaryViewState = SummaryViewState.empty()
 ) : BaseViewModel<SummaryViewState, SummaryScreenEvent>(initialState = initialState) {
 
@@ -25,20 +27,26 @@ class SummaryViewModel(
         updateState { copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            val result = loadCurrentPollSummaryUseCase()
-            result
+            val summaryResult = loadCurrentPollSummaryUseCase()
+            val potdResult = loadCurrentPotdWinnerUseCase()
+
+            summaryResult
                 .onSuccess { summaryEntries ->
+                    val winner = potdResult.getOrNull()
                     updateState {
                         copy(
                             summaryEntries = summaryEntries,
+                            currentPotdWinner = winner,
                             isLoading = false,
                             errorMessage = null
                         )
                     }
                 }
                 .onFailure { throwable ->
+                    val winner = potdResult.getOrNull()
                     updateState {
                         copy(
+                            currentPotdWinner = winner,
                             isLoading = false,
                             errorMessage = throwable.message ?: "Auswertung konnte nicht geladen werden."
                         )

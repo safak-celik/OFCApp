@@ -155,6 +155,16 @@ fun PlayerRatingsDetailScreen(
                                 modifier = Modifier.weight(1f)
                             )
                         }
+
+                        Spacer(Modifier.height(12.dp))
+
+                        StatCard(
+                            title = "Player of the Day",
+                            value = state.potdTitleCount.toString(),
+                            subtitle = "Gewonnene Titel",
+                            color = SoftGreen,
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
 

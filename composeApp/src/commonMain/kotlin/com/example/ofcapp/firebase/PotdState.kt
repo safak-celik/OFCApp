@@ -1,0 +1,43 @@
+package com.example.ofcapp.firebase
+
+import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.base.BaseViewState
+
+enum class PotdAction {
+    START_POTD,
+    SUBMIT_VOTE,
+    OBSERVE_POTD,
+    END_POTD
+}
+
+sealed interface PotdActionState {
+    data object Idle : PotdActionState
+    data class Loading(val action: PotdAction) : PotdActionState
+    data class Success(val action: PotdAction) : PotdActionState
+    data class Failure(val action: PotdAction, val message: String) : PotdActionState
+}
+
+data class PotdViewState(
+    val currentPlayerName: String = LoginSessionStore.currentSession?.playerName.orEmpty(),
+    val availableParticipants: List<String> = PlayerDirectory.players,
+    val selectedParticipants: List<String> = PlayerDirectory.players,
+    val voteCandidates: List<String> = emptyList(),
+    val selectedCandidate: String? = null,
+    val isVotingActive: Boolean = false,
+    val currentPotdId: String? = null,
+    val timeLeftSeconds: Int = 0,
+    val hasUserVoted: Boolean = false,
+    val isVoteStatusResolved: Boolean = false,
+    val isCurrentUserHost: Boolean = false,
+    val isHostStatusResolved: Boolean = false,
+    val actionState: PotdActionState = PotdActionState.Idle,
+    val lastErrorMessage: String? = null
+) : BaseViewState {
+    val isCurrentUserSelectedParticipant: Boolean
+        get() = currentPlayerName.isNotBlank() && currentPlayerName in selectedParticipants
+
+    val canSubmitVote: Boolean
+        get() = selectedCandidate != null && !hasUserVoted && isCurrentUserSelectedParticipant
+}
+

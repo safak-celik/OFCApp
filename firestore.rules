@@ -7,6 +7,12 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/app_sessions/$(request.auth.uid)).data.isHost == true;
     }
 
+    function currentPlayerName() {
+      return request.auth != null
+        ? get(/databases/$(database)/documents/app_sessions/$(request.auth.uid)).data.playerName
+        : "";
+    }
+
     // Aktuelle Poll-Metadaten
     match /sessions/current_poll {
       allow read: if true;
@@ -50,6 +56,54 @@ service cloud.firestore {
       allow create, update: if isHostUser();
 
       allow delete: if isHostUser();
+    }
+
+    // Aktuelle POTD-Metadaten
+    match /sessions/current_potd {
+      allow read: if true;
+      allow create, update: if isHostUser();
+      allow delete: if false;
+    }
+
+    // POTD-Runden und Votes
+    match /potd_rounds/{potdId} {
+      allow read: if true;
+      allow create, update: if isHostUser()
+        && request.resource.data.keys().hasOnly(['createdAt', 'selectedParticipants']);
+      allow delete: if isHostUser();
+
+      match /user_votes/{voterId} {
+        allow read: if true;
+        allow create, update: if request.auth != null
+          && request.auth.uid == voterId
+          && request.resource.data.keys().hasOnly(['selectedPlayer', 'createdAt'])
+          && request.resource.data.selectedPlayer is string
+          && currentPlayerName() in get(/databases/$(database)/documents/potd_rounds/$(potdId)).data.selectedParticipants
+          && request.resource.data.selectedPlayer in get(/databases/$(database)/documents/potd_rounds/$(potdId)).data.selectedParticipants
+          && request.resource.data.selectedPlayer != currentPlayerName();
+        allow delete: if isHostUser();
+      }
+    }
+
+    // Explizite Rule fuer collectionGroup("user_votes")
+    match /{path=**}/user_votes/{voterId} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == voterId
+        && request.resource.data.keys().hasOnly(['selectedPlayer', 'createdAt']);
+      allow delete: if isHostUser();
+    }
+
+    // Historische POTD-Gewinner pro Runde
+    match /potd_winners/{potdId} {
+      allow read: if true;
+      allow create, update, delete: if isHostUser();
+    }
+
+    // Persistenter aktueller POTD-Gewinner
+    match /potd_state/{docId} {
+      allow read: if true;
+      allow create, update, delete: if isHostUser();
     }
 
     // Login-Session pro App-User
