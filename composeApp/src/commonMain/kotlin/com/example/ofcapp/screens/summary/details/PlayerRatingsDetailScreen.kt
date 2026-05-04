@@ -292,13 +292,6 @@ fun StatCard(
     trend: PlayerTrendDirection? = null,
     modifier: Modifier = Modifier
 ) {
-    /*
-    val matchColor = when {
-        value >= 8.0 -> SoftGreen
-        value >= 5.0 -> SoftOrange
-        else -> SoftRed
-    }
-     */
 
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -452,7 +445,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                 val bottomPadding = 32.dp.toPx()
                 val chartWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
                 val chartHeight = (size.height - topPadding - bottomPadding).coerceAtLeast(1f)
-                val maxY = 10f
+                val maxY = 13f
 
                 fun yToPx(value: Double): Float {
                     val clamped = value.toFloat().coerceIn(0f, maxY)
@@ -564,22 +557,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                 }
             }
         }
-
         Spacer(Modifier.height(6.dp))
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(
-                text = points.first().label,
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.Gray,
-                maxLines = 1
-            )
-            Text(
-                text = points.last().label,
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.Gray,
-                maxLines = 1
-            )
-        }
     }
 }
 
@@ -618,7 +596,7 @@ private fun PreviewPollAverageLineChart() {
                     IndividualRatingUi(8, true),
                     IndividualRatingUi(6, true)
                 ),
-                average = 7.0,
+                average = 10.0,
                 isValid = true,
                 invalidReason = null
             ),
@@ -688,7 +666,7 @@ private fun PreviewPollAverageLineChart() {
                     IndividualRatingUi(7, true),
                     IndividualRatingUi(8, true)
                 ),
-                average = 7.7,
+                average = 10.0,
                 isValid = true,
                 invalidReason = null
             )
