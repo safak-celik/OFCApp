@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,11 +33,14 @@ fun RatingCard(
     rating: Int,
     onRatingChange: (Int) -> Unit
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    )  {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        shape = RoundedCornerShape(24.dp),
+        color = Color.White,
+        shadowElevation = 6.dp,
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(user.name, style = MaterialTheme.typography.headlineMedium)
             Spacer(modifier = Modifier.height(12.dp))
@@ -69,12 +72,12 @@ fun NumberRatingBar(
                     .size(32.dp)
                     .clip(CircleShape)
                     .background(
-                        if (isSelected) Color.Black
+                        if (isSelected) Color(0xFF66BB6A)
                         else Color.Transparent
                     )
                     .border(
                         width = 1.dp,
-                        color = if (isSelected) Color.Transparent else Color.LightGray,
+                        color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray,
                         shape = CircleShape
                     )
                     .clickable { onRatingSelected(number) }
