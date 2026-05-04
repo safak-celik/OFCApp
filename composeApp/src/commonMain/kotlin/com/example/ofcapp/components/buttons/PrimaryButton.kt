@@ -18,11 +18,11 @@ fun PrimaryButton(
 
     Box(modifier = Modifier.wrapContentSize()) {
         val buttonColors = ButtonColors(
-            contentColor = Color.White,
-            backgroundColor = Color.Black,
+            contentColor = Color.Black,
+            backgroundColor = Color(0xFF81C784),
             disabledContentColor = Color.Black,
             disabledBackgroundColor = Color.LightGray,
-            pressedBackgroundColor = Color.DarkGray,
+            pressedBackgroundColor = Color(0xFFA5D6A7),
         )
         BasicButton(
             modifier = modifier,
