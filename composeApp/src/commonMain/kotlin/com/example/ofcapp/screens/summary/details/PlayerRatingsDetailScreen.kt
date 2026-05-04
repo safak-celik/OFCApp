@@ -176,7 +176,7 @@ fun PlayerRatingsDetailScreen(
                     Column {
                         Text(
                             modifier = Modifier.fillMaxWidth(),
-                            text = "Verlauf der 10 letzten Umfragen",
+                            text = "Verlauf der 10 letzten Matches",
                             textAlign = TextAlign.Start,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodyLarge

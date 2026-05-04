@@ -46,7 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
-import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.details.StatCard
 import kotlin.math.roundToInt
 
@@ -187,7 +186,7 @@ fun OtisProClubStatsScreen(
 @Composable
 private fun RecentResultsSection(results: List<String>) {
     Text(
-        text = "Letzte 5 Ergebnisse",
+        text = "Letzten 5 Ergebnisse",
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold
     )
