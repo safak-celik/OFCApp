@@ -3,8 +3,11 @@ package com.example.ofcapp.application
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Home
@@ -33,18 +36,18 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.PollScreen
-import com.example.ofcapp.screens.clubstats.OtisProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
+import com.example.ofcapp.screens.clubstats.OtisProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.details.OtisProClubPlayerDetailScreen
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
-import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
-import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.login.LoginScreen
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.summary.SummaryViewModel
+import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
+import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import kotlinx.serialization.Serializable
@@ -84,7 +87,10 @@ private val nav3Config = SavedStateConfiguration {
         polymorphic(NavKey::class) {
             subclass(HomeScreenRoute::class, HomeScreenRoute.serializer())
             subclass(PollScreenRoute::class, PollScreenRoute.serializer())
-            subclass(PollParticipantSelectionRoute::class, PollParticipantSelectionRoute.serializer())
+            subclass(
+                PollParticipantSelectionRoute::class,
+                PollParticipantSelectionRoute.serializer()
+            )
             subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
             subclass(SummaryScreenRoute::class, SummaryScreenRoute.serializer())
             subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
@@ -166,15 +172,19 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
-            NavigationBar {
+            NavigationBar(
+                containerColor = Color(0xFFA5D6A7),
+                windowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Bottom),
+            ) {
                 AppTab.entries.forEachIndexed { index, tab ->
                     NavigationBarItem(
                         selected = selectedTabIndex == index,
                         onClick = { navigateToTabRoot(index) },
                         icon = tab.icon,
                         colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = Color(0xFF66BB6A),
-                            selectedIconColor = Color.White
+                            indicatorColor = Color.White,
+                            selectedIconColor = Color(0xFF66BB6A),
+                            selectedTextColor = Color.Black,
                         ),
                         label = { Text(tab.label) }
                     )

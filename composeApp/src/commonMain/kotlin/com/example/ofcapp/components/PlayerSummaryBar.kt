@@ -73,9 +73,9 @@ fun PlayerSummaryBar(
             .fillMaxWidth()
             .padding(vertical = 4.dp)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = if (isHighlighted) 8.dp else 1.dp,
+        shape = RoundedCornerShape(24.dp),
+        color = Color.White,
+        shadowElevation = 6.dp,
         border = if (isHighlighted) BorderStroke(2.dp, barColor) else null
     ) {
         Column(

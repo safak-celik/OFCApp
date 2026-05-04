@@ -53,7 +53,7 @@ fun PollHostControlScreen(
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
             text = if (isResetLoading) "Lösche Bewertungen..." else "Als Host: Alle Bewertungen löschen",
-            enabled = !isResetLoading,
+            enabled = false,// TODO for now disabled //!isResetLoading,
             onClick = onResetRatings
         )
     }
