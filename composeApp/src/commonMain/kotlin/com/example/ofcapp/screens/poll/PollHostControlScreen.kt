@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.poll_host_mode_active
 import ofcapp.composeapp.generated.resources.poll_open_participant_selection
@@ -41,9 +42,9 @@ fun PollHostControlScreen(
             textAlign = TextAlign.Center
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
         Text(stringResource(Res.string.poll_host_mode_active), style = MaterialTheme.typography.bodyMedium)
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
@@ -51,7 +52,7 @@ fun PollHostControlScreen(
             onClick = onOpenParticipantSelection
         )
 
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         Text(
             text = stringResource(
                 Res.string.poll_selected_count,
@@ -61,7 +62,7 @@ fun PollHostControlScreen(
             style = MaterialTheme.typography.bodyMedium
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.poll_end_now
 import ofcapp.composeapp.generated.resources.poll_host_running
@@ -34,11 +35,11 @@ fun PollHostRunningScreen(
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
         if (isEndLoading) {
             CircularProgressIndicator()
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         }
 
         PrimaryButton(

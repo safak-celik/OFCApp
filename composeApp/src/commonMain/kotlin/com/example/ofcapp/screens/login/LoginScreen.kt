@@ -46,6 +46,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_locked_seconds
 import ofcapp.composeapp.generated.resources.login_password_label
@@ -87,7 +88,7 @@ fun LoginScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top
         ) {
@@ -137,7 +138,7 @@ fun LoginScreen(
                     shape = MaterialTheme.shapes.large,
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     tonalElevation = 6.dp,
-                    shadowElevation = 8.dp
+                    shadowElevation = DimensionsImplementation.spacing.spacingXXS
                 ) {
                     state.players.forEachIndexed { index, player ->
                         val isSelected = player == state.selectedPlayer
@@ -178,7 +179,7 @@ fun LoginScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
             OutlinedTextField(
                 value = state.passwordInput,
@@ -192,7 +193,7 @@ fun LoginScreen(
             )
 
             if (state.isLockedOut) {
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                 Text(
                     text = stringResource(Res.string.login_locked_seconds, state.lockoutSecondsRemaining),
                     style = MaterialTheme.typography.bodyMedium,
@@ -205,7 +206,7 @@ fun LoginScreen(
 
             if (state.isLoading && !state.isLoggedIn) {
                 CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
             }
 
             PrimaryButton(

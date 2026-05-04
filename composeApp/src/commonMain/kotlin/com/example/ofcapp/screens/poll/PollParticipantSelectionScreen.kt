@@ -119,7 +119,7 @@ fun PollParticipantSelectionScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -141,24 +141,24 @@ fun PollParticipantSelectionScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .clickable { viewModel.onEvent(PollEvent.SelectAllParticipants) }
-                            .padding(8.dp)
+                            .padding(DimensionsImplementation.spacing.spacingXXS)
                     )
                     Text(
                         text = stringResource(Res.string.common_none),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .clickable { viewModel.onEvent(PollEvent.ClearParticipantSelection) }
-                            .padding(8.dp)
+                            .padding(DimensionsImplementation.spacing.spacingXXS)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
             Box(modifier = Modifier.weight(1f)) {
                 ParticipantList(viewModel = viewModel)
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             // Der Button ist nun immer sichtbar über der BottomBar
             PrimaryButton(
@@ -179,7 +179,7 @@ fun PollParticipantSelectionScreen(
 fun ParticipantList( viewModel: PollViewModel) {
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
     ) {
         items(viewModel.state.availableParticipants, key = { it }) { playerName ->
             val isSelected = playerName in viewModel.state.selectedParticipants
@@ -197,18 +197,18 @@ fun ParticipantList( viewModel: PollViewModel) {
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
                     .clickable {
                         viewModel.onEvent(PollEvent.ToggleParticipantSelection(playerName))
                     },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
                 border = BorderStroke(1.dp, borderColor),
                 color = backgroundColor,
                 tonalElevation = if (isSelected) 2.dp else 0.dp
             ) {
                 Row(
                     modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -236,7 +236,7 @@ fun ParticipantList( viewModel: PollViewModel) {
                                 imageVector = Icons.Default.Check,
                                 contentDescription = stringResource(Res.string.a11y_selected),
                                 tint = Color.White,
-                                modifier = Modifier.size(16.dp)
+                                modifier = Modifier.size(DimensionsImplementation.spacing.spacingS)
                             )
                         }
                     }

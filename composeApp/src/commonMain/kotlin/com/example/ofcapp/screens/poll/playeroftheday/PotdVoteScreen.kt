@@ -160,26 +160,26 @@ fun PotdVoteScreen(
                 color = timerColor,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
             Text(
                 text = stringResource(Res.string.potd_vote_instruction),
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingXXS),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)
             ) {
                 items(state.voteCandidates, key = { it }) { candidate ->
                     val isSelected = state.selectedCandidate == candidate
                     Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
                             .clickable { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
                         color = if (isSelected) Color(0xFF66BB6A).copy(alpha = 0.12f) else Color.White,
                         border = BorderStroke(
                             1.dp,
@@ -200,7 +200,7 @@ fun PotdVoteScreen(
                             Box(
                                 modifier = Modifier
                                     .align(Alignment.CenterEnd)
-                                    .size(24.dp)
+                                    .size(DimensionsImplementation.spacing.spacingM)
                                     .clip(CircleShape)
                                     .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
                                     .border(2.dp, if (isSelected) Color(0xFF66BB6A) else Color.LightGray, CircleShape),
@@ -222,7 +222,7 @@ fun PotdVoteScreen(
 
             if (isSubmitLoading) {
                 CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
             }
 
             PrimaryButton(

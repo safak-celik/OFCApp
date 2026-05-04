@@ -120,7 +120,7 @@ fun SurveyScreen(
         ) {
             if (state.navigationTarget == SurveyNavigationTarget.SUMMARY_SCREEN) {
                 CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                 Text(stringResource(Res.string.survey_redirect_results))
                 return@Column
             }
@@ -141,7 +141,7 @@ fun SurveyScreen(
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
                 Text(
                     text = stringResource(Res.string.poll_not_eligible_desc),
@@ -160,7 +160,7 @@ fun SurveyScreen(
                     fontWeight = FontWeight.Bold
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
                 LazyColumn(
                     modifier = Modifier.weight(1f),
@@ -183,11 +183,11 @@ fun SurveyScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
                 if (state.isSubmitLoading) {
                     CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                 }
 
                 PrimaryButton(

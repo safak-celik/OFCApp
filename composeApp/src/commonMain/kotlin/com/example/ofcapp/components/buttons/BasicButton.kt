@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -155,7 +156,7 @@ internal fun BasicButton(
         else -> buttonColors.borderColor
     }
 
-    val shape = RoundedCornerShape(32.dp)
+    val shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL)
 
     val buttonModifier = modifier
         .conditionallyClickable(
@@ -165,7 +166,7 @@ internal fun BasicButton(
             role = Role.Button,
             onClick = onClick,
         )
-        .defaultMinSize(minHeight = 48.dp)
+        .defaultMinSize(minHeight = DimensionsImplementation.spacing.spacingXXL)
         .background(
             color = backgroundColor,
             shape = shape,

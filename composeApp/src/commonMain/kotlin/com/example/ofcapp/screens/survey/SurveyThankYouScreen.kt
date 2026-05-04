@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.poll_view_results
 import ofcapp.composeapp.generated.resources.survey_thank_you_ended
@@ -32,13 +33,13 @@ fun SurveyThankYouScreen(
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center
     )
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
     Text(
         stringResource(Res.string.survey_thank_you_saved),
         style = MaterialTheme.typography.bodyLarge
     )
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
     if (isVotingActive) {
         Text(
@@ -53,7 +54,7 @@ fun SurveyThankYouScreen(
         style = MaterialTheme.typography.bodyMedium
     )
 
-    Spacer(modifier = Modifier.height(32.dp))
+    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingL))
     PrimaryButton(
         text = stringResource(Res.string.poll_view_results),
         onClick = onNavigateToSummaryScreen,

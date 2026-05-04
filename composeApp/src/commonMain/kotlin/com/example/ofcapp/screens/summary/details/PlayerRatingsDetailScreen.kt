@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_chart_title
 import ofcapp.composeapp.generated.resources.player_ratings_individual_votes
@@ -130,8 +131,8 @@ fun PlayerRatingsDetailScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                contentPadding = PaddingValues(DimensionsImplementation.spacing.spacingS),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
             ) {
                 // 1. STATS DASHBOARD (Zwei Karten nebeneinander)
                 item {
@@ -143,7 +144,7 @@ fun PlayerRatingsDetailScreen(
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodyLarge
                         )
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 
                         val matchColor = when {
                             state.averageRatingOverall >= 8.0 -> SoftGreen
@@ -153,7 +154,7 @@ fun PlayerRatingsDetailScreen(
 
                         Row(
                             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)
                         ) {
                             StatCard(
                                 title = stringResource(Res.string.player_ratings_matches),
@@ -169,7 +170,7 @@ fun PlayerRatingsDetailScreen(
                             )
                         }
 
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
                         StatCard(
                             title = stringResource(Res.string.player_ratings_potd),
@@ -191,7 +192,7 @@ fun PlayerRatingsDetailScreen(
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodyLarge
                         )
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
                         PlayerMatchSummaryCard(
                             matchDate = latestEntry?.createdAtLabel ?: stringResource(Res.string.player_ratings_no_data),
                             matchAverage = latestEntry?.average ?: 0.0,
@@ -209,7 +210,7 @@ fun PlayerRatingsDetailScreen(
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodyLarge
                         )
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXS))
                         PollAverageLineChart(entries = allEntries)
                     }
                 }
@@ -232,7 +233,7 @@ fun PlayerMatchSummaryCard(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = 6.dp
     ) {
@@ -250,7 +251,7 @@ fun PlayerMatchSummaryCard(
                     tint = Color.Gray,
                     modifier = Modifier.size(20.dp)
                 )
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                 Column {
                     Text(
                         matchDate,
@@ -259,9 +260,9 @@ fun PlayerMatchSummaryCard(
                     )
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
             HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
             Text(
                 stringResource(Res.string.player_ratings_match_average),
                 style = MaterialTheme.typography.labelSmall,
@@ -274,18 +275,18 @@ fun PlayerMatchSummaryCard(
                 fontWeight = FontWeight.Black,
                 color = matchColor
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
             Text(
                 stringResource(Res.string.player_ratings_individual_votes),
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.Gray,
                 modifier = Modifier.align(Alignment.Start)
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)
             ) {
                 individualRatings.forEach { rating ->
                     val baseColor =
@@ -294,7 +295,7 @@ fun PlayerMatchSummaryCard(
                     val chipAlpha = if (rating.isValid) 1f else 0.45f
                     Box(
                         modifier = Modifier
-                            .size(32.dp)
+                            .size(DimensionsImplementation.spacing.spacingL)
                             .background(chipColor.copy(alpha = 0.12f * chipAlpha), CircleShape)
                             .border(1.dp, chipColor.copy(alpha = 0.2f * chipAlpha), CircleShape),
                         contentAlignment = Alignment.Center
@@ -324,11 +325,11 @@ fun StatCard(
 
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = 6.dp
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
             Text(
                 title.uppercase(),
                 style = MaterialTheme.typography.labelSmall,
@@ -343,7 +344,7 @@ fun StatCard(
                     color = Color.Gray
                 )
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -363,8 +364,8 @@ fun StatCard(
                         imageVector = if (it == PlayerTrendDirection.UP) Icons.AutoMirrored.Filled.TrendingUp else if (it == PlayerTrendDirection.DOWN) Icons.AutoMirrored.Filled.TrendingDown else Icons.AutoMirrored.Filled.TrendingFlat,
                         contentDescription = null,
                         tint = color,
-                        modifier = Modifier.size(24.dp)
-                            .background(color.copy(alpha = 0.1f), CircleShape).padding(4.dp)
+                        modifier = Modifier.size(DimensionsImplementation.spacing.spacingM)
+                            .background(color.copy(alpha = 0.1f), CircleShape).padding(DimensionsImplementation.spacing.spacing3XS)
                     )
                 }
             }
@@ -460,19 +461,19 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = 6.dp
     ) {
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(220.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingS))
                 .background(Color.White)
-                .border(1.dp, Color.LightGray.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+                .border(1.dp, Color.LightGray.copy(alpha = 0.35f), RoundedCornerShape(DimensionsImplementation.spacing.spacingS))
         ) {
             Canvas(
                 modifier = Modifier
@@ -485,7 +486,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                             }
 
                             val leftPadding = 44.dp.toPx()
-                            val rightPadding = 16.dp.toPx()
+                            val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
                             val usableWidth =
                                 (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
                             val stepX = usableWidth / (points.size - 1)
@@ -498,9 +499,9 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                     }
             ) {
                 val leftPadding = 44.dp.toPx()
-                val rightPadding = 16.dp.toPx()
-                val topPadding = 16.dp.toPx()
-                val bottomPadding = 32.dp.toPx()
+                val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
+                val topPadding = DimensionsImplementation.spacing.spacingS.toPx()
+                val bottomPadding = DimensionsImplementation.spacing.spacingL.toPx()
                 val chartWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
                 val chartHeight = (size.height - topPadding - bottomPadding).coerceAtLeast(1f)
                 val maxY = 13f
@@ -625,7 +626,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                 modifier = Modifier
                     .align(Alignment.CenterStart)
                     .fillMaxHeight()
-                    .padding(top = 44.dp, start = 16.dp),
+                    .padding(top = 44.dp, start = DimensionsImplementation.spacing.spacingS),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -645,7 +646,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(10.dp),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
                     color = Color.White,
                     tonalElevation = 2.dp
                 ) {

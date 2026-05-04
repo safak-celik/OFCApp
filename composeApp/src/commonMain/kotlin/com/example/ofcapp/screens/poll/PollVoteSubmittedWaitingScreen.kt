@@ -14,6 +14,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.poll_submit_success_desc
 import ofcapp.composeapp.generated.resources.poll_submit_success_title
@@ -35,10 +36,10 @@ fun PollVoteSubmittedWaitingScreen(
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
         Text(stringResource(Res.string.poll_submit_success_desc))
         Text(stringResource(Res.string.poll_submit_wait_desc))
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.poll_view_results),

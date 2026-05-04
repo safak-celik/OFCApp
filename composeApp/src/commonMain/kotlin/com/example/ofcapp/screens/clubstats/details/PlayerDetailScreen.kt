@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.StatsCard
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_loading
@@ -78,7 +79,7 @@ fun OtisProClubPlayerDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .padding(DimensionsImplementation.spacing.spacingS),
             verticalArrangement = Arrangement.Top
         ) {
             Text(
@@ -86,12 +87,12 @@ fun OtisProClubPlayerDetailScreen(
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             when {
                 state.isLoading -> {
                     CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                     Text(stringResource(Res.string.club_stats_loading))
                 }
 
@@ -100,7 +101,7 @@ fun OtisProClubPlayerDetailScreen(
                         text = stringResource(Res.string.player_detail_no_stats, state.playerName),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     PrimaryButton(
                         text = stringResource(Res.string.common_retry),
                         onClick = { viewModel.onEvent(PlayerDetailScreenEvent.Refresh) },
@@ -114,14 +115,14 @@ fun OtisProClubPlayerDetailScreen(
                         value = state.playerStats.matches.toString(),
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Row(modifier = Modifier.fillMaxWidth()) {
                         StatsCard(
                             title = stringResource(Res.string.player_detail_goals),
                             value = state.playerStats.goals.toString(),
                             modifier = Modifier.weight(1f)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                         StatsCard(
                             title = stringResource(Res.string.player_detail_assists),
                             value = state.playerStats.assists.toString(),

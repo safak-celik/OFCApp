@@ -94,7 +94,7 @@ fun SummaryScreen(
                     .padding(horizontal = DimensionsImplementation.spacing.spacingS)
             ) {
                 PotdWinnerBanner(winner = state.currentPotdWinner)
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
                 when {
                     state.isLoading && state.summaryEntries.isEmpty() -> {
@@ -103,7 +103,7 @@ fun SummaryScreen(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             CircularProgressIndicator()
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                             Text(stringResource(Res.string.summary_loading))
                         }
                     }
@@ -119,12 +119,12 @@ fun SummaryScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
-                            Spacer(modifier = Modifier.height(8.dp))
+                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                             Text(
                                 text = stringResource(Res.string.summary_empty_desc),
                                 style = MaterialTheme.typography.bodyMedium
                             )
-                            Spacer(modifier = Modifier.height(24.dp))
+                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
                             PrimaryButton(
                                 text = stringResource(Res.string.summary_reload),
                                 onClick = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
@@ -136,7 +136,7 @@ fun SummaryScreen(
                     else -> {
                         LazyColumn(
                             contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
                         ) {
                             item {
                                 Text(
@@ -177,7 +177,7 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
         color = Color(0xFF66BB6A).copy(alpha = 0.12f)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -189,7 +189,7 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
                     contentDescription = null,
                     tint = Color(0xFFFFC107)
                 )
-                Spacer(modifier = Modifier.padding(horizontal = 4.dp))
+                Spacer(modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacing3XS))
                 Text(
                     text = stringResource(Res.string.summary_potd_title),
                     style = MaterialTheme.typography.titleLarge,
@@ -197,7 +197,7 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
                     color = Color(0xFF66BB6A)
                 )
             }
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
             Text(
                 text = winner?.playerName ?: stringResource(Res.string.summary_potd_none),
                 style = MaterialTheme.typography.titleMedium,

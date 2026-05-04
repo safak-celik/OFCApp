@@ -148,7 +148,7 @@ fun PotdScreen(
             when {
                 !state.isHostStatusResolved -> {
                     CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_loading_check_host))
                 }
 
@@ -157,7 +157,7 @@ fun PotdScreen(
                         text = stringResource(Res.string.potd_start_desc),
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                     Text(
                         text = stringResource(
                             Res.string.potd_participants_selected_count,
@@ -166,7 +166,7 @@ fun PotdScreen(
                         ),
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     PrimaryButton(
                         text = stringResource(Res.string.potd_select_start_button),
                         onClick = onNavigateToParticipantSelection,
@@ -179,9 +179,9 @@ fun PotdScreen(
                         text = stringResource(Res.string.potd_thanks_voted),
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                 }
 
                 state.isVotingActive && state.isCurrentUserHost -> {
@@ -189,9 +189,9 @@ fun PotdScreen(
                         text = stringResource(Res.string.potd_running_title),
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     PrimaryButton(
                         text = if (isEndLoading) {
                             stringResource(Res.string.potd_end_loading)
@@ -208,7 +208,7 @@ fun PotdScreen(
                         text = stringResource(Res.string.potd_wait_host),
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(
                         stringResource(Res.string.potd_wait_desc),
                         textAlign = TextAlign.Center
@@ -217,7 +217,7 @@ fun PotdScreen(
 
                 !state.isVoteStatusResolved -> {
                     CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_loading_check_vote_status))
                 }
 

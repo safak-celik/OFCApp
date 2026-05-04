@@ -121,7 +121,7 @@ fun PotdParticipantSelectionScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center
             )
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -143,23 +143,23 @@ fun PotdParticipantSelectionScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .clickable { viewModel.onEvent(PotdEvent.SelectAllParticipants) }
-                            .padding(8.dp)
+                            .padding(DimensionsImplementation.spacing.spacingXXS)
                     )
                     Text(
                         text = stringResource(Res.string.common_none),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .clickable { viewModel.onEvent(PotdEvent.ClearParticipantSelection) }
-                            .padding(8.dp)
+                            .padding(DimensionsImplementation.spacing.spacingXXS)
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
             Box(modifier = Modifier.weight(1f)) {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)
                 ) {
                     items(state.availableParticipants, key = { it }) { playerName ->
                         val isSelected = playerName in state.selectedParticipants
@@ -177,18 +177,18 @@ fun PotdParticipantSelectionScreen(
                         Surface(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
                                 .clickable {
                                     viewModel.onEvent(PotdEvent.ToggleParticipantSelection(playerName))
                                 },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
                             border = BorderStroke(1.dp, borderColor),
                             color = backgroundColor,
                             tonalElevation = if (isSelected) 2.dp else 0.dp
                         ) {
                             Row(
                                 modifier = Modifier
-                                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                                    .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
@@ -216,7 +216,7 @@ fun PotdParticipantSelectionScreen(
                                             imageVector = Icons.Default.Check,
                                             contentDescription = stringResource(Res.string.a11y_selected),
                                             tint = Color.White,
-                                            modifier = Modifier.size(16.dp)
+                                            modifier = Modifier.size(DimensionsImplementation.spacing.spacingS)
                                         )
                                     }
                                 }
@@ -226,7 +226,7 @@ fun PotdParticipantSelectionScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             PrimaryButton(
                 text = if (isStartLoading) {

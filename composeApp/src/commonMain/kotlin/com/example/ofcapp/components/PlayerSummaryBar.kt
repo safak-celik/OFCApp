@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PlayerSummary
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_votes_label
@@ -74,15 +75,15 @@ fun PlayerSummaryBar(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
+            .padding(vertical = DimensionsImplementation.spacing.spacing3XS)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = 6.dp,
         border = if (isHighlighted) BorderStroke(2.dp, barColor) else null
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -95,7 +96,7 @@ fun PlayerSummaryBar(
                     color = barColor,
                     fontWeight = FontWeight.Bold
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                 Text(
                     text = summary.playerName,
                     style = MaterialTheme.typography.titleMedium,
@@ -119,13 +120,13 @@ fun PlayerSummaryBar(
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
             // Moderne Progress Bar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(12.dp) // Etwas schmaler wirkt eleganter
+                    .height(DimensionsImplementation.spacing.spacingXS) // Etwas schmaler wirkt eleganter
                     .clip(CircleShape)
                     .background(barColor.copy(alpha = 0.15f)) // Hintergrund dezent in Bar-Farbe
             ) {

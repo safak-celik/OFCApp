@@ -147,7 +147,7 @@ fun PollScreen(
             when {
                 !state.isHostStatusResolved -> {
                     CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_loading_check_host))
                 }
 
@@ -180,7 +180,7 @@ fun PollScreen(
                         stringResource(Res.string.poll_wait_host_title),
                         style = androidx.compose.material3.MaterialTheme.typography.headlineLarge
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(
                         stringResource(Res.string.poll_wait_host_desc),
                         textAlign = TextAlign.Center
@@ -189,7 +189,7 @@ fun PollScreen(
 
                 !state.isVoteStatusResolved -> {
                     CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_loading_check_vote_status))
                 }
 
@@ -198,7 +198,7 @@ fun PollScreen(
                         stringResource(Res.string.poll_not_eligible_title),
                         style = androidx.compose.material3.MaterialTheme.typography.headlineSmall
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.poll_not_eligible_desc))
                 }
             }

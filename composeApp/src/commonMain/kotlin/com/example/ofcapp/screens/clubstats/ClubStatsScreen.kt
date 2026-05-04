@@ -47,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.details.StatCard
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_chart_empty
@@ -106,7 +107,7 @@ fun OtisProClubStatsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                     Text(stringResource(Res.string.club_stats_loading))
                 }
             }
@@ -116,7 +117,7 @@ fun OtisProClubStatsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
-                        .padding(16.dp),
+                        .padding(DimensionsImplementation.spacing.spacingS),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -125,12 +126,12 @@ fun OtisProClubStatsScreen(
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(
                         text = stringResource(Res.string.club_stats_unavailable_desc),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
                     PrimaryButton(
                         text = stringResource(Res.string.common_retry),
                         onClick = { viewModel.onEvent(ClubStatsEvent.Refresh) },
@@ -145,11 +146,11 @@ fun OtisProClubStatsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = DimensionsImplementation.spacing.spacingS)
                         .verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.Top
                 ) {
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(
                         text = stringResource(Res.string.club_stats_overview),
                         style = MaterialTheme.typography.bodyMedium,
@@ -163,21 +164,21 @@ fun OtisProClubStatsScreen(
                                 value = stats.totalMatches.toString(),
                                 modifier = Modifier.weight(1f)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                             StatCard(
                                 title = stringResource(Res.string.club_stats_stat_wins),
                                 value = stats.wins.toString(),
                                 modifier = Modifier.weight(1f)
                             )
                         }
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                         Row(modifier = Modifier.fillMaxWidth()) {
                             StatCard(
                                 title = stringResource(Res.string.club_stats_stat_draws),
                                 value = stats.draws.toString(),
                                 modifier = Modifier.weight(1f)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
+                            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                             StatCard(
                                 title = stringResource(Res.string.club_stats_stat_losses),
                                 value = stats.losses.toString(),
@@ -191,9 +192,9 @@ fun OtisProClubStatsScreen(
                         draws = stats.draws,
                         losses = stats.losses
                     )
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
                     RecentResultsSection(results = stats.recentResults)
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
                     ClubPlayersSection(
                         players = stats.players,
                         onPlayerSelected = { playerName ->
@@ -213,7 +214,7 @@ private fun RecentResultsSection(results: List<String>) {
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold
     )
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
     if (results.isEmpty()) {
         Text(
@@ -225,7 +226,7 @@ private fun RecentResultsSection(results: List<String>) {
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = 6.dp
     ) {
@@ -234,7 +235,7 @@ private fun RecentResultsSection(results: List<String>) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                        .padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacingXS),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -250,7 +251,7 @@ private fun RecentResultsSection(results: List<String>) {
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
         }
     }
 }
@@ -298,7 +299,7 @@ private fun ClubPlayersSection(
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold
     )
-    Spacer(modifier = Modifier.height(8.dp))
+    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
     if (players.isEmpty()) {
         Text(
@@ -310,7 +311,7 @@ private fun ClubPlayersSection(
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = 6.dp
     )  {
@@ -322,7 +323,7 @@ private fun ClubPlayersSection(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onPlayerSelected(playerName) }
-                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                        .padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacingXS),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -374,7 +375,7 @@ private fun WinDrawLossPieChart(
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         Canvas(modifier = Modifier.size(170.dp)) {
             var startAngle = -90f
             drawArc(
@@ -400,7 +401,7 @@ private fun WinDrawLossPieChart(
                 useCenter = true
             )
         }
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         StatsLegendItem(
             label = stringResource(Res.string.club_stats_stat_wins),
             count = wins,
@@ -432,18 +433,18 @@ private fun StatsLegendItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 4.dp),
+            .padding(horizontal = 20.dp, vertical = DimensionsImplementation.spacing.spacing3XS),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(12.dp)
+                    .size(DimensionsImplementation.spacing.spacingXS)
                     .clip(MaterialTheme.shapes.small)
                     .background(color)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
             Text(text = label, style = MaterialTheme.typography.bodyMedium)
         }
         Text(
@@ -466,7 +467,7 @@ fun StatsCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(

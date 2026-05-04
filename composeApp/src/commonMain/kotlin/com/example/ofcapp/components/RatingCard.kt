@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.User.User
+import com.example.ofcapp.dimensions.DimensionsImplementation
 
 @Composable
 fun RatingCard(
@@ -36,14 +37,14 @@ fun RatingCard(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        shape = RoundedCornerShape(24.dp),
+            .padding(vertical = DimensionsImplementation.spacing.spacing3XS),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = 6.dp,
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
             Text(user.name, style = MaterialTheme.typography.headlineMedium)
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
             // Die neue Zahlen-Leiste
             NumberRatingBar(
@@ -69,7 +70,7 @@ fun NumberRatingBar(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(32.dp)
+                    .size(DimensionsImplementation.spacing.spacingL)
                     .clip(CircleShape)
                     .background(
                         if (isSelected) Color(0xFF66BB6A)
