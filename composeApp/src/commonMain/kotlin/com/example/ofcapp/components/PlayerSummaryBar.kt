@@ -66,8 +66,8 @@ fun PlayerSummaryBar(
     }
 
     val barColor: Color = when {
-        summary.averageRating < 5.0 -> Color(0xFFC62828)
-        summary.averageRating < 7.9 -> Color(0xFFFF6F00)
+        summary.averageRating < 5.0 -> Color(0xFFEF5350)
+        summary.averageRating < 7.9 -> Color(0xFFFFA726)
         summary.averageRating <= 10.0 -> Color(0xFF66BB6A)
         else -> Color.Black
     }
