@@ -352,6 +352,34 @@ private data class PollAveragePointUi(
     val totalCount: Int,
 )
 
+// Catmull-Rom Spline Interpolation für sanfte Kurven
+private fun catmullRom(
+    p0: Offset,
+    p1: Offset,
+    p2: Offset,
+    p3: Offset,
+    t: Float
+): Offset {
+    val t2 = t * t
+    val t3 = t2 * t
+
+    val q = 0.5f * (
+        (2.0f * p1.x) +
+        (-p0.x + p2.x) * t +
+        (2.0f * p0.x - 5.0f * p1.x + 4.0f * p2.x - p3.x) * t2 +
+        (-p0.x + 3.0f * p1.x - 3.0f * p2.x + p3.x) * t3
+    )
+
+    val r = 0.5f * (
+        (2.0f * p1.y) +
+        (-p0.y + p2.y) * t +
+        (2.0f * p0.y - 5.0f * p1.y + 4.0f * p2.y - p3.y) * t2 +
+        (-p0.y + 3.0f * p1.y - 3.0f * p2.y + p3.y) * t3
+    )
+
+    return Offset(q, r)
+}
+
 private fun buildPollAveragePoints(entries: List<PlayerRatingEntryUi>): List<PollAveragePointUi> {
     val seenPollKeys = mutableSetOf<String>()
 
@@ -472,7 +500,21 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                 if (pointOffsets.size >= 2) {
                     val fillPath = Path().apply {
                         moveTo(pointOffsets.first().x, pointOffsets.first().y)
-                        pointOffsets.drop(1).forEach { lineTo(it.x, it.y) }
+
+                        // Spline-basierte Kurven für die Fläche
+                        for (i in 0 until pointOffsets.lastIndex) {
+                            val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
+                            val p1 = pointOffsets[i]
+                            val p2 = pointOffsets[i + 1]
+                            val p3 = if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
+
+                            for (t in 1..20) {
+                                val tNorm = t / 20f
+                                val curvePoint = catmullRom(p0, p1, p2, p3, tNorm)
+                                lineTo(curvePoint.x, curvePoint.y)
+                            }
+                        }
+
                         lineTo(pointOffsets.last().x, size.height - bottomPadding)
                         lineTo(pointOffsets.first().x, size.height - bottomPadding)
                         close()
@@ -488,17 +530,29 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                     )
                 }
 
-                pointOffsets.zipWithNext { first, second ->
-                    val firstIndex = pointOffsets.indexOf(first)
-                    val secondIndex = firstIndex + 1
-                    val segmentAverage = (points[firstIndex].average + points[secondIndex].average) / 2.0
-                    drawLine(
-                        color = chartColorForAverage(segmentAverage),
-                        start = first,
-                        end = second,
-                        strokeWidth = 3.dp.toPx(),
-                        cap = StrokeCap.Round
-                    )
+                // Spline-Kurven zwischen den Punkten zeichnen
+                for (i in 0 until pointOffsets.lastIndex) {
+                    val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
+                    val p1 = pointOffsets[i]
+                    val p2 = pointOffsets[i + 1]
+                    val p3 = if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
+
+                    var previousPoint = p1
+                    for (t in 1..20) {
+                        val tNorm = t / 20f
+                        val curvePoint = catmullRom(p0, p1, p2, p3, tNorm)
+
+                        // Farbcodierung basierend auf Durchschnittswert der Segmente
+                        val segmentAverage = (points[i].average + points[i + 1].average) / 2.0
+                        drawLine(
+                            color = chartColorForAverage(segmentAverage),
+                            start = previousPoint,
+                            end = curvePoint,
+                            strokeWidth = 3.dp.toPx(),
+                            cap = StrokeCap.Round
+                        )
+                        previousPoint = curvePoint
+                    }
                 }
 
                 pointOffsets.forEachIndexed { index, offset ->
