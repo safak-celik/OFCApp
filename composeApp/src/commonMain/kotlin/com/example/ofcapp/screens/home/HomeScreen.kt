@@ -22,12 +22,21 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.firebase.PollViewModel
+import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.login.LoginEvent
 import com.example.ofcapp.screens.login.LoginViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.app_name
+import ofcapp.composeapp.generated.resources.common_logout
+import ofcapp.composeapp.generated.resources.home_join_poll
+import ofcapp.composeapp.generated.resources.home_join_potd
+import ofcapp.composeapp.generated.resources.home_start_poll
+import ofcapp.composeapp.generated.resources.home_start_potd
+import ofcapp.composeapp.generated.resources.home_welcome
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,7 +69,7 @@ fun HomeScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White
                 ),
-                title = { Text("OFC App") }
+                title = { Text(stringResource(Res.string.app_name)) }
             )
         }
     ) { padding ->
@@ -78,14 +87,18 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = "Willkommen $playerName bei der OFC Player Rating App!",
+                    text = stringResource(Res.string.home_welcome, playerName),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingL)
                 )
 
                 PrimaryButton(
-                    text = if (pollState.isCurrentUserHost && !pollState.isVotingActive) " Umfrage starten" else "An einer Umfrage teilnehmen",
+                    text = if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
+                        stringResource(Res.string.home_start_poll)
+                    } else {
+                        stringResource(Res.string.home_join_poll)
+                    },
                     onClick = onNavigateToPoll,
                     enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
                     modifier = Modifier.fillMaxWidth()
@@ -95,9 +108,9 @@ fun HomeScreen(
 
                 PrimaryButton(
                     text = if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
-                        "Player of the Day starten"
+                        stringResource(Res.string.home_start_potd)
                     } else {
-                        "An Player-of-the-Day teilnehmen"
+                        stringResource(Res.string.home_join_potd)
                     },
                     onClick = onNavigateToPotd,
                     enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
@@ -108,7 +121,7 @@ fun HomeScreen(
 
             SecondaryButton(
                 modifier = Modifier.fillMaxWidth(),
-                text = "Abmelden",
+                text = stringResource(Res.string.common_logout),
                 onClick = handleLogout,
                 enabled = true
             )

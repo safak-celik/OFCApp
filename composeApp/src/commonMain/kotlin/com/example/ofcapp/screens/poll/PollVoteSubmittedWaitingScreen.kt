@@ -14,6 +14,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.poll_submit_success_desc
+import ofcapp.composeapp.generated.resources.poll_submit_success_title
+import ofcapp.composeapp.generated.resources.poll_submit_wait_desc
+import ofcapp.composeapp.generated.resources.poll_view_results
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PollVoteSubmittedWaitingScreen(
@@ -24,18 +30,18 @@ fun PollVoteSubmittedWaitingScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            "Abstimmung erfolgreich abgeschickt",
+            stringResource(Res.string.poll_submit_success_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(8.dp))
-        Text("Deine Bewertung wurde gespeichert.")
-        Text("Warte auf die Ergebnisse der anderen...")
+        Text(stringResource(Res.string.poll_submit_success_desc))
+        Text(stringResource(Res.string.poll_submit_wait_desc))
         Spacer(modifier = Modifier.height(24.dp))
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = "Ergebnisse ansehen",
+            text = stringResource(Res.string.poll_view_results),
             onClick = onNavigateToSummaryScreen
         )
     }

@@ -11,6 +11,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.poll_view_results
+import ofcapp.composeapp.generated.resources.survey_thank_you_ended
+import ofcapp.composeapp.generated.resources.survey_thank_you_saved
+import ofcapp.composeapp.generated.resources.survey_thank_you_time_left
+import ofcapp.composeapp.generated.resources.survey_thank_you_title
+import ofcapp.composeapp.generated.resources.survey_thank_you_wait
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun SurveyThankYouScreen(
@@ -19,7 +27,7 @@ fun SurveyThankYouScreen(
     onNavigateToSummaryScreen: () -> Unit
 ) {
     Text(
-        "Vielen Dank für deine Bewertung!",
+        stringResource(Res.string.survey_thank_you_title),
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold,
         textAlign = TextAlign.Center
@@ -27,27 +35,27 @@ fun SurveyThankYouScreen(
     Spacer(modifier = Modifier.height(16.dp))
 
     Text(
-        "Deine Stimme wurde gezählt.",
+        stringResource(Res.string.survey_thank_you_saved),
         style = MaterialTheme.typography.bodyLarge
     )
     Spacer(modifier = Modifier.height(8.dp))
 
     if (isVotingActive) {
         Text(
-            text = "Zeit bis zum Voting-Ende: ${timeLeftSeconds.coerceAtLeast(0)} Sekunden",
+            text = stringResource(Res.string.survey_thank_you_time_left, timeLeftSeconds.coerceAtLeast(0)),
             style = MaterialTheme.typography.bodyMedium
         )
         Spacer(modifier = Modifier.height(6.dp))
     }
 
     Text(
-        if (isVotingActive) "Warte auf die Ergebnisse..." else "Die Abstimmung ist beendet.",
+        if (isVotingActive) stringResource(Res.string.survey_thank_you_wait) else stringResource(Res.string.survey_thank_you_ended),
         style = MaterialTheme.typography.bodyMedium
     )
 
     Spacer(modifier = Modifier.height(32.dp))
     PrimaryButton(
-        text = "Ergebnisse ansehen",
+        text = stringResource(Res.string.poll_view_results),
         onClick = onNavigateToSummaryScreen,
         modifier = Modifier.fillMaxWidth()
     )

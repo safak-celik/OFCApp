@@ -50,6 +50,15 @@ import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.common_time_left_seconds
+import ofcapp.composeapp.generated.resources.poll_end_action
+import ofcapp.composeapp.generated.resources.potd_snackbar_ended
+import ofcapp.composeapp.generated.resources.potd_title
+import ofcapp.composeapp.generated.resources.potd_vote_instruction
+import ofcapp.composeapp.generated.resources.potd_vote_submit_button
+import ofcapp.composeapp.generated.resources.potd_vote_submit_loading
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -60,6 +69,7 @@ fun PotdVoteScreen(
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
+    val endedMessage = stringResource(Res.string.potd_snackbar_ended)
 
     val isSubmitLoading = state.actionState is PotdActionState.Loading &&
         state.actionState.action == PotdAction.SUBMIT_VOTE
@@ -75,7 +85,7 @@ fun PotdVoteScreen(
                     }
 
                     PotdAction.END_POTD -> {
-                        snackbarHostState.showSnackbar("Player-of-the-Day-Umfrage beendet.")
+                        snackbarHostState.showSnackbar(endedMessage)
                         viewModel.onEvent(PotdEvent.ConsumeActionState)
                     }
 
@@ -113,7 +123,7 @@ fun PotdVoteScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White
                 ),
-                title = { Text("Player of the Day") },
+                title = { Text(stringResource(Res.string.potd_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -125,7 +135,7 @@ fun PotdVoteScreen(
                             onClick = { viewModel.onEvent(PotdEvent.EndPotdAsHost) },
                             enabled = !isEndLoading
                         ) {
-                            Text("Beenden")
+                            Text(stringResource(Res.string.poll_end_action))
                         }
                     }
                 }
@@ -145,14 +155,14 @@ fun PotdVoteScreen(
         ) {
             val timerColor = if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
             Text(
-                text = "Zeit übrig: ${state.timeLeftSeconds} Sekunden",
+                text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
                 style = MaterialTheme.typography.headlineSmall,
                 color = timerColor,
                 fontWeight = FontWeight.Bold
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = "Wähle den besten Spieler des Tages (nicht dich selbst).",
+                text = stringResource(Res.string.potd_vote_instruction),
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(16.dp))
@@ -216,7 +226,11 @@ fun PotdVoteScreen(
             }
 
             PrimaryButton(
-                text = if (isSubmitLoading) "Speichere..." else "Stimme abgeben",
+                text = if (isSubmitLoading) {
+                    stringResource(Res.string.potd_vote_submit_loading)
+                } else {
+                    stringResource(Res.string.potd_vote_submit_button)
+                },
                 onClick = { viewModel.onEvent(PotdEvent.SubmitVote) },
                 enabled = !isSubmitLoading && !isEndLoading && state.canSubmitVote,
                 modifier = Modifier.fillMaxWidth().height(50.dp)

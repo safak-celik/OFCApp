@@ -34,6 +34,25 @@ import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.common_loading_check_host
+import ofcapp.composeapp.generated.resources.common_loading_check_vote_status
+import ofcapp.composeapp.generated.resources.common_time_left_seconds
+import ofcapp.composeapp.generated.resources.poll_end_action
+import ofcapp.composeapp.generated.resources.potd_end_loading
+import ofcapp.composeapp.generated.resources.potd_end_now
+import ofcapp.composeapp.generated.resources.potd_not_eligible
+import ofcapp.composeapp.generated.resources.potd_participants_selected_count
+import ofcapp.composeapp.generated.resources.potd_running_title
+import ofcapp.composeapp.generated.resources.potd_select_start_button
+import ofcapp.composeapp.generated.resources.potd_snackbar_ended
+import ofcapp.composeapp.generated.resources.potd_snackbar_saved
+import ofcapp.composeapp.generated.resources.potd_start_desc
+import ofcapp.composeapp.generated.resources.potd_thanks_voted
+import ofcapp.composeapp.generated.resources.potd_title
+import ofcapp.composeapp.generated.resources.potd_wait_desc
+import ofcapp.composeapp.generated.resources.potd_wait_host
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,11 +60,12 @@ fun PotdScreen(
     onBack: () -> Unit,
     onNavigateToParticipantSelection: () -> Unit,
     onNavigateToVoteScreen: () -> Unit,
-    onNavigateToSummaryScreen: () -> Unit,
     viewModel: PotdViewModel
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
+    val voteSavedMessage = stringResource(Res.string.potd_snackbar_saved)
+    val endedMessage = stringResource(Res.string.potd_snackbar_ended)
 
     val isEndLoading = state.actionState is PotdActionState.Loading &&
         state.actionState.action == PotdAction.END_POTD
@@ -54,8 +74,8 @@ fun PotdScreen(
         when (val actionState = state.actionState) {
             is PotdActionState.Success -> {
                 when (actionState.action) {
-                    PotdAction.SUBMIT_VOTE -> snackbarHostState.showSnackbar("Deine Stimme wurde gespeichert.")
-                    PotdAction.END_POTD -> snackbarHostState.showSnackbar("Player-of-the-Day-Umfrage beendet.")
+                    PotdAction.SUBMIT_VOTE -> snackbarHostState.showSnackbar(voteSavedMessage)
+                    PotdAction.END_POTD -> snackbarHostState.showSnackbar(endedMessage)
                     else -> Unit
                 }
                 viewModel.onEvent(PotdEvent.ConsumeActionState)
@@ -94,7 +114,7 @@ fun PotdScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White
                 ),
-                title = { Text("Player of the Day") },
+                title = { Text(stringResource(Res.string.potd_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -106,7 +126,7 @@ fun PotdScreen(
                             onClick = { viewModel.onEvent(PotdEvent.EndPotdAsHost) },
                             enabled = !isEndLoading
                         ) {
-                            Text("Beenden")
+                            Text(stringResource(Res.string.poll_end_action))
                         }
                     }
                 }
@@ -129,22 +149,26 @@ fun PotdScreen(
                 !state.isHostStatusResolved -> {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Prüfe Host-Berechtigung...")
+                    Text(stringResource(Res.string.common_loading_check_host))
                 }
 
                 !state.isVotingActive && state.isCurrentUserHost -> {
                     Text(
-                        text = "Starte eine neue Runde für den Player of the Day.",
+                        text = stringResource(Res.string.potd_start_desc),
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
-                        text = "Teilnehmer ausgewählt: ${state.selectedParticipants.size}/${state.availableParticipants.size}",
+                        text = stringResource(
+                            Res.string.potd_participants_selected_count,
+                            state.selectedParticipants.size,
+                            state.availableParticipants.size
+                        ),
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     PrimaryButton(
-                        text = "Teilnehmer wählen & starten",
+                        text = stringResource(Res.string.potd_select_start_button),
                         onClick = onNavigateToParticipantSelection,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -152,24 +176,28 @@ fun PotdScreen(
 
                 state.hasUserVoted -> {
                     Text(
-                        text = "Danke! Deine Stimme wurde abgegeben.",
+                        text = stringResource(Res.string.potd_thanks_voted),
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Zeit übrig: ${state.timeLeftSeconds} Sekunden")
+                    Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
                     Spacer(modifier = Modifier.height(16.dp))
                 }
 
                 state.isVotingActive && state.isCurrentUserHost -> {
                     Text(
-                        text = "POTD-Runde läuft",
+                        text = stringResource(Res.string.potd_running_title),
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Zeit übrig: ${state.timeLeftSeconds} Sekunden")
+                    Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
                     Spacer(modifier = Modifier.height(16.dp))
                     PrimaryButton(
-                        text = if (isEndLoading) "Beende..." else "Runde jetzt beenden",
+                        text = if (isEndLoading) {
+                            stringResource(Res.string.potd_end_loading)
+                        } else {
+                            stringResource(Res.string.potd_end_now)
+                        },
                         onClick = { viewModel.onEvent(PotdEvent.EndPotdAsHost) },
                         enabled = !isEndLoading
                     )
@@ -177,12 +205,12 @@ fun PotdScreen(
 
                 !state.isVotingActive -> {
                     Text(
-                        text = "Warte auf den Host...",
+                        text = stringResource(Res.string.potd_wait_host),
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Die Player-of-the-Day-Umfrage wurde noch nicht gestartet.",
+                        stringResource(Res.string.potd_wait_desc),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -190,12 +218,12 @@ fun PotdScreen(
                 !state.isVoteStatusResolved -> {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Prüfe deinen Abstimmungsstatus...")
+                    Text(stringResource(Res.string.common_loading_check_vote_status))
                 }
 
                 !state.isCurrentUserSelectedParticipant -> {
                     Text(
-                        "Du bist für diese Runde nicht freigeschaltet.",
+                        stringResource(Res.string.potd_not_eligible),
                         textAlign = TextAlign.Center
                     )
                 }

@@ -7,6 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.preview_primary_button
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PrimaryButton(
@@ -39,7 +42,7 @@ fun PrimaryButton(
 private fun PrimaryButtonPreview() {
     PrimaryButton(
         modifier = Modifier.fillMaxWidth(),
-        text = "Primary Button",
+        text = stringResource(Res.string.preview_primary_button),
         onClick = {},
     )
 }

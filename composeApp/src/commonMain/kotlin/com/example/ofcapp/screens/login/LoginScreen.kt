@@ -10,13 +10,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -35,10 +34,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -46,6 +46,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.login_locked_seconds
+import ofcapp.composeapp.generated.resources.login_password_label
+import ofcapp.composeapp.generated.resources.login_submit
+import ofcapp.composeapp.generated.resources.login_title
+import ofcapp.composeapp.generated.resources.login_user_label
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,7 +92,7 @@ fun LoginScreen(
             verticalArrangement = Arrangement.Top
         ) {
             Text(
-                text = "OFC Login",
+                text = stringResource(Res.string.login_title),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -100,7 +107,7 @@ fun LoginScreen(
                     value = state.selectedPlayer,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("Nutzer") },
+                    label = { Text(stringResource(Res.string.login_user_label)) },
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                     },
@@ -176,7 +183,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = state.passwordInput,
                 onValueChange = { viewModel.onEvent(LoginEvent.UpdatePassword(it)) },
-                label = { Text("Kennwort (6 Zahlen)") },
+                label = { Text(stringResource(Res.string.login_password_label)) },
                 keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
                 visualTransformation = if (state.passwordInput.isEmpty()) VisualTransformation.None else PasswordVisualTransformation(),
                 singleLine = true,
@@ -187,7 +194,7 @@ fun LoginScreen(
             if (state.isLockedOut) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Passwortfeld gesperrt: noch ${state.lockoutSecondsRemaining} Sekunden",
+                    text = stringResource(Res.string.login_locked_seconds, state.lockoutSecondsRemaining),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error
                 )
@@ -202,7 +209,7 @@ fun LoginScreen(
             }
 
             PrimaryButton(
-                text = "Einloggen",
+                text = stringResource(Res.string.login_submit),
                 onClick = { viewModel.onEvent(LoginEvent.SubmitLogin) },
                 enabled = state.canSubmit,
                 modifier = Modifier.fillMaxWidth()

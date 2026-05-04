@@ -59,6 +59,16 @@ import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.a11y_home
+import ofcapp.composeapp.generated.resources.a11y_ofc
+import ofcapp.composeapp.generated.resources.a11y_summary
+import ofcapp.composeapp.generated.resources.app_session_loading
+import ofcapp.composeapp.generated.resources.nav_tab_club_stats
+import ofcapp.composeapp.generated.resources.nav_tab_home
+import ofcapp.composeapp.generated.resources.nav_tab_summary
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 sealed interface AppRoute : NavKey
 
@@ -116,10 +126,20 @@ private val nav3Config = SavedStateConfiguration {
     }
 }
 
-enum class AppTab(val label: String, val icon: @Composable () -> Unit) {
-    HOME("Home", { Icon(Icons.Default.Home, contentDescription = "Home") }),
-    SUMMARY("Summary", { Icon(Icons.Default.Assessment, contentDescription = "Summary") }),
-    OTIS("Club Stats", { Icon(Icons.Default.SportsSoccer, contentDescription = "OFC") })
+enum class AppTab(
+    val labelRes: StringResource,
+    val contentDescriptionRes: StringResource,
+    val icon: @Composable (String) -> Unit
+) {
+    HOME(Res.string.nav_tab_home, Res.string.a11y_home, { desc ->
+        Icon(Icons.Default.Home, contentDescription = desc)
+    }),
+    SUMMARY(Res.string.nav_tab_summary, Res.string.a11y_summary, { desc ->
+        Icon(Icons.Default.Assessment, contentDescription = desc)
+    }),
+    OTIS(Res.string.nav_tab_club_stats, Res.string.a11y_ofc, { desc ->
+        Icon(Icons.Default.SportsSoccer, contentDescription = desc)
+    })
 }
 
 @Composable
@@ -133,7 +153,7 @@ fun App() {
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text("Session wird geladen...")
+                Text(stringResource(Res.string.app_session_loading))
             }
         }
         return
@@ -197,13 +217,13 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                     NavigationBarItem(
                         selected = selectedTabIndex == index,
                         onClick = { navigateToTabRoot(index) },
-                        icon = tab.icon,
+                        icon = { tab.icon(stringResource(tab.contentDescriptionRes)) },
                         colors = NavigationBarItemDefaults.colors(
                             indicatorColor = Color.White,
                             selectedIconColor = Color(0xFF66BB6A),
                             selectedTextColor = Color.Black,
                         ),
-                        label = { Text(tab.label) }
+                        label = { Text(stringResource(tab.labelRes)) }
                     )
                 }
             }
@@ -310,10 +330,6 @@ private fun HomeTabNavigation(
                 onBack = { backStack.removeLastOrNull() },
                 onNavigateToParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
                 onNavigateToVoteScreen = { backStack.add(PotdVoteRoute) },
-                onNavigateToSummaryScreen = {
-                    backStack.clear()
-                    backStack.add(HomeScreenRoute)
-                },
                 viewModel = potdViewModel
             )
         }
