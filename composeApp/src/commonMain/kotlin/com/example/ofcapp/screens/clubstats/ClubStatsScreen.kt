@@ -51,7 +51,7 @@ import kotlin.math.roundToInt
 @Composable
 fun OtisProClubStatsScreen(
     onNavigateToPlayerDetails: (String) -> Unit,
-    viewModel: OtisProClubStatsViewModel
+    viewModel: ClubStatsViewModel
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
@@ -59,7 +59,7 @@ fun OtisProClubStatsScreen(
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
-            viewModel.onEvent(OtisProClubStatsEvent.ConsumeErrorMessage)
+            viewModel.onEvent(ClubStatsEvent.ConsumeErrorMessage)
         }
     }
 
@@ -82,7 +82,7 @@ fun OtisProClubStatsScreen(
                 ) {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("Lade Otis-Pro-Club-Statistiken...")
+                    Text("Lade offizielle Pro-Club-Statistiken...")
                 }
             }
 
@@ -108,7 +108,7 @@ fun OtisProClubStatsScreen(
                     Spacer(modifier = Modifier.height(24.dp))
                     PrimaryButton(
                         text = "Erneut versuchen",
-                        onClick = { viewModel.onEvent(OtisProClubStatsEvent.Refresh) },
+                        onClick = { viewModel.onEvent(ClubStatsEvent.Refresh) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

@@ -4,19 +4,19 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import kotlinx.coroutines.launch
 
-class OtisProClubStatsViewModel(
+class ClubStatsViewModel(
     private val repository: OtisProClubStatsRepository,
-    initialState: OtisProClubStatsViewState = OtisProClubStatsViewState.empty()
-) : BaseViewModel<OtisProClubStatsViewState, OtisProClubStatsEvent>(initialState = initialState) {
+    initialState: ClubStatsViewState = ClubStatsViewState.empty()
+) : BaseViewModel<ClubStatsViewState, ClubStatsEvent>(initialState = initialState) {
 
     init {
         loadStats()
     }
 
-    override fun onEvent(event: OtisProClubStatsEvent) {
+    override fun onEvent(event: ClubStatsEvent) {
         when (event) {
-            OtisProClubStatsEvent.Refresh -> loadStats()
-            OtisProClubStatsEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
+            ClubStatsEvent.Refresh -> loadStats()
+            ClubStatsEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
         }
     }
 

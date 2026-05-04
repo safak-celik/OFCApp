@@ -16,8 +16,8 @@ import com.example.ofcapp.firebase.StartPollAsHostUseCase
 import com.example.ofcapp.firebase.SubmitRatingsUseCase
 import com.example.ofcapp.screens.clubstats.EaOtisProClubStatsRepository
 import com.example.ofcapp.screens.clubstats.OtisProClubStatsRepository
-import com.example.ofcapp.screens.clubstats.OtisProClubStatsViewModel
-import com.example.ofcapp.screens.clubstats.details.OtisProClubPlayerDetailViewModel
+import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
+import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.summary.SummaryViewModel
@@ -81,12 +81,12 @@ val appModule: Module = module {
         )
     }
     factory {
-        OtisProClubStatsViewModel(
+        ClubStatsViewModel(
             repository = get()
         )
     }
     factory { params ->
-        OtisProClubPlayerDetailViewModel(
+        PlayerDetailViewModel(
             playerName = params.get(),
             repository = get()
         )

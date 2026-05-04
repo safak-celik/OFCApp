@@ -5,20 +5,20 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.screens.clubstats.OtisProClubStatsRepository
 import kotlinx.coroutines.launch
 
-class OtisProClubPlayerDetailViewModel(
+class PlayerDetailViewModel(
     private val playerName: String,
     private val repository: OtisProClubStatsRepository,
-    initialState: OtisProClubPlayerDetailViewState = OtisProClubPlayerDetailViewState.empty(playerName)
-) : BaseViewModel<OtisProClubPlayerDetailViewState, OtisProClubPlayerDetailScreenEvent>(initialState = initialState) {
+    initialState: PlayerDetailViewState = PlayerDetailViewState.empty(playerName)
+) : BaseViewModel<PlayerDetailViewState, PlayerDetailScreenEvent>(initialState = initialState) {
 
     init {
         loadPlayerStats()
     }
 
-    override fun onEvent(event: OtisProClubPlayerDetailScreenEvent) {
+    override fun onEvent(event: PlayerDetailScreenEvent) {
         when (event) {
-            OtisProClubPlayerDetailScreenEvent.Refresh -> loadPlayerStats()
-            OtisProClubPlayerDetailScreenEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
+            PlayerDetailScreenEvent.Refresh -> loadPlayerStats()
+            PlayerDetailScreenEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
         }
     }
 

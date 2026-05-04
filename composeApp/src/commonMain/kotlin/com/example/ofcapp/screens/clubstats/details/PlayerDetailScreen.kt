@@ -34,7 +34,7 @@ import com.example.ofcapp.screens.clubstats.StatsCard
 @Composable
 fun OtisProClubPlayerDetailScreen(
     onBack: () -> Unit,
-    viewModel: OtisProClubPlayerDetailViewModel
+    viewModel: PlayerDetailViewModel
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
@@ -42,7 +42,7 @@ fun OtisProClubPlayerDetailScreen(
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
-            viewModel.onEvent(OtisProClubPlayerDetailScreenEvent.ConsumeErrorMessage)
+            viewModel.onEvent(PlayerDetailScreenEvent.ConsumeErrorMessage)
         }
     }
 
@@ -88,7 +88,7 @@ fun OtisProClubPlayerDetailScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                     PrimaryButton(
                         text = "Erneut laden",
-                        onClick = { viewModel.onEvent(OtisProClubPlayerDetailScreenEvent.Refresh) },
+                        onClick = { viewModel.onEvent(PlayerDetailScreenEvent.Refresh) },
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

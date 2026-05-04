@@ -34,9 +34,9 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.PollScreen
 import com.example.ofcapp.screens.clubstats.OtisProClubStatsScreen
-import com.example.ofcapp.screens.clubstats.OtisProClubStatsViewModel
+import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.details.OtisProClubPlayerDetailScreen
-import com.example.ofcapp.screens.clubstats.details.OtisProClubPlayerDetailViewModel
+import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.home.HomeScreen
@@ -342,17 +342,17 @@ private fun ClubStatsTabNavigation(
 
     val entryProvider = entryProvider<NavKey> {
         entry<OtisProClubStatsRoute> {
-            val otisProClubStatsViewModel: OtisProClubStatsViewModel = koinInject()
+            val clubStatsViewModel: ClubStatsViewModel = koinInject()
             OtisProClubStatsScreen(
                 onNavigateToPlayerDetails = { playerName ->
                     backStack.add(OtisProClubPlayerDetailRoute(playerName))
                 },
-                viewModel = otisProClubStatsViewModel
+                viewModel = clubStatsViewModel
             )
         }
 
         entry<OtisProClubPlayerDetailRoute> { route ->
-            val detailViewModel: OtisProClubPlayerDetailViewModel =
+            val detailViewModel: PlayerDetailViewModel =
                 koinInject { parametersOf(route.playerName) }
             OtisProClubPlayerDetailScreen(
                 onBack = { backStack.removeLastOrNull() },
