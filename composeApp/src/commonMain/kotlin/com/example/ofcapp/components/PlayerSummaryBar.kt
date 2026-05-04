@@ -1,23 +1,24 @@
 package com.example.ofcapp.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,80 +50,96 @@ fun PlayerSummaryBar(
     val normalizedAverage = (summary.averageRating / MAX_RATING)
         .coerceIn(0.0, 1.0)
         .toFloat()
+
     val animatedBarProgress by animateFloatAsState(
         targetValue = if (hasAnimatedOnce) normalizedAverage else 0f,
-        animationSpec = tween(
-            durationMillis = 750,
-            easing = FastOutSlowInEasing
-        ),
+        animationSpec = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
         label = "playerSummaryBarFill"
     )
+
+    LaunchedEffect(summary.playerName) { hasAnimatedOnce = true }
+
+    // Deine neuen sanften Farben nutzen
+    val barColor = when {
+        summary.averageRating < 5.0 -> Color(0xFFEF5350) // Sanftes Rot
+        summary.averageRating < 7.9 -> Color(0xFFFFA726) // Sanftes Orange
+        else -> Color(0xFF66BB6A) // Sanftes Grün
+    }
+
     val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
 
-    LaunchedEffect(summary.playerName) {
-        if (!hasAnimatedOnce) {
-            hasAnimatedOnce = true
-        }
-    }
-
-    val barColor: Color = when {
-        summary.averageRating < 5.0 -> Color(0xFFEF5350)
-        summary.averageRating < 7.9 -> Color(0xFFFFA726)
-        summary.averageRating <= 10.0 -> Color(0xFF66BB6A)
-        else -> Color.Black
-    }
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = if (isHighlighted) 4.dp else 2.dp),
-        border = if (isHighlighted) {
-            BorderStroke(3.dp, Color.Black)
-        } else {
-            null
-        }
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = if (isHighlighted) 8.dp else 1.dp,
+        border = if (isHighlighted) BorderStroke(2.dp, barColor) else null
     ) {
         Column(
-            Modifier.clickable(onClick = onClick).padding(8.dp)
+            modifier = Modifier.padding(16.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.Top
             ) {
+                // Platzierung mit Badge-Look
                 Text(
-                    text = "$place. ${summary.playerName}",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "Ø $averageLabel / $MAX_RATING",
-                    style = MaterialTheme.typography.bodyLarge,
+                    text = "#$place",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = barColor,
                     fontWeight = FontWeight.Bold
                 )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = summary.playerName,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+
+                // Bewertung groß hervorheben
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text = "$averageLabel",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Black,
+                        color = barColor
+                    )
+                    Text(
+                        text = "VOTES: ${summary.ratingCount}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.Gray
+                    )
+                }
             }
 
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = "Bewertungen: ${summary.ratingCount}",
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
 
+            // Moderne Progress Bar
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(22.dp)
-                    .clip(MaterialTheme.shapes.medium)
-                    .background(Color(0xFFE3E3E3))
+                    .height(12.dp) // Etwas schmaler wirkt eleganter
+                    .clip(CircleShape)
+                    .background(barColor.copy(alpha = 0.15f)) // Hintergrund dezent in Bar-Farbe
             ) {
+                // Der eigentliche Fortschritt mit Gradient
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(animatedBarProgress)
-                        .height(22.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(barColor)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(
+                            brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+                                colors = listOf(
+                                    barColor.copy(alpha = 0.8f),
+                                    barColor
+                                )
+                            )
+                        )
                 )
             }
         }
