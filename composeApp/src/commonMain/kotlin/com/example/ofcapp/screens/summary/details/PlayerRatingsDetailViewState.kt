@@ -1,14 +1,21 @@
-package com.example.ofcapp.screens.details
+package com.example.ofcapp.screens.summary.details
 
 import com.example.ofcapp.base.BaseViewState
 enum class PlayerTrendDirection {
     UP, FLAT, DOWN
 }
 
+data class IndividualRatingUi(
+    val value: Int,
+    val isValid: Boolean,
+)
+
 data class PlayerRatingEntryUi(
     val createdAtLabel: String,
     val ratingLabel: String,
     val showDividerBelow: Boolean,
+    val ratings: List<IndividualRatingUi>,
+    val average: Double,
     val isValid: Boolean,
     val invalidReason: String?,
 )
@@ -50,5 +57,3 @@ data class PlayerRatingsDetailViewState(
         }
     }
 }
-
-

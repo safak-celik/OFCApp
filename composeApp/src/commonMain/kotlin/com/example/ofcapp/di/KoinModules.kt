@@ -18,7 +18,7 @@ import com.example.ofcapp.screens.clubstats.EaOtisProClubStatsRepository
 import com.example.ofcapp.screens.clubstats.OtisProClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
-import com.example.ofcapp.screens.details.PlayerRatingsDetailViewModel
+import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel

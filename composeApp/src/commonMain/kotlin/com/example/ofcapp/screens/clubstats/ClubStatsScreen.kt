@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.screens.summary.details.StatCard
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -133,13 +134,13 @@ fun OtisProClubStatsScreen(
                     Spacer(modifier = Modifier.height(20.dp))
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            StatsCard(
+                            StatCard(
                                 title = "Spiele",
                                 value = stats.totalMatches.toString(),
                                 modifier = Modifier.weight(1f)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            StatsCard(
+                            StatCard(
                                 title = "Siege",
                                 value = stats.wins.toString(),
                                 modifier = Modifier.weight(1f)
@@ -147,13 +148,13 @@ fun OtisProClubStatsScreen(
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(modifier = Modifier.fillMaxWidth()) {
-                            StatsCard(
+                            StatCard(
                                 title = "Remis",
                                 value = stats.draws.toString(),
                                 modifier = Modifier.weight(1f)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            StatsCard(
+                            StatCard(
                                 title = "Niederlagen",
                                 value = stats.losses.toString(),
                                 modifier = Modifier.weight(1f)
@@ -206,7 +207,7 @@ private fun RecentResultsSection(results: List<String>) {
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            results.take(5).forEachIndexed { index, score ->
+            results.take(5).forEachIndexed { _, score ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -225,14 +226,11 @@ private fun RecentResultsSection(results: List<String>) {
                         tint = score.resultColor()
                     )
                 }
-
-                if (index < results.take(5).lastIndex) {
-                    HorizontalDivider()
-                }
             }
         }
     }
 }
+
 
 private fun String.resultIcon() = when (toMatchResult()) {
     MatchResult.WIN -> Icons.Default.Check
@@ -344,7 +342,10 @@ private fun WinDrawLossPieChart(
     val drawsPercent = ((draws.toDouble() / total.toDouble()) * 100.0).roundToInt()
     val lossesPercent = 100 - winsPercent - drawsPercent
 
-    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Text(
             text = "Statistiken",
             style = MaterialTheme.typography.titleMedium,
@@ -383,7 +384,12 @@ private fun WinDrawLossPieChart(
             percent = winsPercent,
             color = Color(0xFF66BB6A)
         )
-        StatsLegendItem(label = "Remis", count = draws, percent = drawsPercent, color = Color.Black)
+        StatsLegendItem(
+            label = "Remis",
+            count = draws,
+            percent = drawsPercent,
+            color = Color.Black
+        )
         StatsLegendItem(
             label = "Niederlagen",
             count = losses,

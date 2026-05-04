@@ -37,8 +37,8 @@ import com.example.ofcapp.screens.clubstats.OtisProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.details.OtisProClubPlayerDetailScreen
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
-import com.example.ofcapp.screens.details.PlayerRatingsDetailScreen
-import com.example.ofcapp.screens.details.PlayerRatingsDetailViewModel
+import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
+import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.login.LoginScreen
 import com.example.ofcapp.screens.login.LoginViewModel

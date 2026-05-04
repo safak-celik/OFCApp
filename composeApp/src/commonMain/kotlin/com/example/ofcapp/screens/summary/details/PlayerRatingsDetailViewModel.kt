@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.details
+package com.example.ofcapp.screens.summary.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
@@ -24,6 +24,11 @@ class PlayerRatingsDetailViewModel(
         val entry: PlayerRatingEntry,
         val isValid: Boolean,
         val invalidReason: String? = null,
+    )
+
+    private data class PollRatingsUi(
+        val ratings: List<IndividualRatingUi>,
+        val average: Double,
     )
 
     init {
@@ -105,6 +110,28 @@ class PlayerRatingsDetailViewModel(
         entries: List<RatedEntry>,
         expandedMonthKeys: Set<String>
     ): List<PlayerRatingsMonthGroupUi> {
+        val pollRatingsByPollId = entries
+            .groupBy { it.entry.pollId }
+            .mapValues { (_, pollEntries) ->
+                val pollRatings = pollEntries
+                    .map { pollEntry ->
+                        IndividualRatingUi(
+                            value = pollEntry.entry.rating,
+                            isValid = pollEntry.isValid
+                        )
+                    }
+                    .sortedByDescending { it.value }
+
+                val validPollRatings = pollRatings
+                    .filter { it.isValid }
+                    .map { it.value }
+
+                PollRatingsUi(
+                    ratings = pollRatings,
+                    average = if (validPollRatings.isEmpty()) 0.0 else validPollRatings.average()
+                )
+            }
+
         return entries
             .groupBy { resolveMonthKey(it.entry.createdAtMs) }
             .map { (monthKey, monthEntries) ->
@@ -120,11 +147,20 @@ class PlayerRatingsDetailViewModel(
                     isExpanded = expandedMonthKeys.contains(monthKey),
                     entries = sortedEntries.mapIndexed { index, entry ->
                         val nextEntry = sortedEntries.getOrNull(index + 1)
+                        val pollRatingsUi = pollRatingsByPollId[entry.entry.pollId]
                         PlayerRatingEntryUi(
                             createdAtLabel = formatEuropeanDateTime(entry.entry.createdAtMs),
                             ratingLabel = "${entry.entry.rating}/10",
                             // Divider nur zwischen zwei unterschiedlichen Umfragen anzeigen.
                             showDividerBelow = nextEntry != null && nextEntry.entry.pollId != entry.entry.pollId,
+                            ratings = pollRatingsUi?.ratings
+                                ?: listOf(
+                                    IndividualRatingUi(
+                                        value = entry.entry.rating,
+                                        isValid = entry.isValid
+                                    )
+                                ),
+                            average = pollRatingsUi?.average ?: if (entry.isValid) entry.entry.rating.toDouble() else 0.0,
                             isValid = entry.isValid,
                             invalidReason = entry.invalidReason
                         )

@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.details
+package com.example.ofcapp.screens.summary.details
 
 import com.example.ofcapp.base.BaseEvent
 
