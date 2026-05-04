@@ -242,9 +242,9 @@ private fun String.resultIcon() = when (toMatchResult()) {
 }
 
 private fun String.resultColor() = when (toMatchResult()) {
-    MatchResult.WIN -> Color(0xFF2E7D32)
-    MatchResult.LOSS -> Color(0xFFC62828)
-    MatchResult.DRAW -> Color(0xFFF9A825)
+    MatchResult.WIN -> Color(0xFF66BB6A)
+    MatchResult.LOSS -> Color(0xFFEF5350)
+    MatchResult.DRAW -> Color(0xFFFFA726)
     MatchResult.UNKNOWN -> Color(0xFF9E9E9E)
 }
 
@@ -354,7 +354,7 @@ private fun WinDrawLossPieChart(
         Canvas(modifier = Modifier.size(170.dp)) {
             var startAngle = -90f
             drawArc(
-                color = Color(0xFF2E7D32),
+                color = Color(0xFF66BB6A),
                 startAngle = startAngle,
                 sweepAngle = winsSweep,
                 useCenter = true
@@ -370,7 +370,7 @@ private fun WinDrawLossPieChart(
             startAngle += drawsSweep
 
             drawArc(
-                color = Color(0xFFC62828),
+                color = Color(0xFFEF5350),
                 startAngle = startAngle,
                 sweepAngle = lossesSweep,
                 useCenter = true
@@ -381,14 +381,14 @@ private fun WinDrawLossPieChart(
             label = "Siege",
             count = wins,
             percent = winsPercent,
-            color = Color(0xFF2E7D32)
+            color = Color(0xFF66BB6A)
         )
         StatsLegendItem(label = "Remis", count = draws, percent = drawsPercent, color = Color.Black)
         StatsLegendItem(
             label = "Niederlagen",
             count = losses,
             percent = lossesPercent,
-            color = Color(0xFFC62828)
+            color = Color(0xFFEF5350)
         )
     }
 }

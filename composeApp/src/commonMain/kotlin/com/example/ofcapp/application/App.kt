@@ -173,7 +173,8 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                         onClick = { navigateToTabRoot(index) },
                         icon = tab.icon,
                         colors = NavigationBarItemDefaults.colors(
-                            indicatorColor = Color(0xFF66BB6A)
+                            indicatorColor = Color(0xFF66BB6A),
+                            selectedIconColor = Color.White
                         ),
                         label = { Text(tab.label) }
                     )
