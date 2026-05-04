@@ -25,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollActionState
@@ -53,7 +52,6 @@ fun PollScreen(
     onBack: () -> Unit,
     onNavigateToParticipantSelection: () -> Unit,
     onNavigateToSurveyScreen: () -> Unit,
-    onNavigateToSummaryScreen: () -> Unit,
     viewModel: PollViewModel,
 ) {
     val state = viewModel.state
@@ -162,9 +160,7 @@ fun PollScreen(
                 }
 
                 state.hasUserVoted -> {
-                    PollVoteSubmittedWaitingScreen(
-                        onNavigateToSummaryScreen = onNavigateToSummaryScreen
-                    )
+                    PollVoteSubmittedWaitingScreen()
                 }
 
                 state.isVotingActive && state.isCurrentUserHost -> {

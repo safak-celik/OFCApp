@@ -13,6 +13,22 @@ service cloud.firestore {
         : "";
     }
 
+    function currentPollExists() {
+      return exists(/databases/$(database)/documents/sessions/current_poll);
+    }
+
+    function currentPollData() {
+      return get(/databases/$(database)/documents/sessions/current_poll).data;
+    }
+
+    function isWritableCurrentPollRound(pollId) {
+      return currentPollExists()
+        && currentPollData().isActive == true
+        && currentPollData().pollId == pollId
+        && request.time.toMillis() < currentPollData().endTime
+        && currentPlayerName() in currentPollData().selectedParticipants;
+    }
+
     // Aktuelle Poll-Metadaten
     match /sessions/current_poll {
       allow read: if true;
@@ -34,7 +50,8 @@ service cloud.firestore {
         allow read: if true;
         allow create, update: if request.auth != null
           && request.auth.uid == voterId
-          && request.resource.data.keys().hasOnly(['ratings', 'createdAt']);
+          && request.resource.data.keys().hasOnly(['ratings', 'createdAt'])
+          && isWritableCurrentPollRound(pollId);
         allow delete: if isHostUser();
       }
     }
@@ -42,9 +59,7 @@ service cloud.firestore {
     // Explizite Rule fuer collectionGroup("user_ratings")
     match /{path=**}/user_ratings/{voterId} {
       allow read: if true;
-      allow create, update: if request.auth != null
-        && request.auth.uid == voterId
-        && request.resource.data.keys().hasOnly(['ratings', 'createdAt']);
+      allow create, update: if false;
       allow delete: if isHostUser();
     }
 

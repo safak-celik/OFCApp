@@ -228,7 +228,12 @@ class SurveyScreenViewModel(
                     updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
                     delay(1000)
                 } else {
-                    updateState { copy(timeLeftSeconds = 0) }
+                    updateState {
+                        copy(
+                            timeLeftSeconds = 0,
+                            isSubmitLoading = false
+                        )
+                    }
 
                     if (state.isCurrentUserHost) {
                         endPollAsHost(autoTriggered = true)
@@ -240,6 +245,16 @@ class SurveyScreenViewModel(
     }
 
     private fun submitRatings() {
+        if (!state.isVotingActive || state.timeLeftSeconds <= 0) {
+            updateState {
+                copy(
+                    isSubmitLoading = false,
+                    snackbarMessage = "Die Abstimmungszeit ist abgelaufen. Nicht abgesendete Bewertungen zählen nicht."
+                )
+            }
+            return
+        }
+
         if (!state.isVoteStatusResolved) {
             updateState {
                 copy(snackbarMessage = "Vote-Status wird noch geladen. Bitte kurz warten.")

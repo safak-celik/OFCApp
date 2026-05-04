@@ -95,6 +95,10 @@ class FirestorePollRepository : PollRepository {
         val isActive = pollSnapshot.get<Boolean>("isActive")
         require(isActive) { "Die Umfrage ist bereits beendet." }
 
+        val endTimeMs = pollSnapshot.get<Long>("endTime")
+        val nowMs = Clock.System.now().toEpochMilliseconds()
+        require(nowMs < endTimeMs) { "Die Abstimmungszeit ist abgelaufen." }
+
         val pollId = resolvePollId(pollSnapshot)
 
         val ratingDoc = roundsCollection
@@ -412,7 +416,7 @@ class StartPollAsHostUseCase(
     }
 
     private companion object {
-        const val DEFAULT_DURATION_MS: Long = 3 * 60 * 1000
+        const val DEFAULT_DURATION_MS: Long = 1 * 30 * 1000
     }
 }
 

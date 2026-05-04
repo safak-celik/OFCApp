@@ -26,7 +26,12 @@ data class SurveyScreenViewState(
     val navigationTarget: SurveyNavigationTarget?
 ) : BaseViewState {
     val canSubmit: Boolean
-        get() = !isSubmitLoading && !hasUserVoted && isCurrentUserEligibleForCurrentPoll
+        get() = !isSubmitLoading &&
+            !hasUserVoted &&
+            isVoteStatusResolved &&
+            isVotingActive &&
+            timeLeftSeconds > 0 &&
+            isCurrentUserEligibleForCurrentPoll
 
     val shouldShowThankYouState: Boolean
         get() = !isVotingActive || (isVotingActive && hasUserVoted)

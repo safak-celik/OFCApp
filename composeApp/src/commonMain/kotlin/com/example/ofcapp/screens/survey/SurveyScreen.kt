@@ -128,7 +128,7 @@ fun SurveyScreen(
                 SurveyThankYouScreen(
                     isVotingActive = state.isVotingActive,
                     timeLeftSeconds = state.timeLeftSeconds,
-                    onNavigateToSummaryScreen = onNavigateToSummaryScreen
+                    hasUserVoted = state.hasUserVoted,
                 )
             }
             else if (!state.isCurrentUserEligibleForCurrentPoll) {

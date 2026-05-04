@@ -90,6 +90,9 @@
     <string name="survey_thank_you_time_left">Zeit bis zum Voting-Ende: %1$d Sekunden</string>
     <string name="survey_thank_you_wait">Warte auf die Ergebnisse...</string>
     <string name="survey_thank_you_ended">Die Abstimmung ist beendet.</string>
+    <string name="survey_vote_expired_title">Zeit abgelaufen</string>
+    <string name="survey_vote_expired_desc">Deine Bewertung wurde nicht abgesendet und wird nicht gezählt.</string>
+    <string name="survey_submit_expired">Die Abstimmungszeit ist abgelaufen. Nicht abgesendete Bewertungen zählen nicht.</string>
 
     <!-- Summary -->
     <string name="summary_title">Bewertungsübersicht</string>
