@@ -12,6 +12,7 @@ import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
@@ -170,6 +172,9 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                         selected = selectedTabIndex == index,
                         onClick = { navigateToTabRoot(index) },
                         icon = tab.icon,
+                        colors = NavigationBarItemDefaults.colors(
+                            indicatorColor = Color(0xFF66BB6A)
+                        ),
                         label = { Text(tab.label) }
                     )
                 }

@@ -296,7 +296,7 @@ private fun StatCard(
                         },
                         contentDescription = null,
                         tint = when (trend) {
-                            PlayerTrendDirection.UP -> Color(0xFF2E7D32)
+                            PlayerTrendDirection.UP -> Color(0xFF66BB6A)
                             PlayerTrendDirection.FLAT -> Color.Black
                             PlayerTrendDirection.DOWN -> Color(0xFFC62828)
                         },
