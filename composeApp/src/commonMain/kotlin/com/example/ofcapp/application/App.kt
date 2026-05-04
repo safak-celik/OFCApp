@@ -289,10 +289,6 @@ private fun HomeTabNavigation(
                 onNavigateToSurveyScreen = {
                     backStack.add(SurveyScreenRoute)
                 },
-                onNavigateToSummaryScreen = {
-                    backStack.clear()
-                    backStack.add(HomeScreenRoute)
-                },
                 viewModel = pollViewModel
             )
         }
