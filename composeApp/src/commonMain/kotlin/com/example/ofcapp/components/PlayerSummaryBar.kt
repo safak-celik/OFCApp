@@ -88,7 +88,7 @@ fun PlayerSummaryBar(
                 // Platzierung mit Badge-Look
                 Text(
                     text = "#$place",
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     color = barColor,
                     fontWeight = FontWeight.Bold
                 )
