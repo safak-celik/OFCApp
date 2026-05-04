@@ -50,6 +50,16 @@ import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.a11y_selected
+import ofcapp.composeapp.generated.resources.common_all
+import ofcapp.composeapp.generated.resources.common_none
+import ofcapp.composeapp.generated.resources.potd_participants_desc
+import ofcapp.composeapp.generated.resources.potd_participants_selected_count
+import ofcapp.composeapp.generated.resources.potd_participants_title
+import ofcapp.composeapp.generated.resources.potd_start_button
+import ofcapp.composeapp.generated.resources.potd_start_loading
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,7 +101,7 @@ fun PotdParticipantSelectionScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White
                 ),
-                title = { Text("POTD Teilnehmer") },
+                title = { Text(stringResource(Res.string.potd_participants_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -107,7 +117,7 @@ fun PotdParticipantSelectionScreen(
                 .padding(horizontal = DimensionsImplementation.spacing.spacingS)
         ) {
             Text(
-                text = "Wähle aus, wer in dieser Runde den 'Player of the Day' wählen darf.",
+                text = stringResource(Res.string.potd_participants_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center
             )
@@ -119,20 +129,24 @@ fun PotdParticipantSelectionScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Auswahl: ${state.selectedParticipants.size}/${state.availableParticipants.size}",
+                    text = stringResource(
+                        Res.string.potd_participants_selected_count,
+                        state.selectedParticipants.size,
+                        state.availableParticipants.size
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 Row {
                     Text(
-                        text = "Alle",
+                        text = stringResource(Res.string.common_all),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .clickable { viewModel.onEvent(PotdEvent.SelectAllParticipants) }
                             .padding(8.dp)
                     )
                     Text(
-                        text = "Keine",
+                        text = stringResource(Res.string.common_none),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .clickable { viewModel.onEvent(PotdEvent.ClearParticipantSelection) }
@@ -200,7 +214,7 @@ fun PotdParticipantSelectionScreen(
                                     if (isSelected) {
                                         Icon(
                                             imageVector = Icons.Default.Check,
-                                            contentDescription = "Ausgewählt",
+                                            contentDescription = stringResource(Res.string.a11y_selected),
                                             tint = Color.White,
                                             modifier = Modifier.size(16.dp)
                                         )
@@ -215,7 +229,11 @@ fun PotdParticipantSelectionScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             PrimaryButton(
-                text = if (isStartLoading) "Starte..." else "POTD-Runde starten (180s)",
+                text = if (isStartLoading) {
+                    stringResource(Res.string.potd_start_loading)
+                } else {
+                    stringResource(Res.string.potd_start_button)
+                },
                 onClick = { viewModel.onEvent(PotdEvent.StartPotdAsHost) },
                 enabled = !isStartLoading && state.selectedParticipants.size >= 2,
                 modifier = Modifier.fillMaxWidth()

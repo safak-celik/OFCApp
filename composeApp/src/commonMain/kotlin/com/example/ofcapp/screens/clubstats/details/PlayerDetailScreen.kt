@@ -31,6 +31,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.screens.clubstats.StatsCard
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.club_stats_loading
+import ofcapp.composeapp.generated.resources.common_retry
+import ofcapp.composeapp.generated.resources.player_detail_assists
+import ofcapp.composeapp.generated.resources.player_detail_goals
+import ofcapp.composeapp.generated.resources.player_detail_matches_total
+import ofcapp.composeapp.generated.resources.player_detail_no_stats
+import ofcapp.composeapp.generated.resources.player_detail_subtitle
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,7 +82,7 @@ fun OtisProClubPlayerDetailScreen(
             verticalArrangement = Arrangement.Top
         ) {
             Text(
-                text = "Spielerstatistiken aus FC 26 Pro Clubs",
+                text = stringResource(Res.string.player_detail_subtitle),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold
             )
@@ -83,17 +92,17 @@ fun OtisProClubPlayerDetailScreen(
                 state.isLoading -> {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("Lade Statistiken...")
+                    Text(stringResource(Res.string.club_stats_loading))
                 }
 
                 state.playerStats == null -> {
                     Text(
-                        text = "Keine Statistikdaten für ${state.playerName} verfügbar.",
+                        text = stringResource(Res.string.player_detail_no_stats, state.playerName),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     PrimaryButton(
-                        text = "Erneut laden",
+                        text = stringResource(Res.string.common_retry),
                         onClick = { viewModel.onEvent(PlayerDetailScreenEvent.Refresh) },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -101,20 +110,20 @@ fun OtisProClubPlayerDetailScreen(
 
                 else -> {
                     StatsCard(
-                        title = "Spiele gesamt",
+                        title = stringResource(Res.string.player_detail_matches_total),
                         value = state.playerStats.matches.toString(),
                         modifier = Modifier.fillMaxWidth()
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(modifier = Modifier.fillMaxWidth()) {
                         StatsCard(
-                            title = "Tore",
+                            title = stringResource(Res.string.player_detail_goals),
                             value = state.playerStats.goals.toString(),
                             modifier = Modifier.weight(1f)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         StatsCard(
-                            title = "Assists",
+                            title = stringResource(Res.string.player_detail_assists),
                             value = state.playerStats.assists.toString(),
                             modifier = Modifier.weight(1f)
                         )

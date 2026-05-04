@@ -13,6 +13,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.poll_host_mode_active
+import ofcapp.composeapp.generated.resources.poll_open_participant_selection
+import ofcapp.composeapp.generated.resources.poll_reset_button
+import ofcapp.composeapp.generated.resources.poll_reset_loading
+import ofcapp.composeapp.generated.resources.poll_selected_count
+import ofcapp.composeapp.generated.resources.poll_wait_host_desc
+import ofcapp.composeapp.generated.resources.poll_wait_host_title
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PollHostControlScreen(
@@ -26,25 +35,29 @@ fun PollHostControlScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text("Warte auf den Host...", style = MaterialTheme.typography.headlineLarge)
+        Text(stringResource(Res.string.poll_wait_host_title), style = MaterialTheme.typography.headlineLarge)
         Text(
-            "Die Umfrage hat noch nicht begonnen oder ist bereits beendet.",
+            stringResource(Res.string.poll_wait_host_desc),
             textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.height(24.dp))
-        Text("Host-Modus aktiv", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(Res.string.poll_host_mode_active), style = MaterialTheme.typography.bodyMedium)
         Spacer(modifier = Modifier.height(8.dp))
 
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = "Teilnehmer wählen & Runde starten",
+            text = stringResource(Res.string.poll_open_participant_selection),
             onClick = onOpenParticipantSelection
         )
 
         Spacer(modifier = Modifier.height(12.dp))
         Text(
-            text = "Ausgewählt: $selectedParticipantsCount von $totalParticipantsCount Nutzern",
+            text = stringResource(
+                Res.string.poll_selected_count,
+                selectedParticipantsCount,
+                totalParticipantsCount
+            ),
             style = MaterialTheme.typography.bodyMedium
         )
 
@@ -52,7 +65,11 @@ fun PollHostControlScreen(
 
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = if (isResetLoading) "Lösche Bewertungen..." else "Als Host: Alle Bewertungen löschen",
+            text = if (isResetLoading) {
+                stringResource(Res.string.poll_reset_loading)
+            } else {
+                stringResource(Res.string.poll_reset_button)
+            },
             enabled = false,// TODO for now disabled //!isResetLoading,
             onClick = onResetRatings
         )

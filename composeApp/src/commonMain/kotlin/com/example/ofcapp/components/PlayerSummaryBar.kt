@@ -34,6 +34,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.firebase.PlayerSummary
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.summary_votes_label
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 private const val MAX_RATING = 10
@@ -109,7 +112,7 @@ fun PlayerSummaryBar(
                         color = barColor
                     )
                     Text(
-                        text = "VOTES: ${summary.ratingCount}",
+                        text = stringResource(Res.string.summary_votes_label, summary.ratingCount),
                         style = MaterialTheme.typography.labelSmall,
                         color = Color.Gray
                     )

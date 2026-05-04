@@ -34,6 +34,18 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.screens.poll.PollHostControlScreen
 import com.example.ofcapp.screens.poll.PollHostRunningScreen
 import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.common_loading_check_host
+import ofcapp.composeapp.generated.resources.common_loading_check_vote_status
+import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
+import ofcapp.composeapp.generated.resources.poll_not_eligible_title
+import ofcapp.composeapp.generated.resources.poll_snackbar_ended
+import ofcapp.composeapp.generated.resources.poll_snackbar_reset
+import ofcapp.composeapp.generated.resources.poll_snackbar_saved
+import ofcapp.composeapp.generated.resources.poll_title
+import ofcapp.composeapp.generated.resources.poll_wait_host_desc
+import ofcapp.composeapp.generated.resources.poll_wait_host_title
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -46,6 +58,9 @@ fun PollScreen(
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
+    val savedMessage = stringResource(Res.string.poll_snackbar_saved)
+    val endedMessage = stringResource(Res.string.poll_snackbar_ended)
+    val resetMessage = stringResource(Res.string.poll_snackbar_reset)
 
     val isEndLoading = state.actionState is PollActionState.Loading &&
             state.actionState.action == PollAction.END_POLL
@@ -57,15 +72,15 @@ fun PollScreen(
             is PollActionState.Success -> {
                 when (actionState.action) {
                     PollAction.SUBMIT_RATINGS -> {
-                        snackbarHostState.showSnackbar("Bewertung erfolgreich gespeichert")
+                        snackbarHostState.showSnackbar(savedMessage)
                     }
 
                     PollAction.END_POLL -> {
-                        snackbarHostState.showSnackbar("Umfrage beendet")
+                        snackbarHostState.showSnackbar(endedMessage)
                     }
 
                     PollAction.RESET_RATINGS -> {
-                        snackbarHostState.showSnackbar("Alle Bewertungen wurden gelöscht")
+                        snackbarHostState.showSnackbar(resetMessage)
                     }
 
                     else -> Unit
@@ -109,7 +124,7 @@ fun PollScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White
                 ),
-                title = { Text("Umfrage") },
+                title = { Text(stringResource(Res.string.poll_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -133,7 +148,7 @@ fun PollScreen(
                 !state.isHostStatusResolved -> {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Prüfe Host-Berechtigung...")
+                    Text(stringResource(Res.string.common_loading_check_host))
                 }
 
                 !state.isVotingActive && state.isCurrentUserHost -> {
@@ -162,12 +177,12 @@ fun PollScreen(
 
                 !state.isVotingActive -> {
                     Text(
-                        "Warte auf den Host...",
+                        stringResource(Res.string.poll_wait_host_title),
                         style = androidx.compose.material3.MaterialTheme.typography.headlineLarge
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        "Die Umfrage hat noch nicht begonnen oder ist bereits beendet.",
+                        stringResource(Res.string.poll_wait_host_desc),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -175,16 +190,16 @@ fun PollScreen(
                 !state.isVoteStatusResolved -> {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Prüfe deinen Abstimmungsstatus...")
+                    Text(stringResource(Res.string.common_loading_check_vote_status))
                 }
 
                 !state.isCurrentUserSelectedParticipant -> {
                     Text(
-                        "Du bist für diese Umfrage nicht freigeschaltet.",
+                        stringResource(Res.string.poll_not_eligible_title),
                         style = androidx.compose.material3.MaterialTheme.typography.headlineSmall
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text("Nur die vom Host ausgewählten Nutzer können an dieser Runde teilnehmen.")
+                    Text(stringResource(Res.string.poll_not_eligible_desc))
                 }
             }
         }

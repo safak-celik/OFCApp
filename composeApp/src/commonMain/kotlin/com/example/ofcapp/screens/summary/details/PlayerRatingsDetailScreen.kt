@@ -62,6 +62,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.player_ratings_chart_title
+import ofcapp.composeapp.generated.resources.player_ratings_individual_votes
+import ofcapp.composeapp.generated.resources.player_ratings_last_match
+import ofcapp.composeapp.generated.resources.player_ratings_match_average
+import ofcapp.composeapp.generated.resources.player_ratings_matches
+import ofcapp.composeapp.generated.resources.player_ratings_no_data
+import ofcapp.composeapp.generated.resources.player_ratings_no_poll_values
+import ofcapp.composeapp.generated.resources.player_ratings_overview
+import ofcapp.composeapp.generated.resources.player_ratings_potd
+import ofcapp.composeapp.generated.resources.player_ratings_potd_subtitle
+import ofcapp.composeapp.generated.resources.player_ratings_trend
+import org.jetbrains.compose.resources.stringResource
 
 // --- FARB-KONSTANTEN ---
 val SoftGreen = Color(0xFF66BB6A)
@@ -125,7 +138,7 @@ fun PlayerRatingsDetailScreen(
                     Column {
                         Text(
                             modifier = Modifier.fillMaxWidth(),
-                            text = "Übersicht",
+                            text = stringResource(Res.string.player_ratings_overview),
                             textAlign = TextAlign.Start,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodyLarge
@@ -143,12 +156,12 @@ fun PlayerRatingsDetailScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             StatCard(
-                                title = "Macthes",
+                                title = stringResource(Res.string.player_ratings_matches),
                                 value = state.pollCount.toString(),
                                 modifier = Modifier.weight(1f)
                             )
                             StatCard(
-                                title = "Trend",
+                                title = stringResource(Res.string.player_ratings_trend),
                                 value = viewModel.formatAverageLabel(state.averageRatingOverall),
                                 trend = state.trend,
                                 color = matchColor,
@@ -159,9 +172,9 @@ fun PlayerRatingsDetailScreen(
                         Spacer(Modifier.height(12.dp))
 
                         StatCard(
-                            title = "Player of the Day",
+                            title = stringResource(Res.string.player_ratings_potd),
                             value = state.potdTitleCount.toString(),
-                            subtitle = "Gewonnene Titel",
+                            subtitle = stringResource(Res.string.player_ratings_potd_subtitle),
                             color = SoftGreen,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -173,14 +186,14 @@ fun PlayerRatingsDetailScreen(
                     Column {
                         Text(
                             modifier = Modifier.fillMaxWidth(),
-                            text = "Dein Rating beim letzten Match",
+                            text = stringResource(Res.string.player_ratings_last_match),
                             textAlign = TextAlign.Start,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Spacer(Modifier.height(16.dp))
                         PlayerMatchSummaryCard(
-                            matchDate = latestEntry?.createdAtLabel ?: "Keine Daten",
+                            matchDate = latestEntry?.createdAtLabel ?: stringResource(Res.string.player_ratings_no_data),
                             matchAverage = latestEntry?.average ?: 0.0,
                             individualRatings = latestEntry?.ratings ?: emptyList()
                         )
@@ -191,7 +204,7 @@ fun PlayerRatingsDetailScreen(
                     Column {
                         Text(
                             modifier = Modifier.fillMaxWidth(),
-                            text = "Verlauf der 10 letzten Matches",
+                            text = stringResource(Res.string.player_ratings_chart_title),
                             textAlign = TextAlign.Start,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodyLarge
@@ -250,7 +263,7 @@ fun PlayerMatchSummaryCard(
             HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
             Spacer(Modifier.height(16.dp))
             Text(
-                "DEIN MATCH-SCHNITT",
+                stringResource(Res.string.player_ratings_match_average),
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.Gray,
                 letterSpacing = 1.1.sp
@@ -263,7 +276,7 @@ fun PlayerMatchSummaryCard(
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Einzelstimmen (Anonym)",
+                stringResource(Res.string.player_ratings_individual_votes),
                 style = MaterialTheme.typography.labelSmall,
                 color = Color.Gray,
                 modifier = Modifier.align(Alignment.Start)
@@ -438,7 +451,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
 
     if (points.isEmpty()) {
         Text(
-            text = "Keine Umfragewerte verfügbar.",
+            text = stringResource(Res.string.player_ratings_no_poll_values),
             style = MaterialTheme.typography.bodySmall,
             color = Color.Gray
         )

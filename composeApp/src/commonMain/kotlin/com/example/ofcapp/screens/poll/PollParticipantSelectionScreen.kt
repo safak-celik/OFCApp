@@ -50,6 +50,16 @@ import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.a11y_selected
+import ofcapp.composeapp.generated.resources.common_all
+import ofcapp.composeapp.generated.resources.common_none
+import ofcapp.composeapp.generated.resources.poll_participant_selection_count
+import ofcapp.composeapp.generated.resources.poll_participant_selection_desc
+import ofcapp.composeapp.generated.resources.poll_participant_selection_title
+import ofcapp.composeapp.generated.resources.poll_start_button
+import ofcapp.composeapp.generated.resources.poll_start_loading
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -89,7 +99,7 @@ fun PollParticipantSelectionScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White
                 ),
-                title = { Text("Teilnehmer auswählen") },
+                title = { Text(stringResource(Res.string.poll_participant_selection_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -105,7 +115,7 @@ fun PollParticipantSelectionScreen(
                 .padding(horizontal = DimensionsImplementation.spacing.spacingS,)
         ) {
             Text(
-                text = "Wähle vor dem Start aus, welche Nutzer an dieser Umfrage teilnehmen dürfen.",
+                text = stringResource(Res.string.poll_participant_selection_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center
             )
@@ -117,20 +127,24 @@ fun PollParticipantSelectionScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Auswahl: ${state.selectedParticipants.size}/${state.availableParticipants.size}",
+                    text = stringResource(
+                        Res.string.poll_participant_selection_count,
+                        state.selectedParticipants.size,
+                        state.availableParticipants.size
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )
                 Row {
                     Text(
-                        text = "Alle",
+                        text = stringResource(Res.string.common_all),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .clickable { viewModel.onEvent(PollEvent.SelectAllParticipants) }
                             .padding(8.dp)
                     )
                     Text(
-                        text = "Keine",
+                        text = stringResource(Res.string.common_none),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier
                             .clickable { viewModel.onEvent(PollEvent.ClearParticipantSelection) }
@@ -148,7 +162,11 @@ fun PollParticipantSelectionScreen(
 
             // Der Button ist nun immer sichtbar über der BottomBar
             PrimaryButton(
-                text = if (isStartLoading) "Starte Umfrage..." else "Umfrage mit Auswahl starten",
+                text = if (isStartLoading) {
+                    stringResource(Res.string.poll_start_loading)
+                } else {
+                    stringResource(Res.string.poll_start_button)
+                },
                 onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) },
                 enabled = !isStartLoading && state.selectedParticipants.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth()
@@ -216,7 +234,7 @@ fun ParticipantList( viewModel: PollViewModel) {
                         if (isSelected) {
                             Icon(
                                 imageVector = Icons.Default.Check,
-                                contentDescription = "Ausgewählt",
+                                contentDescription = stringResource(Res.string.a11y_selected),
                                 tint = Color.White,
                                 modifier = Modifier.size(16.dp)
                             )

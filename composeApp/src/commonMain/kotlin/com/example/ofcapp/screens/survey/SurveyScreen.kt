@@ -36,6 +36,15 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.common_time_left_seconds
+import ofcapp.composeapp.generated.resources.poll_end_action
+import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
+import ofcapp.composeapp.generated.resources.poll_not_eligible_title
+import ofcapp.composeapp.generated.resources.poll_title
+import ofcapp.composeapp.generated.resources.survey_redirect_results
+import ofcapp.composeapp.generated.resources.survey_submit_button
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -76,7 +85,7 @@ fun SurveyScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("Umfrage") },
+                title = { Text(stringResource(Res.string.poll_title)) },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White
                 ),
@@ -91,7 +100,7 @@ fun SurveyScreen(
                             onClick = { viewModel.onEvent(SurveyScreenEvent.EndPollAsHost) },
                             enabled = !state.isEndLoading
                         ) {
-                            Text("Beenden")
+                            Text(stringResource(Res.string.poll_end_action))
                         }
                     }
                 }
@@ -112,7 +121,7 @@ fun SurveyScreen(
             if (state.navigationTarget == SurveyNavigationTarget.SUMMARY_SCREEN) {
                 CircularProgressIndicator()
                 Spacer(modifier = Modifier.height(12.dp))
-                Text("Weiterleitung zu den Ergebnissen...")
+                Text(stringResource(Res.string.survey_redirect_results))
                 return@Column
             }
 
@@ -126,7 +135,7 @@ fun SurveyScreen(
             }
             else if (!state.isCurrentUserEligibleForCurrentPoll) {
                 Text(
-                    text = "Du bist für diese Umfrage nicht freigeschaltet.",
+                    text = stringResource(Res.string.poll_not_eligible_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center
@@ -135,7 +144,7 @@ fun SurveyScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "Nur die vom Host ausgewählten Nutzer dürfen an dieser Runde teilnehmen.",
+                    text = stringResource(Res.string.poll_not_eligible_desc),
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center
                 )
@@ -145,7 +154,7 @@ fun SurveyScreen(
                 val timerColor =
                     if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
                 Text(
-                    text = "Zeit übrig: ${state.timeLeftSeconds} Sekunden",
+                    text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
                     style = MaterialTheme.typography.headlineMedium,
                     color = timerColor,
                     fontWeight = FontWeight.Bold
@@ -184,7 +193,7 @@ fun SurveyScreen(
                 PrimaryButton(
                     onClick = { viewModel.onEvent(SurveyScreenEvent.SubmitRatings) },
                     enabled = state.canSubmit,
-                    text = "Bewertungen absenden",
+                    text = stringResource(Res.string.survey_submit_button),
                     modifier = Modifier.fillMaxWidth().height(50.dp)
                 )
             }

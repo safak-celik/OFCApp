@@ -14,6 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.poll_end_now
+import ofcapp.composeapp.generated.resources.poll_host_running
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PollHostRunningScreen(
@@ -26,7 +30,7 @@ fun PollHostRunningScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Host-Runde läuft: ${timeLeftSeconds}s",
+            text = stringResource(Res.string.poll_host_running, timeLeftSeconds),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
         )
@@ -39,7 +43,7 @@ fun PollHostRunningScreen(
 
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = "Als Host: Umfrage jetzt beenden",
+            text = stringResource(Res.string.poll_end_now),
             enabled = !isEndLoading,
             onClick = onEndPoll
         )

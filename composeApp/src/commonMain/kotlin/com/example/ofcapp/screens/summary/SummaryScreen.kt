@@ -39,6 +39,16 @@ import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdWinner
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.summary_empty_desc
+import ofcapp.composeapp.generated.resources.summary_empty_title
+import ofcapp.composeapp.generated.resources.summary_info
+import ofcapp.composeapp.generated.resources.summary_loading
+import ofcapp.composeapp.generated.resources.summary_potd_none
+import ofcapp.composeapp.generated.resources.summary_potd_title
+import ofcapp.composeapp.generated.resources.summary_reload
+import ofcapp.composeapp.generated.resources.summary_title
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,7 +76,7 @@ fun SummaryScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White
                 ),
-                title = { Text("Bewertungsübersicht") },
+                title = { Text(stringResource(Res.string.summary_title)) },
             )
         }
     ) { padding ->
@@ -94,7 +104,7 @@ fun SummaryScreen(
                         ) {
                             CircularProgressIndicator()
                             Spacer(modifier = Modifier.height(12.dp))
-                            Text("Lade Auswertung...")
+                            Text(stringResource(Res.string.summary_loading))
                         }
                     }
 
@@ -105,18 +115,18 @@ fun SummaryScreen(
                             verticalArrangement = Arrangement.Center
                         ) {
                             Text(
-                                text = "Noch keine Bewertungen vorhanden.",
+                                text = stringResource(Res.string.summary_empty_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Sobald Stimmen abgegeben wurden, erscheinen hier die Ergebnisse.",
+                                text = stringResource(Res.string.summary_empty_desc),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             Spacer(modifier = Modifier.height(24.dp))
                             PrimaryButton(
-                                text = "Erneut laden",
+                                text = stringResource(Res.string.summary_reload),
                                 onClick = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -130,7 +140,7 @@ fun SummaryScreen(
                         ) {
                             item {
                                 Text(
-                                    text = "Du siehst, wie oft jeder Spieler bewertet wurde und welchen Durchschnitt er aktuell hat.",
+                                    text = stringResource(Res.string.summary_info),
                                     style = MaterialTheme.typography.bodyMedium,
                                     textAlign = TextAlign.Center
                                 )
@@ -181,7 +191,7 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
                 )
                 Spacer(modifier = Modifier.padding(horizontal = 4.dp))
                 Text(
-                    text = "Player of the Day",
+                    text = stringResource(Res.string.summary_potd_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = Color(0xFF66BB6A)
@@ -189,7 +199,7 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = winner?.playerName ?: "Noch kein Gewinner festgelegt",
+                text = winner?.playerName ?: stringResource(Res.string.summary_potd_none),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center

@@ -48,6 +48,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.screens.summary.details.StatCard
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.club_stats_chart_empty
+import ofcapp.composeapp.generated.resources.club_stats_chart_title
+import ofcapp.composeapp.generated.resources.club_stats_loading
+import ofcapp.composeapp.generated.resources.club_stats_overview
+import ofcapp.composeapp.generated.resources.club_stats_players_empty
+import ofcapp.composeapp.generated.resources.club_stats_players_title
+import ofcapp.composeapp.generated.resources.club_stats_recent_results_empty
+import ofcapp.composeapp.generated.resources.club_stats_recent_results_title
+import ofcapp.composeapp.generated.resources.club_stats_stat_draws
+import ofcapp.composeapp.generated.resources.club_stats_stat_losses
+import ofcapp.composeapp.generated.resources.club_stats_stat_matches
+import ofcapp.composeapp.generated.resources.club_stats_stat_wins
+import ofcapp.composeapp.generated.resources.club_stats_title
+import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
+import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
+import ofcapp.composeapp.generated.resources.common_retry
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,7 +92,7 @@ fun OtisProClubStatsScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White
                 ),
-                title = { Text("Otis Pro Club") },
+                title = { Text(stringResource(Res.string.club_stats_title)) },
             )
         }
     ) { padding ->
@@ -89,7 +107,7 @@ fun OtisProClubStatsScreen(
                 ) {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text("Lade offizielle Pro-Club-Statistiken...")
+                    Text(stringResource(Res.string.club_stats_loading))
                 }
             }
 
@@ -103,18 +121,18 @@ fun OtisProClubStatsScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Text(
-                        text = "Live-Statistiken aktuell nicht verfügbar.",
+                        text = stringResource(Res.string.club_stats_unavailable_title),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "EA stellt zwar einen inoffiziellen Clubs-Endpunkt bereit, blockiert direkte App-Zugriffe aber teilweise mit 403. Für stabile Live-Daten wäre ein kleiner Proxy/Backend-Service am zuverlässigsten.",
+                        text = stringResource(Res.string.club_stats_unavailable_desc),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     Spacer(modifier = Modifier.height(24.dp))
                     PrimaryButton(
-                        text = "Erneut versuchen",
+                        text = stringResource(Res.string.common_retry),
                         onClick = { viewModel.onEvent(ClubStatsEvent.Refresh) },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -133,7 +151,7 @@ fun OtisProClubStatsScreen(
                 ) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = "Gesamtübersicht der Club-Historie aus EA Sports FC Clubs.",
+                        text = stringResource(Res.string.club_stats_overview),
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center
                     )
@@ -141,13 +159,13 @@ fun OtisProClubStatsScreen(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(modifier = Modifier.fillMaxWidth()) {
                             StatCard(
-                                title = "Spiele",
+                                title = stringResource(Res.string.club_stats_stat_matches),
                                 value = stats.totalMatches.toString(),
                                 modifier = Modifier.weight(1f)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             StatCard(
-                                title = "Siege",
+                                title = stringResource(Res.string.club_stats_stat_wins),
                                 value = stats.wins.toString(),
                                 modifier = Modifier.weight(1f)
                             )
@@ -155,13 +173,13 @@ fun OtisProClubStatsScreen(
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(modifier = Modifier.fillMaxWidth()) {
                             StatCard(
-                                title = "Remis",
+                                title = stringResource(Res.string.club_stats_stat_draws),
                                 value = stats.draws.toString(),
                                 modifier = Modifier.weight(1f)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             StatCard(
-                                title = "Niederlagen",
+                                title = stringResource(Res.string.club_stats_stat_losses),
                                 value = stats.losses.toString(),
                                 modifier = Modifier.weight(1f)
                             )
@@ -191,7 +209,7 @@ fun OtisProClubStatsScreen(
 @Composable
 private fun RecentResultsSection(results: List<String>) {
     Text(
-        text = "Letzten 5 Ergebnisse",
+        text = stringResource(Res.string.club_stats_recent_results_title),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold
     )
@@ -199,7 +217,7 @@ private fun RecentResultsSection(results: List<String>) {
 
     if (results.isEmpty()) {
         Text(
-            text = "Die letzten Ergebnisse sind aktuell nicht verfuegbar.",
+            text = stringResource(Res.string.club_stats_recent_results_empty),
             style = MaterialTheme.typography.bodyMedium
         )
         return
@@ -276,7 +294,7 @@ private fun ClubPlayersSection(
     onPlayerSelected: (String) -> Unit
 ) {
     Text(
-        text = "Spielerliste",
+        text = stringResource(Res.string.club_stats_players_title),
         style = MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.SemiBold
     )
@@ -284,7 +302,7 @@ private fun ClubPlayersSection(
 
     if (players.isEmpty()) {
         Text(
-            text = "Spielernamen sind aktuell nicht verfügbar.",
+            text = stringResource(Res.string.club_stats_players_empty),
             style = MaterialTheme.typography.bodyMedium
         )
         return
@@ -333,7 +351,7 @@ private fun WinDrawLossPieChart(
     val total = (wins + draws + losses).coerceAtLeast(0)
     if (total == 0) {
         Text(
-            text = "Noch keine ausreichenden Daten für das Kreisdiagramm.",
+            text = stringResource(Res.string.club_stats_chart_empty),
             style = MaterialTheme.typography.bodyMedium
         )
         return
@@ -352,7 +370,7 @@ private fun WinDrawLossPieChart(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Statistiken",
+            text = stringResource(Res.string.club_stats_chart_title),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
@@ -384,19 +402,19 @@ private fun WinDrawLossPieChart(
         }
         Spacer(modifier = Modifier.height(12.dp))
         StatsLegendItem(
-            label = "Siege",
+            label = stringResource(Res.string.club_stats_stat_wins),
             count = wins,
             percent = winsPercent,
             color = Color(0xFF66BB6A)
         )
         StatsLegendItem(
-            label = "Remis",
+            label = stringResource(Res.string.club_stats_stat_draws),
             count = draws,
             percent = drawsPercent,
             color = Color.Black
         )
         StatsLegendItem(
-            label = "Niederlagen",
+            label = stringResource(Res.string.club_stats_stat_losses),
             count = losses,
             percent = lossesPercent,
             color = Color(0xFFEF5350)
