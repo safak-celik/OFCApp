@@ -86,13 +86,6 @@ fun SummaryScreen(
                 PotdWinnerBanner(winner = state.currentPotdWinner)
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
-                    text = "Du siehst, wie oft jeder Spieler bewertet wurde und welchen Durchschnitt er aktuell hat.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-
                 when {
                     state.isLoading && state.summaryEntries.isEmpty() -> {
                         Column(
@@ -135,6 +128,13 @@ fun SummaryScreen(
                             contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
                             verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
+                            item {
+                                Text(
+                                    text = "Du siehst, wie oft jeder Spieler bewertet wurde und welchen Durchschnitt er aktuell hat.",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    textAlign = TextAlign.Center
+                                )
+                            }
                             // Nutze itemsIndexed statt items
                             itemsIndexed(
                                 items = state.summaryEntries,
