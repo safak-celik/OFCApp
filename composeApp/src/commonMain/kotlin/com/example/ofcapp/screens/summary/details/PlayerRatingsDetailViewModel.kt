@@ -64,15 +64,15 @@ class PlayerRatingsDetailViewModel(
                         .toSet()
                     val ratedEntries = markInvalidOutliers(entries)
                     val validEntries = ratedEntries.filter { it.isValid }
-                    val averageRating = if (validEntries.isEmpty()) 0.0 else validEntries.map { it.entry.rating }.average()
+                    val averageRatingOverall = if (validEntries.isEmpty()) 0.0 else validEntries.map { it.entry.rating }.average()
                     updateState {
                         copy(
                             playerName = playerName,
                             ratingCount = entries.size,
                             validRatingCount = validEntries.size,
                             invalidRatingCount = ratedEntries.size - validEntries.size,
-                            averageLabel = formatAverageLabel(averageRating),
-                            trend = calculateTrend(validEntries.map { it.entry }, averageRating),
+                            averageRatingOverall = averageRatingOverall,
+                            trend = calculateTrend(validEntries.map { it.entry }, averageRatingOverall),
                             monthGroups = buildMonthGroups(ratedEntries, expandedMonthKeys),
                             isLoading = false,
                             errorMessage = null
@@ -201,7 +201,7 @@ class PlayerRatingsDetailViewModel(
         }
     }
 
-    private fun formatAverageLabel(averageRating: Double): String {
+     fun formatAverageLabel(averageRating: Double): String {
         return ((averageRating * 10.0).roundToInt() / 10.0).toString()
     }
 

@@ -127,6 +127,12 @@ fun PlayerRatingsDetailScreen(
 
                 // 2. STATS DASHBOARD (Zwei Karten nebeneinander)
                 item {
+                    val matchColor = when {
+                        state.averageRatingOverall >= 8.0 -> SoftGreen
+                        state.averageRatingOverall >= 5.0 -> SoftOrange
+                        else -> SoftRed
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -138,8 +144,9 @@ fun PlayerRatingsDetailScreen(
                         )
                         StatCard(
                             title = "Trend",
-                            value = state.averageLabel,
+                            value = viewModel.formatAverageLabel(state.averageRatingOverall),
                             trend = state.trend,
+                            color = matchColor,
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -227,7 +234,7 @@ fun PlayerMatchSummaryCard(
                 modifier = Modifier.align(Alignment.Start)
             )
             Spacer(Modifier.height(8.dp))
-            FlowRow (
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(4.dp)
@@ -261,15 +268,23 @@ fun PlayerMatchSummaryCard(
 fun StatCard(
     title: String,
     value: String,
+    color: Color = Color.Black,
     trend: PlayerTrendDirection? = null,
     modifier: Modifier = Modifier
 ) {
+    /*
+    val matchColor = when {
+        value >= 8.0 -> SoftGreen
+        value >= 5.0 -> SoftOrange
+        else -> SoftRed
+    }
+     */
+
     Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 1.dp,
-        border = BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.2f))
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = Color.White,
+        shadowElevation = 6.dp
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(
@@ -287,6 +302,7 @@ fun StatCard(
                 Text(
                     value,
                     style = MaterialTheme.typography.headlineSmall,
+                    color = color,
                     fontWeight = FontWeight.Black
                 )
                 trend?.let {
