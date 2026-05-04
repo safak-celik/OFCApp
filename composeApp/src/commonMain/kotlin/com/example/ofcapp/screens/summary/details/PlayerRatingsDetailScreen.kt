@@ -175,7 +175,7 @@ fun PlayerRatingsDetailScreen(
                     Column {
                         Text(
                             modifier = Modifier.fillMaxWidth(),
-                            text = "Verlauf der letzten Umfragen",
+                            text = "Verlauf der 10 letzten Umfragen",
                             textAlign = TextAlign.Start,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodyLarge
@@ -401,12 +401,6 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
     }
 
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = "Letzte ${points.size} Umfragen",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = Color.Gray
-        )
         Spacer(Modifier.height(8.dp))
 
         Box(
