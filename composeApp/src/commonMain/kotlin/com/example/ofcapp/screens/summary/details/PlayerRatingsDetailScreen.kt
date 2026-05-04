@@ -369,18 +369,18 @@ private fun catmullRom(
     val t3 = t2 * t
 
     val q = 0.5f * (
-        (2.0f * p1.x) +
-        (-p0.x + p2.x) * t +
-        (2.0f * p0.x - 5.0f * p1.x + 4.0f * p2.x - p3.x) * t2 +
-        (-p0.x + 3.0f * p1.x - 3.0f * p2.x + p3.x) * t3
-    )
+            (2.0f * p1.x) +
+                    (-p0.x + p2.x) * t +
+                    (2.0f * p0.x - 5.0f * p1.x + 4.0f * p2.x - p3.x) * t2 +
+                    (-p0.x + 3.0f * p1.x - 3.0f * p2.x + p3.x) * t3
+            )
 
     val r = 0.5f * (
-        (2.0f * p1.y) +
-        (-p0.y + p2.y) * t +
-        (2.0f * p0.y - 5.0f * p1.y + 4.0f * p2.y - p3.y) * t2 +
-        (-p0.y + 3.0f * p1.y - 3.0f * p2.y + p3.y) * t3
-    )
+            (2.0f * p1.y) +
+                    (-p0.y + p2.y) * t +
+                    (2.0f * p0.y - 5.0f * p1.y + 4.0f * p2.y - p3.y) * t2 +
+                    (-p0.y + 3.0f * p1.y - 3.0f * p2.y + p3.y) * t3
+            )
 
     return Offset(q, r)
 }
@@ -435,7 +435,12 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
         return
     }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = Color.White,
+        shadowElevation = 6.dp
+    ) {
         Spacer(Modifier.height(8.dp))
 
         Box(
@@ -443,7 +448,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                 .fillMaxWidth()
                 .height(220.dp)
                 .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xFFF8F9FB))
+                .background(Color.White)
                 .border(1.dp, Color.LightGray.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
         ) {
             Canvas(
@@ -458,7 +463,8 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
 
                             val leftPadding = 44.dp.toPx()
                             val rightPadding = 16.dp.toPx()
-                            val usableWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
+                            val usableWidth =
+                                (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
                             val stepX = usableWidth / (points.size - 1)
                             val nearestIndex = ((tapOffset.x - leftPadding) / stepX)
                                 .toInt()
@@ -511,7 +517,8 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                             val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
                             val p1 = pointOffsets[i]
                             val p2 = pointOffsets[i + 1]
-                            val p3 = if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
+                            val p3 =
+                                if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
 
                             for (t in 1..20) {
                                 val tNorm = t / 20f
@@ -540,7 +547,8 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                     val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
                     val p1 = pointOffsets[i]
                     val p2 = pointOffsets[i + 1]
-                    val p3 = if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
+                    val p3 =
+                        if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
 
                     var previousPoint = p1
                     for (t in 1..20) {
