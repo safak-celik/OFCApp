@@ -235,10 +235,10 @@ fun PlayerMatchSummaryCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = 6.dp
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -249,7 +249,7 @@ fun PlayerMatchSummaryCard(
                     Icons.Default.SportsSoccer,
                     null,
                     tint = Color.Gray,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(DimensionsImplementation.spacing.spacingS)
                 )
                 Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                 Column {
@@ -327,7 +327,7 @@ fun StatCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = 6.dp
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS
     ) {
         Column(Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
             Text(
@@ -463,7 +463,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = 6.dp
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS
     ) {
         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
@@ -627,7 +627,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                     .align(Alignment.CenterStart)
                     .fillMaxHeight()
                     .padding(top = 44.dp, start = DimensionsImplementation.spacing.spacingS),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 yAxisLabels.forEach { label ->
@@ -645,12 +645,12 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                 Surface(
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(10.dp),
+                        .padding(DimensionsImplementation.spacing.spacingXXS),
                     shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
                     color = Color.White,
                     tonalElevation = 2.dp
                 ) {
-                    Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                    Column(modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXXS, vertical = DimensionsImplementation.spacing.spacing3XS)) {
                         Text(
                             text = formatOneDecimal(selectedPoint.average),
                             style = MaterialTheme.typography.labelLarge,
@@ -661,7 +661,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(DimensionsImplementation.spacing.spacing3XS))
     }
 }
 

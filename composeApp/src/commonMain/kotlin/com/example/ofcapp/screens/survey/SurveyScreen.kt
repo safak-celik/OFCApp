@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -194,7 +193,7 @@ fun SurveyScreen(
                     onClick = { viewModel.onEvent(SurveyScreenEvent.SubmitRatings) },
                     enabled = state.canSubmit,
                     text = stringResource(Res.string.survey_submit_button),
-                    modifier = Modifier.fillMaxWidth().height(50.dp)
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
         }

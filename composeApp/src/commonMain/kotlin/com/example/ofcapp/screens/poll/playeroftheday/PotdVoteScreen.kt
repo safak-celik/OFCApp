@@ -189,7 +189,7 @@ fun PotdVoteScreen(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(14.dp)
+                                .padding(DimensionsImplementation.spacing.spacingXS)
                         ) {
                             Text(
                                 text = candidate,
@@ -211,7 +211,7 @@ fun PotdVoteScreen(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = null,
                                         tint = Color.White,
-                                        modifier = Modifier.size(14.dp)
+                                        modifier = Modifier.size(DimensionsImplementation.spacing.spacingXS)
                                     )
                                 }
                             }
@@ -233,7 +233,7 @@ fun PotdVoteScreen(
                 },
                 onClick = { viewModel.onEvent(PotdEvent.SubmitVote) },
                 enabled = !isSubmitLoading && !isEndLoading && state.canSubmitVote,
-                modifier = Modifier.fillMaxWidth().height(50.dp)
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

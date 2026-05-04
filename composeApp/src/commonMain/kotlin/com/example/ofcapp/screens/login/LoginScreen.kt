@@ -97,7 +97,7 @@ fun LoginScreen(
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold
             )
-            Spacer(modifier = Modifier.height(18.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             ExposedDropdownMenuBox(
                 expanded = expanded,
@@ -137,7 +137,7 @@ fun LoginScreen(
                         ),
                     shape = MaterialTheme.shapes.large,
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    tonalElevation = 6.dp,
+                    tonalElevation = DimensionsImplementation.spacing.spacing3XS,
                     shadowElevation = DimensionsImplementation.spacing.spacingXXS
                 ) {
                     state.players.forEachIndexed { index, player ->
@@ -202,7 +202,7 @@ fun LoginScreen(
             }
 
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             if (state.isLoading && !state.isLoggedIn) {
                 CircularProgressIndicator()

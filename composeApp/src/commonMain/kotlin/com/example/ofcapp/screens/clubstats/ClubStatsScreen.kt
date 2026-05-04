@@ -22,8 +22,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -156,7 +154,7 @@ fun OtisProClubStatsScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(modifier = Modifier.fillMaxWidth()) {
                             StatCard(
@@ -186,7 +184,7 @@ fun OtisProClubStatsScreen(
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     WinDrawLossPieChart(
                         wins = stats.wins,
                         draws = stats.draws,
@@ -228,7 +226,7 @@ private fun RecentResultsSection(results: List<String>) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = 6.dp
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             results.take(5).forEachIndexed { _, score ->
@@ -313,7 +311,7 @@ private fun ClubPlayersSection(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = 6.dp
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS
     )  {
         Column(
             modifier = Modifier.fillMaxWidth()
@@ -433,7 +431,7 @@ private fun StatsLegendItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = DimensionsImplementation.spacing.spacing3XS),
+            .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacing3XS),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
@@ -461,11 +459,12 @@ fun StatsCard(
     value: String,
     modifier: Modifier = Modifier
 ) {
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+        color = Color.White,
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS
+    )  {
         Column(
             modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -477,7 +476,7 @@ fun StatsCard(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = value,

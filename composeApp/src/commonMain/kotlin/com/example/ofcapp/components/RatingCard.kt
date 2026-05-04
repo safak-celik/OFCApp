@@ -40,7 +40,7 @@ fun RatingCard(
             .padding(vertical = DimensionsImplementation.spacing.spacing3XS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = 6.dp,
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
             Text(user.name, style = MaterialTheme.typography.headlineMedium)

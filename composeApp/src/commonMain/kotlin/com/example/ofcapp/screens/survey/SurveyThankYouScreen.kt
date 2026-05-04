@@ -9,7 +9,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
@@ -46,7 +45,7 @@ fun SurveyThankYouScreen(
             text = stringResource(Res.string.survey_thank_you_time_left, timeLeftSeconds.coerceAtLeast(0)),
             style = MaterialTheme.typography.bodyMedium
         )
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
     }
 
     Text(

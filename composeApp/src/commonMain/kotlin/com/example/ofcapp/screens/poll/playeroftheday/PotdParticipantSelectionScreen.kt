@@ -201,7 +201,7 @@ fun PotdParticipantSelectionScreen(
 
                                 Box(
                                     modifier = Modifier
-                                        .size(26.dp)
+                                        .size(DimensionsImplementation.spacing.spacingM)
                                         .clip(CircleShape)
                                         .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
                                         .border(

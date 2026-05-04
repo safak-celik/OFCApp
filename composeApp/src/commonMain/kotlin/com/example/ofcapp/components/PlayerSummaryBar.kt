@@ -79,7 +79,7 @@ fun PlayerSummaryBar(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = 6.dp,
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
         border = if (isHighlighted) BorderStroke(2.dp, barColor) else null
     ) {
         Column(
