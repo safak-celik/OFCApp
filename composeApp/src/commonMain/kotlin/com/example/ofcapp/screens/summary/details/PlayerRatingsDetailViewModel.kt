@@ -155,6 +155,7 @@ class PlayerRatingsDetailViewModel(
                         val nextEntry = sortedEntries.getOrNull(index + 1)
                         val pollRatingsUi = pollRatingsByPollId[entry.entry.pollId]
                         PlayerRatingEntryUi(
+                            pollId = entry.entry.pollId,
                             createdAtLabel = formatEuropeanDateTime(entry.entry.createdAtMs),
                             ratingLabel = "${entry.entry.rating}/10",
                             // Divider nur zwischen zwei unterschiedlichen Umfragen anzeigen.

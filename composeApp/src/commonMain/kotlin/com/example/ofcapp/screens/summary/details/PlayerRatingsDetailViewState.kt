@@ -11,6 +11,7 @@ data class IndividualRatingUi(
 )
 
 data class PlayerRatingEntryUi(
+    val pollId: String,
     val createdAtLabel: String,
     val ratingLabel: String,
     val showDividerBelow: Boolean,

@@ -1,9 +1,9 @@
 package com.example.ofcapp.screens.summary.details
 
-import androidx.compose.animation.animateContentSize
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,8 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
@@ -44,10 +41,20 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -72,6 +79,7 @@ fun PlayerRatingsDetailScreen(
         .firstOrNull()
         ?.entries
         ?.firstOrNull()
+    val allEntries = state.monthGroups.flatMap { it.entries }
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { message ->
@@ -162,20 +170,19 @@ fun PlayerRatingsDetailScreen(
                         )
                     }
                 }
-
-
-                // 3. MONATS-GRUPPEN
-                items(state.monthGroups, key = { it.monthKey }) { group ->
-                    MonthGroupCard(
-                        group = group,
-                        onToggle = {
-                            viewModel.onEvent(
-                                PlayerRatingsDetailScreenEvent.ToggleMonthGroup(
-                                    group.monthKey
-                                )
-                            )
-                        }
-                    )
+                // 3. CHART (fest eingebunden)
+                item {
+                    Column {
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = "Verlauf der letzten Umfragen",
+                            textAlign = TextAlign.Start,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        PollAverageLineChart(entries = allEntries)
+                    }
                 }
             }
         }
@@ -343,75 +350,236 @@ fun StatCard(
     }
 }
 
-@Composable
-private fun MonthGroupCard(group: PlayerRatingsMonthGroupUi, onToggle: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = if (group.isExpanded) 2.dp else 0.dp,
-        border = BorderStroke(1.dp, Color.LightGray.copy(alpha = 0.2f)),
-        onClick = onToggle
-    ) {
-        Column(Modifier.padding(12.dp).animateContentSize()) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier.background(SoftGreen.copy(alpha = 0.1f), RoundedCornerShape(8.dp))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        group.monthLabel,
-                        fontWeight = FontWeight.Bold,
-                        color = SoftGreen,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-                Spacer(Modifier.weight(1f))
-                Text(
-                    "ø ${group.averageLabel}",
-                    fontWeight = FontWeight.Black,
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Icon(
-                    if (group.isExpanded) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                    null,
-                    tint = Color.Gray
-                )
-            }
-            if (group.isExpanded) {
-                Spacer(Modifier.height(12.dp))
-                group.entries.forEach { entry -> RatingEntryRow(entry) }
-            }
+
+private data class PollAveragePointUi(
+    val label: String,
+    val average: Double,
+    val validCount: Int,
+    val totalCount: Int,
+)
+
+private fun buildPollAveragePoints(entries: List<PlayerRatingEntryUi>): List<PollAveragePointUi> {
+    val seenPollKeys = mutableSetOf<String>()
+
+    val latestUniquePolls = entries
+        .mapIndexedNotNull { index, entry ->
+            val pollKey = entry.pollId.ifBlank { "fallback-$index-${entry.createdAtLabel}" }
+            if (!seenPollKeys.add(pollKey)) return@mapIndexedNotNull null
+
+            val validCount = entry.ratings.count { it.isValid }
+            val totalCount = entry.ratings.size
+            val averageValue = if (validCount > 0) entry.average else 0.0
+
+            PollAveragePointUi(
+                label = entry.createdAtLabel,
+                average = averageValue.coerceIn(0.0, 10.0),
+                validCount = validCount,
+                totalCount = totalCount
+            )
         }
-    }
+        .take(10)
+
+    return latestUniquePolls.reversed()
+}
+
+private fun chartColorForAverage(average: Double): Color = when {
+    average >= 8.0 -> SoftGreen
+    average >= 5.0 -> SoftOrange
+    else -> SoftRed
+}
+
+private fun formatOneDecimal(value: Double): String {
+    val rounded = ((value * 10).toInt()) / 10.0
+    return rounded.toString()
 }
 
 @Composable
-private fun RatingEntryRow(entry: PlayerRatingEntryUi) {
-    val color = if (entry.isValid) SoftGreen else SoftRed
-    Row(
-        Modifier.fillMaxWidth().padding(vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(Modifier.size(6.dp).background(color, CircleShape))
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
+private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
+    val points = remember(entries) { buildPollAveragePoints(entries) }
+    var selectedIndex by remember(points) { mutableIntStateOf(points.lastIndex.coerceAtLeast(0)) }
+
+    if (points.isEmpty()) {
+        Text(
+            text = "Keine Umfragewerte verfügbar.",
+            style = MaterialTheme.typography.bodySmall,
+            color = Color.Gray
+        )
+        return
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "Letzte ${points.size} Umfragen",
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.SemiBold,
+            color = Color.Gray
+        )
+        Spacer(Modifier.height(8.dp))
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(220.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFFF8F9FB))
+                .border(1.dp, Color.LightGray.copy(alpha = 0.35f), RoundedCornerShape(16.dp))
+        ) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .pointerInput(points) {
+                        detectTapGestures { tapOffset ->
+                            if (points.size <= 1) {
+                                selectedIndex = 0
+                                return@detectTapGestures
+                            }
+
+                            val leftPadding = 26.dp.toPx()
+                            val rightPadding = 16.dp.toPx()
+                            val usableWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
+                            val stepX = usableWidth / (points.size - 1)
+                            val nearestIndex = ((tapOffset.x - leftPadding) / stepX)
+                                .toInt()
+                                .coerceIn(0, points.lastIndex)
+
+                            selectedIndex = nearestIndex
+                        }
+                    }
+            ) {
+                val leftPadding = 26.dp.toPx()
+                val rightPadding = 16.dp.toPx()
+                val topPadding = 16.dp.toPx()
+                val bottomPadding = 32.dp.toPx()
+                val chartWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
+                val chartHeight = (size.height - topPadding - bottomPadding).coerceAtLeast(1f)
+                val maxY = 10f
+
+                fun yToPx(value: Double): Float {
+                    val clamped = value.toFloat().coerceIn(0f, maxY)
+                    val normalized = clamped / maxY
+                    return topPadding + (1f - normalized) * chartHeight
+                }
+
+                val pointOffsets = points.mapIndexed { index, point ->
+                    val x = if (points.size == 1) {
+                        leftPadding + chartWidth / 2f
+                    } else {
+                        leftPadding + chartWidth * index / (points.lastIndex)
+                    }
+                    Offset(x = x, y = yToPx(point.average))
+                }
+
+                val gridColor = Color.LightGray.copy(alpha = 0.35f)
+                repeat(6) { step ->
+                    val y = topPadding + chartHeight * (step / 5f)
+                    drawLine(
+                        color = gridColor,
+                        start = Offset(leftPadding, y),
+                        end = Offset(size.width - rightPadding, y),
+                        strokeWidth = 1.dp.toPx()
+                    )
+                }
+
+                if (pointOffsets.size >= 2) {
+                    val fillPath = Path().apply {
+                        moveTo(pointOffsets.first().x, pointOffsets.first().y)
+                        pointOffsets.drop(1).forEach { lineTo(it.x, it.y) }
+                        lineTo(pointOffsets.last().x, size.height - bottomPadding)
+                        lineTo(pointOffsets.first().x, size.height - bottomPadding)
+                        close()
+                    }
+
+                    drawPath(
+                        path = fillPath,
+                        brush = Brush.verticalGradient(
+                            colors = listOf(SoftGreen.copy(alpha = 0.20f), Color.Transparent),
+                            startY = topPadding,
+                            endY = size.height - bottomPadding
+                        )
+                    )
+                }
+
+                pointOffsets.zipWithNext { first, second ->
+                    val firstIndex = pointOffsets.indexOf(first)
+                    val secondIndex = firstIndex + 1
+                    val segmentAverage = (points[firstIndex].average + points[secondIndex].average) / 2.0
+                    drawLine(
+                        color = chartColorForAverage(segmentAverage),
+                        start = first,
+                        end = second,
+                        strokeWidth = 3.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+
+                pointOffsets.forEachIndexed { index, offset ->
+                    val color = chartColorForAverage(points[index].average)
+                    drawCircle(
+                        color = Color.White,
+                        radius = 5.dp.toPx(),
+                        center = offset
+                    )
+                    drawCircle(
+                        color = color,
+                        radius = 3.5.dp.toPx(),
+                        center = offset
+                    )
+
+                    if (index == selectedIndex) {
+                        drawCircle(
+                            color = color.copy(alpha = 0.24f),
+                            radius = 9.dp.toPx(),
+                            center = offset,
+                            style = Stroke(width = 2.dp.toPx())
+                        )
+                        drawLine(
+                            color = color.copy(alpha = 0.35f),
+                            start = Offset(offset.x, topPadding),
+                            end = Offset(offset.x, size.height - bottomPadding),
+                            strokeWidth = 1.dp.toPx()
+                        )
+                    }
+                }
+            }
+
+            val selectedPoint = points.getOrNull(selectedIndex)
+            if (selectedPoint != null) {
+                val selectedColor = chartColorForAverage(selectedPoint.average)
+                Surface(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(10.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    color = Color.White,
+                    tonalElevation = 2.dp
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
+                        Text(
+                            text = formatOneDecimal(selectedPoint.average),
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = selectedColor
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(Modifier.height(6.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(
-                entry.createdAtLabel,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.Medium
-            )
-            if (!entry.isValid) Text(
-                entry.invalidReason ?: "Nicht gewertet",
+                text = points.first().label,
                 style = MaterialTheme.typography.labelSmall,
-                color = SoftRed
+                color = Color.Gray,
+                maxLines = 1
+            )
+            Text(
+                text = points.last().label,
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.Gray,
+                maxLines = 1
             )
         }
-        Text(
-            entry.ratingLabel,
-            fontWeight = FontWeight.Black,
-            color = if (entry.isValid) Color.Unspecified else SoftRed.copy(alpha = 0.5f)
-        )
     }
 }
 
@@ -434,3 +602,97 @@ private fun PreviewPlayerMatchSummaryCard() {
         )
     )
 }
+
+@Preview
+@Composable
+private fun PreviewPollAverageLineChart() {
+    PollAverageLineChart(
+        entries = listOf(
+            PlayerRatingEntryUi(
+                pollId = "poll-1",
+                createdAtLabel = "01 Apr 2026, 21:00",
+                ratingLabel = "7/10",
+                showDividerBelow = false,
+                ratings = listOf(
+                    IndividualRatingUi(7, true),
+                    IndividualRatingUi(8, true),
+                    IndividualRatingUi(6, true)
+                ),
+                average = 7.0,
+                isValid = true,
+                invalidReason = null
+            ),
+            PlayerRatingEntryUi(
+                pollId = "poll-2",
+                createdAtLabel = "04 Apr 2026, 20:30",
+                ratingLabel = "8/10",
+                showDividerBelow = false,
+                ratings = listOf(
+                    IndividualRatingUi(8, true),
+                    IndividualRatingUi(8, true),
+                    IndividualRatingUi(9, true)
+                ),
+                average = 8.3,
+                isValid = true,
+                invalidReason = null
+            ),
+            PlayerRatingEntryUi(
+                pollId = "poll-3",
+                createdAtLabel = "09 Apr 2026, 22:10",
+                ratingLabel = "5/10",
+                showDividerBelow = false,
+                ratings = listOf(
+                    IndividualRatingUi(5, true),
+                    IndividualRatingUi(4, true),
+                    IndividualRatingUi(6, false)
+                ),
+                average = 4.5,
+                isValid = true,
+                invalidReason = null
+            ),
+            PlayerRatingEntryUi(
+                pollId = "poll-4",
+                createdAtLabel = "14 Apr 2026, 19:45",
+                ratingLabel = "9/10",
+                showDividerBelow = false,
+                ratings = listOf(
+                    IndividualRatingUi(9, true),
+                    IndividualRatingUi(9, true),
+                    IndividualRatingUi(8, true)
+                ),
+                average = 8.7,
+                isValid = true,
+                invalidReason = null
+            ),
+            PlayerRatingEntryUi(
+                pollId = "poll-5",
+                createdAtLabel = "18 Apr 2026, 21:15",
+                ratingLabel = "6/10",
+                showDividerBelow = false,
+                ratings = listOf(
+                    IndividualRatingUi(6, true),
+                    IndividualRatingUi(6, true),
+                    IndividualRatingUi(5, true)
+                ),
+                average = 5.7,
+                isValid = true,
+                invalidReason = null
+            ),
+            PlayerRatingEntryUi(
+                pollId = "poll-6",
+                createdAtLabel = "23 Apr 2026, 20:00",
+                ratingLabel = "8/10",
+                showDividerBelow = false,
+                ratings = listOf(
+                    IndividualRatingUi(8, true),
+                    IndividualRatingUi(7, true),
+                    IndividualRatingUi(8, true)
+                ),
+                average = 7.7,
+                isValid = true,
+                invalidReason = null
+            )
+        )
+    )
+}
+
