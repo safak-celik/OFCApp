@@ -270,7 +270,7 @@ fun PlayerMatchSummaryCard(
                 letterSpacing = 1.1.sp
             )
             Text(
-                matchAverage.toString(),
+                formatOneDecimal(matchAverage),
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Black,
                 color = matchColor
@@ -670,7 +670,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
 private fun PreviewPlayerMatchSummaryCard() {
     PlayerMatchSummaryCard(
         matchDate = "12.09.2024",
-        matchAverage = 7.5,
+        matchAverage = 7.5555,
         individualRatings = listOf(
             IndividualRatingUi(9, true),
             IndividualRatingUi(7, true),
