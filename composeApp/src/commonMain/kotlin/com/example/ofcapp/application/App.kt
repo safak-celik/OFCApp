@@ -1,5 +1,8 @@
 package com.example.ofcapp.application
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -13,6 +16,7 @@ import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
@@ -20,6 +24,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +40,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.PollScreen
@@ -70,6 +76,7 @@ import ofcapp.composeapp.generated.resources.nav_tab_home
 import ofcapp.composeapp.generated.resources.nav_tab_summary
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.runtime.collectAsState
 
 sealed interface AppRoute : NavKey
 
@@ -145,6 +152,36 @@ enum class AppTab(
 
 @Composable
 fun App() {
+    val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
+    val appConfigState by appConfigViewModel.uiState.collectAsState()
+
+    LaunchedEffect(Unit) {
+        appConfigViewModel.startMonitoringAppStatus()
+    }
+
+    if (appConfigState.isLoading) {
+        Surface(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(stringResource(Res.string.app_session_loading))
+            }
+        }
+        return
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AppMainContent()
+
+        if (!appConfigState.isAppActive) {
+            AppDisabledOverlay()
+        }
+    }
+}
+
+@Composable
+private fun AppMainContent() {
     val loginViewModel: LoginViewModel = rememberKoinGet()
     val loginState = loginViewModel.state
 
@@ -169,6 +206,29 @@ fun App() {
     }
 
     MainTabs(loginViewModel = loginViewModel)
+}
+
+@Composable
+private fun AppDisabledOverlay() {
+    val interactionSource = remember { MutableInteractionSource() }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = {}
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = "Testzeitraum beendet",
+            style = MaterialTheme.typography.headlineSmall,
+            color = Color.Black
+        )
+    }
 }
 
 @Composable

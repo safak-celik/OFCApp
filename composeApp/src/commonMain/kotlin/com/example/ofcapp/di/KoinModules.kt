@@ -2,6 +2,9 @@ package com.example.ofcapp.di
 
 import com.example.ofcapp.auth.FirebaseLoginRepository
 import com.example.ofcapp.auth.LoginRepository
+import com.example.ofcapp.config.AppConfigService
+import com.example.ofcapp.config.AppConfigViewModel
+import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.firebase.EndPollUseCase
 import com.example.ofcapp.firebase.EndPotdAsHostUseCase
 import com.example.ofcapp.firebase.FirestorePotdRepository
@@ -39,6 +42,7 @@ import org.koin.dsl.module
 val appModule: Module = module {
     // Repositories
     single<LoginRepository> { FirebaseLoginRepository() }
+    single<AppConfigService> { FirebaseAppConfigService() }
     single<PollRepository> { FirestorePollRepository() }
     single<PotdRepository> { FirestorePotdRepository() }
     single<OtisProClubStatsRepository> { EaOtisProClubStatsRepository() }
@@ -65,6 +69,11 @@ val appModule: Module = module {
     factory { LoadPlayerPotdTitlesCountUseCase(get()) }
 
     // ViewModels
+    factory {
+        AppConfigViewModel(
+            appConfigService = get()
+        )
+    }
     factory {
         LoginViewModel(
             loginRepository = get()
