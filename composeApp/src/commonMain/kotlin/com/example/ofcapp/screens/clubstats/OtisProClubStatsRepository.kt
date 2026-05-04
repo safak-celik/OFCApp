@@ -10,6 +10,7 @@ import io.ktor.http.isSuccess
 
 interface OtisProClubStatsRepository {
     suspend fun loadStats(): Result<OtisProClubStats>
+    suspend fun loadRecentResults(): Result<List<String>>
     suspend fun loadPlayerNames(): Result<List<String>>
     suspend fun loadPlayerStats(playerName: String): Result<OtisProClubPlayerStats>
 }
@@ -41,43 +42,49 @@ class EaOtisProClubStatsRepository(
         val baseStats = OtisProClubStatsParser.parse(payload)
 
         val playerNames = loadPlayerNames().getOrDefault(emptyList())
+        val recentResults = loadRecentResults().getOrDefault(emptyList())
 
-        baseStats.copy(players = playerNames)
+        baseStats.copy(
+            players = playerNames,
+            recentResults = recentResults
+        )
     }
 
-    override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
-        val jsonPlayers = runCatching {
-            val membersResponse = httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
-                url {
-                    parameters.append("platform", "common-gen5")
-                    parameters.append("clubId", "454995")
-                }
-                applyEaHeaders()
-            }
-
-            if (!membersResponse.status.isSuccess()) {
-                emptyList()
-            } else {
-                OtisProClubStatsParser.parseMemberNames(membersResponse.bodyAsText())
-            }
-        }.getOrDefault(emptyList())
-
-        if (jsonPlayers.isNotEmpty()) {
-            return@runCatching jsonPlayers
-        }
-
-        val htmlResponse = httpClient.get("https://www.ea.com/de-de/games/ea-sports-fc/clubs/member-list") {
+    override suspend fun loadRecentResults(): Result<List<String>> = runCatching {
+        val response = httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
             url {
-                parameters.append("clubId", "454995")
                 parameters.append("platform", "common-gen5")
+                parameters.append("clubIds", "454995")
+                parameters.append("matchType", "leagueMatch")
             }
             applyEaHeaders()
         }
 
-        if (!htmlResponse.status.isSuccess()) {
+        if (!response.status.isSuccess()) {
+            if (response.status.value == 403) {
+                return@runCatching emptyList()
+            }
+            throw IllegalStateException("Match-History konnte nicht geladen werden (HTTP ${response.status.value}).")
+        }
+
+        OtisProClubStatsParser.parseRecentResults(response.bodyAsText(), maxResults = 5)
+    }
+
+    override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
+        val membersResponse = httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
+            url {
+                parameters.append("platform", "common-gen5")
+                parameters.append("clubId", "454995")
+            }
+            applyEaHeaders()
+        }
+
+        if (!membersResponse.status.isSuccess()) {
             emptyList()
         } else {
-            OtisProClubStatsParser.parseMemberNamesFromHtml(htmlResponse.bodyAsText())
+            OtisProClubStatsParser
+                .parseMemberNames(membersResponse.bodyAsText())
+                .distinct()
         }
     }
 

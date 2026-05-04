@@ -18,6 +18,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -164,6 +167,8 @@ fun OtisProClubStatsScreen(
                         losses = stats.losses
                     )
                     Spacer(modifier = Modifier.height(24.dp))
+                    RecentResultsSection(results = stats.recentResults)
+                    Spacer(modifier = Modifier.height(24.dp))
                     ClubPlayersSection(
                         players = stats.players,
                         onPlayerSelected = { playerName ->
@@ -174,6 +179,91 @@ fun OtisProClubStatsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun RecentResultsSection(results: List<String>) {
+    Text(
+        text = "Letzte 5 Ergebnisse",
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+
+    if (results.isEmpty()) {
+        Text(
+            text = "Die letzten Ergebnisse sind aktuell nicht verfuegbar.",
+            style = MaterialTheme.typography.bodyMedium
+        )
+        return
+    }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = DimensionsImplementation.spacing.spacingS),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            results.take(5).forEachIndexed { index, score ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = score,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Icon(
+                        imageVector = score.resultIcon(),
+                        contentDescription = null,
+                        tint = score.resultColor()
+                    )
+                }
+
+                if (index < results.take(5).lastIndex) {
+                    HorizontalDivider()
+                }
+            }
+        }
+    }
+}
+
+private fun String.resultIcon() = when (toMatchResult()) {
+    MatchResult.WIN -> Icons.Default.Check
+    MatchResult.LOSS -> Icons.Default.Close
+    MatchResult.DRAW -> Icons.Default.Remove
+    MatchResult.UNKNOWN -> Icons.Default.Remove
+}
+
+private fun String.resultColor() = when (toMatchResult()) {
+    MatchResult.WIN -> Color(0xFF2E7D32)
+    MatchResult.LOSS -> Color(0xFFC62828)
+    MatchResult.DRAW -> Color(0xFFF9A825)
+    MatchResult.UNKNOWN -> Color(0xFF9E9E9E)
+}
+
+private fun String.toMatchResult(): MatchResult {
+    val parts = split(":")
+    if (parts.size != 2) return MatchResult.UNKNOWN
+
+    val ownGoals = parts[0].trim().toIntOrNull() ?: return MatchResult.UNKNOWN
+    val opponentGoals = parts[1].trim().toIntOrNull() ?: return MatchResult.UNKNOWN
+
+    return when {
+        ownGoals > opponentGoals -> MatchResult.WIN
+        ownGoals < opponentGoals -> MatchResult.LOSS
+        else -> MatchResult.DRAW
+    }
+}
+
+private enum class MatchResult {
+    WIN, DRAW, LOSS, UNKNOWN
 }
 
 @Composable

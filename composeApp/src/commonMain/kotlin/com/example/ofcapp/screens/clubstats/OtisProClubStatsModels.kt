@@ -14,7 +14,8 @@ data class OtisProClubStats(
     val wins: Int,
     val draws: Int,
     val losses: Int,
-    val players: List<String> = emptyList()
+    val players: List<String> = emptyList(),
+    val recentResults: List<String> = emptyList()
 )
 
 data class OtisProClubPlayerStats(
@@ -130,6 +131,18 @@ internal object OtisProClubStatsParser {
         )
     }
 
+    fun parseRecentResults(rawJson: String, maxResults: Int = 5): List<String> {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
+        val collected = mutableListOf<Pair<Long?, String>>()
+        collectRecentResults(root, collected)
+
+        return collected
+            .distinctBy { (timestamp, score) -> "${timestamp ?: Long.MIN_VALUE}_$score" }
+            .sortedByDescending { (timestamp, _) -> timestamp ?: Long.MIN_VALUE }
+            .map { (_, score) -> score }
+            .take(maxResults)
+    }
+
     private fun findClubNode(element: JsonElement): JsonElement? {
         return when (element) {
             is JsonObject -> {
@@ -164,6 +177,34 @@ internal object OtisProClubStatsParser {
         }
     }
 
+    private fun collectRecentResults(element: JsonElement, collector: MutableList<Pair<Long?, String>>) {
+        when (element) {
+            is JsonObject -> {
+                parseRecentResult(element)?.let { collector += it }
+                element.values.forEach { child -> collectRecentResults(child, collector) }
+            }
+            is JsonArray -> element.forEach { child -> collectRecentResults(child, collector) }
+            else -> Unit
+        }
+    }
+
+    private fun parseRecentResult(node: JsonObject): Pair<Long?, String>? {
+        val clubsNode = node.entries.firstNotNullOfOrNull { (key, value) ->
+            if (key.lowercase() in MATCH_CLUB_KEYS) value as? JsonObject else null
+        } ?: return null
+
+        val ownNode = clubsNode[CLUB_ID] as? JsonObject ?: return null
+        val opponentNode = clubsNode.entries.firstOrNull { (key, value) ->
+            key != CLUB_ID && value is JsonObject
+        }?.value as? JsonObject ?: return null
+
+        val ourGoals = findInt(ownNode, MATCH_GOAL_KEYS) ?: return null
+        val opponentGoals = findInt(opponentNode, MATCH_GOAL_KEYS) ?: return null
+        val timestamp = findLong(node, MATCH_TIME_KEYS)
+
+        return timestamp to "$ourGoals:$opponentGoals"
+    }
+
     private fun looksLikeClubStatsNode(element: JsonObject): Boolean {
         val clubIdMatches = findInt(element, setOf("clubId", "clubID", "id"))?.toString() == CLUB_ID
         val hasStatsKeys = setOf("wins", "ties", "draws", "losses", "gamesPlayed", "matchesPlayed", "games")
@@ -175,7 +216,7 @@ internal object OtisProClubStatsParser {
         return when (element) {
             is JsonObject -> {
                 element.entries.firstNotNullOfOrNull { (key, value) ->
-                    if (key in keys) {
+                    if (key in keys || key.lowercase() in keys) {
                         value.toIntValue()
                     } else {
                         findInt(value, keys)
@@ -187,9 +228,33 @@ internal object OtisProClubStatsParser {
         }
     }
 
+    private fun findLong(element: JsonElement, keys: Set<String>): Long? {
+        return when (element) {
+            is JsonObject -> {
+                element.entries.firstNotNullOfOrNull { (key, value) ->
+                    if (key in keys || key.lowercase() in keys) {
+                        value.toLongValue()
+                    } else {
+                        findLong(value, keys)
+                    }
+                }
+            }
+            is JsonArray -> element.firstNotNullOfOrNull { child -> findLong(child, keys) }
+            else -> null
+        }
+    }
+
     private fun JsonElement.toIntValue(): Int? {
         return when (this) {
             is JsonPrimitive -> intOrNull ?: contentOrNull?.toIntOrNull()
+            JsonNull -> null
+            else -> null
+        }
+    }
+
+    private fun JsonElement.toLongValue(): Long? {
+        return when (this) {
+            is JsonPrimitive -> contentOrNull?.toLongOrNull()
             JsonNull -> null
             else -> null
         }
@@ -216,6 +281,10 @@ internal object OtisProClubStatsParser {
     private val MEMBER_NAME_KEYS = setOf(
         "name", "membername", "memberName", "personaName", "proName", "playerName"
     )
+
+    private val MATCH_CLUB_KEYS = setOf("clubs", "club", "clubstats", "teamstats")
+    private val MATCH_GOAL_KEYS = setOf("goals", "goalsscored", "score", "teamscore", "clubgoals")
+    private val MATCH_TIME_KEYS = setOf("timestamp", "matchtime", "matchtimestamp", "utctime", "time")
 
     private val HTML_NAME_REGEXES = listOf(
         Regex("\\\"memberName\\\"\\s*:\\s*\\\"([^\\\"]+)\\\""),
