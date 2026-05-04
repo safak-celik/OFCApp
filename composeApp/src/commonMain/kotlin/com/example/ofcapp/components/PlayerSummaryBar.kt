@@ -128,7 +128,7 @@ fun PlayerSummaryBar(
                     .fillMaxWidth()
                     .height(DimensionsImplementation.spacing.spacingXS) // Etwas schmaler wirkt eleganter
                     .clip(CircleShape)
-                    .background(barColor.copy(alpha = 0.15f)) // Hintergrund dezent in Bar-Farbe
+                    .background(Color.LightGray.copy(alpha = 0.3f)) // Hintergrund dezent in Bar-Farbe
             ) {
                 // Der eigentliche Fortschritt mit Gradient
                 Box(
@@ -139,7 +139,7 @@ fun PlayerSummaryBar(
                         .background(
                             brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
                                 colors = listOf(
-                                    barColor.copy(alpha = 0.8f),
+                                    barColor.copy(alpha = 0.6f),
                                     barColor
                                 )
                             )
