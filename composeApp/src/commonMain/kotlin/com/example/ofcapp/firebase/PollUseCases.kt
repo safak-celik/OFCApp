@@ -6,6 +6,9 @@ import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -383,14 +386,19 @@ class FirestorePollRepository : PollRepository {
     private suspend fun loadRatingDocumentsFrom(roundsSource: dev.gitlive.firebase.firestore.CollectionReference): List<DocumentSnapshot> {
         return runCatching {
             val rounds = roundsSource.get().documents
-            rounds.flatMap { roundDoc ->
-                runCatching {
-                    roundsSource
-                        .document(roundDoc.id)
-                        .collection("user_ratings")
-                        .get()
-                        .documents
-                }.getOrDefault(emptyList())
+            // Alle Subcollection-Requests PARALLEL ausführen statt sequenziell
+            coroutineScope {
+                rounds.map { roundDoc ->
+                    async {
+                        runCatching {
+                            roundsSource
+                                .document(roundDoc.id)
+                                .collection("user_ratings")
+                                .get()
+                                .documents
+                        }.getOrDefault(emptyList())
+                    }
+                }.awaitAll().flatten()
             }
         }.getOrDefault(emptyList())
     }

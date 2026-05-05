@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.firebase.LoadCurrentPotdWinnerUseCase
 import com.example.ofcapp.firebase.LoadCurrentPollSummaryUseCase
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 class SummaryViewModel(
@@ -27,8 +28,12 @@ class SummaryViewModel(
         updateState { copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            val summaryResult = loadCurrentPollSummaryUseCase()
-            val potdResult = loadCurrentPotdWinnerUseCase()
+            // Beide Requests PARALLEL ausführen statt sequenziell
+            val summaryDeferred = async { loadCurrentPollSummaryUseCase() }
+            val potdDeferred = async { loadCurrentPotdWinnerUseCase() }
+
+            val summaryResult = summaryDeferred.await()
+            val potdResult = potdDeferred.await()
 
             summaryResult
                 .onSuccess { summaryEntries ->

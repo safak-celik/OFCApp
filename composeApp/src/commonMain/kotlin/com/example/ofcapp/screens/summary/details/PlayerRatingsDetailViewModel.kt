@@ -6,6 +6,7 @@ import com.example.ofcapp.firebase.LoadPlayerPotdTitlesCountUseCase
 import com.example.ofcapp.firebase.LoadPlayerRatingsUseCase
 import com.example.ofcapp.firebase.PlayerRatingEntry
 import com.example.ofcapp.firebase.RatingOutlierPolicy
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
@@ -57,8 +58,12 @@ class PlayerRatingsDetailViewModel(
         }
 
         viewModelScope.launch {
-            val result = loadPlayerRatingsUseCase(playerName)
-            val potdTitlesResult = loadPlayerPotdTitlesCountUseCase(playerName)
+            // Beide Use Cases PARALLEL ausführen statt sequenziell
+            val ratingsDeferred = async { loadPlayerRatingsUseCase(playerName) }
+            val potdDeferred = async { loadPlayerPotdTitlesCountUseCase(playerName) }
+
+            val result = ratingsDeferred.await()
+            val potdTitlesResult = potdDeferred.await()
             result
                 .onSuccess { entries ->
                     val expandedMonthKeys = state.monthGroups
