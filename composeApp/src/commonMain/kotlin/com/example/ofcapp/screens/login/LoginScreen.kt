@@ -229,7 +229,7 @@ fun LoginScreen(
                     containerColor = Color.White,
                     onDismissRequest = { expanded = false },
                     modifier = Modifier
-                        .heightIn(max = 300.dp)
+                        .heightIn(max = 350.dp)
                         .then(
                             if (dropdownAnchorWidthPx > 0) {
                                 Modifier.width(with(density) { dropdownAnchorWidthPx.toDp() })

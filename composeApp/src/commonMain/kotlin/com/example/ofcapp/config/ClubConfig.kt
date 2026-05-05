@@ -10,6 +10,9 @@ data class ClubDefinition(
         get() = key
 }
 
+/**
+ * TODO Add hehre further Teams
+  */
 object ClubCatalog {
     val FC_SCHALKE_24 = ClubDefinition(
         key = "fc_schalke_24",
@@ -25,9 +28,17 @@ object ClubCatalog {
         displayName = "Otis Pro Club"
     )
 
+    val SAYA_SQUAD = ClubDefinition(
+        key = "saya_squad",
+        eaClubId = "700226",
+        platform = "common-gen5",
+        displayName = "SayaSquad"
+    )
+
     val all: List<ClubDefinition> = listOf(
         FC_SCHALKE_24,
-        OTIS_PRO_CLUBS
+        OTIS_PRO_CLUBS,
+        SAYA_SQUAD,
     )
 }
 
