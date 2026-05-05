@@ -13,7 +13,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		7BF4DB2821E1669EDFABB4AB /* OFCApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OFCApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		7BF4DB2821E1669EDFABB4AB /* CTR App.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "CTR App.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -59,7 +59,7 @@
 		57FD08261824CC2DD3297FEC /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				7BF4DB2821E1669EDFABB4AB /* OFCApp.app */,
+				7BF4DB2821E1669EDFABB4AB /* CTR App.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -99,7 +99,7 @@
 				B3A0D4F5E9C14B7A91A2D3E5 /* FirebaseRemoteConfig */,
 			);
 			productName = iosApp;
-			productReference = 7BF4DB2821E1669EDFABB4AB /* OFCApp.app */;
+			productReference = 7BF4DB2821E1669EDFABB4AB /* CTR App.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
