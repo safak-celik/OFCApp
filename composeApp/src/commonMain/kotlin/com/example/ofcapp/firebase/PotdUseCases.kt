@@ -3,7 +3,6 @@ package com.example.ofcapp.firebase
 import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
-import com.example.ofcapp.config.ClubCatalog
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.DocumentSnapshot
@@ -46,12 +45,8 @@ class FirestorePotdRepository : PotdRepository {
     private val roundsCollection get() = clubDoc.collection("potd_rounds")
     private val winnersCollection get() = clubDoc.collection("potd_winners")
     private val stateCollection get() = clubDoc.collection("potd_state")
-    private val legacyWinnersCollection get() = db.collection("potd_winners")
-    private val legacyStateCollection get() = db.collection("potd_state")
     private val activeClubId: String
         get() = ActiveClub.current.firestoreId
-    private val shouldReadLegacyOtisData: Boolean
-        get() = ActiveClub.current.key == ClubCatalog.OTIS_PRO_CLUBS.key
 
     override suspend fun startPotdAsHost(durationMs: Long, selectedParticipants: List<String>): Result<Long> = runCatching {
         require(isCurrentUserHostInternal()) { "Nur der Host darf 'Player of the Day' starten." }
@@ -159,27 +154,18 @@ class FirestorePotdRepository : PotdRepository {
     }
 
     override suspend fun loadCurrentWinner(): Result<PotdWinner?> = runCatching {
-        val snapshot = runCatching { stateCollection.document("current_winner").get() }
-            .getOrNull()
+        val snapshot = stateCollection.document("current_winner").get()
+        if (!snapshot.exists) return@runCatching null
 
-        val effectiveSnapshot = if (snapshot?.exists == true || !shouldReadLegacyOtisData) {
-            snapshot
-        } else {
-            runCatching { legacyStateCollection.document("current_winner").get() }
-                .getOrNull()
-        }
-
-        if (effectiveSnapshot?.exists != true) return@runCatching null
-
-        val playerName = runCatching { effectiveSnapshot.get<String>("playerName") }.getOrDefault("")
-        val potdId = runCatching { effectiveSnapshot.get<String>("potdId") }.getOrDefault("")
+        val playerName = runCatching { snapshot.get<String>("playerName") }.getOrDefault("")
+        val potdId = runCatching { snapshot.get<String>("potdId") }.getOrDefault("")
         if (playerName.isBlank() || potdId.isBlank()) return@runCatching null
 
         PotdWinner(
             playerName = playerName,
             potdId = potdId,
-            voteCount = runCatching { effectiveSnapshot.get<Long>("voteCount") }.getOrDefault(0L).toInt(),
-            awardedAtMs = runCatching { effectiveSnapshot.get<Long>("awardedAt") }.getOrDefault(0L)
+            voteCount = runCatching { snapshot.get<Long>("voteCount") }.getOrDefault(0L).toInt(),
+            awardedAtMs = runCatching { snapshot.get<Long>("awardedAt") }.getOrDefault(0L)
         )
     }
 
@@ -187,15 +173,7 @@ class FirestorePotdRepository : PotdRepository {
         val normalizedPlayerName = playerName.trim()
         require(normalizedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
 
-        val clubWinners = runCatching { winnersCollection.get().documents }.getOrDefault(emptyList())
-        val legacyWinners = if (shouldReadLegacyOtisData) {
-            runCatching { legacyWinnersCollection.get().documents }.getOrDefault(emptyList())
-        } else {
-            emptyList()
-        }
-
-        (clubWinners + legacyWinners)
-            .distinctBy { it.reference.path }
+        winnersCollection.get().documents
             .count { document ->
                 runCatching { document.get<String>("playerName") }
                     .getOrDefault("")

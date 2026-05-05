@@ -2,7 +2,6 @@ package com.example.ofcapp.firebase
 
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
-import com.example.ofcapp.config.ClubCatalog
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.DocumentSnapshot
@@ -38,11 +37,8 @@ class FirestorePollRepository : PollRepository {
     private val pollDoc get() = clubDoc.collection("sessions").document("current_poll")
     private val roundsCollection get() = clubDoc.collection("poll_rounds")
     private val summariesCollection get() = clubDoc.collection("poll_summaries")
-    private val legacyRoundsCollection get() = db.collection("poll_rounds")
     private val activeClubId: String
         get() = ActiveClub.current.firestoreId
-    private val shouldReadLegacyOtisData: Boolean
-        get() = ActiveClub.current.key == ClubCatalog.OTIS_PRO_CLUBS.key
 
     override suspend fun startPollAsHost(durationMs: Long, selectedParticipants: List<String>): Result<Long> = runCatching {
         require(isCurrentUserHostInternal()) {
@@ -210,7 +206,7 @@ class FirestorePollRepository : PollRepository {
     }
 
     override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
-        val allRatings = loadAllRatingDocumentsForClub(includeLegacy = shouldReadLegacyOtisData)
+        val allRatings = loadAllRatingDocumentsForClub()
         val allEntries = mutableListOf<PlayerRatingEntry>()
 
         allRatings.forEach { document ->
@@ -287,7 +283,7 @@ class FirestorePollRepository : PollRepository {
         val requestedPlayerName = playerName.trim()
         require(requestedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
 
-        val allRatings = loadAllRatingDocumentsForClub(includeLegacy = shouldReadLegacyOtisData)
+        val allRatings = loadAllRatingDocumentsForClub()
         val entries = mutableListOf<PlayerRatingEntry>()
 
         allRatings.forEach { document ->
@@ -380,19 +376,8 @@ class FirestorePollRepository : PollRepository {
         return emptyList()
     }
 
-    private suspend fun loadAllRatingDocumentsForClub(includeLegacy: Boolean = false): List<DocumentSnapshot> {
-        val clubRatings = loadRatingDocumentsFrom(roundsCollection)
-        if (!includeLegacy) {
-            return clubRatings
-        }
-
-        // Legacy-Reads mit Exception-Handling: Fehler führen nicht zum Fehler der gesamten Funktion
-        val legacyRatings = runCatching {
-            loadRatingDocumentsFrom(legacyRoundsCollection)
-        }.getOrDefault(emptyList())
-
-        return (clubRatings + legacyRatings)
-            .distinctBy { it.reference.path }
+    private suspend fun loadAllRatingDocumentsForClub(): List<DocumentSnapshot> {
+        return loadRatingDocumentsFrom(roundsCollection)
     }
 
     private suspend fun loadRatingDocumentsFrom(roundsSource: dev.gitlive.firebase.firestore.CollectionReference): List<DocumentSnapshot> {

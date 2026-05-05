@@ -135,7 +135,7 @@ service cloud.firestore {
       allow delete: if isHostUserForClub(clubId);
     }
 
-    // Erlaubt Queries auf poll_rounds über collectionGroup (neu + legacy)
+    // Erlaubt Queries auf poll_rounds über collectionGroup
     match /{path=**}/poll_rounds/{pollId} {
       allow read: if request.auth != null;
 
@@ -166,42 +166,6 @@ service cloud.firestore {
     // Erlaubt Queries auf potd_state über collectionGroup
     match /{path=**}/potd_state/{docId} {
       allow read: if request.auth != null;
-    }
-
-    // Legacy root-level collections (für Otis Pro Clubs alte Daten)
-    match /poll_rounds/{pollId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if false;
-
-      match /user_ratings/{voterId} {
-        allow read: if request.auth != null;
-        allow create, update, delete: if false;
-      }
-    }
-
-    match /poll_summaries/{pollId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if false;
-    }
-
-    match /potd_rounds/{potdId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if false;
-
-      match /user_votes/{voterId} {
-        allow read: if request.auth != null;
-        allow create, update, delete: if false;
-      }
-    }
-
-    match /potd_winners/{potdId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if false;
-    }
-
-    match /potd_state/{docId} {
-      allow read: if request.auth != null;
-      allow create, update, delete: if false;
     }
 
     // Login-Session pro App-User
