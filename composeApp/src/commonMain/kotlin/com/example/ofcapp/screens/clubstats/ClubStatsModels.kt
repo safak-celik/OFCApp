@@ -26,7 +26,6 @@ data class ClubPlayerStats(
 )
 
 internal object ClubStatsParser {
-    private const val CLUB_ID = "454995"
 
     fun parse(rawJson: String): ClubStats {
         val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
@@ -133,7 +132,7 @@ internal object ClubStatsParser {
         return when (element) {
             is JsonObject -> {
                 when {
-                    element[CLUB_ID] != null -> element[CLUB_ID]
+                    element[ClubInfo.ID] != null -> element[ClubInfo.ID]
                     looksLikeClubStatsNode(element) -> element
                     else -> element.values.firstNotNullOfOrNull(::findClubNode)
                 }
@@ -179,9 +178,9 @@ internal object ClubStatsParser {
             if (key.lowercase() in MATCH_CLUB_KEYS) value as? JsonObject else null
         } ?: return null
 
-        val ownNode = clubsNode[CLUB_ID] as? JsonObject ?: return null
+        val ownNode = clubsNode[ClubInfo.ID] as? JsonObject ?: return null
         val opponentNode = clubsNode.entries.firstOrNull { (key, value) ->
-            key != CLUB_ID && value is JsonObject
+            key != ClubInfo.ID && value is JsonObject
         }?.value as? JsonObject ?: return null
 
         val ourGoals = findInt(ownNode, MATCH_GOAL_KEYS) ?: return null
@@ -192,7 +191,7 @@ internal object ClubStatsParser {
     }
 
     private fun looksLikeClubStatsNode(element: JsonObject): Boolean {
-        val clubIdMatches = findInt(element, setOf("clubId", "clubID", "id"))?.toString() == CLUB_ID
+        val clubIdMatches = findInt(element, setOf("clubId", "clubID", "id"))?.toString() == ClubInfo.ID
         val hasStatsKeys = setOf("wins", "ties", "draws", "losses", "gamesPlayed", "matchesPlayed", "games")
             .any { key -> findInt(element, setOf(key)) != null }
         return clubIdMatches || hasStatsKeys
