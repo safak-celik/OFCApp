@@ -8,18 +8,18 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 
-interface OtisProClubStatsRepository {
-    suspend fun loadStats(): Result<OtisProClubStats>
+interface ClubStatsRepository {
+    suspend fun loadStats(): Result<ClubStats>
     suspend fun loadRecentResults(): Result<List<String>>
     suspend fun loadPlayerNames(): Result<List<String>>
-    suspend fun loadPlayerStats(playerName: String): Result<OtisProClubPlayerStats>
+    suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats>
 }
 
-class EaOtisProClubStatsRepository(
+class EaClubStatsRepository(
     private val httpClient: HttpClient = HttpClient()
-) : OtisProClubStatsRepository {
+) : ClubStatsRepository {
 
-    override suspend fun loadStats(): Result<OtisProClubStats> = runCatching {
+    override suspend fun loadStats(): Result<ClubStats> = runCatching {
         val response = httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
             url {
                 parameters.append("platform", "common-gen5")
@@ -39,7 +39,7 @@ class EaOtisProClubStatsRepository(
         }
 
         val payload = response.bodyAsText()
-        val baseStats = OtisProClubStatsParser.parse(payload)
+        val baseStats = ClubStatsParser.parse(payload)
 
         val playerNames = loadPlayerNames().getOrDefault(emptyList())
         val recentResults = loadRecentResults().getOrDefault(emptyList())
@@ -67,7 +67,7 @@ class EaOtisProClubStatsRepository(
             throw IllegalStateException("Match-History konnte nicht geladen werden (HTTP ${response.status.value}).")
         }
 
-        OtisProClubStatsParser.parseRecentResults(response.bodyAsText(), maxResults = 5)
+        ClubStatsParser.parseRecentResults(response.bodyAsText(), maxResults = 5)
     }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
@@ -82,13 +82,13 @@ class EaOtisProClubStatsRepository(
         if (!membersResponse.status.isSuccess()) {
             emptyList()
         } else {
-            OtisProClubStatsParser
+            ClubStatsParser
                 .parseMemberNames(membersResponse.bodyAsText())
                 .distinct()
         }
     }
 
-    override suspend fun loadPlayerStats(playerName: String): Result<OtisProClubPlayerStats> = runCatching {
+    override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = runCatching {
         val normalizedPlayerName = playerName.trim()
         require(normalizedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
 
@@ -104,7 +104,7 @@ class EaOtisProClubStatsRepository(
             if (!membersResponse.status.isSuccess()) {
                 null
             } else {
-                OtisProClubStatsParser.parsePlayerStats(
+                ClubStatsParser.parsePlayerStats(
                     rawJson = membersResponse.bodyAsText(),
                     playerName = normalizedPlayerName
                 )
@@ -127,7 +127,7 @@ class EaOtisProClubStatsRepository(
             throw IllegalStateException("Spielerstatistiken konnten nicht geladen werden (HTTP ${htmlResponse.status.value}).")
         }
 
-        OtisProClubStatsParser.parsePlayerStatsFromHtml(
+        ClubStatsParser.parsePlayerStatsFromHtml(
             rawHtml = htmlResponse.bodyAsText(),
             playerName = normalizedPlayerName
         ) ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")

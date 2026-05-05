@@ -2,12 +2,12 @@ package com.example.ofcapp.screens.clubstats.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.screens.clubstats.OtisProClubStatsRepository
+import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import kotlinx.coroutines.launch
 
 class PlayerDetailViewModel(
     private val playerName: String,
-    private val repository: OtisProClubStatsRepository,
+    private val repository: ClubStatsRepository,
     initialState: PlayerDetailViewState = PlayerDetailViewState.empty(playerName)
 ) : BaseViewModel<PlayerDetailViewState, PlayerDetailScreenEvent>(initialState = initialState) {
 

@@ -106,6 +106,7 @@
     <string name="summary_votes_label">VOTES: %1$d</string>
 
     <!-- Club Stats -->
+    <!-- TODO Change CLubs Name -->
     <string name="club_stats_title">Otis Pro Club</string>
     <string name="club_stats_loading">Lade offizielle Pro-Club-Statistiken...</string>
     <string name="club_stats_unavailable_title">Live-Statistiken aktuell nicht verfügbar.</string>

@@ -8,7 +8,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 
-data class OtisProClubStats(
+data class ClubStats(
     val clubName: String,
     val totalMatches: Int,
     val wins: Int,
@@ -18,17 +18,17 @@ data class OtisProClubStats(
     val recentResults: List<String> = emptyList()
 )
 
-data class OtisProClubPlayerStats(
+data class ClubPlayerStats(
     val playerName: String,
     val matches: Int,
     val goals: Int,
     val assists: Int
 )
 
-internal object OtisProClubStatsParser {
+internal object ClubStatsParser {
     private const val CLUB_ID = "454995"
 
-    fun parse(rawJson: String): OtisProClubStats {
+    fun parse(rawJson: String): ClubStats {
         val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
         val candidate = findClubNode(root)
             ?: throw IllegalStateException("Die Club-Statistiken konnten in der EA-Antwort nicht gefunden werden.")
@@ -39,7 +39,8 @@ internal object OtisProClubStatsParser {
         val totalMatches = findInt(candidate, setOf("gamesPlayed", "matchesPlayed", "games", "matches"))
             ?: (wins + draws + losses)
 
-        return OtisProClubStats(
+        // TODO Load real name
+        return ClubStats(
             clubName = "Otis Pro Club",
             totalMatches = totalMatches,
             wins = wins,
@@ -55,22 +56,7 @@ internal object OtisProClubStatsParser {
         return names.toList()
     }
 
-    fun parseMemberNamesFromHtml(rawHtml: String): List<String> {
-        val names = linkedSetOf<String>()
-
-        HTML_NAME_REGEXES.forEach { regex ->
-            regex.findAll(rawHtml).forEach { match ->
-                val parsed = match.groupValues.getOrNull(1).orEmpty().trim()
-                if (parsed.isNotEmpty() && parsed.length <= 32 && parsed.lowercase() !in IGNORED_NAMES) {
-                    names += parsed
-                }
-            }
-        }
-
-        return names.toList()
-    }
-
-    fun parsePlayerStats(rawJson: String, playerName: String): OtisProClubPlayerStats? {
+    fun parsePlayerStats(rawJson: String, playerName: String): ClubPlayerStats? {
         val normalizedPlayerName = playerName.trim().lowercase()
         if (normalizedPlayerName.isEmpty()) return null
 
@@ -84,7 +70,7 @@ internal object OtisProClubStatsParser {
         val goals = findInt(playerNode, setOf("goals", "goal")) ?: 0
         val assists = findInt(playerNode, setOf("assists", "assist")) ?: 0
 
-        return OtisProClubPlayerStats(
+        return ClubPlayerStats(
             playerName = playerName,
             matches = matches,
             goals = goals,
@@ -92,7 +78,7 @@ internal object OtisProClubStatsParser {
         )
     }
 
-    fun parsePlayerStatsFromHtml(rawHtml: String, playerName: String): OtisProClubPlayerStats? {
+    fun parsePlayerStatsFromHtml(rawHtml: String, playerName: String): ClubPlayerStats? {
         val normalizedPlayerName = playerName.trim()
         if (normalizedPlayerName.isEmpty()) return null
 
@@ -123,7 +109,7 @@ internal object OtisProClubStatsParser {
         val goals = numbers.getOrElse(1) { 0 }
         val assists = numbers.getOrElse(2) { 0 }
 
-        return OtisProClubPlayerStats(
+        return ClubPlayerStats(
             playerName = normalizedPlayerName,
             matches = matches,
             goals = goals,
@@ -285,15 +271,6 @@ internal object OtisProClubStatsParser {
     private val MATCH_CLUB_KEYS = setOf("clubs", "club", "clubstats", "teamstats")
     private val MATCH_GOAL_KEYS = setOf("goals", "goalsscored", "score", "teamscore", "clubgoals")
     private val MATCH_TIME_KEYS = setOf("timestamp", "matchtime", "matchtimestamp", "utctime", "time")
-
-    private val HTML_NAME_REGEXES = listOf(
-        Regex("\\\"memberName\\\"\\s*:\\s*\\\"([^\\\"]+)\\\""),
-        Regex("\\\"personaName\\\"\\s*:\\s*\\\"([^\\\"]+)\\\""),
-        Regex("\\\"proName\\\"\\s*:\\s*\\\"([^\\\"]+)\\\""),
-        Regex("\\\"playerName\\\"\\s*:\\s*\\\"([^\\\"]+)\\\""),
-        Regex("data-player-name=\\\"([^\\\"]+)\\\""),
-        Regex("<span[^>]*class=\\\"[^\\\"]*member[^\\\"]*\\\"[^>]*>([^<]+)</span>")
-    )
 
     private val IGNORED_NAMES = setOf("otis pro club")
 }

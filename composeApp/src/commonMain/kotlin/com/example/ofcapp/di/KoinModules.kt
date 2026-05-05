@@ -28,8 +28,8 @@ import com.example.ofcapp.firebase.StartPotdAsHostUseCase
 import com.example.ofcapp.firebase.StartPollAsHostUseCase
 import com.example.ofcapp.firebase.SubmitPotdVoteUseCase
 import com.example.ofcapp.firebase.SubmitRatingsUseCase
-import com.example.ofcapp.screens.clubstats.EaOtisProClubStatsRepository
-import com.example.ofcapp.screens.clubstats.OtisProClubStatsRepository
+import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
+import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
@@ -45,7 +45,7 @@ val appModule: Module = module {
     single<AppConfigService> { FirebaseAppConfigService() }
     single<PollRepository> { FirestorePollRepository() }
     single<PotdRepository> { FirestorePotdRepository() }
-    single<OtisProClubStatsRepository> { EaOtisProClubStatsRepository() }
+    single<ClubStatsRepository> { EaClubStatsRepository() }
 
     // Poll UseCases
     factory { StartPollAsHostUseCase(get()) }

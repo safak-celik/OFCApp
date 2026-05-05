@@ -1,11 +1,11 @@
 package com.example.ofcapp.screens.clubstats.details
 
 import com.example.ofcapp.base.BaseViewState
-import com.example.ofcapp.screens.clubstats.OtisProClubPlayerStats
+import com.example.ofcapp.screens.clubstats.ClubPlayerStats
 
 data class PlayerDetailViewState(
     val playerName: String,
-    val playerStats: OtisProClubPlayerStats?,
+    val playerStats: ClubPlayerStats?,
     val isLoading: Boolean,
     val errorMessage: String?
 ) : BaseViewState {
