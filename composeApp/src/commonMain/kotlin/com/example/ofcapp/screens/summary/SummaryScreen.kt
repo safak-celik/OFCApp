@@ -60,6 +60,10 @@ fun SummaryScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val pullToRefreshState = rememberPullToRefreshState()
 
+    // Pull-to-Refresh-Spinner nur zeigen, wenn bereits Daten vorhanden sind (Refresh)
+    // Beim initialen Laden (keine Daten) zeigt der Screen-eigene Spinner
+    val isRefreshing = state.isLoading && state.summaryEntries.isNotEmpty()
+
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
@@ -81,7 +85,7 @@ fun SummaryScreen(
     ) { padding ->
         PullToRefreshBox(
             state = pullToRefreshState,
-            isRefreshing = state.isLoading,
+            isRefreshing = isRefreshing,
             onRefresh = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
             modifier = Modifier
                 .fillMaxSize()

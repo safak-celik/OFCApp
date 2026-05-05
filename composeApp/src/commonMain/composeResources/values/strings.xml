@@ -96,7 +96,7 @@
 
     <!-- Summary -->
     <string name="summary_title">Bewertungsübersicht</string>
-    <string name="summary_loading">Lade Auswertung...</string>
+    <string name="summary_loading">Lade Auswertungen...</string>
     <string name="summary_empty_title">Noch keine Bewertungen vorhanden.</string>
     <string name="summary_empty_desc">Sobald Stimmen abgegeben wurden, erscheinen hier die Ergebnisse.</string>
     <string name="summary_reload">Erneut laden</string>
