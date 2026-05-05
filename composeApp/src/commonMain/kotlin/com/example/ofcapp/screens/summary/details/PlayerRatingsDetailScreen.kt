@@ -13,9 +13,9 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,6 +29,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,18 +37,21 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,10 +68,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_chart_title
 import ofcapp.composeapp.generated.resources.player_ratings_individual_votes
+import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_message
+import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_title
 import ofcapp.composeapp.generated.resources.player_ratings_last_match
 import ofcapp.composeapp.generated.resources.player_ratings_match_average
 import ofcapp.composeapp.generated.resources.player_ratings_matches
@@ -84,7 +92,7 @@ val SoftGreen = Color(0xFF66BB6A)
 val SoftOrange = Color(0xFFFFA726)
 val SoftRed = Color(0xFFEF5350)
 
-private val CHART_POINT_FILTER_OPTIONS = listOf<Int?>(null, 5, 10, 20)
+private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -94,6 +102,16 @@ fun PlayerRatingsDetailScreen(
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
+    var showInvalidRatingInfoSheet by remember { mutableStateOf(false) }
+    val invalidRatingInfoSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val coroutineScope = rememberCoroutineScope()
+
+    fun closeInfoSheetAnimated() {
+        coroutineScope.launch {
+            invalidRatingInfoSheetState.hide()
+            showInvalidRatingInfoSheet = false
+        }
+    }
 
     val latestEntry = state.monthGroups
         .firstOrNull()
@@ -202,6 +220,7 @@ fun PlayerRatingsDetailScreen(
                                 ?: stringResource(Res.string.player_ratings_no_data),
                             matchAverage = latestEntry?.average ?: 0.0,
                             individualRatings = latestEntry?.ratings ?: emptyList(),
+                            onInfoClick = { showInvalidRatingInfoSheet = true }
                         )
                     }
                 }
@@ -214,13 +233,63 @@ fun PlayerRatingsDetailScreen(
             }
         }
     }
+
+    if (showInvalidRatingInfoSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { closeInfoSheetAnimated() },
+            sheetState = invalidRatingInfoSheetState,
+            containerColor = Color.White,
+            tonalElevation = 32.dp
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.White)
+                    .padding(DimensionsImplementation.spacing.spacingS),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
+            ) {
+                PlayerMatchSummaryCard(
+                    matchDate = "Match Day",
+                    matchAverage = 8.5,
+                    individualRatings = listOf(
+                        IndividualRatingUi(9, true),
+                        IndividualRatingUi(8, true),
+                        IndividualRatingUi(1, false)
+                    ),
+                    onInfoClick = {}
+                )
+
+                Text(
+                    text = stringResource(Res.string.player_ratings_invalid_info_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = stringResource(Res.string.player_ratings_invalid_info_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.DarkGray, textAlign = TextAlign.Center
+                )
+
+                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingM))
+
+                PrimaryButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = "Verstanden",
+                    onClick = { closeInfoSheetAnimated() }
+                )
+                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXS))
+            }
+        }
+    }
 }
 
 @Composable
 fun PlayerMatchSummaryCard(
     matchDate: String,
     matchAverage: Double,
-    individualRatings: List<IndividualRatingUi>
+    individualRatings: List<IndividualRatingUi>,
+    onInfoClick: () -> Unit
 ) {
     val matchColor = when {
         matchAverage >= 8.0 -> SoftGreen
@@ -285,7 +354,10 @@ fun PlayerMatchSummaryCard(
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)
             ) {
-                individualRatings.forEach { rating ->
+                val sortedRatings = individualRatings.sortedByDescending { it.value }
+                val hasInvalidRating = sortedRatings.any { !it.isValid }
+
+                sortedRatings.forEach { rating ->
                     val baseColor =
                         if (rating.value >= 8) SoftGreen else if (rating.value >= 5) SoftOrange else SoftRed
                     val chipColor = if (rating.isValid) baseColor else Color.Gray
@@ -304,6 +376,17 @@ fun PlayerMatchSummaryCard(
                             style = MaterialTheme.typography.labelLarge
                         )
                     }
+                }
+                if (hasInvalidRating) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(DimensionsImplementation.spacing.spacingL)
+                            .clip(CircleShape)
+                            .clickable(onClick = onInfoClick),
+                        tint = Color.Black
+                    )
                 }
             }
         }
@@ -361,7 +444,8 @@ fun StatCard(
                         imageVector = if (it == PlayerTrendDirection.UP) Icons.AutoMirrored.Filled.TrendingUp else if (it == PlayerTrendDirection.DOWN) Icons.AutoMirrored.Filled.TrendingDown else Icons.AutoMirrored.Filled.TrendingFlat,
                         contentDescription = null,
                         tint = color,
-                        modifier = Modifier.size(DimensionsImplementation.spacing.spacingM)
+                        modifier = Modifier
+                            .size(DimensionsImplementation.spacing.spacingM)
                             .background(color.copy(alpha = 0.1f), CircleShape)
                             .padding(DimensionsImplementation.spacing.spacing3XS)
                     )
@@ -766,6 +850,7 @@ private fun PreviewPlayerMatchSummaryCard() {
     PlayerMatchSummaryCard(
         matchDate = "12.09.2024",
         matchAverage = 7.5555,
+        onInfoClick = {},
         individualRatings = listOf(
             IndividualRatingUi(9, true),
             IndividualRatingUi(7, true),
@@ -776,6 +861,7 @@ private fun PreviewPlayerMatchSummaryCard() {
             IndividualRatingUi(8, true),
             IndividualRatingUi(8, true),
             IndividualRatingUi(8, true),
+            IndividualRatingUi(4, false),
         )
     )
 }
@@ -868,8 +954,7 @@ private fun PreviewPollAverageLineChart() {
                 average = 10.0,
                 isValid = true,
                 invalidReason = null
-            )
+            ),
         )
     )
 }
-

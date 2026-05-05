@@ -139,6 +139,10 @@
     <string name="player_ratings_match_average">DEIN MATCH-SCHNITT</string>
     <string name="player_ratings_individual_votes">Einzelstimmen (Anonym)</string>
     <string name="player_ratings_no_poll_values">Keine Umfragewerte verfügbar.</string>
+    <string name="player_ratings_invalid_info_title">Hinweis zu ausgegrauten Bewertungen</string>
+    <string name="player_ratings_invalid_info_message">Ausgegraute Bewertungswerte werden nicht in die Durchschnittswertung einbezogen.</string>
+    <string name="player_ratings_invalid_info_example">Beispiel: Stimmen 9, 8 und 4 (ausgegraut) vor, wird der Schnitt nur aus 9 und 8 berechnet.</string>
+    <string name="player_ratings_invalid_info_close">Verstanden</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>
