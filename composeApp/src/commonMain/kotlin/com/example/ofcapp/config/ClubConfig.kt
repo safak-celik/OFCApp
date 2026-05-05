@@ -35,10 +35,18 @@ object ClubCatalog {
         displayName = "SayaSquad"
     )
 
+    val FC_SAMBA = ClubDefinition(
+        key = "fc_samba",
+        eaClubId = "124382",
+        platform = "common-gen5",
+        displayName = "FC Samba"
+    )
+
     val all: List<ClubDefinition> = listOf(
         FC_SCHALKE_24,
         OTIS_PRO_CLUBS,
         SAYA_SQUAD,
+        FC_SAMBA
     )
 
     val default: ClubDefinition = OTIS_PRO_CLUBS

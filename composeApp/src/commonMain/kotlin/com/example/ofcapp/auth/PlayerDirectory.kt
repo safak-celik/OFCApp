@@ -11,6 +11,7 @@ object PlayerDirectory {
     private val fcSchalke24HostPlayers = setOf("Hawk354", "Devynonfire")
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
     private val sayaSquadClubHostPlayers = setOf("altin45875", "awaVe_lenny")
+    private val fcSambaClubHostPlayers = setOf("acorovic", "Galobub")
 
     private val fcSchalke24PasswordByPlayer = mapOf(
         "Hawk354" to "000000",
@@ -81,11 +82,26 @@ object PlayerDirectory {
         "Tutu-032" to "615243"
     )
 
+    private val fcSambaClubPasswordByPlayer = mapOf(
+        "acorovic" to "000000",
+        "Galobub" to "111111",
+        "I NiRo I" to "222222",
+        "Maxiiix305" to "333333",
+        "Mythic_Jxke" to "444444",
+        "sweaty_zyroxx" to "555555",
+        "Tony_Montana_33" to "666666",
+        "trblth" to "777777",
+        "twitch_rrmollos" to "888888",
+        "zRagnarXl" to "999999",
+    )
+
+
     private fun passwordMapForClub(clubKey: String): Map<String, String> {
         return when (clubKey) {
             ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24PasswordByPlayer
             ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubPasswordByPlayer
             ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubPasswordByPlayer
+            ClubCatalog.FC_SAMBA.key -> fcSambaClubPasswordByPlayer
             else -> emptyMap()
         }
     }
@@ -95,6 +111,7 @@ object PlayerDirectory {
             ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24HostPlayers
             ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
             ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubHostPlayers
+            ClubCatalog.FC_SAMBA.key -> fcSambaClubHostPlayers
             else -> emptySet()
         }
     }

@@ -135,7 +135,7 @@
     <string name="player_ratings_potd_subtitle">Gewonnene Titel</string>
     <string name="player_ratings_last_match">Dein Rating beim letzten Match</string>
     <string name="player_ratings_no_data">Keine Daten</string>
-    <string name="player_ratings_chart_title">Aktuelle Form anhand deiner Matches</string>
+    <string name="player_ratings_chart_title">Deine Bewertungsverlauf je Umfrage (Durchschnitt)</string>
     <string name="player_ratings_match_average">DEIN MATCH-SCHNITT</string>
     <string name="player_ratings_individual_votes">Einzelstimmen (Anonym)</string>
     <string name="player_ratings_no_poll_values">Keine Umfragewerte verfügbar.</string>
