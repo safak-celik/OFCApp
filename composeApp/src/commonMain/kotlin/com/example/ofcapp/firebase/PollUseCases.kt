@@ -477,7 +477,7 @@ class StartPollAsHostUseCase(
     }
 
     private companion object {
-        const val DEFAULT_DURATION_MS: Long = 1 * 30 * 1000
+        const val DEFAULT_DURATION_MS: Long = 3 * 60 * 1000
     }
 }
 
