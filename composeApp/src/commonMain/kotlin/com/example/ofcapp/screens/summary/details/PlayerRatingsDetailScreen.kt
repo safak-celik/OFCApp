@@ -3,6 +3,7 @@ package com.example.ofcapp.screens.summary.details
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +46,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,6 +83,8 @@ import org.jetbrains.compose.resources.stringResource
 val SoftGreen = Color(0xFF66BB6A)
 val SoftOrange = Color(0xFFFFA726)
 val SoftRed = Color(0xFFEF5350)
+
+private val CHART_POINT_FILTER_OPTIONS = listOf<Int?>(null, 5, 10, 20)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -194,23 +198,16 @@ fun PlayerRatingsDetailScreen(
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
                         PlayerMatchSummaryCard(
-                            matchDate = latestEntry?.createdAtLabel ?: stringResource(Res.string.player_ratings_no_data),
+                            matchDate = latestEntry?.createdAtLabel
+                                ?: stringResource(Res.string.player_ratings_no_data),
                             matchAverage = latestEntry?.average ?: 0.0,
-                            individualRatings = latestEntry?.ratings ?: emptyList()
+                            individualRatings = latestEntry?.ratings ?: emptyList(),
                         )
                     }
                 }
                 // 3. CHART (fest eingebunden)
                 item {
                     Column {
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = stringResource(Res.string.player_ratings_chart_title),
-                            textAlign = TextAlign.Start,
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.bodyLarge
-                        )
-                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXS))
                         PollAverageLineChart(entries = allEntries)
                     }
                 }
@@ -365,7 +362,8 @@ fun StatCard(
                         contentDescription = null,
                         tint = color,
                         modifier = Modifier.size(DimensionsImplementation.spacing.spacingM)
-                            .background(color.copy(alpha = 0.1f), CircleShape).padding(DimensionsImplementation.spacing.spacing3XS)
+                            .background(color.copy(alpha = 0.1f), CircleShape)
+                            .padding(DimensionsImplementation.spacing.spacing3XS)
                     )
                 }
             }
@@ -428,9 +426,19 @@ private fun buildPollAveragePoints(entries: List<PlayerRatingEntryUi>): List<Pol
                 totalCount = totalCount
             )
         }
-        .take(10)
 
     return latestUniquePolls.reversed()
+}
+
+private fun applyChartPointLimit(
+    points: List<PollAveragePointUi>,
+    selectedLimit: Int?
+): List<PollAveragePointUi> {
+    val effectiveLimit = selectedLimit
+        ?.coerceAtLeast(1)
+        ?: return points
+
+    return points.takeLast(effectiveLimit)
 }
 
 private fun chartColorForAverage(average: Double): Color = when {
@@ -444,9 +452,56 @@ private fun formatOneDecimal(value: Double): String {
     return rounded.toString()
 }
 
+
 @Composable
-private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
-    val points = remember(entries) { buildPollAveragePoints(entries) }
+private fun SelectableAmountOfPoints(
+    isSelected: Boolean,
+    value: String,
+    onRatingSelected: () -> Unit
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .height(DimensionsImplementation.spacing.spacingL)
+            .width(DimensionsImplementation.spacing.spacingXL)
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+                if (isSelected) Color(0xFF66BB6A)
+                else Color.White
+            )
+            .border(
+                width = 1.dp,
+                color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray,
+                shape = RoundedCornerShape(12.dp)
+            )
+            .clickable { onRatingSelected() }
+    ) {
+        Text(
+            text = value,
+            color = if (isSelected) Color.White else Color.Black,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+        )
+    }
+}
+
+@Composable
+private fun PollAverageLineChart(
+    entries: List<PlayerRatingEntryUi>,
+) {
+    val allAvailablePoints = remember(entries) { buildPollAveragePoints(entries) }
+    var selectedPointLimit by remember(allAvailablePoints) { mutableStateOf<Int?>(null) }
+    val visibleFilterOptions = remember(allAvailablePoints) {
+        CHART_POINT_FILTER_OPTIONS.filter { pointLimit ->
+            pointLimit == null || allAvailablePoints.size >= pointLimit
+        }
+    }
+    val points = remember(allAvailablePoints, selectedPointLimit) {
+        applyChartPointLimit(
+            points = allAvailablePoints,
+            selectedLimit = selectedPointLimit
+        )
+    }
     var selectedIndex by remember(points) { mutableIntStateOf(points.lastIndex.coerceAtLeast(0)) }
     val yAxisLabels = listOf("10", "8", "6", "4", "2", "0")
 
@@ -459,209 +514,249 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
         return
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS
-    ) {
+    Column {
         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+        Text(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.player_ratings_chart_title),
+            textAlign = TextAlign.Start,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)
-                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingS))
-                .background(Color.White)
-                .border(1.dp, Color.LightGray.copy(alpha = 0.35f), RoundedCornerShape(DimensionsImplementation.spacing.spacingS))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
         ) {
-            Canvas(
+            visibleFilterOptions.forEach { pointLimit ->
+                SelectableAmountOfPoints(
+                    value = pointLimit?.toString() ?: "Alle",
+                    onRatingSelected = {
+                        selectedPointLimit = pointLimit
+                    },
+                    isSelected = selectedPointLimit == pointLimit
+                )
+            }
+        }
+
+        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+            color = Color.White,
+            shadowElevation = DimensionsImplementation.spacing.spacing3XS
+        ) {
+            Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .pointerInput(points) {
-                        detectTapGestures { tapOffset ->
-                            if (points.size <= 1) {
-                                selectedIndex = 0
-                                return@detectTapGestures
-                            }
-
-                            val leftPadding = 44.dp.toPx()
-                            val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
-                            val usableWidth =
-                                (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
-                            val stepX = usableWidth / (points.size - 1)
-                            val nearestIndex = ((tapOffset.x - leftPadding) / stepX)
-                                .toInt()
-                                .coerceIn(0, points.lastIndex)
-
-                            selectedIndex = nearestIndex
-                        }
-                    }
+                    .fillMaxWidth()
+                    .height(220.dp)
+                    .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingS))
+                    .background(Color.White)
+                    .border(
+                        1.dp,
+                        Color.LightGray.copy(alpha = 0.35f),
+                        RoundedCornerShape(DimensionsImplementation.spacing.spacingS)
+                    )
             ) {
-                val leftPadding = 44.dp.toPx()
-                val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
-                val topPadding = DimensionsImplementation.spacing.spacingS.toPx()
-                val bottomPadding = DimensionsImplementation.spacing.spacingL.toPx()
-                val chartWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
-                val chartHeight = (size.height - topPadding - bottomPadding).coerceAtLeast(1f)
-                val maxY = 13f
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(points) {
+                            detectTapGestures { tapOffset ->
+                                if (points.size <= 1) {
+                                    selectedIndex = 0
+                                    return@detectTapGestures
+                                }
 
-                fun yToPx(value: Double): Float {
-                    val clamped = value.toFloat().coerceIn(0f, maxY)
-                    val normalized = clamped / maxY
-                    return topPadding + (1f - normalized) * chartHeight
-                }
+                                val leftPadding = 44.dp.toPx()
+                                val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
+                                val usableWidth =
+                                    (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
+                                val stepX = usableWidth / (points.size - 1)
+                                val nearestIndex = ((tapOffset.x - leftPadding) / stepX)
+                                    .toInt()
+                                    .coerceIn(0, points.lastIndex)
 
-                val pointOffsets = points.mapIndexed { index, point ->
-                    val x = if (points.size == 1) {
-                        leftPadding + chartWidth / 2f
-                    } else {
-                        leftPadding + chartWidth * index / (points.lastIndex)
-                    }
-                    Offset(x = x, y = yToPx(point.average))
-                }
-
-                val gridColor = Color.LightGray.copy(alpha = 0.35f)
-                repeat(6) { step ->
-                    val y = topPadding + chartHeight * (step / 5f)
-                    drawLine(
-                        color = gridColor,
-                        start = Offset(leftPadding, y),
-                        end = Offset(size.width - rightPadding, y),
-                        strokeWidth = 1.dp.toPx()
-                    )
-                }
-
-                if (pointOffsets.size >= 2) {
-                    val fillPath = Path().apply {
-                        moveTo(pointOffsets.first().x, pointOffsets.first().y)
-
-                        // Spline-basierte Kurven für die Fläche
-                        for (i in 0 until pointOffsets.lastIndex) {
-                            val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
-                            val p1 = pointOffsets[i]
-                            val p2 = pointOffsets[i + 1]
-                            val p3 =
-                                if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
-
-                            for (t in 1..20) {
-                                val tNorm = t / 20f
-                                val curvePoint = catmullRom(p0, p1, p2, p3, tNorm)
-                                lineTo(curvePoint.x, curvePoint.y)
+                                selectedIndex = nearestIndex
                             }
                         }
+                ) {
+                    val leftPadding = 44.dp.toPx()
+                    val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
+                    val topPadding = DimensionsImplementation.spacing.spacingS.toPx()
+                    val bottomPadding = DimensionsImplementation.spacing.spacingL.toPx()
+                    val chartWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
+                    val chartHeight = (size.height - topPadding - bottomPadding).coerceAtLeast(1f)
+                    val maxY = 13f
 
-                        lineTo(pointOffsets.last().x, size.height - bottomPadding)
-                        lineTo(pointOffsets.first().x, size.height - bottomPadding)
-                        close()
+                    fun yToPx(value: Double): Float {
+                        val clamped = value.toFloat().coerceIn(0f, maxY)
+                        val normalized = clamped / maxY
+                        return topPadding + (1f - normalized) * chartHeight
                     }
 
-                    drawPath(
-                        path = fillPath,
-                        brush = Brush.verticalGradient(
-                            colors = listOf(SoftGreen.copy(alpha = 0.20f), Color.Transparent),
-                            startY = topPadding,
-                            endY = size.height - bottomPadding
-                        )
-                    )
-                }
-
-                // Spline-Kurven zwischen den Punkten zeichnen
-                for (i in 0 until pointOffsets.lastIndex) {
-                    val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
-                    val p1 = pointOffsets[i]
-                    val p2 = pointOffsets[i + 1]
-                    val p3 =
-                        if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
-
-                    var previousPoint = p1
-                    for (t in 1..20) {
-                        val tNorm = t / 20f
-                        val curvePoint = catmullRom(p0, p1, p2, p3, tNorm)
-
-                        // Farbcodierung basierend auf Durchschnittswert der Segmente
-                        val segmentAverage = (points[i].average + points[i + 1].average) / 2.0
-                        drawLine(
-                            color = chartColorForAverage(segmentAverage),
-                            start = previousPoint,
-                            end = curvePoint,
-                            strokeWidth = 3.dp.toPx(),
-                            cap = StrokeCap.Round
-                        )
-                        previousPoint = curvePoint
+                    val pointOffsets = points.mapIndexed { index, point ->
+                        val x = if (points.size == 1) {
+                            leftPadding + chartWidth / 2f
+                        } else {
+                            leftPadding + chartWidth * index / (points.lastIndex)
+                        }
+                        Offset(x = x, y = yToPx(point.average))
                     }
-                }
 
-                pointOffsets.forEachIndexed { index, offset ->
-                    val color = chartColorForAverage(points[index].average)
-                    drawCircle(
-                        color = Color.White,
-                        radius = 5.dp.toPx(),
-                        center = offset
-                    )
-                    drawCircle(
-                        color = color,
-                        radius = 3.5.dp.toPx(),
-                        center = offset
-                    )
-
-                    if (index == selectedIndex) {
-                        drawCircle(
-                            color = color.copy(alpha = 0.24f),
-                            radius = 9.dp.toPx(),
-                            center = offset,
-                            style = Stroke(width = 2.dp.toPx())
-                        )
+                    val gridColor = Color.LightGray.copy(alpha = 0.35f)
+                    repeat(6) { step ->
+                        val y = topPadding + chartHeight * (step / 5f)
                         drawLine(
-                            color = color.copy(alpha = 0.35f),
-                            start = Offset(offset.x, topPadding),
-                            end = Offset(offset.x, size.height - bottomPadding),
+                            color = gridColor,
+                            start = Offset(leftPadding, y),
+                            end = Offset(size.width - rightPadding, y),
                             strokeWidth = 1.dp.toPx()
                         )
                     }
-                }
-            }
 
-            Column(
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .fillMaxHeight()
-                    .padding(top = 44.dp, start = DimensionsImplementation.spacing.spacingS),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                yAxisLabels.forEach { label ->
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = Color.Gray
-                    )
-                }
-            }
+                    if (pointOffsets.size >= 2) {
+                        val fillPath = Path().apply {
+                            moveTo(pointOffsets.first().x, pointOffsets.first().y)
 
-            val selectedPoint = points.getOrNull(selectedIndex)
-            if (selectedPoint != null) {
-                val selectedColor = chartColorForAverage(selectedPoint.average)
-                Surface(
+                            // Spline-basierte Kurven für die Fläche
+                            for (i in 0 until pointOffsets.lastIndex) {
+                                val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
+                                val p1 = pointOffsets[i]
+                                val p2 = pointOffsets[i + 1]
+                                val p3 =
+                                    if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
+
+                                for (t in 1..20) {
+                                    val tNorm = t / 20f
+                                    val curvePoint = catmullRom(p0, p1, p2, p3, tNorm)
+                                    lineTo(curvePoint.x, curvePoint.y)
+                                }
+                            }
+
+                            lineTo(pointOffsets.last().x, size.height - bottomPadding)
+                            lineTo(pointOffsets.first().x, size.height - bottomPadding)
+                            close()
+                        }
+
+                        drawPath(
+                            path = fillPath,
+                            brush = Brush.verticalGradient(
+                                colors = listOf(SoftGreen.copy(alpha = 0.20f), Color.Transparent),
+                                startY = topPadding,
+                                endY = size.height - bottomPadding
+                            )
+                        )
+                    }
+
+                    // Spline-Kurven zwischen den Punkten zeichnen
+                    for (i in 0 until pointOffsets.lastIndex) {
+                        val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
+                        val p1 = pointOffsets[i]
+                        val p2 = pointOffsets[i + 1]
+                        val p3 =
+                            if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
+
+                        var previousPoint = p1
+                        for (t in 1..20) {
+                            val tNorm = t / 20f
+                            val curvePoint = catmullRom(p0, p1, p2, p3, tNorm)
+
+                            // Farbcodierung basierend auf Durchschnittswert der Segmente
+                            val segmentAverage = (points[i].average + points[i + 1].average) / 2.0
+                            drawLine(
+                                color = chartColorForAverage(segmentAverage),
+                                start = previousPoint,
+                                end = curvePoint,
+                                strokeWidth = 3.dp.toPx(),
+                                cap = StrokeCap.Round
+                            )
+                            previousPoint = curvePoint
+                        }
+                    }
+
+                    pointOffsets.forEachIndexed { index, offset ->
+                        val color = chartColorForAverage(points[index].average)
+                        drawCircle(
+                            color = Color.White,
+                            radius = 5.dp.toPx(),
+                            center = offset
+                        )
+                        drawCircle(
+                            color = color,
+                            radius = 3.5.dp.toPx(),
+                            center = offset
+                        )
+
+                        if (index == selectedIndex) {
+                            drawCircle(
+                                color = color.copy(alpha = 0.24f),
+                                radius = 9.dp.toPx(),
+                                center = offset,
+                                style = Stroke(width = 2.dp.toPx())
+                            )
+                            drawLine(
+                                color = color.copy(alpha = 0.35f),
+                                start = Offset(offset.x, topPadding),
+                                end = Offset(offset.x, size.height - bottomPadding),
+                                strokeWidth = 1.dp.toPx()
+                            )
+                        }
+                    }
+                }
+
+                Column(
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(DimensionsImplementation.spacing.spacingXXS),
-                    shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
-                    color = Color.White,
-                    tonalElevation = 2.dp
+                        .align(Alignment.CenterStart)
+                        .fillMaxHeight()
+                        .padding(
+                            top = 44.dp,
+                            bottom = 30.dp,
+                            start = DimensionsImplementation.spacing.spacingS
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Column(modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXXS, vertical = DimensionsImplementation.spacing.spacing3XS)) {
+                    yAxisLabels.forEach { label ->
                         Text(
-                            text = formatOneDecimal(selectedPoint.average),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = selectedColor
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Color.Gray
                         )
                     }
                 }
+
+                val selectedPoint = points.getOrNull(selectedIndex)
+                if (selectedPoint != null) {
+                    val selectedColor = chartColorForAverage(selectedPoint.average)
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(DimensionsImplementation.spacing.spacingXXS),
+                        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
+                        color = Color.White,
+                        tonalElevation = 2.dp
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(
+                                horizontal = DimensionsImplementation.spacing.spacingXXS,
+                                vertical = DimensionsImplementation.spacing.spacing3XS
+                            )
+                        ) {
+                            Text(
+                                text = formatOneDecimal(selectedPoint.average),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = selectedColor
+                            )
+                        }
+                    }
+                }
             }
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacing3XS))
         }
-        Spacer(Modifier.height(DimensionsImplementation.spacing.spacing3XS))
     }
 }
 
