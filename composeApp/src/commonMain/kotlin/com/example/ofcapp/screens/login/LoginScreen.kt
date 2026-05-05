@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -28,6 +29,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,7 +65,9 @@ fun LoginScreen(
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
+    var clubExpanded by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
+    var clubDropdownAnchorWidthPx by remember { mutableStateOf(0) }
     var dropdownAnchorWidthPx by remember { mutableStateOf(0) }
     val density = LocalDensity.current
 
@@ -100,11 +104,108 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             ExposedDropdownMenuBox(
+                expanded = clubExpanded,
+                onExpandedChange = { clubExpanded = !clubExpanded },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                OutlinedTextField(
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color(0xFF3F8F41),
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedLabelColor = Color(0xFF3F8F41)
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    value = state.selectedClub?.displayName.orEmpty(),
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Mannschaft") },
+                    trailingIcon = {
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = clubExpanded)
+                    },
+                    modifier = Modifier
+                        .menuAnchor(
+                            type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                            enabled = true
+                        )
+                        .onGloballyPositioned { coordinates ->
+                            clubDropdownAnchorWidthPx = coordinates.size.width
+                        }
+                        .fillMaxWidth()
+                )
+
+                DropdownMenu(
+                    expanded = clubExpanded,
+                    shape = RoundedCornerShape(12.dp),
+                    onDismissRequest = { clubExpanded = false },
+                    modifier = Modifier
+                        .heightIn(max = 300.dp)
+                        .then(
+                            if (clubDropdownAnchorWidthPx > 0) {
+                                Modifier.width(with(density) { clubDropdownAnchorWidthPx.toDp() })
+                            } else {
+                                Modifier
+                            }
+                        ),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = DimensionsImplementation.spacing.spacing3XS,
+                    shadowElevation = DimensionsImplementation.spacing.spacingXXS
+                ) {
+                    state.clubs.forEachIndexed { index, club ->
+                        val isSelected = club.key == state.selectedClubKey
+                        DropdownMenuItem(
+                            text = {
+                                Text(
+                                    text = club.displayName,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = if (isSelected) Color(0xFF3F8F41) else Color.Black,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal
+                                )
+                            },
+                            trailingIcon = {
+                                if (isSelected) {
+                                    Icon(
+                                        imageVector = Icons.Default.Check,
+                                        contentDescription = null,
+                                        tint = Color(0xFF3F8F41)
+                                    )
+                                }
+                            },
+                            colors = MenuDefaults.itemColors(
+                                textColor = MaterialTheme.colorScheme.onSurface,
+                                trailingIconColor = MaterialTheme.colorScheme.primary
+                            ),
+                            onClick = {
+                                viewModel.onEvent(LoginEvent.SelectClub(club.key))
+                                clubExpanded = false
+                            }
+                        )
+
+                        if (index < state.clubs.lastIndex) {
+                            HorizontalDivider(
+                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+
+            ExposedDropdownMenuBox(
                 expanded = expanded,
                 onExpandedChange = { expanded = !expanded },
                 modifier = Modifier.fillMaxWidth()
             ) {
                 OutlinedTextField(
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color(0xFF3F8F41),
+                        focusedContainerColor = Color.White,
+                        unfocusedContainerColor = Color.White,
+                        focusedLabelColor = Color(0xFF3F8F41)
+                    ),
+                    shape = RoundedCornerShape(12.dp),
                     value = state.selectedPlayer,
                     onValueChange = {},
                     readOnly = true,
@@ -125,6 +226,7 @@ fun LoginScreen(
 
                 DropdownMenu(
                     expanded = expanded,
+                    containerColor = Color.White,
                     onDismissRequest = { expanded = false },
                     modifier = Modifier
                         .heightIn(max = 300.dp)
@@ -135,8 +237,7 @@ fun LoginScreen(
                                 Modifier
                             }
                         ),
-                    shape = MaterialTheme.shapes.large,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shape = RoundedCornerShape(12.dp),
                     tonalElevation = DimensionsImplementation.spacing.spacing3XS,
                     shadowElevation = DimensionsImplementation.spacing.spacingXXS
                 ) {
@@ -147,6 +248,7 @@ fun LoginScreen(
                                 Text(
                                     text = player,
                                     style = MaterialTheme.typography.bodyLarge,
+                                    color = if (isSelected) Color(0xFF3F8F41) else Color.Black,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal
                                 )
@@ -156,7 +258,7 @@ fun LoginScreen(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = null,
-                                        tint = Color.Black
+                                        tint = Color(0xFF3F8F41)
                                     )
                                 }
                             },
@@ -183,19 +285,29 @@ fun LoginScreen(
 
             OutlinedTextField(
                 value = state.passwordInput,
+                shape = RoundedCornerShape(12.dp),
                 onValueChange = { viewModel.onEvent(LoginEvent.UpdatePassword(it)) },
                 label = { Text(stringResource(Res.string.login_password_label)) },
                 keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
                 visualTransformation = if (state.passwordInput.isEmpty()) VisualTransformation.None else PasswordVisualTransformation(),
                 singleLine = true,
                 enabled = !state.isLockedOut,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = Color(0xFF3F8F41),
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    focusedLabelColor = Color(0xFF3F8F41)
+                )
             )
 
             if (state.isLockedOut) {
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                 Text(
-                    text = stringResource(Res.string.login_locked_seconds, state.lockoutSecondsRemaining),
+                    text = stringResource(
+                        Res.string.login_locked_seconds,
+                        state.lockoutSecondsRemaining
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error
                 )

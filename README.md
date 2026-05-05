@@ -32,4 +32,16 @@ in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and r
 
 ---
 
+## 🔄 Firestore Daten-Migration (Otis Pro Clubs)
+
+Für die Migration von Otis Pro Clubs Daten von den alten globalen Pfaden zu den neuen club-namespaced Pfaden:
+
+1. **Quick Start**: Siehe `MIGRATION_QUICKSTART.md`
+2. **Detaillierte Anleitung**: Siehe `MIGRATION_GUIDE.md`
+3. **Checkliste**: Siehe `MIGRATION_CHECKLIST.md`
+
+Die Migration ist **optional** — die App funktioniert bereits mit Legacy-Fallback. Aber für Cleanup & Performance empfohlen!
+
+---
+
 Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…

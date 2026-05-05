@@ -1,0 +1,17 @@
+{
+  "name": "ofcapp-migration",
+  "version": "1.0.0",
+  "description": "Migration scripts for OFC App Firestore data",
+  "scripts": {
+    "check": "node check-migration-setup.js",
+    "migrate": "node migrate-otis-data.js",
+    "cleanup": "node cleanup-legacy-otis-data.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.0.0"
+  },
+  "author": "",
+  "license": "MIT"
+}
+
+

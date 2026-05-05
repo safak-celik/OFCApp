@@ -1,4 +1,6 @@
 package com.example.ofcapp.screens.clubstats
+
+import com.example.ofcapp.config.ActiveClub
 import io.ktor.client.HttpClient
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
@@ -19,11 +21,13 @@ class EaClubStatsRepository(
     private val httpClient: HttpClient = HttpClient()
 ) : ClubStatsRepository {
 
+    private val club get() = ActiveClub.current
+
     override suspend fun loadStats(): Result<ClubStats> = runCatching {
         val response = httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
             url {
-                parameters.append("platform", "common-gen5")
-                parameters.append("clubIds", "454995")
+                parameters.append("platform", club.platform)
+                parameters.append("clubIds", club.eaClubId)
             }
             applyEaHeaders()
         }
@@ -39,7 +43,11 @@ class EaClubStatsRepository(
         }
 
         val payload = response.bodyAsText()
-        val baseStats = ClubStatsParser.parse(payload)
+        val baseStats = ClubStatsParser.parse(
+            rawJson = payload,
+            clubId = club.eaClubId,
+            clubName = club.displayName
+        )
 
         val playerNames = loadPlayerNames().getOrDefault(emptyList())
         val recentResults = loadRecentResults().getOrDefault(emptyList())
@@ -53,8 +61,8 @@ class EaClubStatsRepository(
     override suspend fun loadRecentResults(): Result<List<String>> = runCatching {
         val response = httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
             url {
-                parameters.append("platform", "common-gen5")
-                parameters.append("clubIds", "454995")
+                parameters.append("platform", club.platform)
+                parameters.append("clubIds", club.eaClubId)
                 parameters.append("matchType", "leagueMatch")
             }
             applyEaHeaders()
@@ -67,14 +75,18 @@ class EaClubStatsRepository(
             throw IllegalStateException("Match-History konnte nicht geladen werden (HTTP ${response.status.value}).")
         }
 
-        ClubStatsParser.parseRecentResults(response.bodyAsText(), maxResults = 5)
+        ClubStatsParser.parseRecentResults(
+            rawJson = response.bodyAsText(),
+            clubId = club.eaClubId,
+            maxResults = 5
+        )
     }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
         val membersResponse = httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
             url {
-                parameters.append("platform", "common-gen5")
-                parameters.append("clubId", "454995")
+                parameters.append("platform", club.platform)
+                parameters.append("clubId", club.eaClubId)
             }
             applyEaHeaders()
         }
@@ -88,55 +100,59 @@ class EaClubStatsRepository(
         }
     }
 
-    override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = runCatching {
-        val normalizedPlayerName = playerName.trim()
-        require(normalizedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
+    override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> =
+        runCatching {
+            val normalizedPlayerName = playerName.trim()
+            require(normalizedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
 
-        val jsonStats = runCatching {
-            val membersResponse = httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
-                url {
-                    parameters.append("platform", "common-gen5")
-                    parameters.append("clubId", "454995")
+            val jsonStats = runCatching {
+                val membersResponse =
+                    httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
+                        url {
+                            parameters.append("platform", club.platform)
+                            parameters.append("clubId", club.eaClubId)
+                        }
+                        applyEaHeaders()
+                    }
+
+                if (!membersResponse.status.isSuccess()) {
+                    null
+                } else {
+                    ClubStatsParser.parsePlayerStats(
+                        rawJson = membersResponse.bodyAsText(),
+                        playerName = normalizedPlayerName
+                    )
                 }
-                applyEaHeaders()
+            }.getOrNull()
+
+            if (jsonStats != null) {
+                return@runCatching jsonStats
             }
 
-            if (!membersResponse.status.isSuccess()) {
-                null
-            } else {
-                ClubStatsParser.parsePlayerStats(
-                    rawJson = membersResponse.bodyAsText(),
-                    playerName = normalizedPlayerName
-                )
+            val htmlResponse =
+                httpClient.get("https://www.ea.com/de-de/games/ea-sports-fc/clubs/member-list") {
+                    url {
+                        parameters.append("clubId", club.eaClubId)
+                        parameters.append("platform", club.platform)
+                    }
+                    applyEaHeaders()
+                }
+
+            if (!htmlResponse.status.isSuccess()) {
+                throw IllegalStateException("Spielerstatistiken konnten nicht geladen werden (HTTP ${htmlResponse.status.value}).")
             }
-        }.getOrNull()
 
-        if (jsonStats != null) {
-            return@runCatching jsonStats
+            ClubStatsParser.parsePlayerStatsFromHtml(
+                rawHtml = htmlResponse.bodyAsText(),
+                playerName = normalizedPlayerName
+            )
+                ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
         }
-
-        val htmlResponse = httpClient.get("https://www.ea.com/de-de/games/ea-sports-fc/clubs/member-list") {
-            url {
-                parameters.append("clubId", "454995")
-                parameters.append("platform", "common-gen5")
-            }
-            applyEaHeaders()
-        }
-
-        if (!htmlResponse.status.isSuccess()) {
-            throw IllegalStateException("Spielerstatistiken konnten nicht geladen werden (HTTP ${htmlResponse.status.value}).")
-        }
-
-        ClubStatsParser.parsePlayerStatsFromHtml(
-            rawHtml = htmlResponse.bodyAsText(),
-            playerName = normalizedPlayerName
-        ) ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
-    }
 
     private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders() {
         accept(ContentType.Application.Json)
         header(HttpHeaders.UserAgent, "Mozilla/5.0 (OFCApp)")
-        header(HttpHeaders.Referrer, "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=454995&platform=common-gen5")
+        header(HttpHeaders.Referrer, "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${club.eaClubId}&platform=${club.platform}")
         header(HttpHeaders.Origin, "https://www.ea.com")
         header(HttpHeaders.AcceptLanguage, "de-DE,de;q=0.9,en;q=0.8")
     }

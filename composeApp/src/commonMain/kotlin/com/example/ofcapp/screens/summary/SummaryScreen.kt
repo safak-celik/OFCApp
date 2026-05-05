@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -61,6 +60,10 @@ fun SummaryScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val pullToRefreshState = rememberPullToRefreshState()
 
+    // Pull-to-Refresh-Spinner nur zeigen, wenn bereits Daten vorhanden sind (Refresh)
+    // Beim initialen Laden (keine Daten) zeigt der Screen-eigene Spinner
+    val isRefreshing = state.isLoading && state.summaryEntries.isNotEmpty()
+
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
@@ -82,7 +85,7 @@ fun SummaryScreen(
     ) { padding ->
         PullToRefreshBox(
             state = pullToRefreshState,
-            isRefreshing = state.isLoading,
+            isRefreshing = isRefreshing,
             onRefresh = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
             modifier = Modifier
                 .fillMaxSize()
@@ -117,14 +120,17 @@ fun SummaryScreen(
                             Text(
                                 text = stringResource(Res.string.summary_empty_title),
                                 style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                             Text(
                                 text = stringResource(Res.string.summary_empty_desc),
-                                style = MaterialTheme.typography.bodyMedium
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
+                            Spacer(modifier = Modifier.weight(1f))
                             PrimaryButton(
                                 text = stringResource(Res.string.summary_reload),
                                 onClick = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
@@ -177,7 +183,10 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
         color = Color(0xFF66BB6A).copy(alpha = 0.12f)
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingS,
+                vertical = DimensionsImplementation.spacing.spacingXS
+            ),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(

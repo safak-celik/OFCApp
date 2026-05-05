@@ -2,7 +2,7 @@ package com.example.ofcapp.firebase
 
 import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
-import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.config.ActiveClub
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.DocumentSnapshot
@@ -40,10 +40,13 @@ interface PotdRepository {
 class FirestorePotdRepository : PotdRepository {
     private val db = Firebase.firestore
     private val auth = Firebase.auth
-    private val currentPotdDoc = db.collection("sessions").document("current_potd")
-    private val roundsCollection = db.collection("potd_rounds")
-    private val winnersCollection = db.collection("potd_winners")
-    private val stateCollection = db.collection("potd_state")
+    private val clubDoc get() = db.collection("clubs").document(ActiveClub.current.firestoreId)
+    private val currentPotdDoc get() = clubDoc.collection("sessions").document("current_potd")
+    private val roundsCollection get() = clubDoc.collection("potd_rounds")
+    private val winnersCollection get() = clubDoc.collection("potd_winners")
+    private val stateCollection get() = clubDoc.collection("potd_state")
+    private val activeClubId: String
+        get() = ActiveClub.current.firestoreId
 
     override suspend fun startPotdAsHost(durationMs: Long, selectedParticipants: List<String>): Result<Long> = runCatching {
         require(isCurrentUserHostInternal()) { "Nur der Host darf 'Player of the Day' starten." }
@@ -170,12 +173,12 @@ class FirestorePotdRepository : PotdRepository {
         val normalizedPlayerName = playerName.trim()
         require(normalizedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
 
-        val winners = winnersCollection.get()
-        winners.documents.count { document ->
-            runCatching { document.get<String>("playerName") }
-                .getOrDefault("")
-                .equals(normalizedPlayerName, ignoreCase = true)
-        }
+        winnersCollection.get().documents
+            .count { document ->
+                runCatching { document.get<String>("playerName") }
+                    .getOrDefault("")
+                    .equals(normalizedPlayerName, ignoreCase = true)
+            }
     }
 
     override fun observePotdState(): Flow<Result<PotdSession>> {
@@ -268,7 +271,7 @@ class FirestorePotdRepository : PotdRepository {
         runCatching { snapshot.get<List<String>>("selectedParticipants") }
             .getOrNull()
             ?.let { return normalizeParticipants(it) }
-        return PlayerDirectory.players
+        return emptyList()
     }
 
     private fun normalizeParticipants(participants: List<String>): List<String> {
@@ -276,7 +279,6 @@ class FirestorePotdRepository : PotdRepository {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .distinct()
-            .filter { it in PlayerDirectory.players }
     }
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
@@ -285,6 +287,14 @@ class FirestorePotdRepository : PotdRepository {
         val userId = ensureUserId()
         val sessionSnapshot = db.collection("app_sessions").document(userId).get()
         if (!sessionSnapshot.exists) return false
+
+        val sessionClubId = runCatching { sessionSnapshot.get<String>("clubId") }
+            .getOrNull()
+            .orEmpty()
+            .trim()
+        if (sessionClubId.isNotEmpty() && sessionClubId != activeClubId) {
+            return false
+        }
 
         val playerName = runCatching { sessionSnapshot.get<String>("playerName") }
             .getOrDefault("")

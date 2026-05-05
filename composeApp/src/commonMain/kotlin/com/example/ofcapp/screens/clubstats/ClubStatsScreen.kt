@@ -60,7 +60,7 @@ import ofcapp.composeapp.generated.resources.club_stats_stat_draws
 import ofcapp.composeapp.generated.resources.club_stats_stat_losses
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
 import ofcapp.composeapp.generated.resources.club_stats_stat_wins
-import ofcapp.composeapp.generated.resources.club_stats_title
+import com.example.ofcapp.config.ActiveClub
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
@@ -91,7 +91,7 @@ fun ProClubStatsScreen(
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.White
                 ),
-                title = { Text(stringResource(Res.string.club_stats_title)) },
+                title = { Text(ActiveClub.current.displayName) },
             )
         }
     ) { padding ->

@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		4264B4512FA4DB9100DB6049 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 4264B4502FA4DB9100DB6049 /* FirebaseAuth */; };
 		4264B4532FA4DB9100DB6049 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 4264B4522FA4DB9100DB6049 /* FirebaseFirestore */; };
+		B3A0D4F6E9C14B7A91A2D3E5 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = B3A0D4F5E9C14B7A91A2D3E5 /* FirebaseRemoteConfig */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -48,6 +49,7 @@
 			files = (
 				4264B4512FA4DB9100DB6049 /* FirebaseAuth in Frameworks */,
 				4264B4532FA4DB9100DB6049 /* FirebaseFirestore in Frameworks */,
+				B3A0D4F6E9C14B7A91A2D3E5 /* FirebaseRemoteConfig in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -94,6 +96,7 @@
 			packageProductDependencies = (
 				4264B4502FA4DB9100DB6049 /* FirebaseAuth */,
 				4264B4522FA4DB9100DB6049 /* FirebaseFirestore */,
+				B3A0D4F5E9C14B7A91A2D3E5 /* FirebaseRemoteConfig */,
 			);
 			productName = iosApp;
 			productReference = 7BF4DB2821E1669EDFABB4AB /* OFCApp.app */;
@@ -245,8 +248,9 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
-				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				DEVELOPMENT_TEAM = PY3AV2W8JB;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = iosApp/Info.plist;
@@ -259,6 +263,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.safak-celik.ofcapp.OFCApp";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -338,8 +344,9 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"iosApp/Preview Content\"";
-				DEVELOPMENT_TEAM = "${TEAM_ID}";
+				DEVELOPMENT_TEAM = PY3AV2W8JB;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = iosApp/Info.plist;
@@ -352,6 +359,8 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				MARKETING_VERSION = 1.1.2;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.safak-celik.ofcapp.OFCApp";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -402,6 +411,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4264B44F2FA4DB9100DB6049 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
+		};
+		B3A0D4F5E9C14B7A91A2D3E5 /* FirebaseRemoteConfig */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4264B44F2FA4DB9100DB6049 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseRemoteConfig;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
