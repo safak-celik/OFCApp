@@ -2,7 +2,8 @@ package com.example.ofcapp.auth
 
 data class LoginSession(
     val playerName: String,
-    val isHost: Boolean
+    val isHost: Boolean,
+    val clubKey: String
 )
 
 object LoginSessionStore {

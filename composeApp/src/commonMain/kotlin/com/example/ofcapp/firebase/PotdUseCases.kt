@@ -2,6 +2,7 @@ package com.example.ofcapp.firebase
 
 import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
@@ -282,7 +283,11 @@ class FirestorePotdRepository : PotdRepository {
     }
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
-        LoginSessionStore.currentSession?.let { return it.isHost }
+        LoginSessionStore.currentSession?.let { session ->
+            if (session.clubKey == ActiveClub.current.key) {
+                return session.isHost
+            }
+        }
 
         val userId = ensureUserId()
         val sessionSnapshot = db.collection("app_sessions").document(userId).get()
@@ -301,8 +306,20 @@ class FirestorePotdRepository : PotdRepository {
             .trim()
         if (playerName.isEmpty()) return false
 
-        val isHost = runCatching { sessionSnapshot.get<Boolean>("isHost") }.getOrDefault(false)
-        LoginSessionStore.currentSession = LoginSession(playerName = playerName, isHost = isHost)
+        val resolvedClubKey = when {
+            sessionClubId.isNotEmpty() && PlayerDirectory.isPlayerKnown(playerName, sessionClubId) -> sessionClubId
+            else -> PlayerDirectory.findClubForPlayer(playerName)?.key.orEmpty()
+        }
+        if (resolvedClubKey.isEmpty() || resolvedClubKey != ActiveClub.current.key) {
+            return false
+        }
+
+        val isHost = PlayerDirectory.isHost(playerName, resolvedClubKey)
+        LoginSessionStore.currentSession = LoginSession(
+            playerName = playerName,
+            isHost = isHost,
+            clubKey = resolvedClubKey
+        )
         return isHost
     }
 

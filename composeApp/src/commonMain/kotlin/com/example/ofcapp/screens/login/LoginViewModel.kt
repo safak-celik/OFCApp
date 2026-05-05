@@ -60,11 +60,17 @@ class LoginViewModel(
             loginRepository.restoreSession()
                 .onSuccess { session ->
                     if (session == null) {
+                        val playersForClub = PlayerDirectory.players
                         updateState {
                             copy(
+                                selectedClubKey = ActiveClub.current.key,
+                                players = playersForClub,
+                                selectedPlayer = playersForClub.firstOrNull().orEmpty(),
+                                passwordInput = "",
                                 isLoading = false,
                                 isSessionResolved = true,
-                                isLoggedIn = false
+                                isLoggedIn = false,
+                                errorMessage = null
                             )
                         }
                     } else {
@@ -101,11 +107,14 @@ class LoginViewModel(
         viewModelScope.launch {
             loginRepository.logout()
                 .onSuccess {
+                    val playersForClub = PlayerDirectory.players
                     updateState {
                         copy(
+                            selectedClubKey = ActiveClub.current.key,
+                            players = playersForClub,
                             isLoading = false,
                             isLoggedIn = false,
-                            selectedPlayer = PlayerDirectory.players.firstOrNull().orEmpty(),
+                            selectedPlayer = playersForClub.firstOrNull().orEmpty(),
                             passwordInput = "",
                             errorMessage = null
                         )

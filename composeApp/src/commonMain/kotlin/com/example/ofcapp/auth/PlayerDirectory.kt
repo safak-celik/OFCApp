@@ -2,6 +2,7 @@ package com.example.ofcapp.auth
 
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
+import com.example.ofcapp.config.ClubDefinition
 
 object PlayerDirectory {
     val players: List<String>
@@ -102,17 +103,37 @@ object PlayerDirectory {
         return passwordMapForClub(clubKey).keys.toList()
     }
 
-    fun isHost(playerName: String): Boolean {
+    fun clubsForPlayer(playerName: String): List<ClubDefinition> {
         val normalizedName = playerName.trim()
-        if (normalizedName.isBlank()) return false
-        return normalizedName in hostPlayersForClub(ActiveClub.current.key)
+        if (normalizedName.isBlank()) return emptyList()
+
+        return ClubCatalog.all.filter { club ->
+            normalizedName in passwordMapForClub(club.key)
+        }
     }
 
-    fun passwordFor(playerName: String): String? {
+    fun findClubForPlayer(playerName: String): ClubDefinition? {
+        val matchingClubs = clubsForPlayer(playerName)
+        return matchingClubs.singleOrNull()
+    }
+
+    fun isPlayerKnown(playerName: String, clubKey: String = ActiveClub.current.key): Boolean {
+        val normalizedName = playerName.trim()
+        if (normalizedName.isBlank()) return false
+        return normalizedName in passwordMapForClub(clubKey)
+    }
+
+    fun isHost(playerName: String, clubKey: String = ActiveClub.current.key): Boolean {
+        val normalizedName = playerName.trim()
+        if (normalizedName.isBlank()) return false
+        return normalizedName in hostPlayersForClub(clubKey)
+    }
+
+    fun passwordFor(playerName: String, clubKey: String = ActiveClub.current.key): String? {
         val normalizedName = playerName.trim()
         if (normalizedName.isBlank()) return null
 
-        return passwordMapForClub(ActiveClub.current.key)[normalizedName]
+        return passwordMapForClub(clubKey)[normalizedName]
     }
 
 }

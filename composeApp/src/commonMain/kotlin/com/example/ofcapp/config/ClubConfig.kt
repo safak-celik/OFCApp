@@ -40,18 +40,34 @@ object ClubCatalog {
         OTIS_PRO_CLUBS,
         SAYA_SQUAD,
     )
+
+    val default: ClubDefinition = OTIS_PRO_CLUBS
+
+    fun findByKey(clubKey: String?): ClubDefinition? {
+        val normalizedKey = clubKey?.trim().orEmpty()
+        if (normalizedKey.isEmpty()) return null
+        return all.firstOrNull { it.key == normalizedKey }
+    }
 }
 
 object ActiveClub {
-    // Team-Wechsel zentral an einer Stelle; später kann das auch per Remote Config/Login-Auswahl erfolgen.
-    private var currentClub: ClubDefinition = ClubCatalog.OTIS_PRO_CLUBS
+    private var currentClub: ClubDefinition = ClubCatalog.default
 
     val current: ClubDefinition
         get() = currentClub
 
-    fun setCurrentByKey(clubKey: String) {
-        val targetClub = ClubCatalog.all.firstOrNull { it.key == clubKey } ?: return
+    fun setCurrent(club: ClubDefinition) {
+        currentClub = club
+    }
+
+    fun setCurrentByKey(clubKey: String): Boolean {
+        val targetClub = ClubCatalog.findByKey(clubKey) ?: return false
         currentClub = targetClub
+        return true
+    }
+
+    fun resetToDefault() {
+        currentClub = ClubCatalog.default
     }
 }
 

@@ -1,5 +1,6 @@
 package com.example.ofcapp.firebase
 
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
 import dev.gitlive.firebase.Firebase
@@ -412,7 +413,9 @@ class FirestorePollRepository : PollRepository {
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
         LoginSessionStore.currentSession?.let { session ->
-            return session.isHost
+            if (session.clubKey == ActiveClub.current.key) {
+                return session.isHost
+            }
         }
 
         val userId = ensureUserId()
@@ -437,11 +440,19 @@ class FirestorePollRepository : PollRepository {
             return false
         }
 
-        val isHost = runCatching { sessionSnapshot.get<Boolean>("isHost") }
-            .getOrDefault(false)
+        val resolvedClubKey = when {
+            sessionClubId.isNotEmpty() && PlayerDirectory.isPlayerKnown(playerName, sessionClubId) -> sessionClubId
+            else -> PlayerDirectory.findClubForPlayer(playerName)?.key.orEmpty()
+        }
+        if (resolvedClubKey.isEmpty() || resolvedClubKey != ActiveClub.current.key) {
+            return false
+        }
+
+        val isHost = PlayerDirectory.isHost(playerName, resolvedClubKey)
         LoginSessionStore.currentSession = com.example.ofcapp.auth.LoginSession(
             playerName = playerName,
-            isHost = isHost
+            isHost = isHost,
+            clubKey = resolvedClubKey
         )
         return isHost
     }

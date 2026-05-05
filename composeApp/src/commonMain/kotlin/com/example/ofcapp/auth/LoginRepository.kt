@@ -1,6 +1,8 @@
 package com.example.ofcapp.auth
 
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.ClubCatalog
+import com.example.ofcapp.config.ClubDefinition
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.firestore
@@ -23,36 +25,38 @@ class FirebaseLoginRepository : LoginRepository {
         val userId = ensureUserId()
         val snapshot = sessions.document(userId).get()
         if (!snapshot.exists) {
+            ActiveClub.resetToDefault()
             LoginSessionStore.currentSession = null
             return@runCatching null
         }
 
         val playerName = runCatching { snapshot.get<String>("playerName") }.getOrNull().orEmpty().trim()
         val sessionClubId = runCatching { snapshot.get<String>("clubId") }.getOrNull().orEmpty().trim()
+        val resolvedClub = resolveClubForSession(playerName = playerName, sessionClubId = sessionClubId)
 
-        if (sessionClubId.isNotEmpty()) {
-            ActiveClub.setCurrentByKey(sessionClubId)
-        }
-
-        if (playerName.isEmpty() || PlayerDirectory.passwordFor(playerName) == null) {
+        if (playerName.isEmpty() || resolvedClub == null) {
+            ActiveClub.resetToDefault()
             LoginSessionStore.currentSession = null
             return@runCatching null
         }
 
-        if (sessionClubId.isNotEmpty() && sessionClubId != activeClubId) {
-            LoginSessionStore.currentSession = null
-            return@runCatching null
-        }
+        ActiveClub.setCurrent(resolvedClub)
 
-        if (sessionClubId.isEmpty()) {
+        val isHost = PlayerDirectory.isHost(playerName, resolvedClub.key)
+
+        if (sessionClubId != resolvedClub.firestoreId) {
             sessions.document(userId).updateFields {
-                "clubId" to activeClubId
+                "clubId" to resolvedClub.firestoreId
+                "isHost" to isHost
                 "updatedAt" to Clock.System.now().toEpochMilliseconds()
             }
         }
 
-        val isHost = runCatching { snapshot.get<Boolean>("isHost") }.getOrDefault(PlayerDirectory.isHost(playerName))
-        val session = LoginSession(playerName = playerName, isHost = isHost)
+        val session = LoginSession(
+            playerName = playerName,
+            isHost = isHost,
+            clubKey = resolvedClub.key
+        )
         LoginSessionStore.currentSession = session
         session
     }
@@ -70,7 +74,8 @@ class FirebaseLoginRepository : LoginRepository {
         val userId = ensureUserId()
         val session = LoginSession(
             playerName = playerName,
-            isHost = PlayerDirectory.isHost(playerName)
+            isHost = PlayerDirectory.isHost(playerName),
+            clubKey = ActiveClub.current.key
         )
 
         sessions.document(userId).set(
@@ -92,6 +97,17 @@ class FirebaseLoginRepository : LoginRepository {
 
         sessions.document(userId).delete()
         LoginSessionStore.currentSession = null
+        ActiveClub.resetToDefault()
+    }
+
+    private fun resolveClubForSession(playerName: String, sessionClubId: String): ClubDefinition? {
+        if (playerName.isBlank()) return null
+
+        ClubCatalog.findByKey(sessionClubId)
+            ?.takeIf { club -> PlayerDirectory.isPlayerKnown(playerName, club.key) }
+            ?.let { return it }
+
+        return PlayerDirectory.findClubForPlayer(playerName)
     }
 
     private suspend fun ensureUserId(): String {
