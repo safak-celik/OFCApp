@@ -1,7 +1,6 @@
 package com.example.ofcapp.screens.clubstats
 
-import com.example.ofcapp.screens.clubstats.ClubInfo.ID
-import com.example.ofcapp.screens.clubstats.ClubInfo.PLATTFORM
+import com.example.ofcapp.config.ActiveClub
 import io.ktor.client.HttpClient
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
@@ -18,21 +17,17 @@ interface ClubStatsRepository {
     suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats>
 }
 
-// TODO Change Team ID or/and Plattform, if necessary
-object ClubInfo {
-    const val ID = "3906625"
-    const val PLATTFORM = "common-gen5"
-}
-
 class EaClubStatsRepository(
     private val httpClient: HttpClient = HttpClient()
 ) : ClubStatsRepository {
 
+    private val club get() = ActiveClub.current
+
     override suspend fun loadStats(): Result<ClubStats> = runCatching {
         val response = httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
             url {
-                parameters.append("platform", PLATTFORM)
-                parameters.append("clubIds", ID)
+                parameters.append("platform", club.platform)
+                parameters.append("clubIds", club.eaClubId)
             }
             applyEaHeaders()
         }
@@ -48,7 +43,11 @@ class EaClubStatsRepository(
         }
 
         val payload = response.bodyAsText()
-        val baseStats = ClubStatsParser.parse(payload)
+        val baseStats = ClubStatsParser.parse(
+            rawJson = payload,
+            clubId = club.eaClubId,
+            clubName = club.displayName
+        )
 
         val playerNames = loadPlayerNames().getOrDefault(emptyList())
         val recentResults = loadRecentResults().getOrDefault(emptyList())
@@ -62,8 +61,8 @@ class EaClubStatsRepository(
     override suspend fun loadRecentResults(): Result<List<String>> = runCatching {
         val response = httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
             url {
-                parameters.append("platform", PLATTFORM)
-                parameters.append("clubIds", ID)
+                parameters.append("platform", club.platform)
+                parameters.append("clubIds", club.eaClubId)
                 parameters.append("matchType", "leagueMatch")
             }
             applyEaHeaders()
@@ -76,14 +75,18 @@ class EaClubStatsRepository(
             throw IllegalStateException("Match-History konnte nicht geladen werden (HTTP ${response.status.value}).")
         }
 
-        ClubStatsParser.parseRecentResults(response.bodyAsText(), maxResults = 5)
+        ClubStatsParser.parseRecentResults(
+            rawJson = response.bodyAsText(),
+            clubId = club.eaClubId,
+            maxResults = 5
+        )
     }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
         val membersResponse = httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
             url {
-                parameters.append("platform", PLATTFORM)
-                parameters.append("clubId", ID)
+                parameters.append("platform", club.platform)
+                parameters.append("clubId", club.eaClubId)
             }
             applyEaHeaders()
         }
@@ -106,8 +109,8 @@ class EaClubStatsRepository(
                 val membersResponse =
                     httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
                         url {
-                            parameters.append("platform", PLATTFORM)
-                            parameters.append("clubId", ID)
+                            parameters.append("platform", club.platform)
+                            parameters.append("clubId", club.eaClubId)
                         }
                         applyEaHeaders()
                     }
@@ -129,8 +132,8 @@ class EaClubStatsRepository(
             val htmlResponse =
                 httpClient.get("https://www.ea.com/de-de/games/ea-sports-fc/clubs/member-list") {
                     url {
-                        parameters.append("clubId", ID)
-                        parameters.append("platform", PLATTFORM)
+                        parameters.append("clubId", club.eaClubId)
+                        parameters.append("platform", club.platform)
                     }
                     applyEaHeaders()
                 }
@@ -149,7 +152,7 @@ class EaClubStatsRepository(
     private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders() {
         accept(ContentType.Application.Json)
         header(HttpHeaders.UserAgent, "Mozilla/5.0 (OFCApp)")
-        header(HttpHeaders.Referrer, "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${ID}&platform=${PLATTFORM}")
+        header(HttpHeaders.Referrer, "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${club.eaClubId}&platform=${club.platform}")
         header(HttpHeaders.Origin, "https://www.ea.com")
         header(HttpHeaders.AcceptLanguage, "de-DE,de;q=0.9,en;q=0.8")
     }

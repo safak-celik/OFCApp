@@ -1,5 +1,6 @@
 package com.example.ofcapp.auth
 
+import com.example.ofcapp.config.ActiveClub
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.firestore
@@ -15,6 +16,8 @@ class FirebaseLoginRepository : LoginRepository {
     private val auth = Firebase.auth
     private val db = Firebase.firestore
     private val sessions = db.collection("app_sessions")
+    private val activeClubId: String
+        get() = ActiveClub.current.firestoreId
 
     override suspend fun restoreSession(): Result<LoginSession?> = runCatching {
         val userId = ensureUserId()
@@ -25,9 +28,27 @@ class FirebaseLoginRepository : LoginRepository {
         }
 
         val playerName = runCatching { snapshot.get<String>("playerName") }.getOrNull().orEmpty().trim()
+        val sessionClubId = runCatching { snapshot.get<String>("clubId") }.getOrNull().orEmpty().trim()
+
+        if (sessionClubId.isNotEmpty()) {
+            ActiveClub.setCurrentByKey(sessionClubId)
+        }
+
         if (playerName.isEmpty() || PlayerDirectory.passwordFor(playerName) == null) {
             LoginSessionStore.currentSession = null
             return@runCatching null
+        }
+
+        if (sessionClubId.isNotEmpty() && sessionClubId != activeClubId) {
+            LoginSessionStore.currentSession = null
+            return@runCatching null
+        }
+
+        if (sessionClubId.isEmpty()) {
+            sessions.document(userId).updateFields {
+                "clubId" to activeClubId
+                "updatedAt" to Clock.System.now().toEpochMilliseconds()
+            }
         }
 
         val isHost = runCatching { snapshot.get<Boolean>("isHost") }.getOrDefault(PlayerDirectory.isHost(playerName))
@@ -56,6 +77,7 @@ class FirebaseLoginRepository : LoginRepository {
             mapOf(
                 "playerName" to session.playerName,
                 "isHost" to session.isHost,
+                "clubId" to activeClubId,
                 "updatedAt" to Clock.System.now().toEpochMilliseconds()
             )
         )

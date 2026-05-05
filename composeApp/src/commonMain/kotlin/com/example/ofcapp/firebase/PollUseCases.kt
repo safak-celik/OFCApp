@@ -1,7 +1,8 @@
 package com.example.ofcapp.firebase
 
-import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.ClubCatalog
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.DocumentSnapshot
@@ -33,9 +34,15 @@ interface PollRepository {
 class FirestorePollRepository : PollRepository {
     private val db = Firebase.firestore
     private val auth = Firebase.auth
-    private val pollDoc = db.collection("sessions").document("current_poll")
-    private val roundsCollection = db.collection("poll_rounds")
-    private val summariesCollection = db.collection("poll_summaries")
+    private val clubDoc get() = db.collection("clubs").document(ActiveClub.current.firestoreId)
+    private val pollDoc get() = clubDoc.collection("sessions").document("current_poll")
+    private val roundsCollection get() = clubDoc.collection("poll_rounds")
+    private val summariesCollection get() = clubDoc.collection("poll_summaries")
+    private val legacyRoundsCollection get() = db.collection("poll_rounds")
+    private val activeClubId: String
+        get() = ActiveClub.current.firestoreId
+    private val shouldReadLegacyOtisData: Boolean
+        get() = ActiveClub.current.key == ClubCatalog.OTIS_PRO_CLUBS.key
 
     override suspend fun startPollAsHost(durationMs: Long, selectedParticipants: List<String>): Result<Long> = runCatching {
         require(isCurrentUserHostInternal()) {
@@ -45,7 +52,6 @@ class FirestorePollRepository : PollRepository {
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .distinct()
-            .filter { it in PlayerDirectory.players }
         require(normalizedSelectedParticipants.isNotEmpty()) {
             "Bitte wähle mindestens einen Teilnehmer für die Umfrage aus."
         }
@@ -133,9 +139,9 @@ class FirestorePollRepository : PollRepository {
             "Nur der Host darf alle Bewertungen löschen."
         }
 
-        // Erst alle Vote-Dokumente global loeschen (auch verwaiste Dokumente ohne Parent).
-        val allRatings = db.collectionGroup("user_ratings").get()
-        allRatings.documents.forEach { ratingDoc ->
+        // Nur Ratings des aktiven Clubs loeschen.
+        val allRatings = loadAllRatingDocumentsForClub()
+        allRatings.forEach { ratingDoc ->
             ratingDoc.reference.delete()
         }
 
@@ -204,13 +210,12 @@ class FirestorePollRepository : PollRepository {
     }
 
     override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
-        val allRatings = db.collectionGroup("user_ratings").get()
+        val allRatings = loadAllRatingDocumentsForClub(includeLegacy = shouldReadLegacyOtisData)
         val allEntries = mutableListOf<PlayerRatingEntry>()
 
-        allRatings.documents.forEach { document ->
+        allRatings.forEach { document ->
             val ratings = extractRatings(document)
-            val pathSegments = document.reference.path.split("/")
-            val pollId = pathSegments.getOrNull(1).orEmpty()
+            val pollId = extractRoundIdFromPath(document.reference.path)
             val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
 
             ratings.forEach { (playerName, rating) ->
@@ -282,14 +287,13 @@ class FirestorePollRepository : PollRepository {
         val requestedPlayerName = playerName.trim()
         require(requestedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
 
-        val allRatings = db.collectionGroup("user_ratings").get()
+        val allRatings = loadAllRatingDocumentsForClub(includeLegacy = shouldReadLegacyOtisData)
         val entries = mutableListOf<PlayerRatingEntry>()
 
-        allRatings.documents.forEach { document ->
+        allRatings.forEach { document ->
             val ratings = extractRatings(document)
             val rating = ratings[requestedPlayerName] ?: return@forEach
-            val pathSegments = document.reference.path.split("/")
-            val pollId = pathSegments.getOrNull(1).orEmpty()
+            val pollId = extractRoundIdFromPath(document.reference.path)
             val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
 
             entries += PlayerRatingEntry(
@@ -328,7 +332,15 @@ class FirestorePollRepository : PollRepository {
         return pollDoc.snapshots
             .map { snapshot ->
                 if (!snapshot.exists) {
-                    Result.failure(IllegalStateException("Poll-Dokument existiert nicht."))
+                    // Kein aktiver Poll = normaler, leerer Zustand, kein Fehler
+                    Result.success(
+                        PollSession(
+                            isActive = false,
+                            endTimeMs = 0L,
+                            pollId = "",
+                            selectedParticipants = emptyList()
+                        )
+                    )
                 } else {
                     val isActive = snapshot.get<Boolean>("isActive")
                     val endTimeMs = snapshot.get<Long>("endTime")
@@ -365,7 +377,44 @@ class FirestorePollRepository : PollRepository {
                     .distinct()
             }
 
-        return PlayerDirectory.players
+        return emptyList()
+    }
+
+    private suspend fun loadAllRatingDocumentsForClub(includeLegacy: Boolean = false): List<DocumentSnapshot> {
+        val clubRatings = loadRatingDocumentsFrom(roundsCollection)
+        if (!includeLegacy) {
+            return clubRatings
+        }
+
+        // Legacy-Reads mit Exception-Handling: Fehler führen nicht zum Fehler der gesamten Funktion
+        val legacyRatings = runCatching {
+            loadRatingDocumentsFrom(legacyRoundsCollection)
+        }.getOrDefault(emptyList())
+
+        return (clubRatings + legacyRatings)
+            .distinctBy { it.reference.path }
+    }
+
+    private suspend fun loadRatingDocumentsFrom(roundsSource: dev.gitlive.firebase.firestore.CollectionReference): List<DocumentSnapshot> {
+        return runCatching {
+            val rounds = roundsSource.get().documents
+            rounds.flatMap { roundDoc ->
+                runCatching {
+                    roundsSource
+                        .document(roundDoc.id)
+                        .collection("user_ratings")
+                        .get()
+                        .documents
+                }.getOrDefault(emptyList())
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    private fun extractRoundIdFromPath(path: String): String {
+        val segments = path.split("/")
+        val roundIndex = segments.indexOf("poll_rounds")
+        if (roundIndex == -1) return ""
+        return segments.getOrNull(roundIndex + 1).orEmpty()
     }
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
@@ -376,6 +425,14 @@ class FirestorePollRepository : PollRepository {
         val userId = ensureUserId()
         val sessionSnapshot = db.collection("app_sessions").document(userId).get()
         if (!sessionSnapshot.exists) {
+            return false
+        }
+
+        val sessionClubId = runCatching { sessionSnapshot.get<String>("clubId") }
+            .getOrNull()
+            .orEmpty()
+            .trim()
+        if (sessionClubId.isNotEmpty() && sessionClubId != activeClubId) {
             return false
         }
 

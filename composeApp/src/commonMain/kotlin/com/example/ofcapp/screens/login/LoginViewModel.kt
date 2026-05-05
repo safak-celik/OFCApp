@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.LoginRepository
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.config.ActiveClub
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -26,6 +27,7 @@ class LoginViewModel(
 
     override fun onEvent(event: LoginEvent) {
         when (event) {
+            is LoginEvent.SelectClub -> selectClub(event.clubKey)
             is LoginEvent.SelectPlayer -> updateState { copy(selectedPlayer = event.playerName) }
             is LoginEvent.UpdatePassword -> {
                 if (state.isLockedOut) return
@@ -34,6 +36,20 @@ class LoginViewModel(
             LoginEvent.SubmitLogin -> submitLogin()
             LoginEvent.ConsumeError -> updateState { copy(errorMessage = null) }
             LoginEvent.Logout -> performLogout()
+        }
+    }
+
+    private fun selectClub(clubKey: String) {
+        ActiveClub.setCurrentByKey(clubKey)
+        val playersForClub = PlayerDirectory.playersForClub(clubKey)
+        updateState {
+            copy(
+                selectedClubKey = ActiveClub.current.key,
+                players = playersForClub,
+                selectedPlayer = playersForClub.firstOrNull().orEmpty(),
+                passwordInput = "",
+                errorMessage = null
+            )
         }
     }
 
@@ -52,8 +68,11 @@ class LoginViewModel(
                             )
                         }
                     } else {
+                        val playersForClub = PlayerDirectory.players
                         updateState {
                             copy(
+                                selectedClubKey = ActiveClub.current.key,
+                                players = playersForClub,
                                 selectedPlayer = session.playerName,
                                 passwordInput = "",
                                 isLoading = false,
