@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
@@ -24,16 +23,16 @@ import org.jetbrains.compose.resources.stringResource
 fun PollHostRunningScreen(
     timeLeftSeconds: Int,
     isEndLoading: Boolean,
-    onEndPoll: () -> Unit
+    onEndPoll: () -> Unit,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = stringResource(Res.string.poll_host_running, timeLeftSeconds),
             style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
@@ -46,8 +45,7 @@ fun PollHostRunningScreen(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.poll_end_now),
             enabled = !isEndLoading,
-            onClick = onEndPoll
+            onClick = onEndPoll,
         )
     }
 }
-

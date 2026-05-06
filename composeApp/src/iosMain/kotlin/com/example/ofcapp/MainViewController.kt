@@ -6,21 +6,22 @@ import com.example.ofcapp.di.appModule
 import org.koin.core.context.startKoin
 
 // Guarantee Koin initialization before any Composables are rendered
-private val koinInitialized: Boolean = run {
-    try {
-        startKoin {
-            modules(appModule)
+private val koinInitialized: Boolean =
+    run {
+        try {
+            startKoin {
+                modules(appModule)
+            }
+            true
+        } catch (e: Exception) {
+            // Koin already started, that's fine
+            true
         }
-        true
-    } catch (e: Exception) {
-        // Koin already started, that's fine
-        true
     }
-}
 
-fun MainViewController() = ComposeUIViewController {
+fun mainViewController() = ComposeUIViewController {
     // Ensure Koin is initialized before rendering
     @Suppress("UNUSED_VARIABLE")
-    val _koinReady = koinInitialized
+    val koinReady = koinInitialized
     App()
 }

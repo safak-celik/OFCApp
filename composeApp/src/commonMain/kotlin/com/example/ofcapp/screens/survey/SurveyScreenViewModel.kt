@@ -1,16 +1,16 @@
 package com.example.ofcapp.screens.survey
 
 import androidx.lifecycle.viewModelScope
-import com.example.ofcapp.User.User
-import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.LoginRepository
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.firebase.EndPollUseCase
-import com.example.ofcapp.firebase.HasUserVotedUseCase
-import com.example.ofcapp.firebase.IsCurrentUserHostUseCase
-import com.example.ofcapp.firebase.ObservePollStateUseCase
-import com.example.ofcapp.firebase.SubmitRatingsUseCase
+import com.example.ofcapp.usecases.EndPollUseCase
+import com.example.ofcapp.usecases.HasUserVotedUseCase
+import com.example.ofcapp.usecases.IsCurrentUserHostUseCase
+import com.example.ofcapp.usecases.ObservePollStateUseCase
+import com.example.ofcapp.usecases.SubmitRatingsUseCase
+import com.example.ofcapp.user.User
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -23,9 +23,8 @@ class SurveyScreenViewModel(
     private val endPollUseCase: EndPollUseCase,
     private val hasUserVotedUseCase: HasUserVotedUseCase,
     private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase,
-    initialState: SurveyScreenViewState = SurveyScreenViewState.empty()
+    initialState: SurveyScreenViewState = SurveyScreenViewState.empty(),
 ) : BaseViewModel<SurveyScreenViewState, SurveyScreenEvent>(initialState = initialState) {
-
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
     private var loggedInPlayerName: String? = LoginSessionStore.currentSession?.playerName
@@ -46,7 +45,10 @@ class SurveyScreenViewModel(
         }
     }
 
-    private fun updateRating(playerName: String, rating: Int) {
+    private fun updateRating(
+        playerName: String,
+        rating: Int,
+    ) {
         if (playerName == loggedInPlayerName) return
 
         updateState {
@@ -68,36 +70,44 @@ class SurveyScreenViewModel(
         }
     }
 
-    private fun buildSurveyUsers(participantNames: List<String>, excludedPlayer: String?): List<User> {
+    private fun buildSurveyUsers(
+        participantNames: List<String>,
+        excludedPlayer: String?,
+    ): List<User> {
         return participantNames
             .filterNot { it == excludedPlayer }
             .map { playerName ->
                 User(
                     hostUser = PlayerDirectory.isHost(playerName),
                     name = playerName,
-                    rating = 0
+                    rating = 0,
                 )
             }
     }
 
-    private fun syncUsersForAllowedParticipants(participantNames: List<String>, isVotingActive: Boolean) {
-        val normalizedParticipants = participantNames
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .distinct()
+    private fun syncUsersForAllowedParticipants(
+        participantNames: List<String>,
+        isVotingActive: Boolean,
+    ) {
+        val normalizedParticipants =
+            participantNames
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .distinct()
 
         val users = buildSurveyUsers(normalizedParticipants, loggedInPlayerName)
         val validNames = users.mapTo(mutableSetOf()) { it.name }
-        val isEligible = !isVotingActive || (
-            loggedInPlayerName != null && loggedInPlayerName in normalizedParticipants
-        )
+        val isEligible =
+            !isVotingActive || (
+                loggedInPlayerName != null && loggedInPlayerName in normalizedParticipants
+                )
 
         updateState {
             copy(
                 users = users,
                 allowedParticipantNames = normalizedParticipants,
                 isCurrentUserEligibleForCurrentPoll = isEligible,
-                currentRatings = currentRatings.filterKeys { key -> key in validNames }
+                currentRatings = currentRatings.filterKeys { key -> key in validNames },
             )
         }
     }
@@ -110,7 +120,7 @@ class SurveyScreenViewModel(
                     updateState {
                         copy(
                             isCurrentUserHost = isHost,
-                            isHostStatusResolved = true
+                            isHostStatusResolved = true,
                         )
                     }
                 }
@@ -118,7 +128,7 @@ class SurveyScreenViewModel(
                     updateState {
                         copy(
                             isCurrentUserHost = false,
-                            isHostStatusResolved = true
+                            isHostStatusResolved = true,
                         )
                     }
                 }
@@ -145,12 +155,13 @@ class SurveyScreenViewModel(
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
                                     isCurrentUserEligibleForCurrentPoll = isEligible,
-                                    currentRatings = if (isNewRound) {
+                                    currentRatings =
+                                    if (isNewRound) {
                                         emptyMap()
                                     } else {
                                         currentRatings.filterKeys { key -> key in validNames }
                                     },
-                                    snackbarMessage = null
+                                    snackbarMessage = null,
                                 )
                             }
                             resolveHasUserVoted()
@@ -170,7 +181,7 @@ class SurveyScreenViewModel(
                                     timeLeftSeconds = 0,
                                     currentRatings = currentRatings.filterKeys { key -> key in validNames },
                                     isSubmitLoading = false,
-                                    isEndLoading = false
+                                    isEndLoading = false,
                                 )
                             }
                             voteStatusJob?.cancel()
@@ -182,7 +193,7 @@ class SurveyScreenViewModel(
                             copy(
                                 isSubmitLoading = false,
                                 isEndLoading = false,
-                                snackbarMessage = throwable.message ?: "Unbekannter Fehler"
+                                snackbarMessage = throwable.message ?: "Unbekannter Fehler",
                             )
                         }
                     }
@@ -193,55 +204,57 @@ class SurveyScreenViewModel(
     private fun resolveHasUserVoted() {
         voteStatusJob?.cancel()
 
-        voteStatusJob = viewModelScope.launch {
-            val result = hasUserVotedUseCase()
-            result
-                .onSuccess { hasVoted ->
-                    updateState {
-                        copy(
-                            hasUserVoted = hasVoted,
-                            isVoteStatusResolved = true
-                        )
+        voteStatusJob =
+            viewModelScope.launch {
+                val result = hasUserVotedUseCase()
+                result
+                    .onSuccess { hasVoted ->
+                        updateState {
+                            copy(
+                                hasUserVoted = hasVoted,
+                                isVoteStatusResolved = true,
+                            )
+                        }
                     }
-                }
-                .onFailure {
-                    updateState {
-                        copy(
-                            hasUserVoted = true,
-                            isVoteStatusResolved = true,
-                            snackbarMessage = "Vote-Status konnte nicht geladen werden."
-                        )
+                    .onFailure {
+                        updateState {
+                            copy(
+                                hasUserVoted = true,
+                                isVoteStatusResolved = true,
+                                snackbarMessage = "Vote-Status konnte nicht geladen werden.",
+                            )
+                        }
                     }
-                }
-        }
+            }
     }
 
     private fun startLocalCountdown(endTimeMs: Long) {
         countdownJob?.cancel()
 
-        countdownJob = viewModelScope.launch {
-            while (true) {
-                val nowMs = Clock.System.now().toEpochMilliseconds()
-                val remainingMs = endTimeMs - nowMs
+        countdownJob =
+            viewModelScope.launch {
+                while (true) {
+                    val nowMs = Clock.System.now().toEpochMilliseconds()
+                    val remainingMs = endTimeMs - nowMs
 
-                if (remainingMs > 0) {
-                    updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
-                    delay(1000)
-                } else {
-                    updateState {
-                        copy(
-                            timeLeftSeconds = 0,
-                            isSubmitLoading = false
-                        )
-                    }
+                    if (remainingMs > 0) {
+                        updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
+                        delay(1000)
+                    } else {
+                        updateState {
+                            copy(
+                                timeLeftSeconds = 0,
+                                isSubmitLoading = false,
+                            )
+                        }
 
-                    if (state.isCurrentUserHost) {
-                        endPollAsHost(autoTriggered = true)
+                        if (state.isCurrentUserHost) {
+                            endPollAsHost(autoTriggered = true)
+                        }
+                        break
                     }
-                    break
                 }
             }
-        }
     }
 
     private fun submitRatings() {
@@ -249,7 +262,7 @@ class SurveyScreenViewModel(
             updateState {
                 copy(
                     isSubmitLoading = false,
-                    snackbarMessage = "Die Abstimmungszeit ist abgelaufen. Nicht abgesendete Bewertungen zählen nicht."
+                    snackbarMessage = "Die Abstimmungszeit ist abgelaufen. Nicht abgesendete Bewertungen zählen nicht.",
                 )
             }
             return
@@ -279,19 +292,20 @@ class SurveyScreenViewModel(
         updateState {
             copy(
                 isSubmitLoading = true,
-                snackbarMessage = null
+                snackbarMessage = null,
             )
         }
 
         viewModelScope.launch {
-            val ratingsWithoutSelf = state.currentRatings
-                .filterKeys { ratedPlayer -> ratedPlayer != loggedInPlayerName }
+            val ratingsWithoutSelf =
+                state.currentRatings
+                    .filterKeys { ratedPlayer -> ratedPlayer != loggedInPlayerName }
 
             if (ratingsWithoutSelf.isEmpty()) {
                 updateState {
                     copy(
                         isSubmitLoading = false,
-                        snackbarMessage = "Bitte bewerte mindestens einen anderen Spieler."
+                        snackbarMessage = "Bitte bewerte mindestens einen anderen Spieler.",
                     )
                 }
                 return@launch
@@ -306,7 +320,7 @@ class SurveyScreenViewModel(
                             isVoteStatusResolved = true,
                             isSubmitLoading = false,
                             snackbarMessage = "Bewertungen gespeichert",
-                            navigationTarget = SurveyNavigationTarget.SUMMARY_SCREEN
+                            navigationTarget = SurveyNavigationTarget.SUMMARY_SCREEN,
                         )
                     }
                 }
@@ -314,7 +328,7 @@ class SurveyScreenViewModel(
                     updateState {
                         copy(
                             isSubmitLoading = false,
-                            snackbarMessage = throwable.message ?: "Bewertungen konnten nicht gespeichert werden."
+                            snackbarMessage = throwable.message ?: "Bewertungen konnten nicht gespeichert werden.",
                         )
                     }
                 }
@@ -332,7 +346,7 @@ class SurveyScreenViewModel(
         updateState {
             copy(
                 isEndLoading = true,
-                snackbarMessage = null
+                snackbarMessage = null,
             )
         }
 
@@ -344,7 +358,7 @@ class SurveyScreenViewModel(
                         copy(
                             isEndLoading = false,
                             snackbarMessage = if (autoTriggered) null else "Umfrage beendet",
-                            navigationTarget = SurveyNavigationTarget.SUMMARY_SCREEN
+                            navigationTarget = SurveyNavigationTarget.SUMMARY_SCREEN,
                         )
                     }
                 }
@@ -352,7 +366,7 @@ class SurveyScreenViewModel(
                     updateState {
                         copy(
                             isEndLoading = false,
-                            snackbarMessage = throwable.message ?: "Umfrage konnte nicht beendet werden."
+                            snackbarMessage = throwable.message ?: "Umfrage konnte nicht beendet werden.",
                         )
                     }
                 }

@@ -8,13 +8,16 @@ enum class PotdAction {
     START_POTD,
     SUBMIT_VOTE,
     OBSERVE_POTD,
-    END_POTD
+    END_POTD,
 }
 
 sealed interface PotdActionState {
     data object Idle : PotdActionState
+
     data class Loading(val action: PotdAction) : PotdActionState
+
     data class Success(val action: PotdAction) : PotdActionState
+
     data class Failure(val action: PotdAction, val message: String) : PotdActionState
 }
 
@@ -32,7 +35,7 @@ data class PotdViewState(
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
     val actionState: PotdActionState = PotdActionState.Idle,
-    val lastErrorMessage: String? = null
+    val lastErrorMessage: String? = null,
 ) : BaseViewState {
     val isCurrentUserSelectedParticipant: Boolean
         get() = currentPlayerName.isNotBlank() && currentPlayerName in selectedParticipants
@@ -40,4 +43,3 @@ data class PotdViewState(
     val canSubmitVote: Boolean
         get() = selectedCandidate != null && !hasUserVoted && isCurrentUserSelectedParticipant
 }
-

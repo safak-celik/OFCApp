@@ -29,5 +29,3 @@ class FirebaseAppConfigService : AppConfigService {
         private val REMOTE_CONFIG_FETCH_INTERVAL = 3.hours
     }
 }
-
-

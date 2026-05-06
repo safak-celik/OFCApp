@@ -26,36 +26,39 @@ fun SurveyThankYouScreen(
     hasUserVoted: Boolean,
 ) {
     Text(
-        text = if (hasUserVoted) {
+        text =
+        if (hasUserVoted) {
             stringResource(Res.string.survey_thank_you_title)
         } else {
             stringResource(Res.string.survey_vote_expired_title)
         },
         style = MaterialTheme.typography.headlineMedium,
         fontWeight = FontWeight.Bold,
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
     )
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
     Text(
-        text = if (hasUserVoted) {
+        text =
+        if (hasUserVoted) {
             stringResource(Res.string.survey_thank_you_saved)
         } else {
             stringResource(Res.string.survey_vote_expired_desc)
         },
         style = MaterialTheme.typography.bodyLarge,
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
     )
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
     if (isVotingActive) {
         Text(
-            text = stringResource(
+            text =
+            stringResource(
                 Res.string.survey_thank_you_time_left,
-                timeLeftSeconds.coerceAtLeast(0)
+                timeLeftSeconds.coerceAtLeast(0),
             ),
             style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
     }
@@ -63,9 +66,8 @@ fun SurveyThankYouScreen(
     Text(
         if (isVotingActive) stringResource(Res.string.survey_thank_you_wait) else stringResource(Res.string.survey_thank_you_ended),
         style = MaterialTheme.typography.bodyMedium,
-        textAlign = TextAlign.Center
+        textAlign = TextAlign.Center,
     )
 
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingL))
 }
-

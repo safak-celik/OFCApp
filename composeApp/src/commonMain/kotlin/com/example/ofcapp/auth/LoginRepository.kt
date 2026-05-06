@@ -10,7 +10,12 @@ import kotlin.time.Clock
 
 interface LoginRepository {
     suspend fun restoreSession(): Result<LoginSession?>
-    suspend fun login(playerName: String, password: String): Result<LoginSession>
+
+    suspend fun login(
+        playerName: String,
+        password: String,
+    ): Result<LoginSession>
+
     suspend fun logout(): Result<Unit>
 }
 
@@ -52,39 +57,45 @@ class FirebaseLoginRepository : LoginRepository {
             }
         }
 
-        val session = LoginSession(
-            playerName = playerName,
-            isHost = isHost,
-            clubKey = resolvedClub.key
-        )
+        val session =
+            LoginSession(
+                playerName = playerName,
+                isHost = isHost,
+                clubKey = resolvedClub.key,
+            )
         LoginSessionStore.currentSession = session
         session
     }
 
-    override suspend fun login(playerName: String, password: String): Result<LoginSession> = runCatching {
+    override suspend fun login(
+        playerName: String,
+        password: String,
+    ): Result<LoginSession> = runCatching {
         require(playerName.trim().isNotEmpty()) { "Unbekannter Nutzer." }
 
-        val expectedPassword = PlayerDirectory.passwordFor(playerName)
-            ?: throw IllegalStateException("Kein Passwort für $playerName hinterlegt. Bitte Host kontaktieren.")
+        val expectedPassword =
+            PlayerDirectory.passwordFor(playerName)
+                ?: throw IllegalStateException("Kein Passwort für $playerName hinterlegt. Bitte Host kontaktieren.")
 
         require(password == expectedPassword) {
             "Falsches Kennwort für $playerName."
         }
 
         val userId = ensureUserId()
-        val session = LoginSession(
-            playerName = playerName,
-            isHost = PlayerDirectory.isHost(playerName),
-            clubKey = ActiveClub.current.key
-        )
+        val session =
+            LoginSession(
+                playerName = playerName,
+                isHost = PlayerDirectory.isHost(playerName),
+                clubKey = ActiveClub.current.key,
+            )
 
         sessions.document(userId).set(
             mapOf(
                 "playerName" to session.playerName,
                 "isHost" to session.isHost,
                 "clubId" to activeClubId,
-                "updatedAt" to Clock.System.now().toEpochMilliseconds()
-            )
+                "updatedAt" to Clock.System.now().toEpochMilliseconds(),
+            ),
         )
 
         LoginSessionStore.currentSession = session
@@ -92,15 +103,19 @@ class FirebaseLoginRepository : LoginRepository {
     }
 
     override suspend fun logout(): Result<Unit> = runCatching {
-        val userId = auth.currentUser?.uid
-            ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
+        val userId =
+            auth.currentUser?.uid
+                ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
 
         sessions.document(userId).delete()
         LoginSessionStore.currentSession = null
         ActiveClub.resetToDefault()
     }
 
-    private fun resolveClubForSession(playerName: String, sessionClubId: String): ClubDefinition? {
+    private fun resolveClubForSession(
+        playerName: String,
+        sessionClubId: String,
+    ): ClubDefinition? {
         if (playerName.isBlank()) return null
 
         ClubCatalog.findByKey(sessionClubId)
@@ -117,4 +132,3 @@ class FirebaseLoginRepository : LoginRepository {
             ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
     }
 }
-

@@ -7,7 +7,6 @@ package com.example.ofcapp.firebase
  * wenn ein stabiler oberer Bewertungs-Cluster vorhanden ist.
  */
 object RatingOutlierPolicy {
-
     fun detectInvalidEntryKeys(entries: List<PlayerRatingEntry>): Set<String> {
         if (entries.isEmpty()) return emptySet()
 
@@ -50,9 +49,7 @@ object RatingOutlierPolicy {
             .map { entryKey(it) }
     }
 
-    private fun detectExtremeLowOutlierForThreeVotes(
-        pollEntries: List<PlayerRatingEntry>
-    ): List<String> {
+    private fun detectExtremeLowOutlierForThreeVotes(pollEntries: List<PlayerRatingEntry>): List<String> {
         val sortedByRating = pollEntries.sortedByDescending { it.rating }
         val high1 = sortedByRating[0]
         val high2 = sortedByRating[1]

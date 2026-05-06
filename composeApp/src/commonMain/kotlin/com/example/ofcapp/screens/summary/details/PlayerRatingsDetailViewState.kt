@@ -1,8 +1,11 @@
 package com.example.ofcapp.screens.summary.details
 
 import com.example.ofcapp.base.BaseViewState
+
 enum class PlayerTrendDirection {
-    UP, FLAT, DOWN
+    UP,
+    FLAT,
+    DOWN,
 }
 
 data class IndividualRatingUi(
@@ -59,7 +62,7 @@ data class PlayerRatingsDetailViewState(
                 monthGroups = emptyList(),
                 isLoading = false,
                 errorMessage = null,
-                showInfoInvalidBottomSheet = false
+                showInfoInvalidBottomSheet = false,
             )
         }
     }

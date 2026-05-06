@@ -22,24 +22,23 @@ import org.jetbrains.compose.resources.stringResource
 fun PollVoteSubmittedWaitingScreen() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             stringResource(Res.string.poll_submit_success_title),
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
         Text(
             stringResource(Res.string.poll_submit_success_desc),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         Text(
             stringResource(Res.string.poll_submit_wait_desc),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
     }
 }
-

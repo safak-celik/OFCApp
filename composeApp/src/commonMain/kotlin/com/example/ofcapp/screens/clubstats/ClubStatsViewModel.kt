@@ -6,9 +6,8 @@ import kotlinx.coroutines.launch
 
 class ClubStatsViewModel(
     private val repository: ClubStatsRepository,
-    initialState: ClubStatsViewState = ClubStatsViewState.empty()
+    initialState: ClubStatsViewState = ClubStatsViewState.empty(),
 ) : BaseViewModel<ClubStatsViewState, ClubStatsEvent>(initialState = initialState) {
-
     init {
         loadStats()
     }
@@ -30,7 +29,7 @@ class ClubStatsViewModel(
                         copy(
                             stats = stats,
                             isLoading = false,
-                            errorMessage = null
+                            errorMessage = null,
                         )
                     }
                 }
@@ -39,7 +38,7 @@ class ClubStatsViewModel(
                         copy(
                             stats = null,
                             isLoading = false,
-                            errorMessage = throwable.message ?: "Otis-Pro-Club-Statistiken konnten nicht geladen werden."
+                            errorMessage = throwable.message ?: "Otis-Pro-Club-Statistiken konnten nicht geladen werden.",
                         )
                     }
                 }

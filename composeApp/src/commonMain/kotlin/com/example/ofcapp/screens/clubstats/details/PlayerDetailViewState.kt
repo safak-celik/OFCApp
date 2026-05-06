@@ -7,7 +7,7 @@ data class PlayerDetailViewState(
     val playerName: String,
     val playerStats: ClubPlayerStats?,
     val isLoading: Boolean,
-    val errorMessage: String?
+    val errorMessage: String?,
 ) : BaseViewState {
     companion object {
         fun empty(playerName: String): PlayerDetailViewState {
@@ -15,9 +15,8 @@ data class PlayerDetailViewState(
                 playerName = playerName,
                 playerStats = null,
                 isLoading = false,
-                errorMessage = null
+                errorMessage = null,
             )
         }
     }
 }
-

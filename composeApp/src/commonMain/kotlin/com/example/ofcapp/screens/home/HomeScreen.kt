@@ -47,7 +47,7 @@ fun HomeScreen(
     onLogout: () -> Unit,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
-    loginViewModel: LoginViewModel
+    loginViewModel: LoginViewModel,
 ) {
     val pollState = pollViewModel.state
     val potdState = potdViewModel.state
@@ -66,55 +66,58 @@ fun HomeScreen(
         containerColor = Color.White,
         topBar = {
             CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
                 ),
-                title = { Text(stringResource(Res.string.app_name)) }
+                title = { Text(stringResource(Res.string.app_name)) },
             )
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = DimensionsImplementation.spacing.spacingM),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.Center,
             ) {
                 Text(
                     text = stringResource(Res.string.home_welcome, playerName),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingL)
+                    modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingL),
                 )
 
                 PrimaryButton(
-                    text = if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
+                    text =
+                    if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
                         stringResource(Res.string.home_start_poll)
                     } else {
                         stringResource(Res.string.home_join_poll)
                     },
                     onClick = onNavigateToPoll,
                     enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
-
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
                 PrimaryButton(
-                    text = if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
+                    text =
+                    if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
                         stringResource(Res.string.home_start_potd)
                     } else {
                         stringResource(Res.string.home_join_potd)
                     },
                     onClick = onNavigateToPotd,
                     enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
             Spacer(modifier = Modifier.weight(1f))
@@ -123,7 +126,7 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.common_logout),
                 onClick = handleLogout,
-                enabled = true
+                enabled = true,
             )
         }
     }

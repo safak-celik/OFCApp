@@ -13,16 +13,16 @@ fun SecondaryButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-
     Box(modifier = Modifier.wrapContentSize()) {
-        val buttonColors = ButtonColors(
-            contentColor = Color.Black,
-            backgroundColor = Color.Transparent,
-            disabledContentColor = Color.Black,
-            disabledBackgroundColor = Color.LightGray,
-            pressedBackgroundColor = Color.LightGray,
-            borderColor = Color.Black
-        )
+        val buttonColors =
+            ButtonColors(
+                contentColor = Color.Black,
+                backgroundColor = Color.Transparent,
+                disabledContentColor = Color.Black,
+                disabledBackgroundColor = Color.LightGray,
+                pressedBackgroundColor = Color.LightGray,
+                borderColor = Color.Black,
+            )
         BasicButton(
             modifier = modifier,
             text = text,

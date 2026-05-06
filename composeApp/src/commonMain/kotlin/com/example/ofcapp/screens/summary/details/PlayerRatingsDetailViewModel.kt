@@ -2,10 +2,10 @@ package com.example.ofcapp.screens.summary.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.firebase.LoadPlayerPotdTitlesCountUseCase
-import com.example.ofcapp.firebase.LoadPlayerRatingsUseCase
 import com.example.ofcapp.firebase.PlayerRatingEntry
 import com.example.ofcapp.firebase.RatingOutlierPolicy
+import com.example.ofcapp.usecases.LoadPlayerPotdTitlesCountUseCase
+import com.example.ofcapp.usecases.LoadPlayerRatingsUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -18,11 +18,10 @@ class PlayerRatingsDetailViewModel(
     private val playerName: String,
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
     private val loadPlayerPotdTitlesCountUseCase: LoadPlayerPotdTitlesCountUseCase,
-    initialState: PlayerRatingsDetailViewState = PlayerRatingsDetailViewState.empty(playerName)
+    initialState: PlayerRatingsDetailViewState = PlayerRatingsDetailViewState.empty(playerName),
 ) : BaseViewModel<PlayerRatingsDetailViewState, PlayerRatingsDetailScreenEvent>(
-    initialState = initialState
+    initialState = initialState,
 ) {
-
     private data class RatedEntry(
         val entry: PlayerRatingEntry,
         val isValid: Boolean,
@@ -61,7 +60,7 @@ class PlayerRatingsDetailViewModel(
             copy(
                 playerName = playerName,
                 isLoading = true,
-                errorMessage = null
+                errorMessage = null,
             )
         }
 
@@ -74,20 +73,26 @@ class PlayerRatingsDetailViewModel(
             val potdTitlesResult = potdDeferred.await()
             result
                 .onSuccess { entries ->
-                    val expandedMonthKeys = state.monthGroups
-                        .filter { it.isExpanded }
-                        .map { it.monthKey }
-                        .toSet()
+                    val expandedMonthKeys =
+                        state.monthGroups
+                            .filter { it.isExpanded }
+                            .map { it.monthKey }
+                            .toSet()
                     val ratedEntries = markInvalidOutliers(entries)
                     val validEntries = ratedEntries.filter { it.isValid }
-                    val pollCount = entries
-                        .map { it.pollId }
-                        .filter { it.isNotBlank() }
-                        .distinct()
-                        .size
+                    val pollCount =
+                        entries
+                            .map { it.pollId }
+                            .filter { it.isNotBlank() }
+                            .distinct()
+                            .size
                     val averageRatingOverall =
-                        if (validEntries.isEmpty()) 0.0 else validEntries.map { it.entry.rating }
-                            .average()
+                        if (validEntries.isEmpty()) {
+                            0.0
+                        } else {
+                            validEntries.map { it.entry.rating }
+                                .average()
+                        }
                     val potdTitleCount = potdTitlesResult.getOrDefault(0)
                     updateState {
                         copy(
@@ -98,13 +103,14 @@ class PlayerRatingsDetailViewModel(
                             pollCount = pollCount,
                             potdTitleCount = potdTitleCount,
                             averageRatingOverall = averageRatingOverall,
-                            trend = calculateTrend(
+                            trend =
+                            calculateTrend(
                                 validEntries.map { it.entry },
-                                averageRatingOverall
+                                averageRatingOverall,
                             ),
                             monthGroups = buildMonthGroups(ratedEntries, expandedMonthKeys),
                             isLoading = false,
-                            errorMessage = null
+                            errorMessage = null,
                         )
                     }
                 }
@@ -114,8 +120,9 @@ class PlayerRatingsDetailViewModel(
                             playerName = playerName,
                             isLoading = false,
                             monthGroups = emptyList(),
-                            errorMessage = throwable.message
-                                ?: "Spielerbewertungen konnten nicht geladen werden."
+                            errorMessage =
+                            throwable.message
+                                ?: "Spielerbewertungen konnten nicht geladen werden.",
                         )
                     }
                 }
@@ -125,42 +132,46 @@ class PlayerRatingsDetailViewModel(
     private fun toggleMonthGroup(monthKey: String) {
         updateState {
             copy(
-                monthGroups = monthGroups.map { group ->
+                monthGroups =
+                monthGroups.map { group ->
                     if (group.monthKey == monthKey) {
                         group.copy(isExpanded = !group.isExpanded)
                     } else {
                         group
                     }
-                }
+                },
             )
         }
     }
 
     private fun buildMonthGroups(
         entries: List<RatedEntry>,
-        expandedMonthKeys: Set<String>
+        expandedMonthKeys: Set<String>,
     ): List<PlayerRatingsMonthGroupUi> {
-        val pollRatingsByPollId = entries
-            .groupBy { it.entry.pollId }
-            .mapValues { (_, pollEntries) ->
-                val pollRatings = pollEntries
-                    .map { pollEntry ->
-                        IndividualRatingUi(
-                            value = pollEntry.entry.rating,
-                            isValid = pollEntry.isValid
-                        )
-                    }
-                    .sortedByDescending { it.value }
+        val pollRatingsByPollId =
+            entries
+                .groupBy { it.entry.pollId }
+                .mapValues { (_, pollEntries) ->
+                    val pollRatings =
+                        pollEntries
+                            .map { pollEntry ->
+                                IndividualRatingUi(
+                                    value = pollEntry.entry.rating,
+                                    isValid = pollEntry.isValid,
+                                )
+                            }
+                            .sortedByDescending { it.value }
 
-                val validPollRatings = pollRatings
-                    .filter { it.isValid }
-                    .map { it.value }
+                    val validPollRatings =
+                        pollRatings
+                            .filter { it.isValid }
+                            .map { it.value }
 
-                PollRatingsUi(
-                    ratings = pollRatings,
-                    average = if (validPollRatings.isEmpty()) 0.0 else validPollRatings.average()
-                )
-            }
+                    PollRatingsUi(
+                        ratings = pollRatings,
+                        average = if (validPollRatings.isEmpty()) 0.0 else validPollRatings.average(),
+                    )
+                }
 
         return entries
             .groupBy { resolveMonthKey(it.entry.createdAtMs) }
@@ -168,8 +179,12 @@ class PlayerRatingsDetailViewModel(
                 val sortedEntries = monthEntries.sortedByDescending { it.entry.createdAtMs }
                 val validMonthEntries = monthEntries.filter { it.isValid }
                 val avg =
-                    if (validMonthEntries.isEmpty()) 0.0 else validMonthEntries.map { it.entry.rating }
-                        .average()
+                    if (validMonthEntries.isEmpty()) {
+                        0.0
+                    } else {
+                        validMonthEntries.map { it.entry.rating }
+                            .average()
+                    }
 
                 PlayerRatingsMonthGroupUi(
                     monthKey = monthKey,
@@ -177,7 +192,8 @@ class PlayerRatingsDetailViewModel(
                     averageLabel = formatAverageLabel(avg),
                     count = monthEntries.size,
                     isExpanded = expandedMonthKeys.contains(monthKey),
-                    entries = sortedEntries.mapIndexed { index, entry ->
+                    entries =
+                    sortedEntries.mapIndexed { index, entry ->
                         val nextEntry = sortedEntries.getOrNull(index + 1)
                         val pollRatingsUi = pollRatingsByPollId[entry.entry.pollId]
                         PlayerRatingEntryUi(
@@ -186,20 +202,22 @@ class PlayerRatingsDetailViewModel(
                             ratingLabel = "${entry.entry.rating}/10",
                             // Divider nur zwischen zwei unterschiedlichen Umfragen anzeigen.
                             showDividerBelow = nextEntry != null && nextEntry.entry.pollId != entry.entry.pollId,
-                            ratings = pollRatingsUi?.ratings
+                            ratings =
+                            pollRatingsUi?.ratings
                                 ?: listOf(
                                     IndividualRatingUi(
                                         value = entry.entry.rating,
-                                        isValid = entry.isValid
-                                    )
+                                        isValid = entry.isValid,
+                                    ),
                                 ),
-                            average = pollRatingsUi?.average
+                            average =
+                            pollRatingsUi?.average
                                 ?: if (entry.isValid) entry.entry.rating.toDouble() else 0.0,
                             isValid = entry.isValid,
-                            invalidReason = entry.invalidReason
+                            invalidReason = entry.invalidReason,
                         )
                     },
-                    sortOrder = monthSortOrder(monthKey)
+                    sortOrder = monthSortOrder(monthKey),
                 )
             }
             .sortedByDescending { it.sortOrder }
@@ -227,7 +245,7 @@ class PlayerRatingsDetailViewModel(
                 RatedEntry(
                     entry = entry,
                     isValid = false,
-                    invalidReason = "Ausreißer - zählt nicht zur Gesamtwertung"
+                    invalidReason = "Ausreißer - zählt nicht zur Gesamtwertung",
                 )
             } else {
                 RatedEntry(entry = entry, isValid = true)
@@ -243,25 +261,27 @@ class PlayerRatingsDetailViewModel(
         if (epochMillis <= 0L) return "Unbekannt"
 
         return runCatching {
-            val dateTime = Instant.fromEpochMilliseconds(epochMillis)
-                .toLocalDateTime(TimeZone.of("Europe/Berlin"))
+            val dateTime =
+                Instant.fromEpochMilliseconds(epochMillis)
+                    .toLocalDateTime(TimeZone.of("Europe/Berlin"))
 
             val day = dateTime.day.toString()
-            val month = when (dateTime.month.number) {
-                1 -> "Januar"
-                2 -> "Februar"
-                3 -> "März"
-                4 -> "April"
-                5 -> "Mai"
-                6 -> "Juni"
-                7 -> "Juli"
-                8 -> "August"
-                9 -> "September"
-                10 -> "Oktober"
-                11 -> "November"
-                12 -> "Dezember"
-                else -> return@runCatching "Unbekannt"
-            }
+            val month =
+                when (dateTime.month.number) {
+                    1 -> "Januar"
+                    2 -> "Februar"
+                    3 -> "März"
+                    4 -> "April"
+                    5 -> "Mai"
+                    6 -> "Juni"
+                    7 -> "Juli"
+                    8 -> "August"
+                    9 -> "September"
+                    10 -> "Oktober"
+                    11 -> "November"
+                    12 -> "Dezember"
+                    else -> return@runCatching "Unbekannt"
+                }
             val year = dateTime.year
             val hour = dateTime.hour.toString().padStart(2, '0')
             val minute = dateTime.minute.toString().padStart(2, '0')
@@ -274,8 +294,9 @@ class PlayerRatingsDetailViewModel(
         if (epochMillis <= 0L) return "unknown"
 
         return runCatching {
-            val dateTime = Instant.fromEpochMilliseconds(epochMillis)
-                .toLocalDateTime(TimeZone.of("Europe/Berlin"))
+            val dateTime =
+                Instant.fromEpochMilliseconds(epochMillis)
+                    .toLocalDateTime(TimeZone.of("Europe/Berlin"))
             "${dateTime.year}-${dateTime.month.number.toString().padStart(2, '0')}"
         }.getOrElse { "unknown" }
     }
@@ -289,21 +310,22 @@ class PlayerRatingsDetailViewModel(
         val year = parts[0].toIntOrNull() ?: return "Unbekannter Monat"
         val month = parts[1].toIntOrNull() ?: return "Unbekannter Monat"
 
-        val monthName = when (month) {
-            1 -> "Januar"
-            2 -> "Februar"
-            3 -> "März"
-            4 -> "April"
-            5 -> "Mai"
-            6 -> "Juni"
-            7 -> "Juli"
-            8 -> "August"
-            9 -> "September"
-            10 -> "Oktober"
-            11 -> "November"
-            12 -> "Dezember"
-            else -> return "Unbekannter Monat"
-        }
+        val monthName =
+            when (month) {
+                1 -> "Januar"
+                2 -> "Februar"
+                3 -> "März"
+                4 -> "April"
+                5 -> "Mai"
+                6 -> "Juni"
+                7 -> "Juli"
+                8 -> "August"
+                9 -> "September"
+                10 -> "Oktober"
+                11 -> "November"
+                12 -> "Dezember"
+                else -> return "Unbekannter Monat"
+            }
 
         return "$monthName $year"
     }
@@ -320,7 +342,7 @@ class PlayerRatingsDetailViewModel(
 
     private fun calculateTrend(
         playerEntries: List<PlayerRatingEntry>,
-        overallAverage: Double
+        overallAverage: Double,
     ): PlayerTrendDirection? {
         if (playerEntries.size < 2) return null
 
@@ -332,5 +354,4 @@ class PlayerRatingsDetailViewModel(
             else -> PlayerTrendDirection.FLAT
         }
     }
-
 }

@@ -1,4 +1,4 @@
-package com.example.ofcapp.User
+package com.example.ofcapp.user
 
 data class User(
     val hostUser: Boolean,

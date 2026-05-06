@@ -18,7 +18,6 @@ internal fun ButtonText(
         contentColor = contentColor,
         modifier = modifier,
     )
-
 }
 
 @Composable

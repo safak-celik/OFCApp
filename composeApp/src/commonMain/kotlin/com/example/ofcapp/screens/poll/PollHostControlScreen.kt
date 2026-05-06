@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
@@ -30,16 +29,16 @@ fun PollHostControlScreen(
     totalParticipantsCount: Int,
     isResetLoading: Boolean,
     onOpenParticipantSelection: () -> Unit,
-    onResetRatings: () -> Unit
+    onResetRatings: () -> Unit,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(stringResource(Res.string.poll_wait_host_title), style = MaterialTheme.typography.headlineLarge)
         Text(
             stringResource(Res.string.poll_wait_host_desc),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
 
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
@@ -49,31 +48,35 @@ fun PollHostControlScreen(
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.poll_open_participant_selection),
-            onClick = onOpenParticipantSelection
+            onClick = onOpenParticipantSelection,
         )
 
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         Text(
-            text = stringResource(
+            text =
+            stringResource(
                 Res.string.poll_selected_count,
                 selectedParticipantsCount,
-                totalParticipantsCount
+                totalParticipantsCount,
             ),
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
         )
 
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
+        /**
+         * TODO for now disabled //!isResetLoading,
+         */
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = if (isResetLoading) {
+            text =
+            if (isResetLoading) {
                 stringResource(Res.string.poll_reset_loading)
             } else {
                 stringResource(Res.string.poll_reset_button)
             },
-            enabled = false,// TODO for now disabled //!isResetLoading,
-            onClick = onResetRatings
+            enabled = false,
+            onClick = onResetRatings,
         )
     }
 }
-

@@ -2,6 +2,12 @@ package com.example.ofcapp.firebase
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.usecases.EndPotdAsHostUseCase
+import com.example.ofcapp.usecases.HasUserVotedPotdUseCase
+import com.example.ofcapp.usecases.IsCurrentUserHostPotdUseCase
+import com.example.ofcapp.usecases.ObservePotdStateUseCase
+import com.example.ofcapp.usecases.StartPotdAsHostUseCase
+import com.example.ofcapp.usecases.SubmitPotdVoteUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -13,9 +19,9 @@ class PotdViewModel(
     private val observePotdStateUseCase: ObservePotdStateUseCase,
     private val endPotdAsHostUseCase: EndPotdAsHostUseCase,
     private val hasUserVotedPotdUseCase: HasUserVotedPotdUseCase,
-    private val isCurrentUserHostPotdUseCase: IsCurrentUserHostPotdUseCase
+    private val isCurrentUserHostPotdUseCase: IsCurrentUserHostPotdUseCase,
 ) : BaseViewModel<PotdViewState, PotdEvent>(
-    initialState = PotdViewState()
+    initialState = PotdViewState(),
 ) {
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
@@ -45,13 +51,14 @@ class PotdViewModel(
         if (normalizedName.isEmpty() || normalizedName !in state.availableParticipants) return
 
         updateState {
-            val updatedParticipants = if (normalizedName in selectedParticipants) {
-                selectedParticipants - normalizedName
-            } else {
-                (selectedParticipants + normalizedName)
-                    .distinct()
-                    .sortedBy { participant -> availableParticipants.indexOf(participant) }
-            }
+            val updatedParticipants =
+                if (normalizedName in selectedParticipants) {
+                    selectedParticipants - normalizedName
+                } else {
+                    (selectedParticipants + normalizedName)
+                        .distinct()
+                        .sortedBy { participant -> availableParticipants.indexOf(participant) }
+                }
             copy(selectedParticipants = updatedParticipants)
         }
     }
@@ -80,7 +87,7 @@ class PotdViewModel(
                     updateState {
                         copy(
                             isCurrentUserHost = isHost,
-                            isHostStatusResolved = true
+                            isHostStatusResolved = true,
                         )
                     }
                 }
@@ -88,7 +95,7 @@ class PotdViewModel(
                     updateState {
                         copy(
                             isCurrentUserHost = false,
-                            isHostStatusResolved = true
+                            isHostStatusResolved = true,
                         )
                     }
                 }
@@ -99,7 +106,7 @@ class PotdViewModel(
         updateState {
             copy(
                 actionState = PotdActionState.Idle,
-                lastErrorMessage = null
+                lastErrorMessage = null,
             )
         }
     }
@@ -119,7 +126,7 @@ class PotdViewModel(
             if (state.selectedParticipants.size < 2) {
                 updateFailureState(
                     PotdAction.START_POTD,
-                    IllegalStateException("Bitte wähle mindestens zwei Teilnehmer aus.")
+                    IllegalStateException("Bitte wähle mindestens zwei Teilnehmer aus."),
                 )
                 return@launch
             }
@@ -180,8 +187,9 @@ class PotdViewModel(
                 result
                     .onSuccess { session ->
                         if (session.isActive) {
-                            val candidates = session.selectedParticipants
-                                .filterNot { it == state.currentPlayerName }
+                            val candidates =
+                                session.selectedParticipants
+                                    .filterNot { it == state.currentPlayerName }
 
                             updateState {
                                 copy(
@@ -193,7 +201,7 @@ class PotdViewModel(
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
                                     actionState = PotdActionState.Success(PotdAction.OBSERVE_POTD),
-                                    lastErrorMessage = null
+                                    lastErrorMessage = null,
                                 )
                             }
                             resolveHasUserVoted()
@@ -210,7 +218,7 @@ class PotdViewModel(
                                     isVoteStatusResolved = true,
                                     timeLeftSeconds = 0,
                                     actionState = PotdActionState.Success(PotdAction.OBSERVE_POTD),
-                                    lastErrorMessage = null
+                                    lastErrorMessage = null,
                                 )
                             }
                             voteStatusJob?.cancel()
@@ -227,57 +235,59 @@ class PotdViewModel(
     private fun resolveHasUserVoted() {
         voteStatusJob?.cancel()
 
-        voteStatusJob = viewModelScope.launch {
-            val result = hasUserVotedPotdUseCase()
-            result
-                .onSuccess { hasVoted ->
-                    updateState {
-                        copy(
-                            hasUserVoted = hasVoted,
-                            isVoteStatusResolved = true
-                        )
+        voteStatusJob =
+            viewModelScope.launch {
+                val result = hasUserVotedPotdUseCase()
+                result
+                    .onSuccess { hasVoted ->
+                        updateState {
+                            copy(
+                                hasUserVoted = hasVoted,
+                                isVoteStatusResolved = true,
+                            )
+                        }
                     }
-                }
-                .onFailure {
-                    updateState {
-                        copy(
-                            hasUserVoted = true,
-                            isVoteStatusResolved = true
-                        )
+                    .onFailure {
+                        updateState {
+                            copy(
+                                hasUserVoted = true,
+                                isVoteStatusResolved = true,
+                            )
+                        }
                     }
-                }
-        }
+            }
     }
 
     private fun startLocalCountdown(endTimeMs: Long) {
         countdownJob?.cancel()
 
-        countdownJob = viewModelScope.launch {
-            while (true) {
-                val nowMs = Clock.System.now().toEpochMilliseconds()
-                val remainingMs = endTimeMs - nowMs
+        countdownJob =
+            viewModelScope.launch {
+                while (true) {
+                    val nowMs = Clock.System.now().toEpochMilliseconds()
+                    val remainingMs = endTimeMs - nowMs
 
-                if (remainingMs > 0) {
-                    updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
-                    delay(1000)
-                } else {
-                    updateState { copy(timeLeftSeconds = 0) }
+                    if (remainingMs > 0) {
+                        updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
+                        delay(1000)
+                    } else {
+                        updateState { copy(timeLeftSeconds = 0) }
 
-                    if (state.isCurrentUserHost) {
-                        val result = endPotdAsHostUseCase()
-                        handleResult(PotdAction.END_POTD, result)
+                        if (state.isCurrentUserHost) {
+                            val result = endPotdAsHostUseCase()
+                            handleResult(PotdAction.END_POTD, result)
+                        }
+                        break
                     }
-                    break
                 }
             }
-        }
     }
 
     private fun setLoading(action: PotdAction) {
         updateState {
             copy(
                 actionState = PotdActionState.Loading(action),
-                lastErrorMessage = null
+                lastErrorMessage = null,
             )
         }
     }
@@ -285,7 +295,7 @@ class PotdViewModel(
     private fun <T> handleResult(
         action: PotdAction,
         result: Result<T>,
-        onSuccess: (T) -> Unit = {}
+        onSuccess: (T) -> Unit = {},
     ) {
         result
             .onSuccess { value ->
@@ -293,7 +303,7 @@ class PotdViewModel(
                 updateState {
                     copy(
                         actionState = PotdActionState.Success(action),
-                        lastErrorMessage = null
+                        lastErrorMessage = null,
                     )
                 }
             }
@@ -302,14 +312,16 @@ class PotdViewModel(
             }
     }
 
-    private fun updateFailureState(action: PotdAction, throwable: Throwable) {
+    private fun updateFailureState(
+        action: PotdAction,
+        throwable: Throwable,
+    ) {
         val message = throwable.message ?: "Unbekannter Fehler"
         updateState {
             copy(
                 actionState = PotdActionState.Failure(action, message),
-                lastErrorMessage = message
+                lastErrorMessage = message,
             )
         }
     }
 }
-

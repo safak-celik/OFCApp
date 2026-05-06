@@ -35,9 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.PlayerSummaryBar
-import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PotdWinner
+import com.example.ofcapp.usecases.PotdWinner
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_empty_desc
 import ofcapp.composeapp.generated.resources.summary_empty_title
@@ -45,7 +44,6 @@ import ofcapp.composeapp.generated.resources.summary_info
 import ofcapp.composeapp.generated.resources.summary_loading
 import ofcapp.composeapp.generated.resources.summary_potd_none
 import ofcapp.composeapp.generated.resources.summary_potd_title
-import ofcapp.composeapp.generated.resources.summary_reload
 import ofcapp.composeapp.generated.resources.summary_title
 import org.jetbrains.compose.resources.stringResource
 
@@ -54,7 +52,7 @@ import org.jetbrains.compose.resources.stringResource
 fun SummaryScreen(
     currentPlayerName: String,
     onNavigateToPlayerDetails: (String) -> Unit,
-    viewModel: SummaryViewModel
+    viewModel: SummaryViewModel,
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
@@ -76,25 +74,28 @@ fun SummaryScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
                 ),
                 title = { Text(stringResource(Res.string.summary_title)) },
             )
-        }
+        },
     ) { padding ->
         PullToRefreshBox(
             state = pullToRefreshState,
             isRefreshing = isRefreshing,
             onRefresh = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
-                .padding(padding)
+                .padding(padding),
         ) {
             Column(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxSize()
-                    .padding(horizontal = DimensionsImplementation.spacing.spacingS)
+                    .padding(horizontal = DimensionsImplementation.spacing.spacingS),
             ) {
                 PotdWinnerBanner(winner = state.currentPotdWinner)
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
@@ -103,7 +104,7 @@ fun SummaryScreen(
                     state.isLoading && state.summaryEntries.isEmpty() -> {
                         Column(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             CircularProgressIndicator()
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
@@ -115,56 +116,52 @@ fun SummaryScreen(
                         Column(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                            verticalArrangement = Arrangement.Center,
                         ) {
                             Text(
                                 text = stringResource(Res.string.summary_empty_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
                             )
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                             Text(
                                 text = stringResource(Res.string.summary_empty_desc),
                                 style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
                             )
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
                             Spacer(modifier = Modifier.weight(1f))
-                            PrimaryButton(
-                                text = stringResource(Res.string.summary_reload),
-                                onClick = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
                         }
                     }
 
                     else -> {
                         LazyColumn(
                             contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
-                            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
+                            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                         ) {
                             item {
                                 Text(
                                     text = stringResource(Res.string.summary_info),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    textAlign = TextAlign.Center
+                                    textAlign = TextAlign.Center,
                                 )
                             }
                             // Nutze itemsIndexed statt items
                             itemsIndexed(
                                 items = state.summaryEntries,
-                                key = { _, summaryEntry -> summaryEntry.playerName }
+                                key = { _, summaryEntry -> summaryEntry.playerName },
                             ) { index, summaryEntry -> // Hier erhältst du den Index
                                 PlayerSummaryBar(
                                     summary = summaryEntry,
-                                    isHighlighted = summaryEntry.playerName.equals(
+                                    isHighlighted =
+                                    summaryEntry.playerName.equals(
                                         currentPlayerName,
-                                        ignoreCase = true
+                                        ignoreCase = true,
                                     ),
                                     onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) },
                                     // Da Indizes bei 0 starten, rechnest du für den "Platz" meist + 1
-                                    place = index + 1
+                                    place = index + 1,
                                 )
                             }
                         }
@@ -180,30 +177,31 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = Color(0xFF66BB6A).copy(alpha = 0.12f)
+        color = Color(0xFF66BB6A).copy(alpha = 0.12f),
     ) {
         Column(
-            modifier = Modifier.padding(
+            modifier =
+            Modifier.padding(
                 horizontal = DimensionsImplementation.spacing.spacingS,
-                vertical = DimensionsImplementation.spacing.spacingXS
+                vertical = DimensionsImplementation.spacing.spacingXS,
             ),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
             ) {
                 Icon(
                     imageVector = Icons.Default.EmojiEvents,
                     contentDescription = null,
-                    tint = Color(0xFFFFC107)
+                    tint = Color(0xFFFFC107),
                 )
                 Spacer(modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacing3XS))
                 Text(
                     text = stringResource(Res.string.summary_potd_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF66BB6A)
+                    color = Color(0xFF66BB6A),
                 )
             }
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
@@ -211,14 +209,8 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
                 text = winner?.playerName ?: stringResource(Res.string.summary_potd_none),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
     }
 }
-
-
-
-
-
-

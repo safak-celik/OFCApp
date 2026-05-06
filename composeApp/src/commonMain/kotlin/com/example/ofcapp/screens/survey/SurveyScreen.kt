@@ -51,7 +51,7 @@ fun SurveyScreen(
     onBack: () -> Unit,
     onNavigateToPollScreen: () -> Unit,
     onNavigateToSummaryScreen: () -> Unit,
-    viewModel: SurveyScreenViewModel
+    viewModel: SurveyScreenViewModel,
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
@@ -85,8 +85,9 @@ fun SurveyScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(stringResource(Res.string.poll_title)) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
                 ),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -97,24 +98,25 @@ fun SurveyScreen(
                     if (state.isCurrentUserHost && state.isVotingActive) {
                         TextButton(
                             onClick = { viewModel.onEvent(SurveyScreenEvent.EndPollAsHost) },
-                            enabled = !state.isEndLoading
+                            enabled = !state.isEndLoading,
                         ) {
                             Text(stringResource(Res.string.poll_end_action))
                         }
                     }
-                }
+                },
             )
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(
-                    horizontal = DimensionsImplementation.spacing.spacingS
+                    horizontal = DimensionsImplementation.spacing.spacingS,
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
         ) {
             if (state.navigationTarget == SurveyNavigationTarget.SUMMARY_SCREEN) {
                 CircularProgressIndicator()
@@ -130,13 +132,12 @@ fun SurveyScreen(
                     timeLeftSeconds = state.timeLeftSeconds,
                     hasUserVoted = state.hasUserVoted,
                 )
-            }
-            else if (!state.isCurrentUserEligibleForCurrentPoll) {
+            } else if (!state.isCurrentUserEligibleForCurrentPoll) {
                 Text(
                     text = stringResource(Res.string.poll_not_eligible_title),
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
                 )
 
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
@@ -144,18 +145,16 @@ fun SurveyScreen(
                 Text(
                     text = stringResource(Res.string.poll_not_eligible_desc),
                     style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
                 )
-            }
-            // --- ABSTIMMUNGS-FORM: Umfrage läuft und User hat noch nicht abgestimmt ---
-            else {
+            } else {
                 val timerColor =
                     if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
                 Text(
                     text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
                     style = MaterialTheme.typography.headlineMedium,
                     color = timerColor,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
 
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
@@ -163,7 +162,7 @@ fun SurveyScreen(
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
-                    contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+                    contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
                 ) {
                     items(state.users, key = { it.name }) { user ->
                         RatingCard(
@@ -173,10 +172,10 @@ fun SurveyScreen(
                                 viewModel.onEvent(
                                     SurveyScreenEvent.OnRatingChanged(
                                         playerName = user.name,
-                                        rating = newRating
-                                    )
+                                        rating = newRating,
+                                    ),
                                 )
-                            }
+                            },
                         )
                     }
                 }
@@ -192,7 +191,7 @@ fun SurveyScreen(
                     onClick = { viewModel.onEvent(SurveyScreenEvent.SubmitRatings) },
                     enabled = state.canSubmit,
                     text = stringResource(Res.string.survey_submit_button),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

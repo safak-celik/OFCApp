@@ -1,4 +1,4 @@
-package com.example.ofcapp.firebase
+package com.example.ofcapp.usecases
 
 import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
@@ -17,24 +17,34 @@ data class PotdSession(
     val isActive: Boolean,
     val endTimeMs: Long,
     val potdId: String,
-    val selectedParticipants: List<String>
+    val selectedParticipants: List<String>,
 )
 
 data class PotdWinner(
     val playerName: String,
     val potdId: String,
     val voteCount: Int,
-    val awardedAtMs: Long
+    val awardedAtMs: Long,
 )
 
 interface PotdRepository {
-    suspend fun startPotdAsHost(durationMs: Long, selectedParticipants: List<String>): Result<Long>
+    suspend fun startPotdAsHost(
+        durationMs: Long,
+        selectedParticipants: List<String>,
+    ): Result<Long>
+
     suspend fun submitVote(selectedPlayerName: String): Result<Unit>
+
     suspend fun endPotdAsHost(): Result<Unit>
+
     suspend fun hasUserVoted(): Result<Boolean>
+
     suspend fun isCurrentUserHost(): Result<Boolean>
+
     suspend fun loadCurrentWinner(): Result<PotdWinner?>
+
     suspend fun loadPlayerPotdTitlesCount(playerName: String): Result<Int>
+
     fun observePotdState(): Flow<Result<PotdSession>>
 }
 
@@ -49,7 +59,10 @@ class FirestorePotdRepository : PotdRepository {
     private val activeClubId: String
         get() = ActiveClub.current.firestoreId
 
-    override suspend fun startPotdAsHost(durationMs: Long, selectedParticipants: List<String>): Result<Long> = runCatching {
+    override suspend fun startPotdAsHost(
+        durationMs: Long,
+        selectedParticipants: List<String>,
+    ): Result<Long> = runCatching {
         require(isCurrentUserHostInternal()) { "Nur der Host darf 'Player of the Day' starten." }
 
         val normalizedParticipants = normalizeParticipants(selectedParticipants)
@@ -71,15 +84,15 @@ class FirestorePotdRepository : PotdRepository {
                 "endTime" to endTimeMs,
                 "potdId" to potdId,
                 "selectedParticipants" to normalizedParticipants,
-                "createdAt" to nowMs
-            )
+                "createdAt" to nowMs,
+            ),
         )
 
         roundsCollection.document(potdId).set(
             mapOf(
                 "createdAt" to nowMs,
-                "selectedParticipants" to normalizedParticipants
-            )
+                "selectedParticipants" to normalizedParticipants,
+            ),
         )
 
         endTimeMs
@@ -104,18 +117,19 @@ class FirestorePotdRepository : PotdRepository {
         require(normalizedSelectedPlayer != voterName) { "Du kannst dich nicht selbst wählen." }
 
         val potdId = resolvePotdId(pollSnapshot)
-        val voteDoc = roundsCollection
-            .document(potdId)
-            .collection("user_votes")
-            .document(userId)
+        val voteDoc =
+            roundsCollection
+                .document(potdId)
+                .collection("user_votes")
+                .document(userId)
 
         require(!voteDoc.get().exists) { "Du hast bereits abgestimmt." }
 
         voteDoc.set(
             mapOf(
                 "selectedPlayer" to normalizedSelectedPlayer,
-                "createdAt" to Clock.System.now().toEpochMilliseconds()
-            )
+                "createdAt" to Clock.System.now().toEpochMilliseconds(),
+            ),
         )
     }
 
@@ -142,10 +156,11 @@ class FirestorePotdRepository : PotdRepository {
         if (!isActive) return@runCatching false
 
         val potdId = resolvePotdId(snapshot)
-        val voteDoc = roundsCollection
-            .document(potdId)
-            .collection("user_votes")
-            .document(userId)
+        val voteDoc =
+            roundsCollection
+                .document(potdId)
+                .collection("user_votes")
+                .document(userId)
 
         voteDoc.get().exists
     }
@@ -166,7 +181,7 @@ class FirestorePotdRepository : PotdRepository {
             playerName = playerName,
             potdId = potdId,
             voteCount = runCatching { snapshot.get<Long>("voteCount") }.getOrDefault(0L).toInt(),
-            awardedAtMs = runCatching { snapshot.get<Long>("awardedAt") }.getOrDefault(0L)
+            awardedAtMs = runCatching { snapshot.get<Long>("awardedAt") }.getOrDefault(0L),
         )
     }
 
@@ -191,8 +206,8 @@ class FirestorePotdRepository : PotdRepository {
                             isActive = false,
                             endTimeMs = 0L,
                             potdId = "",
-                            selectedParticipants = emptyList()
-                        )
+                            selectedParticipants = emptyList(),
+                        ),
                     )
                 } else {
                     Result.success(
@@ -200,8 +215,8 @@ class FirestorePotdRepository : PotdRepository {
                             isActive = runCatching { snapshot.get<Boolean>("isActive") }.getOrDefault(false),
                             endTimeMs = runCatching { snapshot.get<Long>("endTime") }.getOrDefault(0L),
                             potdId = resolvePotdId(snapshot),
-                            selectedParticipants = extractSelectedParticipants(snapshot)
-                        )
+                            selectedParticipants = extractSelectedParticipants(snapshot),
+                        ),
                     )
                 }
             }
@@ -211,52 +226,56 @@ class FirestorePotdRepository : PotdRepository {
     private suspend fun finalizeWinnerForRound(potdId: String) {
         if (potdId.isBlank()) return
 
-        val votesSnapshot = roundsCollection
-            .document(potdId)
-            .collection("user_votes")
-            .get()
+        val votesSnapshot =
+            roundsCollection
+                .document(potdId)
+                .collection("user_votes")
+                .get()
 
-        val votes = votesSnapshot.documents.mapNotNull { document ->
-            val selectedPlayer = runCatching { document.get<String>("selectedPlayer") }.getOrDefault("").trim()
-            if (selectedPlayer.isEmpty()) return@mapNotNull null
+        val votes =
+            votesSnapshot.documents.mapNotNull { document ->
+                val selectedPlayer = runCatching { document.get<String>("selectedPlayer") }.getOrDefault("").trim()
+                if (selectedPlayer.isEmpty()) return@mapNotNull null
 
-            Triple(
-                selectedPlayer,
-                runCatching { document.get<Long>("createdAt") }.getOrDefault(0L),
-                document.id
-            )
-        }
+                Triple(
+                    selectedPlayer,
+                    runCatching { document.get<Long>("createdAt") }.getOrDefault(0L),
+                    document.id,
+                )
+            }
 
         if (votes.isEmpty()) return
 
-        val winnerByVotes = votes
-            .groupBy { it.first }
-            .map { (playerName, playerVotes) ->
-                val earliestVoteAt = playerVotes.minOfOrNull { it.second } ?: Long.MAX_VALUE
-                val tieBreakLexicographic = playerVotes.minOfOrNull { it.third } ?: ""
-                WinnerCandidate(
-                    playerName = playerName,
-                    voteCount = playerVotes.size,
-                    earliestVoteAt = earliestVoteAt,
-                    tieBreakId = tieBreakLexicographic
+        val winnerByVotes =
+            votes
+                .groupBy { it.first }
+                .map { (playerName, playerVotes) ->
+                    val earliestVoteAt = playerVotes.minOfOrNull { it.second } ?: Long.MAX_VALUE
+                    val tieBreakLexicographic = playerVotes.minOfOrNull { it.third } ?: ""
+                    WinnerCandidate(
+                        playerName = playerName,
+                        voteCount = playerVotes.size,
+                        earliestVoteAt = earliestVoteAt,
+                        tieBreakId = tieBreakLexicographic,
+                    )
+                }
+                .sortedWith(
+                    compareByDescending<WinnerCandidate> { it.voteCount }
+                        .thenBy { it.earliestVoteAt }
+                        .thenBy { it.tieBreakId }
+                        .thenBy { it.playerName },
                 )
-            }
-            .sortedWith(
-                compareByDescending<WinnerCandidate> { it.voteCount }
-                    .thenBy { it.earliestVoteAt }
-                    .thenBy { it.tieBreakId }
-                    .thenBy { it.playerName }
-            )
-            .firstOrNull()
-            ?: return
+                .firstOrNull()
+                ?: return
 
         val awardedAt = Clock.System.now().toEpochMilliseconds()
-        val payload = mapOf(
-            "playerName" to winnerByVotes.playerName,
-            "potdId" to potdId,
-            "voteCount" to winnerByVotes.voteCount,
-            "awardedAt" to awardedAt
-        )
+        val payload =
+            mapOf(
+                "playerName" to winnerByVotes.playerName,
+                "potdId" to potdId,
+                "voteCount" to winnerByVotes.voteCount,
+                "awardedAt" to awardedAt,
+            )
 
         winnersCollection.document(potdId).set(payload)
         stateCollection.document("current_winner").set(payload)
@@ -293,33 +312,37 @@ class FirestorePotdRepository : PotdRepository {
         val sessionSnapshot = db.collection("app_sessions").document(userId).get()
         if (!sessionSnapshot.exists) return false
 
-        val sessionClubId = runCatching { sessionSnapshot.get<String>("clubId") }
-            .getOrNull()
-            .orEmpty()
-            .trim()
+        val sessionClubId =
+            runCatching { sessionSnapshot.get<String>("clubId") }
+                .getOrNull()
+                .orEmpty()
+                .trim()
         if (sessionClubId.isNotEmpty() && sessionClubId != activeClubId) {
             return false
         }
 
-        val playerName = runCatching { sessionSnapshot.get<String>("playerName") }
-            .getOrDefault("")
-            .trim()
+        val playerName =
+            runCatching { sessionSnapshot.get<String>("playerName") }
+                .getOrDefault("")
+                .trim()
         if (playerName.isEmpty()) return false
 
-        val resolvedClubKey = when {
-            sessionClubId.isNotEmpty() && PlayerDirectory.isPlayerKnown(playerName, sessionClubId) -> sessionClubId
-            else -> PlayerDirectory.findClubForPlayer(playerName)?.key.orEmpty()
-        }
+        val resolvedClubKey =
+            when {
+                sessionClubId.isNotEmpty() && PlayerDirectory.isPlayerKnown(playerName, sessionClubId) -> sessionClubId
+                else -> PlayerDirectory.findClubForPlayer(playerName)?.key.orEmpty()
+            }
         if (resolvedClubKey.isEmpty() || resolvedClubKey != ActiveClub.current.key) {
             return false
         }
 
         val isHost = PlayerDirectory.isHost(playerName, resolvedClubKey)
-        LoginSessionStore.currentSession = LoginSession(
-            playerName = playerName,
-            isHost = isHost,
-            clubKey = resolvedClubKey
-        )
+        LoginSessionStore.currentSession =
+            LoginSession(
+                playerName = playerName,
+                isHost = isHost,
+                clubKey = resolvedClubKey,
+            )
         return isHost
     }
 
@@ -335,16 +358,16 @@ class FirestorePotdRepository : PotdRepository {
         val playerName: String,
         val voteCount: Int,
         val earliestVoteAt: Long,
-        val tieBreakId: String
+        val tieBreakId: String,
     )
 }
 
 class StartPotdAsHostUseCase(
-    private val repository: PotdRepository
+    private val repository: PotdRepository,
 ) {
     suspend operator fun invoke(
         durationMs: Long = DEFAULT_DURATION_MS,
-        selectedParticipants: List<String>
+        selectedParticipants: List<String>,
     ): Result<Long> = repository.startPotdAsHost(durationMs, selectedParticipants)
 
     private companion object {
@@ -353,7 +376,7 @@ class StartPotdAsHostUseCase(
 }
 
 class SubmitPotdVoteUseCase(
-    private val repository: PotdRepository
+    private val repository: PotdRepository,
 ) {
     suspend operator fun invoke(selectedPlayerName: String): Result<Unit> {
         return repository.submitVote(selectedPlayerName)
@@ -361,7 +384,7 @@ class SubmitPotdVoteUseCase(
 }
 
 class EndPotdAsHostUseCase(
-    private val repository: PotdRepository
+    private val repository: PotdRepository,
 ) {
     suspend operator fun invoke(): Result<Unit> {
         return repository.endPotdAsHost()
@@ -369,7 +392,7 @@ class EndPotdAsHostUseCase(
 }
 
 class HasUserVotedPotdUseCase(
-    private val repository: PotdRepository
+    private val repository: PotdRepository,
 ) {
     suspend operator fun invoke(): Result<Boolean> {
         return repository.hasUserVoted()
@@ -377,7 +400,7 @@ class HasUserVotedPotdUseCase(
 }
 
 class IsCurrentUserHostPotdUseCase(
-    private val repository: PotdRepository
+    private val repository: PotdRepository,
 ) {
     suspend operator fun invoke(): Result<Boolean> {
         return repository.isCurrentUserHost()
@@ -385,7 +408,7 @@ class IsCurrentUserHostPotdUseCase(
 }
 
 class ObservePotdStateUseCase(
-    private val repository: PotdRepository
+    private val repository: PotdRepository,
 ) {
     operator fun invoke(): Flow<Result<PotdSession>> {
         return repository.observePotdState()
@@ -393,7 +416,7 @@ class ObservePotdStateUseCase(
 }
 
 class LoadCurrentPotdWinnerUseCase(
-    private val repository: PotdRepository
+    private val repository: PotdRepository,
 ) {
     suspend operator fun invoke(): Result<PotdWinner?> {
         return repository.loadCurrentWinner()
@@ -401,10 +424,9 @@ class LoadCurrentPotdWinnerUseCase(
 }
 
 class LoadPlayerPotdTitlesCountUseCase(
-    private val repository: PotdRepository
+    private val repository: PotdRepository,
 ) {
     suspend operator fun invoke(playerName: String): Result<Int> {
         return repository.loadPlayerPotdTitlesCount(playerName)
     }
 }
-

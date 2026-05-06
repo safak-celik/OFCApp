@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdAction
@@ -60,15 +59,16 @@ fun PotdScreen(
     onBack: () -> Unit,
     onNavigateToParticipantSelection: () -> Unit,
     onNavigateToVoteScreen: () -> Unit,
-    viewModel: PotdViewModel
+    viewModel: PotdViewModel,
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
     val voteSavedMessage = stringResource(Res.string.potd_snackbar_saved)
     val endedMessage = stringResource(Res.string.potd_snackbar_ended)
 
-    val isEndLoading = state.actionState is PotdActionState.Loading &&
-        state.actionState.action == PotdAction.END_POTD
+    val isEndLoading =
+        state.actionState is PotdActionState.Loading &&
+            state.actionState.action == PotdAction.END_POTD
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -94,7 +94,7 @@ fun PotdScreen(
         state.isVotingActive,
         state.isVoteStatusResolved,
         state.hasUserVoted,
-        state.isCurrentUserSelectedParticipant
+        state.isCurrentUserSelectedParticipant,
     ) {
         if (
             state.isVotingActive &&
@@ -111,8 +111,9 @@ fun PotdScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
                 ),
                 title = { Text(stringResource(Res.string.potd_title)) },
                 navigationIcon = {
@@ -124,26 +125,26 @@ fun PotdScreen(
                     if (state.isCurrentUserHost && state.isVotingActive) {
                         TextButton(
                             onClick = { viewModel.onEvent(PotdEvent.EndPotdAsHost) },
-                            enabled = !isEndLoading
+                            enabled = !isEndLoading,
                         ) {
                             Text(stringResource(Res.string.poll_end_action))
                         }
                     }
-                }
+                },
             )
-
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(
                     vertical = DimensionsImplementation.spacing.spacingM,
-                    horizontal = DimensionsImplementation.spacing.spacingS
+                    horizontal = DimensionsImplementation.spacing.spacingS,
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
         ) {
             when {
                 !state.isHostStatusResolved -> {
@@ -155,29 +156,30 @@ fun PotdScreen(
                 !state.isVotingActive && state.isCurrentUserHost -> {
                     Text(
                         text = stringResource(Res.string.potd_start_desc),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                     Text(
-                        text = stringResource(
+                        text =
+                        stringResource(
                             Res.string.potd_participants_selected_count,
                             state.selectedParticipants.size,
-                            state.availableParticipants.size
+                            state.availableParticipants.size,
                         ),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     PrimaryButton(
                         text = stringResource(Res.string.potd_select_start_button),
                         onClick = onNavigateToParticipantSelection,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
 
                 state.hasUserVoted -> {
                     Text(
                         text = stringResource(Res.string.potd_thanks_voted),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
@@ -187,31 +189,32 @@ fun PotdScreen(
                 state.isVotingActive && state.isCurrentUserHost -> {
                     Text(
                         text = stringResource(Res.string.potd_running_title),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     PrimaryButton(
-                        text = if (isEndLoading) {
+                        text =
+                        if (isEndLoading) {
                             stringResource(Res.string.potd_end_loading)
                         } else {
                             stringResource(Res.string.potd_end_now)
                         },
                         onClick = { viewModel.onEvent(PotdEvent.EndPotdAsHost) },
-                        enabled = !isEndLoading
+                        enabled = !isEndLoading,
                     )
                 }
 
                 !state.isVotingActive -> {
                     Text(
                         text = stringResource(Res.string.potd_wait_host),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(
                         stringResource(Res.string.potd_wait_desc),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                 }
 
@@ -224,13 +227,10 @@ fun PotdScreen(
                 !state.isCurrentUserSelectedParticipant -> {
                     Text(
                         stringResource(Res.string.potd_not_eligible),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
         }
     }
 }
-
-
-

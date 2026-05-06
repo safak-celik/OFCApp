@@ -15,35 +15,40 @@ data class ClubStats(
     val draws: Int,
     val losses: Int,
     val players: List<String> = emptyList(),
-    val recentResults: List<String> = emptyList()
+    val recentResults: List<String> = emptyList(),
 )
 
 data class ClubPlayerStats(
     val playerName: String,
     val matches: Int,
     val goals: Int,
-    val assists: Int
+    val assists: Int,
 )
 
 internal object ClubStatsParser {
-
-    fun parse(rawJson: String, clubId: String, clubName: String): ClubStats {
+    fun parse(
+        rawJson: String,
+        clubId: String,
+        clubName: String,
+    ): ClubStats {
         val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
-        val candidate = findClubNode(root, clubId)
-            ?: throw IllegalStateException("Die Club-Statistiken konnten in der EA-Antwort nicht gefunden werden.")
+        val candidate =
+            findClubNode(root, clubId)
+                ?: throw IllegalStateException("Die Club-Statistiken konnten in der EA-Antwort nicht gefunden werden.")
 
         val wins = findInt(candidate, setOf("wins", "win")) ?: 0
         val draws = findInt(candidate, setOf("ties", "draws", "draw")) ?: 0
         val losses = findInt(candidate, setOf("losses", "loss")) ?: 0
-        val totalMatches = findInt(candidate, setOf("gamesPlayed", "matchesPlayed", "games", "matches"))
-            ?: (wins + draws + losses)
+        val totalMatches =
+            findInt(candidate, setOf("gamesPlayed", "matchesPlayed", "games", "matches"))
+                ?: (wins + draws + losses)
 
         return ClubStats(
             clubName = clubName,
             totalMatches = totalMatches,
             wins = wins,
             draws = draws,
-            losses = losses
+            losses = losses,
         )
     }
 
@@ -54,17 +59,21 @@ internal object ClubStatsParser {
         return names.toList()
     }
 
-    fun parsePlayerStats(rawJson: String, playerName: String): ClubPlayerStats? {
+    fun parsePlayerStats(
+        rawJson: String,
+        playerName: String,
+    ): ClubPlayerStats? {
         val normalizedPlayerName = playerName.trim().lowercase()
         if (normalizedPlayerName.isEmpty()) return null
 
         val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
         val playerNode = findPlayerNode(root, normalizedPlayerName) ?: return null
 
-        val matches = findInt(
-            playerNode,
-            setOf("gamesPlayed", "matchesPlayed", "games", "matches", "appearances")
-        ) ?: 0
+        val matches =
+            findInt(
+                playerNode,
+                setOf("gamesPlayed", "matchesPlayed", "games", "matches", "appearances"),
+            ) ?: 0
         val goals = findInt(playerNode, setOf("goals", "goal")) ?: 0
         val assists = findInt(playerNode, setOf("assists", "assist")) ?: 0
 
@@ -72,35 +81,42 @@ internal object ClubStatsParser {
             playerName = playerName,
             matches = matches,
             goals = goals,
-            assists = assists
+            assists = assists,
         )
     }
 
-    fun parsePlayerStatsFromHtml(rawHtml: String, playerName: String): ClubPlayerStats? {
+    fun parsePlayerStatsFromHtml(
+        rawHtml: String,
+        playerName: String,
+    ): ClubPlayerStats? {
         val normalizedPlayerName = playerName.trim()
         if (normalizedPlayerName.isEmpty()) return null
 
         val escapedPlayerName = Regex.escape(normalizedPlayerName)
         val compactHtml = rawHtml.replace("\n", " ").replace("\r", " ")
 
-        val rowMatch = Regex(
-            pattern = "(?i)(<tr[^>]*>.*?$escapedPlayerName.*?</tr>)"
-        ).find(compactHtml)?.groupValues?.getOrNull(1)
+        val rowMatch =
+            Regex(
+                pattern = "(?i)(<tr[^>]*>.*?$escapedPlayerName.*?</tr>)",
+            ).find(compactHtml)?.groupValues?.getOrNull(1)
 
-        val listItemMatch = Regex(
-            pattern = "(?i)(<li[^>]*>.*?$escapedPlayerName.*?</li>)"
-        ).find(compactHtml)?.groupValues?.getOrNull(1)
+        val listItemMatch =
+            Regex(
+                pattern = "(?i)(<li[^>]*>.*?$escapedPlayerName.*?</li>)",
+            ).find(compactHtml)?.groupValues?.getOrNull(1)
 
-        val genericMatch = Regex(
-            pattern = "(?i)([^<]{0,120}$escapedPlayerName[^<]{0,220})"
-        ).find(compactHtml)?.groupValues?.getOrNull(1)
+        val genericMatch =
+            Regex(
+                pattern = "(?i)([^<]{0,120}$escapedPlayerName[^<]{0,220})",
+            ).find(compactHtml)?.groupValues?.getOrNull(1)
 
         val context = rowMatch ?: listItemMatch ?: genericMatch ?: return null
 
-        val numbers = Regex("\\d+").findAll(context)
-            .map { it.value.toIntOrNull() }
-            .filterNotNull()
-            .toList()
+        val numbers =
+            Regex("\\d+").findAll(context)
+                .map { it.value.toIntOrNull() }
+                .filterNotNull()
+                .toList()
         if (numbers.isEmpty()) return null
 
         val matches = numbers.getOrElse(0) { 0 }
@@ -111,11 +127,15 @@ internal object ClubStatsParser {
             playerName = normalizedPlayerName,
             matches = matches,
             goals = goals,
-            assists = assists
+            assists = assists,
         )
     }
 
-    fun parseRecentResults(rawJson: String, clubId: String, maxResults: Int = 5): List<String> {
+    fun parseRecentResults(
+        rawJson: String,
+        clubId: String,
+        maxResults: Int = 5,
+    ): List<String> {
         val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
         val collected = mutableListOf<Pair<Long?, String>>()
         collectRecentResults(root, clubId, collected)
@@ -127,7 +147,10 @@ internal object ClubStatsParser {
             .take(maxResults)
     }
 
-    private fun findClubNode(element: JsonElement, clubId: String): JsonElement? {
+    private fun findClubNode(
+        element: JsonElement,
+        clubId: String,
+    ): JsonElement? {
         return when (element) {
             is JsonObject -> {
                 when {
@@ -141,15 +164,19 @@ internal object ClubStatsParser {
         }
     }
 
-    private fun findPlayerNode(element: JsonElement, normalizedPlayerName: String): JsonElement? {
+    private fun findPlayerNode(
+        element: JsonElement,
+        normalizedPlayerName: String,
+    ): JsonElement? {
         return when (element) {
             is JsonObject -> {
-                val hasPlayerName = element.any { (key, value) ->
-                    key.lowercase() in MEMBER_NAME_KEYS &&
-                        (value as? JsonPrimitive)?.contentOrNull
-                            ?.trim()
-                            ?.lowercase() == normalizedPlayerName
-                }
+                val hasPlayerName =
+                    element.any { (key, value) ->
+                        key.lowercase() in MEMBER_NAME_KEYS &&
+                            (value as? JsonPrimitive)?.contentOrNull
+                                ?.trim()
+                                ?.lowercase() == normalizedPlayerName
+                    }
                 if (hasPlayerName) {
                     element
                 } else {
@@ -164,7 +191,7 @@ internal object ClubStatsParser {
     private fun collectRecentResults(
         element: JsonElement,
         clubId: String,
-        collector: MutableList<Pair<Long?, String>>
+        collector: MutableList<Pair<Long?, String>>,
     ) {
         when (element) {
             is JsonObject -> {
@@ -176,15 +203,20 @@ internal object ClubStatsParser {
         }
     }
 
-    private fun parseRecentResult(node: JsonObject, clubId: String): Pair<Long?, String>? {
-        val clubsNode = node.entries.firstNotNullOfOrNull { (key, value) ->
-            if (key.lowercase() in MATCH_CLUB_KEYS) value as? JsonObject else null
-        } ?: return null
+    private fun parseRecentResult(
+        node: JsonObject,
+        clubId: String,
+    ): Pair<Long?, String>? {
+        val clubsNode =
+            node.entries.firstNotNullOfOrNull { (key, value) ->
+                if (key.lowercase() in MATCH_CLUB_KEYS) value as? JsonObject else null
+            } ?: return null
 
         val ownNode = clubsNode[clubId] as? JsonObject ?: return null
-        val opponentNode = clubsNode.entries.firstOrNull { (key, value) ->
-            key != clubId && value is JsonObject
-        }?.value as? JsonObject ?: return null
+        val opponentNode =
+            clubsNode.entries.firstOrNull { (key, value) ->
+                key != clubId && value is JsonObject
+            }?.value as? JsonObject ?: return null
 
         val ourGoals = findInt(ownNode, MATCH_GOAL_KEYS) ?: return null
         val opponentGoals = findInt(opponentNode, MATCH_GOAL_KEYS) ?: return null
@@ -193,14 +225,21 @@ internal object ClubStatsParser {
         return timestamp to "$ourGoals:$opponentGoals"
     }
 
-    private fun looksLikeClubStatsNode(element: JsonObject, clubId: String): Boolean {
+    private fun looksLikeClubStatsNode(
+        element: JsonObject,
+        clubId: String,
+    ): Boolean {
         val clubIdMatches = findInt(element, setOf("clubId", "clubID", "id"))?.toString() == clubId
-        val hasStatsKeys = setOf("wins", "ties", "draws", "losses", "gamesPlayed", "matchesPlayed", "games")
-            .any { key -> findInt(element, setOf(key)) != null }
+        val hasStatsKeys =
+            setOf("wins", "ties", "draws", "losses", "gamesPlayed", "matchesPlayed", "games")
+                .any { key -> findInt(element, setOf(key)) != null }
         return clubIdMatches || hasStatsKeys
     }
 
-    private fun findInt(element: JsonElement, keys: Set<String>): Int? {
+    private fun findInt(
+        element: JsonElement,
+        keys: Set<String>,
+    ): Int? {
         return when (element) {
             is JsonObject -> {
                 element.entries.firstNotNullOfOrNull { (key, value) ->
@@ -216,7 +255,10 @@ internal object ClubStatsParser {
         }
     }
 
-    private fun findLong(element: JsonElement, keys: Set<String>): Long? {
+    private fun findLong(
+        element: JsonElement,
+        keys: Set<String>,
+    ): Long? {
         return when (element) {
             is JsonObject -> {
                 element.entries.firstNotNullOfOrNull { (key, value) ->
@@ -248,7 +290,10 @@ internal object ClubStatsParser {
         }
     }
 
-    private fun collectNames(element: JsonElement, collector: MutableSet<String>) {
+    private fun collectNames(
+        element: JsonElement,
+        collector: MutableSet<String>,
+    ) {
         when (element) {
             is JsonObject -> {
                 element.forEach { (key, value) ->
@@ -266,9 +311,15 @@ internal object ClubStatsParser {
         }
     }
 
-    private val MEMBER_NAME_KEYS = setOf(
-        "name", "membername", "memberName", "personaName", "proName", "playerName"
-    )
+    private val MEMBER_NAME_KEYS =
+        setOf(
+            "name",
+            "membername",
+            "memberName",
+            "personaName",
+            "proName",
+            "playerName",
+        )
 
     private val MATCH_CLUB_KEYS = setOf("clubs", "club", "clubstats", "teamstats")
     private val MATCH_GOAL_KEYS = setOf("goals", "goalsscored", "score", "teamscore", "clubgoals")
@@ -276,4 +327,3 @@ internal object ClubStatsParser {
 
     private val IGNORED_NAMES = setOf("otis pro club")
 }
-

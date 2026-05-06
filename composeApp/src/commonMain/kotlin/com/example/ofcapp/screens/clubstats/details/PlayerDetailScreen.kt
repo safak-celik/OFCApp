@@ -28,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.StatsCard
@@ -46,7 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun OtisProClubPlayerDetailScreen(
     onBack: () -> Unit,
-    viewModel: PlayerDetailViewModel
+    viewModel: PlayerDetailViewModel,
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
@@ -63,29 +62,31 @@ fun OtisProClubPlayerDetailScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
                 ),
                 title = { Text(state.playerName) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
-                }
+                },
             )
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(DimensionsImplementation.spacing.spacingS),
-            verticalArrangement = Arrangement.Top
+            verticalArrangement = Arrangement.Top,
         ) {
             Text(
                 text = stringResource(Res.string.player_detail_subtitle),
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
@@ -99,13 +100,13 @@ fun OtisProClubPlayerDetailScreen(
                 state.playerStats == null -> {
                     Text(
                         text = stringResource(Res.string.player_detail_no_stats, state.playerName),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     PrimaryButton(
                         text = stringResource(Res.string.common_retry),
                         onClick = { viewModel.onEvent(PlayerDetailScreenEvent.Refresh) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
 
@@ -113,20 +114,20 @@ fun OtisProClubPlayerDetailScreen(
                     StatsCard(
                         title = stringResource(Res.string.player_detail_matches_total),
                         value = state.playerStats.matches.toString(),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Row(modifier = Modifier.fillMaxWidth()) {
                         StatsCard(
                             title = stringResource(Res.string.player_detail_goals),
                             value = state.playerStats.goals.toString(),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         )
                         Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                         StatsCard(
                             title = stringResource(Res.string.player_detail_assists),
                             value = state.playerStats.assists.toString(),
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         )
                     }
                 }
@@ -134,4 +135,3 @@ fun OtisProClubPlayerDetailScreen(
         }
     }
 }
-

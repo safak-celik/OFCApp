@@ -14,11 +14,11 @@ import kotlin.time.Duration.Companion.seconds
 
 data class AppConfigUiState(
     val isLoading: Boolean = true,
-    val isAppActive: Boolean = true
+    val isAppActive: Boolean = true,
 )
 
 class AppConfigViewModel(
-    private val appConfigService: AppConfigService
+    private val appConfigService: AppConfigService,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(AppConfigUiState())
     val uiState: StateFlow<AppConfigUiState> = _uiState.asStateFlow()
@@ -27,14 +27,15 @@ class AppConfigViewModel(
     fun startMonitoringAppStatus() {
         if (monitoringJob?.isActive == true) return
 
-        monitoringJob = viewModelScope.launch {
-            refreshAppStatus(showLoading = true)
+        monitoringJob =
+            viewModelScope.launch {
+                refreshAppStatus(showLoading = true)
 
-            while (isActive) {
-                delay(APP_STATUS_REFRESH_INTERVAL)
-                refreshAppStatus(showLoading = false)
+                while (isActive) {
+                    delay(APP_STATUS_REFRESH_INTERVAL)
+                    refreshAppStatus(showLoading = false)
+                }
             }
-        }
     }
 
     private suspend fun refreshAppStatus(showLoading: Boolean) {
@@ -48,7 +49,7 @@ class AppConfigViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        isAppActive = isActive
+                        isAppActive = isActive,
                     )
                 }
             }
@@ -57,7 +58,7 @@ class AppConfigViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        isAppActive = true
+                        isAppActive = true,
                     )
                 }
             }
@@ -67,4 +68,3 @@ class AppConfigViewModel(
         val APP_STATUS_REFRESH_INTERVAL = 30.seconds
     }
 }
-

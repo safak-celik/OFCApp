@@ -5,9 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 
 interface BaseEvent
+
 interface BaseViewState
 
-abstract class BaseViewModel <ViewState : BaseViewState, Event : BaseEvent>(
+abstract class BaseViewModel<ViewState : BaseViewState, Event : BaseEvent>(
     initialState: ViewState,
 ) : ViewModel() {
     private val _state: MutableState<ViewState> = mutableStateOf(initialState)
