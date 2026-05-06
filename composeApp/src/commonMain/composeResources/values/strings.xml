@@ -9,6 +9,7 @@
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_summary">Summary</string>
     <string name="nav_tab_club_stats">Club Stats</string>
+    <string name="nav_tab_availability">Today</string>
 
     <!-- Common -->
     <string name="common_all">Alle</string>
@@ -32,8 +33,6 @@
     <string name="home_join_poll">An einer Umfrage teilnehmen</string>
     <string name="home_start_potd">Player of the Day starten</string>
     <string name="home_join_potd">An Player-of-the-Day teilnehmen</string>
-    <string name="home_start_availability">Verfügbarkeits-Umfrage starten</string>
-    <string name="home_join_availability">Verfügbarkeits-Umfrage ansehen</string>
 
     <!-- Poll -->
     <string name="poll_title">Umfrage</string>
@@ -98,7 +97,7 @@
     <string name="availability_results">Spielerteilnahme %1$s:</string>
     <string name="availability_yes_players">Spieler mit Ja</string>
     <string name="availability_no_votes">Leider hat keiner der abgestimmten Personen heute Zeit.</string>
-    <string name="availability_no_active">Aktuell läuft keine Verfügbarkeits-Umfrage in deinem Team.</string>
+    <string name="availability_no_active">Für Heute ist noch kein Spiel geplant.</string>
     <string name="availability_end_as_host">Als Host: Umfrage beenden</string>
 
     <!-- Survey -->
@@ -118,7 +117,6 @@
     <string name="summary_loading">Lade Auswertungen...</string>
     <string name="summary_empty_title">Noch keine Bewertungen vorhanden.</string>
     <string name="summary_empty_desc">Sobald Stimmen abgegeben wurden, erscheinen hier die Ergebnisse.</string>
-    <string name="summary_reload">Erneut laden</string>
     <string name="summary_info">Du siehst, wie oft jeder Spieler bewertet wurde und welchen Durchschnitt er aktuell hat.</string>
     <string name="summary_potd_title">Player of the Day</string>
     <string name="summary_potd_none">Noch kein Gewinner festgelegt</string>
@@ -167,6 +165,7 @@
     <string name="a11y_home">Home</string>
     <string name="a11y_summary">Summary</string>
     <string name="a11y_ofc">OFC</string>
+    <string name="a11y_availability">Verfuegbarkeit</string>
     <string name="a11y_selected">Ausgewählt</string>
 
     <!-- Preview -->

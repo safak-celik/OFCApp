@@ -10,12 +10,16 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.LockClock
 import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -25,6 +29,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +38,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
@@ -41,11 +50,11 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.config.AppConfigViewModel
-import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.PollScreen
 import com.example.ofcapp.screens.availability.AvailabilityScreen
+import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.details.OtisProClubPlayerDetailScreen
@@ -66,19 +75,20 @@ import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
-import org.koin.compose.koinInject
-import org.koin.core.parameter.parametersOf
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.a11y_availability
 import ofcapp.composeapp.generated.resources.a11y_home
 import ofcapp.composeapp.generated.resources.a11y_ofc
 import ofcapp.composeapp.generated.resources.a11y_summary
 import ofcapp.composeapp.generated.resources.app_session_loading
+import ofcapp.composeapp.generated.resources.nav_tab_availability
 import ofcapp.composeapp.generated.resources.nav_tab_club_stats
 import ofcapp.composeapp.generated.resources.nav_tab_home
 import ofcapp.composeapp.generated.resources.nav_tab_summary
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.runtime.collectAsState
+import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
 
 sealed interface AppRoute : NavKey
 
@@ -151,9 +161,12 @@ enum class AppTab(
     SUMMARY(Res.string.nav_tab_summary, Res.string.a11y_summary, { desc ->
         Icon(Icons.Default.Assessment, contentDescription = desc)
     }),
+    AVAILABILITY(Res.string.nav_tab_availability, Res.string.a11y_availability, { desc ->
+        Icon(Icons.Default.Today, contentDescription = desc)
+    }),
     OTIS(Res.string.nav_tab_club_stats, Res.string.a11y_ofc, { desc ->
         Icon(Icons.Default.SportsSoccer, contentDescription = desc)
-    })
+    }),
 }
 
 @Composable
@@ -243,23 +256,28 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
     val pollViewModel: PollViewModel = rememberKoinGet()
     val potdViewModel: PotdViewModel = rememberKoinGet()
     val availabilityViewModel: AvailabilityViewModel = rememberKoinGet()
+    val availabilityState = availabilityViewModel.state
+    val hasPendingAvailabilityVote = availabilityState.isAvailabilityActive && !availabilityState.hasUserVoted
 
     val homeBackStack = rememberNavBackStack(nav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(nav3Config, SummaryScreenRoute)
     val clubStatsBackStack = rememberNavBackStack(nav3Config, OtisProClubStatsRoute)
+    val availabilityBackStack = rememberNavBackStack(nav3Config, AvailabilityScreenRoute)
 
     fun navigateToTabRoot(tabIndex: Int) {
         val tabRoot = when (tabIndex) {
             0 -> HomeScreenRoute
             1 -> SummaryScreenRoute
-            2 -> OtisProClubStatsRoute
+            2 -> AvailabilityScreenRoute
+            3 -> OtisProClubStatsRoute
             else -> return
         }
 
         val targetBackStack = when (tabIndex) {
             0 -> homeBackStack
             1 -> summaryBackStack
-            2 -> clubStatsBackStack
+            2 -> availabilityBackStack
+            3 -> clubStatsBackStack
             else -> return
         }
 
@@ -282,16 +300,35 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                 windowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Bottom),
             ) {
                 AppTab.entries.forEachIndexed { index, tab ->
+                    val isAvailabilityTab = tab == AppTab.AVAILABILITY
+                    val emphasizeAvailabilityTab = isAvailabilityTab && hasPendingAvailabilityVote
+
                     NavigationBarItem(
                         selected = selectedTabIndex == index,
                         onClick = { navigateToTabRoot(index) },
-                        icon = { tab.icon(stringResource(tab.contentDescriptionRes)) },
+                        icon = {
+                            if (isAvailabilityTab) {
+                                Icon(
+                                    imageVector = Icons.Default.LockClock,
+                                    contentDescription = stringResource(tab.contentDescriptionRes),
+                                    modifier = if (emphasizeAvailabilityTab) Modifier.size(28.dp) else Modifier,
+                                    tint = if (emphasizeAvailabilityTab) Color(0xFF1B5E20) else LocalContentColor.current
+                                )
+                            } else {
+                                tab.icon(stringResource(tab.contentDescriptionRes))
+                            }
+                        },
                         colors = NavigationBarItemDefaults.colors(
                             indicatorColor = Color.White,
                             selectedIconColor = Color(0xFF66BB6A),
                             selectedTextColor = Color.Black,
                         ),
-                        label = { Text(stringResource(tab.labelRes)) }
+                        label = {
+                            Text(
+                                text = stringResource(tab.labelRes),
+                                fontWeight = if (emphasizeAvailabilityTab) FontWeight.Bold else FontWeight.Normal
+                            )
+                        }
                     )
                 }
             }
@@ -313,7 +350,13 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                 rootPadding = rootPadding
             )
 
-            2 -> ClubStatsTabNavigation(
+            2 -> AvailabilityTabNavigation(
+                backStack = availabilityBackStack,
+                availabilityViewModel = availabilityViewModel,
+                rootPadding = rootPadding,
+            )
+
+            3 -> ClubStatsTabNavigation(
                 backStack = clubStatsBackStack,
                 rootPadding = rootPadding
             )
@@ -323,7 +366,7 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
 
 @Composable
 private fun HomeTabNavigation(
-    backStack: androidx.navigation3.runtime.NavBackStack<NavKey>,
+    backStack: NavBackStack<NavKey>,
     loginViewModel: LoginViewModel,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
@@ -332,7 +375,7 @@ private fun HomeTabNavigation(
 ) {
     val loginState = loginViewModel.state
 
-    val decorators = listOf<androidx.navigation3.runtime.NavEntryDecorator<NavKey>>(
+    val decorators = listOf<NavEntryDecorator<NavKey>>(
         rememberSaveableStateHolderNavEntryDecorator(),
     )
 
@@ -342,18 +385,15 @@ private fun HomeTabNavigation(
                 playerName = loginState.selectedPlayer,
                 onNavigateToPoll = { backStack.add(PollScreenRoute) },
                 onNavigateToPotd = { backStack.add(PotdScreenRoute) },
-                onNavigateToAvailability = { backStack.add(AvailabilityScreenRoute) },
                 onLogout = { backStack.clear(); backStack.add(HomeScreenRoute) },
                 pollViewModel = pollViewModel,
                 potdViewModel = potdViewModel,
-                availabilityViewModel = availabilityViewModel,
                 loginViewModel = loginViewModel
             )
         }
 
         entry<AvailabilityScreenRoute> {
             AvailabilityScreen(
-                onBack = { backStack.removeLastOrNull() },
                 viewModel = availabilityViewModel
             )
         }
@@ -442,13 +482,13 @@ private fun HomeTabNavigation(
 
 @Composable
 private fun SummaryTabNavigation(
-    backStack: androidx.navigation3.runtime.NavBackStack<NavKey>,
+    backStack: NavBackStack<NavKey>,
     loginViewModel: LoginViewModel,
     rootPadding: PaddingValues,
 ) {
     val loginState = loginViewModel.state
 
-    val decorators = listOf<androidx.navigation3.runtime.NavEntryDecorator<NavKey>>(
+    val decorators = listOf<NavEntryDecorator<NavKey>>(
         rememberSaveableStateHolderNavEntryDecorator(),
     )
 
@@ -487,10 +527,10 @@ private fun SummaryTabNavigation(
 
 @Composable
 private fun ClubStatsTabNavigation(
-    backStack: androidx.navigation3.runtime.NavBackStack<NavKey>,
+    backStack: NavBackStack<NavKey>,
     rootPadding: PaddingValues,
 ) {
-    val decorators = listOf<androidx.navigation3.runtime.NavEntryDecorator<NavKey>>(
+    val decorators = listOf<NavEntryDecorator<NavKey>>(
         rememberSaveableStateHolderNavEntryDecorator(),
     )
 
@@ -527,6 +567,35 @@ private fun ClubStatsTabNavigation(
 }
 
 @Composable
+private fun AvailabilityTabNavigation(
+    backStack: NavBackStack<NavKey>,
+    availabilityViewModel: AvailabilityViewModel,
+    rootPadding: PaddingValues,
+) {
+    val decorators = listOf<NavEntryDecorator<NavKey>>(
+        rememberSaveableStateHolderNavEntryDecorator(),
+    )
+
+    val entryProvider = entryProvider<NavKey> {
+        entry<AvailabilityScreenRoute> {
+            AvailabilityScreen(
+                viewModel = availabilityViewModel
+            )
+        }
+    }
+
+    val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
+
+    NavDisplay(
+        entries = entries,
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(rootPadding),
+        onBack = {}
+    )
+}
+
+@Composable
 private inline fun <reified T : Any> rememberKoinGet(): T {
     val resolved: T = koinInject()
     return remember(resolved) { resolved }
@@ -537,4 +606,3 @@ private inline fun <reified T : Any> rememberKoinGet(param: String): T {
     val resolved: T = koinInject { parametersOf(param) }
     return remember(param, resolved) { resolved }
 }
-

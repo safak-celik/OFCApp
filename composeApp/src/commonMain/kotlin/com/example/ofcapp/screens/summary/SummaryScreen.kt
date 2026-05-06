@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.PlayerSummaryBar
-import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.usecases.PotdWinner
 import ofcapp.composeapp.generated.resources.Res
@@ -45,7 +44,6 @@ import ofcapp.composeapp.generated.resources.summary_info
 import ofcapp.composeapp.generated.resources.summary_loading
 import ofcapp.composeapp.generated.resources.summary_potd_none
 import ofcapp.composeapp.generated.resources.summary_potd_title
-import ofcapp.composeapp.generated.resources.summary_reload
 import ofcapp.composeapp.generated.resources.summary_title
 import org.jetbrains.compose.resources.stringResource
 
@@ -131,11 +129,6 @@ fun SummaryScreen(
                             )
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
                             Spacer(modifier = Modifier.weight(1f))
-                            PrimaryButton(
-                                text = stringResource(Res.string.summary_reload),
-                                onClick = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
-                                modifier = Modifier.fillMaxWidth()
-                            )
                         }
                     }
 

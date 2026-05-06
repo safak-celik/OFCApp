@@ -22,7 +22,6 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.login.LoginEvent
@@ -30,10 +29,8 @@ import com.example.ofcapp.screens.login.LoginViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.home_join_availability
 import ofcapp.composeapp.generated.resources.app_name
 import ofcapp.composeapp.generated.resources.common_logout
-import ofcapp.composeapp.generated.resources.home_start_availability
 import ofcapp.composeapp.generated.resources.home_join_poll
 import ofcapp.composeapp.generated.resources.home_join_potd
 import ofcapp.composeapp.generated.resources.home_start_poll
@@ -47,16 +44,13 @@ fun HomeScreen(
     playerName: String,
     onNavigateToPoll: () -> Unit,
     onNavigateToPotd: () -> Unit,
-    onNavigateToAvailability: () -> Unit,
     onLogout: () -> Unit,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
-    availabilityViewModel: AvailabilityViewModel,
     loginViewModel: LoginViewModel
 ) {
     val pollState = pollViewModel.state
     val potdState = potdViewModel.state
-    val availabilityState = availabilityViewModel.state
     val coroutineScope = rememberCoroutineScope()
 
     val handleLogout = {
@@ -109,22 +103,7 @@ fun HomeScreen(
                     enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
                     modifier = Modifier.fillMaxWidth()
                 )
-
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
-                PrimaryButton(
-                    text = if (availabilityState.isCurrentUserHost && !availabilityState.isAvailabilityActive) {
-                        stringResource(Res.string.home_start_availability)
-                    } else {
-                        stringResource(Res.string.home_join_availability)
-                    },
-                    onClick = onNavigateToAvailability,
-                    enabled = availabilityState.isCurrentUserHost || availabilityState.isAvailabilityActive,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
                 PrimaryButton(
                     text = if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
                         stringResource(Res.string.home_start_potd)
