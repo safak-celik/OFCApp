@@ -124,16 +124,16 @@ exports.notifyAvailabilityStarted = onDocumentWritten(
       await admin.messaging().send({
         topic,
         notification: {
-          title: "Neue Availability-Umfrage",
-          body: `In deinem Team wurde eine neue Availability-Umfrage für ${scheduledTimeLabel} gestartet.`,
+          title: "Bock zu zocken?",
+          body: `Heute um ${scheduledTimeLabel}?`,
         },
         data: {
           type: "availability_started",
           clubId: String(event.params.clubId || ""),
           roundId,
           scheduledTimeLabel,
-          title: "Neue Availability-Umfrage",
-          body: `In deinem Team wurde eine neue Availability-Umfrage für ${scheduledTimeLabel} gestartet.`,
+          title: "Bock zu zocken?",
+          body: `Heute um  ${scheduledTimeLabel}?`,
         },
         android: {
           priority: "high",
