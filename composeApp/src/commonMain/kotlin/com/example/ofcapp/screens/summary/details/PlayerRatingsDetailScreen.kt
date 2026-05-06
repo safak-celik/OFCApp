@@ -37,21 +37,18 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -68,9 +65,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_chart_title
 import ofcapp.composeapp.generated.resources.player_ratings_individual_votes
@@ -102,16 +98,6 @@ fun PlayerRatingsDetailScreen(
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
-    var showInvalidRatingInfoSheet by remember { mutableStateOf(false) }
-    val invalidRatingInfoSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val coroutineScope = rememberCoroutineScope()
-
-    fun closeInfoSheetAnimated() {
-        coroutineScope.launch {
-            invalidRatingInfoSheetState.hide()
-            showInvalidRatingInfoSheet = false
-        }
-    }
 
     val latestEntry = state.monthGroups
         .firstOrNull()
@@ -220,7 +206,7 @@ fun PlayerRatingsDetailScreen(
                                 ?: stringResource(Res.string.player_ratings_no_data),
                             matchAverage = latestEntry?.average ?: 0.0,
                             individualRatings = latestEntry?.ratings ?: emptyList(),
-                            onInfoClick = { showInvalidRatingInfoSheet = true }
+                            onInfoClick = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) }
                         )
                     }
                 }
@@ -233,21 +219,27 @@ fun PlayerRatingsDetailScreen(
             }
         }
     }
-
-    if (showInvalidRatingInfoSheet) {
-        ModalBottomSheet(
-            onDismissRequest = { closeInfoSheetAnimated() },
-            sheetState = invalidRatingInfoSheetState,
-            containerColor = Color.White,
-            tonalElevation = 32.dp
+    if (state.showInfoInvalidBottomSheet) {
+        BottomSheet(
+            onDismissRequest = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.OnCloseInvalidRatingBottomSheet) }
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.White)
-                    .padding(DimensionsImplementation.spacing.spacingS),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.fillMaxWidth()
             ) {
+                Text(
+                    text = stringResource(Res.string.player_ratings_invalid_info_title),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+                Text(
+                    text = stringResource(Res.string.player_ratings_invalid_info_message),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.DarkGray, textAlign = TextAlign.Center
+                )
+                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
                 PlayerMatchSummaryCard(
                     matchDate = "Match Day",
                     matchAverage = 8.5,
@@ -256,40 +248,22 @@ fun PlayerRatingsDetailScreen(
                         IndividualRatingUi(8, true),
                         IndividualRatingUi(1, false)
                     ),
+                    isClickable = false,
                     onInfoClick = {}
                 )
-
-                Text(
-                    text = stringResource(Res.string.player_ratings_invalid_info_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
-                )
-                Text(
-                    text = stringResource(Res.string.player_ratings_invalid_info_message),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.DarkGray, textAlign = TextAlign.Center
-                )
-
-                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingM))
-
-                PrimaryButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = "Verstanden",
-                    onClick = { closeInfoSheetAnimated() }
-                )
-                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXS))
             }
         }
     }
 }
+
 
 @Composable
 fun PlayerMatchSummaryCard(
     matchDate: String,
     matchAverage: Double,
     individualRatings: List<IndividualRatingUi>,
-    onInfoClick: () -> Unit
+    onInfoClick: () -> Unit,
+    isClickable: Boolean = true,
 ) {
     val matchColor = when {
         matchAverage >= 8.0 -> SoftGreen
@@ -384,8 +358,11 @@ fun PlayerMatchSummaryCard(
                         modifier = Modifier
                             .size(DimensionsImplementation.spacing.spacingL)
                             .clip(CircleShape)
-                            .clickable(onClick = onInfoClick),
-                        tint = Color.Black
+                            .clickable(
+                                enabled = isClickable,
+                                onClick = onInfoClick
+                            ),
+                        tint = Color.Gray.copy(alpha = 0.5f)
                     )
                 }
             }
@@ -882,7 +859,7 @@ private fun PreviewPollAverageLineChart() {
                     IndividualRatingUi(6, true)
                 ),
                 average = 10.0,
-                isValid = true,
+                isValid  = true,
                 invalidReason = null
             ),
             PlayerRatingEntryUi(

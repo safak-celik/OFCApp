@@ -1,0 +1,76 @@
+package com.example.ofcapp.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BottomSheet(
+    onDismissRequest: () -> Unit = {},
+    content: @Composable (() -> Unit),
+) {
+    val bottomSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        if (!bottomSheetState.isVisible) {
+            bottomSheetState.expand()
+        }
+    }
+
+    fun dismissWithAnimation() {
+        coroutineScope.launch {
+            bottomSheetState.hide()
+            onDismissRequest()
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = { dismissWithAnimation() },
+        sheetState = bottomSheetState,
+        containerColor = Color.White,
+        tonalElevation = 32.dp,
+        scrimColor = Color.Black.copy(alpha = 0.32f)
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White)
+                .padding(
+                    start = DimensionsImplementation.spacing.spacingS,
+                    end = DimensionsImplementation.spacing.spacingS,
+                    bottom = DimensionsImplementation.spacing.spacingS,
+                ),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
+        ) {
+            item {
+                Box(modifier = Modifier.padding(top = DimensionsImplementation.spacing.spacingXS)) {
+                    content.invoke()
+                }
+            }
+            item {
+                PrimaryButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = "Schließen",
+                    onClick = { dismissWithAnimation() }
+                )
+            }
+        }
+    }
+}

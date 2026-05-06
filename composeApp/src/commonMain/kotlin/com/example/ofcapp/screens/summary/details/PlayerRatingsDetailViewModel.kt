@@ -44,7 +44,15 @@ class PlayerRatingsDetailViewModel(
             PlayerRatingsDetailScreenEvent.ConsumeErrorMessage -> {
                 updateState { copy(errorMessage = null) }
             }
+
             is PlayerRatingsDetailScreenEvent.ToggleMonthGroup -> toggleMonthGroup(event.monthKey)
+
+            PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet -> {
+                updateState { copy(showInfoInvalidBottomSheet = true) }
+            }
+            PlayerRatingsDetailScreenEvent.OnCloseInvalidRatingBottomSheet -> {
+                updateState { copy(showInfoInvalidBottomSheet = false) }
+            }
         }
     }
 
@@ -77,7 +85,9 @@ class PlayerRatingsDetailViewModel(
                         .filter { it.isNotBlank() }
                         .distinct()
                         .size
-                    val averageRatingOverall = if (validEntries.isEmpty()) 0.0 else validEntries.map { it.entry.rating }.average()
+                    val averageRatingOverall =
+                        if (validEntries.isEmpty()) 0.0 else validEntries.map { it.entry.rating }
+                            .average()
                     val potdTitleCount = potdTitlesResult.getOrDefault(0)
                     updateState {
                         copy(
@@ -88,7 +98,10 @@ class PlayerRatingsDetailViewModel(
                             pollCount = pollCount,
                             potdTitleCount = potdTitleCount,
                             averageRatingOverall = averageRatingOverall,
-                            trend = calculateTrend(validEntries.map { it.entry }, averageRatingOverall),
+                            trend = calculateTrend(
+                                validEntries.map { it.entry },
+                                averageRatingOverall
+                            ),
                             monthGroups = buildMonthGroups(ratedEntries, expandedMonthKeys),
                             isLoading = false,
                             errorMessage = null
@@ -101,7 +114,8 @@ class PlayerRatingsDetailViewModel(
                             playerName = playerName,
                             isLoading = false,
                             monthGroups = emptyList(),
-                            errorMessage = throwable.message ?: "Spielerbewertungen konnten nicht geladen werden."
+                            errorMessage = throwable.message
+                                ?: "Spielerbewertungen konnten nicht geladen werden."
                         )
                     }
                 }
@@ -153,7 +167,9 @@ class PlayerRatingsDetailViewModel(
             .map { (monthKey, monthEntries) ->
                 val sortedEntries = monthEntries.sortedByDescending { it.entry.createdAtMs }
                 val validMonthEntries = monthEntries.filter { it.isValid }
-                val avg = if (validMonthEntries.isEmpty()) 0.0 else validMonthEntries.map { it.entry.rating }.average()
+                val avg =
+                    if (validMonthEntries.isEmpty()) 0.0 else validMonthEntries.map { it.entry.rating }
+                        .average()
 
                 PlayerRatingsMonthGroupUi(
                     monthKey = monthKey,
@@ -177,7 +193,8 @@ class PlayerRatingsDetailViewModel(
                                         isValid = entry.isValid
                                     )
                                 ),
-                            average = pollRatingsUi?.average ?: if (entry.isValid) entry.entry.rating.toDouble() else 0.0,
+                            average = pollRatingsUi?.average
+                                ?: if (entry.isValid) entry.entry.rating.toDouble() else 0.0,
                             isValid = entry.isValid,
                             invalidReason = entry.invalidReason
                         )
@@ -218,7 +235,7 @@ class PlayerRatingsDetailViewModel(
         }
     }
 
-     fun formatAverageLabel(averageRating: Double): String {
+    fun formatAverageLabel(averageRating: Double): String {
         return ((averageRating * 10.0).roundToInt() / 10.0).toString()
     }
 

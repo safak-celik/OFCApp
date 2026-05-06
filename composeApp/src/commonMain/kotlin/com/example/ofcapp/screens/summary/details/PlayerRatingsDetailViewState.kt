@@ -42,7 +42,8 @@ data class PlayerRatingsDetailViewState(
     val trend: PlayerTrendDirection?,
     val monthGroups: List<PlayerRatingsMonthGroupUi>,
     val isLoading: Boolean,
-    val errorMessage: String?
+    val errorMessage: String?,
+    val showInfoInvalidBottomSheet: Boolean,
 ) : BaseViewState {
     companion object {
         fun empty(playerName: String = ""): PlayerRatingsDetailViewState {
@@ -57,7 +58,8 @@ data class PlayerRatingsDetailViewState(
                 trend = null,
                 monthGroups = emptyList(),
                 isLoading = false,
-                errorMessage = null
+                errorMessage = null,
+                showInfoInvalidBottomSheet = false
             )
         }
     }
