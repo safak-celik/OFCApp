@@ -90,11 +90,6 @@ fun AvailabilityScreen(
             }
 
             is AvailabilityActionState.Success -> {
-                if (action.action == AvailabilityAction.SUBMIT_VOTE) {
-                    snackbarHostState.showSnackbar(
-                        if (state.userVote == true) votedYesMessage else votedNoMessage
-                    )
-                }
                 if (action.action != AvailabilityAction.OBSERVE_AVAILABILITY) {
                     viewModel.onEvent(AvailabilityEvent.ConsumeActionState)
                 }
@@ -150,6 +145,7 @@ fun AvailabilityScreen(
                                 state.actionState.action == AvailabilityAction.START_AVAILABILITY
                     )
                 } else {
+                    Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
                     InfoCard(text = stringResource(Res.string.availability_no_active))
                 }
                 return@Column
@@ -160,16 +156,16 @@ fun AvailabilityScreen(
                 visible = !state.hasUserVoted && !hideVoteCard,
                 exit = fadeOut() + shrinkVertically()
             ) {
-            ActiveAvailabilityCard(
-                scheduledTimeLabel = state.scheduledTimeLabel,
-                currentVote = state.userVote,
-                hasUserVoted = state.hasUserVoted,
-                onSubmitStarted = { hideVoteCard = true },
-                onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
-                onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
-                isVoteLoading = state.actionState is AvailabilityActionState.Loading &&
-                        state.actionState.action == AvailabilityAction.SUBMIT_VOTE
-            )
+                ActiveAvailabilityCard(
+                    scheduledTimeLabel = state.scheduledTimeLabel,
+                    currentVote = state.userVote,
+                    hasUserVoted = state.hasUserVoted,
+                    onSubmitStarted = { hideVoteCard = true },
+                    onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
+                    onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
+                    isVoteLoading = state.actionState is AvailabilityActionState.Loading &&
+                            state.actionState.action == AvailabilityAction.SUBMIT_VOTE
+                )
             }
 
             if (state.hasUserVoted) {
@@ -178,7 +174,10 @@ fun AvailabilityScreen(
                 )
             }
 
-            ResultCard(yesPlayers = state.yesVoterNames)
+            ResultCard(
+                yesPlayers = state.yesVoterNames,
+                time = state.scheduledTimeLabel
+            )
 
             if (state.isCurrentUserHost) {
                 SecondaryButton(
@@ -355,7 +354,8 @@ private fun ButtonSelection(
 
 @Composable
 private fun ResultCard(
-    yesPlayers: List<String>
+    yesPlayers: List<String>,
+    time: String
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -370,7 +370,7 @@ private fun ResultCard(
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)
         ) {
             Text(
-                text = stringResource(Res.string.availability_results),
+                text = stringResource(Res.string.availability_results, time),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -451,7 +451,8 @@ private fun InfoCard(text: String) {
 @Composable
 private fun ResultCardPreview() {
     ResultCard(
-        yesPlayers = listOf("Spieler1", "Spieler 2", "Spieler3")
+        yesPlayers = listOf("Spieler1", "Spieler 2", "Spieler3"),
+        time = "18 Uhr"
     )
 }
 

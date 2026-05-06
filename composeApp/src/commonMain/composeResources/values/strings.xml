@@ -28,12 +28,12 @@
 
     <!-- Home -->
     <string name="home_welcome">Willkommen %1$s bei der Clubs Team Rating App!</string>
-    <string name="home_start_poll">Umfrage starten</string>
+    <string name="home_start_poll">Spielerbewertung starten</string>
     <string name="home_join_poll">An einer Umfrage teilnehmen</string>
     <string name="home_start_potd">Player of the Day starten</string>
     <string name="home_join_potd">An Player-of-the-Day teilnehmen</string>
-    <string name="home_start_availability">Verfuegbarkeits-Umfrage starten</string>
-    <string name="home_join_availability">Verfuegbarkeits-Umfrage ansehen</string>
+    <string name="home_start_availability">Verfügbarkeits-Umfrage starten</string>
+    <string name="home_join_availability">Verfügbarkeits-Umfrage ansehen</string>
 
     <!-- Poll -->
     <string name="poll_title">Umfrage</string>
@@ -93,9 +93,9 @@
     <string name="availability_submit_yes">Ja</string>
     <string name="availability_submit_no">Nein</string>
     <string name="availability_submit_vote">Stimme abgeben</string>
-    <string name="availability_voted_yes">Du hast mit Ja abgestimmt.</string>
-    <string name="availability_voted_no">Du hast mit Nein abgestimmt.</string>
-    <string name="availability_results">Spielerteilnahme:</string>
+    <string name="availability_voted_yes">Du hast heute Zeit!</string>
+    <string name="availability_voted_no">Du hast heute keine Zeit!</string>
+    <string name="availability_results">Spielerteilnahme %1$s:</string>
     <string name="availability_yes_players">Spieler mit Ja</string>
     <string name="availability_no_votes">Leider hat keiner der abgestimmten Personen heute Zeit.</string>
     <string name="availability_no_active">Aktuell läuft keine Verfügbarkeits-Umfrage in deinem Team.</string>
