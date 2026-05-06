@@ -2,8 +2,8 @@ package com.example.ofcapp.screens.summary.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.firebase.LoadPlayerPotdTitlesCountUseCase
-import com.example.ofcapp.firebase.LoadPlayerRatingsUseCase
+import com.example.ofcapp.usecases.LoadPlayerPotdTitlesCountUseCase
+import com.example.ofcapp.usecases.LoadPlayerRatingsUseCase
 import com.example.ofcapp.firebase.PlayerRatingEntry
 import com.example.ofcapp.firebase.RatingOutlierPolicy
 import kotlinx.coroutines.async

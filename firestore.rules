@@ -45,6 +45,22 @@ service cloud.firestore {
         && currentPlayerName() in currentPollData(clubId).selectedParticipants;
     }
 
+    function currentAvailabilityExists(clubId) {
+      return exists(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_availability);
+    }
+
+    function currentAvailabilityData(clubId) {
+      return get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_availability).data;
+    }
+
+    function isWritableCurrentAvailabilityRound(clubId, roundId) {
+      return isClubMember(clubId)
+        && currentAvailabilityExists(clubId)
+        && currentAvailabilityData(clubId).isActive == true
+        && currentAvailabilityData(clubId).roundId == roundId
+        && currentPlayerName() in currentAvailabilityData(clubId).selectedParticipants;
+    }
+
     match /clubs/{clubId} {
       allow read: if isClubMember(clubId);
       allow create, update, delete: if false;
@@ -85,6 +101,33 @@ service cloud.firestore {
         allow read: if true;
         allow create, update: if isHostUserForClub(clubId);
         allow delete: if false;
+      }
+
+      // Aktuelle Verfuegbarkeits-Umfrage
+      match /sessions/current_availability {
+        allow read: if isClubMember(clubId);
+        allow create, update: if isHostUserForClub(clubId);
+        allow delete: if false;
+      }
+
+      // Verfuegbarkeits-Runden und Votes
+      match /availability_rounds/{roundId} {
+        allow read: if isClubMember(clubId);
+        allow create, update: if isHostUserForClub(clubId)
+          && request.resource.data.keys().hasOnly(['createdAt', 'scheduledHour', 'scheduledMinute', 'scheduledTimeLabel', 'selectedParticipants']);
+        allow delete: if isHostUserForClub(clubId);
+
+        match /user_votes/{voterId} {
+          allow read: if isClubMember(clubId);
+          allow create, update: if request.auth != null
+            && request.auth.uid == voterId
+            && isWritableCurrentAvailabilityRound(clubId, roundId)
+            && request.resource.data.keys().hasOnly(['playerName', 'willPlay', 'createdAt'])
+            && request.resource.data.playerName is string
+            && request.resource.data.playerName == currentPlayerName()
+            && request.resource.data.willPlay is bool;
+          allow delete: if isHostUserForClub(clubId);
+        }
       }
 
       // POTD-Runden und Votes
@@ -166,6 +209,15 @@ service cloud.firestore {
     // Erlaubt Queries auf potd_state über collectionGroup
     match /{path=**}/potd_state/{docId} {
       allow read: if request.auth != null;
+    }
+
+    // Erlaubt Queries auf availability_rounds ueber collectionGroup
+    match /clubs/{clubId}/{path=**}/availability_rounds/{roundId} {
+      allow read: if isClubMember(clubId);
+
+      match /user_votes/{voterId} {
+        allow read: if isClubMember(clubId);
+      }
     }
 
     // Login-Session pro App-User

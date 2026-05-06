@@ -41,9 +41,11 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.config.AppConfigViewModel
+import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.PollScreen
+import com.example.ofcapp.screens.availability.AvailabilityScreen
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.details.OtisProClubPlayerDetailScreen
@@ -90,6 +92,9 @@ data object PollScreenRoute : AppRoute
 data object PollParticipantSelectionRoute : AppRoute
 
 @Serializable
+data object AvailabilityScreenRoute : AppRoute
+
+@Serializable
 data object SurveyScreenRoute : AppRoute
 
 @Serializable
@@ -122,6 +127,7 @@ private val nav3Config = SavedStateConfiguration {
                 PollParticipantSelectionRoute::class,
                 PollParticipantSelectionRoute.serializer()
             )
+            subclass(AvailabilityScreenRoute::class, AvailabilityScreenRoute.serializer())
             subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
             subclass(PotdScreenRoute::class, PotdScreenRoute.serializer())
             subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())
@@ -236,6 +242,7 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = rememberKoinGet()
     val potdViewModel: PotdViewModel = rememberKoinGet()
+    val availabilityViewModel: AvailabilityViewModel = rememberKoinGet()
 
     val homeBackStack = rememberNavBackStack(nav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(nav3Config, SummaryScreenRoute)
@@ -296,6 +303,7 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                 loginViewModel = loginViewModel,
                 pollViewModel = pollViewModel,
                 potdViewModel = potdViewModel,
+                availabilityViewModel = availabilityViewModel,
                 rootPadding = rootPadding
             )
 
@@ -319,6 +327,7 @@ private fun HomeTabNavigation(
     loginViewModel: LoginViewModel,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
+    availabilityViewModel: AvailabilityViewModel,
     rootPadding: PaddingValues,
 ) {
     val loginState = loginViewModel.state
@@ -333,10 +342,19 @@ private fun HomeTabNavigation(
                 playerName = loginState.selectedPlayer,
                 onNavigateToPoll = { backStack.add(PollScreenRoute) },
                 onNavigateToPotd = { backStack.add(PotdScreenRoute) },
+                onNavigateToAvailability = { backStack.add(AvailabilityScreenRoute) },
                 onLogout = { backStack.clear(); backStack.add(HomeScreenRoute) },
                 pollViewModel = pollViewModel,
                 potdViewModel = potdViewModel,
+                availabilityViewModel = availabilityViewModel,
                 loginViewModel = loginViewModel
+            )
+        }
+
+        entry<AvailabilityScreenRoute> {
+            AvailabilityScreen(
+                onBack = { backStack.removeLastOrNull() },
+                viewModel = availabilityViewModel
             )
         }
 

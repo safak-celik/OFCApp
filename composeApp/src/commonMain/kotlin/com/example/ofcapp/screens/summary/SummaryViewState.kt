@@ -1,7 +1,7 @@
 package com.example.ofcapp.screens.summary
 
 import com.example.ofcapp.base.BaseViewState
-import com.example.ofcapp.firebase.PotdWinner
+import com.example.ofcapp.usecases.PotdWinner
 import com.example.ofcapp.firebase.PlayerSummary
 
 data class SummaryViewState(

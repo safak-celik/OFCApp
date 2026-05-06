@@ -2,6 +2,13 @@ package com.example.ofcapp.firebase
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.usecases.EndPollUseCase
+import com.example.ofcapp.usecases.HasUserVotedUseCase
+import com.example.ofcapp.usecases.IsCurrentUserHostUseCase
+import com.example.ofcapp.usecases.ObservePollStateUseCase
+import com.example.ofcapp.usecases.ResetAllRatingsAsHostUseCase
+import com.example.ofcapp.usecases.StartPollAsHostUseCase
+import com.example.ofcapp.usecases.SubmitRatingsUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

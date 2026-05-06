@@ -5,29 +5,39 @@ import com.example.ofcapp.auth.LoginRepository
 import com.example.ofcapp.config.AppConfigService
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.config.FirebaseAppConfigService
-import com.example.ofcapp.firebase.EndPollUseCase
-import com.example.ofcapp.firebase.EndPotdAsHostUseCase
-import com.example.ofcapp.firebase.FirestorePotdRepository
-import com.example.ofcapp.firebase.FirestorePollRepository
-import com.example.ofcapp.firebase.HasUserVotedUseCase
-import com.example.ofcapp.firebase.HasUserVotedPotdUseCase
-import com.example.ofcapp.firebase.IsCurrentUserHostUseCase
-import com.example.ofcapp.firebase.IsCurrentUserHostPotdUseCase
-import com.example.ofcapp.firebase.LoadCurrentPotdWinnerUseCase
-import com.example.ofcapp.firebase.LoadCurrentPollSummaryUseCase
-import com.example.ofcapp.firebase.LoadPlayerPotdTitlesCountUseCase
-import com.example.ofcapp.firebase.LoadPlayerRatingsUseCase
-import com.example.ofcapp.firebase.ObservePotdStateUseCase
-import com.example.ofcapp.firebase.ObservePollStateUseCase
-import com.example.ofcapp.firebase.PotdRepository
+import com.example.ofcapp.usecases.AvailabilityRepository
+import com.example.ofcapp.screens.availability.AvailabilityViewModel
+import com.example.ofcapp.usecases.EndAvailabilityAsHostUseCase
+import com.example.ofcapp.usecases.FirestoreAvailabilityRepository
+import com.example.ofcapp.usecases.HasUserVotedAvailabilityUseCase
+import com.example.ofcapp.usecases.IsCurrentUserHostAvailabilityUseCase
+import com.example.ofcapp.usecases.LoadCurrentUserAvailabilityVoteUseCase
+import com.example.ofcapp.usecases.ObserveAvailabilityStateUseCase
+import com.example.ofcapp.usecases.EndPollUseCase
+import com.example.ofcapp.usecases.EndPotdAsHostUseCase
+import com.example.ofcapp.usecases.FirestorePotdRepository
+import com.example.ofcapp.usecases.FirestorePollRepository
+import com.example.ofcapp.usecases.HasUserVotedUseCase
+import com.example.ofcapp.usecases.HasUserVotedPotdUseCase
+import com.example.ofcapp.usecases.IsCurrentUserHostUseCase
+import com.example.ofcapp.usecases.IsCurrentUserHostPotdUseCase
+import com.example.ofcapp.usecases.LoadCurrentPotdWinnerUseCase
+import com.example.ofcapp.usecases.LoadCurrentPollSummaryUseCase
+import com.example.ofcapp.usecases.LoadPlayerPotdTitlesCountUseCase
+import com.example.ofcapp.usecases.LoadPlayerRatingsUseCase
+import com.example.ofcapp.usecases.ObservePotdStateUseCase
+import com.example.ofcapp.usecases.ObservePollStateUseCase
+import com.example.ofcapp.usecases.PotdRepository
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.firebase.PollRepository
+import com.example.ofcapp.usecases.PollRepository
 import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.firebase.ResetAllRatingsAsHostUseCase
-import com.example.ofcapp.firebase.StartPotdAsHostUseCase
-import com.example.ofcapp.firebase.StartPollAsHostUseCase
-import com.example.ofcapp.firebase.SubmitPotdVoteUseCase
-import com.example.ofcapp.firebase.SubmitRatingsUseCase
+import com.example.ofcapp.usecases.ResetAllRatingsAsHostUseCase
+import com.example.ofcapp.usecases.StartAvailabilityAsHostUseCase
+import com.example.ofcapp.usecases.StartPotdAsHostUseCase
+import com.example.ofcapp.usecases.StartPollAsHostUseCase
+import com.example.ofcapp.usecases.SubmitAvailabilityVoteUseCase
+import com.example.ofcapp.usecases.SubmitPotdVoteUseCase
+import com.example.ofcapp.usecases.SubmitRatingsUseCase
 import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
@@ -45,6 +55,7 @@ val appModule: Module = module {
     single<AppConfigService> { FirebaseAppConfigService() }
     single<PollRepository> { FirestorePollRepository() }
     single<PotdRepository> { FirestorePotdRepository() }
+    single<AvailabilityRepository> { FirestoreAvailabilityRepository() }
     single<ClubStatsRepository> { EaClubStatsRepository() }
 
     // Poll UseCases
@@ -57,6 +68,15 @@ val appModule: Module = module {
     factory { IsCurrentUserHostUseCase(get()) }
     factory { LoadCurrentPollSummaryUseCase(get()) }
     factory { LoadPlayerRatingsUseCase(get()) }
+
+    // Availability UseCases
+    factory { StartAvailabilityAsHostUseCase(get()) }
+    factory { SubmitAvailabilityVoteUseCase(get()) }
+    factory { EndAvailabilityAsHostUseCase(get()) }
+    factory { HasUserVotedAvailabilityUseCase(get()) }
+    factory { LoadCurrentUserAvailabilityVoteUseCase(get()) }
+    factory { IsCurrentUserHostAvailabilityUseCase(get()) }
+    factory { ObserveAvailabilityStateUseCase(get()) }
 
     // POTD UseCases
     factory { StartPotdAsHostUseCase(get()) }
@@ -77,6 +97,17 @@ val appModule: Module = module {
     factory {
         LoginViewModel(
             loginRepository = get()
+        )
+    }
+    factory {
+        AvailabilityViewModel(
+            startAvailabilityAsHostUseCase = get(),
+            submitAvailabilityVoteUseCase = get(),
+            observeAvailabilityStateUseCase = get(),
+            endAvailabilityAsHostUseCase = get(),
+            hasUserVotedAvailabilityUseCase = get(),
+            loadCurrentUserAvailabilityVoteUseCase = get(),
+            isCurrentUserHostAvailabilityUseCase = get()
         )
     }
     factory {

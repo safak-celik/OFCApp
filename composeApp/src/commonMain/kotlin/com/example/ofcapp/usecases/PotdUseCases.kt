@@ -1,4 +1,4 @@
-package com.example.ofcapp.firebase
+package com.example.ofcapp.usecases
 
 import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore

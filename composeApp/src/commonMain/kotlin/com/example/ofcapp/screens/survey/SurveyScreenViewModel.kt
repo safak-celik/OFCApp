@@ -6,11 +6,11 @@ import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.LoginRepository
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.firebase.EndPollUseCase
-import com.example.ofcapp.firebase.HasUserVotedUseCase
-import com.example.ofcapp.firebase.IsCurrentUserHostUseCase
-import com.example.ofcapp.firebase.ObservePollStateUseCase
-import com.example.ofcapp.firebase.SubmitRatingsUseCase
+import com.example.ofcapp.usecases.EndPollUseCase
+import com.example.ofcapp.usecases.HasUserVotedUseCase
+import com.example.ofcapp.usecases.IsCurrentUserHostUseCase
+import com.example.ofcapp.usecases.ObservePollStateUseCase
+import com.example.ofcapp.usecases.SubmitRatingsUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

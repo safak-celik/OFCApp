@@ -2,6 +2,12 @@ package com.example.ofcapp.firebase
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.usecases.EndPotdAsHostUseCase
+import com.example.ofcapp.usecases.HasUserVotedPotdUseCase
+import com.example.ofcapp.usecases.IsCurrentUserHostPotdUseCase
+import com.example.ofcapp.usecases.ObservePotdStateUseCase
+import com.example.ofcapp.usecases.StartPotdAsHostUseCase
+import com.example.ofcapp.usecases.SubmitPotdVoteUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

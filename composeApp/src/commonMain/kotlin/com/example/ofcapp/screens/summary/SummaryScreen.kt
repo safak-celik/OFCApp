@@ -37,7 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PotdWinner
+import com.example.ofcapp.usecases.PotdWinner
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_empty_desc
 import ofcapp.composeapp.generated.resources.summary_empty_title

@@ -32,6 +32,8 @@
     <string name="home_join_poll">An einer Umfrage teilnehmen</string>
     <string name="home_start_potd">Player of the Day starten</string>
     <string name="home_join_potd">An Player-of-the-Day teilnehmen</string>
+    <string name="home_start_availability">Verfuegbarkeits-Umfrage starten</string>
+    <string name="home_join_availability">Verfuegbarkeits-Umfrage ansehen</string>
 
     <!-- Poll -->
     <string name="poll_title">Umfrage</string>
@@ -81,6 +83,23 @@
     <string name="potd_vote_instruction">Wähle den besten Spieler des Tages (nicht dich selbst).</string>
     <string name="potd_vote_submit_loading">Speichere...</string>
     <string name="potd_vote_submit_button">Stimme abgeben</string>
+
+    <!-- Availability -->
+    <string name="availability_title">Wer hat heute Zeit?</string>
+    <string name="availability_host_hint">Als Host startest du eine Team-interne Verfügbarkeits-Umfrage für heute. Alle Teammitglieder können mit Ja oder Nein abstimmen.</string>
+    <string name="availability_schedule_for_today">Uhrzeit für heute festlegen</string>
+    <string name="availability_start">Umfrage jetzt starten</string>
+    <string name="availability_join">Wer hat heute Zeit?</string>
+    <string name="availability_submit_yes">Ja</string>
+    <string name="availability_submit_no">Nein</string>
+    <string name="availability_submit_vote">Stimme abgeben</string>
+    <string name="availability_voted_yes">Du hast mit Ja abgestimmt.</string>
+    <string name="availability_voted_no">Du hast mit Nein abgestimmt.</string>
+    <string name="availability_results">Spielerteilnahme:</string>
+    <string name="availability_yes_players">Spieler mit Ja</string>
+    <string name="availability_no_votes">Leider hat keiner der abgestimmten Personen heute Zeit.</string>
+    <string name="availability_no_active">Aktuell läuft keine Verfügbarkeits-Umfrage in deinem Team.</string>
+    <string name="availability_end_as_host">Als Host: Umfrage beenden</string>
 
     <!-- Survey -->
     <string name="survey_redirect_results">Weiterleitung zu den Ergebnissen...</string>

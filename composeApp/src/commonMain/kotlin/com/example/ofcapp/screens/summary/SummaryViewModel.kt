@@ -2,8 +2,8 @@ package com.example.ofcapp.screens.summary
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.firebase.LoadCurrentPotdWinnerUseCase
-import com.example.ofcapp.firebase.LoadCurrentPollSummaryUseCase
+import com.example.ofcapp.usecases.LoadCurrentPotdWinnerUseCase
+import com.example.ofcapp.usecases.LoadCurrentPollSummaryUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 

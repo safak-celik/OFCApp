@@ -1,10 +1,15 @@
-package com.example.ofcapp.firebase
+package com.example.ofcapp.usecases
 
+import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.firebase.PlayerRatingEntry
+import com.example.ofcapp.firebase.PlayerSummary
+import com.example.ofcapp.firebase.RatingOutlierPolicy
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
+import dev.gitlive.firebase.firestore.CollectionReference
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.async
@@ -13,6 +18,8 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
+import kotlin.collections.map
+import kotlin.collections.plusAssign
 import kotlin.time.Clock
 
 data class PollSession(
@@ -384,7 +391,7 @@ class FirestorePollRepository : PollRepository {
         return loadRatingDocumentsFrom(roundsCollection)
     }
 
-    private suspend fun loadRatingDocumentsFrom(roundsSource: dev.gitlive.firebase.firestore.CollectionReference): List<DocumentSnapshot> {
+    private suspend fun loadRatingDocumentsFrom(roundsSource: CollectionReference): List<DocumentSnapshot> {
         return runCatching {
             val rounds = roundsSource.get().documents
             // Alle Subcollection-Requests PARALLEL ausführen statt sequenziell
@@ -449,7 +456,7 @@ class FirestorePollRepository : PollRepository {
         }
 
         val isHost = PlayerDirectory.isHost(playerName, resolvedClubKey)
-        LoginSessionStore.currentSession = com.example.ofcapp.auth.LoginSession(
+        LoginSessionStore.currentSession = LoginSession(
             playerName = playerName,
             isHost = isHost,
             clubKey = resolvedClubKey

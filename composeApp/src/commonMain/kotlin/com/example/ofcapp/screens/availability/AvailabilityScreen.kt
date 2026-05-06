@@ -1,0 +1,464 @@
+package com.example.ofcapp.screens.availability
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.components.buttons.SecondaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.availability_end_as_host
+import ofcapp.composeapp.generated.resources.availability_host_hint
+import ofcapp.composeapp.generated.resources.availability_join
+import ofcapp.composeapp.generated.resources.availability_no_active
+import ofcapp.composeapp.generated.resources.availability_no_votes
+import ofcapp.composeapp.generated.resources.availability_results
+import ofcapp.composeapp.generated.resources.availability_schedule_for_today
+import ofcapp.composeapp.generated.resources.availability_start
+import ofcapp.composeapp.generated.resources.availability_submit_no
+import ofcapp.composeapp.generated.resources.availability_submit_vote
+import ofcapp.composeapp.generated.resources.availability_submit_yes
+import ofcapp.composeapp.generated.resources.availability_title
+import ofcapp.composeapp.generated.resources.availability_voted_no
+import ofcapp.composeapp.generated.resources.availability_voted_yes
+import org.jetbrains.compose.resources.stringResource
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AvailabilityScreen(
+    onBack: () -> Unit,
+    viewModel: AvailabilityViewModel
+) {
+    val state = viewModel.state
+    val snackbarHostState = remember { SnackbarHostState() }
+    var hideVoteCard by remember(state.currentRoundId) { mutableStateOf(false) }
+    val votedYesMessage = stringResource(Res.string.availability_voted_yes)
+    val votedNoMessage = stringResource(Res.string.availability_voted_no)
+
+    LaunchedEffect(state.actionState) {
+        when (val action = state.actionState) {
+            is AvailabilityActionState.Failure -> {
+                snackbarHostState.showSnackbar(action.message)
+                viewModel.onEvent(AvailabilityEvent.ConsumeActionState)
+            }
+
+            is AvailabilityActionState.Success -> {
+                if (action.action == AvailabilityAction.SUBMIT_VOTE) {
+                    snackbarHostState.showSnackbar(
+                        if (state.userVote == true) votedYesMessage else votedNoMessage
+                    )
+                }
+                if (action.action != AvailabilityAction.OBSERVE_AVAILABILITY) {
+                    viewModel.onEvent(AvailabilityEvent.ConsumeActionState)
+                }
+            }
+
+            else -> Unit
+        }
+    }
+
+    Scaffold(
+        containerColor = Color.White,
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        topBar = {
+            CenterAlignedTopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                title = { Text(stringResource(Res.string.availability_title)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = DimensionsImplementation.spacing.spacingM),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
+        ) {
+            if (!state.isHostStatusResolved) {
+                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingL))
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                return@Column
+            }
+
+            if (!state.isAvailabilityActive) {
+                if (state.isCurrentUserHost) {
+                    HostStartCard(
+                        initialHour = state.selectedHour,
+                        initialMinute = state.selectedMinute,
+                        onTimeChanged = { h, m ->
+                            viewModel.onEvent(
+                                AvailabilityEvent.SetTime(
+                                    h,
+                                    m
+                                )
+                            )
+                        },
+                        onStart = { viewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost) },
+                        isStartLoading = state.actionState is AvailabilityActionState.Loading &&
+                                state.actionState.action == AvailabilityAction.START_AVAILABILITY
+                    )
+                } else {
+                    InfoCard(text = stringResource(Res.string.availability_no_active))
+                }
+                return@Column
+            }
+
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+            AnimatedVisibility(
+                visible = !state.hasUserVoted && !hideVoteCard,
+                exit = fadeOut() + shrinkVertically()
+            ) {
+            ActiveAvailabilityCard(
+                scheduledTimeLabel = state.scheduledTimeLabel,
+                currentVote = state.userVote,
+                hasUserVoted = state.hasUserVoted,
+                onSubmitStarted = { hideVoteCard = true },
+                onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
+                onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
+                isVoteLoading = state.actionState is AvailabilityActionState.Loading &&
+                        state.actionState.action == AvailabilityAction.SUBMIT_VOTE
+            )
+            }
+
+            if (state.hasUserVoted) {
+                InfoCard(
+                    text = if (state.userVote == true) votedYesMessage else votedNoMessage
+                )
+            }
+
+            ResultCard(yesPlayers = state.yesVoterNames)
+
+            if (state.isCurrentUserHost) {
+                SecondaryButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(Res.string.availability_end_as_host),
+                    onClick = { viewModel.onEvent(AvailabilityEvent.EndAvailabilityAsHost) },
+                    enabled = state.actionState !is AvailabilityActionState.Loading
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun HostStartCard(
+    initialHour: Int,
+    initialMinute: Int,
+    onTimeChanged: (hour: Int, minute: Int) -> Unit,
+    onStart: () -> Unit,
+    isStartLoading: Boolean
+) {
+
+    val timePickerState = rememberTimePickerState(
+        initialHour = initialHour,
+        initialMinute = initialMinute,
+        is24Hour = true
+    )
+
+    // Sync state changes back to ViewModel
+    LaunchedEffect(timePickerState.hour, timePickerState.minute) {
+        onTimeChanged(timePickerState.hour, timePickerState.minute)
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+    ) {
+        Text(
+            text = stringResource(Res.string.availability_host_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.DarkGray,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = stringResource(Res.string.availability_schedule_for_today),
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center
+        )
+        TimePicker(
+            state = timePickerState,
+            colors = TimePickerDefaults.colors(
+            )
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        PrimaryButton(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.availability_start),
+            onClick = onStart,
+            enabled = !isStartLoading
+        )
+    }
+}
+
+
+@Composable
+private fun ActiveAvailabilityCard(
+    scheduledTimeLabel: String,
+    currentVote: Boolean?,
+    hasUserVoted: Boolean,
+    onSubmitStarted: () -> Unit,
+    onVoteYes: () -> Unit,
+    onVoteNo: () -> Unit,
+    isVoteLoading: Boolean
+) {
+    var selectedVote by remember(currentVote) { mutableStateOf(currentVote) }
+
+    val isUiLocked = hasUserVoted || isVoteLoading
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+        color = Color.White,
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DimensionsImplementation.spacing.spacingS),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
+        ) {
+            Text(
+                text = stringResource(Res.string.availability_join),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = scheduledTimeLabel,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold
+            )
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                ButtonSelection(
+                    text = stringResource(Res.string.availability_submit_yes),
+                    isSelected = selectedVote == true,
+                    onSelected = {
+                        if (!isUiLocked) selectedVote = true
+                    }
+                )
+                ButtonSelection(
+                    text = stringResource(Res.string.availability_submit_no),
+                    isSelected = selectedVote == false,
+                    onSelected = {
+                        if (!isUiLocked) selectedVote = false
+                    }
+                )
+            }
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+            PrimaryButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.availability_submit_vote),
+                onClick = {
+                    if (isUiLocked) return@PrimaryButton
+                    val vote = selectedVote ?: return@PrimaryButton
+                    onSubmitStarted()
+                    if (vote) onVoteYes() else onVoteNo()
+                },
+                enabled = !isUiLocked && selectedVote != null
+            )
+        }
+    }
+}
+
+
+@Composable
+private fun ButtonSelection(
+    text: String,
+    isSelected: Boolean,
+    onSelected: () -> Unit
+) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .height(DimensionsImplementation.spacing.spacingXXL)
+            .width(DimensionsImplementation.spacing.spacing4XL)
+            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
+            .background(
+                if (isSelected) Color(0xFF66BB6A)
+                else Color.White
+            )
+            .border(
+                width = 1.dp,
+                color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
+                shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL)
+            )
+            .clickable { onSelected() }
+    ) {
+        Text(
+            text = text,
+            color = if (isSelected) Color.White else Color.Black,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+        )
+    }
+}
+
+@Composable
+private fun ResultCard(
+    yesPlayers: List<String>
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+        color = Color.White,
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DimensionsImplementation.spacing.spacingS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)
+        ) {
+            Text(
+                text = stringResource(Res.string.availability_results),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            if (yesPlayers.isEmpty()) {
+                Text(
+                    text = stringResource(Res.string.availability_no_votes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)
+                ) {
+                    items(yesPlayers) { playerName ->
+                        Text(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = playerName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = TextAlign.Start
+                        )
+                        Spacer(Modifier.height(4.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Preview
+@Composable
+private fun ButtonSelectionPreview() {
+    Box(modifier = Modifier.padding(16.dp).background(Color.White)) {
+        ButtonSelection(
+            text = "ja",
+            isSelected = false,
+            onSelected = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ActiveAvailabilityCardPreView() {
+    ActiveAvailabilityCard(
+        scheduledTimeLabel = "Heute 20:00 Uhr",
+        currentVote = null,
+        hasUserVoted = false,
+        onSubmitStarted = {},
+        onVoteYes = {},
+        onVoteNo = {},
+        isVoteLoading = false
+    )
+}
+
+@Composable
+private fun InfoCard(text: String) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+        color = Color.White,
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS
+    ) {
+        Text(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(DimensionsImplementation.spacing.spacingS),
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.DarkGray,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ResultCardPreview() {
+    ResultCard(
+        yesPlayers = listOf("Spieler1", "Spieler 2", "Spieler3")
+    )
+}
+
+@Preview
+@Composable
+private fun InfoCardPreview() {
+    InfoCard("Hallo")
+}
+
+
