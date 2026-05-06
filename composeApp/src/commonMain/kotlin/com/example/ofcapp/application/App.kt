@@ -128,32 +128,34 @@ data object OtisProClubStatsRoute : AppRoute
 @Serializable
 data class OtisProClubPlayerDetailRoute(val playerName: String) : AppRoute
 
-private val nav3Config = SavedStateConfiguration {
-    serializersModule = SerializersModule {
-        polymorphic(NavKey::class) {
-            subclass(HomeScreenRoute::class, HomeScreenRoute.serializer())
-            subclass(PollScreenRoute::class, PollScreenRoute.serializer())
-            subclass(
-                PollParticipantSelectionRoute::class,
-                PollParticipantSelectionRoute.serializer()
-            )
-            subclass(AvailabilityScreenRoute::class, AvailabilityScreenRoute.serializer())
-            subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
-            subclass(PotdScreenRoute::class, PotdScreenRoute.serializer())
-            subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())
-            subclass(PotdVoteRoute::class, PotdVoteRoute.serializer())
-            subclass(SummaryScreenRoute::class, SummaryScreenRoute.serializer())
-            subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
-            subclass(OtisProClubStatsRoute::class, OtisProClubStatsRoute.serializer())
-            subclass(OtisProClubPlayerDetailRoute::class, OtisProClubPlayerDetailRoute.serializer())
-        }
+private val nav3Config =
+    SavedStateConfiguration {
+        serializersModule =
+            SerializersModule {
+                polymorphic(NavKey::class) {
+                    subclass(HomeScreenRoute::class, HomeScreenRoute.serializer())
+                    subclass(PollScreenRoute::class, PollScreenRoute.serializer())
+                    subclass(
+                        PollParticipantSelectionRoute::class,
+                        PollParticipantSelectionRoute.serializer(),
+                    )
+                    subclass(AvailabilityScreenRoute::class, AvailabilityScreenRoute.serializer())
+                    subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
+                    subclass(PotdScreenRoute::class, PotdScreenRoute.serializer())
+                    subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())
+                    subclass(PotdVoteRoute::class, PotdVoteRoute.serializer())
+                    subclass(SummaryScreenRoute::class, SummaryScreenRoute.serializer())
+                    subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
+                    subclass(OtisProClubStatsRoute::class, OtisProClubStatsRoute.serializer())
+                    subclass(OtisProClubPlayerDetailRoute::class, OtisProClubPlayerDetailRoute.serializer())
+                }
+            }
     }
-}
 
 enum class AppTab(
     val labelRes: StringResource,
     val contentDescriptionRes: StringResource,
-    val icon: @Composable (String) -> Unit
+    val icon: @Composable (String) -> Unit,
 ) {
     HOME(Res.string.nav_tab_home, Res.string.a11y_home, { desc ->
         Icon(Icons.Default.Home, contentDescription = desc)
@@ -182,7 +184,7 @@ fun App() {
         Surface(modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Text(stringResource(Res.string.app_session_loading))
             }
@@ -208,7 +210,7 @@ private fun AppMainContent() {
         Surface(modifier = Modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Text(stringResource(Res.string.app_session_loading))
             }
@@ -219,7 +221,7 @@ private fun AppMainContent() {
     if (!loginState.isLoggedIn) {
         LoginScreen(
             viewModel = loginViewModel,
-            onLoginSuccess = {}
+            onLoginSuccess = {},
         )
         return
     }
@@ -232,20 +234,21 @@ private fun AppDisabledOverlay() {
     val interactionSource = remember { MutableInteractionSource() }
 
     Box(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
             .background(Color.White)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = {}
+                onClick = {},
             ),
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Text(
             text = "Testzeitraum beendet",
             style = MaterialTheme.typography.headlineSmall,
-            color = Color.Black
+            color = Color.Black,
         )
     }
 }
@@ -265,21 +268,23 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
     val availabilityBackStack = rememberNavBackStack(nav3Config, AvailabilityScreenRoute)
 
     fun navigateToTabRoot(tabIndex: Int) {
-        val tabRoot = when (tabIndex) {
-            0 -> HomeScreenRoute
-            1 -> SummaryScreenRoute
-            2 -> AvailabilityScreenRoute
-            3 -> OtisProClubStatsRoute
-            else -> return
-        }
+        val tabRoot =
+            when (tabIndex) {
+                0 -> HomeScreenRoute
+                1 -> SummaryScreenRoute
+                2 -> AvailabilityScreenRoute
+                3 -> OtisProClubStatsRoute
+                else -> return
+            }
 
-        val targetBackStack = when (tabIndex) {
-            0 -> homeBackStack
-            1 -> summaryBackStack
-            2 -> availabilityBackStack
-            3 -> clubStatsBackStack
-            else -> return
-        }
+        val targetBackStack =
+            when (tabIndex) {
+                0 -> homeBackStack
+                1 -> summaryBackStack
+                2 -> availabilityBackStack
+                3 -> clubStatsBackStack
+                else -> return
+            }
 
         val isAtRoot = targetBackStack.size == 1 && targetBackStack.lastOrNull() == tabRoot
         if (selectedTabIndex == tabIndex && isAtRoot) return
@@ -312,13 +317,14 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                                     imageVector = Icons.Default.LockClock,
                                     contentDescription = stringResource(tab.contentDescriptionRes),
                                     modifier = if (emphasizeAvailabilityTab) Modifier.size(28.dp) else Modifier,
-                                    tint = if (emphasizeAvailabilityTab) Color(0xFF1B5E20) else LocalContentColor.current
+                                    tint = if (emphasizeAvailabilityTab) Color(0xFF1B5E20) else LocalContentColor.current,
                                 )
                             } else {
                                 tab.icon(stringResource(tab.contentDescriptionRes))
                             }
                         },
-                        colors = NavigationBarItemDefaults.colors(
+                        colors =
+                        NavigationBarItemDefaults.colors(
                             indicatorColor = Color.White,
                             selectedIconColor = Color(0xFF66BB6A),
                             selectedTextColor = Color.Black,
@@ -326,40 +332,44 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                         label = {
                             Text(
                                 text = stringResource(tab.labelRes),
-                                fontWeight = if (emphasizeAvailabilityTab) FontWeight.Bold else FontWeight.Normal
+                                fontWeight = if (emphasizeAvailabilityTab) FontWeight.Bold else FontWeight.Normal,
                             )
-                        }
+                        },
                     )
                 }
             }
-        }
+        },
     ) { rootPadding ->
         when (selectedTabIndex) {
-            0 -> HomeTabNavigation(
-                backStack = homeBackStack,
-                loginViewModel = loginViewModel,
-                pollViewModel = pollViewModel,
-                potdViewModel = potdViewModel,
-                availabilityViewModel = availabilityViewModel,
-                rootPadding = rootPadding
-            )
+            0 ->
+                HomeTabNavigation(
+                    backStack = homeBackStack,
+                    loginViewModel = loginViewModel,
+                    pollViewModel = pollViewModel,
+                    potdViewModel = potdViewModel,
+                    availabilityViewModel = availabilityViewModel,
+                    rootPadding = rootPadding,
+                )
 
-            1 -> SummaryTabNavigation(
-                backStack = summaryBackStack,
-                loginViewModel = loginViewModel,
-                rootPadding = rootPadding
-            )
+            1 ->
+                SummaryTabNavigation(
+                    backStack = summaryBackStack,
+                    loginViewModel = loginViewModel,
+                    rootPadding = rootPadding,
+                )
 
-            2 -> AvailabilityTabNavigation(
-                backStack = availabilityBackStack,
-                availabilityViewModel = availabilityViewModel,
-                rootPadding = rootPadding,
-            )
+            2 ->
+                AvailabilityTabNavigation(
+                    backStack = availabilityBackStack,
+                    availabilityViewModel = availabilityViewModel,
+                    rootPadding = rootPadding,
+                )
 
-            3 -> ClubStatsTabNavigation(
-                backStack = clubStatsBackStack,
-                rootPadding = rootPadding
-            )
+            3 ->
+                ClubStatsTabNavigation(
+                    backStack = clubStatsBackStack,
+                    rootPadding = rootPadding,
+                )
         }
     }
 }
@@ -375,108 +385,114 @@ private fun HomeTabNavigation(
 ) {
     val loginState = loginViewModel.state
 
-    val decorators = listOf<NavEntryDecorator<NavKey>>(
-        rememberSaveableStateHolderNavEntryDecorator(),
-    )
+    val decorators =
+        listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+        )
 
-    val entryProvider = entryProvider<NavKey> {
-        entry<HomeScreenRoute> {
-            HomeScreen(
-                playerName = loginState.selectedPlayer,
-                onNavigateToPoll = { backStack.add(PollScreenRoute) },
-                onNavigateToPotd = { backStack.add(PotdScreenRoute) },
-                onLogout = { backStack.clear(); backStack.add(HomeScreenRoute) },
-                pollViewModel = pollViewModel,
-                potdViewModel = potdViewModel,
-                loginViewModel = loginViewModel
-            )
-        }
+    val entryProvider =
+        entryProvider<NavKey> {
+            entry<HomeScreenRoute> {
+                HomeScreen(
+                    playerName = loginState.selectedPlayer,
+                    onNavigateToPoll = { backStack.add(PollScreenRoute) },
+                    onNavigateToPotd = { backStack.add(PotdScreenRoute) },
+                    onLogout = {
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                    },
+                    pollViewModel = pollViewModel,
+                    potdViewModel = potdViewModel,
+                    loginViewModel = loginViewModel,
+                )
+            }
 
-        entry<AvailabilityScreenRoute> {
-            AvailabilityScreen(
-                viewModel = availabilityViewModel
-            )
-        }
+            entry<AvailabilityScreenRoute> {
+                AvailabilityScreen(
+                    viewModel = availabilityViewModel,
+                )
+            }
 
-        entry<PollScreenRoute> {
-            PollScreen(
-                onBack = { backStack.removeLastOrNull() },
-                onNavigateToParticipantSelection = {
-                    backStack.add(PollParticipantSelectionRoute)
-                },
-                onNavigateToSurveyScreen = {
-                    backStack.add(SurveyScreenRoute)
-                },
-                viewModel = pollViewModel
-            )
-        }
+            entry<PollScreenRoute> {
+                PollScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateToParticipantSelection = {
+                        backStack.add(PollParticipantSelectionRoute)
+                    },
+                    onNavigateToSurveyScreen = {
+                        backStack.add(SurveyScreenRoute)
+                    },
+                    viewModel = pollViewModel,
+                )
+            }
 
-        entry<PollParticipantSelectionRoute> {
-            PollParticipantSelectionScreen(
-                onBack = { backStack.removeLastOrNull() },
-                onPollStarted = {
-                    backStack.add(SurveyScreenRoute)
-                },
-                viewModel = pollViewModel
-            )
-        }
+            entry<PollParticipantSelectionRoute> {
+                PollParticipantSelectionScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onPollStarted = {
+                        backStack.add(SurveyScreenRoute)
+                    },
+                    viewModel = pollViewModel,
+                )
+            }
 
-        entry<SurveyScreenRoute> {
-            val surveyViewModel: SurveyScreenViewModel = rememberKoinGet()
-            SurveyScreen(
-                onBack = {
-                    backStack.clear()
-                    backStack.add(HomeScreenRoute)
-                },
-                onNavigateToPollScreen = {
-                    backStack.removeLastOrNull()
-                    backStack.add(PollScreenRoute)
-                },
-                onNavigateToSummaryScreen = {
-                    backStack.clear()
-                    backStack.add(HomeScreenRoute)
-                },
-                viewModel = surveyViewModel
-            )
-        }
+            entry<SurveyScreenRoute> {
+                val surveyViewModel: SurveyScreenViewModel = rememberKoinGet()
+                SurveyScreen(
+                    onBack = {
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                    },
+                    onNavigateToPollScreen = {
+                        backStack.removeLastOrNull()
+                        backStack.add(PollScreenRoute)
+                    },
+                    onNavigateToSummaryScreen = {
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                    },
+                    viewModel = surveyViewModel,
+                )
+            }
 
-        entry<PotdScreenRoute> {
-            PotdScreen(
-                onBack = { backStack.removeLastOrNull() },
-                onNavigateToParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
-                onNavigateToVoteScreen = { backStack.add(PotdVoteRoute) },
-                viewModel = potdViewModel
-            )
-        }
+            entry<PotdScreenRoute> {
+                PotdScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateToParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
+                    onNavigateToVoteScreen = { backStack.add(PotdVoteRoute) },
+                    viewModel = potdViewModel,
+                )
+            }
 
-        entry<PotdParticipantSelectionRoute> {
-            PotdParticipantSelectionScreen(
-                onBack = { backStack.removeLastOrNull() },
-                onPotdStarted = { backStack.add(PotdVoteRoute) },
-                viewModel = potdViewModel
-            )
-        }
+            entry<PotdParticipantSelectionRoute> {
+                PotdParticipantSelectionScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onPotdStarted = { backStack.add(PotdVoteRoute) },
+                    viewModel = potdViewModel,
+                )
+            }
 
-        entry<PotdVoteRoute> {
-            PotdVoteScreen(
-                onBack = { backStack.removeLastOrNull() },
-                onNavigateToSummaryScreen = {
-                    backStack.clear()
-                    backStack.add(HomeScreenRoute)
-                },
-                viewModel = potdViewModel
-            )
+            entry<PotdVoteRoute> {
+                PotdVoteScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onNavigateToSummaryScreen = {
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                    },
+                    viewModel = potdViewModel,
+                )
+            }
         }
-    }
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
     NavDisplay(
         entries = entries,
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
             .padding(rootPadding),
-        onBack = { backStack.removeLastOrNull() }
+        onBack = { backStack.removeLastOrNull() },
     )
 }
 
@@ -488,40 +504,43 @@ private fun SummaryTabNavigation(
 ) {
     val loginState = loginViewModel.state
 
-    val decorators = listOf<NavEntryDecorator<NavKey>>(
-        rememberSaveableStateHolderNavEntryDecorator(),
-    )
+    val decorators =
+        listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+        )
 
-    val entryProvider = entryProvider<NavKey> {
-        entry<SummaryScreenRoute> {
-            val summaryViewModel: SummaryViewModel = rememberKoinGet()
-            SummaryScreen(
-                currentPlayerName = loginState.selectedPlayer,
-                onNavigateToPlayerDetails = { playerName ->
-                    backStack.add(PlayerRatingsDetailRoute(playerName))
-                },
-                viewModel = summaryViewModel
-            )
-        }
+    val entryProvider =
+        entryProvider<NavKey> {
+            entry<SummaryScreenRoute> {
+                val summaryViewModel: SummaryViewModel = rememberKoinGet()
+                SummaryScreen(
+                    currentPlayerName = loginState.selectedPlayer,
+                    onNavigateToPlayerDetails = { playerName ->
+                        backStack.add(PlayerRatingsDetailRoute(playerName))
+                    },
+                    viewModel = summaryViewModel,
+                )
+            }
 
-        entry<PlayerRatingsDetailRoute> { route ->
-            val detailViewModel: PlayerRatingsDetailViewModel =
-                rememberKoinGet(route.playerName)
-            PlayerRatingsDetailScreen(
-                onBack = { backStack.removeLastOrNull() },
-                viewModel = detailViewModel
-            )
+            entry<PlayerRatingsDetailRoute> { route ->
+                val detailViewModel: PlayerRatingsDetailViewModel =
+                    rememberKoinGet(route.playerName)
+                PlayerRatingsDetailScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    viewModel = detailViewModel,
+                )
+            }
         }
-    }
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
     NavDisplay(
         entries = entries,
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
             .padding(rootPadding),
-        onBack = { backStack.removeLastOrNull() }
+        onBack = { backStack.removeLastOrNull() },
     )
 }
 
@@ -530,39 +549,42 @@ private fun ClubStatsTabNavigation(
     backStack: NavBackStack<NavKey>,
     rootPadding: PaddingValues,
 ) {
-    val decorators = listOf<NavEntryDecorator<NavKey>>(
-        rememberSaveableStateHolderNavEntryDecorator(),
-    )
+    val decorators =
+        listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+        )
 
-    val entryProvider = entryProvider<NavKey> {
-        entry<OtisProClubStatsRoute> {
-            val clubStatsViewModel: ClubStatsViewModel = rememberKoinGet()
-            ProClubStatsScreen(
-                onNavigateToPlayerDetails = { playerName ->
-                    backStack.add(OtisProClubPlayerDetailRoute(playerName))
-                },
-                viewModel = clubStatsViewModel
-            )
-        }
+    val entryProvider =
+        entryProvider<NavKey> {
+            entry<OtisProClubStatsRoute> {
+                val clubStatsViewModel: ClubStatsViewModel = rememberKoinGet()
+                ProClubStatsScreen(
+                    onNavigateToPlayerDetails = { playerName ->
+                        backStack.add(OtisProClubPlayerDetailRoute(playerName))
+                    },
+                    viewModel = clubStatsViewModel,
+                )
+            }
 
-        entry<OtisProClubPlayerDetailRoute> { route ->
-            val detailViewModel: PlayerDetailViewModel =
-                rememberKoinGet(route.playerName)
-            OtisProClubPlayerDetailScreen(
-                onBack = { backStack.removeLastOrNull() },
-                viewModel = detailViewModel
-            )
+            entry<OtisProClubPlayerDetailRoute> { route ->
+                val detailViewModel: PlayerDetailViewModel =
+                    rememberKoinGet(route.playerName)
+                OtisProClubPlayerDetailScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    viewModel = detailViewModel,
+                )
+            }
         }
-    }
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
     NavDisplay(
         entries = entries,
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
             .padding(rootPadding),
-        onBack = { backStack.removeLastOrNull() }
+        onBack = { backStack.removeLastOrNull() },
     )
 }
 
@@ -572,26 +594,29 @@ private fun AvailabilityTabNavigation(
     availabilityViewModel: AvailabilityViewModel,
     rootPadding: PaddingValues,
 ) {
-    val decorators = listOf<NavEntryDecorator<NavKey>>(
-        rememberSaveableStateHolderNavEntryDecorator(),
-    )
+    val decorators =
+        listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+        )
 
-    val entryProvider = entryProvider<NavKey> {
-        entry<AvailabilityScreenRoute> {
-            AvailabilityScreen(
-                viewModel = availabilityViewModel
-            )
+    val entryProvider =
+        entryProvider<NavKey> {
+            entry<AvailabilityScreenRoute> {
+                AvailabilityScreen(
+                    viewModel = availabilityViewModel,
+                )
+            }
         }
-    }
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
     NavDisplay(
         entries = entries,
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
             .padding(rootPadding),
-        onBack = {}
+        onBack = {},
     )
 }
 

@@ -13,4 +13,5 @@ interface Platform {
 expect fun getPlatform(): Platform
 
 fun isAndroid() = getPlatform().type == Platform.PlatformType.ANDROID
+
 fun isIos() = getPlatform().type == Platform.PlatformType.IOS

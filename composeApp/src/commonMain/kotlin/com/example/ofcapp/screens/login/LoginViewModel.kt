@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 class LoginViewModel(
     private val loginRepository: LoginRepository,
-    initialState: LoginViewState = LoginViewState.empty()
+    initialState: LoginViewState = LoginViewState.empty(),
 ) : BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
     private var lockoutJob: Job? = null
 
@@ -19,7 +19,7 @@ class LoginViewModel(
         updateState {
             copy(
                 players = PlayerDirectory.players,
-                selectedPlayer = PlayerDirectory.players.firstOrNull().orEmpty()
+                selectedPlayer = PlayerDirectory.players.firstOrNull().orEmpty(),
             )
         }
         restoreSession()
@@ -48,7 +48,7 @@ class LoginViewModel(
                 players = playersForClub,
                 selectedPlayer = playersForClub.firstOrNull().orEmpty(),
                 passwordInput = "",
-                errorMessage = null
+                errorMessage = null,
             )
         }
     }
@@ -70,7 +70,7 @@ class LoginViewModel(
                                 isLoading = false,
                                 isSessionResolved = true,
                                 isLoggedIn = false,
-                                errorMessage = null
+                                errorMessage = null,
                             )
                         }
                     } else {
@@ -84,7 +84,7 @@ class LoginViewModel(
                                 isLoading = false,
                                 isSessionResolved = true,
                                 isLoggedIn = true,
-                                errorMessage = null
+                                errorMessage = null,
                             )
                         }
                     }
@@ -95,7 +95,7 @@ class LoginViewModel(
                             isLoading = false,
                             isSessionResolved = true,
                             isLoggedIn = false,
-                            errorMessage = throwable.message ?: "Session konnte nicht geladen werden."
+                            errorMessage = throwable.message ?: "Session konnte nicht geladen werden.",
                         )
                     }
                 }
@@ -116,7 +116,7 @@ class LoginViewModel(
                             isLoggedIn = false,
                             selectedPlayer = playersForClub.firstOrNull().orEmpty(),
                             passwordInput = "",
-                            errorMessage = null
+                            errorMessage = null,
                         )
                     }
                 }
@@ -124,12 +124,13 @@ class LoginViewModel(
                     updateState {
                         copy(
                             isLoading = false,
-                            errorMessage = throwable.message ?: "Logout fehlgeschlagen."
+                            errorMessage = throwable.message ?: "Logout fehlgeschlagen.",
                         )
                     }
                 }
         }
     }
+
     private fun submitLogin() {
         if (state.isLockedOut) {
             updateState {
@@ -150,7 +151,7 @@ class LoginViewModel(
         viewModelScope.launch {
             loginRepository.login(
                 playerName = state.selectedPlayer,
-                password = state.passwordInput
+                password = state.passwordInput,
             )
                 .onSuccess { session ->
                     lockoutJob?.cancel()
@@ -164,7 +165,7 @@ class LoginViewModel(
                             isLoading = false,
                             isSessionResolved = true,
                             isLoggedIn = true,
-                            errorMessage = null
+                            errorMessage = null,
                         )
                     }
                 }
@@ -179,7 +180,7 @@ class LoginViewModel(
                             isLoading = false,
                             isSessionResolved = true,
                             isLoggedIn = false,
-                            errorMessage = throwable.message ?: "Login fehlgeschlagen."
+                            errorMessage = throwable.message ?: "Login fehlgeschlagen.",
                         )
                     }
                 }
@@ -201,7 +202,7 @@ class LoginViewModel(
                     isLoading = false,
                     isSessionResolved = true,
                     isLoggedIn = false,
-                    errorMessage = "Zu viele falsche Versuche. Bitte $lockSeconds Sekunden warten."
+                    errorMessage = "Zu viele falsche Versuche. Bitte $lockSeconds Sekunden warten.",
                 )
             }
             startLockoutCountdown(lockSeconds)
@@ -215,23 +216,24 @@ class LoginViewModel(
                 isLoading = false,
                 isSessionResolved = true,
                 isLoggedIn = false,
-                errorMessage = "Falsches Kennwort. Noch $remainingUntilLock Versuch(e) bis zur Sperre."
+                errorMessage = "Falsches Kennwort. Noch $remainingUntilLock Versuch(e) bis zur Sperre.",
             )
         }
     }
 
     private fun startLockoutCountdown(totalSeconds: Int) {
         lockoutJob?.cancel()
-        lockoutJob = viewModelScope.launch {
-            var remaining = totalSeconds
-            while (remaining > 0) {
-                delay(1000)
-                remaining -= 1
-                updateState {
-                    copy(lockoutSecondsRemaining = remaining)
+        lockoutJob =
+            viewModelScope.launch {
+                var remaining = totalSeconds
+                while (remaining > 0) {
+                    delay(1000)
+                    remaining -= 1
+                    updateState {
+                        copy(lockoutSecondsRemaining = remaining)
+                    }
                 }
             }
-        }
     }
 
     private fun isWrongPasswordFailure(throwable: Throwable): Boolean {

@@ -46,10 +46,11 @@ fun BottomSheet(
         sheetState = bottomSheetState,
         containerColor = Color.White,
         tonalElevation = 32.dp,
-        scrimColor = Color.Black.copy(alpha = 0.32f)
+        scrimColor = Color.Black.copy(alpha = 0.32f),
     ) {
         LazyColumn(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
                 .background(Color.White)
                 .padding(
@@ -57,7 +58,7 @@ fun BottomSheet(
                     end = DimensionsImplementation.spacing.spacingS,
                     bottom = DimensionsImplementation.spacing.spacingS,
                 ),
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
             item {
                 Box(modifier = Modifier.padding(top = DimensionsImplementation.spacing.spacingXS)) {
@@ -68,7 +69,7 @@ fun BottomSheet(
                 PrimaryButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = "Schließen",
-                    onClick = { dismissWithAnimation() }
+                    onClick = { dismissWithAnimation() },
                 )
             }
         }

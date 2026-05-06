@@ -17,146 +17,151 @@ object PlayerDirectory {
 
     private val fcJackson4LifeClubHostPlayers = setOf("A2zZ-38", "AlbinShqiptar07")
 
-    private val fcSchalke24ClubPasswordByPlayer = mapOf(
-        "Hawk354" to "000000",
-        "Devynonfire" to "111111",
-        "Benny3185" to "222222",
-        "edisalo232010" to "333333",
-        "ehrenvoll_Lachse" to "444444",
-        "Liquid Bulle" to "555555",
-        "MurkyIsland9036" to "666666",
-        "NoTRelex" to "777777",
-        "temp-61304098447" to "888888",
-    )
-    private val otisProClubPasswordByPlayer = mapOf(
-        "malatya1992" to "199244",
-        "Otis-Airlines" to "284105",
-        "Tughan92" to "739482",
-        "Bugrah05" to "105627",
-        "levoli" to "941038",
-        "Furricane2K" to "526114",
-        "GreyHeadOzi" to "380759",
-        "Akan4343" to "612893",
-        "Toggal2006" to "457201",
-        "sucuktoast67" to "893564",
-        "ari596mu" to "168347",
-        "Chief_EA75" to "924015"
-    )
+    private val fcSchalke24ClubPasswordByPlayer =
+        mapOf(
+            "Hawk354" to "000000",
+            "Devynonfire" to "111111",
+            "Benny3185" to "222222",
+            "edisalo232010" to "333333",
+            "ehrenvoll_Lachse" to "444444",
+            "Liquid Bulle" to "555555",
+            "MurkyIsland9036" to "666666",
+            "NoTRelex" to "777777",
+            "temp-61304098447" to "888888",
+        )
+    private val otisProClubPasswordByPlayer =
+        mapOf(
+            "malatya1992" to "199244",
+            "Otis-Airlines" to "284105",
+            "Tughan92" to "739482",
+            "Bugrah05" to "105627",
+            "levoli" to "941038",
+            "Furricane2K" to "526114",
+            "GreyHeadOzi" to "380759",
+            "Akan4343" to "612893",
+            "Toggal2006" to "457201",
+            "sucuktoast67" to "893564",
+            "ari596mu" to "168347",
+            "Chief_EA75" to "924015",
+        )
 
-    private val sayaSquadClubPasswordByPlayer = mapOf(
-        "altin45875" to "482930",
-        "awaVe_lenny" to "103948",
-        "Bubi2509" to "772104",
-        "bvbgamer1909__" to "339482",
-        "cyphertemple" to "510293",
-        "Dark-_-Fabi04" to "882910",
-        "DarkGhostzZ3936" to "120495",
-        "DarkPoisen611" to "663728",
-        "Drenica02_" to "405921",
-        "Emir-moin" to "992834",
-        "FG11_FCB_2011" to "210394",
-        "Ghost-_-Stivan" to "554832",
-        "Grazie-_-88" to "702931",
-        "H-Ibrahimovic89" to "384756",
-        "Hannesman1" to "619203",
-        "hassanhzb313" to "827310",
-        "keremeymen2010" to "449201",
-        "Leon Xbox s9463" to "152637",
-        "LIRI_BABA" to "903847",
-        "luca-pooper" to "228374",
-        "M10PARISBARCA16" to "736452",
-        "MengerBube" to "501928",
-        "mi-gufi" to "883746",
-        "niedlich_Scampi2" to "129304",
-        "Norik-Fifa10" to "674839",
-        "Nukle4r7urk" to "310294",
-        "ol3_09-" to "559203",
-        "Opi_kenobi" to "827364",
-        "pantherchef2407" to "491023",
-        "Paulfgs07" to "773842",
-        "Pizza-_-lecker" to "203948",
-        "Rambo_Roman3" to "661029",
-        "SayaDin777" to "384751",
-        "Sayang9240" to "920314",
-        "schlomo1117" to "516273",
-        "secret_calmar129" to "884729",
-        "Suatcan_junior" to "102938",
-        "Toxic-lukinho" to "774829",
-        "troll_XfVoX" to "330492",
-        "Tutu-032" to "615243"
-    )
+    private val sayaSquadClubPasswordByPlayer =
+        mapOf(
+            "altin45875" to "482930",
+            "awaVe_lenny" to "103948",
+            "Bubi2509" to "772104",
+            "bvbgamer1909__" to "339482",
+            "cyphertemple" to "510293",
+            "Dark-_-Fabi04" to "882910",
+            "DarkGhostzZ3936" to "120495",
+            "DarkPoisen611" to "663728",
+            "Drenica02_" to "405921",
+            "Emir-moin" to "992834",
+            "FG11_FCB_2011" to "210394",
+            "Ghost-_-Stivan" to "554832",
+            "Grazie-_-88" to "702931",
+            "H-Ibrahimovic89" to "384756",
+            "Hannesman1" to "619203",
+            "hassanhzb313" to "827310",
+            "keremeymen2010" to "449201",
+            "Leon Xbox s9463" to "152637",
+            "LIRI_BABA" to "903847",
+            "luca-pooper" to "228374",
+            "M10PARISBARCA16" to "736452",
+            "MengerBube" to "501928",
+            "mi-gufi" to "883746",
+            "niedlich_Scampi2" to "129304",
+            "Norik-Fifa10" to "674839",
+            "Nukle4r7urk" to "310294",
+            "ol3_09-" to "559203",
+            "Opi_kenobi" to "827364",
+            "pantherchef2407" to "491023",
+            "Paulfgs07" to "773842",
+            "Pizza-_-lecker" to "203948",
+            "Rambo_Roman3" to "661029",
+            "SayaDin777" to "384751",
+            "Sayang9240" to "920314",
+            "schlomo1117" to "516273",
+            "secret_calmar129" to "884729",
+            "Suatcan_junior" to "102938",
+            "Toxic-lukinho" to "774829",
+            "troll_XfVoX" to "330492",
+            "Tutu-032" to "615243",
+        )
 
-    private val fcSambaClubPasswordByPlayer = mapOf(
-        "acorovic" to "000000",
-        "Galobub" to "111111",
-        "I NiRo I" to "222222",
-        "Maxiiix305" to "333333",
-        "Mythic_Jxke" to "444444",
-        "sweaty_zyroxx" to "555555",
-        "Tony_Montana_33" to "666666",
-        "trblth" to "777777",
-        "twitch_rrmollos" to "888888",
-        "zRagnarXl" to "999999",
-    )
+    private val fcSambaClubPasswordByPlayer =
+        mapOf(
+            "acorovic" to "000000",
+            "Galobub" to "111111",
+            "I NiRo I" to "222222",
+            "Maxiiix305" to "333333",
+            "Mythic_Jxke" to "444444",
+            "sweaty_zyroxx" to "555555",
+            "Tony_Montana_33" to "666666",
+            "trblth" to "777777",
+            "twitch_rrmollos" to "888888",
+            "zRagnarXl" to "999999",
+        )
 
-    private val fcJackson4LifeClubPasswordByPlayer = mapOf(
-        "Admiri_LP" to "472915",
-        "ajdinjuve" to "830164",
-        "Chunhua47" to "295837",
-        "CodeYt_youssef12" to "614092",
-        "einfachmio_btw" to "158326",
-        "EnesGamer69" to "742910",
-        "frosty_der_hund" to "306741",
-        "GhostOn_144Hz" to "925183",
-        "Hasanii_LP" to "581402",
-        "Jordan_23120" to "419376",
-        "Luca27_11" to "673205",
-        "LZnico9" to "820459",
-        "MilanoX1" to "134872",
-        "niederer_Beton" to "567104",
-        "Pepsiro" to "394518",
-        "Solo_Spezi11" to "827394",
-        "sy_salah6" to "145028",
-        "Thaa-Hxpe" to "673915",
-        "TheRisingKitsune" to "392841",
-        "xLarry04" to "510294",
-        "XOraffay" to "924856",
-        "z_kissMy_Air" to "481530"
-    )
+    private val fcJackson4LifeClubPasswordByPlayer =
+        mapOf(
+            "Admiri_LP" to "472915",
+            "ajdinjuve" to "830164",
+            "Chunhua47" to "295837",
+            "CodeYt_youssef12" to "614092",
+            "einfachmio_btw" to "158326",
+            "EnesGamer69" to "742910",
+            "frosty_der_hund" to "306741",
+            "GhostOn_144Hz" to "925183",
+            "Hasanii_LP" to "581402",
+            "Jordan_23120" to "419376",
+            "Luca27_11" to "673205",
+            "LZnico9" to "820459",
+            "MilanoX1" to "134872",
+            "niederer_Beton" to "567104",
+            "Pepsiro" to "394518",
+            "Solo_Spezi11" to "827394",
+            "sy_salah6" to "145028",
+            "Thaa-Hxpe" to "673915",
+            "TheRisingKitsune" to "392841",
+            "xLarry04" to "510294",
+            "XOraffay" to "924856",
+            "z_kissMy_Air" to "481530",
+        )
 
-    private val fcKataloniaClubPasswordByPlayer = mapOf(
-        "A2zZ-38" to "482910",
-        "AlbinShqiptar07" to "731552",
-        "Arda_09" to "109438",
-        "Creepz-cxn" to "856201",
-        "DalMilR" to "334719",
-        "Der-Albaner2409" to "627084",
-        "dome_ee21" to "195327",
-        "DoniAusDrenas" to "552140",
-        "DZELINATOR" to "908361",
-        "Emporio_Loco" to "441873",
-        "FinalPaniXs" to "273659",
-        "Ghost_Talu" to "610295",
-        "GS_AHI" to "389104",
-        "HF_AlboDrilon7" to "824516",
-        "IAMNUHANOVIC" to "706482",
-        "L-Veseli001" to "159307",
-        "LAKIZURICH_98" to "547231",
-        "Lativo333" to "682491",
-        "marco11_2000" to "315702",
-        "MLGspetim" to "849216",
-        "Primed200IQ" to "103857",
-        "q-evian" to "594230",
-        "ReD_Foxcify" to "726148",
-        "reeqz471" to "441093",
-        "Serkan7694" to "285917",
-        "Seto-Chaibar" to "930264",
-        "spe3d-_-nkt" to "157482",
-        "therizzard_OFOZ6" to "662839",
-        "xBaaaara" to "394710",
-        "Zym_035" to "508126"
-    )
-
+    private val fcKataloniaClubPasswordByPlayer =
+        mapOf(
+            "A2zZ-38" to "482910",
+            "AlbinShqiptar07" to "731552",
+            "Arda_09" to "109438",
+            "Creepz-cxn" to "856201",
+            "DalMilR" to "334719",
+            "Der-Albaner2409" to "627084",
+            "dome_ee21" to "195327",
+            "DoniAusDrenas" to "552140",
+            "DZELINATOR" to "908361",
+            "Emporio_Loco" to "441873",
+            "FinalPaniXs" to "273659",
+            "Ghost_Talu" to "610295",
+            "GS_AHI" to "389104",
+            "HF_AlboDrilon7" to "824516",
+            "IAMNUHANOVIC" to "706482",
+            "L-Veseli001" to "159307",
+            "LAKIZURICH_98" to "547231",
+            "Lativo333" to "682491",
+            "marco11_2000" to "315702",
+            "MLGspetim" to "849216",
+            "Primed200IQ" to "103857",
+            "q-evian" to "594230",
+            "ReD_Foxcify" to "726148",
+            "reeqz471" to "441093",
+            "Serkan7694" to "285917",
+            "Seto-Chaibar" to "930264",
+            "spe3d-_-nkt" to "157482",
+            "therizzard_OFOZ6" to "662839",
+            "xBaaaara" to "394710",
+            "Zym_035" to "508126",
+        )
 
     private fun passwordMapForClub(clubKey: String): Map<String, String> {
         return when (clubKey) {
@@ -200,25 +205,31 @@ object PlayerDirectory {
         return matchingClubs.singleOrNull()
     }
 
-    fun isPlayerKnown(playerName: String, clubKey: String = ActiveClub.current.key): Boolean {
+    fun isPlayerKnown(
+        playerName: String,
+        clubKey: String = ActiveClub.current.key,
+    ): Boolean {
         val normalizedName = playerName.trim()
         if (normalizedName.isBlank()) return false
         return normalizedName in passwordMapForClub(clubKey)
     }
 
-    fun isHost(playerName: String, clubKey: String = ActiveClub.current.key): Boolean {
+    fun isHost(
+        playerName: String,
+        clubKey: String = ActiveClub.current.key,
+    ): Boolean {
         val normalizedName = playerName.trim()
         if (normalizedName.isBlank()) return false
         return normalizedName in hostPlayersForClub(clubKey)
     }
 
-    fun passwordFor(playerName: String, clubKey: String = ActiveClub.current.key): String? {
+    fun passwordFor(
+        playerName: String,
+        clubKey: String = ActiveClub.current.key,
+    ): String? {
         val normalizedName = playerName.trim()
         if (normalizedName.isBlank()) return null
 
         return passwordMapForClub(clubKey)[normalizedName]
     }
-
 }
-
-

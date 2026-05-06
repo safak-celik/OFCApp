@@ -21,9 +21,9 @@ class PollViewModel(
     private val endPollUseCase: EndPollUseCase,
     private val resetAllRatingsAsHostUseCase: ResetAllRatingsAsHostUseCase,
     private val hasUserVotedUseCase: HasUserVotedUseCase,
-    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase
+    private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase,
 ) : BaseViewModel<PollViewState, PollEvent>(
-    initialState = PollViewState()
+    initialState = PollViewState(),
 ) {
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
@@ -54,13 +54,14 @@ class PollViewModel(
         if (normalizedName.isEmpty() || normalizedName !in state.availableParticipants) return
 
         updateState {
-            val updatedParticipants = if (normalizedName in selectedParticipants) {
-                selectedParticipants - normalizedName
-            } else {
-                (selectedParticipants + normalizedName)
-                    .distinct()
-                    .sortedBy { participant -> availableParticipants.indexOf(participant) }
-            }
+            val updatedParticipants =
+                if (normalizedName in selectedParticipants) {
+                    selectedParticipants - normalizedName
+                } else {
+                    (selectedParticipants + normalizedName)
+                        .distinct()
+                        .sortedBy { participant -> availableParticipants.indexOf(participant) }
+                }
             copy(selectedParticipants = updatedParticipants)
         }
     }
@@ -83,7 +84,7 @@ class PollViewModel(
                     updateState {
                         copy(
                             isCurrentUserHost = isHost,
-                            isHostStatusResolved = true
+                            isHostStatusResolved = true,
                         )
                     }
                 }
@@ -91,7 +92,7 @@ class PollViewModel(
                     updateState {
                         copy(
                             isCurrentUserHost = false,
-                            isHostStatusResolved = true
+                            isHostStatusResolved = true,
                         )
                     }
                 }
@@ -102,7 +103,7 @@ class PollViewModel(
         updateState {
             copy(
                 actionState = PollActionState.Idle,
-                lastErrorMessage = null
+                lastErrorMessage = null,
             )
         }
     }
@@ -112,7 +113,7 @@ class PollViewModel(
             if (!state.isHostStatusResolved) {
                 updateFailureState(
                     PollAction.START_POLL,
-                    IllegalStateException("Host-Status wird noch geladen. Bitte kurz warten.")
+                    IllegalStateException("Host-Status wird noch geladen. Bitte kurz warten."),
                 )
                 return@launch
             }
@@ -120,7 +121,7 @@ class PollViewModel(
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     PollAction.START_POLL,
-                    IllegalStateException("Nur der Host darf eine neue Runde starten.")
+                    IllegalStateException("Nur der Host darf eine neue Runde starten."),
                 )
                 return@launch
             }
@@ -130,7 +131,7 @@ class PollViewModel(
             if (state.selectedParticipants.isEmpty()) {
                 updateFailureState(
                     PollAction.START_POLL,
-                    IllegalStateException("Bitte wähle mindestens einen Teilnehmer für die Umfrage aus.")
+                    IllegalStateException("Bitte wähle mindestens einen Teilnehmer für die Umfrage aus."),
                 )
                 return@launch
             }
@@ -147,7 +148,7 @@ class PollViewModel(
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     PollAction.END_POLL,
-                    IllegalStateException("Nur der Host darf die Umfrage beenden.")
+                    IllegalStateException("Nur der Host darf die Umfrage beenden."),
                 )
                 return@launch
             }
@@ -163,7 +164,7 @@ class PollViewModel(
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     PollAction.RESET_RATINGS,
-                    IllegalStateException("Nur der Host darf alle Bewertungen löschen.")
+                    IllegalStateException("Nur der Host darf alle Bewertungen löschen."),
                 )
                 return@launch
             }
@@ -175,7 +176,7 @@ class PollViewModel(
                     copy(
                         hasUserVoted = false,
                         isVoteStatusResolved = true,
-                        timeLeftSeconds = 0
+                        timeLeftSeconds = 0,
                     )
                 }
             }
@@ -187,7 +188,7 @@ class PollViewModel(
             if (!state.isVoteStatusResolved) {
                 updateFailureState(
                     PollAction.SUBMIT_RATINGS,
-                    IllegalStateException("Vote-Status wird noch geladen. Bitte kurz warten.")
+                    IllegalStateException("Vote-Status wird noch geladen. Bitte kurz warten."),
                 )
                 return@launch
             }
@@ -195,7 +196,7 @@ class PollViewModel(
             if (state.isVotingActive && state.hasUserVoted) {
                 updateFailureState(
                     PollAction.SUBMIT_RATINGS,
-                    IllegalStateException("Du hast bereits abgestimmt. Bitte warte bis der Timer abgelaufen ist.")
+                    IllegalStateException("Du hast bereits abgestimmt. Bitte warte bis der Timer abgelaufen ist."),
                 )
                 return@launch
             }
@@ -224,7 +225,7 @@ class PollViewModel(
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
                                     actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
-                                    lastErrorMessage = null
+                                    lastErrorMessage = null,
                                 )
                             }
                             // Parallel: Vote-Status auflösen
@@ -240,7 +241,7 @@ class PollViewModel(
                                     isVoteStatusResolved = true,
                                     timeLeftSeconds = 0,
                                     actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
-                                    lastErrorMessage = null
+                                    lastErrorMessage = null,
                                 )
                             }
                             voteStatusJob?.cancel()
@@ -257,57 +258,59 @@ class PollViewModel(
     private fun resolveHasUserVoted() {
         voteStatusJob?.cancel()
 
-        voteStatusJob = viewModelScope.launch {
-            val result = hasUserVotedUseCase()
-            result
-                .onSuccess { hasVoted ->
-                    updateState {
-                        copy(
-                            hasUserVoted = hasVoted,
-                            isVoteStatusResolved = true
-                        )
+        voteStatusJob =
+            viewModelScope.launch {
+                val result = hasUserVotedUseCase()
+                result
+                    .onSuccess { hasVoted ->
+                        updateState {
+                            copy(
+                                hasUserVoted = hasVoted,
+                                isVoteStatusResolved = true,
+                            )
+                        }
                     }
-                }
-                .onFailure {
-                    updateState {
-                        copy(
-                            hasUserVoted = true,
-                            isVoteStatusResolved = true
-                        )
+                    .onFailure {
+                        updateState {
+                            copy(
+                                hasUserVoted = true,
+                                isVoteStatusResolved = true,
+                            )
+                        }
                     }
-                }
-        }
+            }
     }
 
     private fun startLocalCountdown(endTimeMs: Long) {
         countdownJob?.cancel()
 
-        countdownJob = viewModelScope.launch {
-            while (true) {
-                val nowMs = Clock.System.now().toEpochMilliseconds()
-                val remainingMs = endTimeMs - nowMs
+        countdownJob =
+            viewModelScope.launch {
+                while (true) {
+                    val nowMs = Clock.System.now().toEpochMilliseconds()
+                    val remainingMs = endTimeMs - nowMs
 
-                if (remainingMs > 0) {
-                    updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
-                    delay(1000)
-                } else {
-                    updateState { copy(timeLeftSeconds = 0) }
+                    if (remainingMs > 0) {
+                        updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
+                        delay(1000)
+                    } else {
+                        updateState { copy(timeLeftSeconds = 0) }
 
-                    if (state.isCurrentUserHost) {
-                        val result = endPollUseCase()
-                        handleResult(PollAction.END_POLL, result)
+                        if (state.isCurrentUserHost) {
+                            val result = endPollUseCase()
+                            handleResult(PollAction.END_POLL, result)
+                        }
+                        break
                     }
-                    break
                 }
             }
-        }
     }
 
     private fun setLoading(action: PollAction) {
         updateState {
             copy(
                 actionState = PollActionState.Loading(action),
-                lastErrorMessage = null
+                lastErrorMessage = null,
             )
         }
     }
@@ -315,7 +318,7 @@ class PollViewModel(
     private fun <T> handleResult(
         action: PollAction,
         result: Result<T>,
-        onSuccess: (T) -> Unit = {}
+        onSuccess: (T) -> Unit = {},
     ) {
         result
             .onSuccess { value ->
@@ -323,7 +326,7 @@ class PollViewModel(
                 updateState {
                     copy(
                         actionState = PollActionState.Success(action),
-                        lastErrorMessage = null
+                        lastErrorMessage = null,
                     )
                 }
             }
@@ -332,14 +335,17 @@ class PollViewModel(
             }
     }
 
-    private fun updateFailureState(action: PollAction, throwable: Throwable) {
+    private fun updateFailureState(
+        action: PollAction,
+        throwable: Throwable,
+    ) {
         val message = throwable.message ?: "Unbekannter Fehler"
         println("Fehler bei $action: $message")
 
         updateState {
             copy(
                 actionState = PollActionState.Failure(action, message),
-                lastErrorMessage = message
+                lastErrorMessage = message,
             )
         }
     }

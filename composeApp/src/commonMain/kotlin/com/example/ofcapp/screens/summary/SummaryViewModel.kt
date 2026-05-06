@@ -2,17 +2,16 @@ package com.example.ofcapp.screens.summary
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.usecases.LoadCurrentPotdWinnerUseCase
 import com.example.ofcapp.usecases.LoadCurrentPollSummaryUseCase
+import com.example.ofcapp.usecases.LoadCurrentPotdWinnerUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
 class SummaryViewModel(
     private val loadCurrentPollSummaryUseCase: LoadCurrentPollSummaryUseCase,
     private val loadCurrentPotdWinnerUseCase: LoadCurrentPotdWinnerUseCase,
-    initialState: SummaryViewState = SummaryViewState.empty()
+    initialState: SummaryViewState = SummaryViewState.empty(),
 ) : BaseViewModel<SummaryViewState, SummaryScreenEvent>(initialState = initialState) {
-
     init {
         loadSummary()
     }
@@ -43,7 +42,7 @@ class SummaryViewModel(
                             summaryEntries = summaryEntries,
                             currentPotdWinner = winner,
                             isLoading = false,
-                            errorMessage = null
+                            errorMessage = null,
                         )
                     }
                 }
@@ -53,7 +52,7 @@ class SummaryViewModel(
                         copy(
                             currentPotdWinner = winner,
                             isLoading = false,
-                            errorMessage = throwable.message ?: "Auswertung konnte nicht geladen werden."
+                            errorMessage = throwable.message ?: "Auswertung konnte nicht geladen werden.",
                         )
                     }
                 }

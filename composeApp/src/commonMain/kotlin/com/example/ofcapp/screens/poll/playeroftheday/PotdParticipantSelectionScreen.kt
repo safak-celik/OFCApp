@@ -66,12 +66,13 @@ import org.jetbrains.compose.resources.stringResource
 fun PotdParticipantSelectionScreen(
     onBack: () -> Unit,
     onPotdStarted: () -> Unit,
-    viewModel: PotdViewModel
+    viewModel: PotdViewModel,
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
-    val isStartLoading = state.actionState is PotdActionState.Loading &&
-        state.actionState.action == PotdAction.START_POTD
+    val isStartLoading =
+        state.actionState is PotdActionState.Loading &&
+            state.actionState.action == PotdAction.START_POTD
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -98,59 +99,64 @@ fun PotdParticipantSelectionScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
                 ),
                 title = { Text(stringResource(Res.string.potd_participants_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
-                }
+                },
             )
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = DimensionsImplementation.spacing.spacingS)
+                .padding(horizontal = DimensionsImplementation.spacing.spacingS),
         ) {
             Text(
                 text = stringResource(Res.string.potd_participants_desc),
                 style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(
+                    text =
+                    stringResource(
                         Res.string.potd_participants_selected_count,
                         state.selectedParticipants.size,
-                        state.availableParticipants.size
+                        state.availableParticipants.size,
                     ),
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
                 )
                 Row {
                     Text(
                         text = stringResource(Res.string.common_all),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier
+                        modifier =
+                        Modifier
                             .clickable { viewModel.onEvent(PotdEvent.SelectAllParticipants) }
-                            .padding(DimensionsImplementation.spacing.spacingXXS)
+                            .padding(DimensionsImplementation.spacing.spacingXXS),
                     )
                     Text(
                         text = stringResource(Res.string.common_none),
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier
+                        modifier =
+                        Modifier
                             .clickable { viewModel.onEvent(PotdEvent.ClearParticipantSelection) }
-                            .padding(DimensionsImplementation.spacing.spacingXXS)
+                            .padding(DimensionsImplementation.spacing.spacingXXS),
                     )
                 }
             }
@@ -159,23 +165,24 @@ fun PotdParticipantSelectionScreen(
             Box(modifier = Modifier.weight(1f)) {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
                     items(state.availableParticipants, key = { it }) { playerName ->
                         val isSelected = playerName in state.selectedParticipants
 
                         val backgroundColor by animateColorAsState(
                             targetValue = if (isSelected) Color(0xFF66BB6A).copy(alpha = 0.12f) else Color.White,
-                            label = "potdBackgroundAnimation"
+                            label = "potdBackgroundAnimation",
                         )
 
                         val borderColor by animateColorAsState(
                             targetValue = if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.4f),
-                            label = "potdBorderAnimation"
+                            label = "potdBorderAnimation",
                         )
 
                         Surface(
-                            modifier = Modifier
+                            modifier =
+                            Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
                                 .clickable {
@@ -184,39 +191,44 @@ fun PotdParticipantSelectionScreen(
                             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
                             border = BorderStroke(1.dp, borderColor),
                             color = backgroundColor,
-                            tonalElevation = if (isSelected) 2.dp else 0.dp
+                            tonalElevation = if (isSelected) 2.dp else 0.dp,
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
+                                modifier =
+                                Modifier
+                                    .padding(
+                                        horizontal = DimensionsImplementation.spacing.spacingS,
+                                        vertical = DimensionsImplementation.spacing.spacingXS,
+                                    ),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
                                 Text(
                                     text = playerName,
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (isSelected) Color(0xFF66BB6A) else MaterialTheme.colorScheme.onSurface
+                                    color = if (isSelected) Color(0xFF66BB6A) else MaterialTheme.colorScheme.onSurface,
                                 )
 
                                 Box(
-                                    modifier = Modifier
+                                    modifier =
+                                    Modifier
                                         .size(DimensionsImplementation.spacing.spacingM)
                                         .clip(CircleShape)
                                         .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
                                         .border(
                                             width = 2.dp,
                                             color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.6f),
-                                            shape = CircleShape
+                                            shape = CircleShape,
                                         ),
-                                    contentAlignment = Alignment.Center
+                                    contentAlignment = Alignment.Center,
                                 ) {
                                     if (isSelected) {
                                         Icon(
                                             imageVector = Icons.Default.Check,
                                             contentDescription = stringResource(Res.string.a11y_selected),
                                             tint = Color.White,
-                                            modifier = Modifier.size(DimensionsImplementation.spacing.spacingS)
+                                            modifier = Modifier.size(DimensionsImplementation.spacing.spacingS),
                                         )
                                     }
                                 }
@@ -229,16 +241,16 @@ fun PotdParticipantSelectionScreen(
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             PrimaryButton(
-                text = if (isStartLoading) {
+                text =
+                if (isStartLoading) {
                     stringResource(Res.string.potd_start_loading)
                 } else {
                     stringResource(Res.string.potd_start_button)
                 },
                 onClick = { viewModel.onEvent(PotdEvent.StartPotdAsHost) },
                 enabled = !isStartLoading && state.selectedParticipants.size >= 2,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }
 }
-

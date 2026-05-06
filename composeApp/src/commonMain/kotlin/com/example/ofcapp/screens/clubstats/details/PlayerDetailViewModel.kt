@@ -8,9 +8,8 @@ import kotlinx.coroutines.launch
 class PlayerDetailViewModel(
     private val playerName: String,
     private val repository: ClubStatsRepository,
-    initialState: PlayerDetailViewState = PlayerDetailViewState.empty(playerName)
+    initialState: PlayerDetailViewState = PlayerDetailViewState.empty(playerName),
 ) : BaseViewModel<PlayerDetailViewState, PlayerDetailScreenEvent>(initialState = initialState) {
-
     init {
         loadPlayerStats()
     }
@@ -32,7 +31,7 @@ class PlayerDetailViewModel(
                         copy(
                             playerStats = stats,
                             isLoading = false,
-                            errorMessage = null
+                            errorMessage = null,
                         )
                     }
                 }
@@ -41,8 +40,9 @@ class PlayerDetailViewModel(
                         copy(
                             playerStats = null,
                             isLoading = false,
-                            errorMessage = throwable.message
-                                ?: "Spielerstatistiken konnten nicht geladen werden."
+                            errorMessage =
+                            throwable.message
+                                ?: "Spielerstatistiken konnten nicht geladen werden.",
                         )
                     }
                 }

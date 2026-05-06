@@ -25,17 +25,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.User.User
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.user.User
 
 @Composable
 fun RatingCard(
     user: User,
     rating: Int,
-    onRatingChange: (Int) -> Unit
+    onRatingChange: (Int) -> Unit,
 ) {
     Surface(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .padding(vertical = DimensionsImplementation.spacing.spacing3XS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
@@ -49,7 +50,7 @@ fun RatingCard(
             // Die neue Zahlen-Leiste
             NumberRatingBar(
                 selectedRating = rating,
-                onRatingSelected = onRatingChange
+                onRatingSelected = onRatingChange,
             )
         }
     }
@@ -58,36 +59,40 @@ fun RatingCard(
 @Composable
 fun NumberRatingBar(
     selectedRating: Int,
-    onRatingSelected: (Int) -> Unit
+    onRatingSelected: (Int) -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween // Verteilt 1-10 gleichmäßig
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         (1..10).forEach { number ->
             val isSelected = number == selectedRating
 
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier
+                modifier =
+                Modifier
                     .size(DimensionsImplementation.spacing.spacingL)
                     .clip(CircleShape)
                     .background(
-                        if (isSelected) Color(0xFF66BB6A)
-                        else Color.Transparent
+                        if (isSelected) {
+                            Color(0xFF66BB6A)
+                        } else {
+                            Color.Transparent
+                        },
                     )
                     .border(
                         width = 1.dp,
                         color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray,
-                        shape = CircleShape
+                        shape = CircleShape,
                     )
-                    .clickable { onRatingSelected(number) }
+                    .clickable { onRatingSelected(number) },
             ) {
                 Text(
                     text = number.toString(),
                     color = if (isSelected) Color.White else Color.Black,
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                 )
             }
         }
@@ -97,15 +102,16 @@ fun NumberRatingBar(
 @Preview
 @Composable
 fun RatingCardPreview() {
-    val user = User(
-        hostUser = false,
-        name = "Safak",
-        rating = 8,
-    )
+    val user =
+        User(
+            hostUser = false,
+            name = "Safak",
+            rating = 8,
+        )
 
     RatingCard(
         user = user,
         rating = user.rating,
-        onRatingChange = {}
+        onRatingChange = {},
     )
 }

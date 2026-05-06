@@ -8,8 +8,8 @@ import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -20,7 +20,7 @@ data class AvailabilityVoteEntry(
     val voterId: String,
     val playerName: String,
     val willPlay: Boolean,
-    val createdAtMs: Long
+    val createdAtMs: Long,
 )
 
 data class AvailabilitySession(
@@ -30,16 +30,25 @@ data class AvailabilitySession(
     val scheduledMinute: Int,
     val scheduledTimeLabel: String,
     val selectedParticipants: List<String>,
-    val votes: List<AvailabilityVoteEntry>
+    val votes: List<AvailabilityVoteEntry>,
 )
 
 interface AvailabilityRepository {
-    suspend fun startAvailabilityAsHost(hour: Int, minute: Int): Result<Unit>
+    suspend fun startAvailabilityAsHost(
+        hour: Int,
+        minute: Int,
+    ): Result<Unit>
+
     suspend fun submitAvailabilityVote(willPlay: Boolean): Result<Unit>
+
     suspend fun endAvailabilityAsHost(): Result<Unit>
+
     suspend fun hasUserVoted(): Result<Boolean>
+
     suspend fun loadCurrentUserVote(): Result<Boolean?>
+
     suspend fun isCurrentUserHost(): Result<Boolean>
+
     fun observeAvailabilityState(): Flow<Result<AvailabilitySession>>
 }
 
@@ -52,7 +61,10 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
     private val activeClubId: String
         get() = ActiveClub.current.firestoreId
 
-    override suspend fun startAvailabilityAsHost(hour: Int, minute: Int): Result<Unit> = runCatching {
+    override suspend fun startAvailabilityAsHost(
+        hour: Int,
+        minute: Int,
+    ): Result<Unit> = runCatching {
         require(isCurrentUserHostInternal()) { "Nur der Host darf eine Verfuegbarkeits-Umfrage starten." }
 
         val normalizedHour = hour.coerceIn(0, 23)
@@ -69,8 +81,8 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
                 "scheduledMinute" to normalizedMinute,
                 "scheduledTimeLabel" to formatTimeLabel(normalizedHour, normalizedMinute),
                 "selectedParticipants" to selectedParticipants,
-                "createdAt" to nowMs
-            )
+                "createdAt" to nowMs,
+            ),
         )
 
         roundsCollection.document(roundId).set(
@@ -79,8 +91,8 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
                 "scheduledHour" to normalizedHour,
                 "scheduledMinute" to normalizedMinute,
                 "scheduledTimeLabel" to formatTimeLabel(normalizedHour, normalizedMinute),
-                "selectedParticipants" to selectedParticipants
-            )
+                "selectedParticipants" to selectedParticipants,
+            ),
         )
     }
 
@@ -99,17 +111,18 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         val selectedParticipants = extractSelectedParticipants(snapshot)
         require(playerName in selectedParticipants) { "Du bist fuer diese Umfrage nicht freigeschaltet." }
 
-        val voteDoc = roundsCollection
-            .document(roundId)
-            .collection("user_votes")
-            .document(userId)
+        val voteDoc =
+            roundsCollection
+                .document(roundId)
+                .collection("user_votes")
+                .document(userId)
 
         voteDoc.set(
             mapOf(
                 "playerName" to playerName,
                 "willPlay" to willPlay,
-                "createdAt" to Clock.System.now().toEpochMilliseconds()
-            )
+                "createdAt" to Clock.System.now().toEpochMilliseconds(),
+            ),
         )
     }
 
@@ -149,11 +162,12 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         if (!isActive) return@runCatching null
 
         val roundId = resolveRoundId(snapshot)
-        val voteDoc = roundsCollection
-            .document(roundId)
-            .collection("user_votes")
-            .document(userId)
-            .get()
+        val voteDoc =
+            roundsCollection
+                .document(roundId)
+                .collection("user_votes")
+                .document(userId)
+                .get()
 
         if (!voteDoc.exists) {
             null
@@ -173,34 +187,37 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
                 if (!snapshot.exists) {
                     flowOf(Result.success(emptySession()))
                 } else {
-                    val sessionBase = AvailabilitySession(
-                        isActive = runCatching { snapshot.get<Boolean>("isActive") }.getOrDefault(false),
-                        roundId = resolveRoundId(snapshot),
-                        scheduledHour = runCatching { snapshot.get<Long>("scheduledHour") }.getOrDefault(20L).toInt(),
-                        scheduledMinute = runCatching { snapshot.get<Long>("scheduledMinute") }.getOrDefault(0L).toInt(),
-                        scheduledTimeLabel = runCatching { snapshot.get<String>("scheduledTimeLabel") }.getOrDefault(""),
-                        selectedParticipants = extractSelectedParticipants(snapshot),
-                        votes = emptyList()
-                    )
+                    val sessionBase =
+                        AvailabilitySession(
+                            isActive = runCatching { snapshot.get<Boolean>("isActive") }.getOrDefault(false),
+                            roundId = resolveRoundId(snapshot),
+                            scheduledHour = runCatching { snapshot.get<Long>("scheduledHour") }.getOrDefault(20L).toInt(),
+                            scheduledMinute = runCatching { snapshot.get<Long>("scheduledMinute") }.getOrDefault(0L).toInt(),
+                            scheduledTimeLabel = runCatching { snapshot.get<String>("scheduledTimeLabel") }.getOrDefault(""),
+                            selectedParticipants = extractSelectedParticipants(snapshot),
+                            votes = emptyList(),
+                        )
 
                     roundsCollection
                         .document(sessionBase.roundId)
                         .collection("user_votes")
                         .snapshots
                         .map { voteSnapshot ->
-                            val votes = voteSnapshot.documents.mapNotNull { voteDoc ->
-                                val playerName = runCatching { voteDoc.get<String>("playerName") }
-                                    .getOrDefault("")
-                                    .trim()
-                                if (playerName.isEmpty()) return@mapNotNull null
+                            val votes =
+                                voteSnapshot.documents.mapNotNull { voteDoc ->
+                                    val playerName =
+                                        runCatching { voteDoc.get<String>("playerName") }
+                                            .getOrDefault("")
+                                            .trim()
+                                    if (playerName.isEmpty()) return@mapNotNull null
 
-                                AvailabilityVoteEntry(
-                                    voterId = voteDoc.id,
-                                    playerName = playerName,
-                                    willPlay = runCatching { voteDoc.get<Boolean>("willPlay") }.getOrDefault(false),
-                                    createdAtMs = runCatching { voteDoc.get<Long>("createdAt") }.getOrDefault(0L)
-                                )
-                            }
+                                    AvailabilityVoteEntry(
+                                        voterId = voteDoc.id,
+                                        playerName = playerName,
+                                        willPlay = runCatching { voteDoc.get<Boolean>("willPlay") }.getOrDefault(false),
+                                        createdAtMs = runCatching { voteDoc.get<Long>("createdAt") }.getOrDefault(0L),
+                                    )
+                                }
                             Result.success(sessionBase.copy(votes = votes))
                         }
                 }
@@ -236,7 +253,7 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
             scheduledMinute = 0,
             scheduledTimeLabel = "",
             selectedParticipants = emptyList(),
-            votes = emptyList()
+            votes = emptyList(),
         )
     }
 
@@ -251,33 +268,37 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         val sessionSnapshot = db.collection("app_sessions").document(userId).get()
         if (!sessionSnapshot.exists) return false
 
-        val sessionClubId = runCatching { sessionSnapshot.get<String>("clubId") }
-            .getOrNull()
-            .orEmpty()
-            .trim()
+        val sessionClubId =
+            runCatching { sessionSnapshot.get<String>("clubId") }
+                .getOrNull()
+                .orEmpty()
+                .trim()
         if (sessionClubId.isNotEmpty() && sessionClubId != activeClubId) {
             return false
         }
 
-        val playerName = runCatching { sessionSnapshot.get<String>("playerName") }
-            .getOrDefault("")
-            .trim()
+        val playerName =
+            runCatching { sessionSnapshot.get<String>("playerName") }
+                .getOrDefault("")
+                .trim()
         if (playerName.isEmpty()) return false
 
-        val resolvedClubKey = when {
-            sessionClubId.isNotEmpty() && PlayerDirectory.isPlayerKnown(playerName, sessionClubId) -> sessionClubId
-            else -> PlayerDirectory.findClubForPlayer(playerName)?.key.orEmpty()
-        }
+        val resolvedClubKey =
+            when {
+                sessionClubId.isNotEmpty() && PlayerDirectory.isPlayerKnown(playerName, sessionClubId) -> sessionClubId
+                else -> PlayerDirectory.findClubForPlayer(playerName)?.key.orEmpty()
+            }
         if (resolvedClubKey.isEmpty() || resolvedClubKey != ActiveClub.current.key) {
             return false
         }
 
         val isHost = PlayerDirectory.isHost(playerName, resolvedClubKey)
-        LoginSessionStore.currentSession = LoginSession(
-            playerName = playerName,
-            isHost = isHost,
-            clubKey = resolvedClubKey
-        )
+        LoginSessionStore.currentSession =
+            LoginSession(
+                playerName = playerName,
+                isHost = isHost,
+                clubKey = resolvedClubKey,
+            )
         return isHost
     }
 
@@ -289,21 +310,27 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
             ?: throw IllegalStateException("Kein eingeloggter User verfuegbar.")
     }
 
-    private fun formatTimeLabel(hour: Int, minute: Int): String {
+    private fun formatTimeLabel(
+        hour: Int,
+        minute: Int,
+    ): String {
         return "Heute ${hour.to2Digits()}:${minute.to2Digits()} Uhr"
     }
 }
 
 class StartAvailabilityAsHostUseCase(
-    private val repository: AvailabilityRepository
+    private val repository: AvailabilityRepository,
 ) {
-    suspend operator fun invoke(hour: Int, minute: Int): Result<Unit> {
+    suspend operator fun invoke(
+        hour: Int,
+        minute: Int,
+    ): Result<Unit> {
         return repository.startAvailabilityAsHost(hour, minute)
     }
 }
 
 class SubmitAvailabilityVoteUseCase(
-    private val repository: AvailabilityRepository
+    private val repository: AvailabilityRepository,
 ) {
     suspend operator fun invoke(willPlay: Boolean): Result<Unit> {
         return repository.submitAvailabilityVote(willPlay)
@@ -311,7 +338,7 @@ class SubmitAvailabilityVoteUseCase(
 }
 
 class EndAvailabilityAsHostUseCase(
-    private val repository: AvailabilityRepository
+    private val repository: AvailabilityRepository,
 ) {
     suspend operator fun invoke(): Result<Unit> {
         return repository.endAvailabilityAsHost()
@@ -319,7 +346,7 @@ class EndAvailabilityAsHostUseCase(
 }
 
 class HasUserVotedAvailabilityUseCase(
-    private val repository: AvailabilityRepository
+    private val repository: AvailabilityRepository,
 ) {
     suspend operator fun invoke(): Result<Boolean> {
         return repository.hasUserVoted()
@@ -327,7 +354,7 @@ class HasUserVotedAvailabilityUseCase(
 }
 
 class LoadCurrentUserAvailabilityVoteUseCase(
-    private val repository: AvailabilityRepository
+    private val repository: AvailabilityRepository,
 ) {
     suspend operator fun invoke(): Result<Boolean?> {
         return repository.loadCurrentUserVote()
@@ -335,7 +362,7 @@ class LoadCurrentUserAvailabilityVoteUseCase(
 }
 
 class IsCurrentUserHostAvailabilityUseCase(
-    private val repository: AvailabilityRepository
+    private val repository: AvailabilityRepository,
 ) {
     suspend operator fun invoke(): Result<Boolean> {
         return repository.isCurrentUserHost()
@@ -343,7 +370,7 @@ class IsCurrentUserHostAvailabilityUseCase(
 }
 
 class ObserveAvailabilityStateUseCase(
-    private val repository: AvailabilityRepository
+    private val repository: AvailabilityRepository,
 ) {
     operator fun invoke(): Flow<Result<AvailabilitySession>> {
         return repository.observeAvailabilityState()
@@ -351,5 +378,3 @@ class ObserveAvailabilityStateUseCase(
 }
 
 private fun Int.to2Digits(): String = toString().padStart(2, '0')
-
-

@@ -18,7 +18,7 @@ data class LoginViewState(
     val isLoading: Boolean,
     val isSessionResolved: Boolean,
     val isLoggedIn: Boolean,
-    val errorMessage: String?
+    val errorMessage: String?,
 ) : BaseViewState {
     val selectedClub: ClubDefinition?
         get() = clubs.firstOrNull { it.key == selectedClubKey }
@@ -44,9 +44,8 @@ data class LoginViewState(
                 isLoading = false,
                 isSessionResolved = false,
                 isLoggedIn = false,
-                errorMessage = null
+                errorMessage = null,
             )
         }
     }
 }
-

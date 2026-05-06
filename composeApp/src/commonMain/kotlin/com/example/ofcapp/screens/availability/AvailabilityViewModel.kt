@@ -20,9 +20,9 @@ class AvailabilityViewModel(
     private val endAvailabilityAsHostUseCase: EndAvailabilityAsHostUseCase,
     private val hasUserVotedAvailabilityUseCase: HasUserVotedAvailabilityUseCase,
     private val loadCurrentUserAvailabilityVoteUseCase: LoadCurrentUserAvailabilityVoteUseCase,
-    private val isCurrentUserHostAvailabilityUseCase: IsCurrentUserHostAvailabilityUseCase
+    private val isCurrentUserHostAvailabilityUseCase: IsCurrentUserHostAvailabilityUseCase,
 ) : BaseViewModel<AvailabilityViewState, AvailabilityEvent>(
-    initialState = AvailabilityViewState()
+    initialState = AvailabilityViewState(),
 ) {
     private var voteStatusJob: Job? = null
 
@@ -50,7 +50,7 @@ class AvailabilityViewModel(
                     updateState {
                         copy(
                             isCurrentUserHost = isHost,
-                            isHostStatusResolved = true
+                            isHostStatusResolved = true,
                         )
                     }
                 }
@@ -58,7 +58,7 @@ class AvailabilityViewModel(
                     updateState {
                         copy(
                             isCurrentUserHost = false,
-                            isHostStatusResolved = true
+                            isHostStatusResolved = true,
                         )
                     }
                 }
@@ -70,31 +70,35 @@ class AvailabilityViewModel(
             observeAvailabilityStateUseCase().collect { result ->
                 result
                     .onSuccess { session ->
-                        val sortedVotes = session.votes.sortedWith(
-                            compareBy<AvailabilityVoteEntry> { it.playerName.lowercase() }
-                                .thenBy { it.createdAtMs }
-                        )
+                        val sortedVotes =
+                            session.votes.sortedWith(
+                                compareBy<AvailabilityVoteEntry> { it.playerName.lowercase() }
+                                    .thenBy { it.createdAtMs },
+                            )
 
-                        val yesNames = sortedVotes
-                            .filter { it.willPlay }
-                            .map { it.playerName }
+                        val yesNames =
+                            sortedVotes
+                                .filter { it.willPlay }
+                                .map { it.playerName }
 
-                        val noNames = sortedVotes
-                            .filterNot { it.willPlay }
-                            .map { it.playerName }
+                        val noNames =
+                            sortedVotes
+                                .filterNot { it.willPlay }
+                                .map { it.playerName }
 
                         updateState {
                             copy(
                                 isAvailabilityActive = session.isActive,
                                 currentRoundId = session.roundId.ifBlank { null },
                                 selectedParticipants = session.selectedParticipants,
-                                scheduledTimeLabel = session.scheduledTimeLabel.ifBlank {
+                                scheduledTimeLabel =
+                                session.scheduledTimeLabel.ifBlank {
                                     "Heute ${session.scheduledHour.to2Digits()}:${session.scheduledMinute.to2Digits()} Uhr"
                                 },
                                 yesVoterNames = yesNames,
                                 noVoterNames = noNames,
                                 actionState = AvailabilityActionState.Success(AvailabilityAction.OBSERVE_AVAILABILITY),
-                                lastErrorMessage = null
+                                lastErrorMessage = null,
                             )
                         }
 
@@ -105,7 +109,7 @@ class AvailabilityViewModel(
                             updateState {
                                 copy(
                                     hasUserVoted = false,
-                                    userVote = null
+                                    userVote = null,
                                 )
                             }
                         }
@@ -119,20 +123,21 @@ class AvailabilityViewModel(
 
     private fun resolveHasUserVotedAndVoteChoice() {
         voteStatusJob?.cancel()
-        voteStatusJob = viewModelScope.launch {
-            val hasVotedResult = hasUserVotedAvailabilityUseCase()
-            val currentVoteResult = loadCurrentUserAvailabilityVoteUseCase()
+        voteStatusJob =
+            viewModelScope.launch {
+                val hasVotedResult = hasUserVotedAvailabilityUseCase()
+                val currentVoteResult = loadCurrentUserAvailabilityVoteUseCase()
 
-            val hasVoted = hasVotedResult.getOrDefault(false)
-            val currentVote = currentVoteResult.getOrNull()
+                val hasVoted = hasVotedResult.getOrDefault(false)
+                val currentVote = currentVoteResult.getOrNull()
 
-            updateState {
-                copy(
-                    hasUserVoted = hasVoted,
-                    userVote = currentVote
-                )
+                updateState {
+                    copy(
+                        hasUserVoted = hasVoted,
+                        userVote = currentVote,
+                    )
+                }
             }
-        }
     }
 
     private fun startAvailabilityAsHost() {
@@ -140,7 +145,7 @@ class AvailabilityViewModel(
             if (!state.isHostStatusResolved) {
                 updateFailureState(
                     AvailabilityAction.START_AVAILABILITY,
-                    IllegalStateException("Host-Status wird noch geladen. Bitte kurz warten.")
+                    IllegalStateException("Host-Status wird noch geladen. Bitte kurz warten."),
                 )
                 return@launch
             }
@@ -148,16 +153,17 @@ class AvailabilityViewModel(
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     AvailabilityAction.START_AVAILABILITY,
-                    IllegalStateException("Nur der Host darf eine Verfuegbarkeits-Umfrage starten.")
+                    IllegalStateException("Nur der Host darf eine Verfuegbarkeits-Umfrage starten."),
                 )
                 return@launch
             }
 
             setLoading(AvailabilityAction.START_AVAILABILITY)
-            val result = startAvailabilityAsHostUseCase(
-                hour = state.selectedHour,
-                minute = state.selectedMinute
-            )
+            val result =
+                startAvailabilityAsHostUseCase(
+                    hour = state.selectedHour,
+                    minute = state.selectedMinute,
+                )
             handleResult(AvailabilityAction.START_AVAILABILITY, result)
         }
     }
@@ -167,7 +173,7 @@ class AvailabilityViewModel(
             if (!state.isAvailabilityActive) {
                 updateFailureState(
                     AvailabilityAction.SUBMIT_VOTE,
-                    IllegalStateException("Aktuell laeuft keine Verfuegbarkeits-Umfrage.")
+                    IllegalStateException("Aktuell laeuft keine Verfuegbarkeits-Umfrage."),
                 )
                 return@launch
             }
@@ -175,13 +181,14 @@ class AvailabilityViewModel(
             if (state.hasUserVoted || state.userVote != null) {
                 updateFailureState(
                     AvailabilityAction.SUBMIT_VOTE,
-                    IllegalStateException("Du hast bereits abgestimmt und kannst deine Stimme nicht mehr aendern.")
+                    IllegalStateException("Du hast bereits abgestimmt und kannst deine Stimme nicht mehr aendern."),
                 )
                 return@launch
             }
 
             val currentActionState = state.actionState
-            val isSubmitting = currentActionState is AvailabilityActionState.Loading &&
+            val isSubmitting =
+                currentActionState is AvailabilityActionState.Loading &&
                     currentActionState.action == AvailabilityAction.SUBMIT_VOTE
             if (isSubmitting) {
                 return@launch
@@ -193,7 +200,7 @@ class AvailabilityViewModel(
                 updateState {
                     copy(
                         hasUserVoted = true,
-                        userVote = willPlay
+                        userVote = willPlay,
                     )
                 }
             }
@@ -205,7 +212,7 @@ class AvailabilityViewModel(
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     AvailabilityAction.END_AVAILABILITY,
-                    IllegalStateException("Nur der Host darf die Umfrage beenden.")
+                    IllegalStateException("Nur der Host darf die Umfrage beenden."),
                 )
                 return@launch
             }
@@ -220,7 +227,7 @@ class AvailabilityViewModel(
         updateState {
             copy(
                 actionState = AvailabilityActionState.Idle,
-                lastErrorMessage = null
+                lastErrorMessage = null,
             )
         }
     }
@@ -229,7 +236,7 @@ class AvailabilityViewModel(
         updateState {
             copy(
                 actionState = AvailabilityActionState.Loading(action),
-                lastErrorMessage = null
+                lastErrorMessage = null,
             )
         }
     }
@@ -237,7 +244,7 @@ class AvailabilityViewModel(
     private fun <T> handleResult(
         action: AvailabilityAction,
         result: Result<T>,
-        onSuccess: (T) -> Unit = {}
+        onSuccess: (T) -> Unit = {},
     ) {
         result
             .onSuccess { value ->
@@ -245,7 +252,7 @@ class AvailabilityViewModel(
                 updateState {
                     copy(
                         actionState = AvailabilityActionState.Success(action),
-                        lastErrorMessage = null
+                        lastErrorMessage = null,
                     )
                 }
             }
@@ -254,17 +261,18 @@ class AvailabilityViewModel(
             }
     }
 
-    private fun updateFailureState(action: AvailabilityAction, throwable: Throwable) {
+    private fun updateFailureState(
+        action: AvailabilityAction,
+        throwable: Throwable,
+    ) {
         val message = throwable.message ?: "Unbekannter Fehler"
         updateState {
             copy(
                 actionState = AvailabilityActionState.Failure(action, message),
-                lastErrorMessage = message
+                lastErrorMessage = message,
             )
         }
     }
 }
 
-
 private fun Int.to2Digits(): String = toString().padStart(2, '0')
-

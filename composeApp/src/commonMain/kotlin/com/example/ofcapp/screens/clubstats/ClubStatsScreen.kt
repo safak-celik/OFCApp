@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.details.StatCard
 import ofcapp.composeapp.generated.resources.Res
@@ -60,7 +61,6 @@ import ofcapp.composeapp.generated.resources.club_stats_stat_draws
 import ofcapp.composeapp.generated.resources.club_stats_stat_losses
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
 import ofcapp.composeapp.generated.resources.club_stats_stat_wins
-import com.example.ofcapp.config.ActiveClub
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
@@ -71,7 +71,7 @@ import kotlin.math.roundToInt
 @Composable
 fun ProClubStatsScreen(
     onNavigateToPlayerDetails: (String) -> Unit,
-    viewModel: ClubStatsViewModel
+    viewModel: ClubStatsViewModel,
 ) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
@@ -88,21 +88,23 @@ fun ProClubStatsScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
                 ),
                 title = { Text(ActiveClub.current.displayName) },
             )
-        }
+        },
     ) { padding ->
         when {
             state.isLoading && state.stats == null -> {
                 Column(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .fillMaxSize()
                         .padding(padding),
                     verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
@@ -112,28 +114,29 @@ fun ProClubStatsScreen(
 
             state.stats == null -> {
                 Column(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .fillMaxSize()
                         .padding(padding)
                         .padding(DimensionsImplementation.spacing.spacingS),
                     verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
                         text = stringResource(Res.string.club_stats_unavailable_title),
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(
                         text = stringResource(Res.string.club_stats_unavailable_desc),
-                        style = MaterialTheme.typography.bodyMedium
+                        style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
                     PrimaryButton(
                         text = stringResource(Res.string.common_retry),
                         onClick = { viewModel.onEvent(ClubStatsEvent.Refresh) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
@@ -141,18 +144,19 @@ fun ProClubStatsScreen(
             else -> {
                 val stats = state.stats
                 Column(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .fillMaxSize()
                         .padding(padding)
                         .padding(horizontal = DimensionsImplementation.spacing.spacingS)
                         .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.Top
+                    verticalArrangement = Arrangement.Top,
                 ) {
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(
                         text = stringResource(Res.string.club_stats_overview),
                         style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -160,13 +164,13 @@ fun ProClubStatsScreen(
                             StatCard(
                                 title = stringResource(Res.string.club_stats_stat_matches),
                                 value = stats.totalMatches.toString(),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
                             )
                             Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                             StatCard(
                                 title = stringResource(Res.string.club_stats_stat_wins),
                                 value = stats.wins.toString(),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
                             )
                         }
                         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
@@ -174,13 +178,13 @@ fun ProClubStatsScreen(
                             StatCard(
                                 title = stringResource(Res.string.club_stats_stat_draws),
                                 value = stats.draws.toString(),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
                             )
                             Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                             StatCard(
                                 title = stringResource(Res.string.club_stats_stat_losses),
                                 value = stats.losses.toString(),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f),
                             )
                         }
                     }
@@ -188,7 +192,7 @@ fun ProClubStatsScreen(
                     WinDrawLossPieChart(
                         wins = stats.wins,
                         draws = stats.draws,
-                        losses = stats.losses
+                        losses = stats.losses,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
                     RecentResultsSection(results = stats.recentResults)
@@ -197,7 +201,7 @@ fun ProClubStatsScreen(
                         players = stats.players,
                         onPlayerSelected = { playerName ->
                             onNavigateToPlayerDetails(playerName)
-                        }
+                        },
                     )
                 }
             }
@@ -210,14 +214,14 @@ private fun RecentResultsSection(results: List<String>) {
     Text(
         text = stringResource(Res.string.club_stats_recent_results_title),
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold
+        fontWeight = FontWeight.SemiBold,
     )
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
     if (results.isEmpty()) {
         Text(
             text = stringResource(Res.string.club_stats_recent_results_empty),
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
         )
         return
     }
@@ -226,26 +230,30 @@ private fun RecentResultsSection(results: List<String>) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             results.take(5).forEachIndexed { _, score ->
                 Row(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacingXS),
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingXS,
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = score,
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold
+                        fontWeight = FontWeight.SemiBold,
                     )
                     Icon(
                         imageVector = score.resultIcon(),
                         contentDescription = null,
-                        tint = score.resultColor()
+                        tint = score.resultColor(),
                     )
                 }
             }
@@ -253,7 +261,6 @@ private fun RecentResultsSection(results: List<String>) {
         }
     }
 }
-
 
 private fun String.resultIcon() = when (toMatchResult()) {
     MatchResult.WIN -> Icons.Default.Check
@@ -284,25 +291,28 @@ private fun String.toMatchResult(): MatchResult {
 }
 
 private enum class MatchResult {
-    WIN, DRAW, LOSS, UNKNOWN
+    WIN,
+    DRAW,
+    LOSS,
+    UNKNOWN,
 }
 
 @Composable
 private fun ClubPlayersSection(
     players: List<String>,
-    onPlayerSelected: (String) -> Unit
+    onPlayerSelected: (String) -> Unit,
 ) {
     Text(
         text = stringResource(Res.string.club_stats_players_title),
         style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold
+        fontWeight = FontWeight.SemiBold,
     )
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
     if (players.isEmpty()) {
         Text(
             text = stringResource(Res.string.club_stats_players_empty),
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
         )
         return
     }
@@ -311,25 +321,29 @@ private fun ClubPlayersSection(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS
-    )  {
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+    ) {
         Column(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             players.forEachIndexed { index, playerName ->
                 Row(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .fillMaxWidth()
                         .clickable { onPlayerSelected(playerName) }
-                        .padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacingXS),
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingXS,
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(text = playerName, style = MaterialTheme.typography.bodyLarge)
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
-                        tint = Color.Black
+                        tint = Color.Black,
                     )
                 }
 
@@ -345,13 +359,13 @@ private fun ClubPlayersSection(
 private fun WinDrawLossPieChart(
     wins: Int,
     draws: Int,
-    losses: Int
+    losses: Int,
 ) {
     val total = (wins + draws + losses).coerceAtLeast(0)
     if (total == 0) {
         Text(
             text = stringResource(Res.string.club_stats_chart_empty),
-            style = MaterialTheme.typography.bodyMedium
+            style = MaterialTheme.typography.bodyMedium,
         )
         return
     }
@@ -366,12 +380,12 @@ private fun WinDrawLossPieChart(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = stringResource(Res.string.club_stats_chart_title),
             style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
+            fontWeight = FontWeight.SemiBold,
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         Canvas(modifier = Modifier.size(170.dp)) {
@@ -380,7 +394,7 @@ private fun WinDrawLossPieChart(
                 color = Color(0xFF66BB6A),
                 startAngle = startAngle,
                 sweepAngle = winsSweep,
-                useCenter = true
+                useCenter = true,
             )
             startAngle += winsSweep
 
@@ -388,7 +402,7 @@ private fun WinDrawLossPieChart(
                 color = Color.Black,
                 startAngle = startAngle,
                 sweepAngle = drawsSweep,
-                useCenter = true
+                useCenter = true,
             )
             startAngle += drawsSweep
 
@@ -396,7 +410,7 @@ private fun WinDrawLossPieChart(
                 color = Color(0xFFEF5350),
                 startAngle = startAngle,
                 sweepAngle = lossesSweep,
-                useCenter = true
+                useCenter = true,
             )
         }
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
@@ -404,19 +418,19 @@ private fun WinDrawLossPieChart(
             label = stringResource(Res.string.club_stats_stat_wins),
             count = wins,
             percent = winsPercent,
-            color = Color(0xFF66BB6A)
+            color = Color(0xFF66BB6A),
         )
         StatsLegendItem(
             label = stringResource(Res.string.club_stats_stat_draws),
             count = draws,
             percent = drawsPercent,
-            color = Color.Black
+            color = Color.Black,
         )
         StatsLegendItem(
             label = stringResource(Res.string.club_stats_stat_losses),
             count = losses,
             percent = lossesPercent,
-            color = Color(0xFFEF5350)
+            color = Color(0xFFEF5350),
         )
     }
 }
@@ -426,21 +440,23 @@ private fun StatsLegendItem(
     label: String,
     count: Int,
     percent: Int,
-    color: Color
+    color: Color,
 ) {
     Row(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacing3XS),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .size(DimensionsImplementation.spacing.spacingXS)
                     .clip(MaterialTheme.shapes.small)
-                    .background(color)
+                    .background(color),
             )
             Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
             Text(text = label, style = MaterialTheme.typography.bodyMedium)
@@ -448,7 +464,7 @@ private fun StatsLegendItem(
         Text(
             text = "$count ($percent%)",
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
         )
     }
 }
@@ -457,24 +473,24 @@ private fun StatsLegendItem(
 fun StatsCard(
     title: String,
     value: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS
-    )  {
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+    ) {
         Column(
             modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = title,
                 textAlign = TextAlign.Start,
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
             Text(
@@ -482,11 +498,8 @@ fun StatsCard(
                 text = value,
                 textAlign = TextAlign.Start,
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
         }
     }
 }
-
-
-

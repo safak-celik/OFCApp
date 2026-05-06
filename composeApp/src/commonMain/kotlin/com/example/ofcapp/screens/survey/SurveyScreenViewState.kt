@@ -1,11 +1,11 @@
 package com.example.ofcapp.screens.survey
 
-import com.example.ofcapp.User.User
 import com.example.ofcapp.base.BaseViewState
+import com.example.ofcapp.user.User
 
 enum class SurveyNavigationTarget {
     POLL_SCREEN,
-    SUMMARY_SCREEN
+    SUMMARY_SCREEN,
 }
 
 data class SurveyScreenViewState(
@@ -23,15 +23,16 @@ data class SurveyScreenViewState(
     val isSubmitLoading: Boolean,
     val isEndLoading: Boolean,
     val snackbarMessage: String?,
-    val navigationTarget: SurveyNavigationTarget?
+    val navigationTarget: SurveyNavigationTarget?,
 ) : BaseViewState {
     val canSubmit: Boolean
-        get() = !isSubmitLoading &&
-            !hasUserVoted &&
-            isVoteStatusResolved &&
-            isVotingActive &&
-            timeLeftSeconds > 0 &&
-            isCurrentUserEligibleForCurrentPoll
+        get() =
+            !isSubmitLoading &&
+                !hasUserVoted &&
+                isVoteStatusResolved &&
+                isVotingActive &&
+                timeLeftSeconds > 0 &&
+                isCurrentUserEligibleForCurrentPoll
 
     val shouldShowThankYouState: Boolean
         get() = !isVotingActive || (isVotingActive && hasUserVoted)
@@ -53,9 +54,8 @@ data class SurveyScreenViewState(
                 isSubmitLoading = false,
                 isEndLoading = false,
                 snackbarMessage = null,
-                navigationTarget = null
+                navigationTarget = null,
             )
         }
     }
 }
-

@@ -18,15 +18,15 @@ fun PrimaryButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-
     Box(modifier = Modifier.wrapContentSize()) {
-        val buttonColors = ButtonColors(
-            contentColor = Color.Black,
-            backgroundColor = Color(0xFF81C784),
-            disabledContentColor = Color.Black,
-            disabledBackgroundColor = Color.LightGray,
-            pressedBackgroundColor = Color(0xFFA5D6A7),
-        )
+        val buttonColors =
+            ButtonColors(
+                contentColor = Color.Black,
+                backgroundColor = Color(0xFF81C784),
+                disabledContentColor = Color.Black,
+                disabledBackgroundColor = Color.LightGray,
+                pressedBackgroundColor = Color(0xFFA5D6A7),
+            )
         BasicButton(
             modifier = modifier,
             text = text,
@@ -46,5 +46,3 @@ private fun PrimaryButtonPreview() {
         onClick = {},
     )
 }
-
-

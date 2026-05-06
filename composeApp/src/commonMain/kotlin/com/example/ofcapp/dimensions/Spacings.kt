@@ -4,17 +4,14 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-
 internal object DimensionsImplementation : Dimensions {
     override val spacing: SpacingDimension
         get() = SpacingDimension()
-
 }
 
 interface Dimensions {
     val spacing: SpacingDimension
 }
-
 
 @Immutable
 data class SpacingDimension(

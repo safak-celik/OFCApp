@@ -9,17 +9,18 @@ enum class AvailabilityAction {
     START_AVAILABILITY,
     SUBMIT_VOTE,
     END_AVAILABILITY,
-    OBSERVE_AVAILABILITY
+    OBSERVE_AVAILABILITY,
 }
 
 sealed interface AvailabilityActionState {
     data object Idle : AvailabilityActionState
+
     data class Loading(val action: AvailabilityAction) : AvailabilityActionState
+
     data class Success(val action: AvailabilityAction) : AvailabilityActionState
+
     data class Failure(val action: AvailabilityAction, val message: String) : AvailabilityActionState
 }
-
-
 
 data class AvailabilityViewState(
     val currentPlayerName: String = LoginSessionStore.currentSession?.playerName.orEmpty(),
@@ -37,6 +38,5 @@ data class AvailabilityViewState(
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
     val actionState: AvailabilityActionState = AvailabilityActionState.Idle,
-    val lastErrorMessage: String? = null
+    val lastErrorMessage: String? = null,
 ) : BaseViewState
-

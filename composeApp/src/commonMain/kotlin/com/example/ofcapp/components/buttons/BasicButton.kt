@@ -81,7 +81,6 @@ fun InteractionSource.collectPressedAsState(delay: Duration = 150.milliseconds):
     return pressed
 }
 
-
 data class ButtonColors(
     val contentColor: Color,
     val pressedContentColor: Color = contentColor,
@@ -140,48 +139,52 @@ internal fun BasicButton(
     val interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectPressedAsState()
 
-    val contentColor = when {
-        !enabled -> buttonColors.disabledContentColor
-        pressed -> buttonColors.pressedContentColor
-        else -> buttonColors.contentColor
-    }
-    val backgroundColor = when {
-        !enabled -> buttonColors.disabledBackgroundColor
-        pressed -> buttonColors.pressedBackgroundColor
-        else -> buttonColors.backgroundColor
-    }
+    val contentColor =
+        when {
+            !enabled -> buttonColors.disabledContentColor
+            pressed -> buttonColors.pressedContentColor
+            else -> buttonColors.contentColor
+        }
+    val backgroundColor =
+        when {
+            !enabled -> buttonColors.disabledBackgroundColor
+            pressed -> buttonColors.pressedBackgroundColor
+            else -> buttonColors.backgroundColor
+        }
 
-    val borderColor = when {
-        !enabled -> buttonColors.disabledBorderColor ?: buttonColors.borderColor
-        else -> buttonColors.borderColor
-    }
+    val borderColor =
+        when {
+            !enabled -> buttonColors.disabledBorderColor ?: buttonColors.borderColor
+            else -> buttonColors.borderColor
+        }
 
     val shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL)
 
-    val buttonModifier = modifier
-        .conditionallyClickable(
-            interactionSource = interactionSource,
-            indication = null,
-            enabled = enabled,
-            role = Role.Button,
-            onClick = onClick,
-        )
-        .defaultMinSize(minHeight = DimensionsImplementation.spacing.spacingXXL)
-        .background(
-            color = backgroundColor,
-            shape = shape,
-        )
-        .then(
-            if (borderColor != null) {
-                Modifier.border(
-                    width = 1.dp,
-                    color = borderColor,
-                    shape = shape,
-                )
-            } else {
-                Modifier
-            }
-        )
+    val buttonModifier =
+        modifier
+            .conditionallyClickable(
+                interactionSource = interactionSource,
+                indication = null,
+                enabled = enabled,
+                role = Role.Button,
+                onClick = onClick,
+            )
+            .defaultMinSize(minHeight = DimensionsImplementation.spacing.spacingXXL)
+            .background(
+                color = backgroundColor,
+                shape = shape,
+            )
+            .then(
+                if (borderColor != null) {
+                    Modifier.border(
+                        width = 1.dp,
+                        color = borderColor,
+                        shape = shape,
+                    )
+                } else {
+                    Modifier
+                },
+            )
 
     Box(
         modifier = buttonModifier,

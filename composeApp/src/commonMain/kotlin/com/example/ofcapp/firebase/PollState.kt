@@ -9,14 +9,14 @@ enum class PollAction {
     SUBMIT_RATINGS,
     OBSERVE_POLL,
     END_POLL,
-    RESET_RATINGS
+    RESET_RATINGS,
 }
 
 data class PlayerSummary(
     val playerName: String,
     val displayName: String = playerName,
     val ratingCount: Int,
-    val averageRating: Double
+    val averageRating: Double,
 )
 
 data class PlayerRatingEntry(
@@ -24,13 +24,16 @@ data class PlayerRatingEntry(
     val rating: Int,
     val voterId: String,
     val pollId: String,
-    val createdAtMs: Long
+    val createdAtMs: Long,
 )
 
 sealed interface PollActionState {
     data object Idle : PollActionState
+
     data class Loading(val action: PollAction) : PollActionState
+
     data class Success(val action: PollAction) : PollActionState
+
     data class Failure(val action: PollAction, val message: String) : PollActionState
 }
 
@@ -46,9 +49,8 @@ data class PollViewState(
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
     val actionState: PollActionState = PollActionState.Idle,
-    val lastErrorMessage: String? = null
+    val lastErrorMessage: String? = null,
 ) : BaseViewState {
     val isCurrentUserSelectedParticipant: Boolean
         get() = currentPlayerName.isNotBlank() && currentPlayerName in selectedParticipants
-
 }

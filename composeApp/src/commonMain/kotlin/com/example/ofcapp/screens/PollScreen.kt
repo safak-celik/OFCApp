@@ -60,9 +60,11 @@ fun PollScreen(
     val endedMessage = stringResource(Res.string.poll_snackbar_ended)
     val resetMessage = stringResource(Res.string.poll_snackbar_reset)
 
-    val isEndLoading = state.actionState is PollActionState.Loading &&
+    val isEndLoading =
+        state.actionState is PollActionState.Loading &&
             state.actionState.action == PollAction.END_POLL
-    val isResetLoading = state.actionState is PollActionState.Loading &&
+    val isResetLoading =
+        state.actionState is PollActionState.Loading &&
             state.actionState.action == PollAction.RESET_RATINGS
 
     LaunchedEffect(state.actionState) {
@@ -101,7 +103,7 @@ fun PollScreen(
         state.isVoteStatusResolved,
         state.hasUserVoted,
         state.isCurrentUserHost,
-        state.isCurrentUserSelectedParticipant
+        state.isCurrentUserSelectedParticipant,
     ) {
         if (
             state.isVotingActive &&
@@ -113,34 +115,35 @@ fun PollScreen(
         }
     }
 
-
     Scaffold(
         containerColor = Color.White,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White
+                colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
                 ),
                 title = { Text(stringResource(Res.string.poll_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
-                }
+                },
             )
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(
                     vertical = DimensionsImplementation.spacing.spacingM,
-                    horizontal = DimensionsImplementation.spacing.spacingS
+                    horizontal = DimensionsImplementation.spacing.spacingS,
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
         ) {
             when {
                 !state.isHostStatusResolved -> {
@@ -155,7 +158,7 @@ fun PollScreen(
                         totalParticipantsCount = state.availableParticipants.size,
                         isResetLoading = isResetLoading,
                         onOpenParticipantSelection = onNavigateToParticipantSelection,
-                        onResetRatings = { viewModel.onEvent(PollEvent.ResetAllRatingsAsHost) }
+                        onResetRatings = { viewModel.onEvent(PollEvent.ResetAllRatingsAsHost) },
                     )
                 }
 
@@ -167,19 +170,19 @@ fun PollScreen(
                     PollHostRunningScreen(
                         timeLeftSeconds = state.timeLeftSeconds,
                         isEndLoading = isEndLoading,
-                        onEndPoll = { viewModel.onEvent(PollEvent.EndPollAsHost) }
+                        onEndPoll = { viewModel.onEvent(PollEvent.EndPollAsHost) },
                     )
                 }
 
                 !state.isVotingActive -> {
                     Text(
                         stringResource(Res.string.poll_wait_host_title),
-                        style = androidx.compose.material3.MaterialTheme.typography.headlineLarge
+                        style = androidx.compose.material3.MaterialTheme.typography.headlineLarge,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(
                         stringResource(Res.string.poll_wait_host_desc),
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
                 }
 
@@ -192,7 +195,7 @@ fun PollScreen(
                 !state.isCurrentUserSelectedParticipant -> {
                     Text(
                         stringResource(Res.string.poll_not_eligible_title),
-                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall
+                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.poll_not_eligible_desc))

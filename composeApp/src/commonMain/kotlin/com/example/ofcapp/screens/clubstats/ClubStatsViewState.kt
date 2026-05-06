@@ -5,16 +5,15 @@ import com.example.ofcapp.base.BaseViewState
 data class ClubStatsViewState(
     val stats: ClubStats?,
     val isLoading: Boolean,
-    val errorMessage: String?
+    val errorMessage: String?,
 ) : BaseViewState {
     companion object {
         fun empty(): ClubStatsViewState {
             return ClubStatsViewState(
                 stats = null,
                 isLoading = false,
-                errorMessage = null
+                errorMessage = null,
             )
         }
     }
 }
-

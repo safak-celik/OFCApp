@@ -12,25 +12,28 @@ import io.ktor.http.isSuccess
 
 interface ClubStatsRepository {
     suspend fun loadStats(): Result<ClubStats>
+
     suspend fun loadRecentResults(): Result<List<String>>
+
     suspend fun loadPlayerNames(): Result<List<String>>
+
     suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats>
 }
 
 class EaClubStatsRepository(
-    private val httpClient: HttpClient = HttpClient()
+    private val httpClient: HttpClient = HttpClient(),
 ) : ClubStatsRepository {
-
     private val club get() = ActiveClub.current
 
     override suspend fun loadStats(): Result<ClubStats> = runCatching {
-        val response = httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
-            url {
-                parameters.append("platform", club.platform)
-                parameters.append("clubIds", club.eaClubId)
+        val response =
+            httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
+                url {
+                    parameters.append("platform", club.platform)
+                    parameters.append("clubIds", club.eaClubId)
+                }
+                applyEaHeaders()
             }
-            applyEaHeaders()
-        }
 
         if (!response.status.isSuccess()) {
             throw IllegalStateException(
@@ -38,35 +41,37 @@ class EaClubStatsRepository(
                     "EA blockiert den direkten Abruf aktuell. Für stabile Live-Daten brauchst du wahrscheinlich einen kleinen Proxy/Backend-Service."
                 } else {
                     "EA-Statistiken konnten nicht geladen werden (HTTP ${response.status.value})."
-                }
+                },
             )
         }
 
         val payload = response.bodyAsText()
-        val baseStats = ClubStatsParser.parse(
-            rawJson = payload,
-            clubId = club.eaClubId,
-            clubName = club.displayName
-        )
+        val baseStats =
+            ClubStatsParser.parse(
+                rawJson = payload,
+                clubId = club.eaClubId,
+                clubName = club.displayName,
+            )
 
         val playerNames = loadPlayerNames().getOrDefault(emptyList())
         val recentResults = loadRecentResults().getOrDefault(emptyList())
 
         baseStats.copy(
             players = playerNames,
-            recentResults = recentResults
+            recentResults = recentResults,
         )
     }
 
     override suspend fun loadRecentResults(): Result<List<String>> = runCatching {
-        val response = httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
-            url {
-                parameters.append("platform", club.platform)
-                parameters.append("clubIds", club.eaClubId)
-                parameters.append("matchType", "leagueMatch")
+        val response =
+            httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
+                url {
+                    parameters.append("platform", club.platform)
+                    parameters.append("clubIds", club.eaClubId)
+                    parameters.append("matchType", "leagueMatch")
+                }
+                applyEaHeaders()
             }
-            applyEaHeaders()
-        }
 
         if (!response.status.isSuccess()) {
             if (response.status.value == 403) {
@@ -78,18 +83,19 @@ class EaClubStatsRepository(
         ClubStatsParser.parseRecentResults(
             rawJson = response.bodyAsText(),
             clubId = club.eaClubId,
-            maxResults = 5
+            maxResults = 5,
         )
     }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
-        val membersResponse = httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
-            url {
-                parameters.append("platform", club.platform)
-                parameters.append("clubId", club.eaClubId)
+        val membersResponse =
+            httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
+                url {
+                    parameters.append("platform", club.platform)
+                    parameters.append("clubId", club.eaClubId)
+                }
+                applyEaHeaders()
             }
-            applyEaHeaders()
-        }
 
         if (!membersResponse.status.isSuccess()) {
             emptyList()
@@ -100,12 +106,12 @@ class EaClubStatsRepository(
         }
     }
 
-    override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> =
-        runCatching {
-            val normalizedPlayerName = playerName.trim()
-            require(normalizedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
+    override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = runCatching {
+        val normalizedPlayerName = playerName.trim()
+        require(normalizedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
 
-            val jsonStats = runCatching {
+        val jsonStats =
+            runCatching {
                 val membersResponse =
                     httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
                         url {
@@ -120,41 +126,43 @@ class EaClubStatsRepository(
                 } else {
                     ClubStatsParser.parsePlayerStats(
                         rawJson = membersResponse.bodyAsText(),
-                        playerName = normalizedPlayerName
+                        playerName = normalizedPlayerName,
                     )
                 }
             }.getOrNull()
 
-            if (jsonStats != null) {
-                return@runCatching jsonStats
-            }
-
-            val htmlResponse =
-                httpClient.get("https://www.ea.com/de-de/games/ea-sports-fc/clubs/member-list") {
-                    url {
-                        parameters.append("clubId", club.eaClubId)
-                        parameters.append("platform", club.platform)
-                    }
-                    applyEaHeaders()
-                }
-
-            if (!htmlResponse.status.isSuccess()) {
-                throw IllegalStateException("Spielerstatistiken konnten nicht geladen werden (HTTP ${htmlResponse.status.value}).")
-            }
-
-            ClubStatsParser.parsePlayerStatsFromHtml(
-                rawHtml = htmlResponse.bodyAsText(),
-                playerName = normalizedPlayerName
-            )
-                ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
+        if (jsonStats != null) {
+            return@runCatching jsonStats
         }
+
+        val htmlResponse =
+            httpClient.get("https://www.ea.com/de-de/games/ea-sports-fc/clubs/member-list") {
+                url {
+                    parameters.append("clubId", club.eaClubId)
+                    parameters.append("platform", club.platform)
+                }
+                applyEaHeaders()
+            }
+
+        if (!htmlResponse.status.isSuccess()) {
+            throw IllegalStateException("Spielerstatistiken konnten nicht geladen werden (HTTP ${htmlResponse.status.value}).")
+        }
+
+        ClubStatsParser.parsePlayerStatsFromHtml(
+            rawHtml = htmlResponse.bodyAsText(),
+            playerName = normalizedPlayerName,
+        )
+            ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
+    }
 
     private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders() {
         accept(ContentType.Application.Json)
         header(HttpHeaders.UserAgent, "Mozilla/5.0 (OFCApp)")
-        header(HttpHeaders.Referrer, "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${club.eaClubId}&platform=${club.platform}")
+        header(
+            HttpHeaders.Referrer,
+            "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${club.eaClubId}&platform=${club.platform}",
+        )
         header(HttpHeaders.Origin, "https://www.ea.com")
         header(HttpHeaders.AcceptLanguage, "de-DE,de;q=0.9,en;q=0.8")
     }
 }
-

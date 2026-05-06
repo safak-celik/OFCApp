@@ -68,9 +68,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AvailabilityScreen(
-    viewModel: AvailabilityViewModel
-) {
+fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
     var hideVoteCard by remember(state.currentRoundId) { mutableStateOf(false) }
@@ -102,14 +100,15 @@ fun AvailabilityScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
                 title = { Text(stringResource(Res.string.availability_title)) },
             )
-        }
+        },
     ) { padding ->
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .padding(horizontal = DimensionsImplementation.spacing.spacingM),
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
             if (!state.isHostStatusResolved) {
                 Spacer(Modifier.height(DimensionsImplementation.spacing.spacingL))
@@ -126,13 +125,14 @@ fun AvailabilityScreen(
                             viewModel.onEvent(
                                 AvailabilityEvent.SetTime(
                                     h,
-                                    m
-                                )
+                                    m,
+                                ),
                             )
                         },
                         onStart = { viewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost) },
-                        isStartLoading = state.actionState is AvailabilityActionState.Loading &&
-                                state.actionState.action == AvailabilityAction.START_AVAILABILITY
+                        isStartLoading =
+                        state.actionState is AvailabilityActionState.Loading &&
+                            state.actionState.action == AvailabilityAction.START_AVAILABILITY,
                     )
                 } else {
                     Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
@@ -144,7 +144,7 @@ fun AvailabilityScreen(
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
             AnimatedVisibility(
                 visible = !state.hasUserVoted && !hideVoteCard,
-                exit = fadeOut() + shrinkVertically()
+                exit = fadeOut() + shrinkVertically(),
             ) {
                 ActiveAvailabilityCard(
                     scheduledTimeLabel = state.scheduledTimeLabel,
@@ -153,20 +153,21 @@ fun AvailabilityScreen(
                     onSubmitStarted = { hideVoteCard = true },
                     onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
                     onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
-                    isVoteLoading = state.actionState is AvailabilityActionState.Loading &&
-                            state.actionState.action == AvailabilityAction.SUBMIT_VOTE
+                    isVoteLoading =
+                    state.actionState is AvailabilityActionState.Loading &&
+                        state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
                 )
             }
 
             if (state.hasUserVoted) {
                 InfoCard(
-                    text = if (state.userVote == true) votedYesMessage else votedNoMessage
+                    text = if (state.userVote == true) votedYesMessage else votedNoMessage,
                 )
             }
 
             ResultCard(
                 yesPlayers = state.yesVoterNames,
-                time = state.scheduledTimeLabel
+                time = state.scheduledTimeLabel,
             )
 
             if (state.isCurrentUserHost) {
@@ -174,7 +175,7 @@ fun AvailabilityScreen(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(Res.string.availability_end_as_host),
                     onClick = { viewModel.onEvent(AvailabilityEvent.EndAvailabilityAsHost) },
-                    enabled = state.actionState !is AvailabilityActionState.Loading
+                    enabled = state.actionState !is AvailabilityActionState.Loading,
                 )
             }
         }
@@ -188,14 +189,14 @@ private fun HostStartCard(
     initialMinute: Int,
     onTimeChanged: (hour: Int, minute: Int) -> Unit,
     onStart: () -> Unit,
-    isStartLoading: Boolean
+    isStartLoading: Boolean,
 ) {
-
-    val timePickerState = rememberTimePickerState(
-        initialHour = initialHour,
-        initialMinute = initialMinute,
-        is24Hour = true
-    )
+    val timePickerState =
+        rememberTimePickerState(
+            initialHour = initialHour,
+            initialMinute = initialMinute,
+            is24Hour = true,
+        )
 
     // Sync state changes back to ViewModel
     LaunchedEffect(timePickerState.hour, timePickerState.minute) {
@@ -211,29 +212,28 @@ private fun HostStartCard(
             text = stringResource(Res.string.availability_host_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.DarkGray,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         Text(
             text = stringResource(Res.string.availability_schedule_for_today),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         TimePicker(
             state = timePickerState,
-            colors = TimePickerDefaults.colors(
-            )
+            colors =
+            TimePickerDefaults.colors(),
         )
         Spacer(modifier = Modifier.weight(1f))
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.availability_start),
             onClick = onStart,
-            enabled = !isStartLoading
+            enabled = !isStartLoading,
         )
     }
 }
-
 
 @Composable
 private fun ActiveAvailabilityCard(
@@ -243,7 +243,7 @@ private fun ActiveAvailabilityCard(
     onSubmitStarted: () -> Unit,
     onVoteYes: () -> Unit,
     onVoteNo: () -> Unit,
-    isVoteLoading: Boolean
+    isVoteLoading: Boolean,
 ) {
     var selectedVote by remember(currentVote) { mutableStateOf(currentVote) }
 
@@ -253,44 +253,45 @@ private fun ActiveAvailabilityCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
                 .padding(DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
             Text(
                 text = stringResource(Res.string.availability_join),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
             Text(
                 text = scheduledTimeLabel,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
             )
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 ButtonSelection(
                     text = stringResource(Res.string.availability_submit_yes),
                     isSelected = selectedVote == true,
                     onSelected = {
                         if (!isUiLocked) selectedVote = true
-                    }
+                    },
                 )
                 ButtonSelection(
                     text = stringResource(Res.string.availability_submit_no),
                     isSelected = selectedVote == false,
                     onSelected = {
                         if (!isUiLocked) selectedVote = false
-                    }
+                    },
                 )
             }
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
@@ -303,41 +304,44 @@ private fun ActiveAvailabilityCard(
                     onSubmitStarted()
                     if (vote) onVoteYes() else onVoteNo()
                 },
-                enabled = !isUiLocked && selectedVote != null
+                enabled = !isUiLocked && selectedVote != null,
             )
         }
     }
 }
 
-
 @Composable
 private fun ButtonSelection(
     text: String,
     isSelected: Boolean,
-    onSelected: () -> Unit
+    onSelected: () -> Unit,
 ) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier
+        modifier =
+        Modifier
             .height(DimensionsImplementation.spacing.spacingXXL)
             .width(DimensionsImplementation.spacing.spacing4XL)
             .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
             .background(
-                if (isSelected) Color(0xFF66BB6A)
-                else Color.White
+                if (isSelected) {
+                    Color(0xFF66BB6A)
+                } else {
+                    Color.White
+                },
             )
             .border(
                 width = 1.dp,
                 color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
-                shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL)
+                shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
             )
-            .clickable { onSelected() }
+            .clickable { onSelected() },
     ) {
         Text(
             text = text,
             color = if (isSelected) Color.White else Color.Black,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
         )
     }
 }
@@ -345,35 +349,36 @@ private fun ButtonSelection(
 @Composable
 private fun ResultCard(
     yesPlayers: List<String>,
-    time: String
+    time: String,
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
                 .padding(DimensionsImplementation.spacing.spacingS),
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Text(
                 text = stringResource(Res.string.availability_results, time),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
             if (yesPlayers.isEmpty()) {
                 Text(
                     text = stringResource(Res.string.availability_no_votes),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color.Gray
+                    color = Color.Gray,
                 )
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
                     items(yesPlayers) { playerName ->
                         Text(
@@ -381,7 +386,7 @@ private fun ResultCard(
                             text = playerName,
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            textAlign = TextAlign.Start
+                            textAlign = TextAlign.Start,
                         )
                         Spacer(Modifier.height(4.dp))
                     }
@@ -398,7 +403,7 @@ private fun ButtonSelectionPreview() {
         ButtonSelection(
             text = "ja",
             isSelected = false,
-            onSelected = {}
+            onSelected = {},
         )
     }
 }
@@ -413,7 +418,7 @@ private fun ActiveAvailabilityCardPreView() {
         onSubmitStarted = {},
         onVoteYes = {},
         onVoteNo = {},
-        isVoteLoading = false
+        isVoteLoading = false,
     )
 }
 
@@ -423,16 +428,17 @@ private fun InfoCard(text: String) {
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Text(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
                 .padding(DimensionsImplementation.spacing.spacingS),
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.DarkGray,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -442,7 +448,7 @@ private fun InfoCard(text: String) {
 private fun ResultCardPreview() {
     ResultCard(
         yesPlayers = listOf("Spieler1", "Spieler 2", "Spieler3"),
-        time = "18 Uhr"
+        time = "18 Uhr",
     )
 }
 
@@ -451,5 +457,3 @@ private fun ResultCardPreview() {
 private fun InfoCardPreview() {
     InfoCard("Hallo")
 }
-
-
