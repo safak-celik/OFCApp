@@ -11,14 +11,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
+import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -42,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -103,12 +106,13 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
         },
     ) { padding ->
         Column(
-            modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = DimensionsImplementation.spacing.spacingM),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = DimensionsImplementation.spacing.spacingM),
         ) {
             if (!state.isHostStatusResolved) {
                 Spacer(Modifier.height(DimensionsImplementation.spacing.spacingL))
@@ -131,8 +135,8 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
                         },
                         onStart = { viewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost) },
                         isStartLoading =
-                        state.actionState is AvailabilityActionState.Loading &&
-                            state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                            state.actionState is AvailabilityActionState.Loading &&
+                                    state.actionState.action == AvailabilityAction.START_AVAILABILITY,
                     )
                 } else {
                     Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
@@ -154,8 +158,8 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
                     onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
                     onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
                     isVoteLoading =
-                    state.actionState is AvailabilityActionState.Loading &&
-                        state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
+                        state.actionState is AvailabilityActionState.Loading &&
+                                state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
                 )
             }
 
@@ -171,6 +175,7 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
             )
 
             if (state.isCurrentUserHost) {
+                Spacer(modifier = Modifier.weight(1f))
                 SecondaryButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(Res.string.availability_end_as_host),
@@ -202,11 +207,9 @@ private fun HostStartCard(
     LaunchedEffect(timePickerState.hour, timePickerState.minute) {
         onTimeChanged(timePickerState.hour, timePickerState.minute)
     }
-
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
         Text(
             text = stringResource(Res.string.availability_host_hint),
@@ -214,6 +217,7 @@ private fun HostStartCard(
             color = Color.DarkGray,
             textAlign = TextAlign.Center,
         )
+        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
         Text(
             text = stringResource(Res.string.availability_schedule_for_today),
             style = MaterialTheme.typography.labelLarge,
@@ -221,11 +225,18 @@ private fun HostStartCard(
             textAlign = TextAlign.Center,
         )
         TimePicker(
+            layoutType = TimePickerLayoutType.Vertical,
+            modifier = Modifier
+                .fillMaxHeight(0.5f)
+                .graphicsLayer(scaleX = 0.9f, scaleY = 0.9f),
             state = timePickerState,
             colors =
-            TimePickerDefaults.colors(),
+                TimePickerDefaults.colors(
+                    selectorColor = Color(0xFF81C784),
+                    timeSelectorSelectedContainerColor = Color(0xFF81C784),
+                    timeSelectorSelectedContentColor = Color.White,
+                ),
         )
-        Spacer(modifier = Modifier.weight(1f))
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.availability_start),
@@ -257,9 +268,9 @@ private fun ActiveAvailabilityCard(
     ) {
         Column(
             modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(DimensionsImplementation.spacing.spacingS),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
@@ -319,23 +330,23 @@ private fun ButtonSelection(
     Box(
         contentAlignment = Alignment.Center,
         modifier =
-        Modifier
-            .height(DimensionsImplementation.spacing.spacingXXL)
-            .width(DimensionsImplementation.spacing.spacing4XL)
-            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
-            .background(
-                if (isSelected) {
-                    Color(0xFF66BB6A)
-                } else {
-                    Color.White
-                },
-            )
-            .border(
-                width = 1.dp,
-                color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
-                shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
-            )
-            .clickable { onSelected() },
+            Modifier
+                .height(DimensionsImplementation.spacing.spacingXXL)
+                .width(DimensionsImplementation.spacing.spacing4XL)
+                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
+                .background(
+                    if (isSelected) {
+                        Color(0xFF66BB6A)
+                    } else {
+                        Color.White
+                    },
+                )
+                .border(
+                    width = 1.dp,
+                    color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
+                    shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
+                )
+                .clickable { onSelected() },
     ) {
         Text(
             text = text,
@@ -359,9 +370,9 @@ private fun ResultCard(
     ) {
         Column(
             modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(DimensionsImplementation.spacing.spacingS),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(DimensionsImplementation.spacing.spacingS),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Text(
@@ -376,11 +387,11 @@ private fun ResultCard(
                     color = Color.Gray,
                 )
             } else {
-                LazyColumn(
+                Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
-                    items(yesPlayers) { playerName ->
+                    yesPlayers.forEach { playerName ->
                         Text(
                             modifier = Modifier.fillMaxWidth(),
                             text = playerName,
@@ -393,6 +404,20 @@ private fun ResultCard(
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun HostStartCardPreview() {
+    Surface {
+        HostStartCard(
+            initialHour = 10,
+            initialMinute = 0,
+            onStart = {},
+            onTimeChanged = { _, _ -> },
+            isStartLoading = false,
+        )
     }
 }
 
@@ -432,9 +457,9 @@ private fun InfoCard(text: String) {
     ) {
         Text(
             modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(DimensionsImplementation.spacing.spacingS),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(DimensionsImplementation.spacing.spacingS),
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.DarkGray,

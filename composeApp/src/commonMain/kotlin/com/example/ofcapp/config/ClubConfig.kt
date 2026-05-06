@@ -56,7 +56,7 @@ object ClubCatalog {
 
     val FC_KATALONIA =
         ClubDefinition(
-            key = "fc_jackson4life",
+            key = "fc_katalonia",
             eaClubId = "8632",
             platform = "common-gen5",
             displayName = "Fc Katalonia",
