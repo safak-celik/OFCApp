@@ -3,6 +3,7 @@ package com.example.ofcapp.auth
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.notifications.PushNotificationsBridge
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.firestore
@@ -64,6 +65,7 @@ class FirebaseLoginRepository : LoginRepository {
                 clubKey = resolvedClub.key,
             )
         LoginSessionStore.currentSession = session
+        PushNotificationsBridge.syncDeviceTokenToSession()
         session
     }
 
@@ -99,6 +101,7 @@ class FirebaseLoginRepository : LoginRepository {
         )
 
         LoginSessionStore.currentSession = session
+        PushNotificationsBridge.syncDeviceTokenToSession()
         session
     }
 
