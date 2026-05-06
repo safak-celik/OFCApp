@@ -8,12 +8,16 @@ object PlayerDirectory {
     val players: List<String>
         get() = playersForClub(ActiveClub.current.key)
 
-    private val fcSchalke24HostPlayers = setOf("Hawk354", "Devynonfire")
+    private val fcSchalke24CLubHostPlayers = setOf("Hawk354", "Devynonfire")
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
     private val sayaSquadClubHostPlayers = setOf("altin45875", "awaVe_lenny")
     private val fcSambaClubHostPlayers = setOf("acorovic", "Galobub")
 
-    private val fcSchalke24PasswordByPlayer = mapOf(
+    private val fcKataloniaClubHostPlayers = setOf("Admiri_LP", "ajdinjuve")
+
+    private val fcJackson4LifeClubHostPlayers = setOf("A2zZ-38", "AlbinShqiptar07")
+
+    private val fcSchalke24ClubPasswordByPlayer = mapOf(
         "Hawk354" to "000000",
         "Devynonfire" to "111111",
         "Benny3185" to "222222",
@@ -95,23 +99,85 @@ object PlayerDirectory {
         "zRagnarXl" to "999999",
     )
 
+    private val fcJackson4LifeClubPasswordByPlayer = mapOf(
+        "Admiri_LP" to "472915",
+        "ajdinjuve" to "830164",
+        "Chunhua47" to "295837",
+        "CodeYt_youssef12" to "614092",
+        "einfachmio_btw" to "158326",
+        "EnesGamer69" to "742910",
+        "frosty_der_hund" to "306741",
+        "GhostOn_144Hz" to "925183",
+        "Hasanii_LP" to "581402",
+        "Jordan_23120" to "419376",
+        "Luca27_11" to "673205",
+        "LZnico9" to "820459",
+        "MilanoX1" to "134872",
+        "niederer_Beton" to "567104",
+        "Pepsiro" to "394518",
+        "Solo_Spezi11" to "827394",
+        "sy_salah6" to "145028",
+        "Thaa-Hxpe" to "673915",
+        "TheRisingKitsune" to "392841",
+        "xLarry04" to "510294",
+        "XOraffay" to "924856",
+        "z_kissMy_Air" to "481530"
+    )
+
+    private val fcKataloniaClubPasswordByPlayer = mapOf(
+        "A2zZ-38" to "482910",
+        "AlbinShqiptar07" to "731552",
+        "Arda_09" to "109438",
+        "Creepz-cxn" to "856201",
+        "DalMilR" to "334719",
+        "Der-Albaner2409" to "627084",
+        "dome_ee21" to "195327",
+        "DoniAusDrenas" to "552140",
+        "DZELINATOR" to "908361",
+        "Emporio_Loco" to "441873",
+        "FinalPaniXs" to "273659",
+        "Ghost_Talu" to "610295",
+        "GS_AHI" to "389104",
+        "HF_AlboDrilon7" to "824516",
+        "IAMNUHANOVIC" to "706482",
+        "L-Veseli001" to "159307",
+        "LAKIZURICH_98" to "547231",
+        "Lativo333" to "682491",
+        "marco11_2000" to "315702",
+        "MLGspetim" to "849216",
+        "Primed200IQ" to "103857",
+        "q-evian" to "594230",
+        "ReD_Foxcify" to "726148",
+        "reeqz471" to "441093",
+        "Serkan7694" to "285917",
+        "Seto-Chaibar" to "930264",
+        "spe3d-_-nkt" to "157482",
+        "therizzard_OFOZ6" to "662839",
+        "xBaaaara" to "394710",
+        "Zym_035" to "508126"
+    )
+
 
     private fun passwordMapForClub(clubKey: String): Map<String, String> {
         return when (clubKey) {
-            ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24PasswordByPlayer
+            ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24ClubPasswordByPlayer
             ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubPasswordByPlayer
             ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubPasswordByPlayer
             ClubCatalog.FC_SAMBA.key -> fcSambaClubPasswordByPlayer
+            ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubPasswordByPlayer
+            ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubPasswordByPlayer
             else -> emptyMap()
         }
     }
 
     private fun hostPlayersForClub(clubKey: String): Set<String> {
         return when (clubKey) {
-            ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24HostPlayers
+            ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24CLubHostPlayers
             ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
             ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubHostPlayers
             ClubCatalog.FC_SAMBA.key -> fcSambaClubHostPlayers
+            ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
+            ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubHostPlayers
             else -> emptySet()
         }
     }
