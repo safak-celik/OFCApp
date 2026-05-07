@@ -1,235 +1,236 @@
 rules_version = '2';
 service cloud.firestore {
-  match /databases/{database}/documents {
+    match /databases/{database}/documents {
 
-    function currentClubId() {
-      return request.auth != null
-        ? get(/databases/$(database)/documents/app_sessions/$(request.auth.uid)).data.clubId
-        : "";
-    }
-
-    function isClubMember(clubId) {
-      return request.auth != null
-        && currentClubId() == clubId;
-    }
-
-    function isHostUser() {
-      return request.auth != null
-        && get(/databases/$(database)/documents/app_sessions/$(request.auth.uid)).data.isHost == true;
-    }
-
-    function isHostUserForClub(clubId) {
-      return isHostUser() && isClubMember(clubId);
-    }
-
-    function currentPlayerName() {
-      return request.auth != null
-        ? get(/databases/$(database)/documents/app_sessions/$(request.auth.uid)).data.playerName
-        : "";
-    }
-
-    function currentPollExists(clubId) {
-      return exists(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_poll);
-    }
-
-    function currentPollData(clubId) {
-      return get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_poll).data;
-    }
-
-    function isWritableCurrentPollRound(clubId, pollId) {
-      return isClubMember(clubId)
-        && currentPollExists(clubId)
-        && currentPollData(clubId).isActive == true
-        && currentPollData(clubId).pollId == pollId
-        && request.time.toMillis() < currentPollData(clubId).endTime
-        && currentPlayerName() in currentPollData(clubId).selectedParticipants;
-    }
-
-    function currentAvailabilityExists(clubId) {
-      return exists(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_availability);
-    }
-
-    function currentAvailabilityData(clubId) {
-      return get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_availability).data;
-    }
-
-    function isWritableCurrentAvailabilityRound(clubId, roundId) {
-      return isClubMember(clubId)
-        && currentAvailabilityExists(clubId)
-        && currentAvailabilityData(clubId).isActive == true
-        && currentAvailabilityData(clubId).roundId == roundId
-        && currentPlayerName() in currentAvailabilityData(clubId).selectedParticipants;
-    }
-
-    match /clubs/{clubId} {
-      allow read: if isClubMember(clubId);
-      allow create, update, delete: if false;
-
-      // Aktuelle Poll-Metadaten
-      match /sessions/current_poll {
-        allow read: if true;
-        allow create, update: if isHostUserForClub(clubId);
-        allow delete: if false;
-      }
-
-      // Rundenbezogene Votes
-      match /poll_rounds/{pollId} {
-        allow read: if true;
-        allow create, update: if isHostUserForClub(clubId)
-          && request.resource.data.keys().hasOnly(['createdAt', 'selectedParticipants']);
-        allow delete: if isHostUserForClub(clubId);
-
-        match /user_ratings/{voterId} {
-          allow read: if true;
-          allow create, update: if request.auth != null
-            && request.auth.uid == voterId
-            && request.resource.data.keys().hasOnly(['ratings', 'createdAt'])
-            && isWritableCurrentPollRound(clubId, pollId);
-          allow delete: if isHostUserForClub(clubId);
+        function currentClubId() {
+            return request.auth != null
+                ? get(/databases/$(database)/documents/app_sessions/$(request.auth.uid)).data.clubId
+                : "";
         }
-      }
 
-      // Persistente Zusammenfassungen pro Runde
-      match /poll_summaries/{pollId} {
-        allow read: if true;
-        allow create, update: if isHostUserForClub(clubId);
-        allow delete: if isHostUserForClub(clubId);
-      }
-
-      // Aktuelle POTD-Metadaten
-      match /sessions/current_potd {
-        allow read: if true;
-        allow create, update: if isHostUserForClub(clubId);
-        allow delete: if false;
-      }
-
-      // Aktuelle Verfuegbarkeits-Umfrage
-      match /sessions/current_availability {
-        allow read: if isClubMember(clubId);
-        allow create, update: if isHostUserForClub(clubId);
-        allow delete: if false;
-      }
-
-      // Verfuegbarkeits-Runden und Votes
-      match /availability_rounds/{roundId} {
-        allow read: if isClubMember(clubId);
-        allow create, update: if isHostUserForClub(clubId)
-          && request.resource.data.keys().hasOnly(['createdAt', 'scheduledHour', 'scheduledMinute', 'scheduledTimeLabel', 'selectedParticipants']);
-        allow delete: if isHostUserForClub(clubId);
-
-        match /user_votes/{voterId} {
-          allow read: if isClubMember(clubId);
-          allow create, update: if request.auth != null
-            && request.auth.uid == voterId
-            && isWritableCurrentAvailabilityRound(clubId, roundId)
-            && request.resource.data.keys().hasOnly(['playerName', 'willPlay', 'createdAt'])
-            && request.resource.data.playerName is string
-            && request.resource.data.playerName == currentPlayerName()
-            && request.resource.data.willPlay is bool;
-          allow delete: if isHostUserForClub(clubId);
+        function isClubMember(clubId) {
+            return request.auth != null
+                && currentClubId() == clubId;
         }
-      }
 
-      // POTD-Runden und Votes
-      match /potd_rounds/{potdId} {
-        allow read: if true;
-        allow create, update: if isHostUserForClub(clubId)
-          && request.resource.data.keys().hasOnly(['createdAt', 'selectedParticipants']);
-        allow delete: if isHostUserForClub(clubId);
-
-        match /user_votes/{voterId} {
-          allow read: if true;
-          allow create, update: if request.auth != null
-            && request.auth.uid == voterId
-            && isClubMember(clubId)
-            && request.resource.data.keys().hasOnly(['selectedPlayer', 'createdAt'])
-            && request.resource.data.selectedPlayer is string
-            && currentPlayerName() in get(/databases/$(database)/documents/clubs/$(clubId)/potd_rounds/$(potdId)).data.selectedParticipants
-            && request.resource.data.selectedPlayer in get(/databases/$(database)/documents/clubs/$(clubId)/potd_rounds/$(potdId)).data.selectedParticipants
-            && request.resource.data.selectedPlayer != currentPlayerName();
-          allow delete: if isHostUserForClub(clubId);
+        function isHostUser() {
+            return request.auth != null
+                && get(/databases/$(database)/documents/app_sessions/$(request.auth.uid)).data.isHost == true;
         }
-      }
 
-      // Historische POTD-Gewinner pro Runde
-      match /potd_winners/{potdId} {
-        allow read: if true;
-        allow create, update, delete: if isHostUserForClub(clubId);
-      }
+        function isHostUserForClub(clubId) {
+            return isHostUser() && isClubMember(clubId);
+        }
 
-      // Persistenter aktueller POTD-Gewinner
-      match /potd_state/{docId} {
-        allow read: if true;
-        allow create, update, delete: if isHostUserForClub(clubId);
-      }
+        function currentPlayerName() {
+            return request.auth != null
+                ? get(/databases/$(database)/documents/app_sessions/$(request.auth.uid)).data.playerName
+                : "";
+        }
+
+        function currentPollExists(clubId) {
+            return exists(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_poll);
+        }
+
+        function currentPollData(clubId) {
+            return get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_poll).data;
+        }
+
+        function isWritableCurrentPollRound(clubId, pollId) {
+            return isClubMember(clubId)
+                && currentPollExists(clubId)
+                && currentPollData(clubId).isActive == true
+                && currentPollData(clubId).pollId == pollId
+                && request.time.toMillis() < currentPollData(clubId).endTime
+                && currentPlayerName() in currentPollData(clubId).selectedParticipants;
+        }
+
+        function currentAvailabilityExists(clubId) {
+            return exists(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_availability);
+        }
+
+        function currentAvailabilityData(clubId) {
+            return get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_availability).data;
+        }
+
+        function isWritableCurrentAvailabilityRound(clubId, roundId) {
+            return isClubMember(clubId)
+                && currentAvailabilityExists(clubId)
+                && currentAvailabilityData(clubId).isActive == true
+                && currentAvailabilityData(clubId).roundId == roundId
+                && currentPlayerName() in currentAvailabilityData(clubId).selectedParticipants;
+        }
+
+        match /clubs/{clubId} {
+            allow read: if isClubMember(clubId);
+            allow create, update, delete: if false;
+
+            // Aktuelle Poll-Metadaten
+            match /sessions/current_poll {
+                allow read: if true;
+                allow create, update: if isHostUserForClub(clubId);
+                allow delete: if false;
+            }
+
+            // Rundenbezogene Votes
+            match /poll_rounds/{pollId} {
+                allow read: if true;
+                allow create, update: if isHostUserForClub(clubId)
+                    && request.resource.data.keys().hasOnly(['createdAt', 'selectedParticipants']);
+                allow delete: if isHostUserForClub(clubId);
+
+                match /user_ratings/{voterId} {
+                    allow read: if true;
+                    allow create, update: if request.auth != null
+                        && request.auth.uid == voterId
+                        && request.resource.data.keys().hasOnly(['ratings', 'createdAt'])
+                        && isWritableCurrentPollRound(clubId, pollId);
+                    allow delete: if isHostUserForClub(clubId);
+                }
+            }
+
+            // Persistente Zusammenfassungen pro Runde
+            match /poll_summaries/{pollId} {
+                allow read: if true;
+                allow create, update: if isHostUserForClub(clubId);
+                allow delete: if isHostUserForClub(clubId);
+            }
+
+            // Aktuelle POTD-Metadaten
+            match /sessions/current_potd {
+                allow read: if true;
+                allow create, update: if isHostUserForClub(clubId);
+                allow delete: if false;
+            }
+
+            // Aktuelle Verfuegbarkeits-Umfrage
+            match /sessions/current_availability {
+                allow read: if isClubMember(clubId);
+                allow create, update: if isHostUserForClub(clubId);
+                allow delete: if false;
+            }
+
+            // Verfuegbarkeits-Runden und Votes
+            match /availability_rounds/{roundId} {
+                allow read: if isClubMember(clubId);
+                allow create, update: if isHostUserForClub(clubId)
+                    && request.resource.data.keys().hasOnly(['createdAt', 'scheduledDateMillis', 'scheduledHour', 'scheduledMinute', 'scheduledTimeLabel', 'selectedParticipants'])
+                    && request.resource.data.scheduledDateMillis is int;
+                allow delete: if isHostUserForClub(clubId);
+
+                match /user_votes/{voterId} {
+                    allow read: if isClubMember(clubId);
+                    allow create, update: if request.auth != null
+                        && request.auth.uid == voterId
+                        && isWritableCurrentAvailabilityRound(clubId, roundId)
+                        && request.resource.data.keys().hasOnly(['playerName', 'willPlay', 'createdAt'])
+                        && request.resource.data.playerName is string
+                        && request.resource.data.playerName == currentPlayerName()
+                        && request.resource.data.willPlay is bool;
+                    allow delete: if isHostUserForClub(clubId);
+                }
+            }
+
+            // POTD-Runden und Votes
+            match /potd_rounds/{potdId} {
+                allow read: if true;
+                allow create, update: if isHostUserForClub(clubId)
+                    && request.resource.data.keys().hasOnly(['createdAt', 'selectedParticipants']);
+                allow delete: if isHostUserForClub(clubId);
+
+                match /user_votes/{voterId} {
+                    allow read: if true;
+                    allow create, update: if request.auth != null
+                        && request.auth.uid == voterId
+                        && isClubMember(clubId)
+                        && request.resource.data.keys().hasOnly(['selectedPlayer', 'createdAt'])
+                        && request.resource.data.selectedPlayer is string
+                        && currentPlayerName() in get(/databases/$(database)/documents/clubs/$(clubId)/potd_rounds/$(potdId)).data.selectedParticipants
+                        && request.resource.data.selectedPlayer in get(/databases/$(database)/documents/clubs/$(clubId)/potd_rounds/$(potdId)).data.selectedParticipants
+                        && request.resource.data.selectedPlayer != currentPlayerName();
+                    allow delete: if isHostUserForClub(clubId);
+                }
+            }
+
+            // Historische POTD-Gewinner pro Runde
+            match /potd_winners/{potdId} {
+                allow read: if true;
+                allow create, update, delete: if isHostUserForClub(clubId);
+            }
+
+            // Persistenter aktueller POTD-Gewinner
+            match /potd_state/{docId} {
+                allow read: if true;
+                allow create, update, delete: if isHostUserForClub(clubId);
+            }
+        }
+
+        // Explizite Rule fuer collectionGroup("user_ratings")
+        match /clubs/{clubId}/{path=**}/user_ratings/{voterId} {
+            allow read: if isClubMember(clubId);
+            allow create, update: if false;
+            allow delete: if isHostUserForClub(clubId);
+        }
+
+        // Explizite Rule fuer collectionGroup("user_votes")
+        match /clubs/{clubId}/{path=**}/user_votes/{voterId} {
+            allow read: if isClubMember(clubId);
+            allow create, update: if false;
+            allow delete: if isHostUserForClub(clubId);
+        }
+
+        // Erlaubt Queries auf poll_rounds über collectionGroup
+        match /{path=**}/poll_rounds/{pollId} {
+            allow read: if request.auth != null;
+
+            match /user_ratings/{voterId} {
+                allow read: if request.auth != null;
+            }
+        }
+
+        // Erlaubt Queries auf poll_summaries über collectionGroup
+        match /{path=**}/poll_summaries/{pollId} {
+            allow read: if request.auth != null;
+        }
+
+        // Erlaubt Queries auf potd_rounds über collectionGroup
+        match /{path=**}/potd_rounds/{potdId} {
+            allow read: if request.auth != null;
+
+            match /user_votes/{voterId} {
+                allow read: if request.auth != null;
+            }
+        }
+
+        // Erlaubt Queries auf potd_winners über collectionGroup
+        match /{path=**}/potd_winners/{potdId} {
+            allow read: if request.auth != null;
+        }
+
+        // Erlaubt Queries auf potd_state über collectionGroup
+        match /{path=**}/potd_state/{docId} {
+            allow read: if request.auth != null;
+        }
+
+        // Erlaubt Queries auf availability_rounds ueber collectionGroup
+        match /clubs/{clubId}/{path=**}/availability_rounds/{roundId} {
+            allow read: if isClubMember(clubId);
+
+            match /user_votes/{voterId} {
+                allow read: if isClubMember(clubId);
+            }
+        }
+
+        // Login-Session pro App-User
+        match /app_sessions/{uid} {
+            allow read, delete: if request.auth != null
+                && request.auth.uid == uid;
+
+            allow create, update: if request.auth != null
+                && request.auth.uid == uid
+                && request.resource.data.playerName is string
+                && request.resource.data.isHost is bool
+                && request.resource.data.clubId is string;
+        }
     }
-
-    // Explizite Rule fuer collectionGroup("user_ratings")
-    match /clubs/{clubId}/{path=**}/user_ratings/{voterId} {
-      allow read: if isClubMember(clubId);
-      allow create, update: if false;
-      allow delete: if isHostUserForClub(clubId);
-    }
-
-    // Explizite Rule fuer collectionGroup("user_votes")
-    match /clubs/{clubId}/{path=**}/user_votes/{voterId} {
-      allow read: if isClubMember(clubId);
-      allow create, update: if false;
-      allow delete: if isHostUserForClub(clubId);
-    }
-
-    // Erlaubt Queries auf poll_rounds über collectionGroup
-    match /{path=**}/poll_rounds/{pollId} {
-      allow read: if request.auth != null;
-
-      match /user_ratings/{voterId} {
-        allow read: if request.auth != null;
-      }
-    }
-
-    // Erlaubt Queries auf poll_summaries über collectionGroup
-    match /{path=**}/poll_summaries/{pollId} {
-      allow read: if request.auth != null;
-    }
-
-    // Erlaubt Queries auf potd_rounds über collectionGroup
-    match /{path=**}/potd_rounds/{potdId} {
-      allow read: if request.auth != null;
-
-      match /user_votes/{voterId} {
-        allow read: if request.auth != null;
-      }
-    }
-
-    // Erlaubt Queries auf potd_winners über collectionGroup
-    match /{path=**}/potd_winners/{potdId} {
-      allow read: if request.auth != null;
-    }
-
-    // Erlaubt Queries auf potd_state über collectionGroup
-    match /{path=**}/potd_state/{docId} {
-      allow read: if request.auth != null;
-    }
-
-    // Erlaubt Queries auf availability_rounds ueber collectionGroup
-    match /clubs/{clubId}/{path=**}/availability_rounds/{roundId} {
-      allow read: if isClubMember(clubId);
-
-      match /user_votes/{voterId} {
-        allow read: if isClubMember(clubId);
-      }
-    }
-
-    // Login-Session pro App-User
-    match /app_sessions/{uid} {
-      allow read, delete: if request.auth != null
-        && request.auth.uid == uid;
-
-      allow create, update: if request.auth != null
-        && request.auth.uid == uid
-        && request.resource.data.playerName is string
-        && request.resource.data.isHost is bool
-        && request.resource.data.clubId is string;
-    }
-  }
 }
