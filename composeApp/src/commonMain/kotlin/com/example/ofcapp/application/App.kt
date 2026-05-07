@@ -13,13 +13,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
+import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.LockClock
 import androidx.compose.material.icons.filled.SportsSoccer
-import androidx.compose.material.icons.filled.Today
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -55,7 +54,6 @@ import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.poll.PollScreen
 import com.example.ofcapp.screens.availability.AvailabilityScreen
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
@@ -66,6 +64,7 @@ import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.login.LoginScreen
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
+import com.example.ofcapp.screens.poll.PollScreen
 import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdParticipantSelectionScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdScreen
@@ -171,7 +170,7 @@ enum class AppTab(
         Icon(Icons.Default.Assessment, contentDescription = desc)
     }),
     AVAILABILITY(Res.string.nav_tab_availability, Res.string.a11y_availability, { desc ->
-        Icon(Icons.Default.Today, contentDescription = desc)
+        Icon(Icons.Default.Gamepad, contentDescription = desc)
     }),
     OTIS(Res.string.nav_tab_club_stats, Res.string.a11y_ofc, { desc ->
         Icon(Icons.Default.SportsSoccer, contentDescription = desc)
@@ -345,7 +344,7 @@ private fun MainTabs(
                                     },
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.LockClock,
+                                        imageVector = Icons.Default.Gamepad,
                                         contentDescription = stringResource(tab.contentDescriptionRes),
                                         tint = LocalContentColor.current,
                                     )
