@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Home
@@ -58,7 +60,7 @@ import com.example.ofcapp.screens.availability.AvailabilityScreen
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
-import com.example.ofcapp.screens.clubstats.details.OtisProClubPlayerDetailScreen
+import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.login.LoginScreen
@@ -177,7 +179,7 @@ enum class AppTab(
 }
 
 @Composable
-fun App() {
+fun App(openAvailabilitySignal: Int = 0) {
     val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
     val appConfigState by appConfigViewModel.uiState.collectAsState()
 
@@ -198,7 +200,7 @@ fun App() {
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        AppMainContent()
+        AppMainContent(openAvailabilitySignal = openAvailabilitySignal)
 
         if (!appConfigState.isAppActive) {
             AppDisabledOverlay()
@@ -207,7 +209,7 @@ fun App() {
 }
 
 @Composable
-private fun AppMainContent() {
+private fun AppMainContent(openAvailabilitySignal: Int = 0) {
     val loginViewModel: LoginViewModel = rememberKoinGet()
     val loginState = loginViewModel.state
 
@@ -231,7 +233,10 @@ private fun AppMainContent() {
         return
     }
 
-    MainTabs(loginViewModel = loginViewModel)
+    MainTabs(
+        loginViewModel = loginViewModel,
+        openAvailabilitySignal = openAvailabilitySignal,
+    )
 }
 
 @Composable
@@ -259,7 +264,10 @@ private fun AppDisabledOverlay() {
 }
 
 @Composable
-private fun MainTabs(loginViewModel: LoginViewModel) {
+private fun MainTabs(
+    loginViewModel: LoginViewModel,
+    openAvailabilitySignal: Int = 0,
+) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = rememberKoinGet()
     val potdViewModel: PotdViewModel = rememberKoinGet()
@@ -302,6 +310,12 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
         selectedTabIndex = tabIndex
     }
 
+    LaunchedEffect(openAvailabilitySignal) {
+        if (openAvailabilitySignal > 0) {
+            navigateToTabRoot(2)
+        }
+    }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
@@ -318,12 +332,24 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                         onClick = { navigateToTabRoot(index) },
                         icon = {
                             if (isAvailabilityTab) {
-                                Icon(
-                                    imageVector = Icons.Default.LockClock,
-                                    contentDescription = stringResource(tab.contentDescriptionRes),
-                                    modifier = if (emphasizeAvailabilityTab) Modifier.size(28.dp) else Modifier,
-                                    tint = if (emphasizeAvailabilityTab) Color(0xFF1B5E20) else LocalContentColor.current,
-                                )
+                                BadgedBox(
+                                    badge = {
+                                        if (emphasizeAvailabilityTab) {
+                                            Box(
+                                                modifier =
+                                                    Modifier
+                                                        .size(10.dp)
+                                                        .background(Color(0xFF2196F3), CircleShape),
+                                            )
+                                        }
+                                    },
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.LockClock,
+                                        contentDescription = stringResource(tab.contentDescriptionRes),
+                                        tint = LocalContentColor.current,
+                                    )
+                                }
                             } else {
                                 tab.icon(stringResource(tab.contentDescriptionRes))
                             }
@@ -337,7 +363,7 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                         label = {
                             Text(
                                 text = stringResource(tab.labelRes),
-                                fontWeight = if (emphasizeAvailabilityTab) FontWeight.Bold else FontWeight.Normal,
+                                fontWeight = FontWeight.Normal,
                             )
                         },
                     )
@@ -584,7 +610,7 @@ private fun ClubStatsTabNavigation(
             entry<OtisProClubPlayerDetailRoute> { route ->
                 val detailViewModel: PlayerDetailViewModel =
                     rememberKoinGet(route.playerName)
-                OtisProClubPlayerDetailScreen(
+                ClubPlayerDetailScreen(
                     onBack = { backStack.removeLastOrNull() },
                     viewModel = detailViewModel,
                 )

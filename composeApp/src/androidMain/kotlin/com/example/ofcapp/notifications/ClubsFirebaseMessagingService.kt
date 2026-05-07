@@ -8,7 +8,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -26,7 +25,7 @@ private const val CHANNEL_NAME = "Team-Updates"
 private const val CHANNEL_DESCRIPTION = "Benachrichtigungen zu Availability-Umfragen deines Teams."
 private const val NOTIFICATION_ID = 1001
 
-class OfcFirebaseMessagingService : FirebaseMessagingService() {
+class ClubsFirebaseMessagingService : FirebaseMessagingService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
@@ -44,10 +43,11 @@ class OfcFirebaseMessagingService : FirebaseMessagingService() {
         val title = message.notification?.title ?: message.data["title"] ?: "Salih"
         val body = message.notification?.body ?: message.data["body"]
             ?: "Senin Amk."
-        showNotification(title = title, body = body)
+        val openAvailabilityTab = message.data["type"] == "availability_started"
+        showNotification(title = title, body = body, openAvailabilityTab = openAvailabilityTab)
     }
 
-    private fun showNotification(title: String, body: String) {
+    private fun showNotification(title: String, body: String, openAvailabilityTab: Boolean) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             return
         }
@@ -55,6 +55,9 @@ class OfcFirebaseMessagingService : FirebaseMessagingService() {
         val launchIntent =
             Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                if (openAvailabilityTab) {
+                    putExtra(EXTRA_OPEN_AVAILABILITY, true)
+                }
             }
         val pendingIntent =
             PendingIntent.getActivity(
@@ -89,5 +92,3 @@ fun ensureAvailabilityNotificationChannel(context: Context) {
         }
     manager.createNotificationChannel(channel)
 }
-
-

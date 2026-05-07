@@ -43,7 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OtisProClubPlayerDetailScreen(
+fun ClubPlayerDetailScreen(
     onBack: () -> Unit,
     viewModel: PlayerDetailViewModel,
 ) {

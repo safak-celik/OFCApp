@@ -23,7 +23,7 @@
         </activity>
 
         <service
-            android:name=".notifications.OfcFirebaseMessagingService"
+            android:name=".notifications.ClubsFirebaseMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
