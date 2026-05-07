@@ -1,4 +1,4 @@
-package com.example.ofcapp.notifications
+package com.safakcelik.ofcapp.notifications
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -11,10 +11,11 @@ import android.content.pm.PackageManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.example.ofcapp.MainActivity
-import com.example.ofcapp.R
+import com.example.ofcapp.notifications.PushNotificationsBridge
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.safakcelik.ofcapp.MainActivity
+import com.safakcelik.ofcapp.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -92,3 +93,6 @@ fun ensureAvailabilityNotificationChannel(context: Context) {
         }
     manager.createNotificationChannel(channel)
 }
+
+
+

@@ -1,4 +1,4 @@
-package com.example.ofcapp.notifications
+package com.safakcelik.ofcapp.notifications
 
 import android.content.Intent
 

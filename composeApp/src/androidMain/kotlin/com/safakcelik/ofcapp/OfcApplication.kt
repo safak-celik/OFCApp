@@ -1,8 +1,8 @@
-package com.example.ofcapp
+package com.safakcelik.ofcapp
 
 import android.app.Application
 import com.example.ofcapp.di.appModule
-import com.example.ofcapp.notifications.ensureAvailabilityNotificationChannel
+import com.safakcelik.ofcapp.notifications.ensureAvailabilityNotificationChannel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
@@ -21,3 +21,5 @@ class OfcApplication : Application() {
         }
     }
 }
+
+
