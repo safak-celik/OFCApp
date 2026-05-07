@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens
+package com.example.ofcapp.screens.poll
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,9 +13,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -25,14 +27,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.screens.poll.PollHostControlScreen
-import com.example.ofcapp.screens.poll.PollHostRunningScreen
-import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_loading_check_host
 import ofcapp.composeapp.generated.resources.common_loading_check_vote_status
@@ -62,10 +62,10 @@ fun PollScreen(
 
     val isEndLoading =
         state.actionState is PollActionState.Loading &&
-            state.actionState.action == PollAction.END_POLL
+                state.actionState.action == PollAction.END_POLL
     val isResetLoading =
         state.actionState is PollActionState.Loading &&
-            state.actionState.action == PollAction.RESET_RATINGS
+                state.actionState.action == PollAction.RESET_RATINGS
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -120,10 +120,7 @@ fun PollScreen(
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
-                colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                ),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
                 title = { Text(stringResource(Res.string.poll_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -135,13 +132,13 @@ fun PollScreen(
     ) { padding ->
         Column(
             modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(
-                    vertical = DimensionsImplementation.spacing.spacingM,
-                    horizontal = DimensionsImplementation.spacing.spacingS,
-                ),
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(
+                        vertical = DimensionsImplementation.spacing.spacingM,
+                        horizontal = DimensionsImplementation.spacing.spacingS,
+                    ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -154,8 +151,6 @@ fun PollScreen(
 
                 !state.isVotingActive && state.isCurrentUserHost -> {
                     PollHostControlScreen(
-                        selectedParticipantsCount = state.selectedParticipants.size,
-                        totalParticipantsCount = state.availableParticipants.size,
                         isResetLoading = isResetLoading,
                         onOpenParticipantSelection = onNavigateToParticipantSelection,
                         onResetRatings = { viewModel.onEvent(PollEvent.ResetAllRatingsAsHost) },
@@ -163,21 +158,18 @@ fun PollScreen(
                 }
 
                 state.hasUserVoted -> {
-                    PollVoteSubmittedWaitingScreen()
-                }
-
-                state.isVotingActive && state.isCurrentUserHost -> {
-                    PollHostRunningScreen(
-                        timeLeftSeconds = state.timeLeftSeconds,
-                        isEndLoading = isEndLoading,
-                        onEndPoll = { viewModel.onEvent(PollEvent.EndPollAsHost) },
+                    PollVoteSubmittedWaitingScreen(
+                        time = state.timeLeftSeconds,
+                        isHostUser = state.isCurrentUserHost,
+                        onCancelVoting = {},
+                        onNavigationToSummaryClick = { onNavigateToSurveyScreen() },
                     )
                 }
 
                 !state.isVotingActive -> {
                     Text(
                         stringResource(Res.string.poll_wait_host_title),
-                        style = androidx.compose.material3.MaterialTheme.typography.headlineLarge,
+                        style = MaterialTheme.typography.headlineLarge,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(
@@ -195,12 +187,38 @@ fun PollScreen(
                 !state.isCurrentUserSelectedParticipant -> {
                     Text(
                         stringResource(Res.string.poll_not_eligible_title),
-                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineSmall,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.poll_not_eligible_desc))
                 }
             }
         }
+    }
+}
+
+@Preview
+@Composable
+private fun PollVoteSubmittedWaitingScreenPreView() {
+    Surface {
+        PollVoteSubmittedWaitingScreen(
+            isHostUser = true,
+            time = 100,
+            onCancelVoting = {},
+            onNavigationToSummaryClick = {},
+        )
+    }
+}
+
+
+@Preview
+@Composable
+private fun PollHostControlScreenPreview() {
+    Surface {
+        PollHostControlScreen(
+            isResetLoading = false,
+            onOpenParticipantSelection = {},
+            onResetRatings = {},
+        )
     }
 }

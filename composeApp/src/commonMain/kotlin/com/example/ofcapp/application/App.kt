@@ -52,7 +52,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.PollScreen
+import com.example.ofcapp.screens.poll.PollScreen
 import com.example.ofcapp.screens.availability.AvailabilityScreen
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
@@ -420,6 +420,8 @@ private fun HomeTabNavigation(
                         backStack.add(PollParticipantSelectionRoute)
                     },
                     onNavigateToSurveyScreen = {
+                        // Replace Poll route to ensure explicit button navigation always takes effect.
+                        backStack.removeLastOrNull()
                         backStack.add(SurveyScreenRoute)
                     },
                     viewModel = pollViewModel,
