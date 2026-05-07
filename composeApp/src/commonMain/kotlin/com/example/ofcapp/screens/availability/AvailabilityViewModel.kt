@@ -12,6 +12,10 @@ import com.example.ofcapp.usecases.StartAvailabilityAsHostUseCase
 import com.example.ofcapp.usecases.SubmitAvailabilityVoteUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 
 class AvailabilityViewModel(
     private val startAvailabilityAsHostUseCase: StartAvailabilityAsHostUseCase,
@@ -34,6 +38,7 @@ class AvailabilityViewModel(
     override fun onEvent(event: AvailabilityEvent) {
         when (event) {
             is AvailabilityEvent.SetTime -> updateState { copy(selectedHour = event.hour, selectedMinute = event.minute) }
+            is AvailabilityEvent.SetDate -> updateState { copy(selectedDateMillis = event.utcDateMillis) }
             AvailabilityEvent.StartAvailabilityAsHost -> startAvailabilityAsHost()
             AvailabilityEvent.SubmitYesVote -> submitVote(willPlay = true)
             AvailabilityEvent.SubmitNoVote -> submitVote(willPlay = false)
@@ -93,8 +98,13 @@ class AvailabilityViewModel(
                                 selectedParticipants = session.selectedParticipants,
                                 scheduledTimeLabel =
                                 session.scheduledTimeLabel.ifBlank {
-                                    "Heute ${session.scheduledHour.to2Digits()}:${session.scheduledMinute.to2Digits()} Uhr"
+                                    formatAvailabilityLabel(
+                                        dateMillis = session.scheduledDateMillis,
+                                        hour = session.scheduledHour,
+                                        minute = session.scheduledMinute,
+                                    )
                                 },
+                                selectedDateMillis = session.scheduledDateMillis,
                                 yesVoterNames = yesNames,
                                 noVoterNames = noNames,
                                 actionState = AvailabilityActionState.Success(AvailabilityAction.OBSERVE_AVAILABILITY),
@@ -163,6 +173,7 @@ class AvailabilityViewModel(
                 startAvailabilityAsHostUseCase(
                     hour = state.selectedHour,
                     minute = state.selectedMinute,
+                    dateMillis = state.selectedDateMillis,
                 )
             handleResult(AvailabilityAction.START_AVAILABILITY, result)
         }
@@ -273,6 +284,18 @@ class AvailabilityViewModel(
             )
         }
     }
+}
+
+private fun formatAvailabilityLabel(
+    dateMillis: Long,
+    hour: Int,
+    minute: Int,
+): String {
+    val localDate = Instant.fromEpochMilliseconds(dateMillis).toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val day = localDate.day.toString().padStart(2, '0')
+    val month = localDate.month.number.toString().padStart(2, '0')
+    val year = localDate.year
+    return "$day.$month.$year ${hour.to2Digits()}:${minute.to2Digits()} Uhr"
 }
 
 private fun Int.to2Digits(): String = toString().padStart(2, '0')

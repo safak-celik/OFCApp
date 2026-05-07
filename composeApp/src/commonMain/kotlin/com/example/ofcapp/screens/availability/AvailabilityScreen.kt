@@ -114,8 +114,9 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
             }
 
             is AvailabilityActionState.Success -> {
-                if (action.action != AvailabilityAction.OBSERVE_AVAILABILITY) {
-                    viewModel.onEvent(AvailabilityEvent.ConsumeActionState)
+                when (action.action) {
+                    AvailabilityAction.OBSERVE_AVAILABILITY -> Unit
+                    else -> viewModel.onEvent(AvailabilityEvent.ConsumeActionState)
                 }
             }
 
@@ -161,11 +162,11 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
     ) { padding ->
         Column(
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-            modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = DimensionsImplementation.spacing.spacingM),
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(padding)
+                .padding(horizontal = DimensionsImplementation.spacing.spacingM),
         ) {
             if (!state.isHostStatusResolved) {
                 Spacer(Modifier.height(DimensionsImplementation.spacing.spacingL))
@@ -195,8 +196,12 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
                                 )
                 ) {
                     HostStartComponent(
+                        initialDateMillis = state.selectedDateMillis,
                         initialHour = state.selectedHour,
                         initialMinute = state.selectedMinute,
+                        onDateChanged = { utcDateMillis ->
+                            viewModel.onEvent(AvailabilityEvent.SetDate(utcDateMillis))
+                        },
                         onTimeChanged = { h, m ->
                             viewModel.onEvent(
                                 AvailabilityEvent.SetTime(
@@ -264,8 +269,10 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HostStartComponent(
+    initialDateMillis: Long,
     initialHour: Int,
     initialMinute: Int,
+    onDateChanged: (Long) -> Unit,
     onTimeChanged: (hour: Int, minute: Int) -> Unit,
     onStart: () -> Unit,
     isStartLoading: Boolean,
@@ -274,7 +281,7 @@ private fun HostStartComponent(
     val todayUtcStartMillis = remember { (Clock.System.now().toEpochMilliseconds() / millisPerDay) * millisPerDay }
     var showDatePicker by remember { mutableStateOf(false) }
     var showTimePicker by remember { mutableStateOf(false) }
-    var selectedDateMillis by remember { mutableStateOf(todayUtcStartMillis) }
+    var selectedDateMillis by remember(initialDateMillis) { mutableStateOf(initialDateMillis) }
     var selectedHour by remember(initialHour) { mutableStateOf(initialHour) }
     var selectedMinute by remember(initialMinute) { mutableStateOf(initialMinute) }
     val dateFieldInteraction = remember { MutableInteractionSource() }
@@ -291,7 +298,7 @@ private fun HostStartComponent(
 
     val datePickerState =
         rememberDatePickerState(
-            initialSelectedDateMillis = todayUtcStartMillis,
+            initialSelectedDateMillis = selectedDateMillis,
             selectableDates =
                 object : SelectableDates {
                     override fun isSelectableDate(utcTimeMillis: Long): Boolean {
@@ -302,6 +309,10 @@ private fun HostStartComponent(
 
     LaunchedEffect(selectedHour, selectedMinute) {
         onTimeChanged(selectedHour, selectedMinute)
+    }
+
+    LaunchedEffect(selectedDateMillis) {
+        onDateChanged(selectedDateMillis)
     }
 
     LaunchedEffect(isDateFieldPressed, isStartLoading) {
@@ -430,7 +441,8 @@ private fun HostStartComponent(
                     },
                 )
             }
-            Spacer(modifier = Modifier.weight(1f))
+
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
             PrimaryButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.availability_start),
@@ -585,8 +597,7 @@ private fun ResultCard(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingS)
-                    .verticalScroll(rememberScrollState()),
+                    .padding(DimensionsImplementation.spacing.spacingS),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Text(
@@ -662,19 +673,6 @@ private fun PlayerNameList(
     }
 }
 
-@Preview
-@Composable
-private fun HostStartComponentPreview() {
-    Surface {
-        HostStartComponent(
-            initialHour = 10,
-            initialMinute = 0,
-            onStart = {},
-            onTimeChanged = { _, _ -> },
-            isStartLoading = false,
-        )
-    }
-}
 
 @Preview
 @Composable

@@ -38,6 +38,21 @@ function shouldSendAvailabilityNotification(beforeData, afterData) {
   return afterRoundId.length > 0 && afterRoundId !== beforeRoundId;
 }
 
+function buildAvailabilityLabel(data) {
+  const scheduledTimeLabel = getTrimmedString(data, "scheduledTimeLabel");
+  if (scheduledTimeLabel) {
+    return scheduledTimeLabel;
+  }
+
+  const hour = Number(data?.scheduledHour);
+  const minute = Number(data?.scheduledMinute);
+  if (Number.isFinite(hour) && Number.isFinite(minute)) {
+    return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Uhr`;
+  }
+
+  return "bald";
+}
+
 exports.syncTeamTopicSubscription = onDocumentWritten(
   "app_sessions/{uid}",
   async (event) => {
@@ -117,23 +132,25 @@ exports.notifyAvailabilityStarted = onDocumentWritten(
       return;
     }
 
-    const scheduledTimeLabel = getTrimmedString(afterData, "scheduledTimeLabel") || "heute";
+    const scheduledTimeLabel = buildAvailabilityLabel(afterData);
     const roundId = getTrimmedString(afterData, "roundId");
+    const title = "Neue Verfuegbarkeits-Umfrage";
+    const body = `Treffpunkt: ${scheduledTimeLabel}`;
 
     try {
       await admin.messaging().send({
         topic,
         notification: {
-          title: "Bock zu zocken?",
-          body: `Heute um ${scheduledTimeLabel}?`,
+          title,
+          body,
         },
         data: {
           type: "availability_started",
           clubId: String(event.params.clubId || ""),
           roundId,
           scheduledTimeLabel,
-          title: "Bock zu zocken?",
-          body: `Heute um  ${scheduledTimeLabel}?`,
+          title,
+          body,
         },
         android: {
           priority: "high",

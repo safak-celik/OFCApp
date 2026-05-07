@@ -88,7 +88,7 @@
     <string name="availability_title">Vereinbare einen Treffpunkt</string>
     <string name="availability_host_hint">Als Host startest du eine Team-interne Verfügbarkeits-Umfrage. Alle Teammitglieder können .</string>
     <string name="availability_schedule_for_today">Uhrzeit und Datum festlegen</string>
-    <string name="availability_start">Umfrage jetzt starten</string>
+    <string name="availability_start">Umfrage starten</string>
     <string name="availability_join">Wer hat heute Zeit?</string>
     <string name="availability_submit_yes">Ja</string>
     <string name="availability_submit_no">Nein</string>
@@ -100,7 +100,7 @@
     <string name="availability_no_players">Abgesagt:</string>
     <string name="availability_pending_players">Noch nicht abgestimmt:</string>
     <string name="availability_no_pending_votes">Alle ausgewählten Spieler haben bereits abgestimmt.</string>
-    <string name="availability_no_active">Für Heute ist noch kein Spiel geplant.</string>
+    <string name="availability_no_active">Es gibt noch keine Abstimmungen.</string>
     <string name="availability_end_as_host">Als Host: Umfrage beenden</string>
 
     <!-- Survey -->
