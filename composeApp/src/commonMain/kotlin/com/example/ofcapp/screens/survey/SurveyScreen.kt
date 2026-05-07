@@ -51,8 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SurveyScreen(
     onBack: () -> Unit,
-    onNavigateToPollScreen: () -> Unit,
-    onNavigateToSummaryScreen: () -> Unit,
+    onSubmitVoting: () -> Unit,
     viewModel: SurveyScreenViewModel,
 ) {
     val state = viewModel.state
@@ -62,22 +61,6 @@ fun SurveyScreen(
         state.snackbarMessage?.let { message ->
             snackbarHostState.showSnackbar(message)
             viewModel.onEvent(SurveyScreenEvent.ConsumeSnackbarMessage)
-        }
-    }
-
-    LaunchedEffect(state.navigationTarget) {
-        when (state.navigationTarget) {
-            SurveyNavigationTarget.POLL_SCREEN -> {
-                onNavigateToPollScreen()
-                viewModel.onEvent(SurveyScreenEvent.ConsumeNavigationTarget)
-            }
-
-            SurveyNavigationTarget.SUMMARY_SCREEN -> {
-                onNavigateToSummaryScreen()
-                viewModel.onEvent(SurveyScreenEvent.ConsumeNavigationTarget)
-            }
-
-            null -> Unit
         }
     }
 
@@ -120,7 +103,10 @@ fun SurveyScreen(
             } else {
                 SurveyComponent(
                     state = viewModel.state,
-                    onSubmit = { viewModel.onEvent(SurveyScreenEvent.SubmitRatings) },
+                    onSubmit = {
+                        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+                        onSubmitVoting()
+                    },
                     onRatingChanged = { playerName, newRating ->
                         viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
                     },

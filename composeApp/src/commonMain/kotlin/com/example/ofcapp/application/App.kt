@@ -235,14 +235,14 @@ private fun AppDisabledOverlay() {
 
     Box(
         modifier =
-        Modifier
-            .fillMaxSize()
-            .background(Color.White)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = {},
-            ),
+            Modifier
+                .fillMaxSize()
+                .background(Color.White)
+                .clickable(
+                    interactionSource = interactionSource,
+                    indication = null,
+                    onClick = {},
+                ),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -324,11 +324,11 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                             }
                         },
                         colors =
-                        NavigationBarItemDefaults.colors(
-                            indicatorColor = Color.White,
-                            selectedIconColor = Color(0xFF66BB6A),
-                            selectedTextColor = Color.Black,
-                        ),
+                            NavigationBarItemDefaults.colors(
+                                indicatorColor = Color.White,
+                                selectedIconColor = Color(0xFF66BB6A),
+                                selectedTextColor = Color.Black,
+                            ),
                         label = {
                             Text(
                                 text = stringResource(tab.labelRes),
@@ -349,6 +349,7 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                     potdViewModel = potdViewModel,
                     availabilityViewModel = availabilityViewModel,
                     rootPadding = rootPadding,
+                    onNavigateToSummary = { selectedTabIndex = 1 },
                 )
 
             1 ->
@@ -381,6 +382,7 @@ private fun HomeTabNavigation(
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
     availabilityViewModel: AvailabilityViewModel,
+    onNavigateToSummary: () -> Unit,
     rootPadding: PaddingValues,
 ) {
     val loginState = loginViewModel.state
@@ -420,11 +422,10 @@ private fun HomeTabNavigation(
                         backStack.add(PollParticipantSelectionRoute)
                     },
                     onNavigateToSurveyScreen = {
-                        // Replace Poll route to ensure explicit button navigation always takes effect.
-                        backStack.removeLastOrNull()
                         backStack.add(SurveyScreenRoute)
                     },
                     viewModel = pollViewModel,
+                    onNavigationToSummary = { onNavigateToSummary() }
                 )
             }
 
@@ -445,14 +446,7 @@ private fun HomeTabNavigation(
                         backStack.clear()
                         backStack.add(HomeScreenRoute)
                     },
-                    onNavigateToPollScreen = {
-                        backStack.removeLastOrNull()
-                        backStack.add(PollScreenRoute)
-                    },
-                    onNavigateToSummaryScreen = {
-                        backStack.clear()
-                        backStack.add(HomeScreenRoute)
-                    },
+                    onSubmitVoting = { backStack.add(PollScreenRoute) },
                     viewModel = surveyViewModel,
                 )
             }
@@ -491,9 +485,9 @@ private fun HomeTabNavigation(
     NavDisplay(
         entries = entries,
         modifier =
-        Modifier
-            .fillMaxSize()
-            .padding(rootPadding),
+            Modifier
+                .fillMaxSize()
+                .padding(rootPadding),
         onBack = { backStack.removeLastOrNull() },
     )
 }
@@ -539,9 +533,9 @@ private fun SummaryTabNavigation(
     NavDisplay(
         entries = entries,
         modifier =
-        Modifier
-            .fillMaxSize()
-            .padding(rootPadding),
+            Modifier
+                .fillMaxSize()
+                .padding(rootPadding),
         onBack = { backStack.removeLastOrNull() },
     )
 }
@@ -583,9 +577,9 @@ private fun ClubStatsTabNavigation(
     NavDisplay(
         entries = entries,
         modifier =
-        Modifier
-            .fillMaxSize()
-            .padding(rootPadding),
+            Modifier
+                .fillMaxSize()
+                .padding(rootPadding),
         onBack = { backStack.removeLastOrNull() },
     )
 }
@@ -615,9 +609,9 @@ private fun AvailabilityTabNavigation(
     NavDisplay(
         entries = entries,
         modifier =
-        Modifier
-            .fillMaxSize()
-            .padding(rootPadding),
+            Modifier
+                .fillMaxSize()
+                .padding(rootPadding),
         onBack = {},
     )
 }

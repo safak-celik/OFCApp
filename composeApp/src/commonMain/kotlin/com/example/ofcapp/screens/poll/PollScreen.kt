@@ -52,6 +52,7 @@ fun PollScreen(
     onBack: () -> Unit,
     onNavigateToParticipantSelection: () -> Unit,
     onNavigateToSurveyScreen: () -> Unit,
+    onNavigationToSummary: () -> Unit,
     viewModel: PollViewModel,
 ) {
     val state = viewModel.state
@@ -100,17 +101,10 @@ fun PollScreen(
     // Alle Nutzer (inkl. Host) gehen bei aktiver Runde zur Abstimmung, wenn sie noch nicht abgestimmt haben.
     LaunchedEffect(
         state.isVotingActive,
-        state.isVoteStatusResolved,
         state.hasUserVoted,
-        state.isCurrentUserHost,
         state.isCurrentUserSelectedParticipant,
     ) {
-        if (
-            state.isVotingActive &&
-            state.isVoteStatusResolved &&
-            !state.hasUserVoted &&
-            state.isCurrentUserSelectedParticipant
-        ) {
+        if (state.isVotingActive && !state.hasUserVoted && state.isCurrentUserSelectedParticipant) {
             onNavigateToSurveyScreen()
         }
     }
@@ -157,12 +151,12 @@ fun PollScreen(
                     )
                 }
 
-                state.hasUserVoted -> {
+                state.hasUserVoted && state.isVotingActive-> {
                     PollVoteSubmittedWaitingScreen(
                         time = state.timeLeftSeconds,
                         isHostUser = state.isCurrentUserHost,
                         onCancelVoting = {},
-                        onNavigationToSummaryClick = { onNavigateToSurveyScreen() },
+                        onNavigationToSummaryClick = { onNavigationToSummary() },
                     )
                 }
 
