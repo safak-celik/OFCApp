@@ -15,6 +15,10 @@ tasks.named("check") {
 }
 
 kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
     androidTarget {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
@@ -36,6 +40,7 @@ kotlin {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
             implementation(libs.kotlinx.coroutines.play.services)
+            implementation(libs.firebaseMessagingAndroid)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.koin.android)
         }

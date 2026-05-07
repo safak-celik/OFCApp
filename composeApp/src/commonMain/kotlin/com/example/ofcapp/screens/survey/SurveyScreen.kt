@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -32,16 +33,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.user.User
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.poll_end_action
 import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
 import ofcapp.composeapp.generated.resources.poll_not_eligible_title
 import ofcapp.composeapp.generated.resources.poll_title
-import ofcapp.composeapp.generated.resources.survey_redirect_results
 import ofcapp.composeapp.generated.resources.survey_submit_button
 import org.jetbrains.compose.resources.stringResource
 
@@ -49,8 +51,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SurveyScreen(
     onBack: () -> Unit,
-    onNavigateToPollScreen: () -> Unit,
-    onNavigateToSummaryScreen: () -> Unit,
+    onSubmitVoting: () -> Unit,
     viewModel: SurveyScreenViewModel,
 ) {
     val state = viewModel.state
@@ -64,18 +65,9 @@ fun SurveyScreen(
     }
 
     LaunchedEffect(state.navigationTarget) {
-        when (state.navigationTarget) {
-            SurveyNavigationTarget.POLL_SCREEN -> {
-                onNavigateToPollScreen()
-                viewModel.onEvent(SurveyScreenEvent.ConsumeNavigationTarget)
-            }
-
-            SurveyNavigationTarget.SUMMARY_SCREEN -> {
-                onNavigateToSummaryScreen()
-                viewModel.onEvent(SurveyScreenEvent.ConsumeNavigationTarget)
-            }
-
-            null -> Unit
+        if (state.navigationTarget != null) {
+            onSubmitVoting()
+            viewModel.onEvent(SurveyScreenEvent.ConsumeNavigationTarget)
         }
     }
 
@@ -85,10 +77,7 @@ fun SurveyScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(stringResource(Res.string.poll_title)) },
-                colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                ),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -109,91 +98,130 @@ fun SurveyScreen(
     ) { padding ->
         Column(
             modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(
-                    horizontal = DimensionsImplementation.spacing.spacingS,
-                ),
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.Top,
         ) {
-            if (state.navigationTarget == SurveyNavigationTarget.SUMMARY_SCREEN) {
-                CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-                Text(stringResource(Res.string.survey_redirect_results))
-                return@Column
-            }
-
-            // --- DANK-SCREEN: Umfrage beendet oder User hat abgestimmt ---
-            if (state.shouldShowThankYouState) {
-                SurveyThankYouScreen(
-                    isVotingActive = state.isVotingActive,
-                    timeLeftSeconds = state.timeLeftSeconds,
-                    hasUserVoted = state.hasUserVoted,
-                )
-            } else if (!state.isCurrentUserEligibleForCurrentPoll) {
-                Text(
-                    text = stringResource(Res.string.poll_not_eligible_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                )
-
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-
-                Text(
-                    text = stringResource(Res.string.poll_not_eligible_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                )
+            if (!state.isCurrentUserEligibleForCurrentPoll) {
+                NotAllowedToParticipateComponent()
             } else {
-                val timerColor =
-                    if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
-                Text(
-                    text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = timerColor,
-                    fontWeight = FontWeight.Bold,
-                )
-
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
-                    contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
-                ) {
-                    items(state.users, key = { it.name }) { user ->
-                        RatingCard(
-                            user = user,
-                            rating = state.currentRatings[user.name] ?: 0,
-                            onRatingChange = { newRating ->
-                                viewModel.onEvent(
-                                    SurveyScreenEvent.OnRatingChanged(
-                                        playerName = user.name,
-                                        rating = newRating,
-                                    ),
-                                )
-                            },
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
-                if (state.isSubmitLoading) {
-                    CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-                }
-
-                PrimaryButton(
-                    onClick = { viewModel.onEvent(SurveyScreenEvent.SubmitRatings) },
-                    enabled = state.canSubmit,
-                    text = stringResource(Res.string.survey_submit_button),
-                    modifier = Modifier.fillMaxWidth(),
+                SurveyComponent(
+                    state = viewModel.state,
+                    onSubmit = {
+                        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+                    },
+                    onRatingChanged = { playerName, newRating ->
+                        viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
+                    },
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun SurveyComponent(
+    state: SurveyScreenViewState,
+    onRatingChanged: (String, Int) -> Unit,
+    onSubmit: () -> Unit,
+) {
+
+    Column(Modifier.fillMaxWidth()) {
+        val timerColor =
+            if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
+        Text(
+            text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
+            style = MaterialTheme.typography.headlineMedium,
+            color = timerColor,
+            fontWeight = FontWeight.Bold,
+        )
+
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+            contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
+        ) {
+            items(state.users, key = { it.name }) { user ->
+                RatingCard(
+                    user = user,
+                    rating = state.currentRatings[user.name] ?: 0,
+                    onRatingChange = { newRating -> onRatingChanged(user.name, newRating) },
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+
+        if (state.isSubmitLoading) {
+            CircularProgressIndicator()
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+        }
+        PrimaryButton(
+            onClick = { onSubmit() },
+            enabled = state.canSubmit,
+            text = stringResource(Res.string.survey_submit_button),
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun NotAllowedToParticipateComponent() {
+    Column(
+        Modifier.fillMaxWidth()
+    ) {
+        Text(
+            text = stringResource(Res.string.poll_not_eligible_title),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+
+        Text(
+            text = stringResource(Res.string.poll_not_eligible_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun SurveyComponentPreview() {
+    Surface {
+        val state =
+            SurveyScreenViewState
+                .empty(
+                    users =
+                        listOf(
+                            User(hostUser = true, name = "Hawk354", rating = 0),
+                            User(hostUser = false, name = "Devynonfire", rating = 0),
+                        ),
+                ).copy(
+                    currentRatings = mapOf("Hawk354" to 7, "Devynonfire" to 9),
+                    isVotingActive = true,
+                    timeLeftSeconds = 38,
+                    isVoteStatusResolved = true,
+                )
+        SurveyComponent(
+            state = state,
+            onRatingChanged = { _, _ -> },
+            onSubmit = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun NotAllowedToParticipateComponentPreview() {
+    Surface {
+        NotAllowedToParticipateComponent()
     }
 }

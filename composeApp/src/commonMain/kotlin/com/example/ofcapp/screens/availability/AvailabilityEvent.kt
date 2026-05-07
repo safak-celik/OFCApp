@@ -5,6 +5,8 @@ import com.example.ofcapp.base.BaseEvent
 sealed interface AvailabilityEvent : BaseEvent {
     data class SetTime(val hour: Int, val minute: Int) : AvailabilityEvent
 
+    data class SetDate(val utcDateMillis: Long) : AvailabilityEvent
+
     data object StartAvailabilityAsHost : AvailabilityEvent
 
     data object SubmitYesVote : AvailabilityEvent

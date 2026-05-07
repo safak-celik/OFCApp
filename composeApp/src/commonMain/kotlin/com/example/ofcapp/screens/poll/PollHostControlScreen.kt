@@ -1,6 +1,5 @@
 package com.example.ofcapp.screens.poll
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,55 +13,37 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.poll_host_description
 import ofcapp.composeapp.generated.resources.poll_host_mode_active
 import ofcapp.composeapp.generated.resources.poll_open_participant_selection
 import ofcapp.composeapp.generated.resources.poll_reset_button
 import ofcapp.composeapp.generated.resources.poll_reset_loading
-import ofcapp.composeapp.generated.resources.poll_selected_count
-import ofcapp.composeapp.generated.resources.poll_wait_host_desc
-import ofcapp.composeapp.generated.resources.poll_wait_host_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PollHostControlScreen(
-    selectedParticipantsCount: Int,
-    totalParticipantsCount: Int,
     isResetLoading: Boolean,
     onOpenParticipantSelection: () -> Unit,
     onResetRatings: () -> Unit,
 ) {
     Column(
+        Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
     ) {
-        Text(stringResource(Res.string.poll_wait_host_title), style = MaterialTheme.typography.headlineLarge)
+        Text(stringResource(Res.string.poll_host_mode_active), style = MaterialTheme.typography.headlineLarge)
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
         Text(
-            stringResource(Res.string.poll_wait_host_desc),
+            stringResource(Res.string.poll_host_description),
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
-
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
-        Text(stringResource(Res.string.poll_host_mode_active), style = MaterialTheme.typography.bodyMedium)
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-
+        Spacer(modifier = Modifier.weight(weight = 1f))
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.poll_open_participant_selection),
             onClick = onOpenParticipantSelection,
         )
-
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-        Text(
-            text =
-            stringResource(
-                Res.string.poll_selected_count,
-                selectedParticipantsCount,
-                totalParticipantsCount,
-            ),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
         /**
          * TODO for now disabled //!isResetLoading,
@@ -70,11 +51,11 @@ fun PollHostControlScreen(
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
             text =
-            if (isResetLoading) {
-                stringResource(Res.string.poll_reset_loading)
-            } else {
-                stringResource(Res.string.poll_reset_button)
-            },
+                if (isResetLoading) {
+                    stringResource(Res.string.poll_reset_loading)
+                } else {
+                    stringResource(Res.string.poll_reset_button)
+                },
             enabled = false,
             onClick = onResetRatings,
         )

@@ -4,6 +4,7 @@ import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.utils.Time
+import kotlin.time.Clock
 
 enum class AvailabilityAction {
     START_AVAILABILITY,
@@ -27,6 +28,7 @@ data class AvailabilityViewState(
     val availableParticipants: List<String> = PlayerDirectory.players,
     val selectedHour: Int = Time.hours,
     val selectedMinute: Int = Time.minutes,
+    val selectedDateMillis: Long = Clock.System.now().toEpochMilliseconds(),
     val isAvailabilityActive: Boolean = false,
     val currentRoundId: String? = null,
     val scheduledTimeLabel: String = "",
@@ -39,4 +41,10 @@ data class AvailabilityViewState(
     val isHostStatusResolved: Boolean = false,
     val actionState: AvailabilityActionState = AvailabilityActionState.Idle,
     val lastErrorMessage: String? = null,
-) : BaseViewState
+) : BaseViewState {
+    val notVotedPlayerNames: List<String>
+        get() =
+            selectedParticipants
+                .distinct()
+                .filterNot { playerName -> playerName in yesVoterNames || playerName in noVoterNames }
+}

@@ -43,8 +43,17 @@ class PollViewModel(
             PollEvent.SelectAllParticipants -> selectAllParticipants()
             PollEvent.ClearParticipantSelection -> clearParticipantSelection()
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
+            PollEvent.RefreshVoteStatus -> refreshVoteStatus()
             PollEvent.ConsumeActionState -> consumeActionState()
         }
+    }
+
+    private fun refreshVoteStatus() {
+        if (!state.isVotingActive) {
+            updateState { copy(hasUserVoted = false, isVoteStatusResolved = true) }
+            return
+        }
+        resolveHasUserVoted()
     }
 
     private fun toggleParticipantSelection(playerName: String) {
@@ -216,14 +225,15 @@ class PollViewModel(
                 result
                     .onSuccess { pollSession ->
                         if (pollSession.isActive) {
+                            val isNewRound = state.currentPollId != pollSession.pollId
                             // Sofort: Setze isVotingActive, aber resolveHasUserVoted weiterhin async
                             updateState {
                                 copy(
                                     selectedParticipants = pollSession.selectedParticipants,
                                     isVotingActive = true,
                                     currentPollId = pollSession.pollId,
-                                    hasUserVoted = false,
-                                    isVoteStatusResolved = false,
+                                    hasUserVoted = if (isNewRound) false else state.hasUserVoted,
+                                    isVoteStatusResolved = if (isNewRound) false else state.isVoteStatusResolved,
                                     actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
                                     lastErrorMessage = null,
                                 )

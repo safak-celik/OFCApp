@@ -14,6 +14,10 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 import kotlin.time.Clock
 
 data class AvailabilityVoteEntry(
@@ -26,6 +30,7 @@ data class AvailabilityVoteEntry(
 data class AvailabilitySession(
     val isActive: Boolean,
     val roundId: String,
+    val scheduledDateMillis: Long,
     val scheduledHour: Int,
     val scheduledMinute: Int,
     val scheduledTimeLabel: String,
@@ -35,6 +40,7 @@ data class AvailabilitySession(
 
 interface AvailabilityRepository {
     suspend fun startAvailabilityAsHost(
+        dateMillis: Long,
         hour: Int,
         minute: Int,
     ): Result<Unit>
@@ -62,6 +68,7 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         get() = ActiveClub.current.firestoreId
 
     override suspend fun startAvailabilityAsHost(
+        dateMillis: Long,
         hour: Int,
         minute: Int,
     ): Result<Unit> = runCatching {
@@ -69,6 +76,7 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
 
         val normalizedHour = hour.coerceIn(0, 23)
         val normalizedMinute = minute.coerceIn(0, 59)
+        val normalizedDateMillis = dateMillis.coerceAtLeast(0L)
         val nowMs = Clock.System.now().toEpochMilliseconds()
         val roundId = nowMs.toString()
         val selectedParticipants = PlayerDirectory.players
@@ -77,9 +85,10 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
             mapOf(
                 "isActive" to true,
                 "roundId" to roundId,
+                "scheduledDateMillis" to normalizedDateMillis,
                 "scheduledHour" to normalizedHour,
                 "scheduledMinute" to normalizedMinute,
-                "scheduledTimeLabel" to formatTimeLabel(normalizedHour, normalizedMinute),
+                "scheduledTimeLabel" to formatTimeLabel(normalizedDateMillis, normalizedHour, normalizedMinute),
                 "selectedParticipants" to selectedParticipants,
                 "createdAt" to nowMs,
             ),
@@ -88,9 +97,10 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         roundsCollection.document(roundId).set(
             mapOf(
                 "createdAt" to nowMs,
+                "scheduledDateMillis" to normalizedDateMillis,
                 "scheduledHour" to normalizedHour,
                 "scheduledMinute" to normalizedMinute,
-                "scheduledTimeLabel" to formatTimeLabel(normalizedHour, normalizedMinute),
+                "scheduledTimeLabel" to formatTimeLabel(normalizedDateMillis, normalizedHour, normalizedMinute),
                 "selectedParticipants" to selectedParticipants,
             ),
         )
@@ -191,6 +201,7 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
                         AvailabilitySession(
                             isActive = runCatching { snapshot.get<Boolean>("isActive") }.getOrDefault(false),
                             roundId = resolveRoundId(snapshot),
+                            scheduledDateMillis = runCatching { snapshot.get<Long>("scheduledDateMillis") }.getOrElse { Clock.System.now().toEpochMilliseconds() },
                             scheduledHour = runCatching { snapshot.get<Long>("scheduledHour") }.getOrDefault(20L).toInt(),
                             scheduledMinute = runCatching { snapshot.get<Long>("scheduledMinute") }.getOrDefault(0L).toInt(),
                             scheduledTimeLabel = runCatching { snapshot.get<String>("scheduledTimeLabel") }.getOrDefault(""),
@@ -249,6 +260,7 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         return AvailabilitySession(
             isActive = false,
             roundId = "",
+            scheduledDateMillis = Clock.System.now().toEpochMilliseconds(),
             scheduledHour = 20,
             scheduledMinute = 0,
             scheduledTimeLabel = "",
@@ -311,10 +323,15 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
     }
 
     private fun formatTimeLabel(
+        dateMillis: Long,
         hour: Int,
         minute: Int,
     ): String {
-        return "Heute ${hour.to2Digits()}:${minute.to2Digits()} Uhr"
+        val localDate = Instant.fromEpochMilliseconds(dateMillis).toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val day = localDate.day.toString().padStart(2, '0')
+        val month = localDate.month.number.toString().padStart(2, '0')
+        val year = localDate.year
+        return "$day.$month.$year ${hour.to2Digits()}:${minute.to2Digits()} Uhr"
     }
 }
 
@@ -322,10 +339,11 @@ class StartAvailabilityAsHostUseCase(
     private val repository: AvailabilityRepository,
 ) {
     suspend operator fun invoke(
+        dateMillis: Long,
         hour: Int,
         minute: Int,
     ): Result<Unit> {
-        return repository.startAvailabilityAsHost(hour, minute)
+        return repository.startAvailabilityAsHost(dateMillis, hour, minute)
     }
 }
 

@@ -13,9 +13,9 @@ object PlayerDirectory {
     private val sayaSquadClubHostPlayers = setOf("altin45875", "awaVe_lenny")
     private val fcSambaClubHostPlayers = setOf("acorovic", "Galobub")
 
-    private val fcKataloniaClubHostPlayers = setOf("Admiri_LP", "ajdinjuve")
+    private val fcKataloniaClubHostPlayers = setOf("A2zZ-38", "AlbinShqiptar07")
 
-    private val fcJackson4LifeClubHostPlayers = setOf("A2zZ-38", "AlbinShqiptar07")
+    private val fcJackson4LifeClubHostPlayers = setOf("Admiri_LP", "ajdinjuve")
 
     private val fcSchalke24ClubPasswordByPlayer =
         mapOf(

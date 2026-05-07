@@ -9,7 +9,7 @@
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_summary">Summary</string>
     <string name="nav_tab_club_stats">Club Stats</string>
-    <string name="nav_tab_availability">Today</string>
+    <string name="nav_tab_availability">Treffpunkt</string>
 
     <!-- Common -->
     <string name="common_all">Alle</string>
@@ -41,14 +41,15 @@
     <string name="poll_wait_host_desc">Die Umfrage hat noch nicht begonnen oder ist bereits beendet.</string>
     <string name="poll_not_eligible_title">Du bist für diese Umfrage nicht freigeschaltet.</string>
     <string name="poll_not_eligible_desc">Nur die vom Host ausgewählten Nutzer können an dieser Runde teilnehmen.</string>
-    <string name="poll_submit_success_title">Abstimmung erfolgreich abgeschickt</string>
-    <string name="poll_submit_success_desc">Deine Bewertung wurde gespeichert.</string>
-    <string name="poll_submit_wait_desc">Warte auf die Ergebnisse der anderen...</string>
+    <string name="poll_submit_success_title">Deine Bewertungen wurden erfolgreich übermittelt</string>
+    <string name="poll_submit_wait_desc">Die aktuelle Umfrage läuft noch %1$d Sekunden.</string>
+    <string name="poll_submit_wait_button_cancel_voting">Umfrage Beenden</string>
     <string name="poll_view_results">Ergebnisse ansehen</string>
     <string name="poll_snackbar_saved">Bewertung erfolgreich gespeichert</string>
     <string name="poll_snackbar_ended">Umfrage beendet</string>
     <string name="poll_snackbar_reset">Alle Bewertungen wurden gelöscht</string>
     <string name="poll_host_mode_active">Host-Modus aktiv</string>
+    <string name="poll_host_description">Als Host kannst du eine Umfrage starten. Danach bewerten sich die Teilnehmer gegenseitig, und du behältst den Ablauf im Blick.</string>
     <string name="poll_open_participant_selection">Teilnehmer wählen &amp; Runde starten</string>
     <string name="poll_selected_count">Ausgewählt: %1$d von %2$d Nutzern</string>
     <string name="poll_reset_loading">Lösche Bewertungen...</string>
@@ -84,10 +85,10 @@
     <string name="potd_vote_submit_button">Stimme abgeben</string>
 
     <!-- Availability -->
-    <string name="availability_title">Wer hat heute Zeit?</string>
-    <string name="availability_host_hint">Als Host startest du eine Team-interne Verfügbarkeits-Umfrage für heute. Alle Teammitglieder können mit Ja oder Nein abstimmen.</string>
-    <string name="availability_schedule_for_today">Uhrzeit für heute festlegen</string>
-    <string name="availability_start">Umfrage jetzt starten</string>
+    <string name="availability_title">Vereinbare einen Treffpunkt</string>
+    <string name="availability_host_hint">Als Host startest du eine Team-interne Verfügbarkeits-Umfrage. Alle Teammitglieder können .</string>
+    <string name="availability_schedule_for_today">Uhrzeit und Datum festlegen</string>
+    <string name="availability_start">Umfrage starten</string>
     <string name="availability_join">Wer hat heute Zeit?</string>
     <string name="availability_submit_yes">Ja</string>
     <string name="availability_submit_no">Nein</string>
@@ -95,9 +96,11 @@
     <string name="availability_voted_yes">Du hast heute Zeit!</string>
     <string name="availability_voted_no">Du hast heute keine Zeit!</string>
     <string name="availability_results">Spielerteilnahme %1$s:</string>
-    <string name="availability_yes_players">Spieler mit Ja</string>
-    <string name="availability_no_votes">Leider hat keiner der abgestimmten Personen heute Zeit.</string>
-    <string name="availability_no_active">Für Heute ist noch kein Spiel geplant.</string>
+    <string name="availability_yes_players">Zugesagt:</string>
+    <string name="availability_no_players">Abgesagt:</string>
+    <string name="availability_pending_players">Noch nicht abgestimmt:</string>
+    <string name="availability_no_pending_votes">Alle ausgewählten Spieler haben bereits abgestimmt.</string>
+    <string name="availability_no_active">Es gibt noch keine Abstimmungen.</string>
     <string name="availability_end_as_host">Als Host: Umfrage beenden</string>
 
     <!-- Survey -->
