@@ -39,4 +39,10 @@ data class AvailabilityViewState(
     val isHostStatusResolved: Boolean = false,
     val actionState: AvailabilityActionState = AvailabilityActionState.Idle,
     val lastErrorMessage: String? = null,
-) : BaseViewState
+) : BaseViewState {
+    val notVotedPlayerNames: List<String>
+        get() =
+            selectedParticipants
+                .distinct()
+                .filterNot { playerName -> playerName in yesVoterNames || playerName in noVoterNames }
+}
