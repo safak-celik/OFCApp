@@ -446,7 +446,11 @@ private fun HomeTabNavigation(
                         backStack.clear()
                         backStack.add(HomeScreenRoute)
                     },
-                    onSubmitVoting = { backStack.add(PollScreenRoute) },
+                    onSubmitVoting = {
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                        onNavigateToSummary()
+                    },
                     viewModel = surveyViewModel,
                 )
             }

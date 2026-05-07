@@ -64,6 +64,13 @@ fun SurveyScreen(
         }
     }
 
+    LaunchedEffect(state.navigationTarget) {
+        if (state.navigationTarget != null) {
+            onSubmitVoting()
+            viewModel.onEvent(SurveyScreenEvent.ConsumeNavigationTarget)
+        }
+    }
+
     Scaffold(
         containerColor = Color.White,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
@@ -105,7 +112,6 @@ fun SurveyScreen(
                     state = viewModel.state,
                     onSubmit = {
                         viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
-                        onSubmitVoting()
                     },
                     onRatingChanged = { playerName, newRating ->
                         viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
