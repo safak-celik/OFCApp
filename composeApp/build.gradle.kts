@@ -75,11 +75,11 @@ kotlin {
 }
 
 android {
-    namespace = "com.example.ofcapp"
+    namespace = "com.safakcelik.ofcapp"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.example.ofcapp"
+        applicationId = "com.safakcelik.ofcapp"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
