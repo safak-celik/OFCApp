@@ -17,5 +17,7 @@ sealed interface PollEvent : BaseEvent {
 
     data class SubmitRatings(val ratings: Map<String, Int>) : PollEvent
 
+    data object RefreshVoteStatus : PollEvent
+
     data object ConsumeActionState : PollEvent
 }

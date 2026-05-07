@@ -52,7 +52,6 @@ fun PollScreen(
     onBack: () -> Unit,
     onNavigateToParticipantSelection: () -> Unit,
     onNavigateToSurveyScreen: () -> Unit,
-    onNavigationToSummary: () -> Unit,
     viewModel: PollViewModel,
 ) {
     val state = viewModel.state
@@ -151,15 +150,6 @@ fun PollScreen(
                     )
                 }
 
-                state.hasUserVoted && state.isVotingActive-> {
-                    PollVoteSubmittedWaitingScreen(
-                        time = state.timeLeftSeconds,
-                        isHostUser = state.isCurrentUserHost,
-                        onCancelVoting = {},
-                        onNavigationToSummaryClick = { onNavigationToSummary() },
-                    )
-                }
-
                 !state.isVotingActive -> {
                     Text(
                         stringResource(Res.string.poll_wait_host_title),
@@ -200,6 +190,7 @@ private fun PollVoteSubmittedWaitingScreenPreView() {
             time = 100,
             onCancelVoting = {},
             onNavigationToSummaryClick = {},
+            onBack = {}
         )
     }
 }

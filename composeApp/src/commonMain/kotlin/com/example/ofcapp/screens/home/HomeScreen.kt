@@ -14,6 +14,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -22,6 +23,7 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.login.LoginEvent
@@ -45,6 +47,7 @@ fun HomeScreen(
     onNavigateToPoll: () -> Unit,
     onNavigateToPotd: () -> Unit,
     onLogout: () -> Unit,
+    onNavigatePollVoteSubmittedWaiting: () -> Unit,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
     loginViewModel: LoginViewModel,
@@ -52,6 +55,10 @@ fun HomeScreen(
     val pollState = pollViewModel.state
     val potdState = potdViewModel.state
     val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(pollState.currentPollId, pollState.isVotingActive) {
+        pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
+    }
 
     val handleLogout = {
         coroutineScope.launch {
@@ -67,25 +74,24 @@ fun HomeScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                ),
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White,
+                    ),
                 title = { Text(stringResource(Res.string.app_name)) },
             )
         },
     ) { padding ->
         Column(
             modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = DimensionsImplementation.spacing.spacingM),
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = DimensionsImplementation.spacing.spacingM),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(
                 modifier =
-                Modifier
-                    .fillMaxWidth(),
+                    Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -98,23 +104,23 @@ fun HomeScreen(
 
                 PrimaryButton(
                     text =
-                    if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
-                        stringResource(Res.string.home_start_poll)
-                    } else {
-                        stringResource(Res.string.home_join_poll)
-                    },
-                    onClick = onNavigateToPoll,
+                        if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
+                            stringResource(Res.string.home_start_poll)
+                        } else {
+                            stringResource(Res.string.home_join_poll)
+                        },
+                    onClick = { if (pollState.isVotingActive && pollState.hasUserVoted) onNavigatePollVoteSubmittedWaiting() else onNavigateToPoll() },
                     enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                 PrimaryButton(
                     text =
-                    if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
-                        stringResource(Res.string.home_start_potd)
-                    } else {
-                        stringResource(Res.string.home_join_potd)
-                    },
+                        if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
+                            stringResource(Res.string.home_start_potd)
+                        } else {
+                            stringResource(Res.string.home_join_potd)
+                        },
                     onClick = onNavigateToPotd,
                     enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
                     modifier = Modifier.fillMaxWidth(),

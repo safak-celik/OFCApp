@@ -50,6 +50,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.config.AppConfigViewModel
+import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.poll.PollScreen
@@ -63,6 +64,7 @@ import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.login.LoginScreen
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
+import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdParticipantSelectionScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdVoteScreen
@@ -120,10 +122,13 @@ data object PotdVoteRoute : AppRoute
 data object SummaryScreenRoute : AppRoute
 
 @Serializable
+data object PollVoteSubmittedWaitingScreenRoute : AppRoute
+
+@Serializable
 data class PlayerRatingsDetailRoute(val playerName: String) : AppRoute
 
 @Serializable
-data object OtisProClubStatsRoute : AppRoute
+data object ClubStatsRoute : AppRoute
 
 @Serializable
 data class OtisProClubPlayerDetailRoute(val playerName: String) : AppRoute
@@ -146,7 +151,7 @@ private val nav3Config =
                     subclass(PotdVoteRoute::class, PotdVoteRoute.serializer())
                     subclass(SummaryScreenRoute::class, SummaryScreenRoute.serializer())
                     subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
-                    subclass(OtisProClubStatsRoute::class, OtisProClubStatsRoute.serializer())
+                    subclass(ClubStatsRoute::class, ClubStatsRoute.serializer())
                     subclass(OtisProClubPlayerDetailRoute::class, OtisProClubPlayerDetailRoute.serializer())
                 }
             }
@@ -264,7 +269,7 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
 
     val homeBackStack = rememberNavBackStack(nav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(nav3Config, SummaryScreenRoute)
-    val clubStatsBackStack = rememberNavBackStack(nav3Config, OtisProClubStatsRoute)
+    val clubStatsBackStack = rememberNavBackStack(nav3Config, ClubStatsRoute)
     val availabilityBackStack = rememberNavBackStack(nav3Config, AvailabilityScreenRoute)
 
     fun navigateToTabRoot(tabIndex: Int) {
@@ -273,7 +278,7 @@ private fun MainTabs(loginViewModel: LoginViewModel) {
                 0 -> HomeScreenRoute
                 1 -> SummaryScreenRoute
                 2 -> AvailabilityScreenRoute
-                3 -> OtisProClubStatsRoute
+                3 -> ClubStatsRoute
                 else -> return
             }
 
@@ -406,6 +411,16 @@ private fun HomeTabNavigation(
                     pollViewModel = pollViewModel,
                     potdViewModel = potdViewModel,
                     loginViewModel = loginViewModel,
+                    onNavigatePollVoteSubmittedWaiting = { backStack.add(PollVoteSubmittedWaitingScreenRoute) },
+                )
+            }
+            entry<PollVoteSubmittedWaitingScreenRoute> {
+                PollVoteSubmittedWaitingScreen(
+                    onBack = { backStack.removeLastOrNull() },
+                    onCancelVoting = {},
+                    onNavigationToSummaryClick = { onNavigateToSummary() },
+                    time = pollViewModel.state.timeLeftSeconds,
+                    isHostUser = pollViewModel.state.isCurrentUserHost,
                 )
             }
 
@@ -425,7 +440,6 @@ private fun HomeTabNavigation(
                         backStack.add(SurveyScreenRoute)
                     },
                     viewModel = pollViewModel,
-                    onNavigationToSummary = { onNavigateToSummary() }
                 )
             }
 
@@ -447,6 +461,7 @@ private fun HomeTabNavigation(
                         backStack.add(HomeScreenRoute)
                     },
                     onSubmitVoting = {
+                        pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
                         backStack.clear()
                         backStack.add(HomeScreenRoute)
                         onNavigateToSummary()
@@ -556,7 +571,7 @@ private fun ClubStatsTabNavigation(
 
     val entryProvider =
         entryProvider<NavKey> {
-            entry<OtisProClubStatsRoute> {
+            entry<ClubStatsRoute> {
                 val clubStatsViewModel: ClubStatsViewModel = rememberKoinGet()
                 ProClubStatsScreen(
                     onNavigateToPlayerDetails = { playerName ->

@@ -103,7 +103,7 @@ fun SurveyScreen(
                     .padding(padding)
                     .padding(horizontal = DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.Top,
         ) {
             if (!state.isCurrentUserEligibleForCurrentPoll) {
                 NotAllowedToParticipateComponent()
