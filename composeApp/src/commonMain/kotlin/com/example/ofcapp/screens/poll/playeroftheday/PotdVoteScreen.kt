@@ -110,8 +110,8 @@ fun PotdVoteScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize(),
+            Modifier
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -138,23 +138,23 @@ fun PotdVoteScreen(
                     val isSelected = state.selectedCandidate == candidate
                     Surface(
                         modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
-                                .clickable { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
+                            .clickable { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
                         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
                         color = if (isSelected) Color(0xFF66BB6A).copy(alpha = 0.12f) else Color.White,
                         border =
-                            BorderStroke(
-                                1.dp,
-                                if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.5f),
-                            ),
+                        BorderStroke(
+                            1.dp,
+                            if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.5f),
+                        ),
                     ) {
                         Box(
                             modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(DimensionsImplementation.spacing.spacingXS),
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(DimensionsImplementation.spacing.spacingXS),
                         ) {
                             Text(
                                 text = candidate,
@@ -164,12 +164,12 @@ fun PotdVoteScreen(
 
                             Box(
                                 modifier =
-                                    Modifier
-                                        .align(Alignment.CenterEnd)
-                                        .size(DimensionsImplementation.spacing.spacingM)
-                                        .clip(CircleShape)
-                                        .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
-                                        .border(2.dp, if (isSelected) Color(0xFF66BB6A) else Color.LightGray, CircleShape),
+                                Modifier
+                                    .align(Alignment.CenterEnd)
+                                    .size(DimensionsImplementation.spacing.spacingM)
+                                    .clip(CircleShape)
+                                    .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
+                                    .border(2.dp, if (isSelected) Color(0xFF66BB6A) else Color.LightGray, CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (isSelected) {
@@ -193,11 +193,11 @@ fun PotdVoteScreen(
 
             PrimaryButton(
                 text =
-                    if (isSubmitLoading) {
-                        stringResource(Res.string.potd_vote_submit_loading)
-                    } else {
-                        stringResource(Res.string.potd_vote_submit_button)
-                    },
+                if (isSubmitLoading) {
+                    stringResource(Res.string.potd_vote_submit_loading)
+                } else {
+                    stringResource(Res.string.potd_vote_submit_button)
+                },
                 onClick = { viewModel.onEvent(PotdEvent.SubmitVote) },
                 enabled = !isSubmitLoading && !isEndLoading && state.canSubmitVote,
                 modifier = Modifier.fillMaxWidth(),

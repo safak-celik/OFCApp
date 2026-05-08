@@ -72,7 +72,7 @@ object ClubCatalog {
             FC_SAMBA,
             FC_JACKSON4LIFE,
             FC_KATALONIA,
-            FC_SAYA
+            FC_SAYA,
         )
 
     val default: ClubDefinition = OTIS_PRO_CLUBS

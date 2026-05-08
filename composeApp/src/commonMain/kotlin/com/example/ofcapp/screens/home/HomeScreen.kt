@@ -62,8 +62,8 @@ fun HomeScreen(
 
     Column(
         modifier =
-            Modifier
-                .fillMaxSize(),
+        Modifier
+            .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {
@@ -80,11 +80,11 @@ fun HomeScreen(
         ) {
             PrimaryButton(
                 text =
-                    if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
-                        stringResource(Res.string.home_start_poll)
-                    } else {
-                        stringResource(Res.string.home_join_poll)
-                    },
+                if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
+                    stringResource(Res.string.home_start_poll)
+                } else {
+                    stringResource(Res.string.home_join_poll)
+                },
                 onClick = {
                     if (pollState.isVotingActive && pollState.hasUserVoted) {
                         onNavigatePollVoteSubmittedWaiting()
@@ -97,11 +97,11 @@ fun HomeScreen(
             )
             PrimaryButton(
                 text =
-                    if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
-                        stringResource(Res.string.home_start_potd)
-                    } else {
-                        stringResource(Res.string.home_join_potd)
-                    },
+                if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
+                    stringResource(Res.string.home_start_potd)
+                } else {
+                    stringResource(Res.string.home_join_potd)
+                },
                 onClick = onNavigateToPotd,
                 enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
                 modifier = Modifier.fillMaxWidth(),

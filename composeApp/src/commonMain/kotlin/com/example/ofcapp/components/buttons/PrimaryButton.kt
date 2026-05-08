@@ -24,12 +24,12 @@ fun PrimaryButton(
     val isDesktopTarget = remember { isDesktop() }
     Box(
         modifier =
-            if (isDesktopTarget) {
-                Modifier
-                    .fillMaxWidth(DESKTOP_BUTTON_SIZE_WIDTH)
-            } else {
-                Modifier.wrapContentSize()
-            },
+        if (isDesktopTarget) {
+            Modifier
+                .fillMaxWidth(DESKTOP_BUTTON_SIZE_WIDTH)
+        } else {
+            Modifier.wrapContentSize()
+        },
     ) {
         val buttonColors =
             ButtonColors(

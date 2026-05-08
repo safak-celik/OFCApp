@@ -88,8 +88,8 @@ fun PotdParticipantSelectionScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize(),
+            Modifier
+                .fillMaxSize(),
         ) {
             Text(
                 text = stringResource(Res.string.potd_participants_desc),
@@ -105,11 +105,11 @@ fun PotdParticipantSelectionScreen(
             ) {
                 Text(
                     text =
-                        stringResource(
-                            Res.string.potd_participants_selected_count,
-                            state.selectedParticipants.size,
-                            state.availableParticipants.size,
-                        ),
+                    stringResource(
+                        Res.string.potd_participants_selected_count,
+                        state.selectedParticipants.size,
+                        state.availableParticipants.size,
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -118,17 +118,17 @@ fun PotdParticipantSelectionScreen(
                         text = stringResource(Res.string.common_all),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier =
-                            Modifier
-                                .clickable { viewModel.onEvent(PotdEvent.SelectAllParticipants) }
-                                .padding(DimensionsImplementation.spacing.spacingXXS),
+                        Modifier
+                            .clickable { viewModel.onEvent(PotdEvent.SelectAllParticipants) }
+                            .padding(DimensionsImplementation.spacing.spacingXXS),
                     )
                     Text(
                         text = stringResource(Res.string.common_none),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier =
-                            Modifier
-                                .clickable { viewModel.onEvent(PotdEvent.ClearParticipantSelection) }
-                                .padding(DimensionsImplementation.spacing.spacingXXS),
+                        Modifier
+                            .clickable { viewModel.onEvent(PotdEvent.ClearParticipantSelection) }
+                            .padding(DimensionsImplementation.spacing.spacingXXS),
                     )
                 }
             }
@@ -154,12 +154,12 @@ fun PotdParticipantSelectionScreen(
 
                         Surface(
                             modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
-                                    .clickable {
-                                        viewModel.onEvent(PotdEvent.ToggleParticipantSelection(playerName))
-                                    },
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
+                                .clickable {
+                                    viewModel.onEvent(PotdEvent.ToggleParticipantSelection(playerName))
+                                },
                             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
                             border = BorderStroke(1.dp, borderColor),
                             color = backgroundColor,
@@ -167,11 +167,11 @@ fun PotdParticipantSelectionScreen(
                         ) {
                             Row(
                                 modifier =
-                                    Modifier
-                                        .padding(
-                                            horizontal = DimensionsImplementation.spacing.spacingS,
-                                            vertical = DimensionsImplementation.spacing.spacingXS,
-                                        ),
+                                Modifier
+                                    .padding(
+                                        horizontal = DimensionsImplementation.spacing.spacingS,
+                                        vertical = DimensionsImplementation.spacing.spacingXS,
+                                    ),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.SpaceBetween,
                             ) {
@@ -184,15 +184,15 @@ fun PotdParticipantSelectionScreen(
 
                                 Box(
                                     modifier =
-                                        Modifier
-                                            .size(DimensionsImplementation.spacing.spacingM)
-                                            .clip(CircleShape)
-                                            .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
-                                            .border(
-                                                width = 2.dp,
-                                                color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.6f),
-                                                shape = CircleShape,
-                                            ),
+                                    Modifier
+                                        .size(DimensionsImplementation.spacing.spacingM)
+                                        .clip(CircleShape)
+                                        .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
+                                        .border(
+                                            width = 2.dp,
+                                            color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.6f),
+                                            shape = CircleShape,
+                                        ),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     if (isSelected) {
@@ -214,11 +214,11 @@ fun PotdParticipantSelectionScreen(
 
             PrimaryButton(
                 text =
-                    if (isStartLoading) {
-                        stringResource(Res.string.potd_start_loading)
-                    } else {
-                        stringResource(Res.string.potd_start_button)
-                    },
+                if (isStartLoading) {
+                    stringResource(Res.string.potd_start_loading)
+                } else {
+                    stringResource(Res.string.potd_start_button)
+                },
                 onClick = { viewModel.onEvent(PotdEvent.StartPotdAsHost) },
                 enabled = !isStartLoading && state.selectedParticipants.size >= 2,
                 modifier = Modifier.fillMaxWidth(),

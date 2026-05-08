@@ -67,6 +67,7 @@ import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdViewModel
+import com.example.ofcapp.isDesktop
 import com.example.ofcapp.screens.availability.AvailabilityAction
 import com.example.ofcapp.screens.availability.AvailabilityActionState
 import com.example.ofcapp.screens.availability.AvailabilityEvent
@@ -94,7 +95,6 @@ import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
-import com.example.ofcapp.isDesktop
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -103,8 +103,9 @@ import ofcapp.composeapp.generated.resources.a11y_availability
 import ofcapp.composeapp.generated.resources.a11y_home
 import ofcapp.composeapp.generated.resources.a11y_ofc
 import ofcapp.composeapp.generated.resources.a11y_summary
-import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.app_name_full
+import ofcapp.composeapp.generated.resources.app_session_loading
+import ofcapp.composeapp.generated.resources.availability_title
 import ofcapp.composeapp.generated.resources.date_picker_screen_title
 import ofcapp.composeapp.generated.resources.nav_tab_availability
 import ofcapp.composeapp.generated.resources.nav_tab_club_stats
@@ -118,7 +119,6 @@ import ofcapp.composeapp.generated.resources.potd_title
 import ofcapp.composeapp.generated.resources.summary_screen_voting_availability_title
 import ofcapp.composeapp.generated.resources.summary_title
 import ofcapp.composeapp.generated.resources.timepicker_screen_title
-import ofcapp.composeapp.generated.resources.availability_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -233,14 +233,14 @@ private fun AppScreenContainer(
     ) {
         Box(
             modifier =
-                if (isDesktopTarget) {
-                    Modifier
-                        .fillMaxWidth(DESKTOP_CONTENT_WIDTH_FRACTION)
-                        .fillMaxHeight()
-                        .padding(DimensionsImplementation.spacing.spacingS)
-                } else {
-                    Modifier.fillMaxSize().padding(16.dp)
-                },
+            if (isDesktopTarget) {
+                Modifier
+                    .fillMaxWidth(DESKTOP_CONTENT_WIDTH_FRACTION)
+                    .fillMaxHeight()
+                    .padding(DimensionsImplementation.spacing.spacingS)
+            } else {
+                Modifier.fillMaxSize().padding(16.dp)
+            },
         ) {
             content()
         }
@@ -316,14 +316,14 @@ private fun AppDisabledOverlay() {
 
     Box(
         modifier =
-            Modifier
-                .fillMaxSize()
-                .background(Color.White)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = {},
-                ),
+        Modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = {},
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -368,12 +368,12 @@ private fun MainTabs(
             PollScreenRoute,
             PollVoteSubmittedWaitingScreenRoute,
             SurveyScreenRoute,
-                -> stringResource(Res.string.poll_title)
+            -> stringResource(Res.string.poll_title)
 
             PollParticipantSelectionRoute -> stringResource(Res.string.poll_participant_selection_title)
             PotdScreenRoute,
             PotdVoteRoute,
-                -> stringResource(Res.string.potd_title)
+            -> stringResource(Res.string.potd_title)
 
             PotdParticipantSelectionRoute -> stringResource(Res.string.potd_participants_title)
             SummaryScreenRoute -> stringResource(Res.string.summary_title)
@@ -443,7 +443,7 @@ private fun MainTabs(
                                 val pollState = pollViewModel.state
                                 val isEndLoading =
                                     pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
-                                            pollState.actionState.action == PollAction.END_POLL
+                                        pollState.actionState.action == PollAction.END_POLL
                                 if (pollState.isCurrentUserHost && pollState.isVotingActive) {
                                     TextButton(
                                         onClick = { pollViewModel.onEvent(PollEvent.EndPollAsHost) },
@@ -456,11 +456,11 @@ private fun MainTabs(
 
                             PotdScreenRoute,
                             PotdVoteRoute,
-                                -> {
+                            -> {
                                 val potdState = potdViewModel.state
                                 val isEndLoading =
                                     potdState.actionState is com.example.ofcapp.firebase.PotdActionState.Loading &&
-                                            potdState.actionState.action == PotdAction.END_POTD
+                                        potdState.actionState.action == PotdAction.END_POTD
                                 if (potdState.isCurrentUserHost && potdState.isVotingActive) {
                                     TextButton(
                                         onClick = { potdViewModel.onEvent(com.example.ofcapp.firebase.PotdEvent.EndPotdAsHost) },
@@ -496,9 +496,9 @@ private fun MainTabs(
                                         if (emphasizeAvailabilityTab) {
                                             Box(
                                                 modifier =
-                                                    Modifier
-                                                        .size(10.dp)
-                                                        .background(Color(0xFF2196F3), CircleShape),
+                                                Modifier
+                                                    .size(10.dp)
+                                                    .background(Color(0xFF2196F3), CircleShape),
                                             )
                                         }
                                     },
@@ -514,11 +514,11 @@ private fun MainTabs(
                             }
                         },
                         colors =
-                            NavigationBarItemDefaults.colors(
-                                indicatorColor = Color.White,
-                                selectedIconColor = Color(0xFF66BB6A),
-                                selectedTextColor = Color.Black,
-                            ),
+                        NavigationBarItemDefaults.colors(
+                            indicatorColor = Color.White,
+                            selectedIconColor = Color(0xFF66BB6A),
+                            selectedTextColor = Color.Black,
+                        ),
                         label = {
                             Text(
                                 text = stringResource(tab.labelRes),
@@ -829,8 +829,8 @@ private fun AvailabilityTabNavigation(
                     selectedHour = state.selectedHour,
                     selectedMinute = state.selectedMinute,
                     isStartLoading =
-                        state.actionState is AvailabilityActionState.Loading &&
-                                state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                    state.actionState is AvailabilityActionState.Loading &&
+                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
                     onStartAvailability = {
                         availabilityViewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost)
                     },

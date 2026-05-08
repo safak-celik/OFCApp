@@ -6,4 +6,3 @@ actual object PushNotificationsBridge {
         // This is a no-op implementation
     }
 }
-

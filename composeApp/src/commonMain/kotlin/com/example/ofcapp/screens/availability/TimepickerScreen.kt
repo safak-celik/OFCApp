@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDefaults
@@ -38,8 +37,8 @@ fun TimepickerScreen(
 
     Column(
         modifier =
-            Modifier
-                .fillMaxSize(),
+        Modifier
+            .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {
@@ -64,11 +63,11 @@ private fun TimePickerComponent(timePickerState: TimePickerState) {
         layoutType = TimePickerLayoutType.Vertical,
         state = timePickerState,
         colors =
-            TimePickerDefaults.colors(
-                selectorColor = Color(0xFF81C784),
-                timeSelectorSelectedContainerColor = Color(0xFF81C784),
-                timeSelectorSelectedContentColor = Color.White,
-            ),
+        TimePickerDefaults.colors(
+            selectorColor = Color(0xFF81C784),
+            timeSelectorSelectedContainerColor = Color(0xFF81C784),
+            timeSelectorSelectedContentColor = Color.White,
+        ),
     )
 }
 

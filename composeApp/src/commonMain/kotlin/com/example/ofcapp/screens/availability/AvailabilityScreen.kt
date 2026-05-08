@@ -132,8 +132,8 @@ fun AvailabilityScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize(),
+            Modifier
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(
                 space = DimensionsImplementation.spacing.spacingS,
@@ -154,17 +154,17 @@ fun AvailabilityScreen(
                 AnimatedVisibility(
                     visible = hostStartCardVisible,
                     exit =
-                        slideOutVertically(
-                            targetOffsetY = { -it },
-                            animationSpec = tween(durationMillis = 650),
-                        ) +
-                            fadeOut(animationSpec = tween(durationMillis = 650)) +
-                            shrinkVertically(animationSpec = tween(durationMillis = 650)),
+                    slideOutVertically(
+                        targetOffsetY = { -it },
+                        animationSpec = tween(durationMillis = 650),
+                    ) +
+                        fadeOut(animationSpec = tween(durationMillis = 650)) +
+                        shrinkVertically(animationSpec = tween(durationMillis = 650)),
                 ) {
                     HostStartFlowEntryCard(
                         isStartLoading =
-                            state.actionState is AvailabilityActionState.Loading &&
-                                state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                        state.actionState is AvailabilityActionState.Loading &&
+                            state.actionState.action == AvailabilityAction.START_AVAILABILITY,
                         onStartSetup = onNavigateToStartSetup,
                     )
                 }
@@ -185,8 +185,8 @@ fun AvailabilityScreen(
                     onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
                     onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
                     isVoteLoading =
-                        state.actionState is AvailabilityActionState.Loading &&
-                            state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
+                    state.actionState is AvailabilityActionState.Loading &&
+                        state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
                 )
             }
 
@@ -337,23 +337,23 @@ private fun ButtonSelection(
     Box(
         contentAlignment = Alignment.Center,
         modifier =
-            Modifier
-                .height(DimensionsImplementation.spacing.spacingXXL)
-                .width(DimensionsImplementation.spacing.spacing4XL)
-                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
-                .background(
-                    if (isSelected) {
-                        Color(0xFF66BB6A)
-                    } else {
-                        Color.White
-                    },
-                )
-                .border(
-                    width = 1.dp,
-                    color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
-                    shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
-                )
-                .clickable { onSelected() },
+        Modifier
+            .height(DimensionsImplementation.spacing.spacingXXL)
+            .width(DimensionsImplementation.spacing.spacing4XL)
+            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
+            .background(
+                if (isSelected) {
+                    Color(0xFF66BB6A)
+                } else {
+                    Color.White
+                },
+            )
+            .border(
+                width = 1.dp,
+                color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
+                shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
+            )
+            .clickable { onSelected() },
     ) {
         Text(
             text = text,
@@ -381,9 +381,9 @@ private fun ResultCard(
     ) {
         Column(
             modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingS),
+            Modifier
+                .fillMaxWidth()
+                .padding(DimensionsImplementation.spacing.spacingS),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Text(
@@ -517,9 +517,9 @@ private fun InfoCard(text: String) {
     ) {
         Text(
             modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingS),
+            Modifier
+                .fillMaxWidth()
+                .padding(DimensionsImplementation.spacing.spacingS),
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.DarkGray,

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,11 +51,11 @@ fun PollHostControlScreen(
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
             text =
-                if (isResetLoading) {
-                    stringResource(Res.string.poll_reset_loading)
-                } else {
-                    stringResource(Res.string.poll_reset_button)
-                },
+            if (isResetLoading) {
+                stringResource(Res.string.poll_reset_loading)
+            } else {
+                stringResource(Res.string.poll_reset_button)
+            },
             enabled = false,
             onClick = onResetRatings,
         )

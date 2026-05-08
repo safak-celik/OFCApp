@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -58,7 +57,7 @@ fun PotdScreen(
 
     val isEndLoading =
         state.actionState is PotdActionState.Loading &&
-                state.actionState.action == PotdAction.END_POTD
+            state.actionState.action == PotdAction.END_POTD
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -99,8 +98,8 @@ fun PotdScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize(),
+            Modifier
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
         ) {
@@ -119,11 +118,11 @@ fun PotdScreen(
                     )
                     Text(
                         text =
-                            stringResource(
-                                Res.string.potd_participants_selected_count,
-                                state.selectedParticipants.size,
-                                state.availableParticipants.size,
-                            ),
+                        stringResource(
+                            Res.string.potd_participants_selected_count,
+                            state.selectedParticipants.size,
+                            state.availableParticipants.size,
+                        ),
                         textAlign = TextAlign.Center,
                     )
                     Spacer(Modifier.weight(1f))
@@ -154,11 +153,11 @@ fun PotdScreen(
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     PrimaryButton(
                         text =
-                            if (isEndLoading) {
-                                stringResource(Res.string.potd_end_loading)
-                            } else {
-                                stringResource(Res.string.potd_end_now)
-                            },
+                        if (isEndLoading) {
+                            stringResource(Res.string.potd_end_loading)
+                        } else {
+                            stringResource(Res.string.potd_end_now)
+                        },
                         onClick = { viewModel.onEvent(PotdEvent.EndPotdAsHost) },
                         enabled = !isEndLoading,
                     )

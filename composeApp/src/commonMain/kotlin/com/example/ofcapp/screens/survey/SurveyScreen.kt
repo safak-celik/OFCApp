@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
@@ -66,8 +65,8 @@ fun SurveyScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize(),
+            Modifier
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
         ) {
@@ -202,10 +201,10 @@ private fun SurveyComponentPreview() {
             SurveyScreenViewState
                 .empty(
                     users =
-                        listOf(
-                            User(hostUser = true, name = "Hawk354", rating = 0),
-                            User(hostUser = false, name = "Devynonfire", rating = 0),
-                        ),
+                    listOf(
+                        User(hostUser = true, name = "Hawk354", rating = 0),
+                        User(hostUser = false, name = "Devynonfire", rating = 0),
+                    ),
                 ).copy(
                     currentRatings = mapOf("Hawk354" to 7, "Devynonfire" to 9),
                     isVotingActive = true,

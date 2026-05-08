@@ -35,16 +35,16 @@ fun DatePickerScreen(
         rememberDatePickerState(
             initialSelectedDateMillis = initialDateMillis,
             selectableDates =
-                object : SelectableDates {
-                    override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                        return utcTimeMillis >= todayUtcStartMillis
-                    }
-                },
+            object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    return utcTimeMillis >= todayUtcStartMillis
+                }
+            },
         )
     Column(
         modifier =
-            Modifier
-                .fillMaxSize(),
+        Modifier
+            .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {
@@ -53,15 +53,15 @@ fun DatePickerScreen(
             title = null,
             showModeToggle = false,
             colors =
-                DatePickerDefaults.colors(
-                    disabledSelectedDayContainerColor = Color.Transparent,
-                    selectedDayContentColor = Color.White,
-                    selectedDayContainerColor = Color(0xFF81C784),
-                    disabledSelectedDayContentColor = Color.Gray.copy(alpha = 0.45f),
-                    containerColor = Color.White,
-                    todayDateBorderColor = Color(0xFF81C784),
-                    todayContentColor = Color.Black,
-                ),
+            DatePickerDefaults.colors(
+                disabledSelectedDayContainerColor = Color.Transparent,
+                selectedDayContentColor = Color.White,
+                selectedDayContainerColor = Color(0xFF81C784),
+                disabledSelectedDayContentColor = Color.Gray.copy(alpha = 0.45f),
+                containerColor = Color.White,
+                todayDateBorderColor = Color(0xFF81C784),
+                todayContentColor = Color.Black,
+            ),
             state = datePickerState,
         )
         Spacer(Modifier.weight(1f))

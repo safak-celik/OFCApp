@@ -120,9 +120,9 @@ fun ProClubStatsScreen(
                 val stats = state.stats
                 Column(
                     modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState()),
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
                 ) {
@@ -223,12 +223,12 @@ private fun RecentResultsSection(results: List<String>) {
             results.take(5).forEachIndexed { _, score ->
                 Row(
                     modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = DimensionsImplementation.spacing.spacingXS,
-                                vertical = DimensionsImplementation.spacing.spacingXS,
-                            ),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingXS,
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -247,7 +247,6 @@ private fun RecentResultsSection(results: List<String>) {
         }
     }
 }
-
 
 private fun String.resultIcon() = when (toMatchResult()) {
     MatchResult.WIN -> Icons.Default.Check
@@ -319,13 +318,13 @@ private fun ClubPlayersSection(
             players.forEachIndexed { index, playerName ->
                 Row(
                     modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { onPlayerSelected(playerName) }
-                            .padding(
-                                horizontal = DimensionsImplementation.spacing.spacingXS,
-                                vertical = DimensionsImplementation.spacing.spacingXS,
-                            ),
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { onPlayerSelected(playerName) }
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingXS,
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -367,7 +366,6 @@ private fun WinDrawLossPieChart(
     val winsPercent = ((wins.toDouble() / total.toDouble()) * 100.0).roundToInt()
     val drawsPercent = ((draws.toDouble() / total.toDouble()) * 100.0).roundToInt()
     val lossesPercent = 100 - winsPercent - drawsPercent
-
 
     Text(
         modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
@@ -447,19 +445,19 @@ private fun StatsLegendItem(
 ) {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacing3XS),
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacing3XS),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier =
-                    Modifier
-                        .size(DimensionsImplementation.spacing.spacingXS)
-                        .clip(MaterialTheme.shapes.small)
-                        .background(color),
+                Modifier
+                    .size(DimensionsImplementation.spacing.spacingXS)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(color),
             )
             Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
             Text(text = label, style = MaterialTheme.typography.bodyMedium)

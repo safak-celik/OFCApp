@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -34,9 +33,7 @@ import ofcapp.composeapp.generated.resources.player_detail_subtitle
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun ClubPlayerDetailScreen(
-    viewModel: PlayerDetailViewModel,
-) {
+fun ClubPlayerDetailScreen(viewModel: PlayerDetailViewModel) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
 

@@ -66,7 +66,7 @@ fun PollParticipantSelectionScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val isStartLoading =
         state.actionState is PollActionState.Loading &&
-                state.actionState.action == PollAction.START_POLL
+            state.actionState.action == PollAction.START_POLL
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -91,8 +91,8 @@ fun PollParticipantSelectionScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize(),
+            Modifier
+                .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
         ) {
@@ -110,11 +110,11 @@ fun PollParticipantSelectionScreen(
             ) {
                 Text(
                     text =
-                        stringResource(
-                            Res.string.poll_participant_selection_count,
-                            state.selectedParticipants.size,
-                            state.availableParticipants.size,
-                        ),
+                    stringResource(
+                        Res.string.poll_participant_selection_count,
+                        state.selectedParticipants.size,
+                        state.availableParticipants.size,
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -123,17 +123,17 @@ fun PollParticipantSelectionScreen(
                         text = stringResource(Res.string.common_all),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier =
-                            Modifier
-                                .clickable { viewModel.onEvent(PollEvent.SelectAllParticipants) }
-                                .padding(DimensionsImplementation.spacing.spacingXXS),
+                        Modifier
+                            .clickable { viewModel.onEvent(PollEvent.SelectAllParticipants) }
+                            .padding(DimensionsImplementation.spacing.spacingXXS),
                     )
                     Text(
                         text = stringResource(Res.string.common_none),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier =
-                            Modifier
-                                .clickable { viewModel.onEvent(PollEvent.ClearParticipantSelection) }
-                                .padding(DimensionsImplementation.spacing.spacingXXS),
+                        Modifier
+                            .clickable { viewModel.onEvent(PollEvent.ClearParticipantSelection) }
+                            .padding(DimensionsImplementation.spacing.spacingXXS),
                     )
                 }
             }
@@ -144,11 +144,11 @@ fun PollParticipantSelectionScreen(
 
             PrimaryButton(
                 text =
-                    if (isStartLoading) {
-                        stringResource(Res.string.poll_start_loading)
-                    } else {
-                        stringResource(Res.string.poll_start_button)
-                    },
+                if (isStartLoading) {
+                    stringResource(Res.string.poll_start_loading)
+                } else {
+                    stringResource(Res.string.poll_start_button)
+                },
                 onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) },
                 enabled = !isStartLoading && state.selectedParticipants.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
@@ -229,10 +229,10 @@ private fun ParticipantItemCard(
 
     Surface(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
-                .clickable { onToggle() },
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
+            .clickable { onToggle() },
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
         border = BorderStroke(1.dp, borderColor),
         color = backgroundColor,
@@ -240,11 +240,11 @@ private fun ParticipantItemCard(
     ) {
         Row(
             modifier =
-                Modifier
-                    .padding(
-                        horizontal = DimensionsImplementation.spacing.spacingS,
-                        vertical = DimensionsImplementation.spacing.spacingXS,
-                    ),
+            Modifier
+                .padding(
+                    horizontal = DimensionsImplementation.spacing.spacingS,
+                    vertical = DimensionsImplementation.spacing.spacingXS,
+                ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -257,15 +257,15 @@ private fun ParticipantItemCard(
 
             Box(
                 modifier =
-                    Modifier
-                        .size(DimensionsImplementation.spacing.spacingM)
-                        .clip(CircleShape)
-                        .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
-                        .border(
-                            width = 2.dp,
-                            color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.6f),
-                            shape = CircleShape,
-                        ),
+                Modifier
+                    .size(DimensionsImplementation.spacing.spacingM)
+                    .clip(CircleShape)
+                    .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
+                    .border(
+                        width = 2.dp,
+                        color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.6f),
+                        shape = CircleShape,
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 if (isSelected) {
