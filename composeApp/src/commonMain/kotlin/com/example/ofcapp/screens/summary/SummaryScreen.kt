@@ -1,10 +1,13 @@
 package com.example.ofcapp.screens.summary
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,8 +37,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.isDesktop
 import com.example.ofcapp.usecases.PotdWinner
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_empty_desc
@@ -55,6 +60,7 @@ fun SummaryScreen(
     viewModel: SummaryViewModel,
 ) {
     val state = viewModel.state
+    val isDesktopTarget = remember { isDesktop() }
     val snackbarHostState = remember { SnackbarHostState() }
     val pullToRefreshState = rememberPullToRefreshState()
 
@@ -75,9 +81,9 @@ fun SummaryScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                ),
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White,
+                    ),
                 title = { Text(stringResource(Res.string.summary_title)) },
             )
         },
@@ -86,83 +92,136 @@ fun SummaryScreen(
             state = pullToRefreshState,
             isRefreshing = isRefreshing,
             onRefresh = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
-            modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(padding),
+            modifier = Modifier.fillMaxSize().padding(padding),
         ) {
-            Column(
-                modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = DimensionsImplementation.spacing.spacingS),
-            ) {
-                PotdWinnerBanner(winner = state.currentPotdWinner)
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+            val contentWidthModifier =
+                if (isDesktopTarget) {
+                    Modifier.fillMaxWidth(0.7f)
+                } else {
+                    Modifier.fillMaxWidth()
+                }
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier =
+                        contentWidthModifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxHeight()
+                            .padding(horizontal = DimensionsImplementation.spacing.spacingS),
+                ) {
+                    PotdWinnerBanner(winner = state.currentPotdWinner)
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
-                when {
-                    state.isLoading && state.summaryEntries.isEmpty() -> {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            CircularProgressIndicator()
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-                            Text(stringResource(Res.string.summary_loading))
+                    when {
+                        state.isLoading && state.summaryEntries.isEmpty() -> {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                CircularProgressIndicator()
+                                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                                Text(stringResource(Res.string.summary_loading))
+                            }
                         }
-                    }
 
-                    state.summaryEntries.isEmpty() -> {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.summary_empty_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                textAlign = TextAlign.Center,
-                            )
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                            Text(
-                                text = stringResource(Res.string.summary_empty_desc),
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Center,
-                            )
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                    }
-
-                    else -> {
-                        LazyColumn(
-                            contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
-                            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-                        ) {
-                            item {
+                        state.summaryEntries.isEmpty() -> {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
                                 Text(
-                                    text = stringResource(Res.string.summary_info),
+                                    text = stringResource(Res.string.summary_empty_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    textAlign = TextAlign.Center,
+                                )
+                                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                                Text(
+                                    text = stringResource(Res.string.summary_empty_desc),
                                     style = MaterialTheme.typography.bodyMedium,
                                     textAlign = TextAlign.Center,
                                 )
+                                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
+                                Spacer(modifier = Modifier.weight(1f))
                             }
-                            // Nutze itemsIndexed statt items
-                            itemsIndexed(
-                                items = state.summaryEntries,
-                                key = { _, summaryEntry -> summaryEntry.playerName },
-                            ) { index, summaryEntry -> // Hier erhältst du den Index
-                                PlayerSummaryBar(
-                                    summary = summaryEntry,
-                                    isHighlighted =
-                                    summaryEntry.playerName.equals(
-                                        currentPlayerName,
-                                        ignoreCase = true,
-                                    ),
-                                    onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) },
-                                    // Da Indizes bei 0 starten, rechnest du für den "Platz" meist + 1
-                                    place = index + 1,
-                                )
+                        }
+
+                        else -> {
+                            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                                val desktopColumnCount =
+                                    if (!isDesktopTarget) {
+                                        1
+                                    } else {
+                                        when {
+                                            maxWidth >= 1080.dp -> 3
+                                            maxWidth >= 720.dp -> 2
+                                            else -> 1
+                                        }
+                                    }
+
+                                LazyColumn(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
+                                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                                ) {
+                                    item {
+                                        Text(
+                                            text = stringResource(Res.string.summary_info),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            textAlign = TextAlign.Center,
+                                        )
+                                    }
+
+                                    if (desktopColumnCount > 1) {
+                                        val rows = state.summaryEntries.chunked(desktopColumnCount)
+                                        itemsIndexed(
+                                            items = rows,
+                                            key = { rowIndex, row -> "${rowIndex}-${row.first().playerName}" },
+                                        ) { rowIndex, row ->
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                                            ) {
+                                                row.forEachIndexed { columnIndex, summaryEntry ->
+                                                    val absoluteIndex = rowIndex * desktopColumnCount + columnIndex
+                                                    Box(modifier = Modifier.weight(1f)) {
+                                                        PlayerSummaryBar(
+                                                            summary = summaryEntry,
+                                                            isHighlighted =
+                                                                summaryEntry.playerName.equals(
+                                                                    currentPlayerName,
+                                                                    ignoreCase = true,
+                                                                ),
+                                                            onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) },
+                                                            place = absoluteIndex + 1,
+                                                        )
+                                                    }
+                                                }
+
+                                                repeat(desktopColumnCount - row.size) {
+                                                    Spacer(modifier = Modifier.weight(1f))
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        itemsIndexed(
+                                            items = state.summaryEntries,
+                                            key = { _, summaryEntry -> summaryEntry.playerName },
+                                        ) { index, summaryEntry ->
+                                            PlayerSummaryBar(
+                                                summary = summaryEntry,
+                                                isHighlighted =
+                                                    summaryEntry.playerName.equals(
+                                                        currentPlayerName,
+                                                        ignoreCase = true,
+                                                    ),
+                                                onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) },
+                                                place = index + 1,
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
@@ -181,10 +240,10 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
     ) {
         Column(
             modifier =
-            Modifier.padding(
-                horizontal = DimensionsImplementation.spacing.spacingS,
-                vertical = DimensionsImplementation.spacing.spacingXS,
-            ),
+                Modifier.padding(
+                    horizontal = DimensionsImplementation.spacing.spacingS,
+                    vertical = DimensionsImplementation.spacing.spacingXS,
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
