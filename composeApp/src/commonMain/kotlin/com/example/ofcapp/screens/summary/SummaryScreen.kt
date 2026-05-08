@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -40,7 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.isDesktop
 import com.example.ofcapp.usecases.PotdWinner
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_empty_desc
@@ -60,7 +58,6 @@ fun SummaryScreen(
     viewModel: SummaryViewModel,
 ) {
     val state = viewModel.state
-    val isDesktopTarget = remember { isDesktop() }
     val snackbarHostState = remember { SnackbarHostState() }
     val pullToRefreshState = rememberPullToRefreshState()
 
@@ -94,20 +91,12 @@ fun SummaryScreen(
             onRefresh = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
             modifier = Modifier.fillMaxSize().padding(padding),
         ) {
-            val contentWidthModifier =
-                if (isDesktopTarget) {
-                    Modifier.fillMaxWidth(0.7f)
-                } else {
-                    Modifier.fillMaxWidth()
-                }
-            Box(modifier = Modifier.fillMaxSize()) {
-                Column(
-                    modifier =
-                        contentWidthModifier
-                            .align(Alignment.TopCenter)
-                            .fillMaxHeight()
-                            .padding(horizontal = DimensionsImplementation.spacing.spacingS),
-                ) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = DimensionsImplementation.spacing.spacingS),
+            ) {
                     PotdWinnerBanner(winner = state.currentPotdWinner)
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
@@ -149,14 +138,10 @@ fun SummaryScreen(
                         else -> {
                             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                                 val desktopColumnCount =
-                                    if (!isDesktopTarget) {
-                                        1
-                                    } else {
                                         when {
                                             maxWidth >= 1080.dp -> 3
                                             maxWidth >= 720.dp -> 2
                                             else -> 1
-                                        }
                                     }
 
                                 LazyColumn(
@@ -225,7 +210,6 @@ fun SummaryScreen(
                             }
                         }
                     }
-                }
             }
         }
     }

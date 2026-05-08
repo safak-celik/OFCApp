@@ -4,9 +4,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.ofcapp.application.DesktopScreenSize.DESKTOP_BUTTON_SIZE_WIDTH
+import com.example.ofcapp.isDesktop
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.preview_primary_button
 import org.jetbrains.compose.resources.stringResource
@@ -18,7 +21,16 @@ fun PrimaryButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    Box(modifier = Modifier.wrapContentSize()) {
+    val isDesktopTarget = remember { isDesktop() }
+    Box(
+        modifier =
+            if (isDesktopTarget) {
+                Modifier
+                    .fillMaxWidth(DESKTOP_BUTTON_SIZE_WIDTH)
+            } else {
+                Modifier.wrapContentSize()
+            },
+    ) {
         val buttonColors =
             ButtonColors(
                 contentColor = Color.Black,

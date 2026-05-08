@@ -1,10 +1,14 @@
 package com.example.ofcapp.components.buttons
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import com.example.ofcapp.application.DesktopScreenSize.DESKTOP_BUTTON_SIZE_WIDTH
+import com.example.ofcapp.isDesktop
 
 @Composable
 fun SecondaryButton(
@@ -13,7 +17,16 @@ fun SecondaryButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    Box(modifier = Modifier.wrapContentSize()) {
+    val isDesktopTarget = remember { isDesktop() }
+    Box(
+        modifier =
+            if (isDesktopTarget) {
+                Modifier
+                    .fillMaxWidth(DESKTOP_BUTTON_SIZE_WIDTH)
+            } else {
+                Modifier.wrapContentSize()
+            },
+    ) {
         val buttonColors =
             ButtonColors(
                 contentColor = Color.Black,

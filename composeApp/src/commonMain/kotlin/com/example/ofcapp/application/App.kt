@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -50,6 +52,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
+import com.example.ofcapp.application.DesktopScreenSize.DESKTOP_CONTENT_WIDTH_FRACTION
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
@@ -81,6 +84,7 @@ import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
+import com.example.ofcapp.isDesktop
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -196,6 +200,32 @@ enum class AppTab(
 }
 
 @Composable
+private fun AppScreenContainer(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val isDesktopTarget = remember { isDesktop() }
+
+    Box(
+        modifier = modifier.fillMaxSize().background(Color.White),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Box(
+            modifier =
+                if (isDesktopTarget) {
+                    Modifier
+                        .fillMaxWidth(DESKTOP_CONTENT_WIDTH_FRACTION)
+                        .fillMaxHeight()
+                } else {
+                    Modifier.fillMaxSize()
+                },
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
 fun App(openAvailabilitySignal: Int = 0) {
     val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
     val appConfigState by appConfigViewModel.uiState.collectAsState()
@@ -243,10 +273,12 @@ private fun AppMainContent(openAvailabilitySignal: Int = 0) {
     }
 
     if (!loginState.isLoggedIn) {
-        LoginScreen(
-            viewModel = loginViewModel,
-            onLoginSuccess = {},
-        )
+        AppScreenContainer {
+            LoginScreen(
+                viewModel = loginViewModel,
+                onLoginSuccess = {},
+            )
+        }
         return
     }
 
@@ -544,14 +576,13 @@ private fun HomeTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    NavDisplay(
-        entries = entries,
-        modifier =
-        Modifier
-            .fillMaxSize()
-            .padding(rootPadding),
-        onBack = { backStack.removeLastOrNull() },
-    )
+    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        NavDisplay(
+            entries = entries,
+            modifier = Modifier.fillMaxSize(),
+            onBack = { backStack.removeLastOrNull() },
+        )
+    }
 }
 
 @Composable
@@ -592,14 +623,13 @@ private fun SummaryTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    NavDisplay(
-        entries = entries,
-        modifier =
-        Modifier
-            .fillMaxSize()
-            .padding(rootPadding),
-        onBack = { backStack.removeLastOrNull() },
-    )
+    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        NavDisplay(
+            entries = entries,
+            modifier = Modifier.fillMaxSize(),
+            onBack = { backStack.removeLastOrNull() },
+        )
+    }
 }
 
 @Composable
@@ -636,14 +666,13 @@ private fun ClubStatsTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    NavDisplay(
-        entries = entries,
-        modifier =
-        Modifier
-            .fillMaxSize()
-            .padding(rootPadding),
-        onBack = { backStack.removeLastOrNull() },
-    )
+    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        NavDisplay(
+            entries = entries,
+            modifier = Modifier.fillMaxSize(),
+            onBack = { backStack.removeLastOrNull() },
+        )
+    }
 }
 
 @Composable
@@ -724,16 +753,15 @@ private fun AvailabilityTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    NavDisplay(
-        entries = entries,
-        modifier =
-        Modifier
-            .fillMaxSize()
-            .padding(rootPadding),
-        onBack = {
-            if (backStack.size > 1) backStack.removeLastOrNull()
-        },
-    )
+    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        NavDisplay(
+            entries = entries,
+            modifier = Modifier.fillMaxSize(),
+            onBack = {
+                if (backStack.size > 1) backStack.removeLastOrNull()
+            },
+        )
+    }
 }
 
 @Composable

@@ -2,7 +2,6 @@ package com.example.ofcapp.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -104,35 +103,40 @@ fun HomeScreen(
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingL),
                 )
-                PrimaryButton(
-                    text =
-                        if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
-                            stringResource(Res.string.home_start_poll)
-                        } else {
-                            stringResource(Res.string.home_join_poll)
+                Column(
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
+                ) {
+                    PrimaryButton(
+                        text =
+                            if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
+                                stringResource(Res.string.home_start_poll)
+                            } else {
+                                stringResource(Res.string.home_join_poll)
+                            },
+                        onClick = {
+                            if (pollState.isVotingActive && pollState.hasUserVoted) {
+                                onNavigatePollVoteSubmittedWaiting()
+                            } else {
+                                onNavigateToPoll()
+                            }
                         },
-                    onClick = {
-                        if (pollState.isVotingActive && pollState.hasUserVoted) {
-                            onNavigatePollVoteSubmittedWaiting()
-                        } else {
-                            onNavigateToPoll()
-                        }
-                    },
-                    enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                PrimaryButton(
-                    text =
-                        if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
-                            stringResource(Res.string.home_start_potd)
-                        } else {
-                            stringResource(Res.string.home_join_potd)
-                        },
-                    onClick = onNavigateToPotd,
-                    enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(Modifier.weight(1f))
+                        enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    PrimaryButton(
+                        text =
+                            if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
+                                stringResource(Res.string.home_start_potd)
+                            } else {
+                                stringResource(Res.string.home_join_potd)
+                            },
+                        onClick = onNavigateToPotd,
+                        enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
                 SecondaryButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(Res.string.common_logout),
