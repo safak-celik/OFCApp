@@ -60,9 +60,6 @@ fun PollScreen(
     val endedMessage = stringResource(Res.string.poll_snackbar_ended)
     val resetMessage = stringResource(Res.string.poll_snackbar_reset)
 
-    val isEndLoading =
-        state.actionState is PollActionState.Loading &&
-            state.actionState.action == PollAction.END_POLL
     val isResetLoading =
         state.actionState is PollActionState.Loading &&
             state.actionState.action == PollAction.RESET_RATINGS
