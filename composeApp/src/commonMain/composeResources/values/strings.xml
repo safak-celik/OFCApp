@@ -9,7 +9,7 @@
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_summary">Summary</string>
     <string name="nav_tab_club_stats">Club Stats</string>
-    <string name="nav_tab_availability">Treffpunkt</string>
+    <string name="nav_tab_availability">Spieltag</string>
 
     <!-- Common -->
     <string name="common_all">Alle</string>
@@ -85,9 +85,11 @@
     <string name="potd_vote_submit_button">Stimme abgeben</string>
 
     <!-- Availability -->
-    <string name="availability_title">Vereinbare einen Treffpunkt</string>
+    <string name="availability_title">Treffpunkt</string>
     <string name="availability_host_hint">Als Host startest du eine Team-interne Verfügbarkeits-Umfrage. Alle Teammitglieder können .</string>
     <string name="availability_schedule_for_today">Uhrzeit und Datum festlegen</string>
+    <string name="timepicker_screen_title">Uhrzeit</string>
+    <string name="date_picker_screen_title">Zusammenfassung</string>
     <string name="availability_start">Umfrage starten</string>
     <string name="availability_join">Wer hat heute Zeit?</string>
     <string name="availability_submit_yes">Ja</string>
@@ -100,7 +102,7 @@
     <string name="availability_no_players">Abgesagt:</string>
     <string name="availability_pending_players">Noch nicht abgestimmt:</string>
     <string name="availability_no_pending_votes">Alle ausgewählten Spieler haben bereits abgestimmt.</string>
-    <string name="availability_no_active">Es gibt noch keine Abstimmungen.</string>
+    <string name="availability_no_active">Es wurde noch kein Spieltag vereinbart.</string>
     <string name="availability_end_as_host">Als Host: Umfrage beenden</string>
 
     <!-- Survey -->

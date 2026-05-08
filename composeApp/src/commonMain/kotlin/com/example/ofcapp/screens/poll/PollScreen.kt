@@ -62,10 +62,10 @@ fun PollScreen(
 
     val isEndLoading =
         state.actionState is PollActionState.Loading &&
-                state.actionState.action == PollAction.END_POLL
+            state.actionState.action == PollAction.END_POLL
     val isResetLoading =
         state.actionState is PollActionState.Loading &&
-                state.actionState.action == PollAction.RESET_RATINGS
+            state.actionState.action == PollAction.RESET_RATINGS
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -125,13 +125,13 @@ fun PollScreen(
     ) { padding ->
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(
-                        vertical = DimensionsImplementation.spacing.spacingM,
-                        horizontal = DimensionsImplementation.spacing.spacingS,
-                    ),
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(
+                    vertical = DimensionsImplementation.spacing.spacingM,
+                    horizontal = DimensionsImplementation.spacing.spacingS,
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -190,11 +190,10 @@ private fun PollVoteSubmittedWaitingScreenPreView() {
             time = 100,
             onCancelVoting = {},
             onNavigationToSummaryClick = {},
-            onBack = {}
+            onBack = {},
         )
     }
 }
-
 
 @Preview
 @Composable

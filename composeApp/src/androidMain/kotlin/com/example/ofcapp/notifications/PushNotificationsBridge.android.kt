@@ -24,6 +24,3 @@ actual object PushNotificationsBridge {
         }
     }
 }
-
-
-

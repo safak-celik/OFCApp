@@ -54,8 +54,14 @@ import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
+import com.example.ofcapp.screens.availability.AvailabilityAction
+import com.example.ofcapp.screens.availability.AvailabilityActionState
+import com.example.ofcapp.screens.availability.AvailabilityEvent
 import com.example.ofcapp.screens.availability.AvailabilityScreen
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
+import com.example.ofcapp.screens.availability.DatePickerScreen
+import com.example.ofcapp.screens.availability.SummaryScreenVoting
+import com.example.ofcapp.screens.availability.TimepickerScreen
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
@@ -108,6 +114,15 @@ data object PollParticipantSelectionRoute : AppRoute
 data object AvailabilityScreenRoute : AppRoute
 
 @Serializable
+data object AvailabilityDatePickerRoute : AppRoute
+
+@Serializable
+data object AvailabilityTimePickerRoute : AppRoute
+
+@Serializable
+data object AvailabilitySummaryRoute : AppRoute
+
+@Serializable
 data object SurveyScreenRoute : AppRoute
 
 @Serializable
@@ -146,6 +161,9 @@ private val nav3Config =
                         PollParticipantSelectionRoute.serializer(),
                     )
                     subclass(AvailabilityScreenRoute::class, AvailabilityScreenRoute.serializer())
+                    subclass(AvailabilityDatePickerRoute::class, AvailabilityDatePickerRoute.serializer())
+                    subclass(AvailabilityTimePickerRoute::class, AvailabilityTimePickerRoute.serializer())
+                    subclass(AvailabilitySummaryRoute::class, AvailabilitySummaryRoute.serializer())
                     subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
                     subclass(PotdScreenRoute::class, PotdScreenRoute.serializer())
                     subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())
@@ -244,14 +262,14 @@ private fun AppDisabledOverlay() {
 
     Box(
         modifier =
-            Modifier
-                .fillMaxSize()
-                .background(Color.White)
-                .clickable(
-                    interactionSource = interactionSource,
-                    indication = null,
-                    onClick = {},
-                ),
+        Modifier
+            .fillMaxSize()
+            .background(Color.White)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = {},
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -336,9 +354,9 @@ private fun MainTabs(
                                         if (emphasizeAvailabilityTab) {
                                             Box(
                                                 modifier =
-                                                    Modifier
-                                                        .size(10.dp)
-                                                        .background(Color(0xFF2196F3), CircleShape),
+                                                Modifier
+                                                    .size(10.dp)
+                                                    .background(Color(0xFF2196F3), CircleShape),
                                             )
                                         }
                                     },
@@ -354,11 +372,11 @@ private fun MainTabs(
                             }
                         },
                         colors =
-                            NavigationBarItemDefaults.colors(
-                                indicatorColor = Color.White,
-                                selectedIconColor = Color(0xFF66BB6A),
-                                selectedTextColor = Color.Black,
-                            ),
+                        NavigationBarItemDefaults.colors(
+                            indicatorColor = Color.White,
+                            selectedIconColor = Color(0xFF66BB6A),
+                            selectedTextColor = Color.Black,
+                        ),
                         label = {
                             Text(
                                 text = stringResource(tab.labelRes),
@@ -529,9 +547,9 @@ private fun HomeTabNavigation(
     NavDisplay(
         entries = entries,
         modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(rootPadding),
+        Modifier
+            .fillMaxSize()
+            .padding(rootPadding),
         onBack = { backStack.removeLastOrNull() },
     )
 }
@@ -577,9 +595,9 @@ private fun SummaryTabNavigation(
     NavDisplay(
         entries = entries,
         modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(rootPadding),
+        Modifier
+            .fillMaxSize()
+            .padding(rootPadding),
         onBack = { backStack.removeLastOrNull() },
     )
 }
@@ -621,9 +639,9 @@ private fun ClubStatsTabNavigation(
     NavDisplay(
         entries = entries,
         modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(rootPadding),
+        Modifier
+            .fillMaxSize()
+            .padding(rootPadding),
         onBack = { backStack.removeLastOrNull() },
     )
 }
@@ -644,6 +662,62 @@ private fun AvailabilityTabNavigation(
             entry<AvailabilityScreenRoute> {
                 AvailabilityScreen(
                     viewModel = availabilityViewModel,
+                    onNavigateToStartSetup = {
+                        backStack.add(AvailabilityDatePickerRoute)
+                    },
+                )
+            }
+
+            entry<AvailabilityDatePickerRoute> {
+                val state = availabilityViewModel.state
+                DatePickerScreen(
+                    initialDateMillis = state.selectedDateMillis,
+                    onNavigateToTimePickerScreen = {
+                        backStack.add(AvailabilityTimePickerRoute)
+                    },
+                    onDateChanged = { utcDateMillis ->
+                        availabilityViewModel.onEvent(AvailabilityEvent.SetDate(utcDateMillis))
+                    },
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
+
+            entry<AvailabilityTimePickerRoute> {
+                val state = availabilityViewModel.state
+                TimepickerScreen(
+                    initialHour = state.selectedHour,
+                    initialMinute = state.selectedMinute,
+                    onNavigateToSummaryScreen = {
+                        backStack.add(AvailabilitySummaryRoute)
+                    },
+                    onTimeChanged = { hour, minute ->
+                        availabilityViewModel.onEvent(AvailabilityEvent.SetTime(hour, minute))
+                    },
+                    onBack = { backStack.removeLastOrNull() },
+                )
+            }
+
+            entry<AvailabilitySummaryRoute> {
+                val state = availabilityViewModel.state
+                SummaryScreenVoting(
+                    selectedDateMillis = state.selectedDateMillis,
+                    selectedHour = state.selectedHour,
+                    selectedMinute = state.selectedMinute,
+                    isStartLoading =
+                    state.actionState is AvailabilityActionState.Loading &&
+                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                    onStartAvailability = {
+                        availabilityViewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost)
+                    },
+                    onStarted = {
+                        backStack.clear()
+                        backStack.add(AvailabilityScreenRoute)
+                    },
+                    actionState = state.actionState,
+                    onConsumeActionState = {
+                        availabilityViewModel.onEvent(AvailabilityEvent.ConsumeActionState)
+                    },
+                    onBack = { backStack.removeLastOrNull() },
                 )
             }
         }
@@ -653,10 +727,12 @@ private fun AvailabilityTabNavigation(
     NavDisplay(
         entries = entries,
         modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(rootPadding),
-        onBack = {},
+        Modifier
+            .fillMaxSize()
+            .padding(rootPadding),
+        onBack = {
+            if (backStack.size > 1) backStack.removeLastOrNull()
+        },
     )
 }
 

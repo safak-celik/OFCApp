@@ -41,9 +41,8 @@ fun PollVoteSubmittedWaitingScreen(
     isHostUser: Boolean,
     onBack: () -> Unit,
     onCancelVoting: () -> Unit,
-    onNavigationToSummaryClick: () -> Unit
+    onNavigationToSummaryClick: () -> Unit,
 ) {
-
     LaunchedEffect(time) {
         if (time <= 0) {
             onNavigationToSummaryClick()
@@ -66,10 +65,10 @@ fun PollVoteSubmittedWaitingScreen(
     ) { padding ->
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = DimensionsImplementation.spacing.spacingS),
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top,
         ) {
@@ -90,14 +89,14 @@ fun PollVoteSubmittedWaitingScreen(
             PrimaryButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = "Umfrageergebnisse einsehen",
-                onClick = { onNavigationToSummaryClick() }
+                onClick = { onNavigationToSummaryClick() },
             )
             if (isHostUser) {
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                 SecondaryButton(
                     modifier = Modifier.fillMaxWidth(),
                     text = stringResource(Res.string.poll_submit_wait_button_cancel_voting),
-                    onClick = { onCancelVoting() }
+                    onClick = { onCancelVoting() },
                 )
             }
         }

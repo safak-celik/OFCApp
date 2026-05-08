@@ -98,10 +98,10 @@ fun SurveyScreen(
     ) { padding ->
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = DimensionsImplementation.spacing.spacingS),
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top,
         ) {
@@ -128,7 +128,6 @@ private fun SurveyComponent(
     onRatingChanged: (String, Int) -> Unit,
     onSubmit: () -> Unit,
 ) {
-
     Column(Modifier.fillMaxWidth()) {
         val timerColor =
             if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
@@ -173,7 +172,7 @@ private fun SurveyComponent(
 @Composable
 private fun NotAllowedToParticipateComponent() {
     Column(
-        Modifier.fillMaxWidth()
+        Modifier.fillMaxWidth(),
     ) {
         Text(
             text = stringResource(Res.string.poll_not_eligible_title),
@@ -200,10 +199,10 @@ private fun SurveyComponentPreview() {
             SurveyScreenViewState
                 .empty(
                     users =
-                        listOf(
-                            User(hostUser = true, name = "Hawk354", rating = 0),
-                            User(hostUser = false, name = "Devynonfire", rating = 0),
-                        ),
+                    listOf(
+                        User(hostUser = true, name = "Hawk354", rating = 0),
+                        User(hostUser = false, name = "Devynonfire", rating = 0),
+                    ),
                 ).copy(
                     currentRatings = mapOf("Hawk354" to 7, "Devynonfire" to 9),
                     isVotingActive = true,

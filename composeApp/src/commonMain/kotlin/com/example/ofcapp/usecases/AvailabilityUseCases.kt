@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 data class AvailabilityVoteEntry(
     val voterId: String,
@@ -201,7 +201,11 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
                         AvailabilitySession(
                             isActive = runCatching { snapshot.get<Boolean>("isActive") }.getOrDefault(false),
                             roundId = resolveRoundId(snapshot),
-                            scheduledDateMillis = runCatching { snapshot.get<Long>("scheduledDateMillis") }.getOrElse { Clock.System.now().toEpochMilliseconds() },
+                            scheduledDateMillis = runCatching {
+                                snapshot.get<Long>(
+                                    "scheduledDateMillis",
+                                )
+                            }.getOrElse { Clock.System.now().toEpochMilliseconds() },
                             scheduledHour = runCatching { snapshot.get<Long>("scheduledHour") }.getOrDefault(20L).toInt(),
                             scheduledMinute = runCatching { snapshot.get<Long>("scheduledMinute") }.getOrDefault(0L).toInt(),
                             scheduledTimeLabel = runCatching { snapshot.get<String>("scheduledTimeLabel") }.getOrDefault(""),

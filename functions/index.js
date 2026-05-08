@@ -136,11 +136,9 @@ exports.notifyAvailabilityStarted = onDocumentWritten(
     const roundId = getTrimmedString(afterData, "roundId");
 
 
-    //     const title = "Neue Verfuegbarkeits-Umfrage";
-    //     const body = `Treffpunkt: ${scheduledTimeLabel}`;
-    // Change Push Notification here
-    const title = "Salih";
-    const body = `Senin Amk`;
+
+     const title = "Neue Verfuegbarkeits-Umfrage";
+     const body = `Treffpunkt: ${scheduledTimeLabel}`;
 
     try {
       await admin.messaging().send({

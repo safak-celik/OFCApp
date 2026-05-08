@@ -51,11 +51,11 @@ fun PollHostControlScreen(
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
             text =
-                if (isResetLoading) {
-                    stringResource(Res.string.poll_reset_loading)
-                } else {
-                    stringResource(Res.string.poll_reset_button)
-                },
+            if (isResetLoading) {
+                stringResource(Res.string.poll_reset_loading)
+            } else {
+                stringResource(Res.string.poll_reset_button)
+            },
             enabled = false,
             onClick = onResetRatings,
         )

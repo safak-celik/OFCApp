@@ -8,8 +8,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,29 +21,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.TimePickerDefaults
-import androidx.compose.material3.TimePickerLayoutType
-import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -64,9 +49,6 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import kotlinx.coroutines.delay
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.number
-import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_end_as_host
 import ofcapp.composeapp.generated.resources.availability_host_hint
@@ -76,8 +58,6 @@ import ofcapp.composeapp.generated.resources.availability_no_pending_votes
 import ofcapp.composeapp.generated.resources.availability_no_players
 import ofcapp.composeapp.generated.resources.availability_pending_players
 import ofcapp.composeapp.generated.resources.availability_results
-import ofcapp.composeapp.generated.resources.availability_schedule_for_today
-import ofcapp.composeapp.generated.resources.availability_start
 import ofcapp.composeapp.generated.resources.availability_submit_no
 import ofcapp.composeapp.generated.resources.availability_submit_vote
 import ofcapp.composeapp.generated.resources.availability_submit_yes
@@ -86,8 +66,6 @@ import ofcapp.composeapp.generated.resources.availability_voted_no
 import ofcapp.composeapp.generated.resources.availability_voted_yes
 import ofcapp.composeapp.generated.resources.availability_yes_players
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
-import kotlin.time.Instant
 
 private const val HOST_START_EXIT_DURATION_MS = 650L
 private val AvailabilityAcceptedColor = Color(0xFF3F8F41)
@@ -96,7 +74,10 @@ private val AvailabilityPendingColor = Color.Gray.copy(alpha = 0.7f)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
+fun AvailabilityScreen(
+    viewModel: AvailabilityViewModel,
+    onNavigateToStartSetup: () -> Unit = {},
+) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
     var hideVoteCard by remember(state.currentRoundId) { mutableStateOf(false) }
@@ -162,7 +143,8 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
     ) { padding ->
         Column(
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(padding)
@@ -184,36 +166,18 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
                 AnimatedVisibility(
                     visible = hostStartCardVisible,
                     exit =
-                        slideOutVertically(
-                            targetOffsetY = { -it },
-                            animationSpec = tween(durationMillis = 650)
-                        ) +
-                                fadeOut(
-                                    animationSpec = tween(durationMillis = 650)
-                                ) +
-                                shrinkVertically(
-                                    animationSpec = tween(durationMillis = 650)
-                                )
+                    slideOutVertically(
+                        targetOffsetY = { -it },
+                        animationSpec = tween(durationMillis = 650),
+                    ) +
+                        fadeOut(animationSpec = tween(durationMillis = 650)) +
+                        shrinkVertically(animationSpec = tween(durationMillis = 650)),
                 ) {
-                    HostStartComponent(
-                        initialDateMillis = state.selectedDateMillis,
-                        initialHour = state.selectedHour,
-                        initialMinute = state.selectedMinute,
-                        onDateChanged = { utcDateMillis ->
-                            viewModel.onEvent(AvailabilityEvent.SetDate(utcDateMillis))
-                        },
-                        onTimeChanged = { h, m ->
-                            viewModel.onEvent(
-                                AvailabilityEvent.SetTime(
-                                    h,
-                                    m,
-                                ),
-                            )
-                        },
-                        onStart = { viewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost) },
+                    HostStartFlowEntryCard(
                         isStartLoading =
-                            state.actionState is AvailabilityActionState.Loading &&
-                                    state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                        state.actionState is AvailabilityActionState.Loading &&
+                            state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                        onStartSetup = onNavigateToStartSetup,
                     )
                 }
             }
@@ -235,8 +199,8 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
                     onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
                     onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
                     isVoteLoading =
-                        state.actionState is AvailabilityActionState.Loading &&
-                                state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
+                    state.actionState is AvailabilityActionState.Loading &&
+                        state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
                 )
             }
 
@@ -266,77 +230,21 @@ fun AvailabilityScreen(viewModel: AvailabilityViewModel) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HostStartComponent(
-    initialDateMillis: Long,
-    initialHour: Int,
-    initialMinute: Int,
-    onDateChanged: (Long) -> Unit,
-    onTimeChanged: (hour: Int, minute: Int) -> Unit,
-    onStart: () -> Unit,
+private fun HostStartFlowEntryCard(
     isStartLoading: Boolean,
+    onStartSetup: () -> Unit,
 ) {
-    val millisPerDay = 24L * 60L * 60L * 1000L
-    val todayUtcStartMillis = remember { (Clock.System.now().toEpochMilliseconds() / millisPerDay) * millisPerDay }
-    var showDatePicker by remember { mutableStateOf(false) }
-    var showTimePicker by remember { mutableStateOf(false) }
-    var selectedDateMillis by remember(initialDateMillis) { mutableStateOf(initialDateMillis) }
-    var selectedHour by remember(initialHour) { mutableStateOf(initialHour) }
-    var selectedMinute by remember(initialMinute) { mutableStateOf(initialMinute) }
-    val dateFieldInteraction = remember { MutableInteractionSource() }
-    val timeFieldInteraction = remember { MutableInteractionSource() }
-    val isDateFieldPressed by dateFieldInteraction.collectIsPressedAsState()
-    val isTimeFieldPressed by timeFieldInteraction.collectIsPressedAsState()
-
-    val timePickerState =
-        rememberTimePickerState(
-            initialHour = selectedHour,
-            initialMinute = selectedMinute,
-            is24Hour = true,
-        )
-
-    val datePickerState =
-        rememberDatePickerState(
-            initialSelectedDateMillis = selectedDateMillis,
-            selectableDates =
-                object : SelectableDates {
-                    override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                        return utcTimeMillis >= todayUtcStartMillis
-                    }
-                },
-        )
-
-    LaunchedEffect(selectedHour, selectedMinute) {
-        onTimeChanged(selectedHour, selectedMinute)
-    }
-
-    LaunchedEffect(selectedDateMillis) {
-        onDateChanged(selectedDateMillis)
-    }
-
-    LaunchedEffect(isDateFieldPressed, isStartLoading) {
-        if (isDateFieldPressed && !isStartLoading) {
-            showDatePicker = true
-        }
-    }
-
-    LaunchedEffect(isTimeFieldPressed, isStartLoading) {
-        if (isTimeFieldPressed && !isStartLoading) {
-            showTimePicker = true
-        }
-    }
     Surface(
-        modifier = Modifier.fillMaxSize().padding(top = DimensionsImplementation.spacing.spacingXS),
+        modifier = Modifier.fillMaxWidth().padding(top = DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
             Text(
                 text = stringResource(Res.string.availability_host_hint),
@@ -344,109 +252,10 @@ private fun HostStartComponent(
                 color = Color.DarkGray,
                 textAlign = TextAlign.Center,
             )
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
-            Text(
-                text = stringResource(Res.string.availability_schedule_for_today),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
-            Row(
-                Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-            ) {
-                OutlinedTextField(
-                    colors =
-                        TextFieldDefaults.colors(
-                            focusedIndicatorColor = Color(0xFF3F8F41),
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedLabelColor = Color(0xFF3F8F41),
-                        ),
-                    modifier = Modifier.weight(1f),
-                    value = formatDateForHostCard(selectedDateMillis),
-                    onValueChange = {},
-                    readOnly = true,
-                    enabled = !isStartLoading,
-                    interactionSource = dateFieldInteraction,
-                    label = { Text("Datum") },
-                    placeholder = { Text("Datum waehlen") },
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    colors =
-                        TextFieldDefaults.colors(
-                            focusedIndicatorColor = Color(0xFF3F8F41),
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            focusedLabelColor = Color(0xFF3F8F41),
-                        ),
-                    modifier = Modifier.weight(1f),
-                    value = formatTimeForHostCard(selectedHour, selectedMinute),
-                    onValueChange = {},
-                    readOnly = true,
-                    enabled = !isStartLoading,
-                    interactionSource = timeFieldInteraction,
-                    label = { Text("Zeit") },
-                    placeholder = { Text("Zeit waehlen") },
-                    singleLine = true,
-                )
-            }
-
-            if (showDatePicker) {
-                DatePickerDialog(
-                    onDismissRequest = { showDatePicker = false },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                selectedDateMillis = datePickerState.selectedDateMillis ?: todayUtcStartMillis
-                                showDatePicker = false
-                            },
-                        ) {
-                            Text("OK")
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showDatePicker = false }) {
-                            Text("Abbrechen")
-                        }
-                    },
-                ) {
-                    DatePicker(state = datePickerState)
-                }
-            }
-            if (showTimePicker) {
-                AlertDialog(
-                    onDismissRequest = { showTimePicker = false },
-                    confirmButton = {
-                        TextButton(
-                            onClick = {
-                                selectedHour = timePickerState.hour
-                                selectedMinute = timePickerState.minute
-                                showTimePicker = false
-                            },
-                        ) {
-                            Text("OK")
-                        }
-                    },
-                    dismissButton = {
-                        TextButton(onClick = { showTimePicker = false }) {
-                            Text("Abbrechen")
-                        }
-                    },
-                    text = {
-                        TimePickerComponent(timePickerState = timePickerState)
-                    },
-                )
-            }
-
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
             PrimaryButton(
                 modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.availability_start),
-                onClick = onStart,
+                text = "Umfrage vorbereiten",
+                onClick = onStartSetup,
                 enabled = !isStartLoading,
             )
         }
@@ -475,9 +284,9 @@ private fun ActiveAvailabilityCard(
     ) {
         Column(
             modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingS),
+            Modifier
+                .fillMaxWidth()
+                .padding(DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
@@ -528,22 +337,6 @@ private fun ActiveAvailabilityCard(
     }
 }
 
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TimePickerComponent(timePickerState: TimePickerState) {
-    TimePicker(
-        layoutType = TimePickerLayoutType.Vertical,
-        state = timePickerState,
-        colors =
-            TimePickerDefaults.colors(
-                selectorColor = Color(0xFF81C784),
-                timeSelectorSelectedContainerColor = Color(0xFF81C784),
-                timeSelectorSelectedContentColor = Color.White,
-            ),
-    )
-}
-
 @Composable
 private fun ButtonSelection(
     text: String,
@@ -553,23 +346,23 @@ private fun ButtonSelection(
     Box(
         contentAlignment = Alignment.Center,
         modifier =
-            Modifier
-                .height(DimensionsImplementation.spacing.spacingXXL)
-                .width(DimensionsImplementation.spacing.spacing4XL)
-                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
-                .background(
-                    if (isSelected) {
-                        Color(0xFF66BB6A)
-                    } else {
-                        Color.White
-                    },
-                )
-                .border(
-                    width = 1.dp,
-                    color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
-                    shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
-                )
-                .clickable { onSelected() },
+        Modifier
+            .height(DimensionsImplementation.spacing.spacingXXL)
+            .width(DimensionsImplementation.spacing.spacing4XL)
+            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
+            .background(
+                if (isSelected) {
+                    Color(0xFF66BB6A)
+                } else {
+                    Color.White
+                },
+            )
+            .border(
+                width = 1.dp,
+                color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
+                shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
+            )
+            .clickable { onSelected() },
     ) {
         Text(
             text = text,
@@ -595,9 +388,9 @@ private fun ResultCard(
     ) {
         Column(
             modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingS),
+            Modifier
+                .fillMaxWidth()
+                .padding(DimensionsImplementation.spacing.spacingS),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Text(
@@ -606,23 +399,45 @@ private fun ResultCard(
                 fontWeight = FontWeight.Bold,
             )
             if (yesPlayers.isNotEmpty()) {
-                Text(
-                    text = stringResource(Res.string.availability_yes_players),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.availability_yes_players),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = "(${yesPlayers.size})",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = AvailabilityAcceptedColor,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
                 PlayerNameList(
                     playerNames = yesPlayers,
                     textColor = AvailabilityAcceptedColor,
                 )
             }
             if (noPlayers.isNotEmpty()) {
-                Text(
-                    text = stringResource(Res.string.availability_no_players),
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AvailabilityDeclinedColor,
-                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.availability_no_players),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = "(${noPlayers.size})",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = AvailabilityDeclinedColor,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+
                 PlayerNameList(
                     playerNames = noPlayers,
                     textColor = AvailabilityDeclinedColor,
@@ -673,7 +488,6 @@ private fun PlayerNameList(
     }
 }
 
-
 @Preview
 @Composable
 private fun ButtonSelectionPreview() {
@@ -710,27 +524,15 @@ private fun InfoCard(text: String) {
     ) {
         Text(
             modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingS),
+            Modifier
+                .fillMaxWidth()
+                .padding(DimensionsImplementation.spacing.spacingS),
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.DarkGray,
             textAlign = TextAlign.Center,
         )
     }
-}
-
-private fun formatDateForHostCard(utcMillis: Long): String {
-    val localDate = Instant.fromEpochMilliseconds(utcMillis).toLocalDateTime(TimeZone.currentSystemDefault()).date
-    val day = localDate.day.toString().padStart(2, '0')
-    val month = localDate.month.number.toString().padStart(2, '0')
-    val year = localDate.year.toString()
-    return "$day.$month.$year"
-}
-
-private fun formatTimeForHostCard(hour: Int, minute: Int): String {
-    return "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
 }
 
 @Preview

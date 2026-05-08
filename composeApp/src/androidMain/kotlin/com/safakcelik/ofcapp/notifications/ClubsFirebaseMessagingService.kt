@@ -48,7 +48,11 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
         showNotification(title = title, body = body, openAvailabilityTab = openAvailabilityTab)
     }
 
-    private fun showNotification(title: String, body: String, openAvailabilityTab: Boolean) {
+    private fun showNotification(
+        title: String,
+        body: String,
+        openAvailabilityTab: Boolean,
+    ) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             return
         }
@@ -85,7 +89,6 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
 }
 
 fun ensureAvailabilityNotificationChannel(context: Context) {
-
     val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
     val channel =
         NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH).apply {
@@ -93,6 +96,3 @@ fun ensureAvailabilityNotificationChannel(context: Context) {
         }
     manager.createNotificationChannel(channel)
 }
-
-
-

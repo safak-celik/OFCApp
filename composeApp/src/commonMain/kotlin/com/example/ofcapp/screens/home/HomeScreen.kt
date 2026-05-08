@@ -74,24 +74,24 @@ fun HomeScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.White,
-                    ),
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.White,
+                ),
                 title = { Text(stringResource(Res.string.app_name)) },
             )
         },
     ) { padding ->
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(horizontal = DimensionsImplementation.spacing.spacingM),
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = DimensionsImplementation.spacing.spacingM),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(
                 modifier =
-                    Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -104,23 +104,29 @@ fun HomeScreen(
 
                 PrimaryButton(
                     text =
-                        if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
-                            stringResource(Res.string.home_start_poll)
+                    if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
+                        stringResource(Res.string.home_start_poll)
+                    } else {
+                        stringResource(Res.string.home_join_poll)
+                    },
+                    onClick = {
+                        if (pollState.isVotingActive && pollState.hasUserVoted) {
+                            onNavigatePollVoteSubmittedWaiting()
                         } else {
-                            stringResource(Res.string.home_join_poll)
-                        },
-                    onClick = { if (pollState.isVotingActive && pollState.hasUserVoted) onNavigatePollVoteSubmittedWaiting() else onNavigateToPoll() },
+                            onNavigateToPoll()
+                        }
+                    },
                     enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                 PrimaryButton(
                     text =
-                        if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
-                            stringResource(Res.string.home_start_potd)
-                        } else {
-                            stringResource(Res.string.home_join_potd)
-                        },
+                    if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
+                        stringResource(Res.string.home_start_potd)
+                    } else {
+                        stringResource(Res.string.home_join_potd)
+                    },
                     onClick = onNavigateToPotd,
                     enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
                     modifier = Modifier.fillMaxWidth(),

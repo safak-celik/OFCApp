@@ -112,7 +112,7 @@ android {
             isMinifyEnabled = false
             // Nur wenn alle Werte gesetzt sind
             val hasSigningCredentials = System.getenv("SIGNING_STORE_PASSWORD") != null ||
-                                       project.hasProperty("SIGNING_STORE_PASSWORD")
+                project.hasProperty("SIGNING_STORE_PASSWORD")
             if (hasSigningCredentials) {
                 signingConfig = signingConfigs.getByName("release")
             }

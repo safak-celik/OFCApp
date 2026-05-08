@@ -17,8 +17,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.ofcapp.application.App
 import com.example.ofcapp.notifications.PushNotificationsBridge
-import com.safakcelik.ofcapp.notifications.shouldOpenAvailabilityFromIntent
 import com.safakcelik.ofcapp.notifications.EXTRA_OPEN_AVAILABILITY
+import com.safakcelik.ofcapp.notifications.shouldOpenAvailabilityFromIntent
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -50,11 +50,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun consumeNotificationNavigationIntent(intent: Intent?) {
-         if (!shouldOpenAvailabilityFromIntent(intent)) return
+        if (!shouldOpenAvailabilityFromIntent(intent)) return
 
-         openAvailabilitySignal += 1
-         intent?.removeExtra(EXTRA_OPEN_AVAILABILITY)
-     }
+        openAvailabilitySignal += 1
+        intent?.removeExtra(EXTRA_OPEN_AVAILABILITY)
+    }
 
     private fun requestNotificationPermissionIfNeeded() {
         val alreadyGranted =
@@ -70,6 +70,3 @@ class MainActivity : ComponentActivity() {
 fun AppAndroidPreview() {
     App()
 }
-
-
-

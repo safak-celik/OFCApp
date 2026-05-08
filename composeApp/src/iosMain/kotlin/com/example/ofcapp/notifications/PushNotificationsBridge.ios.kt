@@ -7,5 +7,3 @@ actual object PushNotificationsBridge {
         NSNotificationCenter.defaultCenter.postNotificationName("SyncPushNotificationsToken", null)
     }
 }
-
-
