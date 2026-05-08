@@ -11,6 +11,8 @@ object PlayerDirectory {
     private val fcSchalke24CLubHostPlayers = setOf("Hawk354", "Devynonfire")
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
     private val sayaSquadClubHostPlayers = setOf("altin45875", "awaVe_lenny")
+
+    private val fcSayaClubHostPlayers = setOf("AElmas79", "altin45875")
     private val fcSambaClubHostPlayers = setOf("acorovic", "Galobub")
 
     private val fcKataloniaClubHostPlayers = setOf("A2zZ-38", "AlbinShqiptar07")
@@ -45,49 +47,88 @@ object PlayerDirectory {
             "Chief_EA75" to "924015",
         )
 
-    private val sayaSquadClubPasswordByPlayer =
-        mapOf(
-            "altin45875" to "482930",
-            "awaVe_lenny" to "103948",
-            "Bubi2509" to "772104",
-            "bvbgamer1909__" to "339482",
-            "cyphertemple" to "510293",
-            "Dark-_-Fabi04" to "882910",
-            "DarkGhostzZ3936" to "120495",
-            "DarkPoisen611" to "663728",
-            "Drenica02_" to "405921",
-            "Emir-moin" to "992834",
-            "FG11_FCB_2011" to "210394",
-            "Ghost-_-Stivan" to "554832",
-            "Grazie-_-88" to "702931",
-            "H-Ibrahimovic89" to "384756",
-            "Hannesman1" to "619203",
-            "hassanhzb313" to "827310",
-            "keremeymen2010" to "449201",
-            "Leon Xbox s9463" to "152637",
-            "LIRI_BABA" to "903847",
-            "luca-pooper" to "228374",
-            "M10PARISBARCA16" to "736452",
-            "MengerBube" to "501928",
-            "mi-gufi" to "883746",
-            "niedlich_Scampi2" to "129304",
-            "Norik-Fifa10" to "674839",
-            "Nukle4r7urk" to "310294",
-            "ol3_09-" to "559203",
-            "Opi_kenobi" to "827364",
-            "pantherchef2407" to "491023",
-            "Paulfgs07" to "773842",
-            "Pizza-_-lecker" to "203948",
-            "Rambo_Roman3" to "661029",
-            "SayaDin777" to "384751",
-            "Sayang9240" to "920314",
-            "schlomo1117" to "516273",
-            "secret_calmar129" to "884729",
-            "Suatcan_junior" to "102938",
-            "Toxic-lukinho" to "774829",
-            "troll_XfVoX" to "330492",
-            "Tutu-032" to "615243",
-        )
+    private val fcSayaClubPasswordByPlayer = mapOf(
+        "AElmas79" to "482931",
+        "altin45875" to "105738",
+        "BoxedByDougo" to "829405",
+        "Buribu6161" to "337192",
+        "chai_cgn" to "654029",
+        "Cool-Hanni" to "291048",
+        "Dark-_-Fabi04" to "773194",
+        "DarkPoisen611" to "502847",
+        "Dodo-Pro29" to "119283",
+        "Drenica02_" to "640392",
+        "EFGMIND" to "284710",
+        "Emir-moin" to "993821",
+        "FG11_FCB_2011" to "450281",
+        "GamerSandro-14" to "318475",
+        "Gigii19" to "882734",
+        "Giuseppe_dybala1" to "105938",
+        "Grazie-_-88" to "562940",
+        "H-Ibrahimovic89" to "734019",
+        "Hannesman1" to "229384",
+        "Itzprimeivqn" to "405827",
+        "LIRI_BABA" to "920481",
+        "luca-pooper" to "118274",
+        "M10PARISBARCA16" to "663920",
+        "mi-gufi" to "447102",
+        "Milann-1307" to "829315",
+        "mirac_egn" to "305847",
+        "Mr-SaVagE-ay" to "572194",
+        "Norik-Fifa10" to "228493",
+        "Nukle4r7urk" to "901385",
+        "ol3_09-" to "472019",
+        "pantherchef2407" to "116482",
+        "Paulfgs07" to "739201",
+        "qAkazaq7899" to "550284",
+        "SayaDin777" to "384716",
+        "Sayang9240" to "219385",
+        "Suatcan_junior" to "674029",
+        "Tutu-032" to "883910"
+    )
+
+    private val sayaSquadClubPasswordByPlayer = mapOf(
+        "altin45875" to "105738", // Angeglichen
+        "awaVe_lenny" to "103948",
+        "Bubi2509" to "772104",
+        "bvbgamer1909__" to "339482",
+        "cyphertemple" to "510293",
+        "Dark-_-Fabi04" to "773194", // Angeglichen
+        "DarkGhostzZ3936" to "120495",
+        "DarkPoisen611" to "502847", // Angeglichen
+        "Drenica02_" to "640392", // Angeglichen
+        "Emir-moin" to "993821", // Angeglichen
+        "FG11_FCB_2011" to "450281", // Angeglichen
+        "Ghost-_-Stivan" to "554832",
+        "Grazie-_-88" to "562940", // Angeglichen
+        "H-Ibrahimovic89" to "734019", // Angeglichen
+        "Hannesman1" to "229384", // Angeglichen
+        "hassanhzb313" to "827310",
+        "keremeymen2010" to "449201",
+        "Leon Xbox s9463" to "152637",
+        "LIRI_BABA" to "920481", // Angeglichen
+        "luca-pooper" to "118274", // Angeglichen
+        "M10PARISBARCA16" to "663920", // Angeglichen
+        "MengerBube" to "501928",
+        "mi-gufi" to "447102", // Angeglichen
+        "niedlich_Scampi2" to "129304",
+        "Norik-Fifa10" to "228493", // Angeglichen
+        "Nukle4r7urk" to "901385", // Angeglichen
+        "ol3_09-" to "472019", // Angeglichen
+        "Opi_kenobi" to "827364",
+        "pantherchef2407" to "116482", // Angeglichen
+        "Paulfgs07" to "739201", // Angeglichen
+        "Pizza-_-lecker" to "203948",
+        "Rambo_Roman3" to "661029",
+        "SayaDin777" to "384716", // Angeglichen
+        "Sayang9240" to "219385", // Angeglichen
+        "schlomo1117" to "516273",
+        "secret_calmar129" to "884729",
+        "Suatcan_junior" to "674029", // Angeglichen
+        "Toxic-lukinho" to "774829",
+        "troll_XfVoX" to "330492",
+        "Tutu-032" to "883910"  // Angeglichen
+    )
 
     private val fcSambaClubPasswordByPlayer =
         mapOf(
@@ -171,6 +212,7 @@ object PlayerDirectory {
             ClubCatalog.FC_SAMBA.key -> fcSambaClubPasswordByPlayer
             ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubPasswordByPlayer
             ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubPasswordByPlayer
+            ClubCatalog.FC_SAYA.key -> fcSayaClubPasswordByPlayer
             else -> emptyMap()
         }
     }
@@ -183,6 +225,7 @@ object PlayerDirectory {
             ClubCatalog.FC_SAMBA.key -> fcSambaClubHostPlayers
             ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
             ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubHostPlayers
+            ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
             else -> emptySet()
         }
     }

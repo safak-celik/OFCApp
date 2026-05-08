@@ -2,7 +2,7 @@
 <resources>
     <!-- App -->
     <string name="app_name">CTR App</string>
-    <string name="app_name_full">Clubs Team Rating App</string>
+    <string name="app_name_full">Clubs Team Rating</string>
     <string name="app_session_loading">Session wird geladen...</string>
 
     <!-- Navigation -->
@@ -44,23 +44,22 @@
     <string name="poll_submit_success_title">Deine Bewertungen wurden erfolgreich übermittelt</string>
     <string name="poll_submit_wait_desc">Die aktuelle Umfrage läuft noch %1$d Sekunden.</string>
     <string name="poll_submit_wait_button_cancel_voting">Umfrage Beenden</string>
-    <string name="poll_view_results">Ergebnisse ansehen</string>
     <string name="poll_snackbar_saved">Bewertung erfolgreich gespeichert</string>
     <string name="poll_snackbar_ended">Umfrage beendet</string>
     <string name="poll_snackbar_reset">Alle Bewertungen wurden gelöscht</string>
     <string name="poll_host_mode_active">Host-Modus aktiv</string>
     <string name="poll_host_description">Als Host kannst du eine Umfrage starten. Danach bewerten sich die Teilnehmer gegenseitig, und du behältst den Ablauf im Blick.</string>
     <string name="poll_open_participant_selection">Teilnehmer wählen &amp; Runde starten</string>
-    <string name="poll_selected_count">Ausgewählt: %1$d von %2$d Nutzern</string>
     <string name="poll_reset_loading">Lösche Bewertungen...</string>
     <string name="poll_reset_button">Als Host: Alle Bewertungen löschen</string>
-    <string name="poll_host_running">Host-Runde läuft: %1$ds</string>
-    <string name="poll_end_now">Als Host: Umfrage jetzt beenden</string>
     <string name="poll_participant_selection_title">Teilnehmer auswählen</string>
     <string name="poll_participant_selection_desc">Wähle vor dem Start aus, welche Nutzer an dieser Umfrage teilnehmen dürfen.</string>
     <string name="poll_participant_selection_count">Auswahl: %1$d/%2$d</string>
     <string name="poll_start_loading">Starte Umfrage...</string>
     <string name="poll_start_button">Umfrage mit Auswahl starten</string>
+
+    <!-- Survey -->
+    <string name="survey_submit_button">Bewertung absenden</string>
 
     <!-- Player Of The Day -->
     <string name="potd_title">Player of the Day</string>
@@ -86,12 +85,10 @@
 
     <!-- Availability -->
     <string name="availability_title">Treffpunkt</string>
-    <string name="availability_host_hint">Als Host startest du eine Team-interne Verfügbarkeits-Umfrage. Alle Teammitglieder können .</string>
-    <string name="availability_schedule_for_today">Uhrzeit und Datum festlegen</string>
+    <string name="availability_host_hint">Als Host startest du eine Team-interne Verfügbarkeits-Umfrage. Die Umfrage wird automatisch an alle Mitglieder über Push-Notifcation gesendet.</string>
     <string name="timepicker_screen_title">Uhrzeit</string>
     <string name="date_picker_screen_title">Datum</string>
     <string name="summary_screen_voting_availability_title">Zusammenfassung</string>
-    <string name="availability_start">Umfrage starten</string>
     <string name="availability_join">Wer hat heute Zeit?</string>
     <string name="availability_submit_yes">Ja</string>
     <string name="availability_submit_no">Nein</string>
@@ -104,19 +101,8 @@
     <string name="availability_pending_players">Noch nicht abgestimmt:</string>
     <string name="availability_no_pending_votes">Alle ausgewählten Spieler haben bereits abgestimmt.</string>
     <string name="availability_no_active">Es wurde noch kein Spieltag vereinbart.</string>
-    <string name="availability_end_as_host">Als Host: Umfrage beenden</string>
+    <string name="availability_end_as_host">Umfrage beenden</string>
 
-    <!-- Survey -->
-    <string name="survey_redirect_results">Weiterleitung zu den Ergebnissen...</string>
-    <string name="survey_submit_button">Bewertungen absenden</string>
-    <string name="survey_thank_you_title">Vielen Dank für deine Bewertung!</string>
-    <string name="survey_thank_you_saved">Deine Stimme wurde gezählt.</string>
-    <string name="survey_thank_you_time_left">Zeit bis zum Voting-Ende: %1$d Sekunden</string>
-    <string name="survey_thank_you_wait">Warte auf die Ergebnisse...</string>
-    <string name="survey_thank_you_ended">Die Abstimmung ist beendet.</string>
-    <string name="survey_vote_expired_title">Zeit abgelaufen</string>
-    <string name="survey_vote_expired_desc">Deine Bewertung wurde nicht abgesendet und wird nicht gezählt.</string>
-    <string name="survey_submit_expired">Die Abstimmungszeit ist abgelaufen. Nicht abgesendete Bewertungen zählen nicht.</string>
 
     <!-- Summary -->
     <string name="summary_title">Bewertungsübersicht</string>
@@ -146,7 +132,6 @@
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_subtitle">Spielerstatistiken aus FC 26 Pro Clubs</string>
-    <string name="player_detail_loading">Lade Statistiken...</string>
     <string name="player_detail_no_stats">Keine Statistikdaten für %1$s verfügbar.</string>
     <string name="player_detail_matches_total">Spiele gesamt</string>
     <string name="player_detail_goals">Tore</string>
@@ -164,8 +149,6 @@
     <string name="player_ratings_no_poll_values">Keine Umfragewerte verfügbar.</string>
     <string name="player_ratings_invalid_info_title">Hinweis zu ausgegrauten Bewertungen</string>
     <string name="player_ratings_invalid_info_message">Ausgegraute Bewertungswerte werden nicht in die Durchschnittswertung einbezogen.</string>
-    <string name="player_ratings_invalid_info_example">Beispiel: Stimmen 9, 8 und 4 (ausgegraut) vor, wird der Schnitt nur aus 9 und 8 berechnet.</string>
-    <string name="player_ratings_invalid_info_close">Verstanden</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>

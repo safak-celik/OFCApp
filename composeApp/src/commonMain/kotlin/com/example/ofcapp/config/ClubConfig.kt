@@ -14,13 +14,12 @@ data class ClubDefinition(
  * TODO Add hehre further Teams
  */
 object ClubCatalog {
-    val FC_SCHALKE_24 =
-        ClubDefinition(
-            key = "fc_schalke_24",
-            eaClubId = "3906625",
-            platform = "common-gen5",
-            displayName = "FC Schalke 04",
-        )
+    val FC_SCHALKE_24 = ClubDefinition(
+        key = "fc_schalke_24",
+        eaClubId = "3906625",
+        platform = "common-gen5",
+        displayName = "FC Schalke 04",
+    )
 
     val OTIS_PRO_CLUBS =
         ClubDefinition(
@@ -30,37 +29,40 @@ object ClubCatalog {
             displayName = "Otis Pro Club",
         )
 
-    val SAYA_SQUAD =
-        ClubDefinition(
-            key = "saya_squad",
-            eaClubId = "700226",
-            platform = "common-gen5",
-            displayName = "SayaSquad",
-        )
+    val SAYA_SQUAD = ClubDefinition(
+        key = "saya_squad",
+        eaClubId = "700226",
+        platform = "common-gen5",
+        displayName = "SayaSquad",
+    )
 
-    val FC_SAMBA =
-        ClubDefinition(
-            key = "fc_samba",
-            eaClubId = "124382",
-            platform = "common-gen5",
-            displayName = "FC Samba",
-        )
+    val FC_SAMBA = ClubDefinition(
+        key = "fc_samba",
+        eaClubId = "124382",
+        platform = "common-gen5",
+        displayName = "FC Samba",
+    )
 
-    val FC_JACKSON4LIFE =
-        ClubDefinition(
-            key = "fc_jackson4life",
-            eaClubId = "58662",
-            platform = "common-gen5",
-            displayName = "Fc Jackson4life",
-        )
+    val FC_JACKSON4LIFE = ClubDefinition(
+        key = "fc_jackson4life",
+        eaClubId = "58662",
+        platform = "common-gen5",
+        displayName = "Fc Jackson4life",
+    )
 
-    val FC_KATALONIA =
-        ClubDefinition(
-            key = "fc_katalonia",
-            eaClubId = "8632",
-            platform = "common-gen5",
-            displayName = "Fc Katalonia",
-        )
+    val FC_KATALONIA = ClubDefinition(
+        key = "fc_katalonia",
+        eaClubId = "8632",
+        platform = "common-gen5",
+        displayName = "Fc Katalonia",
+    )
+
+    val FC_SAYA = ClubDefinition(
+        key = "fc_saya",
+        eaClubId = "2646022",
+        platform = "common-gen5",
+        displayName = "FC Saya",
+    )
 
     val all: List<ClubDefinition> =
         listOf(
@@ -70,6 +72,7 @@ object ClubCatalog {
             FC_SAMBA,
             FC_JACKSON4LIFE,
             FC_KATALONIA,
+            FC_SAYA
         )
 
     val default: ClubDefinition = OTIS_PRO_CLUBS

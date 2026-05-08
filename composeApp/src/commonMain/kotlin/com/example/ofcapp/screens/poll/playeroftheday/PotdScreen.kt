@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -14,9 +15,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -26,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -38,6 +42,7 @@ import ofcapp.composeapp.generated.resources.common_loading_check_host
 import ofcapp.composeapp.generated.resources.common_loading_check_vote_status
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.poll_end_action
+import ofcapp.composeapp.generated.resources.poll_host_mode_active
 import ofcapp.composeapp.generated.resources.potd_end_loading
 import ofcapp.composeapp.generated.resources.potd_end_now
 import ofcapp.composeapp.generated.resources.potd_not_eligible
@@ -68,7 +73,7 @@ fun PotdScreen(
 
     val isEndLoading =
         state.actionState is PotdActionState.Loading &&
-            state.actionState.action == PotdAction.END_POTD
+                state.actionState.action == PotdAction.END_POTD
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -112,9 +117,9 @@ fun PotdScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                ),
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White,
+                    ),
                 title = { Text(stringResource(Res.string.potd_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
@@ -134,101 +139,106 @@ fun PotdScreen(
             )
         },
     ) { padding ->
-        Column(
-            modifier =
-            Modifier
+        Surface(
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(
-                    vertical = DimensionsImplementation.spacing.spacingM,
-                    horizontal = DimensionsImplementation.spacing.spacingS,
-                ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
+                .padding(DimensionsImplementation.spacing.spacingS),
+            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+            color = Color.White,
+            shadowElevation = DimensionsImplementation.spacing.spacing3XS,
         ) {
-            when {
-                !state.isHostStatusResolved -> {
-                    CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Text(stringResource(Res.string.common_loading_check_host))
-                }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(DimensionsImplementation.spacing.spacingS),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
+            ) {
+                when {
+                    !state.isHostStatusResolved -> {
+                        CircularProgressIndicator()
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                        Text(stringResource(Res.string.common_loading_check_host))
+                    }
 
-                !state.isVotingActive && state.isCurrentUserHost -> {
-                    Text(
-                        text = stringResource(Res.string.potd_start_desc),
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-                    Text(
-                        text =
-                        stringResource(
-                            Res.string.potd_participants_selected_count,
-                            state.selectedParticipants.size,
-                            state.availableParticipants.size,
-                        ),
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-                    PrimaryButton(
-                        text = stringResource(Res.string.potd_select_start_button),
-                        onClick = onNavigateToParticipantSelection,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                    !state.isVotingActive && state.isCurrentUserHost -> {
+                        Text(stringResource(Res.string.poll_host_mode_active), style = MaterialTheme.typography.headlineLarge)
+                        Text(
+                            text = stringResource(Res.string.potd_start_desc),
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(
+                            text =
+                                stringResource(
+                                    Res.string.potd_participants_selected_count,
+                                    state.selectedParticipants.size,
+                                    state.availableParticipants.size,
+                                ),
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.weight(1f))
+                        PrimaryButton(
+                            text = stringResource(Res.string.potd_select_start_button),
+                            onClick = onNavigateToParticipantSelection,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
 
-                state.hasUserVoted -> {
-                    Text(
-                        text = stringResource(Res.string.potd_thanks_voted),
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-                }
+                    state.hasUserVoted -> {
+                        Text(
+                            text = stringResource(Res.string.potd_thanks_voted),
+                            style = MaterialTheme.typography.headlineMedium,
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center,
+                        )
+                        Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
+                    }
 
-                state.isVotingActive && state.isCurrentUserHost -> {
-                    Text(
-                        text = stringResource(Res.string.potd_running_title),
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-                    PrimaryButton(
-                        text =
-                        if (isEndLoading) {
-                            stringResource(Res.string.potd_end_loading)
-                        } else {
-                            stringResource(Res.string.potd_end_now)
-                        },
-                        onClick = { viewModel.onEvent(PotdEvent.EndPotdAsHost) },
-                        enabled = !isEndLoading,
-                    )
-                }
+                    state.isVotingActive && state.isCurrentUserHost -> {
+                        Text(
+                            text = stringResource(Res.string.potd_running_title),
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                        Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+                        PrimaryButton(
+                            text =
+                                if (isEndLoading) {
+                                    stringResource(Res.string.potd_end_loading)
+                                } else {
+                                    stringResource(Res.string.potd_end_now)
+                                },
+                            onClick = { viewModel.onEvent(PotdEvent.EndPotdAsHost) },
+                            enabled = !isEndLoading,
+                        )
+                    }
 
-                !state.isVotingActive -> {
-                    Text(
-                        text = stringResource(Res.string.potd_wait_host),
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Text(
-                        stringResource(Res.string.potd_wait_desc),
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                    !state.isVotingActive -> {
+                        Text(
+                            text = stringResource(Res.string.potd_wait_host),
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                        Text(
+                            stringResource(Res.string.potd_wait_desc),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
 
-                !state.isVoteStatusResolved -> {
-                    CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Text(stringResource(Res.string.common_loading_check_vote_status))
-                }
+                    !state.isVoteStatusResolved -> {
+                        CircularProgressIndicator()
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                        Text(stringResource(Res.string.common_loading_check_vote_status))
+                    }
 
-                !state.isCurrentUserSelectedParticipant -> {
-                    Text(
-                        stringResource(Res.string.potd_not_eligible),
-                        textAlign = TextAlign.Center,
-                    )
+                    !state.isCurrentUserSelectedParticipant -> {
+                        Text(
+                            stringResource(Res.string.potd_not_eligible),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             }
         }

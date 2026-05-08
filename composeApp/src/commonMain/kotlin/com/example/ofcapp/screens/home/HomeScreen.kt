@@ -5,12 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -31,7 +32,7 @@ import com.example.ofcapp.screens.login.LoginViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.app_name
+import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.home_join_poll
 import ofcapp.composeapp.generated.resources.home_join_potd
@@ -74,26 +75,28 @@ fun HomeScreen(
         topBar = {
             CenterAlignedTopAppBar(
                 colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                ),
-                title = { Text(stringResource(Res.string.app_name)) },
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.White,
+                    ),
+                title = { Text(stringResource(Res.string.app_name_full)) },
             )
         },
     ) { padding ->
-        Column(
-            modifier =
-            Modifier
+        Surface(
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(horizontal = DimensionsImplementation.spacing.spacingM),
-            horizontalAlignment = Alignment.CenterHorizontally,
+                .padding(DimensionsImplementation.spacing.spacingS),
+            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+            color = Color.White,
+            shadowElevation = DimensionsImplementation.spacing.spacing3XS,
         ) {
             Column(
-                modifier =
-                Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(DimensionsImplementation.spacing.spacingS),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
             ) {
                 Text(
                     text = stringResource(Res.string.home_welcome, playerName),
@@ -101,14 +104,13 @@ fun HomeScreen(
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingL),
                 )
-
                 PrimaryButton(
                     text =
-                    if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
-                        stringResource(Res.string.home_start_poll)
-                    } else {
-                        stringResource(Res.string.home_join_poll)
-                    },
+                        if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
+                            stringResource(Res.string.home_start_poll)
+                        } else {
+                            stringResource(Res.string.home_join_poll)
+                        },
                     onClick = {
                         if (pollState.isVotingActive && pollState.hasUserVoted) {
                             onNavigatePollVoteSubmittedWaiting()
@@ -119,27 +121,25 @@ fun HomeScreen(
                     enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                 PrimaryButton(
                     text =
-                    if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
-                        stringResource(Res.string.home_start_potd)
-                    } else {
-                        stringResource(Res.string.home_join_potd)
-                    },
+                        if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
+                            stringResource(Res.string.home_start_potd)
+                        } else {
+                            stringResource(Res.string.home_join_potd)
+                        },
                     onClick = onNavigateToPotd,
                     enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Spacer(Modifier.weight(1f))
+                SecondaryButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(Res.string.common_logout),
+                    onClick = handleLogout,
+                    enabled = true,
+                )
             }
-            Spacer(modifier = Modifier.weight(1f))
-
-            SecondaryButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.common_logout),
-                onClick = handleLogout,
-                enabled = true,
-            )
         }
     }
 }
