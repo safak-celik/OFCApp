@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -65,39 +64,30 @@ fun SurveyScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Surface(
+        Column(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(
                         vertical = DimensionsImplementation.spacing.spacingS,
                         horizontal = DimensionsImplementation.spacing.spacingXS,
-                    ),
-            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-            color = Color.White,
-            shadowElevation = DimensionsImplementation.spacing.spacing3XS,
-        ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(DimensionsImplementation.spacing.spacingXS),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
-            ) {
-                if (!state.isCurrentUserEligibleForCurrentPoll) {
-                    NotAllowedToParticipateComponent()
-                } else {
-                    SurveyComponent(
-                        state = viewModel.state,
-                        onSubmit = {
-                            viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
-                        },
-                        onRatingChanged = { playerName, newRating ->
-                            viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
-                        },
                     )
-                }
+                    .padding(DimensionsImplementation.spacing.spacingXS),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
+        ) {
+            if (!state.isCurrentUserEligibleForCurrentPoll) {
+                NotAllowedToParticipateComponent()
+            } else {
+                SurveyComponent(
+                    state = viewModel.state,
+                    onSubmit = {
+                        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+                    },
+                    onRatingChanged = { playerName, newRating ->
+                        viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
+                    },
+                )
             }
         }
 

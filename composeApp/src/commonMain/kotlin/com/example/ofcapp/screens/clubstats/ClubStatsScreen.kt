@@ -118,15 +118,14 @@ fun ProClubStatsScreen(
 
             else -> {
                 val stats = state.stats
-                Surface(
+                Column(
                     modifier =
                         Modifier
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .padding(DimensionsImplementation.spacing.spacingS),
-                    shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-                    color = Color.White,
-                    shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
                 ) {
                     Column(
                         modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),

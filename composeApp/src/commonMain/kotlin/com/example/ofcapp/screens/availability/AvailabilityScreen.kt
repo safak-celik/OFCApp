@@ -130,98 +130,88 @@ fun AvailabilityScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Surface(
+        Column(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(DimensionsImplementation.spacing.spacingS),
-            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-            color = Color.White,
-            shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(
+                space = DimensionsImplementation.spacing.spacingS,
+                alignment = Alignment.CenterVertically,
+            ),
         ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(DimensionsImplementation.spacing.spacingS),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(
-                    space = DimensionsImplementation.spacing.spacingS,
-                    alignment = Alignment.CenterVertically,
-                ),
-            ) {
-                if (!state.isHostStatusResolved) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-                    return@Column
-                }
+            if (!state.isHostStatusResolved) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                return@Column
+            }
 
-                if (!state.isAvailabilityActive && !state.isCurrentUserHost) {
-                    InfoCard(text = stringResource(Res.string.availability_no_active))
-                    return@Column
-                }
+            if (!state.isAvailabilityActive && !state.isCurrentUserHost) {
+                InfoCard(text = stringResource(Res.string.availability_no_active))
+                return@Column
+            }
 
-                if (renderHostStartCard) {
-                    AnimatedVisibility(
-                        visible = hostStartCardVisible,
-                        exit =
-                            slideOutVertically(
-                                targetOffsetY = { -it },
-                                animationSpec = tween(durationMillis = 650),
-                            ) +
-                                fadeOut(animationSpec = tween(durationMillis = 650)) +
-                                shrinkVertically(animationSpec = tween(durationMillis = 650)),
-                    ) {
-                        HostStartFlowEntryCard(
-                            isStartLoading =
-                                state.actionState is AvailabilityActionState.Loading &&
-                                    state.actionState.action == AvailabilityAction.START_AVAILABILITY,
-                            onStartSetup = onNavigateToStartSetup,
-                        )
-                    }
-                }
-
-                if (!showAvailabilityContent) {
-                    return@Column
-                }
+            if (renderHostStartCard) {
                 AnimatedVisibility(
-                    visible = !state.hasUserVoted && !hideVoteCard,
-                    exit = fadeOut() + shrinkVertically(),
+                    visible = hostStartCardVisible,
+                    exit =
+                        slideOutVertically(
+                            targetOffsetY = { -it },
+                            animationSpec = tween(durationMillis = 650),
+                        ) +
+                            fadeOut(animationSpec = tween(durationMillis = 650)) +
+                            shrinkVertically(animationSpec = tween(durationMillis = 650)),
                 ) {
-                    ActiveAvailabilityCard(
-                        scheduledTimeLabel = state.scheduledTimeLabel,
-                        currentVote = state.userVote,
-                        hasUserVoted = state.hasUserVoted,
-                        onSubmitStarted = { hideVoteCard = true },
-                        onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
-                        onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
-                        isVoteLoading =
+                    HostStartFlowEntryCard(
+                        isStartLoading =
                             state.actionState is AvailabilityActionState.Loading &&
-                                state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
+                                state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                        onStartSetup = onNavigateToStartSetup,
                     )
                 }
+            }
 
-                if (state.hasUserVoted) {
-                    InfoCard(
-                        text = if (state.userVote == true) votedYesMessage else votedNoMessage,
-                    )
-                }
-
-                ResultCard(
-                    yesPlayers = state.yesVoterNames,
-                    noPlayers = state.noVoterNames,
-                    notVotedPlayers = state.notVotedPlayerNames,
-                    time = state.scheduledTimeLabel,
+            if (!showAvailabilityContent) {
+                return@Column
+            }
+            AnimatedVisibility(
+                visible = !state.hasUserVoted && !hideVoteCard,
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                ActiveAvailabilityCard(
+                    scheduledTimeLabel = state.scheduledTimeLabel,
+                    currentVote = state.userVote,
+                    hasUserVoted = state.hasUserVoted,
+                    onSubmitStarted = { hideVoteCard = true },
+                    onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
+                    onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
+                    isVoteLoading =
+                        state.actionState is AvailabilityActionState.Loading &&
+                            state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
                 )
+            }
 
-                if (state.isCurrentUserHost) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    SecondaryButton(
-                        modifier = Modifier.fillMaxWidth(),
-                        text = stringResource(Res.string.availability_end_as_host),
-                        onClick = { viewModel.onEvent(AvailabilityEvent.EndAvailabilityAsHost) },
-                        enabled = state.actionState !is AvailabilityActionState.Loading,
-                    )
-                }
+            if (state.hasUserVoted) {
+                InfoCard(
+                    text = if (state.userVote == true) votedYesMessage else votedNoMessage,
+                )
+            }
+
+            ResultCard(
+                yesPlayers = state.yesVoterNames,
+                noPlayers = state.noVoterNames,
+                notVotedPlayers = state.notVotedPlayerNames,
+                time = state.scheduledTimeLabel,
+            )
+
+            if (state.isCurrentUserHost) {
+                Spacer(modifier = Modifier.weight(1f))
+                SecondaryButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(Res.string.availability_end_as_host),
+                    onClick = { viewModel.onEvent(AvailabilityEvent.EndAvailabilityAsHost) },
+                    enabled = state.actionState !is AvailabilityActionState.Loading,
+                )
             }
         }
 

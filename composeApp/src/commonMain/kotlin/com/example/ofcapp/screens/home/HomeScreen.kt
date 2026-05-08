@@ -5,16 +5,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
@@ -63,69 +60,59 @@ fun HomeScreen(
         Unit
     }
 
-    Surface(
+    Column(
         modifier =
             Modifier
                 .fillMaxSize()
                 .padding(DimensionsImplementation.spacing.spacingS),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {
+        Text(
+            text = stringResource(Res.string.home_welcome, playerName),
+            textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingL),
+        )
         Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
         ) {
-            Text(
-                text = stringResource(Res.string.home_welcome, playerName),
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingL),
-            )
-            Column(
-                modifier = Modifier.fillMaxWidth().weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
-            ) {
-                PrimaryButton(
-                    text =
-                        if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
-                            stringResource(Res.string.home_start_poll)
-                        } else {
-                            stringResource(Res.string.home_join_poll)
-                        },
-                    onClick = {
-                        if (pollState.isVotingActive && pollState.hasUserVoted) {
-                            onNavigatePollVoteSubmittedWaiting()
-                        } else {
-                            onNavigateToPoll()
-                        }
+            PrimaryButton(
+                text =
+                    if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
+                        stringResource(Res.string.home_start_poll)
+                    } else {
+                        stringResource(Res.string.home_join_poll)
                     },
-                    enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                PrimaryButton(
-                    text =
-                        if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
-                            stringResource(Res.string.home_start_potd)
-                        } else {
-                            stringResource(Res.string.home_join_potd)
-                        },
-                    onClick = onNavigateToPotd,
-                    enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            SecondaryButton(
+                onClick = {
+                    if (pollState.isVotingActive && pollState.hasUserVoted) {
+                        onNavigatePollVoteSubmittedWaiting()
+                    } else {
+                        onNavigateToPoll()
+                    }
+                },
+                enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
                 modifier = Modifier.fillMaxWidth(),
-                text = stringResource(Res.string.common_logout),
-                onClick = handleLogout,
-                enabled = true,
+            )
+            PrimaryButton(
+                text =
+                    if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
+                        stringResource(Res.string.home_start_potd)
+                    } else {
+                        stringResource(Res.string.home_join_potd)
+                    },
+                onClick = onNavigateToPotd,
+                enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
+        SecondaryButton(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(Res.string.common_logout),
+            onClick = handleLogout,
+            enabled = true,
+        )
     }
 }

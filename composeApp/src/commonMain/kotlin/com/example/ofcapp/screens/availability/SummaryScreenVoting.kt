@@ -6,17 +6,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -54,45 +51,36 @@ fun SummaryScreenVoting(
         }
     }
 
-    Surface(
+    Column(
         modifier =
             Modifier
                 .fillMaxSize()
-                .padding(DimensionsImplementation.spacing.spacingS),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+                .padding(DimensionsImplementation.spacing.spacingS)
+                .padding(DimensionsImplementation.spacing.spacingM),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingM),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
-        ) {
-            Text(
-                text = "Vereinbare für folgenden Zeitpunkt eine Umfrage",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-            )
+        Text(
+            text = "Vereinbare für folgenden Zeitpunkt eine Umfrage",
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+        )
 
-            Text(
-                text = summaryLabel,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-            )
-            Spacer(Modifier.weight(1f))
+        Text(
+            text = summaryLabel,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.weight(1f))
 
-            PrimaryButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = "Umfrage starten",
-                onClick = onStartAvailability,
-                enabled = !isStartLoading,
-            )
-        }
+        PrimaryButton(
+            modifier = Modifier.fillMaxWidth(),
+            text = "Umfrage starten",
+            onClick = onStartAvailability,
+            enabled = !isStartLoading,
+        )
     }
 }
 

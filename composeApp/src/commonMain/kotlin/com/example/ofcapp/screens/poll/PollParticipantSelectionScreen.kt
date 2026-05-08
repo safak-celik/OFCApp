@@ -89,81 +89,71 @@ fun PollParticipantSelectionScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Surface(
+        Column(
             modifier =
                 Modifier
                     .fillMaxSize()
                     .padding(DimensionsImplementation.spacing.spacingS),
-            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-            color = Color.White,
-            shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
         ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(DimensionsImplementation.spacing.spacingS),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
+            Text(
+                text = stringResource(Res.string.poll_participant_selection_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(Res.string.poll_participant_selection_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text =
-                            stringResource(
-                                Res.string.poll_participant_selection_count,
-                                state.selectedParticipants.size,
-                                state.availableParticipants.size,
-                            ),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Row {
-                        Text(
-                            text = stringResource(Res.string.common_all),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier =
-                                Modifier
-                                    .clickable { viewModel.onEvent(PollEvent.SelectAllParticipants) }
-                                    .padding(DimensionsImplementation.spacing.spacingXXS),
-                        )
-                        Text(
-                            text = stringResource(Res.string.common_none),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier =
-                                Modifier
-                                    .clickable { viewModel.onEvent(PollEvent.ClearParticipantSelection) }
-                                    .padding(DimensionsImplementation.spacing.spacingXXS),
-                        )
-                    }
-                }
-
-                Box(modifier = Modifier.weight(1f)) {
-                    ParticipantList(viewModel = viewModel)
-                }
-
-                PrimaryButton(
                     text =
-                        if (isStartLoading) {
-                            stringResource(Res.string.poll_start_loading)
-                        } else {
-                            stringResource(Res.string.poll_start_button)
-                        },
-                    onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) },
-                    enabled = !isStartLoading && state.selectedParticipants.isNotEmpty(),
-                    modifier = Modifier.fillMaxWidth(),
+                        stringResource(
+                            Res.string.poll_participant_selection_count,
+                            state.selectedParticipants.size,
+                            state.availableParticipants.size,
+                        ),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
                 )
+                Row {
+                    Text(
+                        text = stringResource(Res.string.common_all),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier =
+                            Modifier
+                                .clickable { viewModel.onEvent(PollEvent.SelectAllParticipants) }
+                                .padding(DimensionsImplementation.spacing.spacingXXS),
+                    )
+                    Text(
+                        text = stringResource(Res.string.common_none),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier =
+                            Modifier
+                                .clickable { viewModel.onEvent(PollEvent.ClearParticipantSelection) }
+                                .padding(DimensionsImplementation.spacing.spacingXXS),
+                    )
+                }
             }
+
+            Box(modifier = Modifier.weight(1f)) {
+                ParticipantList(viewModel = viewModel)
+            }
+
+            PrimaryButton(
+                text =
+                    if (isStartLoading) {
+                        stringResource(Res.string.poll_start_loading)
+                    } else {
+                        stringResource(Res.string.poll_start_button)
+                    },
+                onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) },
+                enabled = !isStartLoading && state.selectedParticipants.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
 
         SnackbarHost(

@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SelectableDates
-import androidx.compose.material3.Surface
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -43,51 +41,42 @@ fun DatePickerScreen(
                     }
                 },
         )
-    Surface(
+    Column(
         modifier =
             Modifier
                 .fillMaxSize()
-                .padding(DimensionsImplementation.spacing.spacingS),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+                .padding(DimensionsImplementation.spacing.spacingS)
+                .padding(vertical = DimensionsImplementation.spacing.spacingS),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {
-        Column(
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = DimensionsImplementation.spacing.spacingS),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
-        ) {
-            DatePicker(
-                modifier = Modifier.fillMaxWidth().fillMaxHeight(0.8f),
-                title = null,
-                showModeToggle = false,
-                colors =
-                    DatePickerDefaults.colors(
-                        disabledSelectedDayContainerColor = Color.Transparent,
-                        selectedDayContentColor = Color.White,
-                        selectedDayContainerColor = Color(0xFF81C784),
-                        disabledSelectedDayContentColor = Color.Gray.copy(alpha = 0.45f),
-                        containerColor = Color.White,
-                        todayDateBorderColor = Color(0xFF81C784),
-                        todayContentColor = Color.Black,
-                    ),
-                state = datePickerState,
-            )
-            Spacer(Modifier.weight(1f))
-            PrimaryButton(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = DimensionsImplementation.spacing.spacingM),
-                text = "Weiter",
-                enabled = datePickerState.selectedDateMillis != null,
-                onClick = {
-                    val selectedMillis = datePickerState.selectedDateMillis ?: todayUtcStartMillis
-                    onDateChanged(selectedMillis)
-                    onNavigateToTimePickerScreen()
-                },
-            )
-        }
+        DatePicker(
+            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.8f),
+            title = null,
+            showModeToggle = false,
+            colors =
+                DatePickerDefaults.colors(
+                    disabledSelectedDayContainerColor = Color.Transparent,
+                    selectedDayContentColor = Color.White,
+                    selectedDayContainerColor = Color(0xFF81C784),
+                    disabledSelectedDayContentColor = Color.Gray.copy(alpha = 0.45f),
+                    containerColor = Color.White,
+                    todayDateBorderColor = Color(0xFF81C784),
+                    todayContentColor = Color.Black,
+                ),
+            state = datePickerState,
+        )
+        Spacer(Modifier.weight(1f))
+        PrimaryButton(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = DimensionsImplementation.spacing.spacingM),
+            text = "Weiter",
+            enabled = datePickerState.selectedDateMillis != null,
+            onClick = {
+                val selectedMillis = datePickerState.selectedDateMillis ?: todayUtcStartMillis
+                onDateChanged(selectedMillis)
+                onNavigateToTimePickerScreen()
+            },
+        )
     }
 }
 
