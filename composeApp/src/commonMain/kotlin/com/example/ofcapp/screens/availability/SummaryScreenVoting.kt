@@ -33,7 +33,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.date_picker_screen_title
+import ofcapp.composeapp.generated.resources.summary_screen_voting_availability_title
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -67,7 +67,7 @@ fun SummaryScreenVoting(
         topBar = {
             CenterAlignedTopAppBar(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
-                title = { Text(stringResource(Res.string.date_picker_screen_title)) },
+                title = { Text(stringResource(Res.string.summary_screen_voting_availability_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)

@@ -89,7 +89,8 @@
     <string name="availability_host_hint">Als Host startest du eine Team-interne Verfügbarkeits-Umfrage. Alle Teammitglieder können .</string>
     <string name="availability_schedule_for_today">Uhrzeit und Datum festlegen</string>
     <string name="timepicker_screen_title">Uhrzeit</string>
-    <string name="date_picker_screen_title">Zusammenfassung</string>
+    <string name="date_picker_screen_title">Datum</string>
+    <string name="summary_screen_voting_availability_title">Zusammenfassung</string>
     <string name="availability_start">Umfrage starten</string>
     <string name="availability_join">Wer hat heute Zeit?</string>
     <string name="availability_submit_yes">Ja</string>
