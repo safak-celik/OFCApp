@@ -119,8 +119,8 @@ fun PlayerRatingsDetailScreen(
             }
         } else {
             LazyColumn(
+                contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(DimensionsImplementation.spacing.spacingS),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
                 // 1. STATS DASHBOARD (Zwei Karten nebeneinander)

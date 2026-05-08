@@ -49,7 +49,7 @@ fun ClubPlayerDetailScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Top,
         ) {
             Text(

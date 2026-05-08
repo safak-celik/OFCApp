@@ -93,7 +93,7 @@ fun ProClubStatsScreen(
 
             state.stats == null -> {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(DimensionsImplementation.spacing.spacingS),
+                    modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -122,13 +122,12 @@ fun ProClubStatsScreen(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(DimensionsImplementation.spacing.spacingS),
+                            .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
                     ) {

@@ -67,12 +67,7 @@ fun SurveyScreen(
         Column(
             modifier =
                 Modifier
-                    .fillMaxSize()
-                    .padding(
-                        vertical = DimensionsImplementation.spacing.spacingS,
-                        horizontal = DimensionsImplementation.spacing.spacingXS,
-                    )
-                    .padding(DimensionsImplementation.spacing.spacingXS),
+                    .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
         ) {

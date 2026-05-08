@@ -30,8 +30,7 @@ fun PollHostControlScreen(
 ) {
     Column(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(DimensionsImplementation.spacing.spacingS),
+            .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {

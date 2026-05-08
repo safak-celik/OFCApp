@@ -76,8 +76,7 @@ fun SummaryScreen(
             Column(
                 modifier =
                     Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = DimensionsImplementation.spacing.spacingS),
+                        .fillMaxSize(),
             ) {
                     PotdWinnerBanner(winner = state.currentPotdWinner)
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))

@@ -92,8 +92,7 @@ fun LoginScreen(
             modifier =
             Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(DimensionsImplementation.spacing.spacingS),
+                .padding(padding),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top,
         ) {

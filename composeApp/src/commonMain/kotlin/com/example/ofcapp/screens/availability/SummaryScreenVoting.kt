@@ -54,9 +54,7 @@ fun SummaryScreenVoting(
     Column(
         modifier =
             Modifier
-                .fillMaxSize()
-                .padding(DimensionsImplementation.spacing.spacingS)
-                .padding(DimensionsImplementation.spacing.spacingM),
+                .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {

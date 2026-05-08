@@ -111,11 +111,7 @@ fun PotdVoteScreen(
         Column(
             modifier =
                 Modifier
-                    .fillMaxSize()
-                    .padding(
-                        vertical = DimensionsImplementation.spacing.spacingM,
-                        horizontal = DimensionsImplementation.spacing.spacingS,
-                    ),
+                    .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {

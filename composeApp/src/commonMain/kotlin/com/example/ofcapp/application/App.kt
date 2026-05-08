@@ -61,6 +61,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.application.DesktopScreenSize.DESKTOP_CONTENT_WIDTH_FRACTION
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigViewModel
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
@@ -236,8 +237,9 @@ private fun AppScreenContainer(
                     Modifier
                         .fillMaxWidth(DESKTOP_CONTENT_WIDTH_FRACTION)
                         .fillMaxHeight()
+                        .padding(DimensionsImplementation.spacing.spacingS)
                 } else {
-                    Modifier.fillMaxSize()
+                    Modifier.fillMaxSize().padding(16.dp)
                 },
         ) {
             content()

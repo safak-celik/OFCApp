@@ -40,8 +40,7 @@ fun PollVoteSubmittedWaitingScreen(
     Column(
         modifier =
             Modifier
-                .fillMaxSize()
-                .padding(horizontal = DimensionsImplementation.spacing.spacingS),
+                .fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
