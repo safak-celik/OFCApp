@@ -3,6 +3,7 @@ package com.example.ofcapp.screens.availability
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -49,11 +49,11 @@ fun DatePickerScreen(
         rememberDatePickerState(
             initialSelectedDateMillis = initialDateMillis,
             selectableDates =
-            object : SelectableDates {
-                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
-                    return utcTimeMillis >= todayUtcStartMillis
-                }
-            },
+                object : SelectableDates {
+                    override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                        return utcTimeMillis >= todayUtcStartMillis
+                    }
+                },
         )
     Scaffold(
         containerColor = Color.White,
@@ -81,13 +81,14 @@ fun DatePickerScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingM),
+                    .padding(vertical = DimensionsImplementation.spacing.spacingS),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
             ) {
                 DatePicker(
-                    modifier = Modifier.graphicsLayer(scaleX = 0.9f, scaleY = 0.9f),
+                    modifier = Modifier.fillMaxWidth().fillMaxHeight(0.8f),
                     title = null,
+                    showModeToggle = false,
                     colors = DatePickerDefaults.colors(
                         disabledSelectedDayContainerColor = Color.Transparent,
                         selectedDayContentColor = Color.White,
@@ -97,13 +98,14 @@ fun DatePickerScreen(
                         todayDateBorderColor = Color(0xFF81C784),
                         todayContentColor = Color.Black,
 
-                    ),
+                        ),
                     state = datePickerState,
                 )
                 Spacer(Modifier.weight(1f))
                 PrimaryButton(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = DimensionsImplementation.spacing.spacingM),
                     text = "Weiter",
+                    enabled = datePickerState.selectedDateMillis != null,
                     onClick = {
                         val selectedMillis = datePickerState.selectedDateMillis ?: todayUtcStartMillis
                         onDateChanged(selectedMillis)

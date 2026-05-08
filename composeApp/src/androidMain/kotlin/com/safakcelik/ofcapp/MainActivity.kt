@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.ofcapp.application.App
@@ -31,6 +32,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
+        clearLauncherBadgeNotifications()
         consumeNotificationNavigationIntent(intent)
 
         requestNotificationPermissionIfNeeded()
@@ -43,9 +45,15 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        clearLauncherBadgeNotifications()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        clearLauncherBadgeNotifications()
         consumeNotificationNavigationIntent(intent)
     }
 
@@ -54,6 +62,10 @@ class MainActivity : ComponentActivity() {
 
         openAvailabilitySignal += 1
         intent?.removeExtra(EXTRA_OPEN_AVAILABILITY)
+    }
+
+    private fun clearLauncherBadgeNotifications() {
+        NotificationManagerCompat.from(this).cancelAll()
     }
 
     private fun requestNotificationPermissionIfNeeded() {

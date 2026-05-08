@@ -38,16 +38,90 @@ function shouldSendAvailabilityNotification(beforeData, afterData) {
   return afterRoundId.length > 0 && afterRoundId !== beforeRoundId;
 }
 
-function buildAvailabilityLabel(data) {
-  const scheduledTimeLabel = getTrimmedString(data, "scheduledTimeLabel");
-  if (scheduledTimeLabel) {
-    return scheduledTimeLabel;
+const AVAILABILITY_TIME_ZONE = "Europe/Berlin";
+
+function dateLabelInBerlin(epochMillis) {
+  const parts = new Intl.DateTimeFormat("de-DE", {
+    timeZone: AVAILABILITY_TIME_ZONE,
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).formatToParts(new Date(epochMillis));
+
+  const day = parts.find((part) => part.type === "day")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const year = parts.find((part) => part.type === "year")?.value;
+  if (!day || !month || !year) {
+    return "";
+  }
+  return `${day}.${month}.${year}`;
+}
+
+function dateContextPrefix(dateLabel) {
+  if (!dateLabel) {
+    return "";
   }
 
+  const todayLabel = dateLabelInBerlin(Date.now());
+  const tomorrowLabel = dateLabelInBerlin(Date.now() + 24 * 60 * 60 * 1000);
+
+  if (dateLabel === todayLabel) {
+    return "Heute um";
+  }
+  if (dateLabel === tomorrowLabel) {
+    return "Morgen um";
+  }
+  return `${dateLabel} um`;
+}
+
+function normalizeExistingScheduledTimeLabel(rawLabel) {
+  const label = String(rawLabel || "").trim();
+  if (!label) {
+    return "";
+  }
+
+  const dateTimeMatch = label.match(/^(\d{2}\.\d{2}\.\d{4})\s+(\d{2}:\d{2})(?:\s*Uhr)?$/i);
+  if (dateTimeMatch) {
+    const [, dateLabel, timeLabel] = dateTimeMatch;
+    const prefix = dateContextPrefix(dateLabel);
+    return prefix ? `${prefix} ${timeLabel} Uhr` : `${dateLabel} ${timeLabel} Uhr`;
+  }
+
+  const todayMatch = label.match(/^Heute(?:\s+um)?\s+(\d{2}:\d{2})(?:\s*Uhr)?$/i);
+  if (todayMatch) {
+    return `Heute um ${todayMatch[1]} Uhr`;
+  }
+
+  const tomorrowMatch = label.match(/^Morgen(?:\s+um)?\s+(\d{2}:\d{2})(?:\s*Uhr)?$/i);
+  if (tomorrowMatch) {
+    return `Morgen um ${tomorrowMatch[1]} Uhr`;
+  }
+
+  return label;
+}
+
+function buildAvailabilityLabel(data) {
+  const scheduledTimeLabel = getTrimmedString(data, "scheduledTimeLabel");
+  const normalizedScheduledTimeLabel = normalizeExistingScheduledTimeLabel(scheduledTimeLabel);
+  if (normalizedScheduledTimeLabel) {
+    return normalizedScheduledTimeLabel;
+  }
+
+  const scheduledDateMillis = Number(data?.scheduledDateMillis);
   const hour = Number(data?.scheduledHour);
   const minute = Number(data?.scheduledMinute);
+  if (Number.isFinite(scheduledDateMillis) && Number.isFinite(hour) && Number.isFinite(minute)) {
+    const dateLabel = dateLabelInBerlin(scheduledDateMillis);
+    const prefix = dateContextPrefix(dateLabel);
+    const timeLabel = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+    if (prefix) {
+      return `${prefix} ${timeLabel} Uhr`;
+    }
+    return `${dateLabel} ${timeLabel} Uhr`;
+  }
+
   if (Number.isFinite(hour) && Number.isFinite(minute)) {
-    return `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Uhr`;
+    return `Heute um ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Uhr`;
   }
 
   return "bald";

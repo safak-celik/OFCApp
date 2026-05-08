@@ -49,6 +49,10 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import kotlinx.coroutines.delay
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_end_as_host
 import ofcapp.composeapp.generated.resources.availability_host_hint
@@ -143,21 +147,18 @@ fun AvailabilityScreen(
     ) { padding ->
         Column(
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-            modifier =
-            Modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(padding)
-                .padding(horizontal = DimensionsImplementation.spacing.spacingM),
+                .padding(horizontal = DimensionsImplementation.spacing.spacingS),
         ) {
             if (!state.isHostStatusResolved) {
-                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingL))
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
                 return@Column
             }
 
             if (!state.isAvailabilityActive && !state.isCurrentUserHost) {
-                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
                 InfoCard(text = stringResource(Res.string.availability_no_active))
                 return@Column
             }
@@ -185,8 +186,6 @@ fun AvailabilityScreen(
             if (!showAvailabilityContent) {
                 return@Column
             }
-
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
             AnimatedVisibility(
                 visible = !state.hasUserVoted && !hideVoteCard,
                 exit = fadeOut() + shrinkVertically(),
@@ -273,18 +272,18 @@ private fun ActiveAvailabilityCard(
     isVoteLoading: Boolean,
 ) {
     var selectedVote by remember(currentVote) { mutableStateOf(currentVote) }
+    val displayScheduledTimeLabel = remember(scheduledTimeLabel) { formatScheduledTimeForActiveCard(scheduledTimeLabel) }
 
     val isUiLocked = hasUserVoted || isVoteLoading
 
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(top = DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
-            modifier =
-            Modifier
+            modifier = Modifier
                 .fillMaxWidth()
                 .padding(DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -296,7 +295,7 @@ private fun ActiveAvailabilityCard(
                 fontWeight = FontWeight.Bold,
             )
             Text(
-                text = scheduledTimeLabel,
+                text = displayScheduledTimeLabel,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.SemiBold,
             )
@@ -517,7 +516,7 @@ private fun ActiveAvailabilityCardPreView() {
 @Composable
 private fun InfoCard(text: String) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().padding(top = DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -533,6 +532,34 @@ private fun InfoCard(text: String) {
             textAlign = TextAlign.Center,
         )
     }
+}
+
+private fun formatScheduledTimeForActiveCard(label: String): String {
+    val trimmed = label.trim()
+    if (trimmed.isEmpty()) return trimmed
+
+    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val todayString = "${today.day.toString().padStart(2, '0')}.${today.month.number.toString().padStart(2, '0')}.${today.year}"
+
+    val dateTimePattern = Regex("^(\\d{2}\\.\\d{2}\\.\\d{4})\\s+(\\d{2}:\\d{2})(?:\\s*Uhr)?$", RegexOption.IGNORE_CASE)
+    val todayPattern = Regex("^Heute(?:\\s+um)?\\s+(\\d{2}:\\d{2})(?:\\s*Uhr)?$", RegexOption.IGNORE_CASE)
+
+    val dateTimeMatch = dateTimePattern.matchEntire(trimmed)
+    if (dateTimeMatch != null) {
+        val (datePart, timePart) = dateTimeMatch.destructured
+        if (datePart == todayString) {
+            return "Heute um $timePart Uhr"
+        }
+        return "$datePart $timePart Uhr"
+    }
+
+    val todayMatch = todayPattern.matchEntire(trimmed)
+    if (todayMatch != null) {
+        val timePart = todayMatch.groupValues[1]
+        return "Heute um $timePart Uhr"
+    }
+
+    return trimmed
 }
 
 @Preview

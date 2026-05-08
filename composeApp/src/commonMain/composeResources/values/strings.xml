@@ -89,12 +89,12 @@
     <string name="timepicker_screen_title">Uhrzeit</string>
     <string name="date_picker_screen_title">Datum</string>
     <string name="summary_screen_voting_availability_title">Zusammenfassung</string>
-    <string name="availability_join">Wer hat heute Zeit?</string>
+    <string name="availability_join">Hast du Lust zu zocken?</string>
     <string name="availability_submit_yes">Ja</string>
     <string name="availability_submit_no">Nein</string>
     <string name="availability_submit_vote">Stimme abgeben</string>
-    <string name="availability_voted_yes">Du hast heute Zeit!</string>
-    <string name="availability_voted_no">Du hast heute keine Zeit!</string>
+    <string name="availability_voted_yes">Du hast zugesagt!</string>
+    <string name="availability_voted_no">Du hast abgesagt</string>
     <string name="availability_results">Spielerteilnahme %1$s:</string>
     <string name="availability_yes_players">Zugesagt:</string>
     <string name="availability_no_players">Abgesagt:</string>

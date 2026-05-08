@@ -29,12 +29,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_screen_voting_availability_title
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -129,7 +132,15 @@ private fun formatSummaryLabel(
     val year = date.year
     val hourLabel = hour.toString().padStart(2, '0')
     val minuteLabel = minute.toString().padStart(2, '0')
-    return "$day.$month.$year um $hourLabel:$minuteLabel Uhr"
+
+    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val tomorrow = today.plus(DatePeriod(days = 1))
+
+    return when (date) {
+        today -> "Heute um $hourLabel:$minuteLabel Uhr"
+        tomorrow -> "Morgen um $hourLabel:$minuteLabel Uhr"
+        else -> "$day.$month.$year um $hourLabel:$minuteLabel Uhr"
+    }
 }
 
 @Preview
