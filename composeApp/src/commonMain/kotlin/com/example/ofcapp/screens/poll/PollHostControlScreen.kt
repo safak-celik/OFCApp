@@ -32,8 +32,7 @@ fun PollHostControlScreen(
     onResetRatings: () -> Unit,
 ) {
     Surface(
-        modifier = Modifier
-            .fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,

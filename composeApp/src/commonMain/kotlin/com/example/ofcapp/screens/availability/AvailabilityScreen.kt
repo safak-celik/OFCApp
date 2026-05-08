@@ -18,9 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -52,7 +50,6 @@ import kotlinx.coroutines.delay
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Clock
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_end_as_host
 import ofcapp.composeapp.generated.resources.availability_host_hint
@@ -70,6 +67,7 @@ import ofcapp.composeapp.generated.resources.availability_voted_no
 import ofcapp.composeapp.generated.resources.availability_voted_yes
 import ofcapp.composeapp.generated.resources.availability_yes_players
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 private const val HOST_START_EXIT_DURATION_MS = 650L
 private val AvailabilityAcceptedColor = Color(0xFF3F8F41)
@@ -145,85 +143,97 @@ fun AvailabilityScreen(
             )
         },
     ) { padding ->
-        Column(
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+        Surface(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(padding)
-                .padding(horizontal = DimensionsImplementation.spacing.spacingS),
+                .padding(DimensionsImplementation.spacing.spacingS),
+            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+            color = Color.White,
+            shadowElevation = DimensionsImplementation.spacing.spacing3XS,
         ) {
-            if (!state.isHostStatusResolved) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-                return@Column
-            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(DimensionsImplementation.spacing.spacingS),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(
+                    space = DimensionsImplementation.spacing.spacingS,
+                    alignment = Alignment.CenterVertically
+                )
+            ) {
+                if (!state.isHostStatusResolved) {
+                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                    return@Column
+                }
 
-            if (!state.isAvailabilityActive && !state.isCurrentUserHost) {
-                InfoCard(text = stringResource(Res.string.availability_no_active))
-                return@Column
-            }
+                if (!state.isAvailabilityActive && !state.isCurrentUserHost) {
+                    InfoCard(text = stringResource(Res.string.availability_no_active))
+                    return@Column
+                }
 
-            if (renderHostStartCard) {
+                if (renderHostStartCard) {
+                    AnimatedVisibility(
+                        visible = hostStartCardVisible,
+                        exit =
+                            slideOutVertically(
+                                targetOffsetY = { -it },
+                                animationSpec = tween(durationMillis = 650),
+                            ) +
+                                    fadeOut(animationSpec = tween(durationMillis = 650)) +
+                                    shrinkVertically(animationSpec = tween(durationMillis = 650)),
+                    ) {
+                        HostStartFlowEntryCard(
+                            isStartLoading =
+                                state.actionState is AvailabilityActionState.Loading &&
+                                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                            onStartSetup = onNavigateToStartSetup,
+                        )
+                    }
+                }
+
+                if (!showAvailabilityContent) {
+                    return@Column
+                }
                 AnimatedVisibility(
-                    visible = hostStartCardVisible,
-                    exit =
-                    slideOutVertically(
-                        targetOffsetY = { -it },
-                        animationSpec = tween(durationMillis = 650),
-                    ) +
-                        fadeOut(animationSpec = tween(durationMillis = 650)) +
-                        shrinkVertically(animationSpec = tween(durationMillis = 650)),
+                    visible = !state.hasUserVoted && !hideVoteCard,
+                    exit = fadeOut() + shrinkVertically(),
                 ) {
-                    HostStartFlowEntryCard(
-                        isStartLoading =
-                        state.actionState is AvailabilityActionState.Loading &&
-                            state.actionState.action == AvailabilityAction.START_AVAILABILITY,
-                        onStartSetup = onNavigateToStartSetup,
+                    ActiveAvailabilityCard(
+                        scheduledTimeLabel = state.scheduledTimeLabel,
+                        currentVote = state.userVote,
+                        hasUserVoted = state.hasUserVoted,
+                        onSubmitStarted = { hideVoteCard = true },
+                        onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
+                        onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
+                        isVoteLoading =
+                            state.actionState is AvailabilityActionState.Loading &&
+                                    state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
                     )
                 }
-            }
 
-            if (!showAvailabilityContent) {
-                return@Column
-            }
-            AnimatedVisibility(
-                visible = !state.hasUserVoted && !hideVoteCard,
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                ActiveAvailabilityCard(
-                    scheduledTimeLabel = state.scheduledTimeLabel,
-                    currentVote = state.userVote,
-                    hasUserVoted = state.hasUserVoted,
-                    onSubmitStarted = { hideVoteCard = true },
-                    onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
-                    onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
-                    isVoteLoading =
-                    state.actionState is AvailabilityActionState.Loading &&
-                        state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
+                if (state.hasUserVoted) {
+                    InfoCard(
+                        text = if (state.userVote == true) votedYesMessage else votedNoMessage,
+                    )
+                }
+
+                ResultCard(
+                    yesPlayers = state.yesVoterNames,
+                    noPlayers = state.noVoterNames,
+                    notVotedPlayers = state.notVotedPlayerNames,
+                    time = state.scheduledTimeLabel,
                 )
-            }
 
-            if (state.hasUserVoted) {
-                InfoCard(
-                    text = if (state.userVote == true) votedYesMessage else votedNoMessage,
-                )
-            }
-
-            ResultCard(
-                yesPlayers = state.yesVoterNames,
-                noPlayers = state.noVoterNames,
-                notVotedPlayers = state.notVotedPlayerNames,
-                time = state.scheduledTimeLabel,
-            )
-
-            if (state.isCurrentUserHost) {
-                Spacer(modifier = Modifier.weight(1f))
-                SecondaryButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = stringResource(Res.string.availability_end_as_host),
-                    onClick = { viewModel.onEvent(AvailabilityEvent.EndAvailabilityAsHost) },
-                    enabled = state.actionState !is AvailabilityActionState.Loading,
-                )
+                if (state.isCurrentUserHost) {
+                    Spacer(modifier = Modifier.weight(1f))
+                    SecondaryButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = stringResource(Res.string.availability_end_as_host),
+                        onClick = { viewModel.onEvent(AvailabilityEvent.EndAvailabilityAsHost) },
+                        enabled = state.actionState !is AvailabilityActionState.Loading,
+                    )
+                }
             }
         }
     }
@@ -345,23 +355,23 @@ private fun ButtonSelection(
     Box(
         contentAlignment = Alignment.Center,
         modifier =
-        Modifier
-            .height(DimensionsImplementation.spacing.spacingXXL)
-            .width(DimensionsImplementation.spacing.spacing4XL)
-            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
-            .background(
-                if (isSelected) {
-                    Color(0xFF66BB6A)
-                } else {
-                    Color.White
-                },
-            )
-            .border(
-                width = 1.dp,
-                color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
-                shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
-            )
-            .clickable { onSelected() },
+            Modifier
+                .height(DimensionsImplementation.spacing.spacingXXL)
+                .width(DimensionsImplementation.spacing.spacing4XL)
+                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
+                .background(
+                    if (isSelected) {
+                        Color(0xFF66BB6A)
+                    } else {
+                        Color.White
+                    },
+                )
+                .border(
+                    width = 1.dp,
+                    color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
+                    shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
+                )
+                .clickable { onSelected() },
     ) {
         Text(
             text = text,
@@ -380,7 +390,7 @@ private fun ResultCard(
     time: String,
 ) {
     val displayTime = remember(time) { formatScheduledTimeForActiveCard(time) }
-    
+
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
@@ -389,9 +399,9 @@ private fun ResultCard(
     ) {
         Column(
             modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(DimensionsImplementation.spacing.spacingS),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(DimensionsImplementation.spacing.spacingS),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Text(
@@ -525,9 +535,9 @@ private fun InfoCard(text: String) {
     ) {
         Text(
             modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(DimensionsImplementation.spacing.spacingS),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(DimensionsImplementation.spacing.spacingS),
             text = text,
             style = MaterialTheme.typography.bodyMedium,
             color = Color.DarkGray,
