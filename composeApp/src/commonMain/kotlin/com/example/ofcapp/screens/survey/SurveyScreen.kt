@@ -14,21 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -46,17 +37,13 @@ import com.example.ofcapp.isDesktop
 import com.example.ofcapp.user.User
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
-import ofcapp.composeapp.generated.resources.poll_end_action
 import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
 import ofcapp.composeapp.generated.resources.poll_not_eligible_title
-import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.survey_submit_button
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SurveyScreen(
-    onBack: () -> Unit,
     onSubmitVoting: () -> Unit,
     viewModel: SurveyScreenViewModel,
 ) {
@@ -77,47 +64,24 @@ fun SurveyScreen(
         }
     }
 
-    Scaffold(
-        containerColor = Color.White,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.poll_title)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
-                actions = {
-                    if (state.isCurrentUserHost && state.isVotingActive) {
-                        TextButton(
-                            onClick = { viewModel.onEvent(SurveyScreenEvent.EndPollAsHost) },
-                            enabled = !state.isEndLoading,
-                        ) {
-                            Text(stringResource(Res.string.poll_end_action))
-                        }
-                    }
-                },
-            )
-        },
-    ) { padding ->
+    Box(modifier = Modifier.fillMaxSize()) {
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(
-                    vertical = DimensionsImplementation.spacing.spacingS,
-                    horizontal = DimensionsImplementation.spacing.spacingXS
-                ),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(
+                        vertical = DimensionsImplementation.spacing.spacingS,
+                        horizontal = DimensionsImplementation.spacing.spacingXS,
+                    ),
             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
             color = Color.White,
             shadowElevation = DimensionsImplementation.spacing.spacing3XS,
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingXS),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(DimensionsImplementation.spacing.spacingXS),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
             ) {
@@ -136,6 +100,11 @@ fun SurveyScreen(
                 }
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 

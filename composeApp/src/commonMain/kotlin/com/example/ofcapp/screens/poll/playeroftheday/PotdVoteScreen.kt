@@ -19,21 +19,14 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -52,18 +45,14 @@ import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
-import ofcapp.composeapp.generated.resources.poll_end_action
 import ofcapp.composeapp.generated.resources.potd_snackbar_ended
-import ofcapp.composeapp.generated.resources.potd_title
 import ofcapp.composeapp.generated.resources.potd_vote_instruction
 import ofcapp.composeapp.generated.resources.potd_vote_submit_button
 import ofcapp.composeapp.generated.resources.potd_vote_submit_loading
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PotdVoteScreen(
-    onBack: () -> Unit,
     onNavigateToSummaryScreen: () -> Unit,
     viewModel: PotdViewModel,
 ) {
@@ -118,43 +107,15 @@ fun PotdVoteScreen(
         }
     }
 
-    Scaffold(
-        containerColor = Color.White,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            CenterAlignedTopAppBar(
-                colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.White,
-                ),
-                title = { Text(stringResource(Res.string.potd_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
-                actions = {
-                    if (state.isCurrentUserHost && state.isVotingActive) {
-                        TextButton(
-                            onClick = { viewModel.onEvent(PotdEvent.EndPotdAsHost) },
-                            enabled = !isEndLoading,
-                        ) {
-                            Text(stringResource(Res.string.poll_end_action))
-                        }
-                    }
-                },
-            )
-        },
-    ) { padding ->
+    Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(
-                    vertical = DimensionsImplementation.spacing.spacingM,
-                    horizontal = DimensionsImplementation.spacing.spacingS,
-                ),
+                Modifier
+                    .fillMaxSize()
+                    .padding(
+                        vertical = DimensionsImplementation.spacing.spacingM,
+                        horizontal = DimensionsImplementation.spacing.spacingS,
+                    ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -181,23 +142,23 @@ fun PotdVoteScreen(
                     val isSelected = state.selectedCandidate == candidate
                     Surface(
                         modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
-                            .clickable { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
+                                .clickable { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
                         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
                         color = if (isSelected) Color(0xFF66BB6A).copy(alpha = 0.12f) else Color.White,
                         border =
-                        BorderStroke(
-                            1.dp,
-                            if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.5f),
-                        ),
+                            BorderStroke(
+                                1.dp,
+                                if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.5f),
+                            ),
                     ) {
                         Box(
                             modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(DimensionsImplementation.spacing.spacingXS),
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(DimensionsImplementation.spacing.spacingXS),
                         ) {
                             Text(
                                 text = candidate,
@@ -207,17 +168,17 @@ fun PotdVoteScreen(
 
                             Box(
                                 modifier =
-                                Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .size(DimensionsImplementation.spacing.spacingM)
-                                    .clip(CircleShape)
-                                    .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
-                                    .border(2.dp, if (isSelected) Color(0xFF66BB6A) else Color.LightGray, CircleShape),
+                                    Modifier
+                                        .align(Alignment.CenterEnd)
+                                        .size(DimensionsImplementation.spacing.spacingM)
+                                        .clip(CircleShape)
+                                        .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
+                                        .border(2.dp, if (isSelected) Color(0xFF66BB6A) else Color.LightGray, CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (isSelected) {
                                     Icon(
-                                        imageVector = Icons.Default.Check,
+                                        imageVector = Icons.Filled.Check,
                                         contentDescription = null,
                                         tint = Color.White,
                                         modifier = Modifier.size(DimensionsImplementation.spacing.spacingXS),
@@ -236,15 +197,20 @@ fun PotdVoteScreen(
 
             PrimaryButton(
                 text =
-                if (isSubmitLoading) {
-                    stringResource(Res.string.potd_vote_submit_loading)
-                } else {
-                    stringResource(Res.string.potd_vote_submit_button)
-                },
+                    if (isSubmitLoading) {
+                        stringResource(Res.string.potd_vote_submit_loading)
+                    } else {
+                        stringResource(Res.string.potd_vote_submit_button)
+                    },
                 onClick = { viewModel.onEvent(PotdEvent.SubmitVote) },
                 enabled = !isSubmitLoading && !isEndLoading && state.canSubmitVote,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }

@@ -22,19 +22,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,15 +53,12 @@ import ofcapp.composeapp.generated.resources.common_all
 import ofcapp.composeapp.generated.resources.common_none
 import ofcapp.composeapp.generated.resources.poll_participant_selection_count
 import ofcapp.composeapp.generated.resources.poll_participant_selection_desc
-import ofcapp.composeapp.generated.resources.poll_participant_selection_title
 import ofcapp.composeapp.generated.resources.poll_start_button
 import ofcapp.composeapp.generated.resources.poll_start_loading
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PollParticipantSelectionScreen(
-    onBack: () -> Unit,
     onPollStarted: () -> Unit,
     viewModel: PollViewModel,
 ) {
@@ -97,37 +88,21 @@ fun PollParticipantSelectionScreen(
         }
     }
 
-    Scaffold(
-        containerColor = Color.White,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            CenterAlignedTopAppBar(
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.White,
-                    ),
-                title = { Text(stringResource(Res.string.poll_participant_selection_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
-            )
-        },
-    ) { padding ->
+    Box(modifier = Modifier.fillMaxSize()) {
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(DimensionsImplementation.spacing.spacingS),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(DimensionsImplementation.spacing.spacingS),
             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
             color = Color.White,
             shadowElevation = DimensionsImplementation.spacing.spacing3XS,
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingS),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(DimensionsImplementation.spacing.spacingS),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
             ) {
@@ -177,7 +152,6 @@ fun PollParticipantSelectionScreen(
                     ParticipantList(viewModel = viewModel)
                 }
 
-                // Der Button ist nun immer sichtbar über der BottomBar
                 PrimaryButton(
                     text =
                         if (isStartLoading) {
@@ -191,6 +165,11 @@ fun PollParticipantSelectionScreen(
                 )
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 
@@ -302,7 +281,7 @@ private fun ParticipantItemCard(
             ) {
                 if (isSelected) {
                     Icon(
-                        imageVector = Icons.Default.Check,
+                        imageVector = Icons.Filled.Check,
                         contentDescription = stringResource(Res.string.a11y_selected),
                         tint = Color.White,
                         modifier = Modifier.size(DimensionsImplementation.spacing.spacingS),

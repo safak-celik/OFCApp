@@ -19,16 +19,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -62,7 +59,6 @@ import ofcapp.composeapp.generated.resources.availability_results
 import ofcapp.composeapp.generated.resources.availability_submit_no
 import ofcapp.composeapp.generated.resources.availability_submit_vote
 import ofcapp.composeapp.generated.resources.availability_submit_yes
-import ofcapp.composeapp.generated.resources.availability_title
 import ofcapp.composeapp.generated.resources.availability_voted_no
 import ofcapp.composeapp.generated.resources.availability_voted_yes
 import ofcapp.composeapp.generated.resources.availability_yes_players
@@ -133,34 +129,26 @@ fun AvailabilityScreen(
         showAvailabilityContent = true
     }
 
-    Scaffold(
-        containerColor = Color.White,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
-                title = { Text(stringResource(Res.string.availability_title)) },
-            )
-        },
-    ) { padding ->
+    Box(modifier = Modifier.fillMaxSize()) {
         Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(DimensionsImplementation.spacing.spacingS),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(DimensionsImplementation.spacing.spacingS),
             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
             color = Color.White,
             shadowElevation = DimensionsImplementation.spacing.spacing3XS,
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingS),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(DimensionsImplementation.spacing.spacingS),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(
                     space = DimensionsImplementation.spacing.spacingS,
-                    alignment = Alignment.CenterVertically
-                )
+                    alignment = Alignment.CenterVertically,
+                ),
             ) {
                 if (!state.isHostStatusResolved) {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
@@ -180,13 +168,13 @@ fun AvailabilityScreen(
                                 targetOffsetY = { -it },
                                 animationSpec = tween(durationMillis = 650),
                             ) +
-                                    fadeOut(animationSpec = tween(durationMillis = 650)) +
-                                    shrinkVertically(animationSpec = tween(durationMillis = 650)),
+                                fadeOut(animationSpec = tween(durationMillis = 650)) +
+                                shrinkVertically(animationSpec = tween(durationMillis = 650)),
                     ) {
                         HostStartFlowEntryCard(
                             isStartLoading =
                                 state.actionState is AvailabilityActionState.Loading &&
-                                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                                    state.actionState.action == AvailabilityAction.START_AVAILABILITY,
                             onStartSetup = onNavigateToStartSetup,
                         )
                     }
@@ -208,7 +196,7 @@ fun AvailabilityScreen(
                         onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
                         isVoteLoading =
                             state.actionState is AvailabilityActionState.Loading &&
-                                    state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
+                                state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
                     )
                 }
 
@@ -236,6 +224,11 @@ fun AvailabilityScreen(
                 }
             }
         }
+
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 
