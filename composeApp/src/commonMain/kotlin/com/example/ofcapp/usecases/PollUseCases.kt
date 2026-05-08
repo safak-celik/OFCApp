@@ -510,7 +510,7 @@ class StartPollAsHostUseCase(
 
     // TODO Revert this later
     private companion object {
-        const val DEFAULT_DURATION_MS: Long = 1 * 60 * 1000
+        const val DEFAULT_DURATION_MS: Long = 3 * 60 * 1000
     }
 }
 
