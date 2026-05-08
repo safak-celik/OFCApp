@@ -91,9 +91,31 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getProperty("user.home") + "/ofcapp.keystore")
+            storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: project.findProperty("SIGNING_STORE_PASSWORD")?.toString()
+            keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: project.findProperty("SIGNING_KEY_ALIAS")?.toString()
+            keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: project.findProperty("SIGNING_KEY_PASSWORD")?.toString()
+
+            // Nur setzen, wenn alle Werte vorhanden sind
+            if (storePassword == null || keyAlias == null || keyPassword == null) {
+                println("⚠️  Signing-Konfiguration incompleted. Bitte setzen Sie SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS und SIGNING_KEY_PASSWORD")
+                storePassword = "dummy"
+                keyAlias = "dummy"
+                keyPassword = "dummy"
+            }
+        }
+    }
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
+            // Nur wenn alle Werte gesetzt sind
+            val hasSigningCredentials = System.getenv("SIGNING_STORE_PASSWORD") != null ||
+                                       project.hasProperty("SIGNING_STORE_PASSWORD")
+            if (hasSigningCredentials) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
