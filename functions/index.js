@@ -137,8 +137,8 @@ exports.notifyAvailabilityStarted = onDocumentWritten(
 
 
 
-     const title = "Neue Verfuegbarkeits-Umfrage";
-     const body = `Treffpunkt: ${scheduledTimeLabel}`;
+     const title = "Zocken?";
+     const body = `Treffpunkt: ${scheduledTimeLabel}?`;
 
     try {
       await admin.messaging().send({
