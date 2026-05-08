@@ -88,7 +88,7 @@ val SoftGreen = Color(0xFF66BB6A)
 val SoftOrange = Color(0xFFFFA726)
 val SoftRed = Color(0xFFEF5350)
 
-private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20)
+private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20, 30, 50, 100)
 private const val MAX_POINTS_WITH_MARKERS = 30
 
 @OptIn(ExperimentalMaterial3Api::class)
