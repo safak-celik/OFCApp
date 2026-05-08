@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -98,14 +99,15 @@ fun TimepickerScreen(
 @Composable
 private fun TimePickerComponent(timePickerState: TimePickerState) {
     TimePicker(
+        modifier = Modifier.graphicsLayer(scaleX = 0.9f, scaleY = 0.9f),
         layoutType = TimePickerLayoutType.Vertical,
         state = timePickerState,
         colors =
-        TimePickerDefaults.colors(
-            selectorColor = Color(0xFF81C784),
-            timeSelectorSelectedContainerColor = Color(0xFF81C784),
-            timeSelectorSelectedContentColor = Color.White,
-        ),
+            TimePickerDefaults.colors(
+                selectorColor = Color(0xFF81C784),
+                timeSelectorSelectedContainerColor = Color(0xFF81C784),
+                timeSelectorSelectedContentColor = Color.White,
+            ),
     )
 }
 

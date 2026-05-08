@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -85,6 +86,7 @@ fun DatePickerScreen(
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
             ) {
                 DatePicker(
+                    modifier = Modifier.graphicsLayer(scaleX = 0.9f, scaleY = 0.9f),
                     title = null,
                     colors = DatePickerDefaults.colors(
                         disabledSelectedDayContainerColor = Color.Transparent,
