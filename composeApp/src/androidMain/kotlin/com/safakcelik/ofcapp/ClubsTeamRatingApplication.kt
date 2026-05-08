@@ -7,7 +7,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
 
-class OfcApplication : Application() {
+class ClubsTeamRatingApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         ensureAvailabilityNotificationChannel(this)
@@ -15,7 +15,7 @@ class OfcApplication : Application() {
         // Koin darf pro Prozess nur einmal gestartet werden.
         if (GlobalContext.getOrNull() == null) {
             startKoin {
-                androidContext(this@OfcApplication)
+                androidContext(this@ClubsTeamRatingApplication)
                 modules(appModule)
             }
         }
