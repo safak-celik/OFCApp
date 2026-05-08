@@ -35,15 +35,12 @@ fun RatingCard(
     onRatingChange: (Int) -> Unit,
 ) {
     Surface(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .padding(vertical = DimensionsImplementation.spacing.spacing3XS),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = Color.White,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
-        Column(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
+        Column(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXS)) {
             Text(user.name, style = MaterialTheme.typography.headlineMedium)
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 

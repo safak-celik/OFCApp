@@ -106,7 +106,10 @@ fun SurveyScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(DimensionsImplementation.spacing.spacingS),
+                .padding(
+                    vertical = DimensionsImplementation.spacing.spacingS,
+                    horizontal = DimensionsImplementation.spacing.spacingXS
+                ),
             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
             color = Color.White,
             shadowElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -114,7 +117,7 @@ fun SurveyScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingS),
+                    .padding(DimensionsImplementation.spacing.spacingXS),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
             ) {
@@ -157,8 +160,6 @@ private fun SurveyComponent(
             textAlign = TextAlign.Center,
             fontWeight = FontWeight.Bold,
         )
-
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
             val useTwoColumns = isDesktopTarget && maxWidth >= 560.dp && state.users.size > 1
