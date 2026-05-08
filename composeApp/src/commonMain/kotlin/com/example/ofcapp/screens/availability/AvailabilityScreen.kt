@@ -379,6 +379,8 @@ private fun ResultCard(
     notVotedPlayers: List<String>,
     time: String,
 ) {
+    val displayTime = remember(time) { formatScheduledTimeForActiveCard(time) }
+    
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
@@ -393,7 +395,7 @@ private fun ResultCard(
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Text(
-                text = stringResource(Res.string.availability_results, time),
+                text = stringResource(Res.string.availability_results, displayTime),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
             )
