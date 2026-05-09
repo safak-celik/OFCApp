@@ -16,6 +16,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 class AvailabilityViewModel(
@@ -330,28 +331,41 @@ private fun Int.to2Digits(): String = toString().padStart(2, '0')
 
 /**
  * Formats a raw date/time label for display in active cards.
- * Converts absolute date strings to "Heute um HH:mm Uhr" when applicable.
+ * Converts absolute date strings to "Heute um HH:mm Uhr" / "Morgen um HH:mm Uhr" when applicable.
  */
 internal fun formatScheduledTimeForDisplay(label: String): String {
     val trimmed = label.trim()
     if (trimmed.isEmpty()) return trimmed
 
     val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val tomorrow = Clock.System.now().plus(24.hours).toLocalDateTime(TimeZone.currentSystemDefault()).date
     val todayString =
         "${today.day.toString().padStart(2, '0')}.${today.month.number.toString().padStart(2, '0')}.${today.year}"
+    val tomorrowString =
+        "${tomorrow.day.toString().padStart(2, '0')}.${tomorrow.month.number.toString().padStart(2, '0')}.${tomorrow.year}"
 
     val dateTimePattern = Regex("^(\\d{2}\\.\\d{2}\\.\\d{4})\\s+(\\d{2}:\\d{2})(?:\\s*Uhr)?$", RegexOption.IGNORE_CASE)
     val todayPattern = Regex("^Heute(?:\\s+um)?\\s+(\\d{2}:\\d{2})(?:\\s*Uhr)?$", RegexOption.IGNORE_CASE)
+    val tomorrowPattern = Regex("^Morgen(?:\\s+um)?\\s+(\\d{2}:\\d{2})(?:\\s*Uhr)?$", RegexOption.IGNORE_CASE)
 
     val dateTimeMatch = dateTimePattern.matchEntire(trimmed)
     if (dateTimeMatch != null) {
         val (datePart, timePart) = dateTimeMatch.destructured
-        return if (datePart == todayString) "Heute um $timePart Uhr" else "$datePart $timePart Uhr"
+        return when (datePart) {
+            todayString -> "Heute um $timePart Uhr"
+            tomorrowString -> "Morgen um $timePart Uhr"
+            else -> "$datePart $timePart Uhr"
+        }
     }
 
     val todayMatch = todayPattern.matchEntire(trimmed)
     if (todayMatch != null) {
         return "Heute um ${todayMatch.groupValues[1]} Uhr"
+    }
+
+    val tomorrowMatch = tomorrowPattern.matchEntire(trimmed)
+    if (tomorrowMatch != null) {
+        return "Morgen um ${tomorrowMatch.groupValues[1]} Uhr"
     }
 
     return trimmed
