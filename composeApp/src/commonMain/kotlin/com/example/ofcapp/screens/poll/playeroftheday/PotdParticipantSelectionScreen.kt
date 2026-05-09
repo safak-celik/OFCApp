@@ -89,7 +89,7 @@ fun PotdParticipantSelectionScreen(
         Column(
             modifier =
             Modifier
-                .fillMaxSize(),
+                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
         ) {
             Text(
                 text = stringResource(Res.string.potd_participants_desc),

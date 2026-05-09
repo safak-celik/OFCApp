@@ -92,7 +92,7 @@ fun PollParticipantSelectionScreen(
         Column(
             modifier =
             Modifier
-                .fillMaxSize(),
+                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
         ) {
