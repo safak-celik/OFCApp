@@ -35,7 +35,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -45,6 +44,7 @@ import com.example.ofcapp.firebase.PotdActionState
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.a11y_selected
 import ofcapp.composeapp.generated.resources.common_all
@@ -111,8 +111,7 @@ fun PotdParticipantSelectionScreen(
                         state.selectedParticipants.size,
                         state.availableParticipants.size,
                     ),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = AppTextStyles.titleMediumSemiBold(),
                 )
                 Row {
                     Text(
@@ -178,8 +177,7 @@ fun PotdParticipantSelectionScreen(
                             ) {
                                 Text(
                                     text = playerName,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
                                     color = if (isSelected) AppColors.PrimaryGreen else MaterialTheme.colorScheme.onSurface,
                                 )
 

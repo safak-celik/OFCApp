@@ -37,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -48,6 +47,7 @@ import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.isDesktop
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.a11y_selected
 import ofcapp.composeapp.generated.resources.common_all
@@ -116,8 +116,7 @@ fun PollParticipantSelectionScreen(
                         state.selectedParticipants.size,
                         state.availableParticipants.size,
                     ),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = AppTextStyles.titleMediumSemiBold(),
                 )
                 Row {
                     Text(
@@ -256,8 +255,7 @@ private fun ParticipantItemCard(
         ) {
             Text(
                 text = playerName,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
                 color = colorState.textColor,
             )
 

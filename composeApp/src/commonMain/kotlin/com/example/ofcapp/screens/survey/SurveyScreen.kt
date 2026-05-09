@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,6 +32,7 @@ import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isDesktop
+import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.user.User
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
@@ -109,10 +109,9 @@ private fun SurveyComponent(
             if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
         Text(
             text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
-            style = MaterialTheme.typography.headlineMedium,
+            style = AppTextStyles.headlineMediumBold(),
             color = timerColor,
             textAlign = TextAlign.Center,
-            fontWeight = FontWeight.Bold,
         )
 
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
@@ -179,8 +178,7 @@ private fun NotAllowedToParticipateComponent() {
     ) {
         Text(
             text = stringResource(Res.string.poll_not_eligible_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            style = AppTextStyles.headlineSmallBold(),
             textAlign = TextAlign.Center,
         )
 

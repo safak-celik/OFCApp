@@ -65,6 +65,7 @@ import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isDesktop
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_chart_title
 import ofcapp.composeapp.generated.resources.player_ratings_individual_votes
@@ -129,8 +130,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                             modifier = Modifier.fillMaxWidth(),
                             text = stringResource(Res.string.player_ratings_overview),
                             textAlign = TextAlign.Start,
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = AppTextStyles.bodyLargeBold(),
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 
@@ -178,8 +178,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                             modifier = Modifier.fillMaxWidth(),
                             text = stringResource(Res.string.player_ratings_last_match),
                             textAlign = TextAlign.Start,
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = AppTextStyles.bodyLargeBold(),
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
                         PlayerMatchSummaryCard(
@@ -216,8 +215,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
             ) {
                 Text(
                     text = stringResource(Res.string.player_ratings_invalid_info_title),
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = AppTextStyles.bodyLargeBold(),
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
@@ -284,8 +282,7 @@ fun PlayerMatchSummaryCard(
                 Column {
                     Text(
                         matchDate,
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
+                        style = AppTextStyles.titleMediumBold(),
                     )
                 }
             }
@@ -300,8 +297,7 @@ fun PlayerMatchSummaryCard(
             )
             Text(
                 formatOneDecimal(matchAverage),
-                style = MaterialTheme.typography.displaySmall,
-                fontWeight = FontWeight.Black,
+                style = AppTextStyles.displaySmallBlack(),
                 color = matchColor,
             )
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
@@ -341,9 +337,8 @@ fun PlayerMatchSummaryCard(
                     ) {
                         Text(
                             rating.value.toString(),
-                            fontWeight = FontWeight.Bold,
+                            style = AppTextStyles.labelLargeBold(),
                             color = chipColor.copy(alpha = chipAlpha),
-                            style = MaterialTheme.typography.labelLarge,
                         )
                     }
                 }
@@ -385,9 +380,8 @@ fun StatCard(
         Column(Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
             Text(
                 title.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
+                style = AppTextStyles.labelSmallBold(),
                 color = Color.Gray,
-                fontWeight = FontWeight.Bold,
             )
             subtitle?.let {
                 Spacer(Modifier.height(2.dp))
@@ -405,9 +399,8 @@ fun StatCard(
             ) {
                 Text(
                     value,
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = AppTextStyles.headlineSmallBlack(),
                     color = color,
-                    fontWeight = FontWeight.Black,
                 )
                 trend?.let {
                     val color =
@@ -662,8 +655,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.player_ratings_chart_title),
             textAlign = TextAlign.Start,
-            fontWeight = FontWeight.Bold,
-            style = MaterialTheme.typography.bodyLarge,
+            style = AppTextStyles.bodyLargeBold(),
         )
         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 
@@ -899,8 +891,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                             ) {
                                 Text(
                                     text = formatOneDecimal(selectedPoint.average),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
+                                    style = AppTextStyles.labelLargeBold(),
                                     color = selectedColor,
                                 )
                             }

@@ -29,12 +29,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.usecases.PotdWinner
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_empty_desc
 import ofcapp.composeapp.generated.resources.summary_empty_title
@@ -100,8 +100,7 @@ fun SummaryScreen(
                         ) {
                             Text(
                                 text = stringResource(Res.string.summary_empty_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
+                                style = AppTextStyles.titleMediumSemiBold(),
                                 textAlign = TextAlign.Center,
                             )
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
@@ -214,16 +213,14 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
                 Spacer(modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacing3XS))
                 Text(
                     text = stringResource(Res.string.summary_potd_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    style = AppTextStyles.titleLargeSemiBold(),
                     color = AppColors.PrimaryGreen,
                 )
             }
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
             Text(
                 text = winner?.playerName ?: stringResource(Res.string.summary_potd_none),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = AppTextStyles.titleMediumBold(),
                 textAlign = TextAlign.Center,
             )
         }

@@ -46,6 +46,7 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import kotlinx.coroutines.delay
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_end_as_host
@@ -281,13 +282,11 @@ private fun ActiveAvailabilityCard(
         ) {
             Text(
                 text = stringResource(Res.string.availability_join),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = AppTextStyles.titleMediumBold(),
             )
             Text(
                 text = displayScheduledTimeLabel,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
+                style = AppTextStyles.bodyMediumSemiBold(),
             )
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 
@@ -386,8 +385,7 @@ private fun ResultCard(
         ) {
             Text(
                 text = stringResource(Res.string.availability_results, displayTime),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
+                style = AppTextStyles.titleMediumBold(),
             )
             if (yesPlayers.isNotEmpty()) {
                 Row(
@@ -396,8 +394,7 @@ private fun ResultCard(
                 ) {
                     Text(
                         text = stringResource(Res.string.availability_yes_players),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
+                        style = AppTextStyles.titleSmallSemiBold(),
                     )
                     Text(
                         text = "(${yesPlayers.size})",
@@ -418,8 +415,7 @@ private fun ResultCard(
                 ) {
                     Text(
                         text = stringResource(Res.string.availability_no_players),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
+                        style = AppTextStyles.titleSmallSemiBold(),
                     )
                     Text(
                         text = "(${noPlayers.size})",
@@ -436,8 +432,7 @@ private fun ResultCard(
             }
             Text(
                 text = stringResource(Res.string.availability_pending_players),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = AppTextStyles.titleSmallSemiBold(),
                 color = AvailabilityPendingColor,
             )
             if (notVotedPlayers.isEmpty()) {
@@ -469,8 +464,7 @@ private fun PlayerNameList(
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = playerName,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = AppTextStyles.bodyMediumSemiBold(),
                 color = textColor,
                 textAlign = TextAlign.Start,
             )

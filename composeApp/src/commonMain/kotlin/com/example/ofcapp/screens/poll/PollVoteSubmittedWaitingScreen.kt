@@ -13,11 +13,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.poll_submit_success_title
 import ofcapp.composeapp.generated.resources.poll_submit_wait_button_cancel_voting
@@ -46,8 +46,7 @@ fun PollVoteSubmittedWaitingScreen(
     ) {
         Text(
             text = stringResource(Res.string.poll_submit_success_title),
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            style = AppTextStyles.headlineMediumBold(),
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))

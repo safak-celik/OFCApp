@@ -34,7 +34,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -44,6 +43,7 @@ import com.example.ofcapp.firebase.PotdActionState
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.potd_snackbar_ended
@@ -119,9 +119,8 @@ fun PotdVoteScreen(
             val timerColor = if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
             Text(
                 text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
-                style = MaterialTheme.typography.headlineSmall,
+                style = AppTextStyles.headlineSmallBold(),
                 color = timerColor,
-                fontWeight = FontWeight.Bold,
             )
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
             Text(
@@ -159,8 +158,7 @@ fun PotdVoteScreen(
                         ) {
                             Text(
                                 text = candidate,
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
                             )
 
                             Box(
