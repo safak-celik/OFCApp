@@ -1,8 +1,5 @@
 package com.example.ofcapp.screens.clubstats
 
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,42 +8,27 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.screens.clubstats.components.ClubPlayersSection
+import com.example.ofcapp.screens.clubstats.components.RecentResultsSection
+import com.example.ofcapp.screens.clubstats.components.WinDrawLossPieChart
 import com.example.ofcapp.screens.summary.details.StatCard
-import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.club_stats_chart_empty
-import ofcapp.composeapp.generated.resources.club_stats_chart_title
 import ofcapp.composeapp.generated.resources.club_stats_loading
 import ofcapp.composeapp.generated.resources.club_stats_overview
-import ofcapp.composeapp.generated.resources.club_stats_players_empty
-import ofcapp.composeapp.generated.resources.club_stats_players_title
-import ofcapp.composeapp.generated.resources.club_stats_recent_results_empty
-import ofcapp.composeapp.generated.resources.club_stats_recent_results_title
 import ofcapp.composeapp.generated.resources.club_stats_stat_draws
 import ofcapp.composeapp.generated.resources.club_stats_stat_losses
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
@@ -112,9 +94,9 @@ fun ProClubStatsScreen(
                 val stats = state.stats
                 Column(
                     modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
                 ) {
@@ -177,240 +159,6 @@ fun ProClubStatsScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun RecentResultsSection(results: List<String>) {
-    Text(
-        modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
-        textAlign = TextAlign.Start,
-        text = stringResource(Res.string.club_stats_recent_results_title),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-    )
-    if (results.isEmpty()) {
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Start,
-            text = stringResource(Res.string.club_stats_recent_results_empty),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        return
-    }
-
-    Surface(
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            results.take(5).forEachIndexed { _, score ->
-                Row(
-                    modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = DimensionsImplementation.spacing.spacingXS,
-                            vertical = DimensionsImplementation.spacing.spacingXS,
-                        ),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = score,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Icon(
-                            imageVector = score.toMatchResult().resultIcon(),
-                            contentDescription = null,
-                            tint = score.toMatchResult().resultColor(),
-                        )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ClubPlayersSection(
-    players: List<String>,
-    onPlayerSelected: (String) -> Unit,
-) {
-    Text(
-        modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
-        textAlign = TextAlign.Start,
-        text = stringResource(Res.string.club_stats_players_title),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-    )
-
-    if (players.isEmpty()) {
-        Text(
-            text = stringResource(Res.string.club_stats_players_empty),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        return
-    }
-
-    Surface(
-        modifier =
-        Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            players.forEachIndexed { index, playerName ->
-                Row(
-                    modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable { onPlayerSelected(playerName) }
-                        .padding(
-                            horizontal = DimensionsImplementation.spacing.spacingXS,
-                            vertical = DimensionsImplementation.spacing.spacingXS,
-                        ),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(text = playerName, style = MaterialTheme.typography.bodyLarge)
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-
-                if (index < players.lastIndex) {
-                    HorizontalDivider()
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun WinDrawLossPieChart(
-    wins: Int,
-    draws: Int,
-    losses: Int,
-) {
-    val chartData = computePieChartData(wins, draws, losses)
-    if (chartData == null) {
-        Text(
-            text = stringResource(Res.string.club_stats_chart_empty),
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        return
-    }
-
-    Text(
-        modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
-        textAlign = TextAlign.Start,
-        text = stringResource(Res.string.club_stats_chart_title),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-    )
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
-    ) {
-        val neutralDrawColor = MaterialTheme.colorScheme.onSurface
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(DimensionsImplementation.spacing.spacingS),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Canvas(modifier = Modifier.size(170.dp)) {
-                var startAngle = -90f
-                drawArc(color = AppColors.PrimaryGreen, startAngle = startAngle, sweepAngle = chartData.winsSweep, useCenter = true)
-                startAngle += chartData.winsSweep
-                drawArc(color = neutralDrawColor, startAngle = startAngle, sweepAngle = chartData.drawsSweep, useCenter = true)
-                startAngle += chartData.drawsSweep
-                drawArc(color = AppColors.ErrorRed, startAngle = startAngle, sweepAngle = chartData.lossesSweep, useCenter = true)
-            }
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_wins), count = wins, percent = chartData.winsPercent, color = AppColors.PrimaryGreen)
-            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_draws), count = draws, percent = chartData.drawsPercent, color = neutralDrawColor)
-            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_losses), count = losses, percent = chartData.lossesPercent, color = AppColors.ErrorRed)
-        }
-    }
-}
-
-@Composable
-private fun StatsLegendItem(
-    label: String,
-    count: Int,
-    percent: Int,
-    color: Color,
-) {
-    Row(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacing3XS),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier =
-                Modifier
-                    .size(DimensionsImplementation.spacing.spacingXS)
-                    .clip(MaterialTheme.shapes.small)
-                    .background(color),
-            )
-            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
-            Text(text = label, style = MaterialTheme.typography.bodyMedium)
-        }
-        Text(
-            text = "$count ($percent%)",
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-        )
-    }
-}
-
-@Composable
-fun StatsCard(
-    title: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
-    ) {
-        Column(
-            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Text(
-                modifier = Modifier.fillMaxWidth(),
-                text = title,
-                textAlign = TextAlign.Start,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
-            Text(
-                modifier = Modifier.fillMaxWidth(),
-                text = value,
-                textAlign = TextAlign.Start,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
         }
     }
 }

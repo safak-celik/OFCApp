@@ -1,0 +1,88 @@
+package com.example.ofcapp.screens.clubstats.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import com.example.ofcapp.dimensions.DimensionsImplementation
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.club_stats_players_empty
+import ofcapp.composeapp.generated.resources.club_stats_players_title
+import org.jetbrains.compose.resources.stringResource
+
+
+@Composable
+fun ClubPlayersSection(
+    players: List<String>,
+    onPlayerSelected: (String) -> Unit,
+) {
+    Text(
+        modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
+        textAlign = TextAlign.Start,
+        text = stringResource(Res.string.club_stats_players_title),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
+    )
+
+    if (players.isEmpty()) {
+        Text(
+            text = stringResource(Res.string.club_stats_players_empty),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        return
+    }
+
+    Surface(
+        modifier =
+            Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            players.forEachIndexed { index, playerName ->
+                Row(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clickable { onPlayerSelected(playerName) }
+                            .padding(
+                                horizontal = DimensionsImplementation.spacing.spacingXS,
+                                vertical = DimensionsImplementation.spacing.spacingXS,
+                            ),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(text = playerName, style = MaterialTheme.typography.bodyLarge)
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+
+                if (index < players.lastIndex) {
+                    HorizontalDivider()
+                }
+            }
+        }
+    }
+}
+
