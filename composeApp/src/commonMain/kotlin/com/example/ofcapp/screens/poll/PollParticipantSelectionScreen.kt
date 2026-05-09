@@ -179,7 +179,7 @@ fun ParticipantList(viewModel: PollViewModel) {
         ) {
             if (useTwoColumns) {
                 val rows = availableParticipants.chunked(2)
-                items(rows, key = { row -> row.joinToString("|") }) { row ->
+                items(rows) { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
