@@ -18,7 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -44,9 +46,6 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import kotlinx.coroutines.delay
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.number
-import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_end_as_host
 import ofcapp.composeapp.generated.resources.availability_host_hint
@@ -63,7 +62,6 @@ import ofcapp.composeapp.generated.resources.availability_voted_no
 import ofcapp.composeapp.generated.resources.availability_voted_yes
 import ofcapp.composeapp.generated.resources.availability_yes_players
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
 
 private const val HOST_START_EXIT_DURATION_MS = 650L
 private val AvailabilityAcceptedColor = Color(0xFF3F8F41)
@@ -132,8 +130,7 @@ fun AvailabilityScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
-            Modifier
-                .fillMaxSize(),
+            Modifier.fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS).verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(
                 space = DimensionsImplementation.spacing.spacingS,
@@ -264,7 +261,7 @@ private fun ActiveAvailabilityCard(
     isVoteLoading: Boolean,
 ) {
     var selectedVote by remember(currentVote) { mutableStateOf(currentVote) }
-    val displayScheduledTimeLabel = remember(scheduledTimeLabel) { formatScheduledTimeForActiveCard(scheduledTimeLabel) }
+    val displayScheduledTimeLabel = remember(scheduledTimeLabel) { formatScheduledTimeForDisplay(scheduledTimeLabel) }
 
     val isUiLocked = hasUserVoted || isVoteLoading
 
@@ -371,7 +368,7 @@ private fun ResultCard(
     notVotedPlayers: List<String>,
     time: String,
 ) {
-    val displayTime = remember(time) { formatScheduledTimeForActiveCard(time) }
+    val displayTime = remember(time) { formatScheduledTimeForDisplay(time) }
 
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -528,33 +525,6 @@ private fun InfoCard(text: String) {
     }
 }
 
-private fun formatScheduledTimeForActiveCard(label: String): String {
-    val trimmed = label.trim()
-    if (trimmed.isEmpty()) return trimmed
-
-    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-    val todayString = "${today.day.toString().padStart(2, '0')}.${today.month.number.toString().padStart(2, '0')}.${today.year}"
-
-    val dateTimePattern = Regex("^(\\d{2}\\.\\d{2}\\.\\d{4})\\s+(\\d{2}:\\d{2})(?:\\s*Uhr)?$", RegexOption.IGNORE_CASE)
-    val todayPattern = Regex("^Heute(?:\\s+um)?\\s+(\\d{2}:\\d{2})(?:\\s*Uhr)?$", RegexOption.IGNORE_CASE)
-
-    val dateTimeMatch = dateTimePattern.matchEntire(trimmed)
-    if (dateTimeMatch != null) {
-        val (datePart, timePart) = dateTimeMatch.destructured
-        if (datePart == todayString) {
-            return "Heute um $timePart Uhr"
-        }
-        return "$datePart $timePart Uhr"
-    }
-
-    val todayMatch = todayPattern.matchEntire(trimmed)
-    if (todayMatch != null) {
-        val timePart = todayMatch.groupValues[1]
-        return "Heute um $timePart Uhr"
-    }
-
-    return trimmed
-}
 
 @Preview
 @Composable

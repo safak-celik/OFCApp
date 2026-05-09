@@ -19,9 +19,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -60,7 +57,6 @@ import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
 @Composable
 fun ProClubStatsScreen(
@@ -238,49 +234,14 @@ private fun RecentResultsSection(results: List<String>) {
                         fontWeight = FontWeight.SemiBold,
                     )
                     Icon(
-                        imageVector = score.resultIcon(),
-                        contentDescription = null,
-                        tint = score.resultColor(),
-                    )
+                            imageVector = score.toMatchResult().resultIcon(),
+                            contentDescription = null,
+                            tint = score.toMatchResult().resultColor(),
+                        )
                 }
             }
         }
     }
-}
-
-private fun String.resultIcon() = when (toMatchResult()) {
-    MatchResult.WIN -> Icons.Default.Check
-    MatchResult.LOSS -> Icons.Default.Close
-    MatchResult.DRAW -> Icons.Default.Remove
-    MatchResult.UNKNOWN -> Icons.Default.Remove
-}
-
-private fun String.resultColor() = when (toMatchResult()) {
-    MatchResult.WIN -> Color(0xFF66BB6A)
-    MatchResult.LOSS -> Color(0xFFEF5350)
-    MatchResult.DRAW -> Color(0xFFFFA726)
-    MatchResult.UNKNOWN -> Color(0xFF9E9E9E)
-}
-
-private fun String.toMatchResult(): MatchResult {
-    val parts = split(":")
-    if (parts.size != 2) return MatchResult.UNKNOWN
-
-    val ownGoals = parts[0].trim().toIntOrNull() ?: return MatchResult.UNKNOWN
-    val opponentGoals = parts[1].trim().toIntOrNull() ?: return MatchResult.UNKNOWN
-
-    return when {
-        ownGoals > opponentGoals -> MatchResult.WIN
-        ownGoals < opponentGoals -> MatchResult.LOSS
-        else -> MatchResult.DRAW
-    }
-}
-
-private enum class MatchResult {
-    WIN,
-    DRAW,
-    LOSS,
-    UNKNOWN,
 }
 
 @Composable
@@ -350,22 +311,14 @@ private fun WinDrawLossPieChart(
     draws: Int,
     losses: Int,
 ) {
-    val total = (wins + draws + losses).coerceAtLeast(0)
-    if (total == 0) {
+    val chartData = computePieChartData(wins, draws, losses)
+    if (chartData == null) {
         Text(
             text = stringResource(Res.string.club_stats_chart_empty),
             style = MaterialTheme.typography.bodyMedium,
         )
         return
     }
-
-    val winsSweep = 360f * wins.toFloat() / total.toFloat()
-    val drawsSweep = 360f * draws.toFloat() / total.toFloat()
-    val lossesSweep = 360f - winsSweep - drawsSweep
-
-    val winsPercent = ((wins.toDouble() / total.toDouble()) * 100.0).roundToInt()
-    val drawsPercent = ((draws.toDouble() / total.toDouble()) * 100.0).roundToInt()
-    val lossesPercent = 100 - winsPercent - drawsPercent
 
     Text(
         modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
@@ -390,48 +343,16 @@ private fun WinDrawLossPieChart(
         ) {
             Canvas(modifier = Modifier.size(170.dp)) {
                 var startAngle = -90f
-                drawArc(
-                    color = Color(0xFF66BB6A),
-                    startAngle = startAngle,
-                    sweepAngle = winsSweep,
-                    useCenter = true,
-                )
-                startAngle += winsSweep
-
-                drawArc(
-                    color = Color.Black,
-                    startAngle = startAngle,
-                    sweepAngle = drawsSweep,
-                    useCenter = true,
-                )
-                startAngle += drawsSweep
-
-                drawArc(
-                    color = Color(0xFFEF5350),
-                    startAngle = startAngle,
-                    sweepAngle = lossesSweep,
-                    useCenter = true,
-                )
+                drawArc(color = Color(0xFF66BB6A), startAngle = startAngle, sweepAngle = chartData.winsSweep, useCenter = true)
+                startAngle += chartData.winsSweep
+                drawArc(color = Color.Black, startAngle = startAngle, sweepAngle = chartData.drawsSweep, useCenter = true)
+                startAngle += chartData.drawsSweep
+                drawArc(color = Color(0xFFEF5350), startAngle = startAngle, sweepAngle = chartData.lossesSweep, useCenter = true)
             }
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-            StatsLegendItem(
-                label = stringResource(Res.string.club_stats_stat_wins),
-                count = wins,
-                percent = winsPercent,
-                color = Color(0xFF66BB6A),
-            )
-            StatsLegendItem(
-                label = stringResource(Res.string.club_stats_stat_draws),
-                count = draws,
-                percent = drawsPercent,
-                color = Color.Black,
-            )
-            StatsLegendItem(
-                label = stringResource(Res.string.club_stats_stat_losses),
-                count = losses,
-                percent = lossesPercent,
-                color = Color(0xFFEF5350),
-            )
+            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_wins), count = wins, percent = chartData.winsPercent, color = Color(0xFF66BB6A))
+            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_draws), count = draws, percent = chartData.drawsPercent, color = Color.Black)
+            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_losses), count = losses, percent = chartData.lossesPercent, color = Color(0xFFEF5350))
         }
     }
 }

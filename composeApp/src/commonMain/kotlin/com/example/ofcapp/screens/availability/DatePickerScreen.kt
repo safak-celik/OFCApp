@@ -66,7 +66,7 @@ fun DatePickerScreen(
         )
         Spacer(Modifier.weight(1f))
         PrimaryButton(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = DimensionsImplementation.spacing.spacingM),
+            modifier = Modifier.fillMaxWidth(),
             text = "Weiter",
             enabled = datePickerState.selectedDateMillis != null,
             onClick = {
