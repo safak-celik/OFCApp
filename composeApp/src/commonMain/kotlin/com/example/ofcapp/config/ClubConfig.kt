@@ -64,6 +64,13 @@ object ClubCatalog {
         displayName = "FC Saya",
     )
 
+    val ASC_Malocher = ClubDefinition(
+        key = "asc_malocher",
+        eaClubId = "150438",
+        platform = "common-gen5",
+        displayName = "ASC Malocher",
+    )
+
     val all: List<ClubDefinition> =
         listOf(
             FC_SCHALKE_24,
@@ -73,6 +80,7 @@ object ClubCatalog {
             FC_JACKSON4LIFE,
             FC_KATALONIA,
             FC_SAYA,
+            ASC_Malocher,
         )
 
     val default: ClubDefinition = OTIS_PRO_CLUBS
