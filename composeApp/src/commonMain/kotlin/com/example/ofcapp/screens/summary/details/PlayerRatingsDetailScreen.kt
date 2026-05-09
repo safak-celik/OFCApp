@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.sp
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isDesktop
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_chart_title
 import ofcapp.composeapp.generated.resources.player_ratings_individual_votes
@@ -82,9 +83,9 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 // --- FARB-KONSTANTEN ---
-val SoftGreen = Color(0xFF66BB6A)
-val SoftOrange = Color(0xFFFFA726)
-val SoftRed = Color(0xFFEF5350)
+val SoftGreen = AppColors.PrimaryGreen
+val SoftOrange = AppColors.WarningOrange
+val SoftRed = AppColors.ErrorRed
 
 private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20, 30, 50, 100)
 private const val MAX_POINTS_WITH_MARKERS = 30
@@ -599,14 +600,14 @@ private fun SelectableAmountOfPoints(
             .clip(RoundedCornerShape(12.dp))
             .background(
                 if (isSelected) {
-                    Color(0xFF66BB6A)
+                    AppColors.PrimaryGreen
                 } else {
                     Color.White
                 },
             )
             .border(
                 width = 1.dp,
-                color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray,
+                color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray,
                 shape = RoundedCornerShape(12.dp),
             )
             .clickable { onRatingSelected() },

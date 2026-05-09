@@ -10,6 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.application.DesktopScreenSize.DESKTOP_BUTTON_SIZE_WIDTH
 import com.example.ofcapp.isDesktop
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.preview_primary_button
 import org.jetbrains.compose.resources.stringResource
@@ -34,10 +35,10 @@ fun PrimaryButton(
         val buttonColors =
             ButtonColors(
                 contentColor = Color.Black,
-                backgroundColor = Color(0xFF81C784),
+                backgroundColor = AppColors.PrimaryGreenLight,
                 disabledContentColor = Color.Black,
                 disabledBackgroundColor = Color.LightGray,
-                pressedBackgroundColor = Color(0xFFA5D6A7),
+                pressedBackgroundColor = AppColors.PrimaryGreenContainer,
             )
         BasicButton(
             modifier = modifier,

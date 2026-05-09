@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.usecases.EndPollUseCase
 import com.example.ofcapp.usecases.HasUserVotedUseCase
 import com.example.ofcapp.usecases.IsCurrentUserHostUseCase
@@ -76,7 +77,7 @@ class PollViewModel(
     internal fun calculateParticipantItemColors(
         isSelected: Boolean,
     ): ParticipantItemColorState {
-        val greenColor = Color(0xFF66BB6A)
+        val greenColor = AppColors.PrimaryGreen
         return if (isSelected) {
             ParticipantItemColorState(
                 backgroundColor = greenColor.copy(alpha = 0.12f),

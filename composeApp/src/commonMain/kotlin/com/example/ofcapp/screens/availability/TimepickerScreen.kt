@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.AppColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,8 +66,8 @@ private fun TimePickerComponent(timePickerState: TimePickerState) {
         state = timePickerState,
         colors =
         TimePickerDefaults.colors(
-            selectorColor = Color(0xFF81C784),
-            timeSelectorSelectedContainerColor = Color(0xFF81C784),
+            selectorColor = AppColors.PrimaryGreenLight,
+            timeSelectorSelectedContainerColor = AppColors.PrimaryGreenLight,
             timeSelectorSelectedContentColor = Color.White,
         ),
     )

@@ -47,6 +47,7 @@ import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.isDesktop
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.a11y_selected
 import ofcapp.composeapp.generated.resources.common_all
@@ -265,10 +266,10 @@ private fun ParticipantItemCard(
                 Modifier
                     .size(DimensionsImplementation.spacing.spacingM)
                     .clip(CircleShape)
-                    .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
+                    .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
                     .border(
                         width = 2.dp,
-                        color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.6f),
+                        color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
                         shape = CircleShape,
                     ),
                 contentAlignment = Alignment.Center,

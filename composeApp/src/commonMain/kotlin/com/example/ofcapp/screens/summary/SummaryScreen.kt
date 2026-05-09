@@ -29,12 +29,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.usecases.PotdWinner
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_empty_desc
 import ofcapp.composeapp.generated.resources.summary_empty_title
@@ -192,7 +192,7 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = Color(0xFF66BB6A).copy(alpha = 0.12f),
+        color = AppColors.PrimaryGreen.copy(alpha = 0.12f),
     ) {
         Column(
             modifier =
@@ -209,14 +209,14 @@ private fun PotdWinnerBanner(winner: PotdWinner?) {
                 Icon(
                     imageVector = Icons.Default.EmojiEvents,
                     contentDescription = null,
-                    tint = Color(0xFFFFC107),
+                    tint = AppColors.AccentAmber,
                 )
                 Spacer(modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacing3XS))
                 Text(
                     text = stringResource(Res.string.summary_potd_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF66BB6A),
+                    color = AppColors.PrimaryGreen,
                 )
             }
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))

@@ -94,6 +94,7 @@ import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
+import com.example.ofcapp.utils.AppColors
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -478,7 +479,7 @@ private fun MainTabs(
         },
         bottomBar = {
             NavigationBar(
-                containerColor = Color(0xFFA5D6A7),
+                containerColor = AppColors.PrimaryGreenContainer,
                 windowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Bottom),
             ) {
                 AppTab.entries.forEachIndexed { index, tab ->
@@ -497,7 +498,7 @@ private fun MainTabs(
                                                 modifier =
                                                 Modifier
                                                     .size(10.dp)
-                                                    .background(Color(0xFF2196F3), CircleShape),
+                                                    .background(AppColors.AccentBlue, CircleShape),
                                             )
                                         }
                                     },
@@ -515,7 +516,7 @@ private fun MainTabs(
                         colors =
                         NavigationBarItemDefaults.colors(
                             indicatorColor = Color.White,
-                            selectedIconColor = Color(0xFF66BB6A),
+                            selectedIconColor = AppColors.PrimaryGreen,
                             selectedTextColor = Color.Black,
                         ),
                         label = {

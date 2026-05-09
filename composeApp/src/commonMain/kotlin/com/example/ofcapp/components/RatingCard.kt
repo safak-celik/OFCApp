@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.user.User
 
 @Composable
@@ -73,14 +74,14 @@ fun NumberRatingBar(
                     .clip(CircleShape)
                     .background(
                         if (isSelected) {
-                            Color(0xFF66BB6A)
+                            AppColors.PrimaryGreen
                         } else {
                             Color.Transparent
                         },
                     )
                     .border(
                         width = 1.dp,
-                        color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray,
+                        color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray,
                         shape = CircleShape,
                     )
                     .clickable { onRatingSelected(number) },

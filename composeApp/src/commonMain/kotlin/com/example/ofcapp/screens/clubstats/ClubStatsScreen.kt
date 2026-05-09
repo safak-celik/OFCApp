@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.details.StatCard
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_chart_empty
 import ofcapp.composeapp.generated.resources.club_stats_chart_title
@@ -343,16 +344,16 @@ private fun WinDrawLossPieChart(
         ) {
             Canvas(modifier = Modifier.size(170.dp)) {
                 var startAngle = -90f
-                drawArc(color = Color(0xFF66BB6A), startAngle = startAngle, sweepAngle = chartData.winsSweep, useCenter = true)
+                drawArc(color = AppColors.PrimaryGreen, startAngle = startAngle, sweepAngle = chartData.winsSweep, useCenter = true)
                 startAngle += chartData.winsSweep
                 drawArc(color = Color.Black, startAngle = startAngle, sweepAngle = chartData.drawsSweep, useCenter = true)
                 startAngle += chartData.drawsSweep
-                drawArc(color = Color(0xFFEF5350), startAngle = startAngle, sweepAngle = chartData.lossesSweep, useCenter = true)
+                drawArc(color = AppColors.ErrorRed, startAngle = startAngle, sweepAngle = chartData.lossesSweep, useCenter = true)
             }
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_wins), count = wins, percent = chartData.winsPercent, color = Color(0xFF66BB6A))
+            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_wins), count = wins, percent = chartData.winsPercent, color = AppColors.PrimaryGreen)
             StatsLegendItem(label = stringResource(Res.string.club_stats_stat_draws), count = draws, percent = chartData.drawsPercent, color = Color.Black)
-            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_losses), count = losses, percent = chartData.lossesPercent, color = Color(0xFFEF5350))
+            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_losses), count = losses, percent = chartData.lossesPercent, color = AppColors.ErrorRed)
         }
     }
 }

@@ -43,6 +43,7 @@ import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.potd_snackbar_ended
@@ -143,11 +144,11 @@ fun PotdVoteScreen(
                             .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
                             .clickable { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
                         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
-                        color = if (isSelected) Color(0xFF66BB6A).copy(alpha = 0.12f) else Color.White,
+                        color = if (isSelected) AppColors.PrimaryGreen.copy(alpha = 0.12f) else Color.White,
                         border =
                         BorderStroke(
                             1.dp,
-                            if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.5f),
+                            if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.5f),
                         ),
                     ) {
                         Box(
@@ -168,8 +169,8 @@ fun PotdVoteScreen(
                                     .align(Alignment.CenterEnd)
                                     .size(DimensionsImplementation.spacing.spacingM)
                                     .clip(CircleShape)
-                                    .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
-                                    .border(2.dp, if (isSelected) Color(0xFF66BB6A) else Color.LightGray, CircleShape),
+                                    .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
+                                    .border(2.dp, if (isSelected) AppColors.PrimaryGreen else Color.LightGray, CircleShape),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (isSelected) {

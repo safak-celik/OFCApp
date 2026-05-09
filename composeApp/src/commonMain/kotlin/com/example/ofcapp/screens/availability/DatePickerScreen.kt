@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.AppColors
 import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -56,10 +57,10 @@ fun DatePickerScreen(
             DatePickerDefaults.colors(
                 disabledSelectedDayContainerColor = Color.Transparent,
                 selectedDayContentColor = Color.White,
-                selectedDayContainerColor = Color(0xFF81C784),
+                selectedDayContainerColor = AppColors.PrimaryGreenLight,
                 disabledSelectedDayContentColor = Color.Gray.copy(alpha = 0.45f),
                 containerColor = Color.White,
-                todayDateBorderColor = Color(0xFF81C784),
+                todayDateBorderColor = AppColors.PrimaryGreenLight,
                 todayContentColor = Color.Black,
             ),
             state = datePickerState,

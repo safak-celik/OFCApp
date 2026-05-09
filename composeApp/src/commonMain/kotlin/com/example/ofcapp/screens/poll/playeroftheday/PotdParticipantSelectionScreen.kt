@@ -44,6 +44,7 @@ import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.a11y_selected
 import ofcapp.composeapp.generated.resources.common_all
@@ -143,12 +144,12 @@ fun PotdParticipantSelectionScreen(
                         val isSelected = playerName in state.selectedParticipants
 
                         val backgroundColor by animateColorAsState(
-                            targetValue = if (isSelected) Color(0xFF66BB6A).copy(alpha = 0.12f) else Color.White,
+                            targetValue = if (isSelected) AppColors.PrimaryGreen.copy(alpha = 0.12f) else Color.White,
                             label = "potdBackgroundAnimation",
                         )
 
                         val borderColor by animateColorAsState(
-                            targetValue = if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.4f),
+                            targetValue = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.4f),
                             label = "potdBorderAnimation",
                         )
 
@@ -179,7 +180,7 @@ fun PotdParticipantSelectionScreen(
                                     text = playerName,
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (isSelected) Color(0xFF66BB6A) else MaterialTheme.colorScheme.onSurface,
+                                    color = if (isSelected) AppColors.PrimaryGreen else MaterialTheme.colorScheme.onSurface,
                                 )
 
                                 Box(
@@ -187,10 +188,10 @@ fun PotdParticipantSelectionScreen(
                                     Modifier
                                         .size(DimensionsImplementation.spacing.spacingM)
                                         .clip(CircleShape)
-                                        .background(if (isSelected) Color(0xFF66BB6A) else Color.Transparent)
+                                        .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
                                         .border(
                                             width = 2.dp,
-                                            color = if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.6f),
+                                            color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
                                             shape = CircleShape,
                                         ),
                                     contentAlignment = Alignment.Center,

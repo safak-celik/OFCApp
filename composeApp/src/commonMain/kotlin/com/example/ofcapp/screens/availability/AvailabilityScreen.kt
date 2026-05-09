@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.AppColors
 import kotlinx.coroutines.delay
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_end_as_host
@@ -64,8 +65,8 @@ import ofcapp.composeapp.generated.resources.availability_yes_players
 import org.jetbrains.compose.resources.stringResource
 
 private const val HOST_START_EXIT_DURATION_MS = 650L
-private val AvailabilityAcceptedColor = Color(0xFF3F8F41)
-private val AvailabilityDeclinedColor = Color(0xFFD32F2F)
+private val AvailabilityAcceptedColor = AppColors.PrimaryGreenDark
+private val AvailabilityDeclinedColor = AppColors.ErrorRedDark
 private val AvailabilityPendingColor = Color.Gray.copy(alpha = 0.7f)
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -340,14 +341,14 @@ private fun ButtonSelection(
             .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
             .background(
                 if (isSelected) {
-                    Color(0xFF66BB6A)
+                    AppColors.PrimaryGreen
                 } else {
                     Color.White
                 },
             )
             .border(
                 width = 1.dp,
-                color = if (isSelected) Color(0xFF66BB6A) else Color.Black,
+                color = if (isSelected) AppColors.PrimaryGreen else Color.Black,
                 shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
             )
             .clickable { onSelected() },
