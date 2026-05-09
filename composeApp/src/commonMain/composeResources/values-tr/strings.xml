@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App -->
+    <string name="app_name">CTR App</string>
+    <string name="app_name_full">Clubs Team Rating</string>
+    <string name="app_session_loading">Oturum yükleniyor...</string>
+
+    <!-- Navigation -->
+    <string name="nav_tab_home">Ana Sayfa</string>
+    <string name="nav_tab_summary">Özet</string>
+    <string name="nav_tab_club_stats">Kulüp İstatistikleri</string>
+    <string name="nav_tab_availability">Maç Günü</string>
+
+    <!-- Common -->
+    <string name="common_all">Tümü</string>
+    <string name="common_none">Hiçbiri</string>
+    <string name="common_retry">Tekrar dene</string>
+    <string name="common_logout">Çıkış yap</string>
+    <string name="common_loading_check_host">Host yetkisi kontrol ediliyor...</string>
+    <string name="common_loading_check_vote_status">Oy durumun kontrol ediliyor...</string>
+    <string name="common_time_left_seconds">Kalan süre: %1$d saniye</string>
+
+    <!-- Login -->
+    <string name="login_title">Giriş</string>
+    <string name="login_user_label">Kullanıcı</string>
+    <string name="login_password_label">Şifre (6 rakam)</string>
+    <string name="login_locked_seconds">Şifre alanı kilitli: %1$d saniye kaldı</string>
+    <string name="login_submit">Giriş yap</string>
+
+    <!-- Home -->
+    <string name="home_welcome">Clubs Team Rating Uygulamasına hoş geldin %1$s!</string>
+    <string name="home_start_poll">Oyuncu Değerlendirmesi Başlat</string>
+    <string name="home_join_poll">Ankete Katıl</string>
+    <string name="home_start_potd">Günün Oyuncusunu Başlat</string>
+    <string name="home_join_potd">Günün Oyuncusuna Katıl</string>
+
+    <!-- Poll -->
+    <string name="poll_title">Anket</string>
+    <string name="poll_end_action">Bitir</string>
+    <string name="poll_wait_host_title">Host bekleniyor…</string>
+    <string name="poll_wait_host_desc">Anket henüz başlamadı veya zaten sona erdi.</string>
+    <string name="poll_not_eligible_title">Bu ankete katılma hakkın yok.</string>
+    <string name="poll_not_eligible_desc">Yalnızca host tarafından seçilen kullanıcılar bu tura katılabilir.</string>
+    <string name="poll_submit_success_title">Değerlendirmeleriniz başarıyla gönderildi</string>
+    <string name="poll_submit_wait_desc">Mevcut anket %1$d saniye daha sürecek.</string>
+    <string name="poll_submit_wait_button_cancel_voting">Anketi Bitir</string>
+    <string name="poll_host_mode_active">Host Modu Aktif</string>
+    <string name="poll_host_description">Host olarak bir anket başlatabilirsin. Katılımcılar birbirini değerlendirir ve süreci takip edersin.</string>
+    <string name="poll_open_participant_selection">Katılımcıları seç &amp; turu başlat</string>
+    <string name="poll_reset_loading">Değerlendirmeler siliniyor…</string>
+    <string name="poll_reset_button">Host: Tüm değerlendirmeleri sil</string>
+    <string name="poll_participant_selection_title">Katılımcı Seç</string>
+    <string name="poll_participant_selection_desc">Başlamadan önce hangi kullanıcıların ankete katılabileceğini seç.</string>
+    <string name="poll_participant_selection_count">Seçili: %1$d/%2$d</string>
+    <string name="poll_start_loading">Anket başlatılıyor…</string>
+    <string name="poll_start_button">Seçimle anketi başlat</string>
+
+    <!-- Survey -->
+    <string name="survey_submit_button">Değerlendirmeyi gönder</string>
+
+    <!-- Player Of The Day -->
+    <string name="potd_title">Günün Oyuncusu</string>
+    <string name="potd_start_desc">Yeni bir Günün Oyuncusu turu başlat.</string>
+    <string name="potd_participants_selected_count">Seçili katılımcı: %1$d/%2$d</string>
+    <string name="potd_select_start_button">Katılımcıları seç &amp; başlat</string>
+    <string name="potd_thanks_voted">Teşekkürler! Oyun kullanıldı.</string>
+    <string name="potd_running_title">POTD turu devam ediyor</string>
+    <string name="potd_end_loading">Sonlandırılıyor…</string>
+    <string name="potd_end_now">Turu şimdi bitir</string>
+    <string name="potd_wait_host">Host bekleniyor…</string>
+    <string name="potd_wait_desc">Günün Oyuncusu anketi henüz başlamadı.</string>
+    <string name="potd_not_eligible">Bu tura katılma hakkın yok.</string>
+    <string name="potd_participants_title">POTD Katılımcıları</string>
+    <string name="potd_participants_desc">Bu turda Günün Oyuncusunu kimin seçebileceğini belirle.</string>
+    <string name="potd_start_loading">Başlatılıyor…</string>
+    <string name="potd_start_button">POTD turunu başlat (180s)</string>
+    <string name="potd_vote_instruction">Günün en iyi oyuncusunu seç (kendini seçemezsin).</string>
+    <string name="potd_vote_submit_loading">Kaydediliyor…</string>
+    <string name="potd_vote_submit_button">Oyu gönder</string>
+
+    <!-- Availability -->
+    <string name="availability_title">Buluşma Noktası</string>
+    <string name="availability_host_hint">Host olarak takım içi bir müsaitlik anketi başlatırsın. Anket, push bildirimi aracılığıyla tüm üyelere otomatik olarak gönderilir.</string>
+    <string name="timepicker_screen_title">Saat</string>
+    <string name="date_picker_screen_title">Tarih</string>
+    <string name="summary_screen_voting_availability_title">Özet</string>
+    <string name="availability_join">Oynamak ister misin?</string>
+    <string name="availability_submit_yes">Evet</string>
+    <string name="availability_submit_no">Hayır</string>
+    <string name="availability_submit_vote">Oyumu kullan</string>
+    <string name="availability_voted_yes">Katılacağını onayladın!</string>
+    <string name="availability_voted_no">Katılmayacağını belirledin</string>
+    <string name="availability_results">Oyuncu katılımı %1$s:</string>
+    <string name="availability_yes_players">Katılacaklar:</string>
+    <string name="availability_no_players">Katılmayacaklar:</string>
+    <string name="availability_pending_players">Henüz oy kullanmayanlar:</string>
+    <string name="availability_no_pending_votes">Seçili tüm oyuncular zaten oy kullandı.</string>
+    <string name="availability_no_active">Henüz bir maç günü belirlenmedi.</string>
+    <string name="availability_end_as_host">Anketi bitir</string>
+
+    <!-- Summary -->
+    <string name="summary_title">Değerlendirme Özeti</string>
+    <string name="summary_loading">Sonuçlar yükleniyor…</string>
+    <string name="summary_empty_title">Henüz değerlendirme yok.</string>
+    <string name="summary_empty_desc">Oylar kullanıldıktan sonra sonuçlar burada görünecek.</string>
+    <string name="summary_info">Her oyuncunun kaç kez değerlendirildiğini ve mevcut ortalamasını görebilirsin.</string>
+    <string name="summary_potd_title">Günün Oyuncusu</string>
+    <string name="summary_potd_none">Henüz kazanan belirlenmedi</string>
+    <string name="summary_votes_label">OY: %1$d</string>
+
+    <!-- Club Stats -->
+    <string name="club_stats_loading">Resmi Pro Club istatistikleri yükleniyor…</string>
+    <string name="club_stats_unavailable_title">Canlı istatistikler şu an kullanılamıyor.</string>
+    <string name="club_stats_unavailable_desc">EA, resmi olmayan bir Clubs uç noktası sunmaktadır; ancak doğrudan uygulama erişimlerini zaman zaman 403 hatasıyla engellemektedir. Stabil canlı veriler için küçük bir proxy/backend servisi en güvenilir çözüm olacaktır.</string>
+    <string name="club_stats_overview">EA Sports FC Clubs'tan kulüp geçmişinin genel özeti.</string>
+    <string name="club_stats_stat_matches">Maçlar</string>
+    <string name="club_stats_stat_wins">Galibiyetler</string>
+    <string name="club_stats_stat_draws">Beraberlikler</string>
+    <string name="club_stats_stat_losses">Mağlubiyetler</string>
+    <string name="club_stats_recent_results_title">Son 5 sonuç</string>
+    <string name="club_stats_recent_results_empty">Son sonuçlar şu an mevcut değil.</string>
+    <string name="club_stats_players_title">Oyuncu listesi</string>
+    <string name="club_stats_players_empty">Oyuncu adları şu an mevcut değil.</string>
+    <string name="club_stats_chart_empty">Pasta grafik için henüz yeterli veri yok.</string>
+    <string name="club_stats_chart_title">İstatistikler</string>
+
+    <!-- Player Details / Ratings -->
+    <string name="player_detail_subtitle">FC 26 Pro Clubs oyuncu istatistikleri</string>
+    <string name="player_detail_no_stats">%1$s için istatistik verisi mevcut değil.</string>
+    <string name="player_detail_matches_total">Toplam maç</string>
+    <string name="player_detail_goals">Goller</string>
+    <string name="player_detail_assists">Asistler</string>
+    <string name="player_ratings_overview">Genel Bakış</string>
+    <string name="player_ratings_matches">Maçlar</string>
+    <string name="player_ratings_trend">Trend</string>
+    <string name="player_ratings_potd">Günün Oyuncusu</string>
+    <string name="player_ratings_potd_subtitle">Kazanılan unvanlar</string>
+    <string name="player_ratings_last_match">Son maçtaki puanın</string>
+    <string name="player_ratings_no_data">Veri yok</string>
+    <string name="player_ratings_chart_title">Ankete göre değerlendirme geçmişin (ortalama)</string>
+    <string name="player_ratings_match_average">MAÇ ORTALAMANIZ</string>
+    <string name="player_ratings_individual_votes">Bireysel oylar (anonim)</string>
+    <string name="player_ratings_no_poll_values">Anket değeri mevcut değil.</string>
+    <string name="player_ratings_invalid_info_title">Gri değerlendirmeler hakkında</string>
+    <string name="player_ratings_invalid_info_message">Gri olan değerlendirme değerleri ortalama hesabına dahil edilmez.</string>
+
+    <!-- Accessibility -->
+    <string name="a11y_home">Ana Sayfa</string>
+    <string name="a11y_summary">Özet</string>
+    <string name="a11y_ofc">OFC</string>
+    <string name="a11y_availability">Müsaitlik</string>
+    <string name="a11y_selected">Seçildi</string>
+
+    <!-- Preview -->
+    <string name="preview_primary_button">Birincil Düğme</string>
+</resources>
+
