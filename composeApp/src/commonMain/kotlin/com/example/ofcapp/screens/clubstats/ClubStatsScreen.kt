@@ -211,7 +211,6 @@ private fun RecentResultsSection(results: List<String>) {
     }
 
     Surface(
-        modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -269,7 +268,7 @@ private fun ClubPlayersSection(
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .padding(DimensionsImplementation.spacing.spacingXS),
+            .padding (bottom = DimensionsImplementation.spacing.spacingS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -329,9 +328,7 @@ private fun WinDrawLossPieChart(
         fontWeight = FontWeight.SemiBold,
     )
     Surface(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(DimensionsImplementation.spacing.spacingXS),
+        modifier = Modifier.fillMaxSize() ,
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
