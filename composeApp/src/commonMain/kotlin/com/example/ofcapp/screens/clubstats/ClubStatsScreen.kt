@@ -257,9 +257,7 @@ private fun ClubPlayersSection(
 
     Surface(
         modifier =
-        Modifier
-            .fillMaxWidth()
-            .padding(DimensionsImplementation.spacing.spacingXS),
+        Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -319,9 +317,7 @@ private fun WinDrawLossPieChart(
         fontWeight = FontWeight.SemiBold,
     )
     Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(DimensionsImplementation.spacing.spacingXS),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
