@@ -1,5 +1,8 @@
 package com.example.ofcapp.application
 
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -64,6 +67,7 @@ import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdAction
+import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.isDesktop
 import com.example.ofcapp.screens.availability.AvailabilityAction
@@ -468,7 +472,7 @@ private fun MainTabs(
                                         potdState.actionState.action == PotdAction.END_POTD
                                 if (potdState.isCurrentUserHost && potdState.isVotingActive) {
                                     TextButton(
-                                        onClick = { potdViewModel.onEvent(com.example.ofcapp.firebase.PotdEvent.EndPotdAsHost) },
+                                        onClick = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },
                                         enabled = !isEndLoading,
                                     ) {
                                         Text(stringResource(Res.string.poll_end_action))
@@ -688,6 +692,8 @@ private fun HomeTabNavigation(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
             onBack = { backStack.removeLastOrNull() },
+            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
+            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
         )
     }
 }
@@ -734,6 +740,8 @@ private fun SummaryTabNavigation(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
             onBack = { backStack.removeLastOrNull() },
+            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
+            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
         )
     }
 }
@@ -776,6 +784,8 @@ private fun ClubStatsTabNavigation(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
             onBack = { backStack.removeLastOrNull() },
+            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
+            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
         )
     }
 }
@@ -862,6 +872,8 @@ private fun AvailabilityTabNavigation(
             onBack = {
                 if (backStack.size > 1) backStack.removeLastOrNull()
             },
+            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
+            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
         )
     }
 }
