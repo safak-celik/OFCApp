@@ -26,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -45,7 +44,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
@@ -64,7 +62,6 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit,
 ) {
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
     var clubExpanded by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     var clubDropdownAnchorWidthPx by remember { mutableStateOf(0) }
@@ -72,8 +69,7 @@ fun LoginScreen(
     val density = LocalDensity.current
 
     LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
+        state.errorMessage?.let {
             viewModel.onEvent(LoginEvent.ConsumeError)
         }
     }
@@ -86,7 +82,6 @@ fun LoginScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { padding ->
         Column(
             modifier =

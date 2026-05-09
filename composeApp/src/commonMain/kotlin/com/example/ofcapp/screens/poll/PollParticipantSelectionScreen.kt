@@ -26,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,7 +38,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
@@ -65,7 +63,6 @@ fun PollParticipantSelectionScreen(
     viewModel: PollViewModel,
 ) {
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
     val isStartLoading =
         state.actionState is PollActionState.Loading &&
             state.actionState.action == PollAction.START_POLL
@@ -81,7 +78,6 @@ fun PollParticipantSelectionScreen(
 
             is PollActionState.Failure -> {
                 if (actionState.action == PollAction.START_POLL) {
-                    snackbarHostState.showSnackbar(actionState.message)
                     viewModel.onEvent(PollEvent.ConsumeActionState)
                 }
             }
@@ -155,11 +151,6 @@ fun PollParticipantSelectionScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-
-        AppSnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
     }
 }
 

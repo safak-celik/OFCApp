@@ -4,8 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -42,23 +44,35 @@ fun BottomSheet(
         }
     }
 
+    val sheetBackgroundColor = MaterialTheme.colorScheme.surface
+
     ModalBottomSheet(
         onDismissRequest = { dismissWithAnimation() },
         sheetState = bottomSheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = sheetBackgroundColor,
         tonalElevation = 32.dp,
         scrimColor = Color.Black.copy(alpha = 0.32f),
+        dragHandle = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(sheetBackgroundColor),
+                contentAlignment = Alignment.Center,
+            ) {
+                BottomSheetDefaults.DragHandle()
+            }
+        },
     ) {
         LazyColumn(
             modifier =
-            Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(
-                    start = DimensionsImplementation.spacing.spacingS,
-                    end = DimensionsImplementation.spacing.spacingS,
-                    bottom = DimensionsImplementation.spacing.spacingS,
-                ),
+                Modifier
+                    .fillMaxWidth()
+                    .background(sheetBackgroundColor)
+                    .padding(
+                        start = DimensionsImplementation.spacing.spacingS,
+                        end = DimensionsImplementation.spacing.spacingS,
+                        bottom = DimensionsImplementation.spacing.spacingS,
+                    ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
             item {

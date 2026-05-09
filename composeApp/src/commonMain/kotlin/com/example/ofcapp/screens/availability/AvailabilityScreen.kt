@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -42,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -78,7 +76,6 @@ fun AvailabilityScreen(
     onNavigateToStartSetup: () -> Unit = {},
 ) {
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
     var hideVoteCard by remember(state.currentRoundId) { mutableStateOf(false) }
     var renderHostStartCard by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
     var hostStartCardVisible by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
@@ -89,7 +86,6 @@ fun AvailabilityScreen(
     LaunchedEffect(state.actionState) {
         when (val action = state.actionState) {
             is AvailabilityActionState.Failure -> {
-                snackbarHostState.showSnackbar(action.message)
                 viewModel.onEvent(AvailabilityEvent.ConsumeActionState)
             }
 
@@ -228,11 +224,6 @@ fun AvailabilityScreen(
                 }
             }
         }
-
-        AppSnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
     }
 }
 

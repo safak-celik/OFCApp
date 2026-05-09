@@ -40,7 +40,6 @@ class SurveyScreenViewModel(
             is SurveyScreenEvent.OnRatingChanged -> updateRating(event.playerName, event.rating)
             SurveyScreenEvent.SubmitRatings -> submitRatings()
             SurveyScreenEvent.EndPollAsHost -> endPollAsHost()
-            SurveyScreenEvent.ConsumeSnackbarMessage -> updateState { copy(snackbarMessage = null) }
             SurveyScreenEvent.ConsumeNavigationTarget -> updateState { copy(navigationTarget = null) }
         }
     }
@@ -161,7 +160,6 @@ class SurveyScreenViewModel(
                                     } else {
                                         currentRatings.filterKeys { key -> key in validNames }
                                     },
-                                    snackbarMessage = null,
                                 )
                             }
                             resolveHasUserVoted()
@@ -188,12 +186,11 @@ class SurveyScreenViewModel(
                             countdownJob?.cancel()
                         }
                     }
-                    .onFailure { throwable ->
+                    .onFailure {
                         updateState {
                             copy(
                                 isSubmitLoading = false,
                                 isEndLoading = false,
-                                snackbarMessage = throwable.message ?: "Unbekannter Fehler",
                             )
                         }
                     }
@@ -221,7 +218,6 @@ class SurveyScreenViewModel(
                             copy(
                                 hasUserVoted = true,
                                 isVoteStatusResolved = true,
-                                snackbarMessage = "Vote-Status konnte nicht geladen werden.",
                             )
                         }
                     }
@@ -249,7 +245,7 @@ class SurveyScreenViewModel(
                         }
 
                         if (state.isCurrentUserHost) {
-                            endPollAsHost(autoTriggered = true)
+                            endPollAsHost()
                         }
                         break
                     }
@@ -262,37 +258,26 @@ class SurveyScreenViewModel(
             updateState {
                 copy(
                     isSubmitLoading = false,
-                    snackbarMessage = "Die Abstimmungszeit ist abgelaufen. Nicht abgesendete Bewertungen zählen nicht.",
                 )
             }
             return
         }
 
         if (!state.isVoteStatusResolved) {
-            updateState {
-                copy(snackbarMessage = "Vote-Status wird noch geladen. Bitte kurz warten.")
-            }
             return
         }
 
         if (state.isVotingActive && state.hasUserVoted) {
-            updateState {
-                copy(snackbarMessage = "Du hast bereits abgestimmt. Bitte warte bis der Timer abgelaufen ist.")
-            }
             return
         }
 
         if (state.isVotingActive && !state.isCurrentUserEligibleForCurrentPoll) {
-            updateState {
-                copy(snackbarMessage = "Du bist für diese Umfrage nicht freigeschaltet.")
-            }
             return
         }
 
         updateState {
             copy(
                 isSubmitLoading = true,
-                snackbarMessage = null,
             )
         }
 
@@ -305,7 +290,6 @@ class SurveyScreenViewModel(
                 updateState {
                     copy(
                         isSubmitLoading = false,
-                        snackbarMessage = "Bitte bewerte mindestens einen anderen Spieler.",
                     )
                 }
                 return@launch
@@ -319,34 +303,28 @@ class SurveyScreenViewModel(
                             hasUserVoted = true,
                             isVoteStatusResolved = true,
                             isSubmitLoading = false,
-                            snackbarMessage = "Bewertungen gespeichert",
                             navigationTarget = SurveyNavigationTarget.SUMMARY_SCREEN,
                         )
                     }
                 }
-                .onFailure { throwable ->
+                .onFailure {
                     updateState {
                         copy(
                             isSubmitLoading = false,
-                            snackbarMessage = throwable.message ?: "Bewertungen konnten nicht gespeichert werden.",
                         )
                     }
                 }
         }
     }
 
-    private fun endPollAsHost(autoTriggered: Boolean = false) {
+    private fun endPollAsHost() {
         if (!state.isCurrentUserHost) {
-            updateState {
-                copy(snackbarMessage = "Nur der Host darf die Umfrage beenden.")
-            }
             return
         }
 
         updateState {
             copy(
                 isEndLoading = true,
-                snackbarMessage = null,
             )
         }
 
@@ -357,16 +335,14 @@ class SurveyScreenViewModel(
                     updateState {
                         copy(
                             isEndLoading = false,
-                            snackbarMessage = if (autoTriggered) null else "Umfrage beendet",
                             navigationTarget = SurveyNavigationTarget.SUMMARY_SCREEN,
                         )
                     }
                 }
-                .onFailure { throwable ->
+                .onFailure {
                     updateState {
                         copy(
                             isEndLoading = false,
-                            snackbarMessage = throwable.message ?: "Umfrage konnte nicht beendet werden.",
                         )
                     }
                 }

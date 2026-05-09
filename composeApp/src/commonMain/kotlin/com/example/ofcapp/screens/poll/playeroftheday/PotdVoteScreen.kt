@@ -24,19 +24,16 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdAction
@@ -47,7 +44,6 @@ import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
-import ofcapp.composeapp.generated.resources.potd_snackbar_ended
 import ofcapp.composeapp.generated.resources.potd_vote_instruction
 import ofcapp.composeapp.generated.resources.potd_vote_submit_button
 import ofcapp.composeapp.generated.resources.potd_vote_submit_loading
@@ -61,8 +57,6 @@ fun PotdVoteScreen(
     val state = viewModel.state
     val isDark = isSystemInDarkTheme()
     val selectedCandidate = state.selectedCandidate
-    val snackbarHostState = remember { SnackbarHostState() }
-    val endedMessage = stringResource(Res.string.potd_snackbar_ended)
 
     val isSubmitLoading =
         state.actionState is PotdActionState.Loading &&
@@ -80,7 +74,6 @@ fun PotdVoteScreen(
                     }
 
                     PotdAction.END_POTD -> {
-                        snackbarHostState.showSnackbar(endedMessage)
                         viewModel.onEvent(PotdEvent.ConsumeActionState)
                     }
 
@@ -93,7 +86,6 @@ fun PotdVoteScreen(
                     PotdAction.SUBMIT_VOTE,
                     PotdAction.END_POTD,
                     -> {
-                        snackbarHostState.showSnackbar(actionState.message)
                         viewModel.onEvent(PotdEvent.ConsumeActionState)
                     }
 
@@ -168,11 +160,6 @@ fun PotdVoteScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-
-        AppSnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
     }
 }
 

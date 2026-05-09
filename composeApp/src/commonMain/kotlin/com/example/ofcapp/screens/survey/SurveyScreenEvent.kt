@@ -9,7 +9,6 @@ sealed interface SurveyScreenEvent : BaseEvent {
 
     data object EndPollAsHost : SurveyScreenEvent
 
-    data object ConsumeSnackbarMessage : SurveyScreenEvent
 
     data object ConsumeNavigationTarget : SurveyScreenEvent
 }

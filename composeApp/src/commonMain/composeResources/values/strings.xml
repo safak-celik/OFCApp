@@ -44,9 +44,6 @@
     <string name="poll_submit_success_title">Deine Bewertungen wurden erfolgreich übermittelt</string>
     <string name="poll_submit_wait_desc">Die aktuelle Umfrage läuft noch %1$d Sekunden.</string>
     <string name="poll_submit_wait_button_cancel_voting">Umfrage Beenden</string>
-    <string name="poll_snackbar_saved">Bewertung erfolgreich gespeichert</string>
-    <string name="poll_snackbar_ended">Umfrage beendet</string>
-    <string name="poll_snackbar_reset">Alle Bewertungen wurden gelöscht</string>
     <string name="poll_host_mode_active">Host-Modus aktiv</string>
     <string name="poll_host_description">Als Host kannst du eine Umfrage starten. Danach bewerten sich die Teilnehmer gegenseitig, und du behältst den Ablauf im Blick.</string>
     <string name="poll_open_participant_selection">Teilnehmer wählen &amp; Runde starten</string>
@@ -63,8 +60,6 @@
 
     <!-- Player Of The Day -->
     <string name="potd_title">Player of the Day</string>
-    <string name="potd_snackbar_saved">Deine Stimme wurde gespeichert.</string>
-    <string name="potd_snackbar_ended">Player-of-the-Day-Umfrage beendet.</string>
     <string name="potd_start_desc">Starte eine neue Runde für den Player of the Day.</string>
     <string name="potd_participants_selected_count">Teilnehmer ausgewählt: %1$d/%2$d</string>
     <string name="potd_select_start_button">Teilnehmer wählen &amp; starten</string>

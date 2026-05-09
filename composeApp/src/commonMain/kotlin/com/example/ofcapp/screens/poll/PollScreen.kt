@@ -8,17 +8,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollActionState
@@ -29,9 +26,6 @@ import ofcapp.composeapp.generated.resources.common_loading_check_host
 import ofcapp.composeapp.generated.resources.common_loading_check_vote_status
 import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
 import ofcapp.composeapp.generated.resources.poll_not_eligible_title
-import ofcapp.composeapp.generated.resources.poll_snackbar_ended
-import ofcapp.composeapp.generated.resources.poll_snackbar_reset
-import ofcapp.composeapp.generated.resources.poll_snackbar_saved
 import ofcapp.composeapp.generated.resources.poll_wait_host_desc
 import ofcapp.composeapp.generated.resources.poll_wait_host_title
 import org.jetbrains.compose.resources.stringResource
@@ -43,38 +37,18 @@ fun PollScreen(
     viewModel: PollViewModel,
 ) {
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
-    val savedMessage = stringResource(Res.string.poll_snackbar_saved)
-    val endedMessage = stringResource(Res.string.poll_snackbar_ended)
-    val resetMessage = stringResource(Res.string.poll_snackbar_reset)
 
     val isResetLoading =
         state.actionState is PollActionState.Loading &&
             state.actionState.action == PollAction.RESET_RATINGS
 
     LaunchedEffect(state.actionState) {
-        when (val actionState = state.actionState) {
+        when (state.actionState) {
             is PollActionState.Success -> {
-                when (actionState.action) {
-                    PollAction.SUBMIT_RATINGS -> {
-                        snackbarHostState.showSnackbar(savedMessage)
-                    }
-
-                    PollAction.END_POLL -> {
-                        snackbarHostState.showSnackbar(endedMessage)
-                    }
-
-                    PollAction.RESET_RATINGS -> {
-                        snackbarHostState.showSnackbar(resetMessage)
-                    }
-
-                    else -> Unit
-                }
                 viewModel.onEvent(PollEvent.ConsumeActionState)
             }
 
             is PollActionState.Failure -> {
-                snackbarHostState.showSnackbar(actionState.message)
                 viewModel.onEvent(PollEvent.ConsumeActionState)
             }
 
@@ -145,10 +119,6 @@ fun PollScreen(
             }
         }
 
-        AppSnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
     }
 }
 

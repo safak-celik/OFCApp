@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -47,14 +45,6 @@ fun SurveyScreen(
     viewModel: SurveyScreenViewModel,
 ) {
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(state.snackbarMessage) {
-        state.snackbarMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
-            viewModel.onEvent(SurveyScreenEvent.ConsumeSnackbarMessage)
-        }
-    }
 
     LaunchedEffect(state.navigationTarget) {
         if (state.navigationTarget != null) {
@@ -63,33 +53,26 @@ fun SurveyScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier =
-            Modifier
-                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
-        ) {
-            if (!state.isCurrentUserEligibleForCurrentPoll) {
-                NotAllowedToParticipateComponent()
-            } else {
-                SurveyComponent(
-                    state = viewModel.state,
-                    onSubmit = {
-                        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
-                    },
-                    onRatingChanged = { playerName, newRating ->
-                        viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
-                    },
-                )
-            }
+    Column(
+        modifier =
+        Modifier
+            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
+    ) {
+        if (!state.isCurrentUserEligibleForCurrentPoll) {
+            NotAllowedToParticipateComponent()
+        } else {
+            SurveyComponent(
+                state = viewModel.state,
+                onSubmit = {
+                    viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+                },
+                onRatingChanged = { playerName, newRating ->
+                    viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
+                },
+            )
         }
-
-        AppSnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
     }
 }
 

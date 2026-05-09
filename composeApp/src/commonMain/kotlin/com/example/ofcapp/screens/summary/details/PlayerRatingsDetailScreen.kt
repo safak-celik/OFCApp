@@ -36,7 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -61,7 +60,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isDesktop
@@ -95,7 +93,6 @@ private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20, 30, 50, 100)
 @Composable
 fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
 
     val latestEntry =
         state.monthGroups
@@ -105,8 +102,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
     val allEntries = state.monthGroups.flatMap { it.entries }
 
     LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let { message ->
-            snackbarHostState.showSnackbar(message)
+        state.errorMessage?.let {
             viewModel.onEvent(PlayerRatingsDetailScreenEvent.ConsumeErrorMessage)
         }
     }
@@ -199,11 +195,6 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                 }
             }
         }
-
-        AppSnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
     }
     if (state.showInfoInvalidBottomSheet) {
         BottomSheet(
