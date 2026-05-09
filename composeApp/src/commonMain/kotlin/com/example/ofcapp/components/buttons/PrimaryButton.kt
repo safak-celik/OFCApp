@@ -3,13 +3,16 @@ package com.example.ofcapp.components.buttons
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.application.DesktopScreenSize.DESKTOP_BUTTON_SIZE_WIDTH
 import com.example.ofcapp.isDesktop
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.preview_primary_button
 import org.jetbrains.compose.resources.stringResource
@@ -22,22 +25,23 @@ fun PrimaryButton(
     onClick: () -> Unit,
 ) {
     val isDesktopTarget = remember { isDesktop() }
+    val isDark = isSystemInDarkTheme()
     Box(
         modifier =
-            if (isDesktopTarget) {
-                Modifier
-                    .fillMaxWidth(DESKTOP_BUTTON_SIZE_WIDTH)
-            } else {
-                Modifier.wrapContentSize()
-            },
+        if (isDesktopTarget) {
+            Modifier
+                .fillMaxWidth(DESKTOP_BUTTON_SIZE_WIDTH)
+        } else {
+            Modifier.wrapContentSize()
+        },
     ) {
         val buttonColors =
             ButtonColors(
-                contentColor = Color.Black,
-                backgroundColor = Color(0xFF81C784),
-                disabledContentColor = Color.Black,
-                disabledBackgroundColor = Color.LightGray,
-                pressedBackgroundColor = Color(0xFFA5D6A7),
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                backgroundColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreen,
+                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                disabledBackgroundColor = if (isDark) Color(0xFF424242) else Color.LightGray,
+                pressedBackgroundColor = AppColors.PrimaryGreenDark,
             )
         BasicButton(
             modifier = modifier,

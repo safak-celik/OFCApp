@@ -34,8 +34,11 @@ data class PlayerRatingsMonthGroupUi(
     val sortOrder: Int,
 )
 
-data class PlayerRatingsDetailViewState(
-    val playerName: String,
+/**
+ * Aggregierte Bewertungsstatistiken für den Spieler.
+ * Fasst alle zählerischen Metriken zusammen.
+ */
+data class RatingsStatistics(
     val ratingCount: Int,
     val validRatingCount: Int,
     val invalidRatingCount: Int,
@@ -43,6 +46,25 @@ data class PlayerRatingsDetailViewState(
     val potdTitleCount: Int,
     val averageRatingOverall: Double,
     val trend: PlayerTrendDirection?,
+) {
+    companion object {
+        fun empty(): RatingsStatistics {
+            return RatingsStatistics(
+                ratingCount = 0,
+                validRatingCount = 0,
+                invalidRatingCount = 0,
+                pollCount = 0,
+                potdTitleCount = 0,
+                averageRatingOverall = 0.0,
+                trend = null,
+            )
+        }
+    }
+}
+
+data class PlayerRatingsDetailViewState(
+    val playerName: String,
+    val statistics: RatingsStatistics,
     val monthGroups: List<PlayerRatingsMonthGroupUi>,
     val isLoading: Boolean,
     val errorMessage: String?,
@@ -52,13 +74,7 @@ data class PlayerRatingsDetailViewState(
         fun empty(playerName: String = ""): PlayerRatingsDetailViewState {
             return PlayerRatingsDetailViewState(
                 playerName = playerName,
-                ratingCount = 0,
-                validRatingCount = 0,
-                invalidRatingCount = 0,
-                pollCount = 0,
-                potdTitleCount = 0,
-                averageRatingOverall = 0.0,
-                trend = null,
+                statistics = RatingsStatistics.empty(),
                 monthGroups = emptyList(),
                 isLoading = false,
                 errorMessage = null,

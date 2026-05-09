@@ -29,12 +29,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PlayerSummary
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_votes_label
 import org.jetbrains.compose.resources.stringResource
@@ -67,9 +67,9 @@ fun PlayerSummaryBar(
     // Deine neuen sanften Farben nutzen
     val barColor =
         when {
-            summary.averageRating < 5.0 -> Color(0xFFEF5350) // Sanftes Rot
-            summary.averageRating < 7.9 -> Color(0xFFFFA726) // Sanftes Orange
-            else -> Color(0xFF66BB6A) // Sanftes Grün
+            summary.averageRating < 5.0 -> AppColors.ErrorRed // Sanftes Rot
+            summary.averageRating < 7.9 -> AppColors.WarningOrange // Sanftes Orange
+            else -> AppColors.PrimaryGreen // Sanftes Grün
         }
 
     val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
@@ -81,7 +81,7 @@ fun PlayerSummaryBar(
             .padding(vertical = DimensionsImplementation.spacing.spacing3XS)
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
         border = if (isHighlighted) BorderStroke(2.dp, barColor) else null,
     ) {
@@ -118,7 +118,7 @@ fun PlayerSummaryBar(
                     Text(
                         text = stringResource(Res.string.summary_votes_label, summary.ratingCount),
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.Gray,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -132,7 +132,7 @@ fun PlayerSummaryBar(
                     .fillMaxWidth()
                     .height(DimensionsImplementation.spacing.spacingXS)
                     .clip(CircleShape)
-                    .background(Color.LightGray.copy(alpha = 0.3f)),
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
             ) {
                 // Der eigentliche Fortschritt mit Gradient
                 Box(

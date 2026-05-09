@@ -26,7 +26,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -38,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
@@ -47,8 +45,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_locked_seconds
 import ofcapp.composeapp.generated.resources.login_password_label
@@ -85,15 +85,14 @@ fun LoginScreen(
     }
 
     Scaffold(
-        containerColor = Color.White,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { AppSnackbarHost(hostState = snackbarHostState) },
     ) { padding ->
         Column(
             modifier =
             Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .padding(DimensionsImplementation.spacing.spacingS),
+                .padding(padding),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top,
         ) {
@@ -112,10 +111,10 @@ fun LoginScreen(
                 OutlinedTextField(
                     colors =
                     TextFieldDefaults.colors(
-                        focusedIndicatorColor = Color(0xFF3F8F41),
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White,
-                        focusedLabelColor = Color(0xFF3F8F41),
+                        focusedIndicatorColor = AppColors.PrimaryGreenDark,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedLabelColor = AppColors.PrimaryGreenDark,
                     ),
                     shape = RoundedCornerShape(12.dp),
                     value = state.selectedClub?.displayName.orEmpty(),
@@ -139,7 +138,7 @@ fun LoginScreen(
 
                 DropdownMenu(
                     expanded = clubExpanded,
-                    containerColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(12.dp),
                     onDismissRequest = { clubExpanded = false },
                     modifier =
@@ -162,7 +161,7 @@ fun LoginScreen(
                                 Text(
                                     text = club.displayName,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = if (isSelected) Color(0xFF3F8F41) else Color.Black,
+                                    color = if (isSelected) AppColors.PrimaryGreenDark else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
                                 )
@@ -172,7 +171,7 @@ fun LoginScreen(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = null,
-                                        tint = Color(0xFF3F8F41),
+                                        tint = AppColors.PrimaryGreenDark,
                                     )
                                 }
                             },
@@ -206,10 +205,10 @@ fun LoginScreen(
                 OutlinedTextField(
                     colors =
                     TextFieldDefaults.colors(
-                        focusedIndicatorColor = Color(0xFF3F8F41),
-                        focusedContainerColor = Color.White,
-                        unfocusedContainerColor = Color.White,
-                        focusedLabelColor = Color(0xFF3F8F41),
+                        focusedIndicatorColor = AppColors.PrimaryGreenDark,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedLabelColor = AppColors.PrimaryGreenDark,
                     ),
                     shape = RoundedCornerShape(12.dp),
                     value = state.selectedPlayer,
@@ -233,7 +232,7 @@ fun LoginScreen(
 
                 DropdownMenu(
                     expanded = expanded,
-                    containerColor = Color.White,
+                    containerColor = MaterialTheme.colorScheme.surface,
                     onDismissRequest = { expanded = false },
                     modifier =
                     Modifier
@@ -256,7 +255,7 @@ fun LoginScreen(
                                 Text(
                                     text = player,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = if (isSelected) Color(0xFF3F8F41) else Color.Black,
+                                    color = if (isSelected) AppColors.PrimaryGreenDark else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
                                 )
@@ -266,7 +265,7 @@ fun LoginScreen(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = null,
-                                        tint = Color(0xFF3F8F41),
+                                        tint = AppColors.PrimaryGreenDark,
                                     )
                                 }
                             },
@@ -304,10 +303,10 @@ fun LoginScreen(
                 modifier = Modifier.fillMaxWidth(),
                 colors =
                 TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color(0xFF3F8F41),
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White,
-                    focusedLabelColor = Color(0xFF3F8F41),
+                    focusedIndicatorColor = AppColors.PrimaryGreenDark,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedLabelColor = AppColors.PrimaryGreenDark,
                 ),
             )
 

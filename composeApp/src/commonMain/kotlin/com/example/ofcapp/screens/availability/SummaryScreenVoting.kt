@@ -6,37 +6,23 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.AppTextStyles
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
-import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.summary_screen_voting_availability_title
-import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -49,7 +35,6 @@ fun SummaryScreenVoting(
     isStartLoading: Boolean,
     onStartAvailability: () -> Unit,
     onStarted: () -> Unit,
-    onBack: () -> Unit,
     actionState: AvailabilityActionState,
     onConsumeActionState: () -> Unit,
 ) {
@@ -65,59 +50,32 @@ fun SummaryScreenVoting(
         }
     }
 
-    Scaffold(
-        containerColor = Color.White,
-        topBar = {
-            CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
-                title = { Text(stringResource(Res.string.summary_screen_voting_availability_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(DimensionsImplementation.spacing.spacingS),
-            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-            color = Color.White,
-            shadowElevation = DimensionsImplementation.spacing.spacing3XS,
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingM),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
-            ) {
-                Text(
-                    text = "Vereinbare für folgenden Zeitpunkt eine Umfrage",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                )
+    Column(
+        modifier =
+        Modifier
+            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
+    ) {
+        Text(
+            text = "Vereinbare für folgenden Zeitpunkt eine Umfrage",
+            style = AppTextStyles.titleMediumSemiBold(),
+            textAlign = TextAlign.Center,
+        )
 
-                Text(
-                    text = summaryLabel,
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.weight(1f))
+        Text(
+            text = summaryLabel,
+            style = AppTextStyles.titleLargeBold(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.weight(1f))
 
-                PrimaryButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    text = "Umfrage starten",
-                    onClick = onStartAvailability,
-                    enabled = !isStartLoading,
-                )
-            }
-        }
+        PrimaryButton(
+            modifier = Modifier.fillMaxWidth(),
+            text = "Umfrage starten",
+            onClick = onStartAvailability,
+            enabled = !isStartLoading,
+        )
     }
 }
 
@@ -155,6 +113,5 @@ private fun SummaryScreenVotingPreview() {
         onStarted = {},
         actionState = AvailabilityActionState.Idle,
         onConsumeActionState = {},
-        onBack = {},
     )
 }

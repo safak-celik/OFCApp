@@ -19,21 +19,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -44,10 +36,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
-import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.details.StatCard
+import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_chart_empty
 import ofcapp.composeapp.generated.resources.club_stats_chart_title
@@ -65,9 +58,7 @@ import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
 import org.jetbrains.compose.resources.stringResource
-import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProClubStatsScreen(
     onNavigateToPlayerDetails: (String) -> Unit,
@@ -83,26 +74,11 @@ fun ProClubStatsScreen(
         }
     }
 
-    Scaffold(
-        containerColor = Color.White,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            CenterAlignedTopAppBar(
-                colors =
-                    TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.White,
-                    ),
-                title = { Text(ActiveClub.current.displayName) },
-            )
-        },
-    ) { padding ->
+    Box(modifier = Modifier.fillMaxSize()) {
         when {
             state.isLoading && state.stats == null -> {
                 Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(padding),
+                    modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -114,11 +90,7 @@ fun ProClubStatsScreen(
 
             state.stats == null -> {
                 Column(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .padding(padding)
-                            .padding(DimensionsImplementation.spacing.spacingS),
+                    modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
@@ -143,20 +115,16 @@ fun ProClubStatsScreen(
 
             else -> {
                 val stats = state.stats
-                Surface(
-                    modifier = Modifier
+                Column(
+                    modifier =
+                    Modifier
                         .fillMaxSize()
-                        .padding(padding)
-                        .verticalScroll(rememberScrollState())
-                        .padding(DimensionsImplementation.spacing.spacingS),
-                    shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-                    color = Color.White,
-                    shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+                        .verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
                 ) {
                     Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(DimensionsImplementation.spacing.spacingS),
+                        modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
                     ) {
@@ -215,6 +183,11 @@ fun ProClubStatsScreen(
                 }
             }
         }
+
+        AppSnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 
@@ -238,21 +211,20 @@ private fun RecentResultsSection(results: List<String>) {
     }
 
     Surface(
-        modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             results.take(5).forEachIndexed { _, score ->
                 Row(
                     modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = DimensionsImplementation.spacing.spacingXS,
-                                vertical = DimensionsImplementation.spacing.spacingXS,
-                            ),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingXS,
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -262,50 +234,14 @@ private fun RecentResultsSection(results: List<String>) {
                         fontWeight = FontWeight.SemiBold,
                     )
                     Icon(
-                        imageVector = score.resultIcon(),
-                        contentDescription = null,
-                        tint = score.resultColor(),
-                    )
+                            imageVector = score.toMatchResult().resultIcon(),
+                            contentDescription = null,
+                            tint = score.toMatchResult().resultColor(),
+                        )
                 }
             }
         }
     }
-}
-
-
-private fun String.resultIcon() = when (toMatchResult()) {
-    MatchResult.WIN -> Icons.Default.Check
-    MatchResult.LOSS -> Icons.Default.Close
-    MatchResult.DRAW -> Icons.Default.Remove
-    MatchResult.UNKNOWN -> Icons.Default.Remove
-}
-
-private fun String.resultColor() = when (toMatchResult()) {
-    MatchResult.WIN -> Color(0xFF66BB6A)
-    MatchResult.LOSS -> Color(0xFFEF5350)
-    MatchResult.DRAW -> Color(0xFFFFA726)
-    MatchResult.UNKNOWN -> Color(0xFF9E9E9E)
-}
-
-private fun String.toMatchResult(): MatchResult {
-    val parts = split(":")
-    if (parts.size != 2) return MatchResult.UNKNOWN
-
-    val ownGoals = parts[0].trim().toIntOrNull() ?: return MatchResult.UNKNOWN
-    val opponentGoals = parts[1].trim().toIntOrNull() ?: return MatchResult.UNKNOWN
-
-    return when {
-        ownGoals > opponentGoals -> MatchResult.WIN
-        ownGoals < opponentGoals -> MatchResult.LOSS
-        else -> MatchResult.DRAW
-    }
-}
-
-private enum class MatchResult {
-    WIN,
-    DRAW,
-    LOSS,
-    UNKNOWN,
 }
 
 @Composable
@@ -332,9 +268,9 @@ private fun ClubPlayersSection(
     Surface(
         modifier = Modifier
             .fillMaxSize()
-            .padding(DimensionsImplementation.spacing.spacingXS),
+            .padding (bottom = DimensionsImplementation.spacing.spacingS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
@@ -343,13 +279,13 @@ private fun ClubPlayersSection(
             players.forEachIndexed { index, playerName ->
                 Row(
                     modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { onPlayerSelected(playerName) }
-                            .padding(
-                                horizontal = DimensionsImplementation.spacing.spacingXS,
-                                vertical = DimensionsImplementation.spacing.spacingXS,
-                            ),
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { onPlayerSelected(playerName) }
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingXS,
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -357,7 +293,7 @@ private fun ClubPlayersSection(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
-                        tint = Color.Black,
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
 
@@ -375,23 +311,14 @@ private fun WinDrawLossPieChart(
     draws: Int,
     losses: Int,
 ) {
-    val total = (wins + draws + losses).coerceAtLeast(0)
-    if (total == 0) {
+    val chartData = computePieChartData(wins, draws, losses)
+    if (chartData == null) {
         Text(
             text = stringResource(Res.string.club_stats_chart_empty),
             style = MaterialTheme.typography.bodyMedium,
         )
         return
     }
-
-    val winsSweep = 360f * wins.toFloat() / total.toFloat()
-    val drawsSweep = 360f * draws.toFloat() / total.toFloat()
-    val lossesSweep = 360f - winsSweep - drawsSweep
-
-    val winsPercent = ((wins.toDouble() / total.toDouble()) * 100.0).roundToInt()
-    val drawsPercent = ((draws.toDouble() / total.toDouble()) * 100.0).roundToInt()
-    val lossesPercent = 100 - winsPercent - drawsPercent
-
 
     Text(
         modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
@@ -401,13 +328,12 @@ private fun WinDrawLossPieChart(
         fontWeight = FontWeight.SemiBold,
     )
     Surface(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(DimensionsImplementation.spacing.spacingXS),
+        modifier = Modifier.fillMaxSize() ,
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
+        val neutralDrawColor = MaterialTheme.colorScheme.onSurface
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -416,48 +342,16 @@ private fun WinDrawLossPieChart(
         ) {
             Canvas(modifier = Modifier.size(170.dp)) {
                 var startAngle = -90f
-                drawArc(
-                    color = Color(0xFF66BB6A),
-                    startAngle = startAngle,
-                    sweepAngle = winsSweep,
-                    useCenter = true,
-                )
-                startAngle += winsSweep
-
-                drawArc(
-                    color = Color.Black,
-                    startAngle = startAngle,
-                    sweepAngle = drawsSweep,
-                    useCenter = true,
-                )
-                startAngle += drawsSweep
-
-                drawArc(
-                    color = Color(0xFFEF5350),
-                    startAngle = startAngle,
-                    sweepAngle = lossesSweep,
-                    useCenter = true,
-                )
+                drawArc(color = AppColors.PrimaryGreen, startAngle = startAngle, sweepAngle = chartData.winsSweep, useCenter = true)
+                startAngle += chartData.winsSweep
+                drawArc(color = neutralDrawColor, startAngle = startAngle, sweepAngle = chartData.drawsSweep, useCenter = true)
+                startAngle += chartData.drawsSweep
+                drawArc(color = AppColors.ErrorRed, startAngle = startAngle, sweepAngle = chartData.lossesSweep, useCenter = true)
             }
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-            StatsLegendItem(
-                label = stringResource(Res.string.club_stats_stat_wins),
-                count = wins,
-                percent = winsPercent,
-                color = Color(0xFF66BB6A),
-            )
-            StatsLegendItem(
-                label = stringResource(Res.string.club_stats_stat_draws),
-                count = draws,
-                percent = drawsPercent,
-                color = Color.Black,
-            )
-            StatsLegendItem(
-                label = stringResource(Res.string.club_stats_stat_losses),
-                count = losses,
-                percent = lossesPercent,
-                color = Color(0xFFEF5350),
-            )
+            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_wins), count = wins, percent = chartData.winsPercent, color = AppColors.PrimaryGreen)
+            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_draws), count = draws, percent = chartData.drawsPercent, color = neutralDrawColor)
+            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_losses), count = losses, percent = chartData.lossesPercent, color = AppColors.ErrorRed)
         }
     }
 }
@@ -471,19 +365,19 @@ private fun StatsLegendItem(
 ) {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacing3XS),
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacing3XS),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier =
-                    Modifier
-                        .size(DimensionsImplementation.spacing.spacingXS)
-                        .clip(MaterialTheme.shapes.small)
-                        .background(color),
+                Modifier
+                    .size(DimensionsImplementation.spacing.spacingXS)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(color),
             )
             Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
             Text(text = label, style = MaterialTheme.typography.bodyMedium)
@@ -505,7 +399,7 @@ fun StatsCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
@@ -526,6 +420,7 @@ fun StatsCard(
                 textAlign = TextAlign.Start,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }

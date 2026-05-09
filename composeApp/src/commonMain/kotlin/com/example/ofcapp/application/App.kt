@@ -16,12 +16,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -30,6 +34,8 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,7 +46,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
@@ -53,10 +58,14 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.application.DesktopScreenSize.DESKTOP_CONTENT_WIDTH_FRACTION
+import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigViewModel
+import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
+import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdViewModel
+import com.example.ofcapp.isDesktop
 import com.example.ofcapp.screens.availability.AvailabilityAction
 import com.example.ofcapp.screens.availability.AvailabilityActionState
 import com.example.ofcapp.screens.availability.AvailabilityEvent
@@ -84,7 +93,8 @@ import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
-import com.example.ofcapp.isDesktop
+import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTheme
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -93,11 +103,22 @@ import ofcapp.composeapp.generated.resources.a11y_availability
 import ofcapp.composeapp.generated.resources.a11y_home
 import ofcapp.composeapp.generated.resources.a11y_ofc
 import ofcapp.composeapp.generated.resources.a11y_summary
+import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
+import ofcapp.composeapp.generated.resources.availability_title
+import ofcapp.composeapp.generated.resources.date_picker_screen_title
 import ofcapp.composeapp.generated.resources.nav_tab_availability
 import ofcapp.composeapp.generated.resources.nav_tab_club_stats
 import ofcapp.composeapp.generated.resources.nav_tab_home
 import ofcapp.composeapp.generated.resources.nav_tab_summary
+import ofcapp.composeapp.generated.resources.poll_end_action
+import ofcapp.composeapp.generated.resources.poll_participant_selection_title
+import ofcapp.composeapp.generated.resources.poll_title
+import ofcapp.composeapp.generated.resources.potd_participants_title
+import ofcapp.composeapp.generated.resources.potd_title
+import ofcapp.composeapp.generated.resources.summary_screen_voting_availability_title
+import ofcapp.composeapp.generated.resources.summary_title
+import ofcapp.composeapp.generated.resources.timepicker_screen_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -207,18 +228,19 @@ private fun AppScreenContainer(
     val isDesktopTarget = remember { isDesktop() }
 
     Box(
-        modifier = modifier.fillMaxSize().background(Color.White),
+        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
         Box(
             modifier =
-                if (isDesktopTarget) {
-                    Modifier
-                        .fillMaxWidth(DESKTOP_CONTENT_WIDTH_FRACTION)
-                        .fillMaxHeight()
-                } else {
-                    Modifier.fillMaxSize()
-                },
+            if (isDesktopTarget) {
+                Modifier
+                    .fillMaxWidth(DESKTOP_CONTENT_WIDTH_FRACTION)
+                    .fillMaxHeight()
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+            } else {
+                Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp)
+            },
         ) {
             content()
         }
@@ -227,30 +249,32 @@ private fun AppScreenContainer(
 
 @Composable
 fun App(openAvailabilitySignal: Int = 0) {
-    val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
-    val appConfigState by appConfigViewModel.uiState.collectAsState()
+    AppTheme {
+        val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
+        val appConfigState by appConfigViewModel.uiState.collectAsState()
 
-    LaunchedEffect(Unit) {
-        appConfigViewModel.startMonitoringAppStatus()
-    }
-
-    if (appConfigState.isLoading) {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(stringResource(Res.string.app_session_loading))
-            }
+        LaunchedEffect(Unit) {
+            appConfigViewModel.startMonitoringAppStatus()
         }
-        return
-    }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        AppMainContent(openAvailabilitySignal = openAvailabilitySignal)
+        if (appConfigState.isLoading) {
+            Surface(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(stringResource(Res.string.app_session_loading))
+                }
+            }
+            return@AppTheme
+        }
 
-        if (!appConfigState.isAppActive) {
-            AppDisabledOverlay()
+        Box(modifier = Modifier.fillMaxSize()) {
+            AppMainContent(openAvailabilitySignal = openAvailabilitySignal)
+
+            if (!appConfigState.isAppActive) {
+                AppDisabledOverlay()
+            }
         }
     }
 }
@@ -296,7 +320,7 @@ private fun AppDisabledOverlay() {
         modifier =
         Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.surface)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -307,12 +331,13 @@ private fun AppDisabledOverlay() {
         Text(
             text = "Testzeitraum beendet",
             style = MaterialTheme.typography.headlineSmall,
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun MainTabs(
     loginViewModel: LoginViewModel,
     openAvailabilitySignal: Int = 0,
@@ -322,12 +347,47 @@ private fun MainTabs(
     val potdViewModel: PotdViewModel = rememberKoinGet()
     val availabilityViewModel: AvailabilityViewModel = rememberKoinGet()
     val availabilityState = availabilityViewModel.state
-    val hasPendingAvailabilityVote = availabilityState.isAvailabilityActive && !availabilityState.hasUserVoted
+    val hasPendingAvailabilityVote = availabilityState.votingStatus.isAvailabilityActive && !availabilityState.votingStatus.hasUserVoted
 
     val homeBackStack = rememberNavBackStack(nav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(nav3Config, SummaryScreenRoute)
     val clubStatsBackStack = rememberNavBackStack(nav3Config, ClubStatsRoute)
     val availabilityBackStack = rememberNavBackStack(nav3Config, AvailabilityScreenRoute)
+
+    val selectedBackStack =
+        when (selectedTabIndex) {
+            0 -> homeBackStack
+            1 -> summaryBackStack
+            2 -> availabilityBackStack
+            3 -> clubStatsBackStack
+            else -> homeBackStack
+        }
+    val currentRoute = selectedBackStack.lastOrNull() as? AppRoute
+    val showBackButton = selectedBackStack.size > 1
+    val title =
+        when (val route = currentRoute) {
+            HomeScreenRoute -> stringResource(Res.string.app_name_full)
+            PollScreenRoute,
+            PollVoteSubmittedWaitingScreenRoute,
+            SurveyScreenRoute,
+            -> stringResource(Res.string.poll_title)
+
+            PollParticipantSelectionRoute -> stringResource(Res.string.poll_participant_selection_title)
+            PotdScreenRoute,
+            PotdVoteRoute,
+            -> stringResource(Res.string.potd_title)
+
+            PotdParticipantSelectionRoute -> stringResource(Res.string.potd_participants_title)
+            SummaryScreenRoute -> stringResource(Res.string.summary_title)
+            is PlayerRatingsDetailRoute -> route.playerName
+            ClubStatsRoute -> ActiveClub.current.displayName
+            is OtisProClubPlayerDetailRoute -> route.playerName
+            AvailabilityScreenRoute -> stringResource(Res.string.availability_title)
+            AvailabilityDatePickerRoute -> stringResource(Res.string.date_picker_screen_title)
+            AvailabilityTimePickerRoute -> stringResource(Res.string.timepicker_screen_title)
+            AvailabilitySummaryRoute -> stringResource(Res.string.summary_screen_voting_availability_title)
+            null -> ""
+        }
 
     fun navigateToTabRoot(tabIndex: Int) {
         val tabRoot =
@@ -365,11 +425,68 @@ private fun MainTabs(
         }
     }
 
+    val appBackgroundColor = MaterialTheme.colorScheme.background
+
     Scaffold(
+        containerColor = appBackgroundColor,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        topBar = {
+            if (currentRoute != null) {
+                CenterAlignedTopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = appBackgroundColor),
+                    title = { Text(title) },
+                    navigationIcon = {
+                        if (showBackButton) {
+                            IconButton(onClick = { selectedBackStack.removeLastOrNull() }) {
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                            }
+                        }
+                    },
+                    actions = {
+                        when (currentRoute) {
+                            SurveyScreenRoute -> {
+                                val pollState = pollViewModel.state
+                                val isEndLoading =
+                                    pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
+                                        pollState.actionState.action == PollAction.END_POLL
+                                if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
+                                    TextButton(
+                                        onClick = { pollViewModel.onEvent(PollEvent.EndPollAsHost) },
+                                        enabled = !isEndLoading,
+                                    ) {
+                                        Text(stringResource(Res.string.poll_end_action))
+                                    }
+                                }
+                            }
+
+                            PotdScreenRoute,
+                            PotdVoteRoute,
+                            -> {
+                                val potdState = potdViewModel.state
+                                val isEndLoading =
+                                    potdState.actionState is com.example.ofcapp.firebase.PotdActionState.Loading &&
+                                        potdState.actionState.action == PotdAction.END_POTD
+                                if (potdState.isCurrentUserHost && potdState.isVotingActive) {
+                                    TextButton(
+                                        onClick = { potdViewModel.onEvent(com.example.ofcapp.firebase.PotdEvent.EndPotdAsHost) },
+                                        enabled = !isEndLoading,
+                                    ) {
+                                        Text(stringResource(Res.string.poll_end_action))
+                                    }
+                                }
+                            }
+
+                            else -> Unit
+                        }
+                    },
+                )
+            }
+        },
         bottomBar = {
+            val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val navBarContainerColor = if (isDark) MaterialTheme.colorScheme.surface else AppColors.PrimaryGreenContainer
             NavigationBar(
-                containerColor = Color(0xFFA5D6A7),
+                containerColor = navBarContainerColor,
                 windowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Bottom),
             ) {
                 AppTab.entries.forEachIndexed { index, tab ->
@@ -388,7 +505,7 @@ private fun MainTabs(
                                                 modifier =
                                                 Modifier
                                                     .size(10.dp)
-                                                    .background(Color(0xFF2196F3), CircleShape),
+                                                    .background(AppColors.AccentBlue, CircleShape),
                                             )
                                         }
                                     },
@@ -405,9 +522,9 @@ private fun MainTabs(
                         },
                         colors =
                         NavigationBarItemDefaults.colors(
-                            indicatorColor = Color.White,
-                            selectedIconColor = Color(0xFF66BB6A),
-                            selectedTextColor = Color.Black,
+                            indicatorColor = if (isDark) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
+                            selectedIconColor = if (isDark) AppColors.PrimaryGreenLight else AppColors.PrimaryGreen,
+                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
                         ),
                         label = {
                             Text(
@@ -491,10 +608,9 @@ private fun HomeTabNavigation(
             }
             entry<PollVoteSubmittedWaitingScreenRoute> {
                 PollVoteSubmittedWaitingScreen(
-                    onBack = { backStack.removeLastOrNull() },
-                    onCancelVoting = {},
+                    onCancelVoting = {pollViewModel.onEvent(PollEvent.EndPollAsHost) },
                     onNavigationToSummaryClick = { onNavigateToSummary() },
-                    time = pollViewModel.state.timeLeftSeconds,
+                    time = pollViewModel.state.votingStatus.timeLeftSeconds,
                     isHostUser = pollViewModel.state.isCurrentUserHost,
                 )
             }
@@ -507,7 +623,6 @@ private fun HomeTabNavigation(
 
             entry<PollScreenRoute> {
                 PollScreen(
-                    onBack = { backStack.removeLastOrNull() },
                     onNavigateToParticipantSelection = {
                         backStack.add(PollParticipantSelectionRoute)
                     },
@@ -520,7 +635,6 @@ private fun HomeTabNavigation(
 
             entry<PollParticipantSelectionRoute> {
                 PollParticipantSelectionScreen(
-                    onBack = { backStack.removeLastOrNull() },
                     onPollStarted = {
                         backStack.add(SurveyScreenRoute)
                     },
@@ -531,10 +645,6 @@ private fun HomeTabNavigation(
             entry<SurveyScreenRoute> {
                 val surveyViewModel: SurveyScreenViewModel = rememberKoinGet()
                 SurveyScreen(
-                    onBack = {
-                        backStack.clear()
-                        backStack.add(HomeScreenRoute)
-                    },
                     onSubmitVoting = {
                         pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
                         backStack.clear()
@@ -547,7 +657,6 @@ private fun HomeTabNavigation(
 
             entry<PotdScreenRoute> {
                 PotdScreen(
-                    onBack = { backStack.removeLastOrNull() },
                     onNavigateToParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
                     onNavigateToVoteScreen = { backStack.add(PotdVoteRoute) },
                     viewModel = potdViewModel,
@@ -556,7 +665,6 @@ private fun HomeTabNavigation(
 
             entry<PotdParticipantSelectionRoute> {
                 PotdParticipantSelectionScreen(
-                    onBack = { backStack.removeLastOrNull() },
                     onPotdStarted = { backStack.add(PotdVoteRoute) },
                     viewModel = potdViewModel,
                 )
@@ -564,7 +672,6 @@ private fun HomeTabNavigation(
 
             entry<PotdVoteRoute> {
                 PotdVoteScreen(
-                    onBack = { backStack.removeLastOrNull() },
                     onNavigateToSummaryScreen = {
                         backStack.clear()
                         backStack.add(HomeScreenRoute)
@@ -615,7 +722,6 @@ private fun SummaryTabNavigation(
                 val detailViewModel: PlayerRatingsDetailViewModel =
                     rememberKoinGet(route.playerName)
                 PlayerRatingsDetailScreen(
-                    onBack = { backStack.removeLastOrNull() },
                     viewModel = detailViewModel,
                 )
             }
@@ -658,7 +764,6 @@ private fun ClubStatsTabNavigation(
                 val detailViewModel: PlayerDetailViewModel =
                     rememberKoinGet(route.playerName)
                 ClubPlayerDetailScreen(
-                    onBack = { backStack.removeLastOrNull() },
                     viewModel = detailViewModel,
                 )
             }
@@ -700,38 +805,36 @@ private fun AvailabilityTabNavigation(
             entry<AvailabilityDatePickerRoute> {
                 val state = availabilityViewModel.state
                 DatePickerScreen(
-                    initialDateMillis = state.selectedDateMillis,
+                    initialDateMillis = state.timeSelection.selectedDateMillis,
                     onNavigateToTimePickerScreen = {
                         backStack.add(AvailabilityTimePickerRoute)
                     },
                     onDateChanged = { utcDateMillis ->
                         availabilityViewModel.onEvent(AvailabilityEvent.SetDate(utcDateMillis))
                     },
-                    onBack = { backStack.removeLastOrNull() },
                 )
             }
 
             entry<AvailabilityTimePickerRoute> {
                 val state = availabilityViewModel.state
                 TimepickerScreen(
-                    initialHour = state.selectedHour,
-                    initialMinute = state.selectedMinute,
+                    initialHour = state.timeSelection.selectedHour,
+                    initialMinute = state.timeSelection.selectedMinute,
                     onNavigateToSummaryScreen = {
                         backStack.add(AvailabilitySummaryRoute)
                     },
                     onTimeChanged = { hour, minute ->
                         availabilityViewModel.onEvent(AvailabilityEvent.SetTime(hour, minute))
                     },
-                    onBack = { backStack.removeLastOrNull() },
                 )
             }
 
             entry<AvailabilitySummaryRoute> {
                 val state = availabilityViewModel.state
                 SummaryScreenVoting(
-                    selectedDateMillis = state.selectedDateMillis,
-                    selectedHour = state.selectedHour,
-                    selectedMinute = state.selectedMinute,
+                    selectedDateMillis = state.timeSelection.selectedDateMillis,
+                    selectedHour = state.timeSelection.selectedHour,
+                    selectedMinute = state.timeSelection.selectedMinute,
                     isStartLoading =
                     state.actionState is AvailabilityActionState.Loading &&
                         state.actionState.action == AvailabilityAction.START_AVAILABILITY,
@@ -746,7 +849,6 @@ private fun AvailabilityTabNavigation(
                     onConsumeActionState = {
                         availabilityViewModel.onEvent(AvailabilityEvent.ConsumeActionState)
                     },
-                    onBack = { backStack.removeLastOrNull() },
                 )
             }
         }

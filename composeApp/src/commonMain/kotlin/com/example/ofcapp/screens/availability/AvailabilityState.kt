@@ -23,20 +23,59 @@ sealed interface AvailabilityActionState {
     data class Failure(val action: AvailabilityAction, val message: String) : AvailabilityActionState
 }
 
+/**
+ * Zeitauswahl für Verfügbarkeitsprüfung.
+ * Verwaltet alle zeitbezogenen Einstellungen zentral.
+ */
+data class TimeSelection(
+    val selectedHour: Int,
+    val selectedMinute: Int,
+    val selectedDateMillis: Long,
+    val scheduledTimeLabel: String,
+) {
+    companion object {
+        fun now(): TimeSelection {
+            return TimeSelection(
+                selectedHour = Time.hours,
+                selectedMinute = Time.minutes,
+                selectedDateMillis = Clock.System.now().toEpochMilliseconds(),
+                scheduledTimeLabel = "",
+            )
+        }
+    }
+}
+
+/**
+ * Abstimmungsstatus für die Verfügbarkeitsprüfung.
+ * Verwaltet alle abstimmungsbezogenen Flags zentral.
+ */
+data class VotingAvailabilityStatus(
+    val isAvailabilityActive: Boolean,
+    val hasUserVoted: Boolean,
+    val userVote: Boolean?,
+    val yesVoterNames: List<String>,
+    val noVoterNames: List<String>,
+) {
+    companion object {
+        fun idle(): VotingAvailabilityStatus {
+            return VotingAvailabilityStatus(
+                isAvailabilityActive = false,
+                hasUserVoted = false,
+                userVote = null,
+                yesVoterNames = emptyList(),
+                noVoterNames = emptyList(),
+            )
+        }
+    }
+}
+
 data class AvailabilityViewState(
     val currentPlayerName: String = LoginSessionStore.currentSession?.playerName.orEmpty(),
     val availableParticipants: List<String> = PlayerDirectory.players,
-    val selectedHour: Int = Time.hours,
-    val selectedMinute: Int = Time.minutes,
-    val selectedDateMillis: Long = Clock.System.now().toEpochMilliseconds(),
-    val isAvailabilityActive: Boolean = false,
-    val currentRoundId: String? = null,
-    val scheduledTimeLabel: String = "",
     val selectedParticipants: List<String> = emptyList(),
-    val yesVoterNames: List<String> = emptyList(),
-    val noVoterNames: List<String> = emptyList(),
-    val hasUserVoted: Boolean = false,
-    val userVote: Boolean? = null,
+    val currentRoundId: String? = null,
+    val timeSelection: TimeSelection = TimeSelection.now(),
+    val votingStatus: VotingAvailabilityStatus = VotingAvailabilityStatus.idle(),
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
     val actionState: AvailabilityActionState = AvailabilityActionState.Idle,
@@ -46,5 +85,5 @@ data class AvailabilityViewState(
         get() =
             selectedParticipants
                 .distinct()
-                .filterNot { playerName -> playerName in yesVoterNames || playerName in noVoterNames }
+                .filterNot { playerName -> playerName in votingStatus.yesVoterNames || playerName in votingStatus.noVoterNames }
 }

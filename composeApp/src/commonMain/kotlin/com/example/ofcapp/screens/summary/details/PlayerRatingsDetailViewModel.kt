@@ -94,19 +94,22 @@ class PlayerRatingsDetailViewModel(
                                 .average()
                         }
                     val potdTitleCount = potdTitlesResult.getOrDefault(0)
+                    val trend = calculateTrend(
+                        validEntries.map { it.entry },
+                        averageRatingOverall,
+                    )
+
                     updateState {
                         copy(
                             playerName = playerName,
-                            ratingCount = entries.size,
-                            validRatingCount = validEntries.size,
-                            invalidRatingCount = ratedEntries.size - validEntries.size,
-                            pollCount = pollCount,
-                            potdTitleCount = potdTitleCount,
-                            averageRatingOverall = averageRatingOverall,
-                            trend =
-                            calculateTrend(
-                                validEntries.map { it.entry },
-                                averageRatingOverall,
+                            statistics = RatingsStatistics(
+                                ratingCount = entries.size,
+                                validRatingCount = validEntries.size,
+                                invalidRatingCount = ratedEntries.size - validEntries.size,
+                                pollCount = pollCount,
+                                potdTitleCount = potdTitleCount,
+                                averageRatingOverall = averageRatingOverall,
+                                trend = trend,
                             ),
                             monthGroups = buildMonthGroups(ratedEntries, expandedMonthKeys),
                             isLoading = false,

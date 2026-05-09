@@ -84,7 +84,7 @@ object PlayerDirectory {
         "SayaDin777" to "384716",
         "Sayang9240" to "219385",
         "Suatcan_junior" to "674029",
-        "Tutu-032" to "883910"
+        "Tutu-032" to "883910",
     )
 
     private val sayaSquadClubPasswordByPlayer = mapOf(
@@ -127,7 +127,7 @@ object PlayerDirectory {
         "Suatcan_junior" to "674029", // Angeglichen
         "Toxic-lukinho" to "774829",
         "troll_XfVoX" to "330492",
-        "Tutu-032" to "883910"  // Angeglichen
+        "Tutu-032" to "883910", // Angeglichen
     )
 
     private val fcSambaClubPasswordByPlayer =

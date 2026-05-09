@@ -13,50 +13,36 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isDesktop
+import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.user.User
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
-import ofcapp.composeapp.generated.resources.poll_end_action
 import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
 import ofcapp.composeapp.generated.resources.poll_not_eligible_title
-import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.survey_submit_button
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SurveyScreen(
-    onBack: () -> Unit,
     onSubmitVoting: () -> Unit,
     viewModel: SurveyScreenViewModel,
 ) {
@@ -77,65 +63,33 @@ fun SurveyScreen(
         }
     }
 
-    Scaffold(
-        containerColor = Color.White,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(Res.string.poll_title)) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
-                    }
-                },
-                actions = {
-                    if (state.isCurrentUserHost && state.isVotingActive) {
-                        TextButton(
-                            onClick = { viewModel.onEvent(SurveyScreenEvent.EndPollAsHost) },
-                            enabled = !state.isEndLoading,
-                        ) {
-                            Text(stringResource(Res.string.poll_end_action))
-                        }
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        Surface(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(
-                    vertical = DimensionsImplementation.spacing.spacingS,
-                    horizontal = DimensionsImplementation.spacing.spacingXS
-                ),
-            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-            color = Color.White,
-            shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier =
+            Modifier
+                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(DimensionsImplementation.spacing.spacingXS),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
-            ) {
-                if (!state.isCurrentUserEligibleForCurrentPoll) {
-                    NotAllowedToParticipateComponent()
-                } else {
-                    SurveyComponent(
-                        state = viewModel.state,
-                        onSubmit = {
-                            viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
-                        },
-                        onRatingChanged = { playerName, newRating ->
-                            viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
-                        },
-                    )
-                }
+            if (!state.isCurrentUserEligibleForCurrentPoll) {
+                NotAllowedToParticipateComponent()
+            } else {
+                SurveyComponent(
+                    state = viewModel.state,
+                    onSubmit = {
+                        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+                    },
+                    onRatingChanged = { playerName, newRating ->
+                        viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
+                    },
+                )
             }
         }
+
+        AppSnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier.align(Alignment.BottomCenter),
+        )
     }
 }
 
@@ -155,10 +109,9 @@ private fun SurveyComponent(
             if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
         Text(
             text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
-            style = MaterialTheme.typography.headlineMedium,
+            style = AppTextStyles.headlineMediumBold(),
             color = timerColor,
             textAlign = TextAlign.Center,
-            fontWeight = FontWeight.Bold,
         )
 
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
@@ -225,8 +178,7 @@ private fun NotAllowedToParticipateComponent() {
     ) {
         Text(
             text = stringResource(Res.string.poll_not_eligible_title),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.Bold,
+            style = AppTextStyles.headlineSmallBold(),
             textAlign = TextAlign.Center,
         )
 
@@ -248,10 +200,10 @@ private fun SurveyComponentPreview() {
             SurveyScreenViewState
                 .empty(
                     users =
-                        listOf(
-                            User(hostUser = true, name = "Hawk354", rating = 0),
-                            User(hostUser = false, name = "Devynonfire", rating = 0),
-                        ),
+                    listOf(
+                        User(hostUser = true, name = "Hawk354", rating = 0),
+                        User(hostUser = false, name = "Devynonfire", rating = 0),
+                    ),
                 ).copy(
                     currentRatings = mapOf("Hawk354" to 7, "Devynonfire" to 9),
                     isVotingActive = true,

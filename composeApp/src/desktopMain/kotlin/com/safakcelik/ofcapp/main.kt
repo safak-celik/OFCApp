@@ -38,7 +38,10 @@ private fun initializeFirebase() {
     FirebasePlatform.initializeFirebasePlatform(object : FirebasePlatform() {
         private val prefs = Preferences.userRoot().node("ofcapp_firebase")
 
-        override fun store(key: String, value: String) = prefs.put(key, value)
+        override fun store(
+            key: String,
+            value: String,
+        ) = prefs.put(key, value)
         override fun retrieve(key: String): String? = prefs.get(key, null)
         override fun clear(key: String) = prefs.remove(key)
         override fun log(msg: String) = println("[Firebase] $msg")

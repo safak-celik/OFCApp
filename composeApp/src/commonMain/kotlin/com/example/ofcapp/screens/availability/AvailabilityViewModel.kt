@@ -15,6 +15,8 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 class AvailabilityViewModel(
@@ -37,8 +39,25 @@ class AvailabilityViewModel(
 
     override fun onEvent(event: AvailabilityEvent) {
         when (event) {
-            is AvailabilityEvent.SetTime -> updateState { copy(selectedHour = event.hour, selectedMinute = event.minute) }
-            is AvailabilityEvent.SetDate -> updateState { copy(selectedDateMillis = event.utcDateMillis) }
+            is AvailabilityEvent.SetTime -> {
+                updateState {
+                    copy(
+                        timeSelection = timeSelection.copy(
+                            selectedHour = event.hour,
+                            selectedMinute = event.minute
+                        )
+                    )
+                }
+            }
+            is AvailabilityEvent.SetDate -> {
+                updateState {
+                    copy(
+                        timeSelection = timeSelection.copy(
+                            selectedDateMillis = event.utcDateMillis
+                        )
+                    )
+                }
+            }
             AvailabilityEvent.StartAvailabilityAsHost -> startAvailabilityAsHost()
             AvailabilityEvent.SubmitYesVote -> submitVote(willPlay = true)
             AvailabilityEvent.SubmitNoVote -> submitVote(willPlay = false)
@@ -93,20 +112,24 @@ class AvailabilityViewModel(
 
                         updateState {
                             copy(
-                                isAvailabilityActive = session.isActive,
                                 currentRoundId = session.roundId.ifBlank { null },
                                 selectedParticipants = session.selectedParticipants,
-                                scheduledTimeLabel =
-                                session.scheduledTimeLabel.ifBlank {
-                                    formatAvailabilityLabel(
-                                        dateMillis = session.scheduledDateMillis,
-                                        hour = session.scheduledHour,
-                                        minute = session.scheduledMinute,
-                                    )
-                                },
-                                selectedDateMillis = session.scheduledDateMillis,
-                                yesVoterNames = yesNames,
-                                noVoterNames = noNames,
+                                timeSelection = state.timeSelection.copy(
+                                    scheduledTimeLabel =
+                                    session.scheduledTimeLabel.ifBlank {
+                                        formatAvailabilityLabel(
+                                            dateMillis = session.scheduledDateMillis,
+                                            hour = session.scheduledHour,
+                                            minute = session.scheduledMinute,
+                                        )
+                                    },
+                                    selectedDateMillis = session.scheduledDateMillis,
+                                ),
+                                votingStatus = state.votingStatus.copy(
+                                    isAvailabilityActive = session.isActive,
+                                    yesVoterNames = yesNames,
+                                    noVoterNames = noNames,
+                                ),
                                 actionState = AvailabilityActionState.Success(AvailabilityAction.OBSERVE_AVAILABILITY),
                                 lastErrorMessage = null,
                             )
@@ -118,8 +141,10 @@ class AvailabilityViewModel(
                             voteStatusJob?.cancel()
                             updateState {
                                 copy(
-                                    hasUserVoted = false,
-                                    userVote = null,
+                                    votingStatus = state.votingStatus.copy(
+                                        hasUserVoted = false,
+                                        userVote = null,
+                                    )
                                 )
                             }
                         }
@@ -143,8 +168,10 @@ class AvailabilityViewModel(
 
                 updateState {
                     copy(
-                        hasUserVoted = hasVoted,
-                        userVote = currentVote,
+                        votingStatus = state.votingStatus.copy(
+                            hasUserVoted = hasVoted,
+                            userVote = currentVote,
+                        )
                     )
                 }
             }
@@ -171,9 +198,9 @@ class AvailabilityViewModel(
             setLoading(AvailabilityAction.START_AVAILABILITY)
             val result =
                 startAvailabilityAsHostUseCase(
-                    hour = state.selectedHour,
-                    minute = state.selectedMinute,
-                    dateMillis = state.selectedDateMillis,
+                    hour = state.timeSelection.selectedHour,
+                    minute = state.timeSelection.selectedMinute,
+                    dateMillis = state.timeSelection.selectedDateMillis,
                 )
             handleResult(AvailabilityAction.START_AVAILABILITY, result)
         }
@@ -181,7 +208,7 @@ class AvailabilityViewModel(
 
     private fun submitVote(willPlay: Boolean) {
         viewModelScope.launch {
-            if (!state.isAvailabilityActive) {
+            if (!state.votingStatus.isAvailabilityActive) {
                 updateFailureState(
                     AvailabilityAction.SUBMIT_VOTE,
                     IllegalStateException("Aktuell laeuft keine Verfuegbarkeits-Umfrage."),
@@ -189,7 +216,7 @@ class AvailabilityViewModel(
                 return@launch
             }
 
-            if (state.hasUserVoted || state.userVote != null) {
+            if (state.votingStatus.hasUserVoted || state.votingStatus.userVote != null) {
                 updateFailureState(
                     AvailabilityAction.SUBMIT_VOTE,
                     IllegalStateException("Du hast bereits abgestimmt und kannst deine Stimme nicht mehr aendern."),
@@ -210,8 +237,10 @@ class AvailabilityViewModel(
             handleResult(AvailabilityAction.SUBMIT_VOTE, result) {
                 updateState {
                     copy(
-                        hasUserVoted = true,
-                        userVote = willPlay,
+                        votingStatus = state.votingStatus.copy(
+                            hasUserVoted = true,
+                            userVote = willPlay,
+                        )
                     )
                 }
             }
@@ -299,3 +328,46 @@ private fun formatAvailabilityLabel(
 }
 
 private fun Int.to2Digits(): String = toString().padStart(2, '0')
+
+/**
+ * Formats a raw date/time label for display in active cards.
+ * Converts absolute date strings to "Heute um HH:mm Uhr" / "Morgen um HH:mm Uhr" when applicable.
+ */
+internal fun formatScheduledTimeForDisplay(label: String): String {
+    val trimmed = label.trim()
+    if (trimmed.isEmpty()) return trimmed
+
+    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val tomorrow = Clock.System.now().plus(24.hours).toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val todayString =
+        "${today.day.toString().padStart(2, '0')}.${today.month.number.toString().padStart(2, '0')}.${today.year}"
+    val tomorrowString =
+        "${tomorrow.day.toString().padStart(2, '0')}.${tomorrow.month.number.toString().padStart(2, '0')}.${tomorrow.year}"
+
+    val dateTimePattern = Regex("^(\\d{2}\\.\\d{2}\\.\\d{4})\\s+(\\d{2}:\\d{2})(?:\\s*Uhr)?$", RegexOption.IGNORE_CASE)
+    val todayPattern = Regex("^Heute(?:\\s+um)?\\s+(\\d{2}:\\d{2})(?:\\s*Uhr)?$", RegexOption.IGNORE_CASE)
+    val tomorrowPattern = Regex("^Morgen(?:\\s+um)?\\s+(\\d{2}:\\d{2})(?:\\s*Uhr)?$", RegexOption.IGNORE_CASE)
+
+    val dateTimeMatch = dateTimePattern.matchEntire(trimmed)
+    if (dateTimeMatch != null) {
+        val (datePart, timePart) = dateTimeMatch.destructured
+        return when (datePart) {
+            todayString -> "Heute um $timePart Uhr"
+            tomorrowString -> "Morgen um $timePart Uhr"
+            else -> "$datePart $timePart Uhr"
+        }
+    }
+
+    val todayMatch = todayPattern.matchEntire(trimmed)
+    if (todayMatch != null) {
+        return "Heute um ${todayMatch.groupValues[1]} Uhr"
+    }
+
+    val tomorrowMatch = tomorrowPattern.matchEntire(trimmed)
+    if (tomorrowMatch != null) {
+        return "Morgen um ${tomorrowMatch.groupValues[1]} Uhr"
+    }
+
+    return trimmed
+}
+
