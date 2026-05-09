@@ -77,9 +77,9 @@ fun AvailabilityScreen(
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
     var hideVoteCard by remember(state.currentRoundId) { mutableStateOf(false) }
-    var renderHostStartCard by remember { mutableStateOf(state.isCurrentUserHost && !state.isAvailabilityActive) }
-    var hostStartCardVisible by remember { mutableStateOf(state.isCurrentUserHost && !state.isAvailabilityActive) }
-    var showAvailabilityContent by remember { mutableStateOf(state.isAvailabilityActive) }
+    var renderHostStartCard by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
+    var hostStartCardVisible by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
+    var showAvailabilityContent by remember { mutableStateOf(state.votingStatus.isAvailabilityActive) }
     val votedYesMessage = stringResource(Res.string.availability_voted_yes)
     val votedNoMessage = stringResource(Res.string.availability_voted_no)
 
@@ -101,17 +101,17 @@ fun AvailabilityScreen(
         }
     }
 
-    LaunchedEffect(state.isHostStatusResolved, state.isCurrentUserHost, state.isAvailabilityActive) {
+    LaunchedEffect(state.isHostStatusResolved, state.isCurrentUserHost, state.votingStatus.isAvailabilityActive) {
         if (!state.isHostStatusResolved) return@LaunchedEffect
 
         if (!state.isCurrentUserHost) {
             renderHostStartCard = false
             hostStartCardVisible = false
-            showAvailabilityContent = state.isAvailabilityActive
+            showAvailabilityContent = state.votingStatus.isAvailabilityActive
             return@LaunchedEffect
         }
 
-        if (!state.isAvailabilityActive) {
+        if (!state.votingStatus.isAvailabilityActive) {
             showAvailabilityContent = false
             renderHostStartCard = true
             hostStartCardVisible = true
@@ -142,7 +142,7 @@ fun AvailabilityScreen(
                 return@Column
             }
 
-            if (!state.isAvailabilityActive && !state.isCurrentUserHost) {
+            if (!state.votingStatus.isAvailabilityActive && !state.isCurrentUserHost) {
                 InfoCard(text = stringResource(Res.string.availability_no_active))
                 return@Column
             }
@@ -171,13 +171,13 @@ fun AvailabilityScreen(
                 return@Column
             }
             AnimatedVisibility(
-                visible = !state.hasUserVoted && !hideVoteCard,
+                visible = !state.votingStatus.hasUserVoted && !hideVoteCard,
                 exit = fadeOut() + shrinkVertically(),
             ) {
                 ActiveAvailabilityCard(
-                    scheduledTimeLabel = state.scheduledTimeLabel,
-                    currentVote = state.userVote,
-                    hasUserVoted = state.hasUserVoted,
+                    scheduledTimeLabel = state.timeSelection.scheduledTimeLabel,
+                    currentVote = state.votingStatus.userVote,
+                    hasUserVoted = state.votingStatus.hasUserVoted,
                     onSubmitStarted = { hideVoteCard = true },
                     onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
                     onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
@@ -187,17 +187,17 @@ fun AvailabilityScreen(
                 )
             }
 
-            if (state.hasUserVoted) {
+            if (state.votingStatus.hasUserVoted) {
                 InfoCard(
-                    text = if (state.userVote == true) votedYesMessage else votedNoMessage,
+                    text = if (state.votingStatus.userVote == true) votedYesMessage else votedNoMessage,
                 )
             }
 
             ResultCard(
-                yesPlayers = state.yesVoterNames,
-                noPlayers = state.noVoterNames,
+                yesPlayers = state.votingStatus.yesVoterNames,
+                noPlayers = state.votingStatus.noVoterNames,
                 notVotedPlayers = state.notVotedPlayerNames,
-                time = state.scheduledTimeLabel,
+                time = state.timeSelection.scheduledTimeLabel,
             )
 
             if (state.isCurrentUserHost) {

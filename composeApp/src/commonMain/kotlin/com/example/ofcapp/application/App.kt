@@ -344,7 +344,7 @@ private fun MainTabs(
     val potdViewModel: PotdViewModel = rememberKoinGet()
     val availabilityViewModel: AvailabilityViewModel = rememberKoinGet()
     val availabilityState = availabilityViewModel.state
-    val hasPendingAvailabilityVote = availabilityState.isAvailabilityActive && !availabilityState.hasUserVoted
+    val hasPendingAvailabilityVote = availabilityState.votingStatus.isAvailabilityActive && !availabilityState.votingStatus.hasUserVoted
 
     val homeBackStack = rememberNavBackStack(nav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(nav3Config, SummaryScreenRoute)
@@ -443,7 +443,7 @@ private fun MainTabs(
                                 val isEndLoading =
                                     pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
                                         pollState.actionState.action == PollAction.END_POLL
-                                if (pollState.isCurrentUserHost && pollState.isVotingActive) {
+                                if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
                                     TextButton(
                                         onClick = { pollViewModel.onEvent(PollEvent.EndPollAsHost) },
                                         enabled = !isEndLoading,
@@ -602,7 +602,7 @@ private fun HomeTabNavigation(
                 PollVoteSubmittedWaitingScreen(
                     onCancelVoting = {pollViewModel.onEvent(PollEvent.EndPollAsHost) },
                     onNavigationToSummaryClick = { onNavigateToSummary() },
-                    time = pollViewModel.state.timeLeftSeconds,
+                    time = pollViewModel.state.votingStatus.timeLeftSeconds,
                     isHostUser = pollViewModel.state.isCurrentUserHost,
                 )
             }
@@ -797,7 +797,7 @@ private fun AvailabilityTabNavigation(
             entry<AvailabilityDatePickerRoute> {
                 val state = availabilityViewModel.state
                 DatePickerScreen(
-                    initialDateMillis = state.selectedDateMillis,
+                    initialDateMillis = state.timeSelection.selectedDateMillis,
                     onNavigateToTimePickerScreen = {
                         backStack.add(AvailabilityTimePickerRoute)
                     },
@@ -810,8 +810,8 @@ private fun AvailabilityTabNavigation(
             entry<AvailabilityTimePickerRoute> {
                 val state = availabilityViewModel.state
                 TimepickerScreen(
-                    initialHour = state.selectedHour,
-                    initialMinute = state.selectedMinute,
+                    initialHour = state.timeSelection.selectedHour,
+                    initialMinute = state.timeSelection.selectedMinute,
                     onNavigateToSummaryScreen = {
                         backStack.add(AvailabilitySummaryRoute)
                     },
@@ -824,9 +824,9 @@ private fun AvailabilityTabNavigation(
             entry<AvailabilitySummaryRoute> {
                 val state = availabilityViewModel.state
                 SummaryScreenVoting(
-                    selectedDateMillis = state.selectedDateMillis,
-                    selectedHour = state.selectedHour,
-                    selectedMinute = state.selectedMinute,
+                    selectedDateMillis = state.timeSelection.selectedDateMillis,
+                    selectedHour = state.timeSelection.selectedHour,
+                    selectedMinute = state.timeSelection.selectedMinute,
                     isStartLoading =
                     state.actionState is AvailabilityActionState.Loading &&
                         state.actionState.action == AvailabilityAction.START_AVAILABILITY,

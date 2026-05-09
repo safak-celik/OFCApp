@@ -37,15 +37,34 @@ sealed interface PollActionState {
     data class Failure(val action: PollAction, val message: String) : PollActionState
 }
 
+/**
+ * Aggregierter Abstimmungsstatus für die aktuelle Runde.
+ * Verwaltet alle abstimmungsbezogenen Flags zentral.
+ */
+data class VotingStatus(
+    val isVotingActive: Boolean,
+    val hasUserVoted: Boolean,
+    val isVoteStatusResolved: Boolean,
+    val timeLeftSeconds: Int,
+) {
+    companion object {
+        fun idle(): VotingStatus {
+            return VotingStatus(
+                isVotingActive = false,
+                hasUserVoted = false,
+                isVoteStatusResolved = true,
+                timeLeftSeconds = 0,
+            )
+        }
+    }
+}
+
 data class PollViewState(
     val currentPlayerName: String = LoginSessionStore.currentSession?.playerName.orEmpty(),
     val availableParticipants: List<String> = PlayerDirectory.players,
     val selectedParticipants: List<String> = PlayerDirectory.players,
-    val isVotingActive: Boolean = false,
     val currentPollId: String? = null,
-    val timeLeftSeconds: Int = 0,
-    val hasUserVoted: Boolean = false,
-    val isVoteStatusResolved: Boolean = false,
+    val votingStatus: VotingStatus = VotingStatus.idle(),
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
     val actionState: PollActionState = PollActionState.Idle,

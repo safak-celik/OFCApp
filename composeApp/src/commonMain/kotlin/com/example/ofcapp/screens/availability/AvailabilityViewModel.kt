@@ -38,8 +38,25 @@ class AvailabilityViewModel(
 
     override fun onEvent(event: AvailabilityEvent) {
         when (event) {
-            is AvailabilityEvent.SetTime -> updateState { copy(selectedHour = event.hour, selectedMinute = event.minute) }
-            is AvailabilityEvent.SetDate -> updateState { copy(selectedDateMillis = event.utcDateMillis) }
+            is AvailabilityEvent.SetTime -> {
+                updateState {
+                    copy(
+                        timeSelection = timeSelection.copy(
+                            selectedHour = event.hour,
+                            selectedMinute = event.minute
+                        )
+                    )
+                }
+            }
+            is AvailabilityEvent.SetDate -> {
+                updateState {
+                    copy(
+                        timeSelection = timeSelection.copy(
+                            selectedDateMillis = event.utcDateMillis
+                        )
+                    )
+                }
+            }
             AvailabilityEvent.StartAvailabilityAsHost -> startAvailabilityAsHost()
             AvailabilityEvent.SubmitYesVote -> submitVote(willPlay = true)
             AvailabilityEvent.SubmitNoVote -> submitVote(willPlay = false)
@@ -94,20 +111,24 @@ class AvailabilityViewModel(
 
                         updateState {
                             copy(
-                                isAvailabilityActive = session.isActive,
                                 currentRoundId = session.roundId.ifBlank { null },
                                 selectedParticipants = session.selectedParticipants,
-                                scheduledTimeLabel =
-                                session.scheduledTimeLabel.ifBlank {
-                                    formatAvailabilityLabel(
-                                        dateMillis = session.scheduledDateMillis,
-                                        hour = session.scheduledHour,
-                                        minute = session.scheduledMinute,
-                                    )
-                                },
-                                selectedDateMillis = session.scheduledDateMillis,
-                                yesVoterNames = yesNames,
-                                noVoterNames = noNames,
+                                timeSelection = state.timeSelection.copy(
+                                    scheduledTimeLabel =
+                                    session.scheduledTimeLabel.ifBlank {
+                                        formatAvailabilityLabel(
+                                            dateMillis = session.scheduledDateMillis,
+                                            hour = session.scheduledHour,
+                                            minute = session.scheduledMinute,
+                                        )
+                                    },
+                                    selectedDateMillis = session.scheduledDateMillis,
+                                ),
+                                votingStatus = state.votingStatus.copy(
+                                    isAvailabilityActive = session.isActive,
+                                    yesVoterNames = yesNames,
+                                    noVoterNames = noNames,
+                                ),
                                 actionState = AvailabilityActionState.Success(AvailabilityAction.OBSERVE_AVAILABILITY),
                                 lastErrorMessage = null,
                             )
@@ -119,8 +140,10 @@ class AvailabilityViewModel(
                             voteStatusJob?.cancel()
                             updateState {
                                 copy(
-                                    hasUserVoted = false,
-                                    userVote = null,
+                                    votingStatus = state.votingStatus.copy(
+                                        hasUserVoted = false,
+                                        userVote = null,
+                                    )
                                 )
                             }
                         }
@@ -144,8 +167,10 @@ class AvailabilityViewModel(
 
                 updateState {
                     copy(
-                        hasUserVoted = hasVoted,
-                        userVote = currentVote,
+                        votingStatus = state.votingStatus.copy(
+                            hasUserVoted = hasVoted,
+                            userVote = currentVote,
+                        )
                     )
                 }
             }
@@ -172,9 +197,9 @@ class AvailabilityViewModel(
             setLoading(AvailabilityAction.START_AVAILABILITY)
             val result =
                 startAvailabilityAsHostUseCase(
-                    hour = state.selectedHour,
-                    minute = state.selectedMinute,
-                    dateMillis = state.selectedDateMillis,
+                    hour = state.timeSelection.selectedHour,
+                    minute = state.timeSelection.selectedMinute,
+                    dateMillis = state.timeSelection.selectedDateMillis,
                 )
             handleResult(AvailabilityAction.START_AVAILABILITY, result)
         }
@@ -182,7 +207,7 @@ class AvailabilityViewModel(
 
     private fun submitVote(willPlay: Boolean) {
         viewModelScope.launch {
-            if (!state.isAvailabilityActive) {
+            if (!state.votingStatus.isAvailabilityActive) {
                 updateFailureState(
                     AvailabilityAction.SUBMIT_VOTE,
                     IllegalStateException("Aktuell laeuft keine Verfuegbarkeits-Umfrage."),
@@ -190,7 +215,7 @@ class AvailabilityViewModel(
                 return@launch
             }
 
-            if (state.hasUserVoted || state.userVote != null) {
+            if (state.votingStatus.hasUserVoted || state.votingStatus.userVote != null) {
                 updateFailureState(
                     AvailabilityAction.SUBMIT_VOTE,
                     IllegalStateException("Du hast bereits abgestimmt und kannst deine Stimme nicht mehr aendern."),
@@ -211,8 +236,10 @@ class AvailabilityViewModel(
             handleResult(AvailabilityAction.SUBMIT_VOTE, result) {
                 updateState {
                     copy(
-                        hasUserVoted = true,
-                        userVote = willPlay,
+                        votingStatus = state.votingStatus.copy(
+                            hasUserVoted = true,
+                            userVote = willPlay,
+                        )
                     )
                 }
             }

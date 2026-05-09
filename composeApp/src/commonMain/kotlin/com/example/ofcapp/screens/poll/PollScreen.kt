@@ -84,11 +84,11 @@ fun PollScreen(
 
     // Alle Nutzer (inkl. Host) gehen bei aktiver Runde zur Abstimmung, wenn sie noch nicht abgestimmt haben.
     LaunchedEffect(
-        state.isVotingActive,
-        state.hasUserVoted,
+        state.votingStatus.isVotingActive,
+        state.votingStatus.hasUserVoted,
         state.isCurrentUserSelectedParticipant,
     ) {
-        if (state.isVotingActive && !state.hasUserVoted && state.isCurrentUserSelectedParticipant) {
+        if (state.votingStatus.isVotingActive && !state.votingStatus.hasUserVoted && state.isCurrentUserSelectedParticipant) {
             onNavigateToSurveyScreen()
         }
     }
@@ -108,7 +108,7 @@ fun PollScreen(
                     Text(stringResource(Res.string.common_loading_check_host))
                 }
 
-                !state.isVotingActive && state.isCurrentUserHost -> {
+                !state.votingStatus.isVotingActive && state.isCurrentUserHost -> {
                     PollHostControlScreen(
                         isResetLoading = isResetLoading,
                         onOpenParticipantSelection = onNavigateToParticipantSelection,
@@ -116,7 +116,7 @@ fun PollScreen(
                     )
                 }
 
-                !state.isVotingActive -> {
+                !state.votingStatus.isVotingActive -> {
                     Text(
                         stringResource(Res.string.poll_wait_host_title),
                         style = MaterialTheme.typography.headlineLarge,
@@ -128,7 +128,7 @@ fun PollScreen(
                     )
                 }
 
-                !state.isVoteStatusResolved -> {
+                !state.votingStatus.isVoteStatusResolved -> {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_loading_check_vote_status))

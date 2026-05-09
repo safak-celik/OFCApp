@@ -47,7 +47,7 @@ fun HomeScreen(
     val potdState = potdViewModel.state
     val coroutineScope = rememberCoroutineScope()
 
-    LaunchedEffect(pollState.currentPollId, pollState.isVotingActive) {
+    LaunchedEffect(pollState.currentPollId, pollState.votingStatus.isVotingActive) {
         pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
     }
 
@@ -80,19 +80,19 @@ fun HomeScreen(
         ) {
             PrimaryButton(
                 text =
-                if (pollState.isCurrentUserHost && !pollState.isVotingActive) {
+                if (pollState.isCurrentUserHost && !pollState.votingStatus.isVotingActive) {
                     stringResource(Res.string.home_start_poll)
                 } else {
                     stringResource(Res.string.home_join_poll)
                 },
                 onClick = {
-                    if (pollState.isVotingActive && pollState.hasUserVoted) {
+                    if (pollState.votingStatus.isVotingActive && pollState.votingStatus.hasUserVoted) {
                         onNavigatePollVoteSubmittedWaiting()
                     } else {
                         onNavigateToPoll()
                     }
                 },
-                enabled = pollState.isCurrentUserHost || pollState.isVotingActive,
+                enabled = pollState.isCurrentUserHost || pollState.votingStatus.isVotingActive,
                 modifier = Modifier.fillMaxWidth(),
             )
             PrimaryButton(

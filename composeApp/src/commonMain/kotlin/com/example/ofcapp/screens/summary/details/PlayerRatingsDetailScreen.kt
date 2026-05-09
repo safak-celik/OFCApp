@@ -135,8 +135,8 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
 
                         val matchColor =
                             when {
-                                state.averageRatingOverall >= 8.0 -> SoftGreen
-                                state.averageRatingOverall >= 5.0 -> SoftOrange
+                                state.statistics.averageRatingOverall >= 8.0 -> SoftGreen
+                                state.statistics.averageRatingOverall >= 5.0 -> SoftOrange
                                 else -> SoftRed
                             }
 
@@ -146,13 +146,13 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                         ) {
                             StatCard(
                                 title = stringResource(Res.string.player_ratings_matches),
-                                value = state.pollCount.toString(),
+                                value = state.statistics.pollCount.toString(),
                                 modifier = Modifier.weight(1f),
                             )
                             StatCard(
                                 title = stringResource(Res.string.player_ratings_trend),
-                                value = viewModel.formatAverageLabel(state.averageRatingOverall),
-                                trend = state.trend,
+                                value = viewModel.formatAverageLabel(state.statistics.averageRatingOverall),
+                                trend = state.statistics.trend,
                                 color = matchColor,
                                 modifier = Modifier.weight(1f),
                             )
@@ -162,7 +162,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
 
                         StatCard(
                             title = stringResource(Res.string.player_ratings_potd),
-                            value = state.potdTitleCount.toString(),
+                            value = state.statistics.potdTitleCount.toString(),
                             subtitle = stringResource(Res.string.player_ratings_potd_subtitle),
                             color = SoftGreen,
                             modifier = Modifier.fillMaxWidth(),
