@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -44,7 +45,7 @@ fun BottomSheet(
     ModalBottomSheet(
         onDismissRequest = { dismissWithAnimation() },
         sheetState = bottomSheetState,
-        containerColor = Color.White,
+        containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = 32.dp,
         scrimColor = Color.Black.copy(alpha = 0.32f),
     ) {
@@ -52,7 +53,7 @@ fun BottomSheet(
             modifier =
             Modifier
                 .fillMaxWidth()
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.surface)
                 .padding(
                     start = DimensionsImplementation.spacing.spacingS,
                     end = DimensionsImplementation.spacing.spacingS,

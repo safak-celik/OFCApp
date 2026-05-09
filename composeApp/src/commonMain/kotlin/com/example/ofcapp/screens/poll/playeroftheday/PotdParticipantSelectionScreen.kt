@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdAction
@@ -65,6 +66,7 @@ fun PotdParticipantSelectionScreen(
     val isStartLoading =
         state.actionState is PotdActionState.Loading &&
             state.actionState.action == PotdAction.START_POTD
+    val isDark = isSystemInDarkTheme()
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -143,12 +145,26 @@ fun PotdParticipantSelectionScreen(
                         val isSelected = playerName in state.selectedParticipants
 
                         val backgroundColor by animateColorAsState(
-                            targetValue = if (isSelected) AppColors.PrimaryGreen.copy(alpha = 0.12f) else Color.White,
+                            targetValue =
+                            if (isSelected) {
+                                AppColors.PrimaryGreen.copy(alpha = 0.12f)
+                            } else if (isDark) {
+                                AppColors.NeutralCharcoal
+                            } else {
+                                Color.White
+                            },
                             label = "potdBackgroundAnimation",
                         )
 
                         val borderColor by animateColorAsState(
-                            targetValue = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.4f),
+                            targetValue =
+                            if (isSelected) {
+                                AppColors.PrimaryGreen
+                            } else if (isDark) {
+                                Color.White.copy(alpha = 0.6f)
+                            } else {
+                                Color.LightGray.copy(alpha = 0.4f)
+                            },
                             label = "potdBorderAnimation",
                         )
 
@@ -178,7 +194,12 @@ fun PotdParticipantSelectionScreen(
                                 Text(
                                     text = playerName,
                                     style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
-                                    color = if (isSelected) AppColors.PrimaryGreen else MaterialTheme.colorScheme.onSurface,
+                                    color =
+                                    if (isSelected) {
+                                        AppColors.PrimaryGreen
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
                                 )
 
                                 Box(
@@ -224,7 +245,7 @@ fun PotdParticipantSelectionScreen(
             )
         }
 
-        SnackbarHost(
+        AppSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )

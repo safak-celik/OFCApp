@@ -12,6 +12,7 @@ import androidx.compose.material3.TimePickerDefaults
 import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.TimePickerState
 import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,15 +61,19 @@ fun TimepickerScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimePickerComponent(timePickerState: TimePickerState) {
+    val isDark = isSystemInDarkTheme()
+    val accentColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreenLight
     TimePicker(
         modifier = Modifier.graphicsLayer(scaleX = 0.9f, scaleY = 0.9f),
         layoutType = TimePickerLayoutType.Vertical,
         state = timePickerState,
         colors =
         TimePickerDefaults.colors(
-            selectorColor = AppColors.PrimaryGreenLight,
-            timeSelectorSelectedContainerColor = AppColors.PrimaryGreenLight,
+            selectorColor = accentColor,
+            timeSelectorSelectedContainerColor = accentColor,
             timeSelectorSelectedContentColor = Color.White,
+            clockDialSelectedContentColor = Color.White,
+            clockDialColor = if (isDark) AppColors.NeutralCharcoal else TimePickerDefaults.colors().clockDialColor,
         ),
     )
 }

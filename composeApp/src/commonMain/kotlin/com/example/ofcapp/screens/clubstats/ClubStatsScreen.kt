@@ -23,7 +23,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.details.StatCard
@@ -184,7 +184,7 @@ fun ProClubStatsScreen(
             }
         }
 
-        SnackbarHost(
+        AppSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
@@ -213,7 +213,7 @@ private fun RecentResultsSection(results: List<String>) {
     Surface(
         modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -271,7 +271,7 @@ private fun ClubPlayersSection(
             .fillMaxSize()
             .padding(DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
@@ -294,7 +294,7 @@ private fun ClubPlayersSection(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,
-                        tint = Color.Black,
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
 
@@ -333,9 +333,10 @@ private fun WinDrawLossPieChart(
             .fillMaxSize()
             .padding(DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
+        val neutralDrawColor = MaterialTheme.colorScheme.onSurface
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -346,13 +347,13 @@ private fun WinDrawLossPieChart(
                 var startAngle = -90f
                 drawArc(color = AppColors.PrimaryGreen, startAngle = startAngle, sweepAngle = chartData.winsSweep, useCenter = true)
                 startAngle += chartData.winsSweep
-                drawArc(color = Color.Black, startAngle = startAngle, sweepAngle = chartData.drawsSweep, useCenter = true)
+                drawArc(color = neutralDrawColor, startAngle = startAngle, sweepAngle = chartData.drawsSweep, useCenter = true)
                 startAngle += chartData.drawsSweep
                 drawArc(color = AppColors.ErrorRed, startAngle = startAngle, sweepAngle = chartData.lossesSweep, useCenter = true)
             }
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
             StatsLegendItem(label = stringResource(Res.string.club_stats_stat_wins), count = wins, percent = chartData.winsPercent, color = AppColors.PrimaryGreen)
-            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_draws), count = draws, percent = chartData.drawsPercent, color = Color.Black)
+            StatsLegendItem(label = stringResource(Res.string.club_stats_stat_draws), count = draws, percent = chartData.drawsPercent, color = neutralDrawColor)
             StatsLegendItem(label = stringResource(Res.string.club_stats_stat_losses), count = losses, percent = chartData.lossesPercent, color = AppColors.ErrorRed)
         }
     }
@@ -401,7 +402,7 @@ fun StatsCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
@@ -422,6 +423,7 @@ fun StatsCard(
                 textAlign = TextAlign.Start,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }

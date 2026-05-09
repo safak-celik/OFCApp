@@ -46,7 +46,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
@@ -95,6 +94,7 @@ import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTheme
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
@@ -228,7 +228,7 @@ private fun AppScreenContainer(
     val isDesktopTarget = remember { isDesktop() }
 
     Box(
-        modifier = modifier.fillMaxSize().background(Color.White),
+        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
         Box(
@@ -249,30 +249,32 @@ private fun AppScreenContainer(
 
 @Composable
 fun App(openAvailabilitySignal: Int = 0) {
-    val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
-    val appConfigState by appConfigViewModel.uiState.collectAsState()
+    AppTheme {
+        val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
+        val appConfigState by appConfigViewModel.uiState.collectAsState()
 
-    LaunchedEffect(Unit) {
-        appConfigViewModel.startMonitoringAppStatus()
-    }
-
-    if (appConfigState.isLoading) {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(stringResource(Res.string.app_session_loading))
-            }
+        LaunchedEffect(Unit) {
+            appConfigViewModel.startMonitoringAppStatus()
         }
-        return
-    }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        AppMainContent(openAvailabilitySignal = openAvailabilitySignal)
+        if (appConfigState.isLoading) {
+            Surface(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(stringResource(Res.string.app_session_loading))
+                }
+            }
+            return@AppTheme
+        }
 
-        if (!appConfigState.isAppActive) {
-            AppDisabledOverlay()
+        Box(modifier = Modifier.fillMaxSize()) {
+            AppMainContent(openAvailabilitySignal = openAvailabilitySignal)
+
+            if (!appConfigState.isAppActive) {
+                AppDisabledOverlay()
+            }
         }
     }
 }
@@ -318,7 +320,7 @@ private fun AppDisabledOverlay() {
         modifier =
         Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(MaterialTheme.colorScheme.surface)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -329,7 +331,7 @@ private fun AppDisabledOverlay() {
         Text(
             text = "Testzeitraum beendet",
             style = MaterialTheme.typography.headlineSmall,
-            color = Color.Black,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
@@ -428,7 +430,7 @@ private fun MainTabs(
         topBar = {
             if (currentRoute != null) {
                 CenterAlignedTopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
                     title = { Text(title) },
                     navigationIcon = {
                         if (showBackButton) {
@@ -478,8 +480,10 @@ private fun MainTabs(
             }
         },
         bottomBar = {
+            val isDark = androidx.compose.foundation.isSystemInDarkTheme()
+            val navBarContainerColor = if (isDark) MaterialTheme.colorScheme.surface else AppColors.PrimaryGreenContainer
             NavigationBar(
-                containerColor = AppColors.PrimaryGreenContainer,
+                containerColor = navBarContainerColor,
                 windowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Bottom),
             ) {
                 AppTab.entries.forEachIndexed { index, tab ->
@@ -515,9 +519,9 @@ private fun MainTabs(
                         },
                         colors =
                         NavigationBarItemDefaults.colors(
-                            indicatorColor = Color.White,
-                            selectedIconColor = AppColors.PrimaryGreen,
-                            selectedTextColor = Color.Black,
+                            indicatorColor = if (isDark) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
+                            selectedIconColor = if (isDark) AppColors.PrimaryGreenLight else AppColors.PrimaryGreen,
+                            selectedTextColor = MaterialTheme.colorScheme.onSurface,
                         ),
                         label = {
                             Text(

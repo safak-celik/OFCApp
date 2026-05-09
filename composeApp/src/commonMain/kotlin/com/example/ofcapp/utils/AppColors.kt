@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 object AppColors {
     val PrimaryGreen = Color(0xFF66BB6A)
     val PrimaryGreenDark = Color(0xFF3F8F41)
+    val PrimaryGreenDeep = Color(0xFF0D3B13)
     val PrimaryGreenLight = Color(0xFF81C784)
     val PrimaryGreenContainer = Color(0xFFA5D6A7)
 
@@ -21,7 +22,6 @@ object AppColors {
 
     val NeutralGray = Color(0xFF9E9E9E)
     val NeutralCharcoal = Color(0xFF292929)
-    val NeutralSurface = Color(0xFFF5F5F5)
 }
 
 

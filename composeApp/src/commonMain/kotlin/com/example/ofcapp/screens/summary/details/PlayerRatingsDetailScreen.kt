@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,7 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isDesktop
@@ -200,7 +201,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
             }
         }
 
-        SnackbarHost(
+        AppSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
@@ -222,7 +223,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                 Text(
                     text = stringResource(Res.string.player_ratings_invalid_info_message),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color.DarkGray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
@@ -261,7 +262,7 @@ fun PlayerMatchSummaryCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
@@ -275,7 +276,7 @@ fun PlayerMatchSummaryCard(
                 Icon(
                     Icons.Default.SportsSoccer,
                     null,
-                    tint = Color.Gray,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(DimensionsImplementation.spacing.spacingS),
                 )
                 Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
@@ -287,12 +288,12 @@ fun PlayerMatchSummaryCard(
                 }
             }
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
-            HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
             Text(
                 stringResource(Res.string.player_ratings_match_average),
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 letterSpacing = 1.1.sp,
             )
             Text(
@@ -304,7 +305,7 @@ fun PlayerMatchSummaryCard(
             Text(
                 stringResource(Res.string.player_ratings_individual_votes),
                 style = MaterialTheme.typography.labelSmall,
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.Start),
             )
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
@@ -325,7 +326,7 @@ fun PlayerMatchSummaryCard(
                         } else {
                             SoftRed
                         }
-                    val chipColor = if (rating.isValid) baseColor else Color.Gray
+                    val chipColor = if (rating.isValid) baseColor else MaterialTheme.colorScheme.onSurfaceVariant
                     val chipAlpha = if (rating.isValid) 1f else 0.45f
                     Box(
                         modifier =
@@ -366,7 +367,7 @@ fun PlayerMatchSummaryCard(
 fun StatCard(
     title: String,
     value: String,
-    color: Color = Color.Black,
+    color: Color = Color.Unspecified,
     subtitle: String? = null,
     trend: PlayerTrendDirection? = null,
     modifier: Modifier = Modifier,
@@ -374,21 +375,21 @@ fun StatCard(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
             Text(
                 title.uppercase(),
                 style = AppTextStyles.labelSmallBold(),
-                color = Color.Gray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             subtitle?.let {
                 Spacer(Modifier.height(2.dp))
                 Text(
                     text = it,
                     style = MaterialTheme.typography.labelSmall,
-                    color = Color.Gray,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
@@ -584,6 +585,12 @@ private fun SelectableAmountOfPoints(
     value: String,
     onRatingSelected: () -> Unit,
 ) {
+    val isDark = isSystemInDarkTheme()
+    val selectedColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreen
+    val unselectedBackgroundColor = if (isDark) AppColors.NeutralCharcoal else Color.White
+    val unselectedBorderColor = if (isDark) MaterialTheme.colorScheme.onSurface else Color.LightGray
+    val unselectedTextColor = if (isDark) MaterialTheme.colorScheme.onSurface else Color.Black
+
     Box(
         contentAlignment = Alignment.Center,
         modifier =
@@ -593,21 +600,21 @@ private fun SelectableAmountOfPoints(
             .clip(RoundedCornerShape(12.dp))
             .background(
                 if (isSelected) {
-                    AppColors.PrimaryGreen
+                    selectedColor
                 } else {
-                    Color.White
+                    unselectedBackgroundColor
                 },
             )
             .border(
                 width = 1.dp,
-                color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray,
+                color = if (isSelected) selectedColor else unselectedBorderColor,
                 shape = RoundedCornerShape(12.dp),
             )
             .clickable { onRatingSelected() },
     ) {
         Text(
             text = value,
-            color = if (isSelected) Color.White else Color.Black,
+            color = if (isSelected) Color.White else unselectedTextColor,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
         )
@@ -617,6 +624,12 @@ private fun SelectableAmountOfPoints(
 @Composable
 private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
     val isDesktopTarget = remember { isDesktop() }
+    val isDark = isSystemInDarkTheme()
+    val chartSurfaceColor = MaterialTheme.colorScheme.surface
+    val chartPlotBackgroundColor = if (isDark) AppColors.NeutralCharcoal else Color.White
+    val chartBorderColor = if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.55f) else Color.LightGray.copy(alpha = 0.35f)
+    val chartGridColor = if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f) else Color.LightGray.copy(alpha = 0.35f)
+    val chartLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val allAvailablePoints = remember(entries) { buildPollAveragePoints(entries) }
     var selectedPointLimit by remember(allAvailablePoints) { mutableStateOf<Int?>(null) }
     val visibleFilterOptions =
@@ -679,7 +692,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-            color = Color.White,
+            color = chartSurfaceColor,
             shadowElevation = DimensionsImplementation.spacing.spacing3XS,
         ) {
             Column {
@@ -689,10 +702,10 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                         .fillMaxWidth()
                         .height(chartContainerHeight)
                         .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingS))
-                        .background(Color.White)
+                        .background(chartPlotBackgroundColor)
                         .border(
                             1.dp,
-                            Color.LightGray.copy(alpha = 0.35f),
+                            chartBorderColor,
                             RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
                         ),
                 ) {
@@ -746,7 +759,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                                 Offset(x = x, y = yToPx(point.average))
                             }
 
-                        val gridColor = Color.LightGray.copy(alpha = 0.35f)
+                        val gridColor = chartGridColor
                         repeat(6) { step ->
                             val y = topPadding + chartHeight * (step / 5f)
                             drawLine(
@@ -820,7 +833,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                             pointOffsets.forEachIndexed { index, offset ->
                                 val color = chartColorForAverage(points[index].average)
                                 drawCircle(
-                                    color = Color.White,
+                                    color = chartPlotBackgroundColor,
                                     radius = 5.dp.toPx(),
                                     center = offset,
                                 )
@@ -865,7 +878,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                             Text(
                                 text = label,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color.Gray,
+                                color = chartLabelColor,
                             )
                         }
                     }
@@ -879,7 +892,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                                 .align(Alignment.TopEnd)
                                 .padding(DimensionsImplementation.spacing.spacingXXS),
                             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
-                            color = Color.White,
+                            color = chartSurfaceColor,
                             tonalElevation = 2.dp,
                         ) {
                             Column(
@@ -931,7 +944,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                                 Text(
                                     text = xAxisLabels.first(),
                                     style = if (isDesktopTarget) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
-                                    color = Color.Gray,
+                                    color = chartLabelColor,
                                 )
                             }
                         } else {
@@ -951,7 +964,7 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                                     Text(
                                         text = label,
                                         style = if (isDesktopTarget) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
-                                        color = Color.Gray,
+                                        color = chartLabelColor,
                                         maxLines = 1,
                                     )
                                 }

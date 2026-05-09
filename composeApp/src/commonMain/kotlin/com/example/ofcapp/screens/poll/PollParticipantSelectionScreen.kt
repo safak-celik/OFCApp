@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
@@ -155,7 +156,7 @@ fun PollParticipantSelectionScreen(
             )
         }
 
-        SnackbarHost(
+        AppSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
@@ -221,14 +222,18 @@ private fun ParticipantItemCard(
     viewModel: PollViewModel,
 ) {
     val colorState = viewModel.calculateParticipantItemColors(isSelected)
+    val isDark = isSystemInDarkTheme()
+
+    val resolvedBackgroundColor = if (!isSelected && isDark) AppColors.NeutralCharcoal else colorState.backgroundColor
+    val resolvedBorderColor = if (!isSelected && isDark) Color.White.copy(alpha = 0.6f) else colorState.borderColor
 
     val backgroundColor by animateColorAsState(
-        targetValue = colorState.backgroundColor,
+        targetValue = resolvedBackgroundColor,
         label = "backgroundAnimation",
     )
 
     val borderColor by animateColorAsState(
-        targetValue = colorState.borderColor,
+        targetValue = resolvedBorderColor,
         label = "borderAnimation",
     )
 

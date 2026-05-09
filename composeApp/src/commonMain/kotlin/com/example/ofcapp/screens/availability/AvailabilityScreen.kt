@@ -8,6 +8,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,7 +25,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -213,7 +214,7 @@ fun AvailabilityScreen(
             }
         }
 
-        SnackbarHost(
+        AppSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
@@ -228,7 +229,7 @@ private fun HostStartFlowEntryCard(
     Surface(
         modifier = Modifier.fillMaxWidth().padding(top = DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
@@ -239,7 +240,7 @@ private fun HostStartFlowEntryCard(
             Text(
                 text = stringResource(Res.string.availability_host_hint),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.DarkGray,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
             PrimaryButton(
@@ -270,7 +271,7 @@ private fun ActiveAvailabilityCard(
     Surface(
         modifier = Modifier.fillMaxWidth().padding(top = DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
@@ -331,6 +332,11 @@ private fun ButtonSelection(
     isSelected: Boolean,
     onSelected: () -> Unit,
 ) {
+    val isDark = isSystemInDarkTheme()
+    val selectedColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreen
+    val unselectedBgColor = if (isDark) AppColors.NeutralCharcoal else Color.White
+    val unselectedBorderColor = if (isDark) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
+
     Box(
         contentAlignment = Alignment.Center,
         modifier =
@@ -338,23 +344,17 @@ private fun ButtonSelection(
             .height(DimensionsImplementation.spacing.spacingXXL)
             .width(DimensionsImplementation.spacing.spacing4XL)
             .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingL))
-            .background(
-                if (isSelected) {
-                    AppColors.PrimaryGreen
-                } else {
-                    Color.White
-                },
-            )
+            .background(if (isSelected) selectedColor else unselectedBgColor)
             .border(
                 width = 1.dp,
-                color = if (isSelected) AppColors.PrimaryGreen else Color.Black,
+                color = if (isSelected) selectedColor else unselectedBorderColor,
                 shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL),
             )
             .clickable { onSelected() },
     ) {
         Text(
             text = text,
-            color = if (isSelected) Color.White else Color.Black,
+            color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
         )
@@ -373,7 +373,7 @@ private fun ResultCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(
@@ -504,7 +504,7 @@ private fun InfoCard(text: String) {
     Surface(
         modifier = Modifier.fillMaxWidth().padding(top = DimensionsImplementation.spacing.spacingXS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Text(
@@ -514,7 +514,7 @@ private fun InfoCard(text: String) {
                 .padding(DimensionsImplementation.spacing.spacingS),
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color.DarkGray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }

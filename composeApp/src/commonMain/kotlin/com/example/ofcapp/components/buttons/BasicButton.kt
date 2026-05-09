@@ -25,8 +25,8 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.MaterialTheme
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.utils.AppColors
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -96,9 +96,9 @@ data class ButtonColors(
     companion object {
         val Default = @Composable {
             ButtonColors(
-                contentColor = AppColors.NeutralCharcoal,
-                backgroundColor = AppColors.NeutralSurface,
-                borderColor = AppColors.NeutralCharcoal,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                backgroundColor = MaterialTheme.colorScheme.surfaceVariant,
+                borderColor = MaterialTheme.colorScheme.outline,
             )
         }
     }

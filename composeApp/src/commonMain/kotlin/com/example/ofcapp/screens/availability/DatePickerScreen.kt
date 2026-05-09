@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,6 +34,8 @@ fun DatePickerScreen(
 ) {
     val millisPerDay = 24L * 60L * 60L * 1000L
     val todayUtcStartMillis = remember { (Clock.System.now().toEpochMilliseconds() / millisPerDay) * millisPerDay }
+    val isDark = isSystemInDarkTheme()
+    val accentColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreenLight
     val datePickerState =
         rememberDatePickerState(
             initialSelectedDateMillis = initialDateMillis,
@@ -57,11 +61,11 @@ fun DatePickerScreen(
             DatePickerDefaults.colors(
                 disabledSelectedDayContainerColor = Color.Transparent,
                 selectedDayContentColor = Color.White,
-                selectedDayContainerColor = AppColors.PrimaryGreenLight,
+                selectedDayContainerColor = accentColor,
                 disabledSelectedDayContentColor = Color.Gray.copy(alpha = 0.45f),
-                containerColor = Color.White,
-                todayDateBorderColor = AppColors.PrimaryGreenLight,
-                todayContentColor = Color.Black,
+                containerColor = MaterialTheme.colorScheme.surface,
+                todayDateBorderColor = accentColor,
+                todayContentColor = MaterialTheme.colorScheme.onSurface,
             ),
             state = datePickerState,
         )

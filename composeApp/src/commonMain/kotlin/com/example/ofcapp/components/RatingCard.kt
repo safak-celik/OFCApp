@@ -3,6 +3,7 @@ package com.example.ofcapp.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,7 +39,7 @@ fun RatingCard(
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-        color = Color.White,
+        color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
     ) {
         Column(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
@@ -59,6 +60,9 @@ fun NumberRatingBar(
     selectedRating: Int,
     onRatingSelected: (Int) -> Unit,
 ) {
+    val isDark = isSystemInDarkTheme()
+    val selectedColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreen
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -74,21 +78,21 @@ fun NumberRatingBar(
                     .clip(CircleShape)
                     .background(
                         if (isSelected) {
-                            AppColors.PrimaryGreen
+                            selectedColor
                         } else {
                             Color.Transparent
                         },
                     )
                     .border(
                         width = 1.dp,
-                        color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray,
+                        color = if (isSelected) selectedColor else MaterialTheme.colorScheme.outline,
                         shape = CircleShape,
                     )
                     .clickable { onRatingSelected(number) },
             ) {
                 Text(
                     text = number.toString(),
-                    color = if (isSelected) Color.White else Color.Black,
+                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                 )

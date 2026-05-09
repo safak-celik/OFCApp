@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +24,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppSnackbarHost
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdAction
@@ -58,6 +59,7 @@ fun PotdVoteScreen(
     viewModel: PotdViewModel,
 ) {
     val state = viewModel.state
+    val isDark = isSystemInDarkTheme()
     val snackbarHostState = remember { SnackbarHostState() }
     val endedMessage = stringResource(Res.string.potd_snackbar_ended)
 
@@ -143,11 +145,24 @@ fun PotdVoteScreen(
                             .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
                             .clickable { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
                         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
-                        color = if (isSelected) AppColors.PrimaryGreen.copy(alpha = 0.12f) else Color.White,
+                        color =
+                        if (isSelected) {
+                            AppColors.PrimaryGreen.copy(alpha = 0.12f)
+                        } else if (isDark) {
+                            AppColors.NeutralCharcoal
+                        } else {
+                            Color.White
+                        },
                         border =
                         BorderStroke(
                             1.dp,
-                            if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.5f),
+                            if (isSelected) {
+                                AppColors.PrimaryGreen
+                            } else if (isDark) {
+                                Color.White.copy(alpha = 0.6f)
+                            } else {
+                                Color.LightGray.copy(alpha = 0.5f)
+                            },
                         ),
                     ) {
                         Box(
@@ -159,6 +174,7 @@ fun PotdVoteScreen(
                             Text(
                                 text = candidate,
                                 style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
+                                color = if (isSelected) AppColors.PrimaryGreen else MaterialTheme.colorScheme.onSurface,
                             )
 
                             Box(
@@ -168,7 +184,17 @@ fun PotdVoteScreen(
                                     .size(DimensionsImplementation.spacing.spacingM)
                                     .clip(CircleShape)
                                     .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
-                                    .border(2.dp, if (isSelected) AppColors.PrimaryGreen else Color.LightGray, CircleShape),
+                                    .border(
+                                        2.dp,
+                                        if (isSelected) {
+                                            AppColors.PrimaryGreen
+                                        } else if (isDark) {
+                                            Color.White.copy(alpha = 0.6f)
+                                        } else {
+                                            Color.LightGray
+                                        },
+                                        CircleShape,
+                                    ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (isSelected) {
@@ -203,7 +229,7 @@ fun PotdVoteScreen(
             )
         }
 
-        SnackbarHost(
+        AppSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
