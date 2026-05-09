@@ -425,12 +425,15 @@ private fun MainTabs(
         }
     }
 
+    val appBackgroundColor = MaterialTheme.colorScheme.background
+
     Scaffold(
+        containerColor = appBackgroundColor,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
             if (currentRoute != null) {
                 CenterAlignedTopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface),
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = appBackgroundColor),
                     title = { Text(title) },
                     navigationIcon = {
                         if (showBackButton) {
