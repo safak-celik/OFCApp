@@ -19,6 +19,8 @@ object PlayerDirectory {
 
     private val fcJackson4LifeClubHostPlayers = setOf("Admiri_LP", "ajdinjuve")
 
+    private val ascMalocherClubHostPlayers = setOf("adrijan__m", "Afg1312")
+
     private val fcSchalke24ClubPasswordByPlayer =
         mapOf(
             "Hawk354" to "000000",
@@ -204,6 +206,43 @@ object PlayerDirectory {
             "Zym_035" to "508126",
         )
 
+    private val ascMalocherClubPasswordByPlayer = mapOf(
+        "adrijan__m" to "382910",
+        "Afg1312" to "724156",
+        "ARDA_1905_BLN" to "902341",
+        "Baris0999" to "556123",
+        "Buenyamin_Bilgin" to "149087",
+        "Cengiz_sdv97" to "663245",
+        "CLSKN1" to "810293",
+        "Denis_ssj99" to "274519",
+        "Dennis_MSGR" to "438102",
+        "deracho42" to "592314",
+        "DerUwe97" to "301982",
+        "dnmz-1907" to "774120",
+        "emre-csk67" to "210984",
+        "GaunerKaffee95" to "845671",
+        "H3170_Adis" to "294857",
+        "Hurricane1194" to "610382",
+        "IIPXLXKEII" to "837491",
+        "itzMySkizzy" to "152064",
+        "LorenorZorro38" to "948273",
+        "Nemzzzjr-" to "405918",
+        "neviin89" to "726354",
+        "OffSato43" to "339182",
+        "OguzBaBo55" to "582710",
+        "Provenzano5252" to "194037",
+        "RCF Tawui" to "673924",
+        "RCF_Nick" to "850216",
+        "RoadToDied_WWS" to "241938",
+        "RohrRitter001" to "503827",
+        "SelimScott" to "716493",
+        "snepone2" to "449102",
+        "Tarik_Tk17" to "823561",
+        "ThisIsViruzZEU" to "106784",
+        "Uzumaki-Haruto" to "559312",
+        "ZRY_Tk55" to "927403"
+    )
+
     private fun passwordMapForClub(clubKey: String): Map<String, String> {
         return when (clubKey) {
             ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24ClubPasswordByPlayer
@@ -213,6 +252,7 @@ object PlayerDirectory {
             ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubPasswordByPlayer
             ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubPasswordByPlayer
             ClubCatalog.FC_SAYA.key -> fcSayaClubPasswordByPlayer
+            ClubCatalog.ASC_Malocher.key -> ascMalocherClubPasswordByPlayer
             else -> emptyMap()
         }
     }
@@ -226,6 +266,7 @@ object PlayerDirectory {
             ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
             ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubHostPlayers
             ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
+            ClubCatalog.ASC_Malocher.key -> ascMalocherClubHostPlayers
             else -> emptySet()
         }
     }
