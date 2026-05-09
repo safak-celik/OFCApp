@@ -32,7 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.usecases.PotdWinner
@@ -118,12 +117,7 @@ fun SummaryScreen(
 
                     else -> {
                         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                            val desktopColumnCount =
-                                when {
-                                    maxWidth >= 1080.dp -> 3
-                                    maxWidth >= 720.dp -> 2
-                                    else -> 1
-                                }
+                            val desktopColumnCount = viewModel.calculateDesktopColumnCount(maxWidth)
 
                             LazyColumn(
                                 modifier = Modifier.fillMaxWidth(),
@@ -154,11 +148,7 @@ fun SummaryScreen(
                                                 Box(modifier = Modifier.weight(1f)) {
                                                     PlayerSummaryBar(
                                                         summary = summaryEntry,
-                                                        isHighlighted =
-                                                        summaryEntry.playerName.equals(
-                                                            currentPlayerName,
-                                                            ignoreCase = true,
-                                                        ),
+                                                        isHighlighted = viewModel.isCurrentPlayer(summaryEntry.playerName, currentPlayerName),
                                                         onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) },
                                                         place = absoluteIndex + 1,
                                                     )
@@ -177,11 +167,7 @@ fun SummaryScreen(
                                     ) { index, summaryEntry ->
                                         PlayerSummaryBar(
                                             summary = summaryEntry,
-                                            isHighlighted =
-                                            summaryEntry.playerName.equals(
-                                                currentPlayerName,
-                                                ignoreCase = true,
-                                            ),
+                                            isHighlighted = viewModel.isCurrentPlayer(summaryEntry.playerName, currentPlayerName),
                                             onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) },
                                             place = index + 1,
                                         )

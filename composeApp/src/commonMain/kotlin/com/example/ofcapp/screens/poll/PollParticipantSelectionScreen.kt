@@ -169,7 +169,7 @@ fun ParticipantList(viewModel: PollViewModel) {
     val selectedParticipants = viewModel.state.selectedParticipants
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val useTwoColumns = isDesktopTarget && maxWidth >= 560.dp && availableParticipants.size > 1
+        val useTwoColumns = viewModel.shouldUseTwoColumns(isDesktopTarget, maxWidth, availableParticipants.size)
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -189,6 +189,7 @@ fun ParticipantList(viewModel: PollViewModel) {
                                     playerName = playerName,
                                     isSelected = playerName in selectedParticipants,
                                     onToggle = { viewModel.onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
+                                    viewModel = viewModel,
                                 )
                             }
                         }
@@ -204,6 +205,7 @@ fun ParticipantList(viewModel: PollViewModel) {
                         playerName = playerName,
                         isSelected = playerName in selectedParticipants,
                         onToggle = { viewModel.onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
+                        viewModel = viewModel,
                     )
                 }
             }
@@ -216,14 +218,17 @@ private fun ParticipantItemCard(
     playerName: String,
     isSelected: Boolean,
     onToggle: () -> Unit,
+    viewModel: PollViewModel,
 ) {
+    val colorState = viewModel.calculateParticipantItemColors(isSelected)
+
     val backgroundColor by animateColorAsState(
-        targetValue = if (isSelected) Color(0xFF66BB6A).copy(alpha = 0.12f) else Color.White,
+        targetValue = colorState.backgroundColor,
         label = "backgroundAnimation",
     )
 
     val borderColor by animateColorAsState(
-        targetValue = if (isSelected) Color(0xFF66BB6A) else Color.LightGray.copy(alpha = 0.4f),
+        targetValue = colorState.borderColor,
         label = "borderAnimation",
     )
 
@@ -252,7 +257,7 @@ private fun ParticipantItemCard(
                 text = playerName,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (isSelected) Color(0xFF66BB6A) else MaterialTheme.colorScheme.onSurface,
+                color = colorState.textColor,
             )
 
             Box(

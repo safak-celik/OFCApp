@@ -1,6 +1,9 @@
 package com.example.ofcapp.firebase
 
 import androidx.lifecycle.viewModelScope
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.usecases.EndPollUseCase
 import com.example.ofcapp.usecases.HasUserVotedUseCase
@@ -48,7 +51,49 @@ class PollViewModel(
         }
     }
 
-    private fun refreshVoteStatus() {
+    // --- LAYOUT HELPERS ---
+
+    /**
+     * Bestimmt, ob zwei Spalten für die Teilnehmerliste verwendet werden sollen.
+     * Berücksichtigt Desktop-Ansicht, verfügbare Breite und Anzahl der Teilnehmer.
+     */
+    internal fun shouldUseTwoColumns(
+        isDesktopTarget: Boolean,
+        maxWidth: Dp,
+        participantCount: Int,
+    ): Boolean = isDesktopTarget && maxWidth >= 560.dp && participantCount > 1
+
+    /**
+     * Color States für das Participant Item Card basierend auf Selection-Status.
+     */
+    internal data class ParticipantItemColorState(
+        val backgroundColor: Color,
+        val borderColor: Color,
+        val textColor: Color,
+        val isBold: Boolean,
+    )
+
+    internal fun calculateParticipantItemColors(
+        isSelected: Boolean,
+    ): ParticipantItemColorState {
+        val greenColor = Color(0xFF66BB6A)
+        return if (isSelected) {
+            ParticipantItemColorState(
+                backgroundColor = greenColor.copy(alpha = 0.12f),
+                borderColor = greenColor,
+                textColor = greenColor,
+                isBold = true,
+            )
+        } else {
+            ParticipantItemColorState(
+                backgroundColor = Color.White,
+                borderColor = Color.LightGray.copy(alpha = 0.4f),
+                textColor = Color.Unspecified,
+                isBold = false,
+            )
+        }
+    }
+   private fun refreshVoteStatus() {
         if (!state.isVotingActive) {
             updateState { copy(hasUserVoted = false, isVoteStatusResolved = true) }
             return
