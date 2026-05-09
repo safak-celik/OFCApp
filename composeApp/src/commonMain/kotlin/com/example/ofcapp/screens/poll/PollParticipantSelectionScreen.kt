@@ -168,6 +168,7 @@ fun ParticipantList(viewModel: PollViewModel) {
     val isDesktopTarget = remember { isDesktop() }
     val availableParticipants = viewModel.state.availableParticipants
     val selectedParticipants = viewModel.state.selectedParticipants
+    val selectedParticipantsSet = remember(selectedParticipants) { selectedParticipants.toSet() }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useTwoColumns = viewModel.shouldUseTwoColumns(isDesktopTarget, maxWidth, availableParticipants.size)
@@ -179,7 +180,11 @@ fun ParticipantList(viewModel: PollViewModel) {
         ) {
             if (useTwoColumns) {
                 val rows = availableParticipants.chunked(2)
-                items(rows) { row ->
+                items(
+                    items = rows,
+                    key = { row -> row.firstOrNull() ?: "empty-row" },
+                    contentType = { "participant_row" },
+                ) { row ->
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
@@ -188,7 +193,7 @@ fun ParticipantList(viewModel: PollViewModel) {
                             Box(modifier = Modifier.weight(1f)) {
                                 ParticipantItemCard(
                                     playerName = playerName,
-                                    isSelected = playerName in selectedParticipants,
+                                    isSelected = playerName in selectedParticipantsSet,
                                     onToggle = { viewModel.onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
                                     viewModel = viewModel,
                                 )
@@ -201,10 +206,14 @@ fun ParticipantList(viewModel: PollViewModel) {
                     }
                 }
             } else {
-                items(availableParticipants, key = { it }) { playerName ->
+                items(
+                    items = availableParticipants,
+                    key = { it },
+                    contentType = { "participant_item" },
+                ) { playerName ->
                     ParticipantItemCard(
                         playerName = playerName,
-                        isSelected = playerName in selectedParticipants,
+                        isSelected = playerName in selectedParticipantsSet,
                         onToggle = { viewModel.onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
                         viewModel = viewModel,
                     )
@@ -221,7 +230,7 @@ private fun ParticipantItemCard(
     onToggle: () -> Unit,
     viewModel: PollViewModel,
 ) {
-    val colorState = viewModel.calculateParticipantItemColors(isSelected)
+    val colorState = remember(isSelected) { viewModel.calculateParticipantItemColors(isSelected) }
     val isDark = isSystemInDarkTheme()
 
     val resolvedBackgroundColor = if (!isSelected && isDark) AppColors.NeutralCharcoal else colorState.backgroundColor

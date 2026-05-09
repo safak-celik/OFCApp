@@ -67,6 +67,7 @@ fun PotdParticipantSelectionScreen(
         state.actionState is PotdActionState.Loading &&
             state.actionState.action == PotdAction.START_POTD
     val isDark = isSystemInDarkTheme()
+    val selectedParticipantsSet = remember(state.selectedParticipants) { state.selectedParticipants.toSet() }
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -141,8 +142,12 @@ fun PotdParticipantSelectionScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
-                    items(state.availableParticipants, key = { it }) { playerName ->
-                        val isSelected = playerName in state.selectedParticipants
+                    items(
+                        items = state.availableParticipants,
+                        key = { it },
+                        contentType = { "potd_participant_item" },
+                    ) { playerName ->
+                        val isSelected = playerName in selectedParticipantsSet
 
                         val backgroundColor by animateColorAsState(
                             targetValue =

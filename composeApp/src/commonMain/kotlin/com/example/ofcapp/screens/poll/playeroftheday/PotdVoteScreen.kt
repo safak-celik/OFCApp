@@ -60,6 +60,7 @@ fun PotdVoteScreen(
 ) {
     val state = viewModel.state
     val isDark = isSystemInDarkTheme()
+    val selectedCandidate = state.selectedCandidate
     val snackbarHostState = remember { SnackbarHostState() }
     val endedMessage = stringResource(Res.string.potd_snackbar_ended)
 
@@ -136,78 +137,17 @@ fun PotdVoteScreen(
                 contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingXXS),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
             ) {
-                items(state.voteCandidates, key = { it }) { candidate ->
-                    val isSelected = state.selectedCandidate == candidate
-                    Surface(
-                        modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
-                            .clickable { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
-                        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
-                        color =
-                        if (isSelected) {
-                            AppColors.PrimaryGreen.copy(alpha = 0.12f)
-                        } else if (isDark) {
-                            AppColors.NeutralCharcoal
-                        } else {
-                            Color.White
-                        },
-                        border =
-                        BorderStroke(
-                            1.dp,
-                            if (isSelected) {
-                                AppColors.PrimaryGreen
-                            } else if (isDark) {
-                                Color.White.copy(alpha = 0.6f)
-                            } else {
-                                Color.LightGray.copy(alpha = 0.5f)
-                            },
-                        ),
-                    ) {
-                        Box(
-                            modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(DimensionsImplementation.spacing.spacingXS),
-                        ) {
-                            Text(
-                                text = candidate,
-                                style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
-                                color = if (isSelected) AppColors.PrimaryGreen else MaterialTheme.colorScheme.onSurface,
-                            )
-
-                            Box(
-                                modifier =
-                                Modifier
-                                    .align(Alignment.CenterEnd)
-                                    .size(DimensionsImplementation.spacing.spacingM)
-                                    .clip(CircleShape)
-                                    .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
-                                    .border(
-                                        2.dp,
-                                        if (isSelected) {
-                                            AppColors.PrimaryGreen
-                                        } else if (isDark) {
-                                            Color.White.copy(alpha = 0.6f)
-                                        } else {
-                                            Color.LightGray
-                                        },
-                                        CircleShape,
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Check,
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(DimensionsImplementation.spacing.spacingXS),
-                                    )
-                                }
-                            }
-                        }
-                    }
+                items(
+                    items = state.voteCandidates,
+                    key = { it },
+                    contentType = { "potd_vote_candidate" },
+                ) { candidate ->
+                    PotdVoteCandidateItem(
+                        candidate = candidate,
+                        isSelected = selectedCandidate == candidate,
+                        isDark = isDark,
+                        onSelect = { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
+                    )
                 }
             }
 
@@ -233,5 +173,84 @@ fun PotdVoteScreen(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
+    }
+}
+
+@Composable
+private fun PotdVoteCandidateItem(
+    candidate: String,
+    isSelected: Boolean,
+    isDark: Boolean,
+    onSelect: () -> Unit,
+) {
+    Surface(
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
+            .clickable { onSelect() },
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
+        color =
+        if (isSelected) {
+            AppColors.PrimaryGreen.copy(alpha = 0.12f)
+        } else if (isDark) {
+            AppColors.NeutralCharcoal
+        } else {
+            Color.White
+        },
+        border =
+        BorderStroke(
+            1.dp,
+            if (isSelected) {
+                AppColors.PrimaryGreen
+            } else if (isDark) {
+                Color.White.copy(alpha = 0.6f)
+            } else {
+                Color.LightGray.copy(alpha = 0.5f)
+            },
+        ),
+    ) {
+        Box(
+            modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(DimensionsImplementation.spacing.spacingXS),
+        ) {
+            Text(
+                text = candidate,
+                style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
+                color = if (isSelected) AppColors.PrimaryGreen else MaterialTheme.colorScheme.onSurface,
+            )
+
+            Box(
+                modifier =
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .size(DimensionsImplementation.spacing.spacingM)
+                    .clip(CircleShape)
+                    .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
+                    .border(
+                        2.dp,
+                        if (isSelected) {
+                            AppColors.PrimaryGreen
+                        } else if (isDark) {
+                            Color.White.copy(alpha = 0.6f)
+                        } else {
+                            Color.LightGray
+                        },
+                        CircleShape,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (isSelected) {
+                    Icon(
+                        imageVector = Icons.Filled.Check,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(DimensionsImplementation.spacing.spacingXS),
+                    )
+                }
+            }
+        }
     }
 }

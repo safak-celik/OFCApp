@@ -49,12 +49,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -90,7 +90,6 @@ val SoftOrange = AppColors.WarningOrange
 val SoftRed = AppColors.ErrorRed
 
 private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20, 30, 50, 100)
-private const val MAX_POINTS_WITH_MARKERS = 30
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -440,7 +439,7 @@ private data class PollAveragePointUi(
     val totalCount: Int,
 )
 
-// Catmull-Rom Spline Interpolation für sanfte Kurven
+// Catmull-Rom Spline Interpolation fuer sanfte Kurven
 private fun catmullRom(
     p0: Offset,
     p1: Offset,
@@ -645,8 +644,18 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                 selectedLimit = selectedPointLimit,
             )
         }
+    val pointColors = remember(points) { points.map { chartColorForAverage(it.average) } }
+    val segmentColors =
+        remember(points) {
+            if (points.size < 2) {
+                emptyList()
+            } else {
+                (0 until points.lastIndex).map { index ->
+                    chartColorForAverage((points[index].average + points[index + 1].average) / 2.0)
+                }
+            }
+        }
     var selectedIndex by remember(points) { mutableIntStateOf(points.lastIndex.coerceAtLeast(0)) }
-    val shouldDrawPointMarkers = points.size <= MAX_POINTS_WITH_MARKERS
     val yAxisLabels = listOf("10", "8", "6", "4", "2", "0")
     val chartContainerHeight = if (isDesktopTarget) 320.dp else 220.dp
     val chartLeftPadding = if (isDesktopTarget) 60.dp else 44.dp
@@ -732,134 +741,120 @@ private fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
 
                                     selectedIndex = nearestIndex
                                 }
-                            },
-                    ) {
-                        val leftPadding = chartLeftPadding.toPx()
-                        val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
-                        val topPadding = chartTopPadding.toPx()
-                        val bottomPadding = chartBottomPadding.toPx()
-                        val chartWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
-                        val chartHeight = (size.height - topPadding - bottomPadding).coerceAtLeast(1f)
-                        val maxY = 13f
-
-                        fun yToPx(value: Double): Float {
-                            val clamped = value.toFloat().coerceIn(0f, maxY)
-                            val normalized = clamped / maxY
-                            return topPadding + (1f - normalized) * chartHeight
-                        }
-
-                        val pointOffsets =
-                            points.mapIndexed { index, point ->
-                                val x =
-                                    if (points.size == 1) {
-                                        leftPadding + chartWidth / 2f
-                                    } else {
-                                        leftPadding + chartWidth * index / (points.lastIndex)
-                                    }
-                                Offset(x = x, y = yToPx(point.average))
                             }
+                            .drawWithCache {
+                                val leftPadding = chartLeftPadding.toPx()
+                                val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
+                                val topPadding = chartTopPadding.toPx()
+                                val bottomPadding = chartBottomPadding.toPx()
+                                val chartWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
+                                val chartHeight = (size.height - topPadding - bottomPadding).coerceAtLeast(1f)
+                                val maxY = 13f
+                                val gridStrokeWidth = 1.dp.toPx()
+                                val lineStrokeWidth = 3.dp.toPx()
 
-                        val gridColor = chartGridColor
-                        repeat(6) { step ->
-                            val y = topPadding + chartHeight * (step / 5f)
-                            drawLine(
-                                color = gridColor,
-                                start = Offset(leftPadding, y),
-                                end = Offset(size.width - rightPadding, y),
-                                strokeWidth = 1.dp.toPx(),
-                            )
-                        }
+                                fun yToPx(value: Double): Float {
+                                    val clamped = value.toFloat().coerceIn(0f, maxY)
+                                    val normalized = clamped / maxY
+                                    return topPadding + (1f - normalized) * chartHeight
+                                }
 
-                        if (pointOffsets.size >= 2) {
-                            val fillPath =
-                                Path().apply {
-                                    moveTo(pointOffsets.first().x, pointOffsets.first().y)
+                                val pointOffsets =
+                                    points.mapIndexed { index, point ->
+                                        val x =
+                                            if (points.size == 1) {
+                                                leftPadding + chartWidth / 2f
+                                            } else {
+                                                leftPadding + chartWidth * index / (points.lastIndex)
+                                            }
+                                        Offset(x = x, y = yToPx(point.average))
+                                    }
 
-                                    for (i in 0 until pointOffsets.lastIndex) {
-                                        val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
-                                        val p1 = pointOffsets[i]
-                                        val p2 = pointOffsets[i + 1]
-                                        val p3 =
-                                            if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
+                                val gridLines =
+                                    List(6) { step ->
+                                        val y = topPadding + chartHeight * (step / 5f)
+                                        Offset(leftPadding, y) to Offset(size.width - rightPadding, y)
+                                    }
 
-                                        for (t in 1..20) {
-                                            val tNorm = t / 20f
-                                            val curvePoint = catmullRom(p0, p1, p2, p3, tNorm)
-                                            lineTo(curvePoint.x, curvePoint.y)
+                                val segmentCurves =
+                                    if (pointOffsets.size < 2) {
+                                        emptyList()
+                                    } else {
+                                        (0 until pointOffsets.lastIndex).map { i ->
+                                            val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
+                                            val p1 = pointOffsets[i]
+                                            val p2 = pointOffsets[i + 1]
+                                            val p3 = if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
+
+                                            buildList {
+                                                add(p1)
+                                                for (t in 1..20) {
+                                                    add(catmullRom(p0, p1, p2, p3, t / 20f))
+                                                }
+                                            }
                                         }
                                     }
 
-                                    lineTo(pointOffsets.last().x, size.height - bottomPadding)
-                                    lineTo(pointOffsets.first().x, size.height - bottomPadding)
-                                    close()
-                                }
+                                val fillPath =
+                                    if (pointOffsets.size < 2) {
+                                        null
+                                    } else {
+                                        Path().apply {
+                                            moveTo(pointOffsets.first().x, pointOffsets.first().y)
+                                            segmentCurves.forEach { segment ->
+                                                segment.drop(1).forEach { point -> lineTo(point.x, point.y) }
+                                            }
+                                            lineTo(pointOffsets.last().x, size.height - bottomPadding)
+                                            lineTo(pointOffsets.first().x, size.height - bottomPadding)
+                                            close()
+                                        }
+                                    }
 
-                            drawPath(
-                                path = fillPath,
-                                brush =
-                                Brush.verticalGradient(
-                                    colors = listOf(SoftGreen.copy(alpha = 0.20f), Color.Transparent),
-                                    startY = topPadding,
-                                    endY = size.height - bottomPadding,
-                                ),
-                            )
-                        }
-
-                        for (i in 0 until pointOffsets.lastIndex) {
-                            val p0 = if (i == 0) pointOffsets[0] else pointOffsets[i - 1]
-                            val p1 = pointOffsets[i]
-                            val p2 = pointOffsets[i + 1]
-                            val p3 =
-                                if (i == pointOffsets.lastIndex - 1) pointOffsets.last() else pointOffsets[i + 2]
-
-                            var previousPoint = p1
-                            for (t in 1..20) {
-                                val tNorm = t / 20f
-                                val curvePoint = catmullRom(p0, p1, p2, p3, tNorm)
-
-                                val segmentAverage = (points[i].average + points[i + 1].average) / 2.0
-                                drawLine(
-                                    color = chartColorForAverage(segmentAverage),
-                                    start = previousPoint,
-                                    end = curvePoint,
-                                    strokeWidth = 3.dp.toPx(),
-                                    cap = StrokeCap.Round,
-                                )
-                                previousPoint = curvePoint
-                            }
-                        }
-
-                        if (shouldDrawPointMarkers) {
-                            pointOffsets.forEachIndexed { index, offset ->
-                                val color = chartColorForAverage(points[index].average)
-                                drawCircle(
-                                    color = chartPlotBackgroundColor,
-                                    radius = 5.dp.toPx(),
-                                    center = offset,
-                                )
-                                drawCircle(
-                                    color = color,
-                                    radius = 3.5.dp.toPx(),
-                                    center = offset,
-                                )
-
-                                if (index == selectedIndex) {
-                                    drawCircle(
-                                        color = color.copy(alpha = 0.24f),
-                                        radius = 9.dp.toPx(),
-                                        center = offset,
-                                        style = Stroke(width = 2.dp.toPx()),
+                                val fillBrush =
+                                    Brush.verticalGradient(
+                                        colors = listOf(SoftGreen.copy(alpha = 0.20f), Color.Transparent),
+                                        startY = topPadding,
+                                        endY = size.height - bottomPadding,
                                     )
-                                    drawLine(
-                                        color = color.copy(alpha = 0.35f),
-                                        start = Offset(offset.x, topPadding),
-                                        end = Offset(offset.x, size.height - bottomPadding),
-                                        strokeWidth = 1.dp.toPx(),
-                                    )
+
+                                onDrawBehind {
+                                    gridLines.forEach { (start, end) ->
+                                        drawLine(
+                                            color = chartGridColor,
+                                            start = start,
+                                            end = end,
+                                            strokeWidth = gridStrokeWidth,
+                                        )
+                                    }
+
+                                    fillPath?.let { path ->
+                                        drawPath(path = path, brush = fillBrush)
+                                    }
+
+                                    segmentCurves.forEachIndexed { index, segment ->
+                                        segment.zipWithNext().forEach { (start, end) ->
+                                            drawLine(
+                                                color = segmentColors[index],
+                                                start = start,
+                                                end = end,
+                                                strokeWidth = lineStrokeWidth,
+                                                cap = StrokeCap.Round,
+                                            )
+                                        }
+                                    }
+
+                                    pointOffsets.getOrNull(selectedIndex)?.let { selectedOffset ->
+                                        val selectedColor = pointColors[selectedIndex]
+                                        drawLine(
+                                            color = selectedColor.copy(alpha = 0.35f),
+                                            start = Offset(selectedOffset.x, topPadding),
+                                            end = Offset(selectedOffset.x, size.height - bottomPadding),
+                                            strokeWidth = gridStrokeWidth,
+                                        )
+                                    }
                                 }
-                            }
-                        }
-                    }
+                            },
+                    ) {}
 
                     Column(
                         modifier =

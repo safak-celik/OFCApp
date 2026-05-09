@@ -112,6 +112,7 @@ private fun SurveyComponent(
             style = AppTextStyles.headlineMediumBold(),
             color = timerColor,
             textAlign = TextAlign.Center,
+            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS)
         )
 
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
