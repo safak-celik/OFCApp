@@ -600,7 +600,7 @@ private fun HomeTabNavigation(
             }
             entry<PollVoteSubmittedWaitingScreenRoute> {
                 PollVoteSubmittedWaitingScreen(
-                    onCancelVoting = {},
+                    onCancelVoting = {pollViewModel.onEvent(PollEvent.EndPollAsHost) },
                     onNavigationToSummaryClick = { onNavigateToSummary() },
                     time = pollViewModel.state.timeLeftSeconds,
                     isHostUser = pollViewModel.state.isCurrentUserHost,
