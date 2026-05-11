@@ -3,20 +3,14 @@ package com.example.ofcapp.screens.clubstats.details
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.screens.clubstats.ClubPlayerStats
 
-data class PlayerDetailViewState(
-    val playerName: String,
-    val playerStats: ClubPlayerStats?,
-    val isLoading: Boolean,
-    val errorMessage: String?,
-) : BaseViewState {
+data class PlayerDetailViewState(val playerName: String, val playerStats: ClubPlayerStats?, val isLoading: Boolean, val errorMessage: String?) :
+    BaseViewState {
     companion object {
-        fun empty(playerName: String): PlayerDetailViewState {
-            return PlayerDetailViewState(
-                playerName = playerName,
-                playerStats = null,
-                isLoading = false,
-                errorMessage = null,
-            )
-        }
+        fun empty(playerName: String): PlayerDetailViewState = PlayerDetailViewState(
+            playerName = playerName,
+            playerStats = null,
+            isLoading = false,
+            errorMessage = null,
+        )
     }
 }

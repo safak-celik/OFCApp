@@ -240,40 +240,34 @@ object PlayerDirectory {
         "Tarik_Tk17" to "823561",
         "ThisIsViruzZEU" to "106784",
         "Uzumaki-Haruto" to "559312",
-        "ZRY_Tk55" to "927403"
+        "ZRY_Tk55" to "927403",
     )
 
-    private fun passwordMapForClub(clubKey: String): Map<String, String> {
-        return when (clubKey) {
-            ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24ClubPasswordByPlayer
-            ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubPasswordByPlayer
-            ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubPasswordByPlayer
-            ClubCatalog.FC_SAMBA.key -> fcSambaClubPasswordByPlayer
-            ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubPasswordByPlayer
-            ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubPasswordByPlayer
-            ClubCatalog.FC_SAYA.key -> fcSayaClubPasswordByPlayer
-            ClubCatalog.ASC_Malocher.key -> ascMalocherClubPasswordByPlayer
-            else -> emptyMap()
-        }
+    private fun passwordMapForClub(clubKey: String): Map<String, String> = when (clubKey) {
+        ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24ClubPasswordByPlayer
+        ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubPasswordByPlayer
+        ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubPasswordByPlayer
+        ClubCatalog.FC_SAMBA.key -> fcSambaClubPasswordByPlayer
+        ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubPasswordByPlayer
+        ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubPasswordByPlayer
+        ClubCatalog.FC_SAYA.key -> fcSayaClubPasswordByPlayer
+        ClubCatalog.ASC_Malocher.key -> ascMalocherClubPasswordByPlayer
+        else -> emptyMap()
     }
 
-    private fun hostPlayersForClub(clubKey: String): Set<String> {
-        return when (clubKey) {
-            ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24CLubHostPlayers
-            ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
-            ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubHostPlayers
-            ClubCatalog.FC_SAMBA.key -> fcSambaClubHostPlayers
-            ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
-            ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubHostPlayers
-            ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
-            ClubCatalog.ASC_Malocher.key -> ascMalocherClubHostPlayers
-            else -> emptySet()
-        }
+    private fun hostPlayersForClub(clubKey: String): Set<String> = when (clubKey) {
+        ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24CLubHostPlayers
+        ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
+        ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubHostPlayers
+        ClubCatalog.FC_SAMBA.key -> fcSambaClubHostPlayers
+        ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
+        ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubHostPlayers
+        ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
+        ClubCatalog.ASC_Malocher.key -> ascMalocherClubHostPlayers
+        else -> emptySet()
     }
 
-    fun playersForClub(clubKey: String): List<String> {
-        return passwordMapForClub(clubKey).keys.toList()
-    }
+    fun playersForClub(clubKey: String): List<String> = passwordMapForClub(clubKey).keys.toList()
 
     fun clubsForPlayer(playerName: String): List<ClubDefinition> {
         val normalizedName = playerName.trim()

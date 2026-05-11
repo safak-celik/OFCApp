@@ -1,11 +1,10 @@
 package com.example.ofcapp.firebase
 
-import androidx.lifecycle.viewModelScope
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
+import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.usecases.EndPollUseCase
 import com.example.ofcapp.usecases.HasUserVotedUseCase
 import com.example.ofcapp.usecases.IsCurrentUserHostUseCase
@@ -13,6 +12,7 @@ import com.example.ofcapp.usecases.ObservePollStateUseCase
 import com.example.ofcapp.usecases.ResetAllRatingsAsHostUseCase
 import com.example.ofcapp.usecases.StartPollAsHostUseCase
 import com.example.ofcapp.usecases.SubmitRatingsUseCase
+import com.example.ofcapp.utils.AppColors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -67,16 +67,9 @@ class PollViewModel(
     /**
      * Color States für das Participant Item Card basierend auf Selection-Status.
      */
-    internal data class ParticipantItemColorState(
-        val backgroundColor: Color,
-        val borderColor: Color,
-        val textColor: Color,
-        val isBold: Boolean,
-    )
+    internal data class ParticipantItemColorState(val backgroundColor: Color, val borderColor: Color, val textColor: Color, val isBold: Boolean)
 
-    internal fun calculateParticipantItemColors(
-        isSelected: Boolean,
-    ): ParticipantItemColorState {
+    internal fun calculateParticipantItemColors(isSelected: Boolean): ParticipantItemColorState {
         val greenColor = AppColors.PrimaryGreen
         return if (isSelected) {
             ParticipantItemColorState(
@@ -100,8 +93,8 @@ class PollViewModel(
                 copy(
                     votingStatus = state.votingStatus.copy(
                         hasUserVoted = false,
-                        isVoteStatusResolved = true
-                    )
+                        isVoteStatusResolved = true,
+                    ),
                 )
             }
             return
@@ -240,7 +233,7 @@ class PollViewModel(
                             hasUserVoted = false,
                             isVoteStatusResolved = true,
                             timeLeftSeconds = 0,
-                        )
+                        ),
                     )
                 }
             }
@@ -273,8 +266,8 @@ class PollViewModel(
                     copy(
                         votingStatus = state.votingStatus.copy(
                             hasUserVoted = true,
-                            isVoteStatusResolved = true
-                        )
+                            isVoteStatusResolved = true,
+                        ),
                     )
                 }
             }
@@ -339,7 +332,7 @@ class PollViewModel(
                                 votingStatus = state.votingStatus.copy(
                                     hasUserVoted = hasVoted,
                                     isVoteStatusResolved = true,
-                                )
+                                ),
                             )
                         }
                     }
@@ -349,7 +342,7 @@ class PollViewModel(
                                 votingStatus = state.votingStatus.copy(
                                     hasUserVoted = true,
                                     isVoteStatusResolved = true,
-                                )
+                                ),
                             )
                         }
                     }
@@ -369,8 +362,8 @@ class PollViewModel(
                         updateState {
                             copy(
                                 votingStatus = state.votingStatus.copy(
-                                    timeLeftSeconds = (remainingMs / 1000).toInt()
-                                )
+                                    timeLeftSeconds = (remainingMs / 1000).toInt(),
+                                ),
                             )
                         }
                         delay(1000)
@@ -378,8 +371,8 @@ class PollViewModel(
                         updateState {
                             copy(
                                 votingStatus = state.votingStatus.copy(
-                                    timeLeftSeconds = 0
-                                )
+                                    timeLeftSeconds = 0,
+                                ),
                             )
                         }
 

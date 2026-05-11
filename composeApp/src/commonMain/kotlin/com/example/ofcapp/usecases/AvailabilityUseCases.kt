@@ -20,12 +20,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-data class AvailabilityVoteEntry(
-    val voterId: String,
-    val playerName: String,
-    val willPlay: Boolean,
-    val createdAtMs: Long,
-)
+data class AvailabilityVoteEntry(val voterId: String, val playerName: String, val willPlay: Boolean, val createdAtMs: Long)
 
 data class AvailabilitySession(
     val isActive: Boolean,
@@ -242,11 +237,9 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
             }
     }
 
-    private fun resolveRoundId(snapshot: DocumentSnapshot): String {
-        return runCatching { snapshot.get<String>("roundId") }
-            .getOrElse { snapshot.id }
-            .ifBlank { snapshot.id }
-    }
+    private fun resolveRoundId(snapshot: DocumentSnapshot): String = runCatching { snapshot.get<String>("roundId") }
+        .getOrElse { snapshot.id }
+        .ifBlank { snapshot.id }
 
     private fun extractSelectedParticipants(snapshot: DocumentSnapshot): List<String> {
         runCatching { snapshot.get<List<String>>("selectedParticipants") }
@@ -260,18 +253,16 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         return emptyList()
     }
 
-    private fun emptySession(): AvailabilitySession {
-        return AvailabilitySession(
-            isActive = false,
-            roundId = "",
-            scheduledDateMillis = Clock.System.now().toEpochMilliseconds(),
-            scheduledHour = 20,
-            scheduledMinute = 0,
-            scheduledTimeLabel = "",
-            selectedParticipants = emptyList(),
-            votes = emptyList(),
-        )
-    }
+    private fun emptySession(): AvailabilitySession = AvailabilitySession(
+        isActive = false,
+        roundId = "",
+        scheduledDateMillis = Clock.System.now().toEpochMilliseconds(),
+        scheduledHour = 20,
+        scheduledMinute = 0,
+        scheduledTimeLabel = "",
+        selectedParticipants = emptyList(),
+        votes = emptyList(),
+    )
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
         LoginSessionStore.currentSession?.let { session ->
@@ -339,64 +330,36 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
     }
 }
 
-class StartAvailabilityAsHostUseCase(
-    private val repository: AvailabilityRepository,
-) {
+class StartAvailabilityAsHostUseCase(private val repository: AvailabilityRepository) {
     suspend operator fun invoke(
         dateMillis: Long,
         hour: Int,
         minute: Int,
-    ): Result<Unit> {
-        return repository.startAvailabilityAsHost(dateMillis, hour, minute)
-    }
+    ): Result<Unit> = repository.startAvailabilityAsHost(dateMillis, hour, minute)
 }
 
-class SubmitAvailabilityVoteUseCase(
-    private val repository: AvailabilityRepository,
-) {
-    suspend operator fun invoke(willPlay: Boolean): Result<Unit> {
-        return repository.submitAvailabilityVote(willPlay)
-    }
+class SubmitAvailabilityVoteUseCase(private val repository: AvailabilityRepository) {
+    suspend operator fun invoke(willPlay: Boolean): Result<Unit> = repository.submitAvailabilityVote(willPlay)
 }
 
-class EndAvailabilityAsHostUseCase(
-    private val repository: AvailabilityRepository,
-) {
-    suspend operator fun invoke(): Result<Unit> {
-        return repository.endAvailabilityAsHost()
-    }
+class EndAvailabilityAsHostUseCase(private val repository: AvailabilityRepository) {
+    suspend operator fun invoke(): Result<Unit> = repository.endAvailabilityAsHost()
 }
 
-class HasUserVotedAvailabilityUseCase(
-    private val repository: AvailabilityRepository,
-) {
-    suspend operator fun invoke(): Result<Boolean> {
-        return repository.hasUserVoted()
-    }
+class HasUserVotedAvailabilityUseCase(private val repository: AvailabilityRepository) {
+    suspend operator fun invoke(): Result<Boolean> = repository.hasUserVoted()
 }
 
-class LoadCurrentUserAvailabilityVoteUseCase(
-    private val repository: AvailabilityRepository,
-) {
-    suspend operator fun invoke(): Result<Boolean?> {
-        return repository.loadCurrentUserVote()
-    }
+class LoadCurrentUserAvailabilityVoteUseCase(private val repository: AvailabilityRepository) {
+    suspend operator fun invoke(): Result<Boolean?> = repository.loadCurrentUserVote()
 }
 
-class IsCurrentUserHostAvailabilityUseCase(
-    private val repository: AvailabilityRepository,
-) {
-    suspend operator fun invoke(): Result<Boolean> {
-        return repository.isCurrentUserHost()
-    }
+class IsCurrentUserHostAvailabilityUseCase(private val repository: AvailabilityRepository) {
+    suspend operator fun invoke(): Result<Boolean> = repository.isCurrentUserHost()
 }
 
-class ObserveAvailabilityStateUseCase(
-    private val repository: AvailabilityRepository,
-) {
-    operator fun invoke(): Flow<Result<AvailabilitySession>> {
-        return repository.observeAvailabilityState()
-    }
+class ObserveAvailabilityStateUseCase(private val repository: AvailabilityRepository) {
+    operator fun invoke(): Flow<Result<AvailabilitySession>> = repository.observeAvailabilityState()
 }
 
 private fun Int.to2Digits(): String = toString().padStart(2, '0')

@@ -58,4 +58,3 @@ fun AppTheme(
         content = content,
     )
 }
-

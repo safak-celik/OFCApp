@@ -12,20 +12,9 @@ enum class PollAction {
     RESET_RATINGS,
 }
 
-data class PlayerSummary(
-    val playerName: String,
-    val displayName: String = playerName,
-    val ratingCount: Int,
-    val averageRating: Double,
-)
+data class PlayerSummary(val playerName: String, val displayName: String = playerName, val ratingCount: Int, val averageRating: Double)
 
-data class PlayerRatingEntry(
-    val playerName: String,
-    val rating: Int,
-    val voterId: String,
-    val pollId: String,
-    val createdAtMs: Long,
-)
+data class PlayerRatingEntry(val playerName: String, val rating: Int, val voterId: String, val pollId: String, val createdAtMs: Long)
 
 sealed interface PollActionState {
     data object Idle : PollActionState
@@ -41,21 +30,14 @@ sealed interface PollActionState {
  * Aggregierter Abstimmungsstatus für die aktuelle Runde.
  * Verwaltet alle abstimmungsbezogenen Flags zentral.
  */
-data class VotingStatus(
-    val isVotingActive: Boolean,
-    val hasUserVoted: Boolean,
-    val isVoteStatusResolved: Boolean,
-    val timeLeftSeconds: Int,
-) {
+data class VotingStatus(val isVotingActive: Boolean, val hasUserVoted: Boolean, val isVoteStatusResolved: Boolean, val timeLeftSeconds: Int) {
     companion object {
-        fun idle(): VotingStatus {
-            return VotingStatus(
-                isVotingActive = false,
-                hasUserVoted = false,
-                isVoteStatusResolved = true,
-                timeLeftSeconds = 0,
-            )
-        }
+        fun idle(): VotingStatus = VotingStatus(
+            isVotingActive = false,
+            hasUserVoted = false,
+            isVoteStatusResolved = true,
+            timeLeftSeconds = 0,
+        )
     }
 }
 

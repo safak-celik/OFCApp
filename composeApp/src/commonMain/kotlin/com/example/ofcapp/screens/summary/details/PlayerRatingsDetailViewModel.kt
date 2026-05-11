@@ -22,16 +22,9 @@ class PlayerRatingsDetailViewModel(
 ) : BaseViewModel<PlayerRatingsDetailViewState, PlayerRatingsDetailScreenEvent>(
     initialState = initialState,
 ) {
-    private data class RatedEntry(
-        val entry: PlayerRatingEntry,
-        val isValid: Boolean,
-        val invalidReason: String? = null,
-    )
+    private data class RatedEntry(val entry: PlayerRatingEntry, val isValid: Boolean, val invalidReason: String? = null)
 
-    private data class PollRatingsUi(
-        val ratings: List<IndividualRatingUi>,
-        val average: Double,
-    )
+    private data class PollRatingsUi(val ratings: List<IndividualRatingUi>, val average: Double)
 
     init {
         loadPlayerRatings()
@@ -256,9 +249,7 @@ class PlayerRatingsDetailViewModel(
         }
     }
 
-    fun formatAverageLabel(averageRating: Double): String {
-        return ((averageRating * 10.0).roundToInt() / 10.0).toString()
-    }
+    fun formatAverageLabel(averageRating: Double): String = ((averageRating * 10.0).roundToInt() / 10.0).toString()
 
     private fun formatEuropeanDateTime(epochMillis: Long): String {
         if (epochMillis <= 0L) return "Unbekannt"

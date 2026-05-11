@@ -8,9 +8,7 @@ interface BaseEvent
 
 interface BaseViewState
 
-abstract class BaseViewModel<ViewState : BaseViewState, Event : BaseEvent>(
-    initialState: ViewState,
-) : ViewModel() {
+abstract class BaseViewModel<ViewState : BaseViewState, Event : BaseEvent>(initialState: ViewState) : ViewModel() {
     private val _state: MutableState<ViewState> = mutableStateOf(initialState)
     val state: ViewState get() = _state.value
 

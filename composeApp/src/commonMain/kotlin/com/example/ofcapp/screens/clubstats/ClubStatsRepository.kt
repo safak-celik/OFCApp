@@ -20,9 +20,7 @@ interface ClubStatsRepository {
     suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats>
 }
 
-class EaClubStatsRepository(
-    private val httpClient: HttpClient = HttpClient(),
-) : ClubStatsRepository {
+class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) : ClubStatsRepository {
     private val club get() = ActiveClub.current
 
     override suspend fun loadStats(): Result<ClubStats> = runCatching {

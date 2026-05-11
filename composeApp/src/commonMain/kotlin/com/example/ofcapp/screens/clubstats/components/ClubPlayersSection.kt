@@ -25,7 +25,6 @@ import ofcapp.composeapp.generated.resources.club_stats_players_empty
 import ofcapp.composeapp.generated.resources.club_stats_players_title
 import org.jetbrains.compose.resources.stringResource
 
-
 @Composable
 fun ClubPlayersSection(
     players: List<String>,
@@ -49,7 +48,7 @@ fun ClubPlayersSection(
 
     Surface(
         modifier =
-            Modifier.fillMaxWidth(),
+        Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -60,13 +59,13 @@ fun ClubPlayersSection(
             players.forEachIndexed { index, playerName ->
                 Row(
                     modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clickable { onPlayerSelected(playerName) }
-                            .padding(
-                                horizontal = DimensionsImplementation.spacing.spacingXS,
-                                vertical = DimensionsImplementation.spacing.spacingXS,
-                            ),
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { onPlayerSelected(playerName) }
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingXS,
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -85,4 +84,3 @@ fun ClubPlayersSection(
         }
     }
 }
-

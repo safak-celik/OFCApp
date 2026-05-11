@@ -13,19 +13,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
-data class PotdSession(
-    val isActive: Boolean,
-    val endTimeMs: Long,
-    val potdId: String,
-    val selectedParticipants: List<String>,
-)
+data class PotdSession(val isActive: Boolean, val endTimeMs: Long, val potdId: String, val selectedParticipants: List<String>)
 
-data class PotdWinner(
-    val playerName: String,
-    val potdId: String,
-    val voteCount: Int,
-    val awardedAtMs: Long,
-)
+data class PotdWinner(val playerName: String, val potdId: String, val voteCount: Int, val awardedAtMs: Long)
 
 interface PotdRepository {
     suspend fun startPotdAsHost(
@@ -197,31 +187,29 @@ class FirestorePotdRepository : PotdRepository {
             }
     }
 
-    override fun observePotdState(): Flow<Result<PotdSession>> {
-        return currentPotdDoc.snapshots
-            .map { snapshot ->
-                if (!snapshot.exists) {
-                    Result.success(
-                        PotdSession(
-                            isActive = false,
-                            endTimeMs = 0L,
-                            potdId = "",
-                            selectedParticipants = emptyList(),
-                        ),
-                    )
-                } else {
-                    Result.success(
-                        PotdSession(
-                            isActive = runCatching { snapshot.get<Boolean>("isActive") }.getOrDefault(false),
-                            endTimeMs = runCatching { snapshot.get<Long>("endTime") }.getOrDefault(0L),
-                            potdId = resolvePotdId(snapshot),
-                            selectedParticipants = extractSelectedParticipants(snapshot),
-                        ),
-                    )
-                }
+    override fun observePotdState(): Flow<Result<PotdSession>> = currentPotdDoc.snapshots
+        .map { snapshot ->
+            if (!snapshot.exists) {
+                Result.success(
+                    PotdSession(
+                        isActive = false,
+                        endTimeMs = 0L,
+                        potdId = "",
+                        selectedParticipants = emptyList(),
+                    ),
+                )
+            } else {
+                Result.success(
+                    PotdSession(
+                        isActive = runCatching { snapshot.get<Boolean>("isActive") }.getOrDefault(false),
+                        endTimeMs = runCatching { snapshot.get<Long>("endTime") }.getOrDefault(0L),
+                        potdId = resolvePotdId(snapshot),
+                        selectedParticipants = extractSelectedParticipants(snapshot),
+                    ),
+                )
             }
-            .catch { throwable -> emit(Result.failure(throwable)) }
-    }
+        }
+        .catch { throwable -> emit(Result.failure(throwable)) }
 
     private suspend fun finalizeWinnerForRound(potdId: String) {
         if (potdId.isBlank()) return
@@ -281,11 +269,9 @@ class FirestorePotdRepository : PotdRepository {
         stateCollection.document("current_winner").set(payload)
     }
 
-    private fun resolvePotdId(snapshot: DocumentSnapshot): String {
-        return runCatching { snapshot.get<String>("potdId") }
-            .getOrElse { snapshot.id }
-            .ifBlank { snapshot.id }
-    }
+    private fun resolvePotdId(snapshot: DocumentSnapshot): String = runCatching { snapshot.get<String>("potdId") }
+        .getOrElse { snapshot.id }
+        .ifBlank { snapshot.id }
 
     private fun extractSelectedParticipants(snapshot: DocumentSnapshot): List<String> {
         runCatching { snapshot.get<List<String>>("selectedParticipants") }
@@ -294,12 +280,10 @@ class FirestorePotdRepository : PotdRepository {
         return emptyList()
     }
 
-    private fun normalizeParticipants(participants: List<String>): List<String> {
-        return participants
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .distinct()
-    }
+    private fun normalizeParticipants(participants: List<String>): List<String> = participants
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .distinct()
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
         LoginSessionStore.currentSession?.let { session ->
@@ -354,17 +338,10 @@ class FirestorePotdRepository : PotdRepository {
             ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
     }
 
-    private data class WinnerCandidate(
-        val playerName: String,
-        val voteCount: Int,
-        val earliestVoteAt: Long,
-        val tieBreakId: String,
-    )
+    private data class WinnerCandidate(val playerName: String, val voteCount: Int, val earliestVoteAt: Long, val tieBreakId: String)
 }
 
-class StartPotdAsHostUseCase(
-    private val repository: PotdRepository,
-) {
+class StartPotdAsHostUseCase(private val repository: PotdRepository) {
     suspend operator fun invoke(
         durationMs: Long = DEFAULT_DURATION_MS,
         selectedParticipants: List<String>,
@@ -376,58 +353,30 @@ class StartPotdAsHostUseCase(
     }
 }
 
-class SubmitPotdVoteUseCase(
-    private val repository: PotdRepository,
-) {
-    suspend operator fun invoke(selectedPlayerName: String): Result<Unit> {
-        return repository.submitVote(selectedPlayerName)
-    }
+class SubmitPotdVoteUseCase(private val repository: PotdRepository) {
+    suspend operator fun invoke(selectedPlayerName: String): Result<Unit> = repository.submitVote(selectedPlayerName)
 }
 
-class EndPotdAsHostUseCase(
-    private val repository: PotdRepository,
-) {
-    suspend operator fun invoke(): Result<Unit> {
-        return repository.endPotdAsHost()
-    }
+class EndPotdAsHostUseCase(private val repository: PotdRepository) {
+    suspend operator fun invoke(): Result<Unit> = repository.endPotdAsHost()
 }
 
-class HasUserVotedPotdUseCase(
-    private val repository: PotdRepository,
-) {
-    suspend operator fun invoke(): Result<Boolean> {
-        return repository.hasUserVoted()
-    }
+class HasUserVotedPotdUseCase(private val repository: PotdRepository) {
+    suspend operator fun invoke(): Result<Boolean> = repository.hasUserVoted()
 }
 
-class IsCurrentUserHostPotdUseCase(
-    private val repository: PotdRepository,
-) {
-    suspend operator fun invoke(): Result<Boolean> {
-        return repository.isCurrentUserHost()
-    }
+class IsCurrentUserHostPotdUseCase(private val repository: PotdRepository) {
+    suspend operator fun invoke(): Result<Boolean> = repository.isCurrentUserHost()
 }
 
-class ObservePotdStateUseCase(
-    private val repository: PotdRepository,
-) {
-    operator fun invoke(): Flow<Result<PotdSession>> {
-        return repository.observePotdState()
-    }
+class ObservePotdStateUseCase(private val repository: PotdRepository) {
+    operator fun invoke(): Flow<Result<PotdSession>> = repository.observePotdState()
 }
 
-class LoadCurrentPotdWinnerUseCase(
-    private val repository: PotdRepository,
-) {
-    suspend operator fun invoke(): Result<PotdWinner?> {
-        return repository.loadCurrentWinner()
-    }
+class LoadCurrentPotdWinnerUseCase(private val repository: PotdRepository) {
+    suspend operator fun invoke(): Result<PotdWinner?> = repository.loadCurrentWinner()
 }
 
-class LoadPlayerPotdTitlesCountUseCase(
-    private val repository: PotdRepository,
-) {
-    suspend operator fun invoke(playerName: String): Result<Int> {
-        return repository.loadPlayerPotdTitlesCount(playerName)
-    }
+class LoadPlayerPotdTitlesCountUseCase(private val repository: PotdRepository) {
+    suspend operator fun invoke(playerName: String): Result<Int> = repository.loadPlayerPotdTitlesCount(playerName)
 }

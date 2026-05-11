@@ -1,11 +1,6 @@
 package com.example.ofcapp.config
 
-data class ClubDefinition(
-    val key: String,
-    val eaClubId: String,
-    val platform: String,
-    val displayName: String,
-) {
+data class ClubDefinition(val key: String, val eaClubId: String, val platform: String, val displayName: String) {
     val firestoreId: String
         get() = key
 }

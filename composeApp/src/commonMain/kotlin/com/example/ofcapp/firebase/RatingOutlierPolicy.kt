@@ -16,9 +16,7 @@ object RatingOutlierPolicy {
             .toSet()
     }
 
-    fun entryKey(entry: PlayerRatingEntry): String {
-        return "${entry.pollId}_${entry.voterId}_${entry.createdAtMs}_${entry.rating}"
-    }
+    fun entryKey(entry: PlayerRatingEntry): String = "${entry.pollId}_${entry.voterId}_${entry.createdAtMs}_${entry.rating}"
 
     private fun detectInvalidEntriesForPoll(pollEntries: List<PlayerRatingEntry>): List<String> {
         if (pollEntries.size == THREE_VOTE_SAMPLE_SIZE) {

@@ -9,10 +9,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class LoginViewModel(
-    private val loginRepository: LoginRepository,
-    initialState: LoginViewState = LoginViewState.empty(),
-) : BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
+class LoginViewModel(private val loginRepository: LoginRepository, initialState: LoginViewState = LoginViewState.empty()) :
+    BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
     private var lockoutJob: Job? = null
 
     init {
@@ -236,11 +234,9 @@ class LoginViewModel(
             }
     }
 
-    private fun isWrongPasswordFailure(throwable: Throwable): Boolean {
-        return throwable.message
-            ?.contains("Falsches Kennwort", ignoreCase = true)
-            ?: false
-    }
+    private fun isWrongPasswordFailure(throwable: Throwable): Boolean = throwable.message
+        ?.contains("Falsches Kennwort", ignoreCase = true)
+        ?: false
 
     private companion object {
         const val FAILED_ATTEMPTS_LIMIT = 3

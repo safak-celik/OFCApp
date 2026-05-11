@@ -44,8 +44,8 @@ class AvailabilityViewModel(
                     copy(
                         timeSelection = timeSelection.copy(
                             selectedHour = event.hour,
-                            selectedMinute = event.minute
-                        )
+                            selectedMinute = event.minute,
+                        ),
                     )
                 }
             }
@@ -53,8 +53,8 @@ class AvailabilityViewModel(
                 updateState {
                     copy(
                         timeSelection = timeSelection.copy(
-                            selectedDateMillis = event.utcDateMillis
-                        )
+                            selectedDateMillis = event.utcDateMillis,
+                        ),
                     )
                 }
             }
@@ -144,7 +144,7 @@ class AvailabilityViewModel(
                                     votingStatus = state.votingStatus.copy(
                                         hasUserVoted = false,
                                         userVote = null,
-                                    )
+                                    ),
                                 )
                             }
                         }
@@ -171,7 +171,7 @@ class AvailabilityViewModel(
                         votingStatus = state.votingStatus.copy(
                             hasUserVoted = hasVoted,
                             userVote = currentVote,
-                        )
+                        ),
                     )
                 }
             }
@@ -240,7 +240,7 @@ class AvailabilityViewModel(
                         votingStatus = state.votingStatus.copy(
                             hasUserVoted = true,
                             userVote = willPlay,
-                        )
+                        ),
                     )
                 }
             }
@@ -370,4 +370,3 @@ internal fun formatScheduledTimeForDisplay(label: String): String {
 
     return trimmed
 }
-

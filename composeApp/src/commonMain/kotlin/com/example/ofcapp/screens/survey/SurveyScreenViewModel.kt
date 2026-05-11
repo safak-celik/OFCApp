@@ -72,17 +72,15 @@ class SurveyScreenViewModel(
     private fun buildSurveyUsers(
         participantNames: List<String>,
         excludedPlayer: String?,
-    ): List<User> {
-        return participantNames
-            .filterNot { it == excludedPlayer }
-            .map { playerName ->
-                User(
-                    hostUser = PlayerDirectory.isHost(playerName),
-                    name = playerName,
-                    rating = 0,
-                )
-            }
-    }
+    ): List<User> = participantNames
+        .filterNot { it == excludedPlayer }
+        .map { playerName ->
+            User(
+                hostUser = PlayerDirectory.isHost(playerName),
+                name = playerName,
+                rating = 0,
+            )
+        }
 
     private fun syncUsersForAllowedParticipants(
         participantNames: List<String>,
@@ -97,9 +95,10 @@ class SurveyScreenViewModel(
         val users = buildSurveyUsers(normalizedParticipants, loggedInPlayerName)
         val validNames = users.mapTo(mutableSetOf()) { it.name }
         val isEligible =
-            !isVotingActive || (
-                loggedInPlayerName != null && loggedInPlayerName in normalizedParticipants
-                )
+            !isVotingActive ||
+                (
+                    loggedInPlayerName != null && loggedInPlayerName in normalizedParticipants
+                    )
 
         updateState {
             copy(

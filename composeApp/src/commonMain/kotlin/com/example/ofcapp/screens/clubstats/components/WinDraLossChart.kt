@@ -83,24 +83,23 @@ fun WinDrawLossPieChart(
                 label = stringResource(Res.string.club_stats_stat_wins),
                 count = wins,
                 percent = chartData.winsPercent,
-                color = AppColors.PrimaryGreen
+                color = AppColors.PrimaryGreen,
             )
             StatsLegendItem(
                 label = stringResource(Res.string.club_stats_stat_draws),
                 count = draws,
                 percent = chartData.drawsPercent,
-                color = neutralDrawColor
+                color = neutralDrawColor,
             )
             StatsLegendItem(
                 label = stringResource(Res.string.club_stats_stat_losses),
                 count = losses,
                 percent = chartData.lossesPercent,
-                color = AppColors.ErrorRed
+                color = AppColors.ErrorRed,
             )
         }
     }
 }
-
 
 @Composable
 fun StatsLegendItem(
@@ -111,19 +110,19 @@ fun StatsLegendItem(
 ) {
     Row(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacing3XS),
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacing3XS),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier =
-                    Modifier
-                        .size(DimensionsImplementation.spacing.spacingXS)
-                        .clip(MaterialTheme.shapes.small)
-                        .background(color),
+                Modifier
+                    .size(DimensionsImplementation.spacing.spacingXS)
+                    .clip(MaterialTheme.shapes.small)
+                    .background(color),
             )
             Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
             Text(text = label, style = MaterialTheme.typography.bodyMedium)
@@ -135,4 +134,3 @@ fun StatsLegendItem(
         )
     }
 }
-

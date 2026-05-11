@@ -11,13 +11,11 @@ data class SummaryViewState(
     val errorMessage: String?,
 ) : BaseViewState {
     companion object {
-        fun empty(): SummaryViewState {
-            return SummaryViewState(
-                summaryEntries = emptyList(),
-                currentPotdWinner = null,
-                isLoading = false,
-                errorMessage = null,
-            )
-        }
+        fun empty(): SummaryViewState = SummaryViewState(
+            summaryEntries = emptyList(),
+            currentPotdWinner = null,
+            isLoading = false,
+            errorMessage = null,
+        )
     }
 }

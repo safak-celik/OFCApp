@@ -22,12 +22,7 @@ import kotlin.collections.map
 import kotlin.collections.plusAssign
 import kotlin.time.Clock
 
-data class PollSession(
-    val isActive: Boolean,
-    val endTimeMs: Long,
-    val pollId: String,
-    val selectedParticipants: List<String>,
-)
+data class PollSession(val isActive: Boolean, val endTimeMs: Long, val pollId: String, val selectedParticipants: List<String>)
 
 interface PollRepository {
     suspend fun startPollAsHost(
@@ -259,33 +254,29 @@ class FirestorePollRepository : PollRepository {
         aggregatePlayerSummaries(extractValidEntriesByPlayer(allEntries))
     }
 
-    private fun extractValidEntriesByPlayer(entries: List<PlayerRatingEntry>): Map<String, List<PlayerRatingEntry>> {
-        return entries
-            .groupBy { it.playerName }
-            .mapValues { (_, playerEntries) ->
-                val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries)
-                playerEntries.filter { RatingOutlierPolicy.entryKey(it) !in invalidKeys }
-            }
-    }
+    private fun extractValidEntriesByPlayer(entries: List<PlayerRatingEntry>): Map<String, List<PlayerRatingEntry>> = entries
+        .groupBy { it.playerName }
+        .mapValues { (_, playerEntries) ->
+            val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries)
+            playerEntries.filter { RatingOutlierPolicy.entryKey(it) !in invalidKeys }
+        }
 
-    private fun aggregatePlayerSummaries(validEntriesByPlayer: Map<String, List<PlayerRatingEntry>>): List<PlayerSummary> {
-        return validEntriesByPlayer
-            .filterValues { it.isNotEmpty() }
-            .map { (playerName, aggregate) ->
-                val count = aggregate.size
-                val sum = aggregate.sumOf { it.rating }
-                PlayerSummary(
-                    playerName = playerName,
-                    ratingCount = count,
-                    averageRating = if (count == 0) 0.0 else sum.toDouble() / count.toDouble(),
-                )
-            }
-            .sortedWith(
-                compareByDescending<PlayerSummary> { it.averageRating }
-                    .thenByDescending { it.ratingCount }
-                    .thenBy { it.playerName },
+    private fun aggregatePlayerSummaries(validEntriesByPlayer: Map<String, List<PlayerRatingEntry>>): List<PlayerSummary> = validEntriesByPlayer
+        .filterValues { it.isNotEmpty() }
+        .map { (playerName, aggregate) ->
+            val count = aggregate.size
+            val sum = aggregate.sumOf { it.rating }
+            PlayerSummary(
+                playerName = playerName,
+                ratingCount = count,
+                averageRating = if (count == 0) 0.0 else sum.toDouble() / count.toDouble(),
             )
-    }
+        }
+        .sortedWith(
+            compareByDescending<PlayerSummary> { it.averageRating }
+                .thenByDescending { it.ratingCount }
+                .thenBy { it.playerName },
+        )
 
     override suspend fun hasUserVoted(): Result<Boolean> = runCatching {
         val userId = ensureUserId()
@@ -356,44 +347,40 @@ class FirestorePollRepository : PollRepository {
         return emptyMap()
     }
 
-    override fun observePollState(): Flow<Result<PollSession>> {
-        return pollDoc.snapshots
-            .map { snapshot ->
-                if (!snapshot.exists) {
-                    // Kein aktiver Poll = normaler, leerer Zustand, kein Fehler
-                    Result.success(
-                        PollSession(
-                            isActive = false,
-                            endTimeMs = 0L,
-                            pollId = "",
-                            selectedParticipants = emptyList(),
-                        ),
-                    )
-                } else {
-                    val isActive = snapshot.get<Boolean>("isActive")
-                    val endTimeMs = snapshot.get<Long>("endTime")
-                    val pollId = resolvePollId(snapshot)
-                    val selectedParticipants = extractSelectedParticipants(snapshot)
-                    Result.success(
-                        PollSession(
-                            isActive = isActive,
-                            endTimeMs = endTimeMs,
-                            pollId = pollId,
-                            selectedParticipants = selectedParticipants,
-                        ),
-                    )
-                }
+    override fun observePollState(): Flow<Result<PollSession>> = pollDoc.snapshots
+        .map { snapshot ->
+            if (!snapshot.exists) {
+                // Kein aktiver Poll = normaler, leerer Zustand, kein Fehler
+                Result.success(
+                    PollSession(
+                        isActive = false,
+                        endTimeMs = 0L,
+                        pollId = "",
+                        selectedParticipants = emptyList(),
+                    ),
+                )
+            } else {
+                val isActive = snapshot.get<Boolean>("isActive")
+                val endTimeMs = snapshot.get<Long>("endTime")
+                val pollId = resolvePollId(snapshot)
+                val selectedParticipants = extractSelectedParticipants(snapshot)
+                Result.success(
+                    PollSession(
+                        isActive = isActive,
+                        endTimeMs = endTimeMs,
+                        pollId = pollId,
+                        selectedParticipants = selectedParticipants,
+                    ),
+                )
             }
-            .catch { throwable ->
-                emit(Result.failure(throwable))
-            }
-    }
+        }
+        .catch { throwable ->
+            emit(Result.failure(throwable))
+        }
 
-    private fun resolvePollId(snapshot: DocumentSnapshot): String {
-        return runCatching { snapshot.get<String>("pollId") }
-            .getOrElse { snapshot.id }
-            .ifBlank { snapshot.id }
-    }
+    private fun resolvePollId(snapshot: DocumentSnapshot): String = runCatching { snapshot.get<String>("pollId") }
+        .getOrElse { snapshot.id }
+        .ifBlank { snapshot.id }
 
     private fun extractSelectedParticipants(snapshot: DocumentSnapshot): List<String> {
         runCatching { snapshot.get<List<String>>("selectedParticipants") }
@@ -408,29 +395,25 @@ class FirestorePollRepository : PollRepository {
         return emptyList()
     }
 
-    private suspend fun loadAllRatingDocumentsForClub(): List<DocumentSnapshot> {
-        return loadRatingDocumentsFrom(roundsCollection)
-    }
+    private suspend fun loadAllRatingDocumentsForClub(): List<DocumentSnapshot> = loadRatingDocumentsFrom(roundsCollection)
 
-    private suspend fun loadRatingDocumentsFrom(roundsSource: CollectionReference): List<DocumentSnapshot> {
-        return runCatching {
-            val rounds = roundsSource.get().documents
-            // Alle Subcollection-Requests PARALLEL ausführen statt sequenziell
-            coroutineScope {
-                rounds.map { roundDoc ->
-                    async {
-                        runCatching {
-                            roundsSource
-                                .document(roundDoc.id)
-                                .collection("user_ratings")
-                                .get()
-                                .documents
-                        }.getOrDefault(emptyList())
-                    }
-                }.awaitAll().flatten()
-            }
-        }.getOrDefault(emptyList())
-    }
+    private suspend fun loadRatingDocumentsFrom(roundsSource: CollectionReference): List<DocumentSnapshot> = runCatching {
+        val rounds = roundsSource.get().documents
+        // Alle Subcollection-Requests PARALLEL ausführen statt sequenziell
+        coroutineScope {
+            rounds.map { roundDoc ->
+                async {
+                    runCatching {
+                        roundsSource
+                            .document(roundDoc.id)
+                            .collection("user_ratings")
+                            .get()
+                            .documents
+                    }.getOrDefault(emptyList())
+                }
+            }.awaitAll().flatten()
+        }
+    }.getOrDefault(emptyList())
 
     private fun extractRoundIdFromPath(path: String): String {
         val segments = path.split("/")
@@ -498,15 +481,11 @@ class FirestorePollRepository : PollRepository {
     }
 }
 
-class StartPollAsHostUseCase(
-    private val repository: PollRepository,
-) {
+class StartPollAsHostUseCase(private val repository: PollRepository) {
     suspend operator fun invoke(
         durationMs: Long = DEFAULT_DURATION_MS,
         selectedParticipants: List<String>,
-    ): Result<Long> {
-        return repository.startPollAsHost(durationMs, selectedParticipants)
-    }
+    ): Result<Long> = repository.startPollAsHost(durationMs, selectedParticipants)
 
     // TODO Revert this later
     private companion object {
@@ -514,66 +493,34 @@ class StartPollAsHostUseCase(
     }
 }
 
-class SubmitRatingsUseCase(
-    private val repository: PollRepository,
-) {
-    suspend operator fun invoke(ratingsMap: Map<String, Int>): Result<Unit> {
-        return repository.submitRatings(ratingsMap)
-    }
+class SubmitRatingsUseCase(private val repository: PollRepository) {
+    suspend operator fun invoke(ratingsMap: Map<String, Int>): Result<Unit> = repository.submitRatings(ratingsMap)
 }
 
-class EndPollUseCase(
-    private val repository: PollRepository,
-) {
-    suspend operator fun invoke(): Result<Unit> {
-        return repository.endPoll()
-    }
+class EndPollUseCase(private val repository: PollRepository) {
+    suspend operator fun invoke(): Result<Unit> = repository.endPoll()
 }
 
-class ResetAllRatingsAsHostUseCase(
-    private val repository: PollRepository,
-) {
-    suspend operator fun invoke(): Result<Unit> {
-        return repository.resetAllRatingsAsHost()
-    }
+class ResetAllRatingsAsHostUseCase(private val repository: PollRepository) {
+    suspend operator fun invoke(): Result<Unit> = repository.resetAllRatingsAsHost()
 }
 
-class HasUserVotedUseCase(
-    private val repository: PollRepository,
-) {
-    suspend operator fun invoke(): Result<Boolean> {
-        return repository.hasUserVoted()
-    }
+class HasUserVotedUseCase(private val repository: PollRepository) {
+    suspend operator fun invoke(): Result<Boolean> = repository.hasUserVoted()
 }
 
-class IsCurrentUserHostUseCase(
-    private val repository: PollRepository,
-) {
-    suspend operator fun invoke(): Result<Boolean> {
-        return repository.isCurrentUserHost()
-    }
+class IsCurrentUserHostUseCase(private val repository: PollRepository) {
+    suspend operator fun invoke(): Result<Boolean> = repository.isCurrentUserHost()
 }
 
-class ObservePollStateUseCase(
-    private val repository: PollRepository,
-) {
-    operator fun invoke(): Flow<Result<PollSession>> {
-        return repository.observePollState()
-    }
+class ObservePollStateUseCase(private val repository: PollRepository) {
+    operator fun invoke(): Flow<Result<PollSession>> = repository.observePollState()
 }
 
-class LoadCurrentPollSummaryUseCase(
-    private val repository: PollRepository,
-) {
-    suspend operator fun invoke(): Result<List<PlayerSummary>> {
-        return repository.loadCurrentPollSummary()
-    }
+class LoadCurrentPollSummaryUseCase(private val repository: PollRepository) {
+    suspend operator fun invoke(): Result<List<PlayerSummary>> = repository.loadCurrentPollSummary()
 }
 
-class LoadPlayerRatingsUseCase(
-    private val repository: PollRepository,
-) {
-    suspend operator fun invoke(playerName: String): Result<List<PlayerRatingEntry>> {
-        return repository.loadPlayerRatings(playerName)
-    }
+class LoadPlayerRatingsUseCase(private val repository: PollRepository) {
+    suspend operator fun invoke(playerName: String): Result<List<PlayerRatingEntry>> = repository.loadPlayerRatings(playerName)
 }

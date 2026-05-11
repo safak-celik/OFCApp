@@ -1,8 +1,8 @@
 package com.example.ofcapp.screens.summary
 
-import androidx.lifecycle.viewModelScope
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.usecases.LoadCurrentPollSummaryUseCase
 import com.example.ofcapp.usecases.LoadCurrentPotdWinnerUseCase
@@ -78,6 +78,8 @@ class SummaryViewModel(
     /**
      * Prüft, ob ein Spieler der aktuelle Benutzer ist (Case-Insensitive Vergleich).
      */
-    internal fun isCurrentPlayer(playerName: String, currentPlayerName: String): Boolean =
-        playerName.equals(currentPlayerName, ignoreCase = true)
+    internal fun isCurrentPlayer(
+        playerName: String,
+        currentPlayerName: String,
+    ): Boolean = playerName.equals(currentPlayerName, ignoreCase = true)
 }

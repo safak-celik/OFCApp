@@ -30,8 +30,8 @@ import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isDesktop
-import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.user.User
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
@@ -95,7 +95,7 @@ private fun SurveyComponent(
             style = AppTextStyles.headlineMediumBold(),
             color = timerColor,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS)
+            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS),
         )
 
         BoxWithConstraints(modifier = Modifier.weight(1f)) {

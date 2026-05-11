@@ -4,10 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import kotlinx.coroutines.launch
 
-class ClubStatsViewModel(
-    private val repository: ClubStatsRepository,
-    initialState: ClubStatsViewState = ClubStatsViewState.empty(),
-) : BaseViewModel<ClubStatsViewState, ClubStatsEvent>(initialState = initialState) {
+class ClubStatsViewModel(private val repository: ClubStatsRepository, initialState: ClubStatsViewState = ClubStatsViewState.empty()) :
+    BaseViewModel<ClubStatsViewState, ClubStatsEvent>(initialState = initialState) {
     init {
         loadStats()
     }

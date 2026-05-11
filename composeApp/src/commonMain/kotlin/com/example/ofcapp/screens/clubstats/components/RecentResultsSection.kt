@@ -24,7 +24,6 @@ import ofcapp.composeapp.generated.resources.club_stats_recent_results_empty
 import ofcapp.composeapp.generated.resources.club_stats_recent_results_title
 import org.jetbrains.compose.resources.stringResource
 
-
 @Composable
 fun RecentResultsSection(results: List<String>) {
     Text(
@@ -53,12 +52,12 @@ fun RecentResultsSection(results: List<String>) {
             results.take(5).forEachIndexed { _, score ->
                 Row(
                     modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                horizontal = DimensionsImplementation.spacing.spacingXS,
-                                vertical = DimensionsImplementation.spacing.spacingXS,
-                            ),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingXS,
+                        ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

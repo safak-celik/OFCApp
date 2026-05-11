@@ -26,12 +26,7 @@ data class ClubStats(
     val recentResults: List<String> = emptyList(),
 )
 
-data class ClubPlayerStats(
-    val playerName: String,
-    val matches: Int,
-    val goals: Int,
-    val assists: Int,
-)
+data class ClubPlayerStats(val playerName: String, val matches: Int, val goals: Int, val assists: Int)
 
 internal object ClubStatsParser {
     fun parse(
@@ -158,42 +153,38 @@ internal object ClubStatsParser {
     private fun findClubNode(
         element: JsonElement,
         clubId: String,
-    ): JsonElement? {
-        return when (element) {
-            is JsonObject -> {
-                when {
-                    element[clubId] != null -> element[clubId]
-                    looksLikeClubStatsNode(element, clubId) -> element
-                    else -> element.values.firstNotNullOfOrNull { child -> findClubNode(child, clubId) }
-                }
+    ): JsonElement? = when (element) {
+        is JsonObject -> {
+            when {
+                element[clubId] != null -> element[clubId]
+                looksLikeClubStatsNode(element, clubId) -> element
+                else -> element.values.firstNotNullOfOrNull { child -> findClubNode(child, clubId) }
             }
-            is JsonArray -> element.firstNotNullOfOrNull { child -> findClubNode(child, clubId) }
-            else -> null
         }
+        is JsonArray -> element.firstNotNullOfOrNull { child -> findClubNode(child, clubId) }
+        else -> null
     }
 
     private fun findPlayerNode(
         element: JsonElement,
         normalizedPlayerName: String,
-    ): JsonElement? {
-        return when (element) {
-            is JsonObject -> {
-                val hasPlayerName =
-                    element.any { (key, value) ->
-                        key.lowercase() in MEMBER_NAME_KEYS &&
-                            (value as? JsonPrimitive)?.contentOrNull
-                                ?.trim()
-                                ?.lowercase() == normalizedPlayerName
-                    }
-                if (hasPlayerName) {
-                    element
-                } else {
-                    element.values.firstNotNullOfOrNull { child -> findPlayerNode(child, normalizedPlayerName) }
+    ): JsonElement? = when (element) {
+        is JsonObject -> {
+            val hasPlayerName =
+                element.any { (key, value) ->
+                    key.lowercase() in MEMBER_NAME_KEYS &&
+                        (value as? JsonPrimitive)?.contentOrNull
+                            ?.trim()
+                            ?.lowercase() == normalizedPlayerName
                 }
+            if (hasPlayerName) {
+                element
+            } else {
+                element.values.firstNotNullOfOrNull { child -> findPlayerNode(child, normalizedPlayerName) }
             }
-            is JsonArray -> element.firstNotNullOfOrNull { child -> findPlayerNode(child, normalizedPlayerName) }
-            else -> null
         }
+        is JsonArray -> element.firstNotNullOfOrNull { child -> findPlayerNode(child, normalizedPlayerName) }
+        else -> null
     }
 
     private fun collectRecentResults(
@@ -247,55 +238,47 @@ internal object ClubStatsParser {
     private fun findInt(
         element: JsonElement,
         keys: Set<String>,
-    ): Int? {
-        return when (element) {
-            is JsonObject -> {
-                element.entries.firstNotNullOfOrNull { (key, value) ->
-                    if (key in keys || key.lowercase() in keys) {
-                        value.toIntValue()
-                    } else {
-                        findInt(value, keys)
-                    }
+    ): Int? = when (element) {
+        is JsonObject -> {
+            element.entries.firstNotNullOfOrNull { (key, value) ->
+                if (key in keys || key.lowercase() in keys) {
+                    value.toIntValue()
+                } else {
+                    findInt(value, keys)
                 }
             }
-            is JsonArray -> element.firstNotNullOfOrNull { child -> findInt(child, keys) }
-            else -> null
         }
+        is JsonArray -> element.firstNotNullOfOrNull { child -> findInt(child, keys) }
+        else -> null
     }
 
     private fun findLong(
         element: JsonElement,
         keys: Set<String>,
-    ): Long? {
-        return when (element) {
-            is JsonObject -> {
-                element.entries.firstNotNullOfOrNull { (key, value) ->
-                    if (key in keys || key.lowercase() in keys) {
-                        value.toLongValue()
-                    } else {
-                        findLong(value, keys)
-                    }
+    ): Long? = when (element) {
+        is JsonObject -> {
+            element.entries.firstNotNullOfOrNull { (key, value) ->
+                if (key in keys || key.lowercase() in keys) {
+                    value.toLongValue()
+                } else {
+                    findLong(value, keys)
                 }
             }
-            is JsonArray -> element.firstNotNullOfOrNull { child -> findLong(child, keys) }
-            else -> null
         }
+        is JsonArray -> element.firstNotNullOfOrNull { child -> findLong(child, keys) }
+        else -> null
     }
 
-    private fun JsonElement.toIntValue(): Int? {
-        return when (this) {
-            is JsonPrimitive -> intOrNull ?: contentOrNull?.toIntOrNull()
-            JsonNull -> null
-            else -> null
-        }
+    private fun JsonElement.toIntValue(): Int? = when (this) {
+        is JsonPrimitive -> intOrNull ?: contentOrNull?.toIntOrNull()
+        JsonNull -> null
+        else -> null
     }
 
-    private fun JsonElement.toLongValue(): Long? {
-        return when (this) {
-            is JsonPrimitive -> contentOrNull?.toLongOrNull()
-            JsonNull -> null
-            else -> null
-        }
+    private fun JsonElement.toLongValue(): Long? = when (this) {
+        is JsonPrimitive -> contentOrNull?.toLongOrNull()
+        JsonNull -> null
+        else -> null
     }
 
     private fun collectNames(
@@ -377,7 +360,11 @@ data class PieChartData(
     val lossesPercent: Int,
 )
 
-fun computePieChartData(wins: Int, draws: Int, losses: Int): PieChartData? {
+fun computePieChartData(
+    wins: Int,
+    draws: Int,
+    losses: Int,
+): PieChartData? {
     val total = (wins + draws + losses).coerceAtLeast(0)
     if (total == 0) return null
     val winsSweep = 360f * wins / total.toFloat()

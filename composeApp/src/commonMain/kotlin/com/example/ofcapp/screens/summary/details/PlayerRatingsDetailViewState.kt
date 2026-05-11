@@ -8,10 +8,7 @@ enum class PlayerTrendDirection {
     DOWN,
 }
 
-data class IndividualRatingUi(
-    val value: Int,
-    val isValid: Boolean,
-)
+data class IndividualRatingUi(val value: Int, val isValid: Boolean)
 
 data class PlayerRatingEntryUi(
     val pollId: String,
@@ -48,17 +45,15 @@ data class RatingsStatistics(
     val trend: PlayerTrendDirection?,
 ) {
     companion object {
-        fun empty(): RatingsStatistics {
-            return RatingsStatistics(
-                ratingCount = 0,
-                validRatingCount = 0,
-                invalidRatingCount = 0,
-                pollCount = 0,
-                potdTitleCount = 0,
-                averageRatingOverall = 0.0,
-                trend = null,
-            )
-        }
+        fun empty(): RatingsStatistics = RatingsStatistics(
+            ratingCount = 0,
+            validRatingCount = 0,
+            invalidRatingCount = 0,
+            pollCount = 0,
+            potdTitleCount = 0,
+            averageRatingOverall = 0.0,
+            trend = null,
+        )
     }
 }
 
@@ -71,15 +66,13 @@ data class PlayerRatingsDetailViewState(
     val showInfoInvalidBottomSheet: Boolean,
 ) : BaseViewState {
     companion object {
-        fun empty(playerName: String = ""): PlayerRatingsDetailViewState {
-            return PlayerRatingsDetailViewState(
-                playerName = playerName,
-                statistics = RatingsStatistics.empty(),
-                monthGroups = emptyList(),
-                isLoading = false,
-                errorMessage = null,
-                showInfoInvalidBottomSheet = false,
-            )
-        }
+        fun empty(playerName: String = ""): PlayerRatingsDetailViewState = PlayerRatingsDetailViewState(
+            playerName = playerName,
+            statistics = RatingsStatistics.empty(),
+            monthGroups = emptyList(),
+            isLoading = false,
+            errorMessage = null,
+            showInfoInvalidBottomSheet = false,
+        )
     }
 }

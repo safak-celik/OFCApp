@@ -27,21 +27,14 @@ sealed interface AvailabilityActionState {
  * Zeitauswahl für Verfügbarkeitsprüfung.
  * Verwaltet alle zeitbezogenen Einstellungen zentral.
  */
-data class TimeSelection(
-    val selectedHour: Int,
-    val selectedMinute: Int,
-    val selectedDateMillis: Long,
-    val scheduledTimeLabel: String,
-) {
+data class TimeSelection(val selectedHour: Int, val selectedMinute: Int, val selectedDateMillis: Long, val scheduledTimeLabel: String) {
     companion object {
-        fun now(): TimeSelection {
-            return TimeSelection(
-                selectedHour = Time.hours,
-                selectedMinute = Time.minutes,
-                selectedDateMillis = Clock.System.now().toEpochMilliseconds(),
-                scheduledTimeLabel = "",
-            )
-        }
+        fun now(): TimeSelection = TimeSelection(
+            selectedHour = Time.hours,
+            selectedMinute = Time.minutes,
+            selectedDateMillis = Clock.System.now().toEpochMilliseconds(),
+            scheduledTimeLabel = "",
+        )
     }
 }
 
@@ -57,15 +50,13 @@ data class VotingAvailabilityStatus(
     val noVoterNames: List<String>,
 ) {
     companion object {
-        fun idle(): VotingAvailabilityStatus {
-            return VotingAvailabilityStatus(
-                isAvailabilityActive = false,
-                hasUserVoted = false,
-                userVote = null,
-                yesVoterNames = emptyList(),
-                noVoterNames = emptyList(),
-            )
-        }
+        fun idle(): VotingAvailabilityStatus = VotingAvailabilityStatus(
+            isAvailabilityActive = false,
+            hasUserVoted = false,
+            userVote = null,
+            yesVoterNames = emptyList(),
+            noVoterNames = emptyList(),
+        )
     }
 }
 

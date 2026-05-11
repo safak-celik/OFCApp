@@ -12,14 +12,9 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.seconds
 
-data class AppConfigUiState(
-    val isLoading: Boolean = true,
-    val isAppActive: Boolean = true,
-)
+data class AppConfigUiState(val isLoading: Boolean = true, val isAppActive: Boolean = true)
 
-class AppConfigViewModel(
-    private val appConfigService: AppConfigService,
-) : ViewModel() {
+class AppConfigViewModel(private val appConfigService: AppConfigService) : ViewModel() {
     private val _uiState = MutableStateFlow(AppConfigUiState())
     val uiState: StateFlow<AppConfigUiState> = _uiState.asStateFlow()
     private var monitoringJob: Job? = null

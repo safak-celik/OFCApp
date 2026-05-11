@@ -423,12 +423,7 @@ fun StatCard(
     }
 }
 
-private data class PollAveragePointUi(
-    val label: String,
-    val average: Double,
-    val validCount: Int,
-    val totalCount: Int,
-)
+private data class PollAveragePointUi(val label: String, val average: Double, val validCount: Int, val totalCount: Int)
 
 // Catmull-Rom Spline Interpolation fuer sanfte Kurven
 private fun catmullRom(

@@ -55,7 +55,8 @@ fun PotdScreen(
     LaunchedEffect(state.actionState) {
         when (state.actionState) {
             is PotdActionState.Success,
-            is PotdActionState.Failure -> viewModel.onEvent(PotdEvent.ConsumeActionState)
+            is PotdActionState.Failure,
+            -> viewModel.onEvent(PotdEvent.ConsumeActionState)
             else -> Unit
         }
     }

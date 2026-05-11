@@ -205,11 +205,7 @@ private val nav3Config =
             }
     }
 
-enum class AppTab(
-    val labelRes: StringResource,
-    val contentDescriptionRes: StringResource,
-    val icon: @Composable (String) -> Unit,
-) {
+enum class AppTab(val labelRes: StringResource, val contentDescriptionRes: StringResource, val icon: @Composable (String) -> Unit) {
     HOME(Res.string.nav_tab_home, Res.string.a11y_home, { desc ->
         Icon(Icons.Default.Home, contentDescription = desc)
     }),
@@ -612,7 +608,7 @@ private fun HomeTabNavigation(
             }
             entry<PollVoteSubmittedWaitingScreenRoute> {
                 PollVoteSubmittedWaitingScreen(
-                    onCancelVoting = {pollViewModel.onEvent(PollEvent.EndPollAsHost) },
+                    onCancelVoting = { pollViewModel.onEvent(PollEvent.EndPollAsHost) },
                     onNavigationToSummaryClick = { onNavigateToSummary() },
                     time = pollViewModel.state.votingStatus.timeLeftSeconds,
                     isHostUser = pollViewModel.state.isCurrentUserHost,
