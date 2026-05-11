@@ -29,6 +29,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         )
         NotificationCenter.default.addObserver(
             self,
+            selector: #selector(clearBadgeAndDeliveredNotifications),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil,
+        )
+        NotificationCenter.default.addObserver(
+            self,
             selector: #selector(syncCurrentFcmTokenToSession),
             name: pushSyncNotificationName,
             object: nil,
@@ -43,6 +49,10 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             Auth.auth().removeStateDidChangeListener(authStateHandle)
         }
         NotificationCenter.default.removeObserver(self)
+    }
+
+    func applicationDidBecomeActive(_ application: UIApplication) {
+        clearBadgeAndDeliveredNotifications()
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
@@ -78,13 +88,32 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
     ) async -> UNNotificationPresentationOptions {
-        return [.banner, .list, .sound, .badge]
+        return [.banner, .list, .sound]
     }
 
     func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
     ) async {
+        clearBadgeAndDeliveredNotifications()
+    }
+
+    @objc
+    private func clearBadgeAndDeliveredNotifications() {
+        DispatchQueue.main.async {
+            UIApplication.shared.applicationIconBadgeNumber = 0
+        }
+
+        let center = UNUserNotificationCenter.current()
+        center.removeAllDeliveredNotifications()
+
+        if #available(iOS 16.0, *) {
+            center.setBadgeCount(0) { error in
+                if let error {
+                    print("Failed to clear badge with setBadgeCount: \(error.localizedDescription)")
+                }
+            }
+        }
     }
 
     private func requestNotificationPermission(application: UIApplication) {
