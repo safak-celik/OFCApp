@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.resultColor
 import com.example.ofcapp.screens.clubstats.resultIcon
@@ -75,4 +76,12 @@ fun RecentResultsSection(results: List<String>) {
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun RecentResultsSectionPreview() {
+    RecentResultsSection(
+        results = listOf("3:1", "2:2", "0:1", "4:0", "1:1"),
+    )
 }

@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_players_empty
@@ -83,4 +84,13 @@ fun ClubPlayersSection(
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun ClubPlayersSectionPreview() {
+    ClubPlayersSection(
+        players = listOf("Player 1", "Player 2", "Player 3"),
+        onPlayerSelected = {},
+    )
 }

@@ -10,15 +10,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -29,16 +24,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.usecases.PotdWinner
-import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.screens.summary.components.PotdWinnerBanner
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_empty_desc
 import ofcapp.composeapp.generated.resources.summary_empty_title
 import ofcapp.composeapp.generated.resources.summary_info
 import ofcapp.composeapp.generated.resources.summary_loading
-import ofcapp.composeapp.generated.resources.summary_potd_none
-import ofcapp.composeapp.generated.resources.summary_potd_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -172,47 +164,6 @@ fun SummaryScreen(
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun PotdWinnerBanner(winner: PotdWinner?) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = AppColors.PrimaryGreen.copy(alpha = 0.12f),
-    ) {
-        Column(
-            modifier =
-            Modifier.padding(
-                horizontal = DimensionsImplementation.spacing.spacingS,
-                vertical = DimensionsImplementation.spacing.spacingXS,
-            ),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Default.EmojiEvents,
-                    contentDescription = null,
-                    tint = AppColors.AccentAmber,
-                )
-                Spacer(modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacing3XS))
-                Text(
-                    text = stringResource(Res.string.summary_potd_title),
-                    style = AppTextStyles.titleLargeSemiBold(),
-                    color = AppColors.PrimaryGreen,
-                )
-            }
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
-            Text(
-                text = winner?.playerName ?: stringResource(Res.string.summary_potd_none),
-                style = AppTextStyles.titleMediumBold(),
-                textAlign = TextAlign.Center,
-            )
         }
     }
 }
