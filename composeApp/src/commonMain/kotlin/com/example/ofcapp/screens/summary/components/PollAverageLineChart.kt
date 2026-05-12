@@ -3,7 +3,6 @@ package com.example.ofcapp.screens.summary.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +21,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -35,7 +33,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -49,7 +46,6 @@ import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
-import com.example.ofcapp.utils.formatOneDecimal
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_chart_title
 import ofcapp.composeapp.generated.resources.player_ratings_no_poll_values
@@ -85,7 +81,6 @@ fun PollAverageLineChart(
                 selectedLimit = selectedPointLimit,
             )
         }
-    val pointColors = remember(points) { points.map { chartColorForAverage(it.average) } }
     val segmentColors =
         remember(points) {
             if (points.size < 2) {
@@ -96,7 +91,6 @@ fun PollAverageLineChart(
                 }
             }
         }
-    var selectedIndex by remember(points) { mutableIntStateOf(points.lastIndex.coerceAtLeast(0)) }
     val yAxisLabels = listOf("10", "8", "6", "4", "2", "0")
     val chartContainerHeight = if (isDesktopTarget) 320.dp else 220.dp
     val chartLeftPadding = if (isDesktopTarget) 60.dp else 44.dp
@@ -164,26 +158,6 @@ fun PollAverageLineChart(
                         modifier =
                         Modifier
                             .fillMaxSize()
-                            .pointerInput(points) {
-                                detectTapGestures { tapOffset ->
-                                    if (points.size <= 1) {
-                                        selectedIndex = 0
-                                        return@detectTapGestures
-                                    }
-
-                                    val leftPadding = chartLeftPadding.toPx()
-                                    val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
-                                    val usableWidth =
-                                        (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
-                                    val stepX = usableWidth / (points.size - 1)
-                                    val nearestIndex =
-                                        ((tapOffset.x - leftPadding) / stepX)
-                                            .toInt()
-                                            .coerceIn(0, points.lastIndex)
-
-                                    selectedIndex = nearestIndex
-                                }
-                            }
                             .drawWithCache {
                                 val leftPadding = chartLeftPadding.toPx()
                                 val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
@@ -191,7 +165,7 @@ fun PollAverageLineChart(
                                 val bottomPadding = chartBottomPadding.toPx()
                                 val chartWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
                                 val chartHeight = (size.height - topPadding - bottomPadding).coerceAtLeast(1f)
-                                val maxY = 13f
+                                val maxY = 10f
                                 val gridStrokeWidth = 1.dp.toPx()
                                 val lineStrokeWidth = 3.dp.toPx()
 
@@ -284,16 +258,6 @@ fun PollAverageLineChart(
                                             )
                                         }
                                     }
-
-                                    pointOffsets.getOrNull(selectedIndex)?.let { selectedOffset ->
-                                        val selectedColor = pointColors[selectedIndex]
-                                        drawLine(
-                                            color = selectedColor.copy(alpha = 0.35f),
-                                            start = Offset(selectedOffset.x, topPadding),
-                                            end = Offset(selectedOffset.x, size.height - bottomPadding),
-                                            strokeWidth = gridStrokeWidth,
-                                        )
-                                    }
                                 }
                             },
                     ) {}
@@ -317,34 +281,6 @@ fun PollAverageLineChart(
                                 style = MaterialTheme.typography.labelSmall,
                                 color = chartLabelColor,
                             )
-                        }
-                    }
-
-                    val selectedPoint = points.getOrNull(selectedIndex)
-                    if (selectedPoint != null) {
-                        val selectedColor = chartColorForAverage(selectedPoint.average)
-                        Surface(
-                            modifier =
-                            Modifier
-                                .align(Alignment.TopEnd)
-                                .padding(DimensionsImplementation.spacing.spacingXXS),
-                            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
-                            color = chartSurfaceColor,
-                            tonalElevation = 2.dp,
-                        ) {
-                            Column(
-                                modifier =
-                                Modifier.padding(
-                                    horizontal = DimensionsImplementation.spacing.spacingXXS,
-                                    vertical = DimensionsImplementation.spacing.spacing3XS,
-                                ),
-                            ) {
-                                Text(
-                                    text = formatOneDecimal(selectedPoint.average),
-                                    style = AppTextStyles.labelLargeBold(),
-                                    color = selectedColor,
-                                )
-                            }
                         }
                     }
                 }
