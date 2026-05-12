@@ -21,6 +21,10 @@ object PlayerDirectory {
 
     private val ascMalocherClubHostPlayers = setOf("adrijan__m", "Afg1312")
 
+    private val danubeUnitedHostPlayers = setOf("Arda1142", "Azzlack_scorpien")
+
+    private val skBerglionHostPlayers = setOf("Boubacar_9963", "Can2376")
+
     private val fcSchalke24ClubPasswordByPlayer =
         mapOf(
             "Hawk354" to "000000",
@@ -243,6 +247,56 @@ object PlayerDirectory {
         "ZRY_Tk55" to "927403",
     )
 
+    private val danubeUnitedPasswordByPlayer = mapOf(
+        "Arda1142" to "847291",
+        "Azzlack_scorpien" to "193847",
+        "batman_birhat" to "562910",
+        "Cap_tom09" to "384716",
+        "Dr_BODY42" to "918273",
+        "FCG-Enrico" to "475829",
+        "FENERBAHCE_Soner" to "293847",
+        "fojo_08" to "718293",
+        "Infinity_Ali15" to "582910",
+        "John_cgn11" to "104827",
+        "Kingschumi599er" to "673920",
+        "Musaba_31" to "394857",
+        "nat_aliemir" to "829304",
+        "prxzx--" to "574839",
+        "Rizzful-anthxny" to "203948",
+        "Rmzn_97" to "948576",
+        "Ryerson-26" to "182736",
+        "TheGhost07__" to "495867",
+        "TheUnicornMuff" to "738495",
+        "VM_MALIK" to "627384",
+        "Wave_Leon203" to "529184",
+        "xEfe10" to "730592",
+        "Xerciss" to "184620",
+        "Yuqi_TWS" to "927451",
+        "yyMalik" to "361098",
+    )
+
+    private val skBerglionPasswordByPlayer = mapOf(
+        "Boubacar_9963" to "385012",
+        "Can2376" to "849201",
+        "Cansuley" to "573829",
+        "CSix6" to "192837",
+        "Dwayne1900" to "647582",
+        "Edoo110_" to "203948",
+        "fetterpikatchu" to "859102",
+        "Goatblaqz" to "472839",
+        "Jayb0109" to "918273",
+        "mc190501" to "564738",
+        "Musty-_-Aim" to "102938",
+        "N0_M3RC1x" to "738495",
+        "Rkay2k1" to "283746",
+        "Selo1325" to "948576",
+        "Tayyip_58" to "374859",
+        "vSytro" to "601928",
+        "Wave Emilian" to "485760",
+        "xBilkan57" to "829304",
+        "ZODAYT" to "152637",
+    )
+
     private fun passwordMapForClub(clubKey: String): Map<String, String> = when (clubKey) {
         ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24ClubPasswordByPlayer
         ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubPasswordByPlayer
@@ -252,6 +306,8 @@ object PlayerDirectory {
         ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubPasswordByPlayer
         ClubCatalog.FC_SAYA.key -> fcSayaClubPasswordByPlayer
         ClubCatalog.ASC_Malocher.key -> ascMalocherClubPasswordByPlayer
+        ClubCatalog.DANUBE_UNITED.key -> danubeUnitedPasswordByPlayer
+        ClubCatalog.SK_BERGLION.key -> skBerglionPasswordByPlayer
         else -> emptyMap()
     }
 
@@ -264,6 +320,8 @@ object PlayerDirectory {
         ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubHostPlayers
         ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
         ClubCatalog.ASC_Malocher.key -> ascMalocherClubHostPlayers
+        ClubCatalog.DANUBE_UNITED.key -> danubeUnitedHostPlayers
+        ClubCatalog.SK_BERGLION.key -> skBerglionHostPlayers
         else -> emptySet()
     }
 

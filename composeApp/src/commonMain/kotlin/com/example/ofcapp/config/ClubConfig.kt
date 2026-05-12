@@ -66,6 +66,20 @@ object ClubCatalog {
         displayName = "ASC Malocher",
     )
 
+    val DANUBE_UNITED = ClubDefinition(
+        key = "danube_united",
+        eaClubId = "1054852",
+        platform = "common-gen5",
+        displayName = "Danube United",
+    )
+
+    val SK_BERGLION = ClubDefinition(
+        key = "sk_berglion",
+        eaClubId = "1600764",
+        platform = "common-gen5",
+        displayName = "SK Berglion",
+    )
+
     val all: List<ClubDefinition> =
         listOf(
             FC_SCHALKE_24,
@@ -76,6 +90,8 @@ object ClubCatalog {
             FC_KATALONIA,
             FC_SAYA,
             ASC_Malocher,
+            DANUBE_UNITED,
+            SK_BERGLION,
         )
 
     val default: ClubDefinition = OTIS_PRO_CLUBS
