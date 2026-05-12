@@ -25,7 +25,6 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -184,10 +183,11 @@ fun AppBottomBar(
     onSelectTab: (Int) -> Unit,
 ) {
     val isDark = androidx.compose.foundation.isSystemInDarkTheme()
-    val navBarContainerColor = if (isDark) MaterialTheme.colorScheme.surface else AppColors.PrimaryGreenContainer
+    val navBarContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
 
     NavigationBar(
         containerColor = navBarContainerColor,
+        tonalElevation = 0.dp,
         windowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Bottom),
     ) {
         AppTab.entries.forEachIndexed { index, tab ->
@@ -203,7 +203,9 @@ fun AppBottomBar(
                             badge = {
                                 if (emphasizeAvailabilityTab) {
                                     Box(
-                                        modifier = Modifier.size(10.dp).background(AppColors.AccentBlue, CircleShape),
+                                        modifier = Modifier
+                                            .size(10.dp)
+                                            .background(AppColors.AccentBlue, CircleShape),
                                     )
                                 }
                             },
@@ -211,26 +213,33 @@ fun AppBottomBar(
                             Icon(
                                 imageVector = Icons.Default.Gamepad,
                                 contentDescription = stringResource(tab.contentDescriptionRes),
-                                tint = LocalContentColor.current,
+                                tint = if (selectedTabIndex == index) {
+                                    if (isDark) AppColors.PrimaryGreenLight else AppColors.PrimaryGreen
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                                }
                             )
                         }
                     } else {
                         tab.icon(stringResource(tab.contentDescriptionRes))
                     }
                 },
-                colors =
-                NavigationBarItemDefaults.colors(
-                    indicatorColor = if (isDark) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
+                colors = NavigationBarItemDefaults.colors(
+                    indicatorColor = Color.Transparent,
                     selectedIconColor = if (isDark) AppColors.PrimaryGreenLight else AppColors.PrimaryGreen,
-                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+
+                    selectedTextColor = if (isDark) AppColors.PrimaryGreenLight else AppColors.PrimaryGreen,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
                 ),
                 label = {
                     Text(
                         text = stringResource(tab.labelRes),
-                        fontWeight = FontWeight.Normal,
+                        fontWeight = FontWeight.Medium,
                     )
                 },
             )
         }
     }
 }
+
