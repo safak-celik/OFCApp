@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
@@ -46,6 +47,8 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
+import com.example.ofcapp.screens.login.LoginEvent
+import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppColors.SoftGreen
@@ -66,6 +69,7 @@ fun AppTopBar(
     showBackButton: Boolean,
     appBackgroundColor: Color,
     playerDetailTopBarTrendUi: PlayerDetailTopBarTrendUi?,
+    loginViewModel: LoginViewModel,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
     onNavigateBack: () -> Unit,
@@ -158,6 +162,12 @@ fun AppTopBar(
                         ) {
                             Text(stringResource(Res.string.poll_end_action))
                         }
+                    }
+                }
+
+                HomeScreenRoute -> {
+                    IconButton(onClick = { loginViewModel.onEvent(LoginEvent.Logout) }) {
+                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
                     }
                 }
 

@@ -9,22 +9,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.buttons.PrimaryButton
-import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.login.LoginEvent
-import com.example.ofcapp.screens.login.LoginViewModel
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.home_join_poll
 import ofcapp.composeapp.generated.resources.home_join_potd
 import ofcapp.composeapp.generated.resources.home_start_poll
@@ -37,27 +30,15 @@ fun HomeScreen(
     playerName: String,
     onNavigateToPoll: () -> Unit,
     onNavigateToPotd: () -> Unit,
-    onLogout: () -> Unit,
     onNavigatePollVoteSubmittedWaiting: () -> Unit,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
-    loginViewModel: LoginViewModel,
 ) {
     val pollState = pollViewModel.state
     val potdState = potdViewModel.state
-    val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(pollState.currentPollId, pollState.votingStatus.isVotingActive) {
         pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
-    }
-
-    val handleLogout = {
-        coroutineScope.launch {
-            loginViewModel.onEvent(LoginEvent.Logout)
-            delay(200)
-            onLogout()
-        }
-        Unit
     }
 
     Column(
@@ -107,11 +88,5 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        SecondaryButton(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(Res.string.common_logout),
-            onClick = handleLogout,
-            enabled = true,
-        )
     }
 }

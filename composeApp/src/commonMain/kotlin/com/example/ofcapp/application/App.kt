@@ -241,6 +241,7 @@ private fun MainTabs(
                 showBackButton = showBackButton,
                 appBackgroundColor = appBackgroundColor,
                 playerDetailTopBarTrendUi = playerDetailTopBarTrendUiState.value,
+                loginViewModel = loginViewModel,
                 pollViewModel = pollViewModel,
                 potdViewModel = potdViewModel,
                 onNavigateBack = { selectedBackStack.removeLastOrNull() },

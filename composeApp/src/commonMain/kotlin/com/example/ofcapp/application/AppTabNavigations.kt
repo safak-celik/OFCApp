@@ -72,13 +72,8 @@ fun HomeTabNavigation(
                     playerName = loginState.selectedPlayer,
                     onNavigateToPoll = { backStack.add(PollScreenRoute) },
                     onNavigateToPotd = { backStack.add(PotdScreenRoute) },
-                    onLogout = {
-                        backStack.clear()
-                        backStack.add(HomeScreenRoute)
-                    },
                     pollViewModel = pollViewModel,
                     potdViewModel = potdViewModel,
-                    loginViewModel = loginViewModel,
                     onNavigatePollVoteSubmittedWaiting = { backStack.add(PollVoteSubmittedWaitingScreenRoute) },
                 )
             }
