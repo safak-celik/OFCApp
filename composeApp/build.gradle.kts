@@ -1,4 +1,40 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
+
+val versionPropertiesFile = rootProject.file("version.properties")
+val versionProperties = Properties()
+
+if (versionPropertiesFile.exists()) {
+    versionPropertiesFile.inputStream().use { input -> versionProperties.load(input) }
+}
+
+val defaultVersionCode = versionProperties.getProperty("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 2
+val defaultVersionName = versionProperties.getProperty("ANDROID_VERSION_NAME") ?: "1.0.1"
+val explicitVersionCode = project.findProperty("ANDROID_VERSION_CODE")?.toString()?.toIntOrNull()
+val explicitVersionName = project.findProperty("ANDROID_VERSION_NAME")?.toString()
+val autoIncrementVersion = project.findProperty("AUTO_INCREMENT_VERSION")?.toString()?.toBoolean() ?: true
+val isReleaseTaskRequested =
+    gradle.startParameter.taskNames.any { taskName ->
+        taskName.contains("bundleRelease") || taskName.contains("assembleRelease")
+    }
+
+val resolvedVersionCode =
+    when {
+        explicitVersionCode != null -> explicitVersionCode
+        isReleaseTaskRequested && autoIncrementVersion -> defaultVersionCode + 1
+        else -> defaultVersionCode
+    }
+
+val resolvedVersionName = explicitVersionName ?: defaultVersionName
+
+if (isReleaseTaskRequested && autoIncrementVersion && explicitVersionCode == null) {
+    versionProperties.setProperty("ANDROID_VERSION_CODE", resolvedVersionCode.toString())
+    versionProperties.setProperty("ANDROID_VERSION_NAME", resolvedVersionName)
+    versionPropertiesFile.outputStream().use { output ->
+        versionProperties.store(output, "Managed by Gradle release automation")
+    }
+    println("[versioning] ANDROID_VERSION_CODE automatisch auf $resolvedVersionCode erhoeht")
+}
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -102,8 +138,8 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         //noinspection OldTargetApi
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = resolvedVersionCode
+        versionName = resolvedVersionName
     }
     packaging {
         resources {
