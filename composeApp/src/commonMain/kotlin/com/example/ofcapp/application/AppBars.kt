@@ -49,12 +49,14 @@ import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.login.LoginEvent
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.summary.details.PlayerTrendDirection
+import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.poll_end_action
 import org.jetbrains.compose.resources.stringResource
 
@@ -71,6 +73,7 @@ fun AppTopBar(
     loginViewModel: LoginViewModel,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
+    surveyScreenViewModel: SurveyScreenViewModel,
     onNavigateBack: () -> Unit,
 ) {
     if (currentRoute == null) return
@@ -106,18 +109,18 @@ fun AppTopBar(
                             )
                             Icon(
                                 imageVector =
-                                when (playerDetailTopBarTrendUi?.trend) {
-                                    PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                                    PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
-                                    else -> Icons.AutoMirrored.Filled.TrendingFlat
-                                },
+                                    when (playerDetailTopBarTrendUi?.trend) {
+                                        PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                                        PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                                        else -> Icons.AutoMirrored.Filled.TrendingFlat
+                                    },
                                 contentDescription = null,
                                 tint = iconColor,
                                 modifier =
-                                Modifier
-                                    .size(20.dp)
-                                    .background(iconColor.copy(alpha = 0.1f), CircleShape)
-                                    .padding(DimensionsImplementation.spacing.spacing3XS),
+                                    Modifier
+                                        .size(20.dp)
+                                        .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                                        .padding(DimensionsImplementation.spacing.spacing3XS),
                             )
                         }
                     }
@@ -134,6 +137,22 @@ fun AppTopBar(
                             text = currentPlayerName,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
+                SurveyScreenRoute -> {
+                    Column(
+                        modifier = Modifier.wrapContentWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(text = title, textAlign = TextAlign.Center)
+                        val timerColor = if (surveyScreenViewModel.state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
+                        Text(
+                            text = stringResource(Res.string.common_time_left_seconds, surveyScreenViewModel.state.timeLeftSeconds),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = timerColor,
+                            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS),
                         )
                     }
                 }
@@ -156,7 +175,7 @@ fun AppTopBar(
                     val pollState = pollViewModel.state
                     val isEndLoading =
                         pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
-                            pollState.actionState.action == PollAction.END_POLL
+                                pollState.actionState.action == PollAction.END_POLL
                     if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
                         TextButton(
                             onClick = { pollViewModel.onEvent(PollEvent.EndPollAsHost) },
@@ -169,11 +188,11 @@ fun AppTopBar(
 
                 PotdScreenRoute,
                 PotdVoteRoute,
-                -> {
+                    -> {
                     val potdState = potdViewModel.state
                     val isEndLoading =
                         potdState.actionState is com.example.ofcapp.firebase.PotdActionState.Loading &&
-                            potdState.actionState.action == PotdAction.END_POTD
+                                potdState.actionState.action == PotdAction.END_POTD
                     if (potdState.isCurrentUserHost && potdState.isVotingActive) {
                         TextButton(
                             onClick = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },

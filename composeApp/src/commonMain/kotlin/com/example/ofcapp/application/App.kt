@@ -30,6 +30,7 @@ import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.login.LoginScreen
 import com.example.ofcapp.screens.login.LoginViewModel
+import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.utils.AppTheme
 import com.example.ofcapp.utils.rememberKoinGet
 import ofcapp.composeapp.generated.resources.Res
@@ -144,6 +145,7 @@ private fun MainTabs(
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = rememberKoinGet()
     val potdViewModel: PotdViewModel = rememberKoinGet()
+    val surveyScreenViewModel: SurveyScreenViewModel = rememberKoinGet()
     val availabilityViewModel: AvailabilityViewModel = rememberKoinGet()
 
     val availabilityState = availabilityViewModel.state
@@ -244,6 +246,7 @@ private fun MainTabs(
                 loginViewModel = loginViewModel,
                 pollViewModel = pollViewModel,
                 potdViewModel = potdViewModel,
+                surveyScreenViewModel = surveyScreenViewModel,
                 onNavigateBack = { selectedBackStack.removeLastOrNull() },
             )
         },

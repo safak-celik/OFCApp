@@ -22,7 +22,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,7 +32,6 @@ import com.example.ofcapp.isDesktop
 import com.example.ofcapp.user.User
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
 import ofcapp.composeapp.generated.resources.poll_not_eligible_title
 import ofcapp.composeapp.generated.resources.survey_submit_button
@@ -88,16 +86,6 @@ private fun SurveyComponent(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        val timerColor =
-            if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
-        Text(
-            text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
-            style = AppTextStyles.headlineMediumBold(),
-            color = timerColor,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS),
-        )
-
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
             val useTwoColumns = isDesktopTarget && maxWidth >= 560.dp && state.users.size > 1
 
