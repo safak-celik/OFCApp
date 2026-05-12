@@ -30,6 +30,7 @@ import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.home.HomeScreen
+import com.example.ofcapp.screens.home.HomeViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
 import com.example.ofcapp.screens.poll.PollScreen
@@ -68,12 +69,13 @@ fun HomeTabNavigation(
     val entryProvider =
         entryProvider<NavKey> {
             entry<HomeScreenRoute> {
+                val homeViewModel: HomeViewModel = rememberKoinGet(loginState.selectedPlayer)
                 HomeScreen(
-                    playerName = loginState.selectedPlayer,
                     onNavigateToPoll = { backStack.add(PollScreenRoute) },
                     onNavigateToPotd = { backStack.add(PotdScreenRoute) },
                     pollViewModel = pollViewModel,
                     potdViewModel = potdViewModel,
+                    viewModel = homeViewModel,
                     onNavigatePollVoteSubmittedWaiting = { backStack.add(PollVoteSubmittedWaitingScreenRoute) },
                 )
             }

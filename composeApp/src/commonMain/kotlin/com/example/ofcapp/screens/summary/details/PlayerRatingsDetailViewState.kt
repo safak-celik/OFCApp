@@ -70,7 +70,7 @@ data class PlayerRatingsDetailViewState(
             playerName = playerName,
             statistics = RatingsStatistics.empty(),
             monthGroups = emptyList(),
-            isLoading = false,
+            isLoading = true,
             errorMessage = null,
             showInfoInvalidBottomSheet = false,
         )

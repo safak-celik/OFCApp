@@ -78,49 +78,69 @@ fun AppTopBar(
     CenterAlignedTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = appBackgroundColor),
         title = {
-            if (currentRoute is PlayerRatingsDetailRoute) {
-                Column(
-                    modifier = Modifier.wrapContentWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    val iconColor =
-                        when (playerDetailTopBarTrendUi?.trend) {
-                            PlayerTrendDirection.UP -> SoftGreen
-                            PlayerTrendDirection.FLAT -> SoftOrange
-                            PlayerTrendDirection.DOWN -> SoftRed
-                            null -> MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-
-                    Text(text = title, textAlign = TextAlign.Center)
-                    Row(
+            when (currentRoute) {
+                is PlayerRatingsDetailRoute -> {
+                    Column(
                         modifier = Modifier.wrapContentWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(
-                            text = playerDetailTopBarTrendUi?.value ?: "-",
-                            style = AppTextStyles.headlineSmallBlack(),
-                            color = playerDetailTopBarTrendUi?.valueColor ?: MaterialTheme.colorScheme.onSurface,
-                        )
-                        Icon(
-                            imageVector =
+                        val iconColor =
                             when (playerDetailTopBarTrendUi?.trend) {
-                                PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                                PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
-                                else -> Icons.AutoMirrored.Filled.TrendingFlat
-                            },
-                            contentDescription = null,
-                            tint = iconColor,
-                            modifier =
-                            Modifier
-                                .size(20.dp)
-                                .background(iconColor.copy(alpha = 0.1f), CircleShape)
-                                .padding(DimensionsImplementation.spacing.spacing3XS),
+                                PlayerTrendDirection.UP -> SoftGreen
+                                PlayerTrendDirection.FLAT -> SoftOrange
+                                PlayerTrendDirection.DOWN -> SoftRed
+                                null -> MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+
+                        Text(text = title, textAlign = TextAlign.Center)
+                        Row(
+                            modifier = Modifier.wrapContentWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = playerDetailTopBarTrendUi?.value ?: "-",
+                                style = AppTextStyles.headlineSmallBlack(),
+                                color = playerDetailTopBarTrendUi?.valueColor
+                                    ?: MaterialTheme.colorScheme.onSurface,
+                            )
+                            Icon(
+                                imageVector =
+                                when (playerDetailTopBarTrendUi?.trend) {
+                                    PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                                    PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                                    else -> Icons.AutoMirrored.Filled.TrendingFlat
+                                },
+                                contentDescription = null,
+                                tint = iconColor,
+                                modifier =
+                                Modifier
+                                    .size(20.dp)
+                                    .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                                    .padding(DimensionsImplementation.spacing.spacing3XS),
+                            )
+                        }
+                    }
+                }
+
+                HomeScreenRoute -> {
+                    val currentPlayerName = loginViewModel.state.selectedPlayer
+                    Column(
+                        modifier = Modifier.wrapContentWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(text = title, textAlign = TextAlign.Center)
+                        Text(
+                            text = currentPlayerName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
-            } else {
-                Text(text = title, textAlign = TextAlign.Center)
+
+                else -> {
+                    Text(text = title, textAlign = TextAlign.Center)
+                }
             }
         },
         navigationIcon = {
@@ -217,7 +237,7 @@ fun AppBottomBar(
                                     if (isDark) AppColors.PrimaryGreenLight else AppColors.PrimaryGreen
                                 } else {
                                     MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                }
+                                },
                             )
                         }
                     } else {
@@ -230,7 +250,7 @@ fun AppBottomBar(
                     unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
 
                     selectedTextColor = if (isDark) AppColors.PrimaryGreenLight else AppColors.PrimaryGreen,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 ),
                 label = {
                     Text(
@@ -242,4 +262,3 @@ fun AppBottomBar(
         }
     }
 }
-

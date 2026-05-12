@@ -1,6 +1,8 @@
 package com.example.ofcapp.components
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,6 +23,7 @@ fun StatsCard(
     title: String,
     value: String,
     modifier: Modifier = Modifier,
+    icon: @Composable (() -> Unit)? = null,
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -30,16 +33,26 @@ fun StatsCard(
     ) {
         Column(
             modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
-            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                text = title,
-                textAlign = TextAlign.Start,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = title,
+                    textAlign = TextAlign.Start,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                if (icon != null) {
+                    icon()
+                }
+            }
+
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
+
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = value,

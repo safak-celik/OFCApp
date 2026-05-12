@@ -28,11 +28,11 @@
     <string name="login_submit">Log in</string>
 
     <!-- Home -->
-    <string name="home_welcome">Welcome %1$s to the Clubs Team Rating App!</string>
     <string name="home_start_poll">Start Player Rating</string>
     <string name="home_join_poll">Join a Poll</string>
     <string name="home_start_potd">Start Player of the Day</string>
     <string name="home_join_potd">Join Player of the Day</string>
+    <string name="home_last_performance">Current performance</string>
 
     <!-- Poll -->
     <string name="poll_title">Poll</string>

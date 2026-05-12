@@ -28,11 +28,11 @@
     <string name="login_submit">Giriş yap</string>
 
     <!-- Home -->
-    <string name="home_welcome">Clubs Team Rating Uygulamasına hoş geldin %1$s!</string>
     <string name="home_start_poll">Oyuncu Değerlendirmesi Başlat</string>
     <string name="home_join_poll">Ankete Katıl</string>
     <string name="home_start_potd">Günün Oyuncusunu Başlat</string>
     <string name="home_join_potd">Günün Oyuncusuna Katıl</string>
+    <string name="home_last_performance">Şu anki performansın</string>
 
     <!-- Poll -->
     <string name="poll_title">Anket</string>
