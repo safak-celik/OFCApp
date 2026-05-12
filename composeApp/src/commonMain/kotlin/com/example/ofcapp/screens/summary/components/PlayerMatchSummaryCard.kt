@@ -34,9 +34,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.details.IndividualRatingUi
-import com.example.ofcapp.screens.summary.details.SoftGreen
-import com.example.ofcapp.screens.summary.details.SoftOrange
-import com.example.ofcapp.screens.summary.details.SoftRed
+import com.example.ofcapp.utils.AppColors.SoftGreen
+import com.example.ofcapp.utils.AppColors.SoftOrange
+import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.formatOneDecimal
 import ofcapp.composeapp.generated.resources.Res

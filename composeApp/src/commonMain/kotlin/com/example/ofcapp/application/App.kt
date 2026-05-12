@@ -6,8 +6,11 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -17,9 +20,13 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import androidx.compose.material.icons.automirrored.filled.TrendingFlat
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Home
@@ -40,16 +47,20 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -63,6 +74,7 @@ import androidx.savedstate.serialization.SavedStateConfiguration
 import com.example.ofcapp.application.DesktopScreenSize.DESKTOP_CONTENT_WIDTH_FRACTION
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigViewModel
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
@@ -95,9 +107,14 @@ import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
+import com.example.ofcapp.screens.summary.details.PlayerTrendDirection
 import com.example.ofcapp.screens.survey.SurveyScreen
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppColors.SoftGreen
+import com.example.ofcapp.utils.AppColors.SoftOrange
+import com.example.ofcapp.utils.AppColors.SoftRed
+import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.AppTheme
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.modules.SerializersModule
@@ -204,6 +221,8 @@ private val nav3Config =
                 }
             }
     }
+
+private data class PlayerDetailTopBarTrendUi(val value: String, val valueColor: Color, val trend: PlayerTrendDirection?)
 
 enum class AppTab(val labelRes: StringResource, val contentDescriptionRes: StringResource, val icon: @Composable (String) -> Unit) {
     HOME(Res.string.nav_tab_home, Res.string.a11y_home, { desc ->
@@ -364,6 +383,7 @@ private fun MainTabs(
         }
     val currentRoute = selectedBackStack.lastOrNull() as? AppRoute
     val showBackButton = selectedBackStack.size > 1
+    val playerDetailTopBarTrendUiState = remember { mutableStateOf<PlayerDetailTopBarTrendUi?>(null) }
     val title =
         when (val route = currentRoute) {
             HomeScreenRoute -> stringResource(Res.string.app_name_full)
@@ -434,7 +454,66 @@ private fun MainTabs(
             if (currentRoute != null) {
                 CenterAlignedTopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = appBackgroundColor),
-                    title = { Text(title) },
+                    title = {
+                        if (currentRoute is PlayerRatingsDetailRoute) {
+                            Column(
+                                modifier = Modifier.wrapContentWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                val trendUi = playerDetailTopBarTrendUiState.value
+                                val iconColor =
+                                    when (trendUi?.trend) {
+                                        PlayerTrendDirection.UP -> SoftGreen
+                                        PlayerTrendDirection.FLAT -> SoftOrange
+                                        PlayerTrendDirection.DOWN -> SoftRed
+                                        null -> MaterialTheme.colorScheme.onSurfaceVariant
+                                    }
+
+                                Text(
+                                    text = title,
+                                    textAlign = TextAlign.Center,
+                                )
+                                Row(
+                                    modifier = Modifier.wrapContentWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = trendUi?.value ?: "-",
+                                        style = AppTextStyles.headlineSmallBlack(),
+                                        color = trendUi?.valueColor ?: MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Icon(
+                                        imageVector =
+                                        when (trendUi?.trend) {
+                                            PlayerTrendDirection.UP -> {
+                                                Icons.AutoMirrored.Filled.TrendingUp
+                                            }
+
+                                            PlayerTrendDirection.DOWN -> {
+                                                Icons.AutoMirrored.Filled.TrendingDown
+                                            }
+
+                                            else -> {
+                                                Icons.AutoMirrored.Filled.TrendingFlat
+                                            }
+                                        },
+                                        contentDescription = null,
+                                        tint = iconColor,
+                                        modifier = Modifier
+                                            .size(20.dp)
+                                            .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                                            .padding(DimensionsImplementation.spacing.spacing3XS),
+                                    )
+                                }
+                            }
+                        } else {
+                            Text(
+                                text = title,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    },
                     navigationIcon = {
                         if (showBackButton) {
                             IconButton(onClick = { selectedBackStack.removeLastOrNull() }) {
@@ -554,6 +633,7 @@ private fun MainTabs(
                     backStack = summaryBackStack,
                     loginViewModel = loginViewModel,
                     rootPadding = rootPadding,
+                    onPlayerDetailTopBarTrendChanged = { trendUi -> playerDetailTopBarTrendUiState.value = trendUi },
                 )
 
             2 ->
@@ -699,6 +779,7 @@ private fun SummaryTabNavigation(
     backStack: NavBackStack<NavKey>,
     loginViewModel: LoginViewModel,
     rootPadding: PaddingValues,
+    onPlayerDetailTopBarTrendChanged: (PlayerDetailTopBarTrendUi?) -> Unit,
 ) {
     val loginState = loginViewModel.state
 
@@ -723,6 +804,49 @@ private fun SummaryTabNavigation(
             entry<PlayerRatingsDetailRoute> { route ->
                 val detailViewModel: PlayerRatingsDetailViewModel =
                     rememberKoinGet(route.playerName)
+                val detailState = detailViewModel.state
+
+                // Beim Verlassen der Detailseite TopBar-Zusatzinfo zurücksetzen.
+                DisposableEffect(Unit) {
+                    onDispose {
+                        onPlayerDetailTopBarTrendChanged(null)
+                    }
+                }
+
+                LaunchedEffect(
+                    detailState.isLoading,
+                    detailState.monthGroups,
+                    detailState.statistics.averageRatingOverall,
+                    detailState.statistics.trend,
+                ) {
+                    // Während initialem Laden keine Platzhalter-Zahl (0.0) in der TopBar anzeigen.
+                    if (detailState.isLoading && detailState.monthGroups.isEmpty()) {
+                        onPlayerDetailTopBarTrendChanged(null)
+                        return@LaunchedEffect
+                    }
+
+                    // Wenn keine Einträge existieren, ebenfalls keinen künstlichen 0.0-Wert anzeigen.
+                    if (detailState.monthGroups.isEmpty()) {
+                        onPlayerDetailTopBarTrendChanged(null)
+                        return@LaunchedEffect
+                    }
+
+                    val valueColor =
+                        when {
+                            detailState.statistics.averageRatingOverall >= 8.0 -> SoftGreen
+                            detailState.statistics.averageRatingOverall >= 5.0 -> SoftOrange
+                            else -> SoftRed
+                        }
+
+                    onPlayerDetailTopBarTrendChanged(
+                        PlayerDetailTopBarTrendUi(
+                            value = detailViewModel.formatAverageLabel(detailState.statistics.averageRatingOverall),
+                            valueColor = valueColor,
+                            trend = detailState.statistics.trend,
+                        ),
+                    )
+                }
+
                 PlayerRatingsDetailScreen(
                     viewModel = detailViewModel,
                 )

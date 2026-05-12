@@ -22,4 +22,8 @@ object AppColors {
 
     val NeutralGray = Color(0xFF9E9E9E)
     val NeutralCharcoal = Color(0xFF292929)
+
+    val SoftGreen = PrimaryGreen
+    val SoftOrange = WarningOrange
+    val SoftRed = ErrorRed
 }
