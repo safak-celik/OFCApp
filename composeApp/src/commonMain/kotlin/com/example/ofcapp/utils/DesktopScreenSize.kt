@@ -1,4 +1,4 @@
-package com.example.ofcapp.application
+package com.example.ofcapp.utils
 
 object DesktopScreenSize {
     const val DESKTOP_CONTENT_WIDTH_FRACTION = 0.6f

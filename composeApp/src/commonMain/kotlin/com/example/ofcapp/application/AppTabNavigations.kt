@@ -1,0 +1,384 @@
+package com.example.ofcapp.application
+
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavEntryDecorator
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberDecoratedNavEntries
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import com.example.ofcapp.screens.availability.AvailabilityAction
+import com.example.ofcapp.screens.availability.AvailabilityActionState
+import com.example.ofcapp.screens.availability.AvailabilityEvent
+import com.example.ofcapp.screens.availability.AvailabilityScreen
+import com.example.ofcapp.screens.availability.AvailabilityViewModel
+import com.example.ofcapp.screens.availability.DatePickerScreen
+import com.example.ofcapp.screens.availability.SummaryScreenVoting
+import com.example.ofcapp.screens.availability.TimepickerScreen
+import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
+import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
+import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
+import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
+import com.example.ofcapp.screens.home.HomeScreen
+import com.example.ofcapp.screens.login.LoginViewModel
+import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
+import com.example.ofcapp.screens.poll.PollScreen
+import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
+import com.example.ofcapp.screens.poll.playeroftheday.PotdParticipantSelectionScreen
+import com.example.ofcapp.screens.poll.playeroftheday.PotdScreen
+import com.example.ofcapp.screens.poll.playeroftheday.PotdVoteScreen
+import com.example.ofcapp.screens.summary.SummaryScreen
+import com.example.ofcapp.screens.summary.SummaryViewModel
+import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
+import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
+import com.example.ofcapp.screens.survey.SurveyScreen
+import com.example.ofcapp.screens.survey.SurveyScreenViewModel
+import com.example.ofcapp.utils.AppColors.SoftGreen
+import com.example.ofcapp.utils.AppColors.SoftOrange
+import com.example.ofcapp.utils.AppColors.SoftRed
+import com.example.ofcapp.utils.rememberKoinGet
+
+@Composable
+fun HomeTabNavigation(
+    backStack: NavBackStack<NavKey>,
+    loginViewModel: LoginViewModel,
+    pollViewModel: com.example.ofcapp.firebase.PollViewModel,
+    potdViewModel: com.example.ofcapp.firebase.PotdViewModel,
+    availabilityViewModel: AvailabilityViewModel,
+    onNavigateToSummary: () -> Unit,
+    rootPadding: PaddingValues,
+) {
+    val loginState = loginViewModel.state
+
+    val decorators =
+        listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+        )
+
+    val entryProvider =
+        entryProvider<NavKey> {
+            entry<HomeScreenRoute> {
+                HomeScreen(
+                    playerName = loginState.selectedPlayer,
+                    onNavigateToPoll = { backStack.add(PollScreenRoute) },
+                    onNavigateToPotd = { backStack.add(PotdScreenRoute) },
+                    onLogout = {
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                    },
+                    pollViewModel = pollViewModel,
+                    potdViewModel = potdViewModel,
+                    loginViewModel = loginViewModel,
+                    onNavigatePollVoteSubmittedWaiting = { backStack.add(PollVoteSubmittedWaitingScreenRoute) },
+                )
+            }
+            entry<PollVoteSubmittedWaitingScreenRoute> {
+                PollVoteSubmittedWaitingScreen(
+                    onCancelVoting = { pollViewModel.onEvent(com.example.ofcapp.firebase.PollEvent.EndPollAsHost) },
+                    onNavigationToSummaryClick = { onNavigateToSummary() },
+                    time = pollViewModel.state.votingStatus.timeLeftSeconds,
+                    isHostUser = pollViewModel.state.isCurrentUserHost,
+                )
+            }
+
+            entry<AvailabilityScreenRoute> {
+                AvailabilityScreen(
+                    viewModel = availabilityViewModel,
+                )
+            }
+
+            entry<PollScreenRoute> {
+                PollScreen(
+                    onNavigateToParticipantSelection = { backStack.add(PollParticipantSelectionRoute) },
+                    onNavigateToSurveyScreen = { backStack.add(SurveyScreenRoute) },
+                    viewModel = pollViewModel,
+                )
+            }
+
+            entry<PollParticipantSelectionRoute> {
+                PollParticipantSelectionScreen(
+                    onPollStarted = { backStack.add(SurveyScreenRoute) },
+                    viewModel = pollViewModel,
+                )
+            }
+
+            entry<SurveyScreenRoute> {
+                val surveyViewModel: SurveyScreenViewModel = rememberKoinGet()
+                SurveyScreen(
+                    onSubmitVoting = {
+                        pollViewModel.onEvent(com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus)
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                        onNavigateToSummary()
+                    },
+                    viewModel = surveyViewModel,
+                )
+            }
+
+            entry<PotdScreenRoute> {
+                PotdScreen(
+                    onNavigateToParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
+                    onNavigateToVoteScreen = { backStack.add(PotdVoteRoute) },
+                    viewModel = potdViewModel,
+                )
+            }
+
+            entry<PotdParticipantSelectionRoute> {
+                PotdParticipantSelectionScreen(
+                    onPotdStarted = { backStack.add(PotdVoteRoute) },
+                    viewModel = potdViewModel,
+                )
+            }
+
+            entry<PotdVoteRoute> {
+                PotdVoteScreen(
+                    onNavigateToSummaryScreen = {
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                    },
+                    viewModel = potdViewModel,
+                )
+            }
+        }
+
+    val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
+
+    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        NavDisplay(
+            entries = entries,
+            modifier = Modifier.fillMaxSize(),
+            onBack = { backStack.removeLastOrNull() },
+            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
+            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
+        )
+    }
+}
+
+@Composable
+fun SummaryTabNavigation(
+    backStack: NavBackStack<NavKey>,
+    loginViewModel: LoginViewModel,
+    rootPadding: PaddingValues,
+    onPlayerDetailTopBarTrendChanged: (PlayerDetailTopBarTrendUi?) -> Unit,
+) {
+    val loginState = loginViewModel.state
+
+    val decorators =
+        listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+        )
+
+    val entryProvider =
+        entryProvider<NavKey> {
+            entry<SummaryScreenRoute> {
+                val summaryViewModel: SummaryViewModel = rememberKoinGet()
+                SummaryScreen(
+                    currentPlayerName = loginState.selectedPlayer,
+                    onNavigateToPlayerDetails = { playerName ->
+                        backStack.add(PlayerRatingsDetailRoute(playerName))
+                    },
+                    viewModel = summaryViewModel,
+                )
+            }
+
+            entry<PlayerRatingsDetailRoute> { route ->
+                val detailViewModel: PlayerRatingsDetailViewModel = rememberKoinGet(route.playerName)
+                val detailState = detailViewModel.state
+
+                DisposableEffect(Unit) {
+                    onDispose {
+                        onPlayerDetailTopBarTrendChanged(null)
+                    }
+                }
+
+                LaunchedEffect(
+                    detailState.isLoading,
+                    detailState.monthGroups,
+                    detailState.statistics.averageRatingOverall,
+                    detailState.statistics.trend,
+                ) {
+                    if (detailState.isLoading && detailState.monthGroups.isEmpty()) {
+                        onPlayerDetailTopBarTrendChanged(null)
+                        return@LaunchedEffect
+                    }
+
+                    if (detailState.monthGroups.isEmpty()) {
+                        onPlayerDetailTopBarTrendChanged(null)
+                        return@LaunchedEffect
+                    }
+
+                    val valueColor =
+                        when {
+                            detailState.statistics.averageRatingOverall >= 8.0 -> SoftGreen
+                            detailState.statistics.averageRatingOverall >= 5.0 -> SoftOrange
+                            else -> SoftRed
+                        }
+
+                    onPlayerDetailTopBarTrendChanged(
+                        PlayerDetailTopBarTrendUi(
+                            value = detailViewModel.formatAverageLabel(detailState.statistics.averageRatingOverall),
+                            valueColor = valueColor,
+                            trend = detailState.statistics.trend,
+                        ),
+                    )
+                }
+
+                PlayerRatingsDetailScreen(
+                    viewModel = detailViewModel,
+                )
+            }
+        }
+
+    val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
+
+    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        NavDisplay(
+            entries = entries,
+            modifier = Modifier.fillMaxSize(),
+            onBack = { backStack.removeLastOrNull() },
+            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
+            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
+        )
+    }
+}
+
+@Composable
+fun ClubStatsTabNavigation(
+    backStack: NavBackStack<NavKey>,
+    rootPadding: PaddingValues,
+) {
+    val decorators =
+        listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+        )
+
+    val entryProvider =
+        entryProvider<NavKey> {
+            entry<ClubStatsRoute> {
+                val clubStatsViewModel: ClubStatsViewModel = rememberKoinGet()
+                ProClubStatsScreen(
+                    onNavigateToPlayerDetails = { playerName ->
+                        backStack.add(OtisProClubPlayerDetailRoute(playerName))
+                    },
+                    viewModel = clubStatsViewModel,
+                )
+            }
+
+            entry<OtisProClubPlayerDetailRoute> { route ->
+                val detailViewModel: PlayerDetailViewModel = rememberKoinGet(route.playerName)
+                ClubPlayerDetailScreen(
+                    viewModel = detailViewModel,
+                )
+            }
+        }
+
+    val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
+
+    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        NavDisplay(
+            entries = entries,
+            modifier = Modifier.fillMaxSize(),
+            onBack = { backStack.removeLastOrNull() },
+            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
+            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
+        )
+    }
+}
+
+@Composable
+fun AvailabilityTabNavigation(
+    backStack: NavBackStack<NavKey>,
+    availabilityViewModel: AvailabilityViewModel,
+    rootPadding: PaddingValues,
+) {
+    val decorators =
+        listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+        )
+
+    val entryProvider =
+        entryProvider<NavKey> {
+            entry<AvailabilityScreenRoute> {
+                AvailabilityScreen(
+                    viewModel = availabilityViewModel,
+                    onNavigateToStartSetup = {
+                        backStack.add(AvailabilityDatePickerRoute)
+                    },
+                )
+            }
+
+            entry<AvailabilityDatePickerRoute> {
+                val state = availabilityViewModel.state
+                DatePickerScreen(
+                    initialDateMillis = state.timeSelection.selectedDateMillis,
+                    onNavigateToTimePickerScreen = {
+                        backStack.add(AvailabilityTimePickerRoute)
+                    },
+                    onDateChanged = { utcDateMillis ->
+                        availabilityViewModel.onEvent(AvailabilityEvent.SetDate(utcDateMillis))
+                    },
+                )
+            }
+
+            entry<AvailabilityTimePickerRoute> {
+                val state = availabilityViewModel.state
+                TimepickerScreen(
+                    initialHour = state.timeSelection.selectedHour,
+                    initialMinute = state.timeSelection.selectedMinute,
+                    onNavigateToSummaryScreen = {
+                        backStack.add(AvailabilitySummaryRoute)
+                    },
+                    onTimeChanged = { hour, minute ->
+                        availabilityViewModel.onEvent(AvailabilityEvent.SetTime(hour, minute))
+                    },
+                )
+            }
+
+            entry<AvailabilitySummaryRoute> {
+                val state = availabilityViewModel.state
+                SummaryScreenVoting(
+                    selectedDateMillis = state.timeSelection.selectedDateMillis,
+                    selectedHour = state.timeSelection.selectedHour,
+                    selectedMinute = state.timeSelection.selectedMinute,
+                    isStartLoading =
+                    state.actionState is AvailabilityActionState.Loading &&
+                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                    onStartAvailability = {
+                        availabilityViewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost)
+                    },
+                    onStarted = {
+                        backStack.clear()
+                        backStack.add(AvailabilityScreenRoute)
+                    },
+                    actionState = state.actionState,
+                    onConsumeActionState = {
+                        availabilityViewModel.onEvent(AvailabilityEvent.ConsumeActionState)
+                    },
+                )
+            }
+        }
+
+    val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
+
+    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        NavDisplay(
+            entries = entries,
+            modifier = Modifier.fillMaxSize(),
+            onBack = {
+                if (backStack.size > 1) backStack.removeLastOrNull()
+            },
+            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
+            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
+        )
+    }
+}

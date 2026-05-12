@@ -9,9 +9,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.example.ofcapp.application.DesktopScreenSize.DESKTOP_BUTTON_SIZE_WIDTH
 import com.example.ofcapp.isDesktop
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.DesktopScreenSize.DESKTOP_BUTTON_SIZE_WIDTH
 
 @Composable
 fun SecondaryButton(
