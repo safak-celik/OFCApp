@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState
@@ -112,22 +113,18 @@ fun PotdParticipantSelectionScreen(
                     ),
                     style = AppTextStyles.titleMediumSemiBold(),
                 )
-                Row {
-                    Text(
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                ) {
+                    SelectableButton(
                         text = stringResource(Res.string.common_all),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier =
-                        Modifier
-                            .clickable { viewModel.onEvent(PotdEvent.SelectAllParticipants) }
-                            .padding(DimensionsImplementation.spacing.spacingXXS),
+                        isSelected = state.selectedParticipants.size == state.availableParticipants.size && state.availableParticipants.isNotEmpty(),
+                        onSelected = { viewModel.onEvent(PotdEvent.SelectAllParticipants) },
                     )
-                    Text(
+                    SelectableButton(
                         text = stringResource(Res.string.common_none),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier =
-                        Modifier
-                            .clickable { viewModel.onEvent(PotdEvent.ClearParticipantSelection) }
-                            .padding(DimensionsImplementation.spacing.spacingXXS),
+                        isSelected = state.selectedParticipants.isEmpty(),
+                        onSelected = { viewModel.onEvent(PotdEvent.ClearParticipantSelection) },
                     )
                 }
             }

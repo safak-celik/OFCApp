@@ -3,7 +3,6 @@ package com.example.ofcapp.screens.summary.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -38,10 +36,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isDesktop
 import com.example.ofcapp.screens.summary.details.IndividualRatingUi
@@ -126,9 +124,9 @@ fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
             visibleFilterOptions.forEach { pointLimit ->
-                SelectableAmountOfPoints(
-                    value = pointLimit?.toString() ?: "Alle",
-                    onRatingSelected = {
+                SelectableButton(
+                    text = pointLimit?.toString() ?: "Alle",
+                    onSelected = {
                         selectedPointLimit = pointLimit
                     },
                     isSelected = selectedPointLimit == pointLimit,
@@ -410,48 +408,6 @@ fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun SelectableAmountOfPoints(
-    isSelected: Boolean,
-    value: String,
-    onRatingSelected: () -> Unit,
-) {
-    val isDark = isSystemInDarkTheme()
-    val selectedColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreen
-    val unselectedBackgroundColor = if (isDark) AppColors.NeutralCharcoal else Color.White
-    val unselectedBorderColor = if (isDark) MaterialTheme.colorScheme.onSurface else Color.LightGray
-    val unselectedTextColor = if (isDark) MaterialTheme.colorScheme.onSurface else Color.Black
-
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier =
-        Modifier
-            .height(DimensionsImplementation.spacing.spacingL)
-            .width(DimensionsImplementation.spacing.spacingXL)
-            .clip(RoundedCornerShape(12.dp))
-            .background(
-                if (isSelected) {
-                    selectedColor
-                } else {
-                    unselectedBackgroundColor
-                },
-            )
-            .border(
-                width = 1.dp,
-                color = if (isSelected) selectedColor else unselectedBorderColor,
-                shape = RoundedCornerShape(12.dp),
-            )
-            .clickable { onRatingSelected() },
-    ) {
-        Text(
-            text = value,
-            color = if (isSelected) Color.White else unselectedTextColor,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-        )
     }
 }
 
