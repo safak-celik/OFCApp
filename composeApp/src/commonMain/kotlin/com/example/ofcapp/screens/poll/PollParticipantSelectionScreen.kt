@@ -86,12 +86,9 @@ fun PollParticipantSelectionScreen(
             else -> Unit
         }
     }
-
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier =
-            Modifier
-                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
         ) {
@@ -100,42 +97,9 @@ fun PollParticipantSelectionScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text =
-                    stringResource(
-                        Res.string.poll_participant_selection_count,
-                        state.selectedParticipants.size,
-                        state.availableParticipants.size,
-                    ),
-                    style = AppTextStyles.titleMediumSemiBold(),
-                )
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-                ) {
-                    SelectableButton(
-                        text = stringResource(Res.string.common_all),
-                        isSelected = state.selectedParticipants.size == state.availableParticipants.size && state.availableParticipants.isNotEmpty(),
-                        onSelected = { viewModel.onEvent(PollEvent.SelectAllParticipants) },
-                    )
-                    SelectableButton(
-                        text = stringResource(Res.string.common_none),
-                        isSelected = state.selectedParticipants.isEmpty(),
-                        onSelected = { viewModel.onEvent(PollEvent.ClearParticipantSelection) },
-                    )
-                }
-            }
-
             Box(modifier = Modifier.weight(1f)) {
                 ParticipantList(viewModel = viewModel)
             }
-
             PrimaryButton(
                 text =
                 if (isStartLoading) {
@@ -166,6 +130,41 @@ fun ParticipantList(viewModel: PollViewModel) {
             contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
         ) {
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text =
+                        stringResource(
+                            Res.string.poll_participant_selection_count,
+                            viewModel.state.selectedParticipants.size,
+                            viewModel.state.availableParticipants.size,
+                        ),
+                        style = AppTextStyles.titleMediumSemiBold(),
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                    ) {
+                        SelectableButton(
+                            text = stringResource(Res.string.common_all),
+                            isSelected =
+                            viewModel.state.selectedParticipants.size == viewModel.state.availableParticipants.size &&
+                                viewModel.state.availableParticipants.isNotEmpty(),
+                            onSelected = { viewModel.onEvent(PollEvent.SelectAllParticipants) },
+                        )
+                        SelectableButton(
+                            text = stringResource(Res.string.common_none),
+                            isSelected = viewModel.state.selectedParticipants.isEmpty(),
+                            onSelected = { viewModel.onEvent(PollEvent.ClearParticipantSelection) },
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+            }
+
             if (useTwoColumns) {
                 val rows = availableParticipants.chunked(2)
                 items(

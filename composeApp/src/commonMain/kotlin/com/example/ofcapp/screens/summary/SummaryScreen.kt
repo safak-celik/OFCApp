@@ -64,9 +64,6 @@ fun SummaryScreen(
                 Modifier
                     .fillMaxSize(),
             ) {
-                PotdWinnerBanner(winner = state.currentPotdWinner)
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
                 when {
                     state.isLoading && state.summaryEntries.isEmpty() -> {
                         Column(
@@ -111,6 +108,10 @@ fun SummaryScreen(
                                 contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
                                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                             ) {
+                                item {
+                                    PotdWinnerBanner(winner = state.currentPotdWinner)
+                                }
+
                                 item {
                                     Text(
                                         text = stringResource(Res.string.summary_info),

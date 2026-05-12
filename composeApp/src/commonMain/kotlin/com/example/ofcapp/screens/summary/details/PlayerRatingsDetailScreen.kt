@@ -1,6 +1,5 @@
 package com.example.ofcapp.screens.summary.details
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,21 +7,15 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.TrendingDown
-import androidx.compose.material.icons.automirrored.filled.TrendingFlat
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,7 +30,7 @@ import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.components.PlayerMatchSummaryCard
 import com.example.ofcapp.screens.summary.components.PollAverageLineChart
-import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_message
@@ -48,13 +41,7 @@ import ofcapp.composeapp.generated.resources.player_ratings_no_data
 import ofcapp.composeapp.generated.resources.player_ratings_overview
 import ofcapp.composeapp.generated.resources.player_ratings_potd
 import ofcapp.composeapp.generated.resources.player_ratings_potd_subtitle
-import ofcapp.composeapp.generated.resources.player_ratings_trend
 import org.jetbrains.compose.resources.stringResource
-
-// --- FARB-KONSTANTEN ---
-val SoftGreen = AppColors.PrimaryGreen
-val SoftOrange = AppColors.WarningOrange
-val SoftRed = AppColors.ErrorRed
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -96,16 +83,10 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                             style = AppTextStyles.bodyLargeBold(),
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
-
-                        val matchColor =
-                            when {
-                                state.statistics.averageRatingOverall >= 8.0 -> SoftGreen
-                                state.statistics.averageRatingOverall >= 5.0 -> SoftOrange
-                                else -> SoftRed
-                            }
-
                         Row(
-                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                         ) {
                             StatCard(
@@ -114,23 +95,13 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                                 modifier = Modifier.weight(1f),
                             )
                             StatCard(
-                                title = stringResource(Res.string.player_ratings_trend),
-                                value = viewModel.formatAverageLabel(state.statistics.averageRatingOverall),
-                                trend = state.statistics.trend,
-                                color = matchColor,
+                                title = stringResource(Res.string.player_ratings_potd),
+                                value = state.statistics.potdTitleCount.toString(),
+                                subtitle = stringResource(Res.string.player_ratings_potd_subtitle),
+                                color = SoftGreen,
                                 modifier = Modifier.weight(1f),
                             )
                         }
-
-                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXS))
-
-                        StatCard(
-                            title = stringResource(Res.string.player_ratings_potd),
-                            value = state.statistics.potdTitleCount.toString(),
-                            subtitle = stringResource(Res.string.player_ratings_potd_subtitle),
-                            color = SoftGreen,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
                     }
                 }
 
@@ -207,11 +178,10 @@ fun StatCard(
     value: String,
     color: Color = Color.Unspecified,
     subtitle: String? = null,
-    trend: PlayerTrendDirection? = null,
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().fillMaxHeight(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -241,31 +211,6 @@ fun StatCard(
                     style = AppTextStyles.headlineSmallBlack(),
                     color = color,
                 )
-                trend?.let {
-                    val color =
-                        when (it) {
-                            PlayerTrendDirection.UP -> SoftGreen
-                            PlayerTrendDirection.FLAT -> SoftOrange
-                            PlayerTrendDirection.DOWN -> SoftRed
-                        }
-                    Icon(
-                        imageVector =
-                        if (it == PlayerTrendDirection.UP) {
-                            Icons.AutoMirrored.Filled.TrendingUp
-                        } else if (it == PlayerTrendDirection.DOWN) {
-                            Icons.AutoMirrored.Filled.TrendingDown
-                        } else {
-                            Icons.AutoMirrored.Filled.TrendingFlat
-                        },
-                        contentDescription = null,
-                        tint = color,
-                        modifier =
-                        Modifier
-                            .size(DimensionsImplementation.spacing.spacingM)
-                            .background(color.copy(alpha = 0.1f), CircleShape)
-                            .padding(DimensionsImplementation.spacing.spacing3XS),
-                    )
-                }
             }
         }
     }

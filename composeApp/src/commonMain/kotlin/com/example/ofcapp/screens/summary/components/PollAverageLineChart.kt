@@ -44,10 +44,10 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isDesktop
 import com.example.ofcapp.screens.summary.details.IndividualRatingUi
 import com.example.ofcapp.screens.summary.details.PlayerRatingEntryUi
-import com.example.ofcapp.screens.summary.details.SoftGreen
-import com.example.ofcapp.screens.summary.details.SoftOrange
-import com.example.ofcapp.screens.summary.details.SoftRed
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppColors.SoftGreen
+import com.example.ofcapp.utils.AppColors.SoftOrange
+import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.formatOneDecimal
 import ofcapp.composeapp.generated.resources.Res

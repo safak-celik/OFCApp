@@ -1,0 +1,18 @@
+package com.example.ofcapp.utils
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
+
+@Composable
+inline fun <reified T : Any> rememberKoinGet(): T {
+    val resolved: T = koinInject()
+    return remember(resolved) { resolved }
+}
+
+@Composable
+inline fun <reified T : Any> rememberKoinGet(param: String): T {
+    val resolved: T = koinInject { parametersOf(param) }
+    return remember(param, resolved) { resolved }
+}
