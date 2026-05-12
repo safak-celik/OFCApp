@@ -2,6 +2,7 @@ package com.example.ofcapp.screens.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -42,22 +43,19 @@ fun HomeScreen(
     }
 
     Column(
-        modifier =
-        Modifier
-            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+        modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
     ) {
         Text(
             text = stringResource(Res.string.home_welcome, playerName),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingL),
+            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingS),
         )
-        Column(
-            modifier = Modifier.fillMaxWidth().weight(1f),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
             PrimaryButton(
                 text =
@@ -74,7 +72,7 @@ fun HomeScreen(
                     }
                 },
                 enabled = pollState.isCurrentUserHost || pollState.votingStatus.isVotingActive,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
             PrimaryButton(
                 text =
@@ -85,7 +83,7 @@ fun HomeScreen(
                 },
                 onClick = onNavigateToPotd,
                 enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
             )
         }
     }

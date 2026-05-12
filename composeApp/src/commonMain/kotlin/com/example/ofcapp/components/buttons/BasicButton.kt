@@ -1,5 +1,9 @@
 package com.example.ofcapp.components.buttons
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Indication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -7,10 +11,12 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -19,6 +25,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
@@ -137,55 +146,80 @@ internal fun BasicButton(
     content: @Composable (text: String, contentColor: Color) -> Unit,
     onClick: () -> Unit = {},
 ) {
-    val interactionSource: MutableInteractionSource = remember { MutableInteractionSource() }
+    val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectPressedAsState()
+    val isDark = isSystemInDarkTheme()
 
-    val contentColor =
-        when {
-            !enabled -> buttonColors.disabledContentColor
-            pressed -> buttonColors.pressedContentColor
-            else -> buttonColors.contentColor
-        }
-    val backgroundColor =
-        when {
-            !enabled -> buttonColors.disabledBackgroundColor
-            pressed -> buttonColors.pressedBackgroundColor
-            else -> buttonColors.backgroundColor
-        }
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.98f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow,
+        ),
+        label = "ButtonScaleAnimation",
+    )
 
-    val borderColor =
-        when {
-            !enabled -> buttonColors.disabledBorderColor ?: buttonColors.borderColor
-            else -> buttonColors.borderColor
-        }
+    val elevation by animateDpAsState(
+        targetValue = if (pressed || !enabled) 0.dp else 6.dp,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow,
+        ),
+        label = "ButtonElevationAnimation",
+    )
+
+    val contentColor = when {
+        !enabled -> buttonColors.disabledContentColor
+        pressed -> buttonColors.pressedContentColor
+        else -> buttonColors.contentColor
+    }
+
+    val backgroundColor = when {
+        !enabled -> buttonColors.disabledBackgroundColor
+        pressed -> buttonColors.pressedBackgroundColor
+        else -> buttonColors.backgroundColor
+    }
+
+    val borderColor = when {
+        !enabled -> buttonColors.disabledBorderColor ?: buttonColors.borderColor
+        else -> buttonColors.borderColor
+    }
 
     val shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingL)
 
-    val buttonModifier =
-        modifier
-            .conditionallyClickable(
-                interactionSource = interactionSource,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            )
-            .defaultMinSize(minHeight = DimensionsImplementation.spacing.spacingXXL)
-            .background(
-                color = backgroundColor,
-                shape = shape,
-            )
-            .then(
-                if (borderColor != null) {
-                    Modifier.border(
-                        width = 1.dp,
-                        color = borderColor,
-                        shape = shape,
-                    )
-                } else {
-                    Modifier
-                },
-            )
+    val buttonModifier = modifier
+        .scale(scale)
+        .shadow(
+            elevation = elevation,
+            shape = shape,
+            clip = false,
+            // Im Light Mode normal schwarz, im Dark Mode ein sehr weiches Weiß oder die Button-Farbe
+            ambientColor = if (isDark) Color.White.copy(alpha = 0.05f) else Color.Black,
+            spotColor = if (isDark) Color.White.copy(alpha = 0.1f) else Color.Black,
+        )
+        .clip(shape)
+        .conditionallyClickable(
+            interactionSource = interactionSource,
+            indication = ripple(color = contentColor.copy(alpha = 0.2f)),
+            enabled = enabled,
+            role = Role.Button,
+            onClick = onClick,
+        )
+        .defaultMinSize(minHeight = DimensionsImplementation.spacing.spacingXXL)
+        .background(
+            color = backgroundColor,
+        )
+        .then(
+            if (borderColor != null) {
+                Modifier.border(
+                    width = 1.dp,
+                    color = borderColor,
+                    shape = shape,
+                )
+            } else {
+                Modifier
+            },
+        )
 
     Box(
         modifier = buttonModifier,
