@@ -9,7 +9,7 @@ data class PlayerDetailViewState(val playerName: String, val playerStats: ClubPl
         fun empty(playerName: String): PlayerDetailViewState = PlayerDetailViewState(
             playerName = playerName,
             playerStats = null,
-            isLoading = false,
+            isLoading = true,
             errorMessage = null,
         )
     }

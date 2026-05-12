@@ -28,11 +28,11 @@
     <string name="login_submit">Einloggen</string>
 
     <!-- Home -->
-    <string name="home_welcome">Willkommen %1$s bei der Clubs Team Rating App!</string>
     <string name="home_start_poll">Spielerbewertung starten</string>
     <string name="home_join_poll">An einer Umfrage teilnehmen</string>
     <string name="home_start_potd">Player of the Day starten</string>
     <string name="home_join_potd">An Player-of-the-Day teilnehmen</string>
+    <string name="home_last_performance">Deine Formkurve</string>
 
     <!-- Poll -->
     <string name="poll_title">Umfrage</string>

@@ -93,70 +93,60 @@ fun ProClubStatsScreen(
             else -> {
                 val stats = state.stats
                 Column(
-                    modifier =
-                    Modifier
+                    modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState()),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
                 ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
-                    ) {
-                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                        Text(
-                            text = stringResource(Res.string.club_stats_overview),
-                            style = MaterialTheme.typography.bodyMedium,
-                            textAlign = TextAlign.Center,
-                        )
-                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-                        Column(modifier = Modifier.fillMaxWidth()) {
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                StatCard(
-                                    title = stringResource(Res.string.club_stats_stat_matches),
-                                    value = stats.totalMatches.toString(),
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
-                                StatCard(
-                                    title = stringResource(Res.string.club_stats_stat_wins),
-                                    value = stats.wins.toString(),
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                            Row(modifier = Modifier.fillMaxWidth()) {
-                                StatCard(
-                                    title = stringResource(Res.string.club_stats_stat_draws),
-                                    value = stats.draws.toString(),
-                                    modifier = Modifier.weight(1f),
-                                )
-                                Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
-                                StatCard(
-                                    title = stringResource(Res.string.club_stats_stat_losses),
-                                    value = stats.losses.toString(),
-                                    modifier = Modifier.weight(1f),
-                                )
-                            }
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                    Text(
+                        text = stringResource(Res.string.club_stats_overview),
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                    )
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            StatCard(
+                                title = stringResource(Res.string.club_stats_stat_matches),
+                                value = stats.totalMatches.toString(),
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
+                            StatCard(
+                                title = stringResource(Res.string.club_stats_stat_wins),
+                                value = stats.wins.toString(),
+                                modifier = Modifier.weight(1f),
+                            )
                         }
-                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-                        WinDrawLossPieChart(
-                            wins = stats.wins,
-                            draws = stats.draws,
-                            losses = stats.losses,
-                        )
-                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
-                        RecentResultsSection(results = stats.recentResults)
-                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
-                        ClubPlayersSection(
-                            players = stats.players,
-                            onPlayerSelected = { playerName ->
-                                onNavigateToPlayerDetails(playerName)
-                            },
-                        )
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                        Row(modifier = Modifier.fillMaxWidth()) {
+                            StatCard(
+                                title = stringResource(Res.string.club_stats_stat_draws),
+                                value = stats.draws.toString(),
+                                modifier = Modifier.weight(1f),
+                            )
+                            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
+                            StatCard(
+                                title = stringResource(Res.string.club_stats_stat_losses),
+                                value = stats.losses.toString(),
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
                     }
+                    WinDrawLossPieChart(
+                        wins = stats.wins,
+                        draws = stats.draws,
+                        losses = stats.losses,
+                    )
+                    RecentResultsSection(results = stats.recentResults)
+                    ClubPlayersSection(
+                        players = stats.players,
+                        onPlayerSelected = { playerName ->
+                            onNavigateToPlayerDetails(playerName)
+                        },
+                    )
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                 }
             }
         }

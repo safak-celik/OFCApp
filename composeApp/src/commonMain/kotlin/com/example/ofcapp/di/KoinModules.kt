@@ -12,6 +12,7 @@ import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
+import com.example.ofcapp.screens.home.HomeViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
@@ -136,6 +137,13 @@ val appModule: Module =
             SummaryViewModel(
                 loadCurrentPollSummaryUseCase = get(),
                 loadCurrentPotdWinnerUseCase = get(),
+            )
+        }
+        factory { params ->
+            HomeViewModel(
+                playerName = params.get(),
+                loadPlayerRatingsUseCase = get(),
+                clubStatsRepository = get(),
             )
         }
         factory { params ->

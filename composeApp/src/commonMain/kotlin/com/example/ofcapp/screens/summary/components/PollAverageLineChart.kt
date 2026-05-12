@@ -59,7 +59,10 @@ import kotlin.math.roundToInt
 private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20, 30, 50, 100)
 
 @Composable
-fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
+fun PollAverageLineChart(
+    titleAndSelectorsAreVisible: Boolean = true,
+    entries: List<PlayerRatingEntryUi>,
+) {
     val isDesktopTarget = remember { isDesktop() }
     val isDark = isSystemInDarkTheme()
     val chartSurfaceColor = MaterialTheme.colorScheme.surface
@@ -110,31 +113,32 @@ fun PollAverageLineChart(entries: List<PlayerRatingEntryUi>) {
     }
 
     Column {
-        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(Res.string.player_ratings_chart_title),
-            textAlign = TextAlign.Start,
-            style = AppTextStyles.bodyLargeBold(),
-        )
-        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+        if (titleAndSelectorsAreVisible) {
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.player_ratings_chart_title),
+                textAlign = TextAlign.Start,
+                style = AppTextStyles.bodyLargeBold(),
+            )
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-        ) {
-            visibleFilterOptions.forEach { pointLimit ->
-                SelectableButton(
-                    text = pointLimit?.toString() ?: "Alle",
-                    onSelected = {
-                        selectedPointLimit = pointLimit
-                    },
-                    isSelected = selectedPointLimit == pointLimit,
-                )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+            ) {
+                visibleFilterOptions.forEach { pointLimit ->
+                    SelectableButton(
+                        text = pointLimit?.toString() ?: "Alle",
+                        onSelected = {
+                            selectedPointLimit = pointLimit
+                        },
+                        isSelected = selectedPointLimit == pointLimit,
+                    )
+                }
             }
+            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
         }
-
-        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 
         Surface(
             modifier = Modifier.fillMaxWidth(),
