@@ -8,6 +8,18 @@ if (versionPropertiesFile.exists()) {
     versionPropertiesFile.inputStream().use { input -> versionProperties.load(input) }
 }
 
+// local.properties explizit laden (wird von Gradle nicht automatisch als Projekt-Properties eingelesen)
+val localPropertiesFile = rootProject.file("local.properties")
+val localProperties = Properties()
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.inputStream().use { input -> localProperties.load(input) }
+}
+
+fun getSigningProperty(key: String): String? =
+    System.getenv(key)
+        ?: project.findProperty(key)?.toString()
+        ?: localProperties.getProperty(key)
+
 val defaultVersionCode = versionProperties.getProperty("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 2
 val defaultVersionName = versionProperties.getProperty("ANDROID_VERSION_NAME") ?: "1.0.1"
 val explicitVersionCode = project.findProperty("ANDROID_VERSION_CODE")?.toString()?.toIntOrNull()
@@ -150,13 +162,12 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file(System.getProperty("user.home") + "/ofcapp.keystore")
-            storePassword = System.getenv("SIGNING_STORE_PASSWORD") ?: project.findProperty("SIGNING_STORE_PASSWORD")?.toString()
-            keyAlias = System.getenv("SIGNING_KEY_ALIAS") ?: project.findProperty("SIGNING_KEY_ALIAS")?.toString()
-            keyPassword = System.getenv("SIGNING_KEY_PASSWORD") ?: project.findProperty("SIGNING_KEY_PASSWORD")?.toString()
+            storePassword = getSigningProperty("SIGNING_STORE_PASSWORD")
+            keyAlias = getSigningProperty("SIGNING_KEY_ALIAS")
+            keyPassword = getSigningProperty("SIGNING_KEY_PASSWORD")
 
-            // Nur setzen, wenn alle Werte vorhanden sind
             if (storePassword == null || keyAlias == null || keyPassword == null) {
-                println("⚠️  Signing-Konfiguration incompleted. Bitte setzen Sie SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS und SIGNING_KEY_PASSWORD")
+                println("⚠️  Signing-Konfiguration unvollständig. Bitte setzen Sie SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS und SIGNING_KEY_PASSWORD in local.properties oder als Umgebungsvariablen.")
                 storePassword = "dummy"
                 keyAlias = "dummy"
                 keyPassword = "dummy"
@@ -166,9 +177,7 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
-            // Nur wenn alle Werte gesetzt sind
-            val hasSigningCredentials = System.getenv("SIGNING_STORE_PASSWORD") != null ||
-                project.hasProperty("SIGNING_STORE_PASSWORD")
+            val hasSigningCredentials = getSigningProperty("SIGNING_STORE_PASSWORD") != null
             if (hasSigningCredentials) {
                 signingConfig = signingConfigs.getByName("release")
             }
