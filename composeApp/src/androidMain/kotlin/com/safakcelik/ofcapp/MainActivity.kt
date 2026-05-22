@@ -1,4 +1,4 @@
-package com.safakcelik.ofcapp
+package com.safakcelik.ctrapp
 
 import android.Manifest
 import android.content.Intent
@@ -18,8 +18,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.ofcapp.application.App
 import com.example.ofcapp.notifications.PushNotificationsBridge
-import com.safakcelik.ofcapp.notifications.EXTRA_OPEN_AVAILABILITY
-import com.safakcelik.ofcapp.notifications.shouldOpenAvailabilityFromIntent
+import com.safakcelik.ctrapp.notifications.EXTRA_OPEN_AVAILABILITY
+import com.safakcelik.ctrapp.notifications.shouldOpenAvailabilityFromIntent
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {

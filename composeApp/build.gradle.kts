@@ -26,6 +26,7 @@ val resolvedVersionCode =
     }
 
 val resolvedVersionName = explicitVersionName ?: defaultVersionName
+val androidPackageName = "com.safakcelik.ctrapp"
 
 if (isReleaseTaskRequested && autoIncrementVersion && explicitVersionCode == null) {
     versionProperties.setProperty("ANDROID_VERSION_CODE", resolvedVersionCode.toString())
@@ -130,11 +131,11 @@ kotlin {
 }
 
 android {
-    namespace = "com.safakcelik.ofcapp"
+    namespace = androidPackageName
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.safakcelik.ofcapp"
+        applicationId = androidPackageName
         minSdk = libs.versions.android.minSdk.get().toInt()
         //noinspection OldTargetApi
         targetSdk = libs.versions.android.targetSdk.get().toInt()
@@ -185,6 +186,6 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "com.safakcelik.ofcapp.MainKt"
+        mainClass = "com.safakcelik.ctrapp.MainKt"
     }
 }

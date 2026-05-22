@@ -1,4 +1,4 @@
-package com.safakcelik.ofcapp.notifications
+package com.safakcelik.ctrapp.notifications
 
 import android.Manifest
 import android.annotation.SuppressLint
@@ -14,8 +14,8 @@ import androidx.core.content.ContextCompat
 import com.example.ofcapp.notifications.PushNotificationsBridge
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import com.safakcelik.ofcapp.MainActivity
-import com.safakcelik.ofcapp.R
+import com.safakcelik.ctrapp.MainActivity
+import com.safakcelik.ctrapp.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

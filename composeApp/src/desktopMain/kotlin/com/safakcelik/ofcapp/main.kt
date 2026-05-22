@@ -1,4 +1,4 @@
-package com.safakcelik.ofcapp
+package com.safakcelik.ctrapp
 
 import android.app.Application
 import androidx.compose.ui.window.Window

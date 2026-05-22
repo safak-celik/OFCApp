@@ -1,8 +1,8 @@
-package com.safakcelik.ofcapp
+package com.safakcelik.ctrapp
 
 import android.app.Application
 import com.example.ofcapp.di.appModule
-import com.safakcelik.ofcapp.notifications.ensureAvailabilityNotificationChannel
+import com.safakcelik.ctrapp.notifications.ensureAvailabilityNotificationChannel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.GlobalContext
 import org.koin.core.context.startKoin
