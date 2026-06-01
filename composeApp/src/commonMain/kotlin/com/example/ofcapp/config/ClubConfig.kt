@@ -31,13 +31,6 @@ object ClubCatalog {
         displayName = "SayaSquad",
     )
 
-    val FC_SAMBA = ClubDefinition(
-        key = "fc_samba",
-        eaClubId = "124382",
-        platform = "common-gen5",
-        displayName = "FC Samba",
-    )
-
     val FC_JACKSON4LIFE = ClubDefinition(
         key = "fc_jackson4life",
         eaClubId = "58662",
@@ -66,13 +59,6 @@ object ClubCatalog {
         displayName = "ASC Malocher",
     )
 
-    val DANUBE_UNITED = ClubDefinition(
-        key = "danube_united",
-        eaClubId = "1054852",
-        platform = "common-gen5",
-        displayName = "Danube United",
-    )
-
     val REAL_LEGENDS_XI = ClubDefinition(
         key = "real_legends_xi",
         eaClubId = "6371311",
@@ -92,12 +78,10 @@ object ClubCatalog {
             FC_SCHALKE_24,
             OTIS_PRO_CLUBS,
             SAYA_SQUAD,
-            FC_SAMBA,
             FC_JACKSON4LIFE,
             FC_KATALONIA,
             FC_SAYA,
             ASC_MALOCHER,
-            DANUBE_UNITED,
             REAL_LEGENDS_XI,
             LKS_ELITE,
         ).sortedBy { it.displayName }

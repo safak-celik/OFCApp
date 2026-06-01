@@ -1,8 +1,6 @@
 package com.example.ofcapp.screens.login
 
-import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewState
-import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 
@@ -32,12 +30,11 @@ data class LoginViewState(
 
     companion object {
         fun empty(): LoginViewState {
-            val players = PlayerDirectory.players
             return LoginViewState(
                 clubs = ClubCatalog.all,
-                selectedClubKey = ActiveClub.current.key,
-                players = players,
-                selectedPlayer = players.firstOrNull().orEmpty(),
+                selectedClubKey = "",
+                players = emptyList(),
+                selectedPlayer = "",
                 passwordInput = "",
                 failedAttempts = 0,
                 lockoutRound = 0,

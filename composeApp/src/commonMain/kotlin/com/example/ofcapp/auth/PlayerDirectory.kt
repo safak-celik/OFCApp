@@ -29,10 +29,8 @@ object PlayerDirectory {
     /* End Set Host Users */
 
     /* TODO Set Host Users for Clubs */
-    private val fcSambaClubHostPlayers = setOf("acorovic", "Galobub")
     private val fcKataloniaClubHostPlayers = setOf("A2zZ-38", "AlbinShqiptar07")
     private val fcJackson4LifeClubHostPlayers = setOf("Admiri_LP", "ajdinjuve")
-    private val danubeUnitedHostPlayers = setOf("Arda1142", "Azzlack_scorpien")
 
     private val otisProClubPasswordByPlayer =
         mapOf(
@@ -59,12 +57,10 @@ object PlayerDirectory {
         ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24CLubHostPlayers
         ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
         ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubHostPlayers
-        ClubCatalog.FC_SAMBA.key -> fcSambaClubHostPlayers
         ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
         ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubHostPlayers
         ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
         ClubCatalog.ASC_MALOCHER.key -> ascMalocherClubHostPlayers
-        ClubCatalog.DANUBE_UNITED.key -> danubeUnitedHostPlayers
         ClubCatalog.REAL_LEGENDS_XI.key -> realLegendsXiHostPlayers
         ClubCatalog.LKS_ELITE.key -> lksEliteHostPlayers
         else -> emptySet()
@@ -151,11 +147,6 @@ object PlayerDirectory {
         // Fallback: deterministisches Passwort fuer bekannte Server-Spieler.
         return generatePasswordFor(playerName = playerName, clubKey = clubKey)
     }
-
-    fun hasPasswordFor(
-        playerName: String,
-        clubKey: String = ActiveClub.current.key,
-    ): Boolean = passwordFor(playerName, clubKey) != null
 
     /**
      * Gibt true zurueck, wenn das Passwort automatisch generiert wurde (kein manueller Eintrag).

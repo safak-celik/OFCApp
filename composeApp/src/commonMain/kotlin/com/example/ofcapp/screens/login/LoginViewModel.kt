@@ -18,15 +18,6 @@ class LoginViewModel(
     private var lockoutJob: Job? = null
 
     init {
-        updateState {
-            val initialPlayers = PlayerDirectory.players
-            copy(
-                players = initialPlayers,
-                selectedPlayer = preferredPlayer(initialPlayers),
-                isPlayersLoading = true,
-            )
-        }
-        refreshPlayersFromServer(ActiveClub.current.key)
         restoreSession()
     }
 
@@ -51,7 +42,7 @@ class LoginViewModel(
             copy(
                 selectedClubKey = ActiveClub.current.key,
                 players = playersForClub,
-                selectedPlayer = preferredPlayer(playersForClub),
+                selectedPlayer = "",
                 passwordInput = "",
                 isPlayersLoading = true,
                 errorMessage = null,
@@ -67,12 +58,11 @@ class LoginViewModel(
             loginRepository.restoreSession()
                 .onSuccess { session ->
                     if (session == null) {
-                        val playersForClub = PlayerDirectory.players
                         updateState {
                             copy(
-                                selectedClubKey = ActiveClub.current.key,
-                                players = playersForClub,
-                                selectedPlayer = preferredPlayer(playersForClub),
+                                selectedClubKey = "",
+                                players = emptyList(),
+                                selectedPlayer = "",
                                 passwordInput = "",
                                 isLoading = false,
                                 isSessionResolved = true,
@@ -81,7 +71,6 @@ class LoginViewModel(
                                 errorMessage = null,
                             )
                         }
-                        refreshPlayersFromServer(ActiveClub.current.key)
                     } else {
                         val playersForClub = PlayerDirectory.players
                         updateState {
@@ -119,14 +108,13 @@ class LoginViewModel(
         viewModelScope.launch {
             loginRepository.logout()
                 .onSuccess {
-                    val playersForClub = PlayerDirectory.players
                     updateState {
                         copy(
-                            selectedClubKey = ActiveClub.current.key,
-                            players = playersForClub,
+                            selectedClubKey = "",
+                            players = emptyList(),
                             isLoading = false,
                             isLoggedIn = false,
-                            selectedPlayer = preferredPlayer(playersForClub),
+                            selectedPlayer = "",
                             passwordInput = "",
                             isPlayersLoading = false,
                             errorMessage = null,
@@ -293,7 +281,7 @@ class LoginViewModel(
                 val currentSelection = selectedPlayer.takeIf { it in playersForClub }
                 copy(
                     players = playersForClub,
-                    selectedPlayer = currentSelection ?: preferredPlayer(playersForClub),
+                    selectedPlayer = currentSelection.orEmpty(),
                     isPlayersLoading = false,
                     errorMessage =
                     if (hasMissingPasswords) {
@@ -306,8 +294,6 @@ class LoginViewModel(
         }
     }
 
-    private fun preferredPlayer(players: List<String>): String = players.firstOrNull { PlayerDirectory.hasPasswordFor(it, ActiveClub.current.key) }
-        ?: players.firstOrNull().orEmpty()
 
     private companion object {
         const val FAILED_ATTEMPTS_LIMIT = 3

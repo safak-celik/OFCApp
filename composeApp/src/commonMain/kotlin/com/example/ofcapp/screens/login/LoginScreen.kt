@@ -36,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,14 +68,57 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit,
 ) {
     val state = viewModel.state
+    var rememberedClubKey by rememberSerializable { mutableStateOf(state.selectedClubKey) }
+    var rememberedPlayer by rememberSerializable { mutableStateOf(state.selectedPlayer) }
     var clubExpanded by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     var clubDropdownAnchorWidthPx by remember { mutableStateOf(0) }
     var dropdownAnchorWidthPx by remember { mutableStateOf(0) }
     val density = LocalDensity.current
+    val availableClubKeys = remember(state.clubs) { state.clubs.map { it.key }.toSet() }
+    val availablePlayers = remember(state.players) { state.players.toSet() }
+    val isClubSelected = state.selectedClubKey.isNotBlank()
+    val hasPendingSavedClubSelection =
+        rememberedClubKey.isNotBlank() && rememberedClubKey in availableClubKeys && rememberedClubKey != state.selectedClubKey
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { viewModel.onEvent(LoginEvent.ConsumeError) }
+    }
+
+    LaunchedEffect(rememberedClubKey, availableClubKeys, state.selectedClubKey, state.isLoggedIn) {
+        if (state.isLoggedIn) {
+            rememberedClubKey = state.selectedClubKey
+            return@LaunchedEffect
+        }
+
+        val savedClubKey = rememberedClubKey
+        when {
+            savedClubKey.isBlank() -> rememberedClubKey = state.selectedClubKey
+            savedClubKey !in availableClubKeys -> rememberedClubKey = state.selectedClubKey
+            savedClubKey != state.selectedClubKey -> viewModel.onEvent(LoginEvent.SelectClub(savedClubKey))
+        }
+    }
+
+    LaunchedEffect(
+        rememberedPlayer,
+        availablePlayers,
+        state.selectedPlayer,
+        state.isPlayersLoading,
+        state.isLoggedIn,
+        hasPendingSavedClubSelection,
+    ) {
+        if (state.isLoggedIn) {
+            rememberedPlayer = state.selectedPlayer
+            return@LaunchedEffect
+        }
+        if (state.isPlayersLoading || hasPendingSavedClubSelection) return@LaunchedEffect
+
+        val savedPlayer = rememberedPlayer
+        when {
+            savedPlayer.isBlank() -> rememberedPlayer = state.selectedPlayer
+            savedPlayer !in availablePlayers -> rememberedPlayer = state.selectedPlayer
+            savedPlayer != state.selectedPlayer -> viewModel.onEvent(LoginEvent.SelectPlayer(savedPlayer))
+        }
     }
 
     LaunchedEffect(state.isLoggedIn) {
@@ -167,6 +211,8 @@ fun LoginScreen(
                                 trailingIconColor = MaterialTheme.colorScheme.primary,
                             ),
                             onClick = {
+                                rememberedClubKey = club.key
+                                rememberedPlayer = ""
                                 viewModel.onEvent(LoginEvent.SelectClub(club.key))
                                 clubExpanded = false
                             },
@@ -188,7 +234,7 @@ fun LoginScreen(
             ExposedDropdownMenuBox(
                 expanded = expanded,
                 onExpandedChange = {
-                    if (!state.isPlayersLoading) expanded = !expanded
+                    if (isClubSelected && !state.isPlayersLoading) expanded = !expanded
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -196,7 +242,7 @@ fun LoginScreen(
                     value = state.selectedPlayer,
                     onValueChange = {},
                     readOnly = true,
-                    enabled = !state.isPlayersLoading,
+                    enabled = isClubSelected && !state.isPlayersLoading,
                     label = { Text(stringResource(Res.string.login_user_label)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                     shape = RoundedCornerShape(12.dp),
@@ -262,6 +308,7 @@ fun LoginScreen(
                                 trailingIconColor = MaterialTheme.colorScheme.primary,
                             ),
                             onClick = {
+                                rememberedPlayer = player
                                 viewModel.onEvent(LoginEvent.SelectPlayer(player))
                                 expanded = false
                             },
@@ -282,7 +329,7 @@ fun LoginScreen(
                 keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
                 visualTransformation = if (state.passwordInput.isEmpty()) VisualTransformation.None else PasswordVisualTransformation(),
                 singleLine = true,
-                enabled = !state.isLockedOut && !state.isPlayersLoading,
+                enabled = isClubSelected && !state.isLockedOut && !state.isPlayersLoading,
                 shape = RoundedCornerShape(12.dp),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = AppColors.PrimaryGreenDark,
