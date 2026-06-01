@@ -20,11 +20,11 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.ofcapp.screens.availability.AvailabilityAction
 import com.example.ofcapp.screens.availability.AvailabilityActionState
 import com.example.ofcapp.screens.availability.AvailabilityEvent
-import com.example.ofcapp.screens.availability.AvailabilityScreen
+import com.example.ofcapp.screens.availability.screens.AvailabilityScreen
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
-import com.example.ofcapp.screens.availability.DatePickerScreen
-import com.example.ofcapp.screens.availability.SummaryScreenVoting
-import com.example.ofcapp.screens.availability.TimepickerScreen
+import com.example.ofcapp.screens.availability.screens.DatePickerScreen
+import com.example.ofcapp.screens.availability.screens.SummaryScreenVoting
+import com.example.ofcapp.screens.availability.screens.TimepickerScreen
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen

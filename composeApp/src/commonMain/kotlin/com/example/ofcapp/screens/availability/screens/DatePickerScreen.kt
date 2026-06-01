@@ -1,5 +1,6 @@
-package com.example.ofcapp.screens.availability
+package com.example.ofcapp.screens.availability.screens
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,21 +9,29 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.isIos
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -50,8 +59,19 @@ fun DatePickerScreen(
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {
         DatePicker(
-            modifier = Modifier.fillMaxWidth().fillMaxHeight(0.8f),
+            headline = {
+                Text(
+                    modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
+                    text = "Wähle ein Datum",
+                    style = AppTextStyles.titleLargeBold(),
+                )
+            },
             title = null,
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (isIos()) Modifier.fillMaxHeight(0.8f) else Modifier.wrapContentHeight())
+                .clip(RoundedCornerShape(16.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)),
             showModeToggle = false,
             colors =
                 DatePickerDefaults.colors(
@@ -84,9 +104,11 @@ fun DatePickerScreen(
 private fun DatePickerScreenPreview() {
     val millisPerDay = 24L * 60L * 60L * 1000L
     val todayUtcStartMillis = Clock.System.now().toEpochMilliseconds() / millisPerDay * millisPerDay
-    DatePickerScreen(
-        initialDateMillis = todayUtcStartMillis,
-        onNavigateToTimePickerScreen = {},
-        onDateChanged = {},
-    )
+    Surface(modifier = Modifier.padding(16.dp)) {
+        DatePickerScreen(
+            initialDateMillis = todayUtcStartMillis,
+            onNavigateToTimePickerScreen = {},
+            onDateChanged = {},
+        )
+    }
 }

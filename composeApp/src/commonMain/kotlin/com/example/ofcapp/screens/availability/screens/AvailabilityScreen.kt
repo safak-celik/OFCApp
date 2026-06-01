@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.availability
+package com.example.ofcapp.screens.availability.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -24,6 +24,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.screens.availability.AvailabilityAction
+import com.example.ofcapp.screens.availability.AvailabilityActionState
+import com.example.ofcapp.screens.availability.AvailabilityEvent
+import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.availability.components.ActiveAvailabilityCard
 import com.example.ofcapp.screens.availability.components.HostStartFlowEntryCard
 import com.example.ofcapp.screens.availability.components.InfoCard

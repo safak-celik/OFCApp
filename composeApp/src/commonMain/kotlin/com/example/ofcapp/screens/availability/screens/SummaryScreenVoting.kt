@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.availability
+package com.example.ofcapp.screens.availability.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,6 +17,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.screens.availability.AvailabilityAction
+import com.example.ofcapp.screens.availability.AvailabilityActionState
 import com.example.ofcapp.utils.AppTextStyles
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
