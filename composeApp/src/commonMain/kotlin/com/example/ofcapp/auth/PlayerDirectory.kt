@@ -5,8 +5,16 @@ import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 
 object PlayerDirectory {
+    data class PlayerSyncResult(
+        val mappedPlayers: List<String>,
+        val missingPasswordPlayers: List<String>,
+    )
+
     val players: List<String>
         get() = playersForClub(ActiveClub.current.key)
+
+    // Optionaler Laufzeit-Override aus EA-Serverdaten (pro Club).
+    private val serverPlayersByClub = mutableMapOf<String, List<String>>()
 
     private val fcSchalke24CLubHostPlayers = setOf("Hawk354", "Devynonfire")
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
@@ -357,14 +365,52 @@ object PlayerDirectory {
         else -> emptySet()
     }
 
-    fun playersForClub(clubKey: String): List<String> = passwordMapForClub(clubKey).keys.toList()
+    /**
+     * Uebernimmt Namen vom EA-Endpoint und mappt sie auf bekannte Login-Accounts.
+     * Spieler ohne hinterlegtes Passwort werden als missingPasswordPlayers zurueckgegeben.
+     */
+    fun syncPlayersFromServer(
+        clubKey: String,
+        playerNames: List<String>,
+    ): PlayerSyncResult {
+        val passwordByNormalized = normalizedPasswordMapForClub(clubKey)
+        val uniqueServerNames =
+            playerNames
+                .asSequence()
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+                .distinct()
+                .toList()
+
+        val mappedNames =
+            uniqueServerNames
+                .filter { normalizePlayerName(it) in passwordByNormalized }
+
+        val missingPasswordNames =
+            uniqueServerNames
+                .filter { normalizePlayerName(it) !in passwordByNormalized }
+
+        if (uniqueServerNames.isNotEmpty()) {
+            // Fuer die UI alle geladenen Spieler bereitstellen, auch ohne Passwort.
+            serverPlayersByClub[clubKey] = uniqueServerNames
+        }
+
+        return PlayerSyncResult(
+            mappedPlayers = mappedNames,
+            missingPasswordPlayers = missingPasswordNames,
+        )
+    }
+
+    fun playersForClub(clubKey: String): List<String> =
+        serverPlayersByClub[clubKey]
+            ?: passwordMapForClub(clubKey).keys.toList()
 
     fun clubsForPlayer(playerName: String): List<ClubDefinition> {
-        val normalizedName = playerName.trim()
+        val normalizedName = normalizePlayerName(playerName)
         if (normalizedName.isBlank()) return emptyList()
 
         return ClubCatalog.all.filter { club ->
-            normalizedName in passwordMapForClub(club.key)
+            normalizedName in normalizedPasswordMapForClub(club.key)
         }
     }
 
@@ -377,27 +423,46 @@ object PlayerDirectory {
         playerName: String,
         clubKey: String = ActiveClub.current.key,
     ): Boolean {
-        val normalizedName = playerName.trim()
+        val normalizedName = normalizePlayerName(playerName)
         if (normalizedName.isBlank()) return false
-        return normalizedName in passwordMapForClub(clubKey)
+        return normalizedName in normalizedPasswordMapForClub(clubKey)
     }
 
     fun isHost(
         playerName: String,
         clubKey: String = ActiveClub.current.key,
     ): Boolean {
-        val normalizedName = playerName.trim()
+        val normalizedName = normalizePlayerName(playerName)
         if (normalizedName.isBlank()) return false
-        return normalizedName in hostPlayersForClub(clubKey)
+        return normalizedName in normalizedHostSetForClub(clubKey)
     }
 
     fun passwordFor(
         playerName: String,
         clubKey: String = ActiveClub.current.key,
     ): String? {
-        val normalizedName = playerName.trim()
+        val normalizedName = normalizePlayerName(playerName)
         if (normalizedName.isBlank()) return null
 
-        return passwordMapForClub(clubKey)[normalizedName]
+        return normalizedPasswordMapForClub(clubKey)[normalizedName]
     }
+
+    fun hasPasswordFor(
+        playerName: String,
+        clubKey: String = ActiveClub.current.key,
+    ): Boolean = passwordFor(playerName, clubKey) != null
+
+    private fun normalizedPasswordMapForClub(clubKey: String): Map<String, String> =
+        passwordMapForClub(clubKey)
+            .mapKeys { (playerName, _) -> normalizePlayerName(playerName) }
+
+    private fun normalizedHostSetForClub(clubKey: String): Set<String> =
+        hostPlayersForClub(clubKey)
+            .mapTo(mutableSetOf()) { normalizePlayerName(it) }
+
+    private fun normalizePlayerName(name: String): String =
+        name
+            .trim()
+            .lowercase()
+            .replace(Regex("\\s+"), "")
 }

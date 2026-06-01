@@ -1,14 +1,19 @@
 package com.example.ofcapp.screens.login
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -28,6 +33,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +46,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontStyle
@@ -44,6 +55,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
@@ -192,11 +204,26 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
+            if (state.isPlayersLoading) {
+                PlayerDataLoadingAnimation(modifier = Modifier.fillMaxWidth())
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+            }
+
             ExposedDropdownMenuBox(
                 expanded = expanded,
-                onExpandedChange = { expanded = !expanded },
+                onExpandedChange = {
+                    if (!state.isPlayersLoading) {
+                        expanded = !expanded
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
             ) {
+                val selectedPlayerHasPassword =
+                    PlayerDirectory.hasPasswordFor(
+                        playerName = state.selectedPlayer,
+                        clubKey = state.selectedClubKey,
+                    )
+
                 OutlinedTextField(
                     colors =
                     TextFieldDefaults.colors(
@@ -209,7 +236,11 @@ fun LoginScreen(
                     value = state.selectedPlayer,
                     onValueChange = {},
                     readOnly = true,
+                    enabled = !state.isPlayersLoading,
                     label = { Text(stringResource(Res.string.login_user_label)) },
+                    leadingIcon = {
+                        PlayerPasswordDot(hasPassword = selectedPlayerHasPassword)
+                    },
                     trailingIcon = {
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                     },
@@ -245,15 +276,24 @@ fun LoginScreen(
                 ) {
                     state.players.sorted().forEachIndexed { index, player ->
                         val isSelected = player == state.selectedPlayer
+                        val hasPassword =
+                            PlayerDirectory.hasPasswordFor(
+                                playerName = player,
+                                clubKey = state.selectedClubKey,
+                            )
                         DropdownMenuItem(
                             text = {
-                                Text(
-                                    text = player,
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = if (isSelected) AppColors.PrimaryGreenDark else MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
-                                )
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    PlayerPasswordDot(hasPassword = hasPassword)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = player,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = if (isSelected) AppColors.PrimaryGreenDark else MaterialTheme.colorScheme.onSurface,
+                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                        fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
+                                    )
+                                }
                             },
                             trailingIcon = {
                                 if (isSelected) {
@@ -294,7 +334,7 @@ fun LoginScreen(
                 keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
                 visualTransformation = if (state.passwordInput.isEmpty()) VisualTransformation.None else PasswordVisualTransformation(),
                 singleLine = true,
-                enabled = !state.isLockedOut,
+                enabled = !state.isLockedOut && !state.isPlayersLoading,
                 modifier = Modifier.fillMaxWidth(),
                 colors =
                 TextFieldDefaults.colors(
@@ -334,3 +374,49 @@ fun LoginScreen(
         }
     }
 }
+
+@Composable
+private fun PlayerDataLoadingAnimation(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "player-data-loading")
+    val alpha =
+        transition.animateFloat(
+            initialValue = 0.35f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 850),
+                repeatMode = RepeatMode.Reverse,
+            ),
+            label = "player-data-alpha",
+        )
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        repeat(2) {
+            Box(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .alpha(alpha.value)
+                        .background(
+                            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f),
+                            shape = RoundedCornerShape(6.dp),
+                        ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlayerPasswordDot(hasPassword: Boolean) {
+    val dotColor = if (hasPassword) AppColors.SoftGreen else MaterialTheme.colorScheme.error
+    Spacer(
+        modifier =
+            Modifier
+                .size(10.dp)
+                .background(color = dotColor, shape = CircleShape),
+    )
+}
+
