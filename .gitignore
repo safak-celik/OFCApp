@@ -22,3 +22,5 @@ npm-debug.log*
 dist/
 local/dev-passwords.json
 local/dev-password-extra-players.json
+local/dev-club-player-lists/
+local/dev-club-rosters/

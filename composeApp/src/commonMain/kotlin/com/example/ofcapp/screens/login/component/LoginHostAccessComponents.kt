@@ -55,7 +55,6 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_host_password_gate_desc
 import ofcapp.composeapp.generated.resources.login_host_password_gate_dismiss
@@ -66,6 +65,7 @@ import ofcapp.composeapp.generated.resources.login_host_password_gate_title
 import ofcapp.composeapp.generated.resources.login_host_password_overview
 import ofcapp.composeapp.generated.resources.login_host_section_title
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 @Composable
 fun LoginDataLoadingAnimation(modifier: Modifier = Modifier) {
@@ -376,4 +376,3 @@ private fun formatLastSyncLabel(epochMillis: Long): String {
         "Letzte Aktualisierung: Unbekannt"
     }
 }
-

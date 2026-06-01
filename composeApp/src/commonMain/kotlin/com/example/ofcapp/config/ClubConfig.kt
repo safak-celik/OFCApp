@@ -90,7 +90,7 @@ object ClubCatalog {
         key = "lks_elite",
         eaClubId = "5644336",
         platform = "common-gen5",
-        displayName = "LKS Elite"
+        displayName = "LKS Elite",
     )
 
     val all: List<ClubDefinition> =

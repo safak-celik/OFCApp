@@ -17,28 +17,22 @@ object PlayerDirectory {
     private val serverPlayersByClub = mutableMapOf<String, List<String>>()
     private val lastPlayerSyncAtByClub = mutableMapOf<String, Long>()
 
+    /* Set Host Users */
     private val fcSchalke24CLubHostPlayers = setOf("Hawk354", "Devynonfire")
-    // DONE
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
-    // DONE
     private val sayaSquadClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
-    // DONE
+    private val ascMalocherClubHostPlayers = setOf("snepone2", "Buenyamin_Bilgin")
+    private val lksEliteHostPlayers = setOf("TTV-Hxmudi313")
+    /* End Set Host Users */
+
+    /* TODO Set Host Users for Clubs */
     private val fcSayaClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
     private val fcSambaClubHostPlayers = setOf("acorovic", "Galobub")
-
     private val fcKataloniaClubHostPlayers = setOf("A2zZ-38", "AlbinShqiptar07")
-
     private val fcJackson4LifeClubHostPlayers = setOf("Admiri_LP", "ajdinjuve")
-
-    private val ascMalocherClubHostPlayers = setOf("adrijan__m", "Afg1312")
-
     private val danubeUnitedHostPlayers = setOf("Arda1142", "Azzlack_scorpien")
-
     private val tipicoEliteHostPlayers = setOf("Arda1142", "daddy_samantha69")
-
     private val realLegendsXiHostPlayers = setOf("Aiham-king-11", "Alex_Geilo11")
-    // Done
-    private val lksEliteHostPlayers = setOf("TTV-Hxmudi313")
 
     private val otisProClubPasswordByPlayer =
         mapOf(
