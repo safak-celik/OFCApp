@@ -145,6 +145,16 @@
     <string name="player_ratings_invalid_info_title">Hinweis zu ausgegrauten Bewertungen</string>
     <string name="player_ratings_invalid_info_message">Ausgegraute Bewertungswerte werden nicht in die Durchschnittswertung einbezogen.</string>
 
+    <!-- Login / Host Security -->
+    <string name="login_host_section_title">Host-Bereich</string>
+    <string name="login_host_password_overview">Passwort-Übersicht anzeigen</string>
+    <string name="login_host_password_gate_title">Host bestätigen</string>
+    <string name="login_host_password_gate_desc">Bitte das Host-Passwort eingeben, um die Passwort-Übersicht zu öffnen.</string>
+    <string name="login_host_password_gate_label">Host-Passwort</string>
+    <string name="login_host_password_gate_submit">Freigeben</string>
+    <string name="login_host_password_gate_dismiss">Abbrechen</string>
+    <string name="login_host_password_gate_error">Passwort ist falsch.</string>
+
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>
     <string name="a11y_summary">Summary</string>

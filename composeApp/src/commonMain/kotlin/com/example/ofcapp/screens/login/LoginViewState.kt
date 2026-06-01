@@ -16,6 +16,7 @@ data class LoginViewState(
     val lockoutRound: Int,
     val lockoutSecondsRemaining: Int,
     val isLoading: Boolean,
+    val isPlayersLoading: Boolean,
     val isSessionResolved: Boolean,
     val isLoggedIn: Boolean,
     val errorMessage: String?,
@@ -27,7 +28,7 @@ data class LoginViewState(
         get() = lockoutSecondsRemaining > 0
 
     val canSubmit: Boolean
-        get() = !isLoading && !isLockedOut && selectedPlayer.isNotBlank() && passwordInput.length == 6
+        get() = !isLoading && !isPlayersLoading && !isLockedOut && selectedPlayer.isNotBlank() && passwordInput.length == 6
 
     companion object {
         fun empty(): LoginViewState {
@@ -42,6 +43,7 @@ data class LoginViewState(
                 lockoutRound = 0,
                 lockoutSecondsRemaining = 0,
                 isLoading = false,
+                isPlayersLoading = false,
                 isSessionResolved = false,
                 isLoggedIn = false,
                 errorMessage = null,

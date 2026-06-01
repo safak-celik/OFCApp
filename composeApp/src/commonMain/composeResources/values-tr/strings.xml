@@ -144,6 +144,16 @@
     <string name="player_ratings_invalid_info_title">Gri değerlendirmeler hakkında</string>
     <string name="player_ratings_invalid_info_message">Gri olan değerlendirme değerleri ortalama hesabına dahil edilmez.</string>
 
+    <!-- Login / Host Security -->
+    <string name="login_host_section_title">Host alanı</string>
+    <string name="login_host_password_overview">Şifre özetini göster</string>
+    <string name="login_host_password_gate_title">Host'u doğrula</string>
+    <string name="login_host_password_gate_desc">Şifre özetini açmak için host şifresini gir.</string>
+    <string name="login_host_password_gate_label">Host şifresi</string>
+    <string name="login_host_password_gate_submit">Kilidi aç</string>
+    <string name="login_host_password_gate_dismiss">İptal</string>
+    <string name="login_host_password_gate_error">Şifre yanlış.</string>
+
     <!-- Accessibility -->
     <string name="a11y_home">Ana Sayfa</string>
     <string name="a11y_summary">Özet</string>

@@ -59,7 +59,7 @@ object ClubCatalog {
         displayName = "FC Saya",
     )
 
-    val ASC_Malocher = ClubDefinition(
+    val ASC_MALOCHER = ClubDefinition(
         key = "asc_malocher",
         eaClubId = "150438",
         platform = "common-gen5",
@@ -86,6 +86,13 @@ object ClubCatalog {
         displayName = "Real Legends XI",
     )
 
+    val LKS_ELITE = ClubDefinition(
+        key = "lks_elite",
+        eaClubId = "5644336",
+        platform = "common-gen5",
+        displayName = "LKS Elite",
+    )
+
     val all: List<ClubDefinition> =
         listOf(
             FC_SCHALKE_24,
@@ -95,10 +102,11 @@ object ClubCatalog {
             FC_JACKSON4LIFE,
             FC_KATALONIA,
             FC_SAYA,
-            ASC_Malocher,
+            ASC_MALOCHER,
             DANUBE_UNITED,
             TIPICO_ELITE,
             REAL_LEGENDS_XI,
+            LKS_ELITE,
         ).sortedBy { it.displayName }
 
     val default: ClubDefinition = OTIS_PRO_CLUBS

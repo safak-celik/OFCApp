@@ -5,21 +5,28 @@ import com.example.ofcapp.auth.LoginRepository
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-class LoginViewModel(private val loginRepository: LoginRepository, initialState: LoginViewState = LoginViewState.empty()) :
-    BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
+class LoginViewModel(
+    private val loginRepository: LoginRepository,
+    private val clubStatsRepository: ClubStatsRepository,
+    initialState: LoginViewState = LoginViewState.empty(),
+) : BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
     private var lockoutJob: Job? = null
 
     init {
         updateState {
+            val initialPlayers = PlayerDirectory.players
             copy(
-                players = PlayerDirectory.players,
-                selectedPlayer = PlayerDirectory.players.firstOrNull().orEmpty(),
+                players = initialPlayers,
+                selectedPlayer = preferredPlayer(initialPlayers),
+                isPlayersLoading = true,
             )
         }
+        refreshPlayersFromServer(ActiveClub.current.key)
         restoreSession()
     }
 
@@ -44,11 +51,13 @@ class LoginViewModel(private val loginRepository: LoginRepository, initialState:
             copy(
                 selectedClubKey = ActiveClub.current.key,
                 players = playersForClub,
-                selectedPlayer = playersForClub.firstOrNull().orEmpty(),
+                selectedPlayer = preferredPlayer(playersForClub),
                 passwordInput = "",
+                isPlayersLoading = true,
                 errorMessage = null,
             )
         }
+        refreshPlayersFromServer(clubKey)
     }
 
     private fun restoreSession() {
@@ -63,14 +72,16 @@ class LoginViewModel(private val loginRepository: LoginRepository, initialState:
                             copy(
                                 selectedClubKey = ActiveClub.current.key,
                                 players = playersForClub,
-                                selectedPlayer = playersForClub.firstOrNull().orEmpty(),
+                                selectedPlayer = preferredPlayer(playersForClub),
                                 passwordInput = "",
                                 isLoading = false,
                                 isSessionResolved = true,
                                 isLoggedIn = false,
+                                isPlayersLoading = false,
                                 errorMessage = null,
                             )
                         }
+                        refreshPlayersFromServer(ActiveClub.current.key)
                     } else {
                         val playersForClub = PlayerDirectory.players
                         updateState {
@@ -82,15 +93,18 @@ class LoginViewModel(private val loginRepository: LoginRepository, initialState:
                                 isLoading = false,
                                 isSessionResolved = true,
                                 isLoggedIn = true,
+                                isPlayersLoading = false,
                                 errorMessage = null,
                             )
                         }
+                        refreshPlayersFromServer(ActiveClub.current.key)
                     }
                 }
                 .onFailure { throwable ->
                     updateState {
                         copy(
                             isLoading = false,
+                            isPlayersLoading = false,
                             isSessionResolved = true,
                             isLoggedIn = false,
                             errorMessage = throwable.message ?: "Session konnte nicht geladen werden.",
@@ -112,8 +126,9 @@ class LoginViewModel(private val loginRepository: LoginRepository, initialState:
                             players = playersForClub,
                             isLoading = false,
                             isLoggedIn = false,
-                            selectedPlayer = playersForClub.firstOrNull().orEmpty(),
+                            selectedPlayer = preferredPlayer(playersForClub),
                             passwordInput = "",
+                            isPlayersLoading = false,
                             errorMessage = null,
                         )
                     }
@@ -122,6 +137,7 @@ class LoginViewModel(private val loginRepository: LoginRepository, initialState:
                     updateState {
                         copy(
                             isLoading = false,
+                            isPlayersLoading = false,
                             errorMessage = throwable.message ?: "Logout fehlgeschlagen.",
                         )
                     }
@@ -238,8 +254,64 @@ class LoginViewModel(private val loginRepository: LoginRepository, initialState:
         ?.contains("Falsches Kennwort", ignoreCase = true)
         ?: false
 
+    private fun refreshPlayersFromServer(clubKey: String) {
+        viewModelScope.launch {
+            updateState { copy(isPlayersLoading = true) }
+            val loadedPlayers = clubStatsRepository.loadPlayerNames().getOrNull().orEmpty()
+            if (loadedPlayers.isEmpty()) {
+                updateState { copy(isPlayersLoading = false) }
+                return@launch
+            }
+
+            // Zwischenzeitlich wurde ggf. der Club gewechselt.
+            if (ActiveClub.current.key != clubKey) {
+                updateState { copy(isPlayersLoading = false) }
+                return@launch
+            }
+
+            val syncResult = PlayerDirectory.syncPlayersFromServer(clubKey, loadedPlayers)
+            val playersForClub = PlayerDirectory.playersForClub(clubKey)
+            if (playersForClub.isEmpty()) {
+                updateState { copy(isPlayersLoading = false) }
+                return@launch
+            }
+
+            val missingPasswordInfo =
+                syncResult.missingPasswordPlayers
+                    .take(MAX_MISSING_PASSWORD_NAMES_IN_ERROR)
+                    .joinToString(separator = ", ")
+
+            val hasMissingPasswords = syncResult.missingPasswordPlayers.isNotEmpty()
+            val missingNamesSuffix =
+                if (syncResult.missingPasswordPlayers.size > MAX_MISSING_PASSWORD_NAMES_IN_ERROR) {
+                    ", ..."
+                } else {
+                    ""
+                }
+
+            updateState {
+                val currentSelection = selectedPlayer.takeIf { it in playersForClub }
+                copy(
+                    players = playersForClub,
+                    selectedPlayer = currentSelection ?: preferredPlayer(playersForClub),
+                    isPlayersLoading = false,
+                    errorMessage =
+                    if (hasMissingPasswords) {
+                        "Fuer folgende Spieler ist noch kein Passwort hinterlegt: $missingPasswordInfo$missingNamesSuffix. Bitte wende dich an den App-Entwickler."
+                    } else {
+                        errorMessage
+                    },
+                )
+            }
+        }
+    }
+
+    private fun preferredPlayer(players: List<String>): String = players.firstOrNull { PlayerDirectory.hasPasswordFor(it, ActiveClub.current.key) }
+        ?: players.firstOrNull().orEmpty()
+
     private companion object {
         const val FAILED_ATTEMPTS_LIMIT = 3
         const val LOCKOUT_STEP_SECONDS = 30
+        const val MAX_MISSING_PASSWORD_NAMES_IN_ERROR = 3
     }
 }

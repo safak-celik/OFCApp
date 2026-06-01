@@ -99,6 +99,7 @@ val appModule: Module =
         factory {
             LoginViewModel(
                 loginRepository = get(),
+                clubStatsRepository = get(),
             )
         }
         factory {
