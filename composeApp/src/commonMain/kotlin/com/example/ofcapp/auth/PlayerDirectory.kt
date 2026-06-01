@@ -18,10 +18,12 @@ object PlayerDirectory {
     private val lastPlayerSyncAtByClub = mutableMapOf<String, Long>()
 
     private val fcSchalke24CLubHostPlayers = setOf("Hawk354", "Devynonfire")
+    // DONE
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
-    private val sayaSquadClubHostPlayers = setOf("altin45875", "awaVe_lenny")
-
-    private val fcSayaClubHostPlayers = setOf("AElmas79", "altin45875")
+    // DONE
+    private val sayaSquadClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
+    // DONE
+    private val fcSayaClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
     private val fcSambaClubHostPlayers = setOf("acorovic", "Galobub")
 
     private val fcKataloniaClubHostPlayers = setOf("A2zZ-38", "AlbinShqiptar07")
@@ -35,6 +37,8 @@ object PlayerDirectory {
     private val tipicoEliteHostPlayers = setOf("Arda1142", "daddy_samantha69")
 
     private val realLegendsXiHostPlayers = setOf("Aiham-king-11", "Alex_Geilo11")
+    // Done
+    private val lksEliteHostPlayers = setOf("TTV-Hxmudi313")
 
     private val otisProClubPasswordByPlayer =
         mapOf(
@@ -65,10 +69,11 @@ object PlayerDirectory {
         ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
         ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubHostPlayers
         ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
-        ClubCatalog.ASC_Malocher.key -> ascMalocherClubHostPlayers
+        ClubCatalog.ASC_MALOCHER.key -> ascMalocherClubHostPlayers
         ClubCatalog.DANUBE_UNITED.key -> danubeUnitedHostPlayers
         ClubCatalog.TIPICO_ELITE.key -> tipicoEliteHostPlayers
         ClubCatalog.REAL_LEGENDS_XI.key -> realLegendsXiHostPlayers
+        ClubCatalog.LKS_ELITE.key -> lksEliteHostPlayers
         else -> emptySet()
     }
 
