@@ -18,7 +18,7 @@
     <string name="common_logout">Abmelden</string>
     <string name="common_loading_check_host">Prüfe Host-Berechtigung...</string>
     <string name="common_loading_check_vote_status">Prüfe deinen Abstimmungsstatus...</string>
-    <string name="common_time_left_seconds">Zeit übrig: %1$d Sekunden</string>
+    <string name="common_time_left_seconds">Endet in: %1$d Sekunden</string>
 
     <!-- Login -->
     <string name="login_title">Login</string>

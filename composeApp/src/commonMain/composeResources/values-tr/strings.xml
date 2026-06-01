@@ -18,7 +18,7 @@
     <string name="common_logout">Çıkış yap</string>
     <string name="common_loading_check_host">Host yetkisi kontrol ediliyor...</string>
     <string name="common_loading_check_vote_status">Oy durumun kontrol ediliyor...</string>
-    <string name="common_time_left_seconds">Kalan süre: %1$d saniye</string>
+    <string name="common_time_left_seconds">Bitmesine: %1$d saniye</string>
 
     <!-- Login -->
     <string name="login_title">Giriş</string>
