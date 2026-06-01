@@ -109,18 +109,18 @@ fun AppTopBar(
                             )
                             Icon(
                                 imageVector =
-                                    when (playerDetailTopBarTrendUi?.trend) {
-                                        PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                                        PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
-                                        else -> Icons.AutoMirrored.Filled.TrendingFlat
-                                    },
+                                when (playerDetailTopBarTrendUi?.trend) {
+                                    PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                                    PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                                    else -> Icons.AutoMirrored.Filled.TrendingFlat
+                                },
                                 contentDescription = null,
                                 tint = iconColor,
                                 modifier =
-                                    Modifier
-                                        .size(20.dp)
-                                        .background(iconColor.copy(alpha = 0.1f), CircleShape)
-                                        .padding(DimensionsImplementation.spacing.spacing3XS),
+                                Modifier
+                                    .size(20.dp)
+                                    .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                                    .padding(DimensionsImplementation.spacing.spacing3XS),
                             )
                         }
                     }
@@ -175,7 +175,7 @@ fun AppTopBar(
                     val pollState = pollViewModel.state
                     val isEndLoading =
                         pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
-                                pollState.actionState.action == PollAction.END_POLL
+                            pollState.actionState.action == PollAction.END_POLL
                     if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
                         TextButton(
                             onClick = { pollViewModel.onEvent(PollEvent.EndPollAsHost) },
@@ -188,11 +188,11 @@ fun AppTopBar(
 
                 PotdScreenRoute,
                 PotdVoteRoute,
-                    -> {
+                -> {
                     val potdState = potdViewModel.state
                     val isEndLoading =
                         potdState.actionState is com.example.ofcapp.firebase.PotdActionState.Loading &&
-                                potdState.actionState.action == PotdAction.END_POTD
+                            potdState.actionState.action == PotdAction.END_POTD
                     if (potdState.isCurrentUserHost && potdState.isVotingActive) {
                         TextButton(
                             onClick = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },

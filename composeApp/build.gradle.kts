@@ -15,10 +15,9 @@ if (localPropertiesFile.exists()) {
     localPropertiesFile.inputStream().use { input -> localProperties.load(input) }
 }
 
-fun getSigningProperty(key: String): String? =
-    System.getenv(key)
-        ?: project.findProperty(key)?.toString()
-        ?: localProperties.getProperty(key)
+fun getSigningProperty(key: String): String? = System.getenv(key)
+    ?: project.findProperty(key)?.toString()
+    ?: localProperties.getProperty(key)
 
 val defaultVersionCode = versionProperties.getProperty("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 2
 val defaultVersionName = versionProperties.getProperty("ANDROID_VERSION_NAME") ?: "1.0.1"
@@ -168,7 +167,9 @@ android {
             keyPassword = getSigningProperty("SIGNING_KEY_PASSWORD")
 
             if (storePassword == null || keyAlias == null || keyPassword == null) {
-                println("⚠️  Signing-Konfiguration unvollständig. Bitte setzen Sie SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS und SIGNING_KEY_PASSWORD in local.properties oder als Umgebungsvariablen.")
+                println(
+                    "⚠️  Signing-Konfiguration unvollständig. Bitte setzen Sie SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS und SIGNING_KEY_PASSWORD in local.properties oder als Umgebungsvariablen.",
+                )
                 storePassword = "dummy"
                 keyAlias = "dummy"
                 keyPassword = "dummy"

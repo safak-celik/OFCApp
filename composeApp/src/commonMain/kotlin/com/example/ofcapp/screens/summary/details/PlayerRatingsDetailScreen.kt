@@ -1,5 +1,6 @@
 package com.example.ofcapp.screens.summary.details
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +13,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,12 +53,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
     val state = viewModel.state
-
-    val latestEntry =
-        state.monthGroups
-            .firstOrNull()
-            ?.entries
-            ?.firstOrNull()
     val allEntries = state.monthGroups.flatMap { it.entries }
 
     LaunchedEffect(state.errorMessage) {
@@ -105,7 +105,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                     }
                 }
 
-                // 2. HIGHLIGHT CARD (Basierend auf deinem Screenshot IMG_1286.PNG)
+                // 2. HIGHLIGHT CARD SLIDER (Letzten 3 Matches mit HorizontalPager)
                 item {
                     Column {
                         Text(
@@ -115,14 +115,68 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                             style = AppTextStyles.bodyLargeBold(),
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
-                        PlayerMatchSummaryCard(
-                            matchDate =
-                            latestEntry?.createdAtLabel
-                                ?: stringResource(Res.string.player_ratings_no_data),
-                            matchAverage = latestEntry?.average ?: 0.0,
-                            individualRatings = latestEntry?.ratings ?: emptyList(),
-                            onInfoClick = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
-                        )
+                        val recentMatches = allEntries
+                            .distinctBy { it.pollId } // Nur einzigartige Umfragen
+                            .take(3)
+                        if (recentMatches.isEmpty()) {
+                            // Fallback wenn keine Matches vorhanden sind
+                            PlayerMatchSummaryCard(
+                                matchDate = stringResource(Res.string.player_ratings_no_data),
+                                matchAverage = 0.0,
+                                individualRatings = emptyList(),
+                                onInfoClick = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
+                            )
+                        } else {
+                            val pagerState = rememberPagerState { recentMatches.size }
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                            ) {
+                                HorizontalPager(
+                                    pageSpacing = DimensionsImplementation.spacing.spacingL,
+                                    contentPadding = PaddingValues(horizontal = DimensionsImplementation.spacing.spacing3XS),
+                                    state = pagerState,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) { pageIndex ->
+                                    val entry = recentMatches[pageIndex]
+                                    PlayerMatchSummaryCard(
+                                        matchDate = entry.createdAtLabel,
+                                        matchAverage = entry.average,
+                                        individualRatings = entry.ratings,
+                                        onInfoClick = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
+                                    )
+                                }
+                                // Seite Indikator Dots
+                                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = DimensionsImplementation.spacing.spacingXS),
+                                    horizontalArrangement = Arrangement.Center,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    repeat(recentMatches.size) { index ->
+                                        Box(
+                                            modifier = Modifier
+                                                .size(8.dp)
+                                                .background(
+                                                    color = if (index ==
+                                                        pagerState.currentPage
+                                                    ) {
+                                                        SoftGreen
+                                                    } else {
+                                                        MaterialTheme.colorScheme.outlineVariant
+                                                    },
+                                                    shape = CircleShape,
+                                                ),
+                                        )
+                                        if (index < recentMatches.size - 1) {
+                                            Spacer(Modifier.width(6.dp))
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 // 3. CHART (fest eingebunden)

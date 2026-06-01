@@ -135,7 +135,7 @@
     <string name="player_ratings_trend">Trend</string>
     <string name="player_ratings_potd">Günün Oyuncusu</string>
     <string name="player_ratings_potd_subtitle">Kazanılan unvanlar</string>
-    <string name="player_ratings_last_match">Son maçtaki puanın</string>
+    <string name="player_ratings_last_match">Aldığın puanlar detaylı</string>
     <string name="player_ratings_no_data">Veri yok</string>
     <string name="player_ratings_chart_title">Ankete göre değerlendirme geçmişin (ortalama)</string>
     <string name="player_ratings_match_average">MAÇ ORTALAMANIZ</string>

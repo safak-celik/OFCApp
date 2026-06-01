@@ -135,7 +135,7 @@
     <string name="player_ratings_trend">Trend</string>
     <string name="player_ratings_potd">Player of the Day</string>
     <string name="player_ratings_potd_subtitle">Titles won</string>
-    <string name="player_ratings_last_match">Your rating in the last match</string>
+    <string name="player_ratings_last_match">Your received ratings in detail</string>
     <string name="player_ratings_no_data">No data</string>
     <string name="player_ratings_chart_title">Your rating history per poll (average)</string>
     <string name="player_ratings_match_average">YOUR MATCH AVERAGE</string>
