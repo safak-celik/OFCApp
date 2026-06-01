@@ -14,8 +14,7 @@ class LoginViewModel(
     private val loginRepository: LoginRepository,
     private val clubStatsRepository: ClubStatsRepository,
     initialState: LoginViewState = LoginViewState.empty(),
-) :
-    BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
+) : BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
     private var lockoutJob: Job? = null
 
     init {
@@ -297,19 +296,18 @@ class LoginViewModel(
                     selectedPlayer = currentSelection ?: preferredPlayer(playersForClub),
                     isPlayersLoading = false,
                     errorMessage =
-                        if (hasMissingPasswords) {
-                            "Fuer folgende Spieler ist noch kein Passwort hinterlegt: $missingPasswordInfo$missingNamesSuffix. Bitte wende dich an den App-Entwickler."
-                        } else {
-                            errorMessage
-                        },
+                    if (hasMissingPasswords) {
+                        "Fuer folgende Spieler ist noch kein Passwort hinterlegt: $missingPasswordInfo$missingNamesSuffix. Bitte wende dich an den App-Entwickler."
+                    } else {
+                        errorMessage
+                    },
                 )
             }
         }
     }
 
-    private fun preferredPlayer(players: List<String>): String =
-        players.firstOrNull { PlayerDirectory.hasPasswordFor(it, ActiveClub.current.key) }
-            ?: players.firstOrNull().orEmpty()
+    private fun preferredPlayer(players: List<String>): String = players.firstOrNull { PlayerDirectory.hasPasswordFor(it, ActiveClub.current.key) }
+        ?: players.firstOrNull().orEmpty()
 
     private companion object {
         const val FAILED_ATTEMPTS_LIMIT = 3
