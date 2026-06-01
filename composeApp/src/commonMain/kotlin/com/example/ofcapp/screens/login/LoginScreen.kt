@@ -47,7 +47,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.login.component.LoginDataLoadingAnimation
@@ -193,13 +192,6 @@ fun LoginScreen(
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                val selectedPlayerHasPassword =
-                    state.selectedPlayer.isNotBlank() &&
-                        PlayerDirectory.hasPasswordFor(
-                            playerName = state.selectedPlayer,
-                            clubKey = state.selectedClubKey,
-                        )
-
                 OutlinedTextField(
                     value = state.selectedPlayer,
                     onValueChange = {},

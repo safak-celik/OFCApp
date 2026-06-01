@@ -50,7 +50,6 @@ object PlayerDirectory {
             "Chief_EA75" to "924015",
         )
 
-
     private fun passwordMapForClub(clubKey: String): Map<String, String> = when (clubKey) {
         ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubPasswordByPlayer
         else -> emptyMap()

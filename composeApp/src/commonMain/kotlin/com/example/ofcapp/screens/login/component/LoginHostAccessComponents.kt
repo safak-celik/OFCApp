@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -290,7 +289,7 @@ fun LoginHostAccessSection(
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
                 LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    items(playerPasswords) { (player, password, isManual) ->
+                    items(playerPasswords) { (player, password, _) ->
                         val justCopied = copiedPlayer == player
                         Row(
                             modifier = Modifier
