@@ -73,11 +73,17 @@ object ClubCatalog {
         displayName = "Danube United",
     )
 
-    val SK_BERGLION = ClubDefinition(
-        key = "sk_berglion",
-        eaClubId = "1600764",
+    val TIPICO_ELITE = ClubDefinition(
+        key = "tipico_elite",
+        eaClubId = "2720677",
         platform = "common-gen5",
-        displayName = "SK Berglion",
+        displayName = "Tipico Elite",
+    )
+    val REAL_LEGENDS_XI = ClubDefinition(
+        key = "real_legends_xi",
+        eaClubId = "6371311",
+        platform = "common-gen5",
+        displayName = "Real Legends XI",
     )
 
     val all: List<ClubDefinition> =
@@ -91,8 +97,9 @@ object ClubCatalog {
             FC_SAYA,
             ASC_Malocher,
             DANUBE_UNITED,
-            SK_BERGLION,
-        )
+            TIPICO_ELITE,
+            REAL_LEGENDS_XI,
+        ).sortedBy { it.displayName }
 
     val default: ClubDefinition = OTIS_PRO_CLUBS
 

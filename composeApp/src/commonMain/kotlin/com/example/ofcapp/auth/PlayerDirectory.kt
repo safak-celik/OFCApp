@@ -23,7 +23,10 @@ object PlayerDirectory {
 
     private val danubeUnitedHostPlayers = setOf("Arda1142", "Azzlack_scorpien")
 
-    private val skBerglionHostPlayers = setOf("Boubacar_9963", "Can2376")
+    private val tipicoEliteHostPlayers = setOf("Arda1142", "daddy_samantha69")
+
+    private val realLegendsXiHostPlayers = setOf("Aiham-king-11", "Alex_Geilo11")
+
 
     private val fcSchalke24ClubPasswordByPlayer =
         mapOf(
@@ -248,7 +251,7 @@ object PlayerDirectory {
     )
 
     private val danubeUnitedPasswordByPlayer = mapOf(
-        "Arda1142" to "847291",
+        "Arda1142" to "482910",
         "Azzlack_scorpien" to "193847",
         "batman_birhat" to "562910",
         "Cap_tom09" to "384716",
@@ -275,26 +278,53 @@ object PlayerDirectory {
         "yyMalik" to "361098",
     )
 
-    private val skBerglionPasswordByPlayer = mapOf(
-        "Boubacar_9963" to "385012",
-        "Can2376" to "849201",
-        "Cansuley" to "573829",
-        "CSix6" to "192837",
-        "Dwayne1900" to "647582",
-        "Edoo110_" to "203948",
-        "fetterpikatchu" to "859102",
-        "Goatblaqz" to "472839",
-        "Jayb0109" to "918273",
-        "mc190501" to "564738",
-        "Musty-_-Aim" to "102938",
-        "N0_M3RC1x" to "738495",
-        "Rkay2k1" to "283746",
-        "Selo1325" to "948576",
-        "Tayyip_58" to "374859",
-        "vSytro" to "601928",
-        "Wave Emilian" to "485760",
-        "xBilkan57" to "829304",
-        "ZODAYT" to "152637",
+    private val tipicoElitePasswordByPlayer = mapOf(
+        "Arda1142" to "482910",
+        "daddy_samantha69" to "839201",
+        "E11_Tim2711" to "103847",
+        "Emil--GOTY" to "572918",
+        "F_L_E_X_Y_YT" to "920183",
+        "FeuerWasserXY" to "471029",
+        "fr3tch" to "284910",
+        "Grillteller69" to "650291",
+        "ItzGaMezZ17" to "819203",
+        "Koala130511" to "391028",
+        "MaLuJeJa" to "748291",
+        "Noel-lukes_" to "561029",
+        "Oktupus12" to "193847",
+        "Pepe120fps" to "829103",
+        "pizzenreiter" to "471829",
+        "Prince_1955" to "902184",
+        "SHORM-Y" to "519284",
+        "skull_ph1sch-_-" to "183920",
+        "Sw1ftKyki" to "492018",
+        "temp-2300299" to "948201",
+        "Wave_Leon203" to "274910",
+        "yasin_k3838" to "639201",
+        "zlatkotopic13" to "849201",
+        "zTryHard4" to "109384",
+    )
+
+    private val realLegendsXiPasswordByPlayer = mapOf(
+        "Aiham-king-11" to "382910",
+        "Alex_Geilo11" to "574829",
+        "Alexander123774" to "192837",
+        "Banagang" to "849201",
+        "Eric_TV200" to "371928",
+        "Finnpeter" to "592810",
+        "GERONIMATZ20" to "284719",
+        "kissmypump03" to "928173",
+        "LeonEB777" to "471829",
+        "LittleJcK08" to "103948",
+        "Mattes116127" to "683920",
+        "nicki130681" to "294817",
+        "NORO2039" to "739281",
+        "pazarac_online" to "184920",
+        "Pro_julian_1" to "582910",
+        "testmali" to "392817",
+        "xavi_bajer" to "928371",
+        "xNorthPaulx" to "481920",
+        "Z_Nicoz" to "672819",
     )
 
     private fun passwordMapForClub(clubKey: String): Map<String, String> = when (clubKey) {
@@ -307,7 +337,8 @@ object PlayerDirectory {
         ClubCatalog.FC_SAYA.key -> fcSayaClubPasswordByPlayer
         ClubCatalog.ASC_Malocher.key -> ascMalocherClubPasswordByPlayer
         ClubCatalog.DANUBE_UNITED.key -> danubeUnitedPasswordByPlayer
-        ClubCatalog.SK_BERGLION.key -> skBerglionPasswordByPlayer
+        ClubCatalog.TIPICO_ELITE.key -> tipicoElitePasswordByPlayer
+        ClubCatalog.REAL_LEGENDS_XI.key -> realLegendsXiPasswordByPlayer
         else -> emptyMap()
     }
 
@@ -321,7 +352,8 @@ object PlayerDirectory {
         ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
         ClubCatalog.ASC_Malocher.key -> ascMalocherClubHostPlayers
         ClubCatalog.DANUBE_UNITED.key -> danubeUnitedHostPlayers
-        ClubCatalog.SK_BERGLION.key -> skBerglionHostPlayers
+        ClubCatalog.TIPICO_ELITE.key -> tipicoEliteHostPlayers
+        ClubCatalog.REAL_LEGENDS_XI.key -> realLegendsXiHostPlayers
         else -> emptySet()
     }
 

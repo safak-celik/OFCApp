@@ -243,7 +243,7 @@ fun LoginScreen(
                     tonalElevation = DimensionsImplementation.spacing.spacing3XS,
                     shadowElevation = DimensionsImplementation.spacing.spacingXXS,
                 ) {
-                    state.players.forEachIndexed { index, player ->
+                    state.players.sorted().forEachIndexed { index, player ->
                         val isSelected = player == state.selectedPlayer
                         DropdownMenuItem(
                             text = {
