@@ -73,12 +73,6 @@ object ClubCatalog {
         displayName = "Danube United",
     )
 
-    val TIPICO_ELITE = ClubDefinition(
-        key = "tipico_elite",
-        eaClubId = "2720677",
-        platform = "common-gen5",
-        displayName = "Tipico Elite",
-    )
     val REAL_LEGENDS_XI = ClubDefinition(
         key = "real_legends_xi",
         eaClubId = "6371311",
@@ -104,7 +98,6 @@ object ClubCatalog {
             FC_SAYA,
             ASC_MALOCHER,
             DANUBE_UNITED,
-            TIPICO_ELITE,
             REAL_LEGENDS_XI,
             LKS_ELITE,
         ).sortedBy { it.displayName }

@@ -33,7 +33,6 @@ object PlayerDirectory {
     private val fcKataloniaClubHostPlayers = setOf("A2zZ-38", "AlbinShqiptar07")
     private val fcJackson4LifeClubHostPlayers = setOf("Admiri_LP", "ajdinjuve")
     private val danubeUnitedHostPlayers = setOf("Arda1142", "Azzlack_scorpien")
-    private val tipicoEliteHostPlayers = setOf("Arda1142", "daddy_samantha69")
 
     private val otisProClubPasswordByPlayer =
         mapOf(
@@ -66,7 +65,6 @@ object PlayerDirectory {
         ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
         ClubCatalog.ASC_MALOCHER.key -> ascMalocherClubHostPlayers
         ClubCatalog.DANUBE_UNITED.key -> danubeUnitedHostPlayers
-        ClubCatalog.TIPICO_ELITE.key -> tipicoEliteHostPlayers
         ClubCatalog.REAL_LEGENDS_XI.key -> realLegendsXiHostPlayers
         ClubCatalog.LKS_ELITE.key -> lksEliteHostPlayers
         else -> emptySet()
