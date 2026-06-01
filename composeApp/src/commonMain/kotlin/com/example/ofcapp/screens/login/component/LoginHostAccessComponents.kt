@@ -53,6 +53,9 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Instant
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_host_password_gate_desc
 import ofcapp.composeapp.generated.resources.login_host_password_gate_dismiss
@@ -236,6 +239,7 @@ fun LoginHostAccessSection(
     if (showPasswordSheet.value) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val sortedPlayers = players.sortedBy { it.trim().lowercase() }
+        val lastSyncAt = PlayerDirectory.lastPlayerSyncAt(selectedClubKey)
         val playerPasswords = sortedPlayers.map { player ->
             val password = PlayerDirectory.passwordFor(
                 playerName = player,
@@ -266,6 +270,11 @@ fun LoginHostAccessSection(
                     text = hostDialogTitle,
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    text = lastSyncAt?.let { formatLastSyncLabel(it) } ?: "Letzte Aktualisierung: Unbekannt",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     text = "${players.size} Spieler",
@@ -347,3 +356,24 @@ fun LoginHostAccessSection(
         }
     }
 }
+
+private fun formatLastSyncLabel(epochMillis: Long): String {
+    if (epochMillis <= 0L) return "Letzte Aktualisierung: Unbekannt"
+
+    return runCatching {
+        val dateTime =
+            Instant.fromEpochMilliseconds(epochMillis)
+                .toLocalDateTime(TimeZone.of("Europe/Berlin"))
+
+        val day = dateTime.day.toString().padStart(2, '0')
+        val month = dateTime.month.ordinal.plus(1).toString().padStart(2, '0')
+        val year = dateTime.year
+        val hour = dateTime.hour.toString().padStart(2, '0')
+        val minute = dateTime.minute.toString().padStart(2, '0')
+
+        "Letzte Aktualisierung: $day.$month.$year, $hour:$minute"
+    }.getOrElse {
+        "Letzte Aktualisierung: Unbekannt"
+    }
+}
+

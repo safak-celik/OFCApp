@@ -3,6 +3,7 @@ package com.example.ofcapp.auth
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
+import kotlin.time.Clock
 
 object PlayerDirectory {
     data class PlayerSyncResult(val mappedPlayers: List<String>, val missingPasswordPlayers: List<String>)
@@ -14,6 +15,7 @@ object PlayerDirectory {
 
     // Optionaler Laufzeit-Override aus EA-Serverdaten (pro Club).
     private val serverPlayersByClub = mutableMapOf<String, List<String>>()
+    private val lastPlayerSyncAtByClub = mutableMapOf<String, Long>()
 
     private val fcSchalke24CLubHostPlayers = setOf("Hawk354", "Devynonfire")
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
@@ -89,6 +91,7 @@ object PlayerDirectory {
         if (uniqueServerNames.isNotEmpty()) {
             // Fuer die UI alle geladenen Spieler bereitstellen, auch ohne Passwort.
             serverPlayersByClub[clubKey] = uniqueServerNames
+            lastPlayerSyncAtByClub[clubKey] = Clock.System.now().toEpochMilliseconds()
         }
 
         return PlayerSyncResult(
@@ -100,6 +103,9 @@ object PlayerDirectory {
 
     fun playersForClub(clubKey: String): List<String> = serverPlayersByClub[clubKey]
         ?: passwordMapForClub(clubKey).keys.toList()
+
+    @Suppress("unused")
+    fun lastPlayerSyncAt(clubKey: String): Long? = lastPlayerSyncAtByClub[clubKey]
 
     fun clubsForPlayer(playerName: String): List<ClubDefinition> {
         val normalizedName = normalizePlayerName(playerName)
