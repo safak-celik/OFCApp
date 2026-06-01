@@ -20,7 +20,6 @@ object PlayerDirectory {
     /* Set Host Users */
     private val fcSchalke24CLubHostPlayers = setOf("Hawk354", "Devynonfire")
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
-
     private val fcSayaClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
     private val sayaSquadClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
     private val ascMalocherClubHostPlayers = setOf("snepone2", "Buenyamin_Bilgin")
@@ -29,7 +28,6 @@ object PlayerDirectory {
     /* End Set Host Users */
 
     /* TODO Set Host Users for Clubs */
-    private val fcKataloniaClubHostPlayers = setOf("A2zZ-38", "AlbinShqiptar07")
     private val fcJackson4LifeClubHostPlayers = setOf("Admiri_LP", "ajdinjuve")
 
     private val otisProClubPasswordByPlayer =
@@ -58,7 +56,6 @@ object PlayerDirectory {
         ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
         ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubHostPlayers
         ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
-        ClubCatalog.FC_KATALONIA.key -> fcKataloniaClubHostPlayers
         ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
         ClubCatalog.ASC_MALOCHER.key -> ascMalocherClubHostPlayers
         ClubCatalog.REAL_LEGENDS_XI.key -> realLegendsXiHostPlayers

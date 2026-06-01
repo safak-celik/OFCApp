@@ -38,13 +38,6 @@ object ClubCatalog {
         displayName = "Fc Jackson4life",
     )
 
-    val FC_KATALONIA = ClubDefinition(
-        key = "fc_katalonia",
-        eaClubId = "8632",
-        platform = "common-gen5",
-        displayName = "Fc Katalonia",
-    )
-
     val FC_SAYA = ClubDefinition(
         key = "fc_saya",
         eaClubId = "2646022",
@@ -79,7 +72,6 @@ object ClubCatalog {
             OTIS_PRO_CLUBS,
             SAYA_SQUAD,
             FC_JACKSON4LIFE,
-            FC_KATALONIA,
             FC_SAYA,
             ASC_MALOCHER,
             REAL_LEGENDS_XI,
