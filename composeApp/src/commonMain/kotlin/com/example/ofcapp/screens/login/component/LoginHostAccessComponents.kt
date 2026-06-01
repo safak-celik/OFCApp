@@ -66,16 +66,6 @@ import ofcapp.composeapp.generated.resources.login_host_section_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun LoginPasswordDot(hasPassword: Boolean) {
-    val dotColor = if (hasPassword) AppColors.SoftGreen else MaterialTheme.colorScheme.error
-    Spacer(
-        modifier = Modifier
-            .size(10.dp)
-            .background(color = dotColor, shape = CircleShape),
-    )
-}
-
-@Composable
 fun LoginDataLoadingAnimation(modifier: Modifier = Modifier) {
     val transition = rememberInfiniteTransition(label = "player-data-loading")
     val alpha =
@@ -246,7 +236,8 @@ fun LoginHostAccessSection(
 
     if (showPasswordSheet.value) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        val playerPasswords = players.sorted().map { player ->
+        val sortedPlayers = players.sortedBy { it.trim().lowercase() }
+        val playerPasswords = sortedPlayers.map { player ->
             val password = PlayerDirectory.passwordFor(
                 playerName = player,
                 clubKey = selectedClubKey,
@@ -286,12 +277,10 @@ fun LoginHostAccessSection(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LoginPasswordDot(hasPassword = true)
                         Spacer(Modifier.width(4.dp))
                         Text(text = "Manuell", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        LoginPasswordDot(hasPassword = false)
                         Spacer(Modifier.width(4.dp))
                         Text(text = "Auto-generiert", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -329,7 +318,6 @@ fun LoginHostAccessSection(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.weight(1f),
                             ) {
-                                LoginPasswordDot(hasPassword = isManual)
                                 Spacer(Modifier.width(8.dp))
                                 Text(
                                     text = player,
@@ -360,5 +348,3 @@ fun LoginHostAccessSection(
         }
     }
 }
-
-// ...existing code...

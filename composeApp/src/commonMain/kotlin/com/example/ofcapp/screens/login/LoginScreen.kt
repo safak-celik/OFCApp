@@ -52,7 +52,6 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.login.component.LoginDataLoadingAnimation
 import com.example.ofcapp.screens.login.component.LoginHostAccessSection
-import com.example.ofcapp.screens.login.component.LoginPasswordDot
 import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_locked_seconds
@@ -207,7 +206,6 @@ fun LoginScreen(
                     readOnly = true,
                     enabled = !state.isPlayersLoading,
                     label = { Text(stringResource(Res.string.login_user_label)) },
-                    leadingIcon = { LoginPasswordDot(hasPassword = selectedPlayerHasPassword) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
                     shape = RoundedCornerShape(12.dp),
                     colors = TextFieldDefaults.colors(
@@ -244,17 +242,12 @@ fun LoginScreen(
                             },
                         ),
                 ) {
-                    state.players.sorted().forEachIndexed { index, player ->
+                    val sortedPlayers = state.players.sortedBy { it.trim().lowercase() }
+                    sortedPlayers.forEachIndexed { index, player ->
                         val isSelected = player == state.selectedPlayer
-                        val hasPassword = PlayerDirectory.hasPasswordFor(
-                            playerName = player,
-                            clubKey = state.selectedClubKey,
-                        )
                         DropdownMenuItem(
                             text = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    LoginPasswordDot(hasPassword = hasPassword)
-                                    Spacer(Modifier.width(8.dp))
                                     Text(
                                         text = player,
                                         color = if (isSelected) AppColors.PrimaryGreenDark else MaterialTheme.colorScheme.onSurface,
@@ -281,7 +274,7 @@ fun LoginScreen(
                                 expanded = false
                             },
                         )
-                        if (index < state.players.lastIndex) {
+                        if (index < sortedPlayers.lastIndex) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         }
                     }

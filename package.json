@@ -5,7 +5,8 @@
   "scripts": {
     "check": "node check-migration-setup.js",
     "migrate": "node migrate-otis-data.js",
-    "cleanup": "node cleanup-legacy-otis-data.js"
+    "cleanup": "node cleanup-legacy-otis-data.js",
+    "dev:passwords": "node scripts/generate-dev-passwords.mjs"
   },
   "dependencies": {
     "firebase-admin": "^12.0.0"
