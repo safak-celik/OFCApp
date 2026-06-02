@@ -38,7 +38,7 @@ class AppConfigViewModel(private val appConfigService: AppConfigService) : ViewM
             _uiState.update { it.copy(isLoading = true) }
         }
 
-        val result = appConfigService.checkAppStatus()
+        val result = appConfigService.checkAppStatus(clubKey = ActiveClub.current.key)
         result
             .onSuccess { isActive ->
                 _uiState.update {
