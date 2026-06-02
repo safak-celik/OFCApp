@@ -98,7 +98,7 @@ fun AppTopBar(
                         Text(text = title, textAlign = TextAlign.Center)
                         Row(
                             modifier = Modifier.wrapContentWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS, Alignment.CenterHorizontally),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(

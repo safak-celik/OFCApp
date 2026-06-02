@@ -146,7 +146,7 @@ fun AppTourScreen(onFinishTour: () -> Unit) {
             PagerDotIndicator(
                 pagerState = pagerState,
                 pageCount = tourPages.size,
-                modifier = Modifier.padding(vertical = 16.dp),
+                modifier = Modifier.padding(vertical = DimensionsImplementation.spacing.spacingS),
             )
         }
     }
@@ -223,7 +223,7 @@ private fun TourPageImages(
                 painter = painterResource(images[0]),
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = modifier.padding(horizontal = 8.dp)
+                modifier = modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXXS),
             )
         }
 
@@ -231,7 +231,7 @@ private fun TourPageImages(
             // Zwei Bilder nebeneinander
             Row(
                 modifier = modifier,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 images.forEach { imageRes ->
@@ -242,7 +242,7 @@ private fun TourPageImages(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .padding(4.dp),
+                            .padding(DimensionsImplementation.spacing.spacing3XS),
                     )
                 }
             }
@@ -252,14 +252,14 @@ private fun TourPageImages(
             // Erstes Bild oben (volle Breite), zwei weitere unten nebeneinander
             Column(
                 modifier = modifier,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     images.take(2).forEach { imageRes ->
@@ -269,7 +269,7 @@ private fun TourPageImages(
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxHeight()
+                                .fillMaxHeight(),
                         )
                     }
                 }
@@ -281,7 +281,7 @@ private fun TourPageImages(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
+                        .padding(horizontal = DimensionsImplementation.spacing.spacingXXS),
                 )
             }
         }
@@ -290,7 +290,7 @@ private fun TourPageImages(
             // Fallback: alle Bilder nebeneinander
             Row(
                 modifier = modifier,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 images.forEach { imageRes ->
@@ -301,7 +301,7 @@ private fun TourPageImages(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .padding(4.dp),
+                            .padding(DimensionsImplementation.spacing.spacing3XS),
                     )
                 }
             }
@@ -314,7 +314,7 @@ private fun TourPageImages(
 // ---------------------------------------------------------------------------
 
 @Composable
- fun PagerDotIndicator(
+fun PagerDotIndicator(
     pagerState: PagerState,
     pageCount: Int,
     modifier: Modifier = Modifier,
@@ -328,7 +328,7 @@ private fun TourPageImages(
             val isSelected = pagerState.currentPage == index
             Box(
                 modifier = Modifier
-                    .padding(horizontal = 4.dp)
+                    .padding(horizontal = DimensionsImplementation.spacing.spacing3XS)
                     .size(if (isSelected) 10.dp else 7.dp)
                     .clip(CircleShape)
                     .background(
@@ -339,8 +339,7 @@ private fun TourPageImages(
                         },
                     ),
             )
-            if (index < pageCount - 1) Spacer(modifier = Modifier.width(4.dp))
+            if (index < pageCount - 1) Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacing3XS))
         }
     }
 }
-

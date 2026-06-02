@@ -11,7 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isDesktop
 import com.example.ofcapp.utils.DesktopScreenSize.DESKTOP_CONTENT_WIDTH_FRACTION
 
@@ -32,9 +32,17 @@ fun AppScreenContainer(
                 Modifier
                     .fillMaxWidth(DESKTOP_CONTENT_WIDTH_FRACTION)
                     .fillMaxHeight()
-                    .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                    .padding(
+                        start = DimensionsImplementation.spacing.spacingS,
+                        end = DimensionsImplementation.spacing.spacingS,
+                        top = DimensionsImplementation.spacing.spacingS,
+                    )
             } else {
-                Modifier.fillMaxSize().padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                Modifier.fillMaxSize().padding(
+                    start = DimensionsImplementation.spacing.spacingS,
+                    end = DimensionsImplementation.spacing.spacingS,
+                    top = DimensionsImplementation.spacing.spacingS,
+                )
             },
         ) {
             content()

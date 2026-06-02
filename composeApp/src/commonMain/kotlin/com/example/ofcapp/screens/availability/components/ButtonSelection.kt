@@ -60,7 +60,7 @@ fun ButtonSelection(
 @Preview
 @Composable
 private fun ButtonSelectionPreview() {
-    Box(modifier = Modifier.padding(16.dp).background(Color.White)) {
+    Box(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS).background(Color.White)) {
         ButtonSelection(
             text = "ja",
             isSelected = false,

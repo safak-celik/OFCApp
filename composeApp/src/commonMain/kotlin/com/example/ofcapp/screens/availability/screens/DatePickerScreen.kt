@@ -104,7 +104,7 @@ fun DatePickerScreen(
 private fun DatePickerScreenPreview() {
     val millisPerDay = 24L * 60L * 60L * 1000L
     val todayUtcStartMillis = Clock.System.now().toEpochMilliseconds() / millisPerDay * millisPerDay
-    Surface(modifier = Modifier.padding(16.dp)) {
+    Surface(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
         DatePickerScreen(
             initialDateMillis = todayUtcStartMillis,
             onNavigateToTimePickerScreen = {},

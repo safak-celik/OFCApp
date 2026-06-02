@@ -84,7 +84,7 @@ fun LoginDataLoadingAnimation(modifier: Modifier = Modifier) {
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
     ) {
         repeat(2) {
             Box(
@@ -287,11 +287,11 @@ fun LoginHostAccessSection(
 
                 Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Spacer(Modifier.width(4.dp))
+                        Spacer(Modifier.width(DimensionsImplementation.spacing.spacing3XS))
                         Text(text = "Manuell", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Spacer(Modifier.width(4.dp))
+                        Spacer(Modifier.width(DimensionsImplementation.spacing.spacing3XS))
                         Text(text = "Auto-generiert", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
@@ -299,7 +299,7 @@ fun LoginHostAccessSection(
                 HorizontalDivider()
                 Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
                     items(playerPasswords) { (player, password, _) ->
                         val justCopied = copiedPlayer == player
                         Row(
@@ -328,7 +328,7 @@ fun LoginHostAccessSection(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Spacer(Modifier.width(8.dp))
+                                Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                                 Text(
                                     text = player,
                                     style = MaterialTheme.typography.bodyMedium,
@@ -336,7 +336,7 @@ fun LoginHostAccessSection(
                             }
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
                             ) {
                                 Text(
                                     text = password,
