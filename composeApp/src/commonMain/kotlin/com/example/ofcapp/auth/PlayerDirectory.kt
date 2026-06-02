@@ -25,10 +25,8 @@ object PlayerDirectory {
     private val ascMalocherClubHostPlayers = setOf("snepone2", "Buenyamin_Bilgin")
     private val lksEliteHostPlayers = setOf("TTV-Hxmudi313")
     private val realLegendsXiHostPlayers = setOf("LittleJcK08", "Pro_julian_1")
+    private val fcJackson4LifeClubHostPlayers = setOf("Hasanii_LP")
     /* End Set Host Users */
-
-    /* TODO Set Host Users for Clubs */
-    private val fcJackson4LifeClubHostPlayers = setOf("Admiri_LP", "ajdinjuve")
 
     private val otisProClubPasswordByPlayer =
         mapOf(
