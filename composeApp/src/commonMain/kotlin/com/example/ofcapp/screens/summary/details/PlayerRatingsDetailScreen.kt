@@ -1,6 +1,5 @@
 package com.example.ofcapp.screens.summary.details
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,12 +12,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.screens.onboarding.PagerDotIndicator
 import com.example.ofcapp.screens.summary.components.PlayerMatchSummaryCard
 import com.example.ofcapp.screens.summary.components.PollAverageLineChart
 import com.example.ofcapp.utils.AppColors.SoftGreen
@@ -148,33 +145,10 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                                 }
                                 // Seite Indikator Dots
                                 Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = DimensionsImplementation.spacing.spacingXS),
-                                    horizontalArrangement = Arrangement.Center,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    repeat(recentMatches.size) { index ->
-                                        Box(
-                                            modifier = Modifier
-                                                .size(8.dp)
-                                                .background(
-                                                    color = if (index ==
-                                                        pagerState.currentPage
-                                                    ) {
-                                                        SoftGreen
-                                                    } else {
-                                                        MaterialTheme.colorScheme.outlineVariant
-                                                    },
-                                                    shape = CircleShape,
-                                                ),
-                                        )
-                                        if (index < recentMatches.size - 1) {
-                                            Spacer(Modifier.width(6.dp))
-                                        }
-                                    }
-                                }
+                                PagerDotIndicator(
+                                    pagerState = pagerState,
+                                    pageCount = recentMatches.size,
+                                )
                             }
                         }
                     }

@@ -47,11 +47,16 @@ import com.example.ofcapp.usecases.StartPotdAsHostUseCase
 import com.example.ofcapp.usecases.SubmitAvailabilityVoteUseCase
 import com.example.ofcapp.usecases.SubmitPotdVoteUseCase
 import com.example.ofcapp.usecases.SubmitRatingsUseCase
+import com.example.ofcapp.screens.onboarding.AppTourViewModel
+import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
 val appModule: Module =
     module {
+        // Persistenter Key-Value-Speicher (SharedPrefs / NSUserDefaults / Preferences)
+        single<Settings> { Settings() }
+
         // Repositories
         single<LoginRepository> { FirebaseLoginRepository() }
         single<AppConfigService> { FirebaseAppConfigService() }
@@ -175,4 +180,6 @@ val appModule: Module =
                 repository = get(),
             )
         }
+        // Onboarding
+        factory { AppTourViewModel(settings = get()) }
     }
