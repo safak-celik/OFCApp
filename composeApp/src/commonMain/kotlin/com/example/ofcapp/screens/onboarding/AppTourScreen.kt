@@ -42,8 +42,19 @@ import ofcapp.composeapp.generated.resources.onboarding_3_0
 import ofcapp.composeapp.generated.resources.onboarding_3_1
 import ofcapp.composeapp.generated.resources.onboarding_3_2
 import ofcapp.composeapp.generated.resources.onboarding_4_0
+import ofcapp.composeapp.generated.resources.onboarding_button_next
+import ofcapp.composeapp.generated.resources.onboarding_button_to_login
+import ofcapp.composeapp.generated.resources.onboarding_page1_description
+import ofcapp.composeapp.generated.resources.onboarding_page1_title
+import ofcapp.composeapp.generated.resources.onboarding_page2_description
+import ofcapp.composeapp.generated.resources.onboarding_page2_title
+import ofcapp.composeapp.generated.resources.onboarding_page3_description
+import ofcapp.composeapp.generated.resources.onboarding_page3_title
+import ofcapp.composeapp.generated.resources.onboarding_page4_description
+import ofcapp.composeapp.generated.resources.onboarding_page4_title
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 // ---------------------------------------------------------------------------
 // Datenmodell für eine Tour-Seite
@@ -56,40 +67,41 @@ private data class TourPageData(
     val buttonText: String,
 )
 
-private val tourPages = listOf(
+@Composable
+private fun rememberTourPages(): List<TourPageData> = listOf(
     TourPageData(
-        title = "Club-Team-Rating App",
-        description = "Nimm an der Bewertungsrunde deines Teams teil. Sobald das Rating aktiv ist, könnt ihr gemeinsam die Leistungen jedes einzelnen Spielers bewerten.",
+        title = stringResource(Res.string.onboarding_page1_title),
+        description = stringResource(Res.string.onboarding_page1_description),
         images = listOf(
             Res.drawable.onboarding_1_0,
             Res.drawable.onboarding_1_1,
         ),
-        buttonText = "Weiter",
+        buttonText = stringResource(Res.string.onboarding_button_next),
     ),
     TourPageData(
-        title = "Analysiere jede Leistung",
-        description = "Behalte den Überblick über den Team-Schnitt, checke deine erhaltenen Einzelstimmen und verfolge die Entwicklung in der detaillierten Formkurve.",
+        title = stringResource(Res.string.onboarding_page2_title),
+        description = stringResource(Res.string.onboarding_page2_description),
         images = listOf(
             Res.drawable.onboarding_2_0,
             Res.drawable.onboarding_2_1,
         ),
-        buttonText = "Weiter",
+        buttonText = stringResource(Res.string.onboarding_button_next),
     ),
     TourPageData(
-        title = "Verfügbarkeit & Planung",
-        description = "Plane eure nächsten Sessions ohne langes Hin und Her im Chat. Starte einfach eine Umfrage, um abzuchecken, wer wann verfügbar ist, und koordiniere den nächsten Spieltag perfekt mit deinem Squad.",
+        title = stringResource(Res.string.onboarding_page3_title),
+        description = stringResource(Res.string.onboarding_page3_description),
         images = listOf(
             Res.drawable.onboarding_3_0,
             Res.drawable.onboarding_3_1,
             Res.drawable.onboarding_3_2,
         ),
-        buttonText = "Weiter",
+        buttonText = stringResource(Res.string.onboarding_button_next),
     ),
     TourPageData(
-        title = " Euer Team",
-        description = "Behaltet eure Club Statistiken immer im Blick",
+        title = stringResource(Res.string.onboarding_page4_title),
+        description = stringResource(Res.string.onboarding_page4_description),
         images = listOf(Res.drawable.onboarding_4_0),
-        buttonText = "Zum Login",
+        buttonText = stringResource(Res.string.onboarding_button_to_login),
     ),
 )
 
@@ -99,6 +111,7 @@ private val tourPages = listOf(
 
 @Composable
 fun AppTourScreen(onFinishTour: () -> Unit) {
+    val tourPages = rememberTourPages()
     val pagerState = rememberPagerState(pageCount = { tourPages.size })
     val coroutineScope = rememberCoroutineScope()
 

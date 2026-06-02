@@ -161,6 +161,18 @@
     <string name="a11y_availability">Availability</string>
     <string name="a11y_selected">Selected</string>
 
+    <!-- Onboarding / App Tour -->
+    <string name="onboarding_page1_title">Club Team Rating App</string>
+    <string name="onboarding_page1_description">Join your team\'s rating round. Once the rating is active, you can collectively rate every player\'s performance together.</string>
+    <string name="onboarding_page2_title">Analyse Every Performance</string>
+    <string name="onboarding_page2_description">Keep track of the team average, check your individual received votes and follow your development in the detailed form chart.</string>
+    <string name="onboarding_page3_title">Availability &amp; Planning</string>
+    <string name="onboarding_page3_description">Plan your next sessions without lengthy back-and-forth in the chat. Simply start a poll to check who is available when, and coordinate the next match day perfectly with your squad.</string>
+    <string name="onboarding_page4_title">Your Team</string>
+    <string name="onboarding_page4_description">Always keep your club statistics in view.</string>
+    <string name="onboarding_button_next">Next</string>
+    <string name="onboarding_button_to_login">Go to Login</string>
+
     <!-- Preview -->
     <string name="preview_primary_button">Primary Button</string>
 </resources>

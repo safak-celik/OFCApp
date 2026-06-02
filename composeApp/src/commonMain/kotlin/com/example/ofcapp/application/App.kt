@@ -30,6 +30,7 @@ import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.login.LoginScreen
 import com.example.ofcapp.screens.login.LoginViewModel
+import com.example.ofcapp.screens.onboarding.AppTourEvent
 import com.example.ofcapp.screens.onboarding.AppTourScreen
 import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
@@ -84,17 +85,17 @@ fun App(openAvailabilitySignal: Int = 0) {
 @Composable
 private fun AppMainContent(openAvailabilitySignal: Int = 0) {
     val tourViewModel: AppTourViewModel = rememberKoinGet()
-    val isFirstLaunch by tourViewModel.isFirstLaunch.collectAsState()
+    val tourState = tourViewModel.state
 
     val loginViewModel: LoginViewModel = rememberKoinGet()
     val loginState = loginViewModel.state
 
     // Onboarding-Tour beim ersten Start anzeigen – VOR der Session-Prüfung,
     // damit der Splash-Screen nicht stört.
-    if (isFirstLaunch) {
+    if (tourState.isFirstLaunch) {
         AppScreenContainer {
             AppTourScreen(
-                onFinishTour = { tourViewModel.markTourCompleted() },
+                onFinishTour = { tourViewModel.onEvent(AppTourEvent.MarkTourCompleted) },
             )
         }
         return

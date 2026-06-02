@@ -161,6 +161,18 @@
     <string name="a11y_availability">Müsaitlik</string>
     <string name="a11y_selected">Seçildi</string>
 
+    <!-- Onboarding / App Tour -->
+    <string name="onboarding_page1_title">Kulüp Takım Puanlama Uygulaması</string>
+    <string name="onboarding_page1_description">Takımının değerlendirme turuna katıl. Puanlama aktif olduğunda her oyuncunun performansını birlikte değerlendirebilirsiniz.</string>
+    <string name="onboarding_page2_title">Her Performansı Analiz Et</string>
+    <string name="onboarding_page2_description">Takım ortalamasını takip et, aldığın bireysel oyları gör ve ayrıntılı form grafiğinde gelişimini izle.</string>
+    <string name="onboarding_page3_title">Müsaitlik &amp; Planlama</string>
+    <string name="onboarding_page3_description">Bir sonraki oturumları sohbette uzun uzadıya tartışmadan planla. Kimin ne zaman müsait olduğunu öğrenmek için hızlıca bir anket başlat ve takımınla bir sonraki maç gününü kolayca organize et.</string>
+    <string name="onboarding_page4_title">Takımınız</string>
+    <string name="onboarding_page4_description">Kulüp istatistiklerinizi her zaman takip edin.</string>
+    <string name="onboarding_button_next">İleri</string>
+    <string name="onboarding_button_to_login">Girişe Git</string>
+
     <!-- Preview -->
     <string name="preview_primary_button">Birincil Düğme</string>
 </resources>

@@ -1,44 +1,41 @@
 package com.example.ofcapp.screens.onboarding
 
-import androidx.lifecycle.ViewModel
+import com.example.ofcapp.base.BaseViewModel
 import com.russhwolf.settings.Settings
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * ViewModel für den App-Tour-Onboarding-Screen.
+ * ViewModel für den App-Tour-Onboarding-Screen (MVI).
+ *
+ * State:  [AppTourViewState]
+ * Events: [AppTourEvent]
  *
  * Liest aus [Settings] (multiplatform-settings), ob der Nutzer die Tour
- * bereits abgeschlossen hat, und schreibt diesen Wert nach Abschluss zurück.
+ * bereits abgeschlossen hat, und persistiert den Abschluss über [AppTourEvent.MarkTourCompleted].
  *
- * Plattformverhalten:
+ * Plattformverhalten der no-arg Settings:
  *  - Android  → SharedPreferences
  *  - iOS      → NSUserDefaults
  *  - Desktop  → Java Preferences API
  */
 class AppTourViewModel(
     private val settings: Settings,
-) : ViewModel() {
+    initialState: AppTourViewState = AppTourViewState.initial(
+        isFirstLaunch = !settings.getBoolean(KEY_TOUR_COMPLETED, defaultValue = false),
+    ),
+) : BaseViewModel<AppTourViewState, AppTourEvent>(initialState = initialState) {
 
-    private val _isFirstLaunch = MutableStateFlow(
-        value = !settings.getBoolean(KEY_TOUR_COMPLETED, defaultValue = false),
-    )
-
-    /** True, solange der Nutzer die Tour noch nicht abgeschlossen hat. */
-    val isFirstLaunch: StateFlow<Boolean> = _isFirstLaunch.asStateFlow()
-
-    /**
-     * Wird aufgerufen, sobald der Nutzer auf "Zum Login" tippt.
-     * Persistiert den Abschluss-Status und aktualisiert den State.
-     */
-    fun markTourCompleted() {
-        settings.putBoolean(KEY_TOUR_COMPLETED, true)
-        _isFirstLaunch.value = false
+    override fun onEvent(event: AppTourEvent) {
+        when (event) {
+            AppTourEvent.MarkTourCompleted -> markTourCompleted()
+        }
     }
 
-    companion object {
-        private const val KEY_TOUR_COMPLETED = "app_tour_completed"
+    private fun markTourCompleted() {
+        settings.putBoolean(KEY_TOUR_COMPLETED, true)
+        updateState { copy(isFirstLaunch = false) }
+    }
+
+    private companion object {
+        const val KEY_TOUR_COMPLETED = "app_tour_completed"
     }
 }
-
