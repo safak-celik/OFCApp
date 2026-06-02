@@ -294,7 +294,6 @@ class LoginViewModel(
         }
     }
 
-
     private companion object {
         const val FAILED_ATTEMPTS_LIMIT = 3
         const val LOCKOUT_STEP_SECONDS = 30

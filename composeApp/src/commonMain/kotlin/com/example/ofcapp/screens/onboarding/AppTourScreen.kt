@@ -60,12 +60,7 @@ import org.jetbrains.compose.resources.stringResource
 // Datenmodell für eine Tour-Seite
 // ---------------------------------------------------------------------------
 
-private data class TourPageData(
-    val title: String,
-    val description: String,
-    val images: List<DrawableResource>,
-    val buttonText: String,
-)
+private data class TourPageData(val title: String, val description: String, val images: List<DrawableResource>, val buttonText: String)
 
 @Composable
 private fun rememberTourPages(): List<TourPageData> = listOf(

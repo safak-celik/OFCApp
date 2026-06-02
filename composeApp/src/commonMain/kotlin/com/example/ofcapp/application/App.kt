@@ -13,7 +13,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
@@ -54,10 +54,10 @@ import org.jetbrains.compose.resources.stringResource
 fun App(openAvailabilitySignal: Int = 0) {
     AppTheme {
         val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
-        val appConfigState by appConfigViewModel.uiState.collectAsState()
+        val appConfigState = appConfigViewModel.state
 
         LaunchedEffect(Unit) {
-            appConfigViewModel.startMonitoringAppStatus()
+            appConfigViewModel.onEvent(AppConfigEvent.StartMonitoring)
         }
 
         if (appConfigState.isLoading) {

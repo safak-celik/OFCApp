@@ -10,4 +10,3 @@ data class AppTourViewState(
         fun initial(isFirstLaunch: Boolean) = AppTourViewState(isFirstLaunch = isFirstLaunch)
     }
 }
-

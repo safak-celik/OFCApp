@@ -29,22 +29,20 @@ data class LoginViewState(
         get() = !isLoading && !isPlayersLoading && !isLockedOut && selectedPlayer.isNotBlank() && passwordInput.length == 6
 
     companion object {
-        fun empty(): LoginViewState {
-            return LoginViewState(
-                clubs = ClubCatalog.all,
-                selectedClubKey = "",
-                players = emptyList(),
-                selectedPlayer = "",
-                passwordInput = "",
-                failedAttempts = 0,
-                lockoutRound = 0,
-                lockoutSecondsRemaining = 0,
-                isLoading = false,
-                isPlayersLoading = false,
-                isSessionResolved = false,
-                isLoggedIn = false,
-                errorMessage = null,
-            )
-        }
+        fun empty(): LoginViewState = LoginViewState(
+            clubs = ClubCatalog.all,
+            selectedClubKey = "",
+            players = emptyList(),
+            selectedPlayer = "",
+            passwordInput = "",
+            failedAttempts = 0,
+            lockoutRound = 0,
+            lockoutSecondsRemaining = 0,
+            isLoading = false,
+            isPlayersLoading = false,
+            isSessionResolved = false,
+            isLoggedIn = false,
+            errorMessage = null,
+        )
     }
 }

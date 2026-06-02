@@ -1,25 +1,29 @@
 package com.example.ofcapp.config
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.base.BaseViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.minutes
 
-data class AppConfigUiState(val isLoading: Boolean = true, val isAppActive: Boolean = true)
-
-class AppConfigViewModel(private val appConfigService: AppConfigService) : ViewModel() {
-    private val _uiState = MutableStateFlow(AppConfigUiState())
-    val uiState: StateFlow<AppConfigUiState> = _uiState.asStateFlow()
+class AppConfigViewModel(private val appConfigService: AppConfigService, initialState: AppConfigViewState = AppConfigViewState()) :
+    BaseViewModel<AppConfigViewState, AppConfigEvent>(initialState = initialState) {
     private var monitoringJob: Job? = null
 
-    fun startMonitoringAppStatus() {
+    override fun onEvent(event: AppConfigEvent) {
+        when (event) {
+            AppConfigEvent.StartMonitoring -> startMonitoringAppStatus()
+            AppConfigEvent.RefreshAppStatus -> {
+                viewModelScope.launch {
+                    refreshAppStatus(showLoading = false)
+                }
+            }
+        }
+    }
+
+    private fun startMonitoringAppStatus() {
         if (monitoringJob?.isActive == true) return
 
         monitoringJob =
@@ -35,14 +39,14 @@ class AppConfigViewModel(private val appConfigService: AppConfigService) : ViewM
 
     private suspend fun refreshAppStatus(showLoading: Boolean) {
         if (showLoading) {
-            _uiState.update { it.copy(isLoading = true) }
+            updateState { copy(isLoading = true) }
         }
 
         val result = appConfigService.checkAppStatus(clubKey = ActiveClub.current.key)
         result
             .onSuccess { isActive ->
-                _uiState.update {
-                    it.copy(
+                updateState {
+                    copy(
                         isLoading = false,
                         isAppActive = isActive,
                     )
@@ -50,8 +54,8 @@ class AppConfigViewModel(private val appConfigService: AppConfigService) : ViewM
             }
             .onFailure {
                 // Fail-open: Bei Netzwerkfehlern bleibt die App aktiv.
-                _uiState.update {
-                    it.copy(
+                updateState {
+                    copy(
                         isLoading = false,
                         isAppActive = true,
                     )
@@ -60,6 +64,6 @@ class AppConfigViewModel(private val appConfigService: AppConfigService) : ViewM
     }
 
     private companion object {
-        val APP_STATUS_REFRESH_INTERVAL = 30.seconds
+        val APP_STATUS_REFRESH_INTERVAL = 10.minutes
     }
 }

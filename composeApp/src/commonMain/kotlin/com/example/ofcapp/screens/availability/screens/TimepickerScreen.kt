@@ -45,8 +45,8 @@ fun TimepickerScreen(
 
     Column(
         modifier =
-            Modifier
-                .fillMaxSize().padding(vertical = DimensionsImplementation.spacing.spacingS),
+        Modifier
+            .fillMaxSize().padding(vertical = DimensionsImplementation.spacing.spacingS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {
@@ -72,19 +72,19 @@ private fun TimePickerComponent(timePickerState: TimePickerState) {
         Modifier
             .clip(RoundedCornerShape(16.dp))
             .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)),
-        ) {
+    ) {
         TimePicker(
             modifier = Modifier.padding(DimensionsImplementation.spacing.spacingM),
             layoutType = TimePickerLayoutType.Vertical,
             state = timePickerState,
             colors =
-                TimePickerDefaults.colors(
-                    selectorColor = accentColor,
-                    timeSelectorSelectedContainerColor = accentColor,
-                    timeSelectorSelectedContentColor = Color.White,
-                    clockDialSelectedContentColor = Color.White,
-                    clockDialColor = if (isDark) AppColors.NeutralCharcoal else TimePickerDefaults.colors().clockDialColor,
-                ),
+            TimePickerDefaults.colors(
+                selectorColor = accentColor,
+                timeSelectorSelectedContainerColor = accentColor,
+                timeSelectorSelectedContentColor = Color.White,
+                clockDialSelectedContentColor = Color.White,
+                clockDialColor = if (isDark) AppColors.NeutralCharcoal else TimePickerDefaults.colors().clockDialColor,
+            ),
         )
     }
 }

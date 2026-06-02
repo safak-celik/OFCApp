@@ -6,4 +6,3 @@ sealed interface AppTourEvent : BaseEvent {
     /** Nutzer hat die Tour abgeschlossen – Status persistent speichern. */
     data object MarkTourCompleted : AppTourEvent
 }
-

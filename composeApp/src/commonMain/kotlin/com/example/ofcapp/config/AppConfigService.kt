@@ -46,7 +46,7 @@ class FirebaseAppConfigService : AppConfigService {
     private companion object {
         private const val APP_ACTIVE_KEY = "is_app_active"
         private const val BLOCKED_CLUBS_JSON_KEY = "blocked_clubs_json"
-        private val REMOTE_CONFIG_FETCH_INTERVAL = 30.minutes
+        private val REMOTE_CONFIG_FETCH_INTERVAL = 10.minutes
 
         private val configJson = Json { ignoreUnknownKeys = true }
     }

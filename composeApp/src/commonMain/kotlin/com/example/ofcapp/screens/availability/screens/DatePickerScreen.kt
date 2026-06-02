@@ -49,9 +49,9 @@ fun DatePickerScreen(
         rememberDatePickerState(
             initialSelectedDateMillis = initialDateMillis,
             selectableDates =
-                object : SelectableDates {
-                    override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis >= todayUtcStartMillis
-                },
+            object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean = utcTimeMillis >= todayUtcStartMillis
+            },
         )
     Column(
         modifier = Modifier.fillMaxSize().padding(vertical = DimensionsImplementation.spacing.spacingS),
@@ -74,15 +74,15 @@ fun DatePickerScreen(
                 .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(16.dp)),
             showModeToggle = false,
             colors =
-                DatePickerDefaults.colors(
-                    disabledSelectedDayContainerColor = Color.Transparent,
-                    selectedDayContentColor = Color.White,
-                    selectedDayContainerColor = accentColor,
-                    disabledSelectedDayContentColor = Color.Gray.copy(alpha = 0.45f),
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    todayDateBorderColor = accentColor,
-                    todayContentColor = MaterialTheme.colorScheme.onSurface,
-                ),
+            DatePickerDefaults.colors(
+                disabledSelectedDayContainerColor = Color.Transparent,
+                selectedDayContentColor = Color.White,
+                selectedDayContainerColor = accentColor,
+                disabledSelectedDayContentColor = Color.Gray.copy(alpha = 0.45f),
+                containerColor = MaterialTheme.colorScheme.surface,
+                todayDateBorderColor = accentColor,
+                todayContentColor = MaterialTheme.colorScheme.onSurface,
+            ),
             state = datePickerState,
         )
         Spacer(Modifier.weight(1f))

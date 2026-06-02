@@ -14,6 +14,7 @@ import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.home.HomeViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
+import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
@@ -47,7 +48,6 @@ import com.example.ofcapp.usecases.StartPotdAsHostUseCase
 import com.example.ofcapp.usecases.SubmitAvailabilityVoteUseCase
 import com.example.ofcapp.usecases.SubmitPotdVoteUseCase
 import com.example.ofcapp.usecases.SubmitRatingsUseCase
-import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
 import org.koin.dsl.module
