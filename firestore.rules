@@ -110,6 +110,7 @@ service cloud.firestore {
                         'submittedAtMs',
                         'submittedAtFormatted',
                         'installedAtMs',
+                        'installedAtFormatted',
                         'playerName',
                         'clubKey',
                         'uid'

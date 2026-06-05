@@ -17,4 +17,3 @@ sealed interface FeedbackScreenEvent : BaseEvent {
 
     data object ConsumeErrorMessage : FeedbackScreenEvent
 }
-

@@ -24,8 +24,8 @@ import com.example.ofcapp.usecases.EndAvailabilityAsHostUseCase
 import com.example.ofcapp.usecases.EndPollUseCase
 import com.example.ofcapp.usecases.EndPotdAsHostUseCase
 import com.example.ofcapp.usecases.FeedbackRepository
-import com.example.ofcapp.usecases.FirestoreFeedbackRepository
 import com.example.ofcapp.usecases.FirestoreAvailabilityRepository
+import com.example.ofcapp.usecases.FirestoreFeedbackRepository
 import com.example.ofcapp.usecases.FirestorePollRepository
 import com.example.ofcapp.usecases.FirestorePotdRepository
 import com.example.ofcapp.usecases.HasUserVotedAvailabilityUseCase
@@ -48,8 +48,8 @@ import com.example.ofcapp.usecases.ResetAllRatingsAsHostUseCase
 import com.example.ofcapp.usecases.StartAvailabilityAsHostUseCase
 import com.example.ofcapp.usecases.StartPollAsHostUseCase
 import com.example.ofcapp.usecases.StartPotdAsHostUseCase
-import com.example.ofcapp.usecases.SubmitAvailabilityVoteUseCase
 import com.example.ofcapp.usecases.SubmitAppFeedbackUseCase
+import com.example.ofcapp.usecases.SubmitAvailabilityVoteUseCase
 import com.example.ofcapp.usecases.SubmitPotdVoteUseCase
 import com.example.ofcapp.usecases.SubmitRatingsUseCase
 import com.russhwolf.settings.Settings

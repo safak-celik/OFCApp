@@ -4,6 +4,7 @@ import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.DocumentSnapshot
@@ -75,12 +76,14 @@ class FirestorePotdRepository : PotdRepository {
                 "potdId" to potdId,
                 "selectedParticipants" to normalizedParticipants,
                 "createdAt" to nowMs,
+                "createdAtFormatted" to formatTimestampForFirebase(nowMs),
             ),
         )
 
         roundsCollection.document(potdId).set(
             mapOf(
                 "createdAt" to nowMs,
+                "createdAtFormatted" to formatTimestampForFirebase(nowMs),
                 "selectedParticipants" to normalizedParticipants,
             ),
         )
@@ -119,6 +122,7 @@ class FirestorePotdRepository : PotdRepository {
             mapOf(
                 "selectedPlayer" to normalizedSelectedPlayer,
                 "createdAt" to Clock.System.now().toEpochMilliseconds(),
+                "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
         )
     }
@@ -263,6 +267,7 @@ class FirestorePotdRepository : PotdRepository {
                 "potdId" to potdId,
                 "voteCount" to winnerByVotes.voteCount,
                 "awardedAt" to awardedAt,
+                "awardedAtFormatted" to formatTimestampForFirebase(awardedAt),
             )
 
         winnersCollection.document(potdId).set(payload)

@@ -25,17 +25,15 @@ data class FeedbackScreenViewState(
     companion object {
         const val MAX_WISHES_LENGTH = 5000
 
-        fun initial(): FeedbackScreenViewState =
-            FeedbackScreenViewState(
-                shouldShowPrompt = false,
-                designRating = 0,
-                functionalityRating = 0,
-                overallRating = 0,
-                wishes = "",
-                isSubmitting = false,
-                hasSubmitted = false,
-                errorMessage = null,
-            )
+        fun initial(): FeedbackScreenViewState = FeedbackScreenViewState(
+            shouldShowPrompt = false,
+            designRating = 0,
+            functionalityRating = 0,
+            overallRating = 0,
+            wishes = "",
+            isSubmitting = false,
+            hasSubmitted = false,
+            errorMessage = null,
+        )
     }
 }
-
