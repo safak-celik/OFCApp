@@ -28,6 +28,7 @@ class FeedbackScreenViewModel(
                     wishes = event.value.take(FeedbackScreenViewState.MAX_WISHES_LENGTH),
                 )
             }
+
             FeedbackScreenEvent.SubmitFeedback -> submitFeedback()
             FeedbackScreenEvent.DismissPrompt -> updateState { copy(shouldShowPrompt = false) }
             FeedbackScreenEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
@@ -111,6 +112,6 @@ class FeedbackScreenViewModel(
          *  For Now 7 days after Installation
          *
          *  */
-        const val FEEDBACK_DELAY_MS = 50L // 7L * 24L * 60L * 60L * 1000L
+        const val FEEDBACK_DELAY_MS = 7L * 24L * 60L * 60L * 1000L
     }
 }
