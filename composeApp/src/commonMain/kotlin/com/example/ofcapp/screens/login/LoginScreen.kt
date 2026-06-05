@@ -62,6 +62,7 @@ import com.example.ofcapp.screens.login.component.LoginHostAccessSection
 import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_locked_seconds
+import ofcapp.composeapp.generated.resources.login_host_names_separator
 import ofcapp.composeapp.generated.resources.login_non_host_contact_hint
 import ofcapp.composeapp.generated.resources.login_password_label
 import ofcapp.composeapp.generated.resources.login_submit
@@ -347,7 +348,8 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
             if (shouldShowHostContactHint) {
-                val hostNames = hostContacts.joinToString(" oder ")
+                val hostSeparator = stringResource(Res.string.login_host_names_separator)
+                val hostNames = hostContacts.joinToString(" $hostSeparator ")
                 val localizedHint = stringResource(Res.string.login_non_host_contact_hint, hostNames)
                 val hostNamesStartIndex = localizedHint.indexOf(hostNames)
                 val hintText =
