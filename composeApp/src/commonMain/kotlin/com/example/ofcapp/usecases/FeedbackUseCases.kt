@@ -6,6 +6,9 @@ import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.firestore
 import kotlin.time.Clock
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 data class AppFeedbackInput(
     val designRating: Int,
@@ -31,6 +34,7 @@ class FirestoreFeedbackRepository : FeedbackRepository {
 
         val uid = ensureUserId()
         val nowMs = Clock.System.now().toEpochMilliseconds()
+        val submittedAtFormatted = formatFeedbackTimestamp(nowMs)
 
         db.collection("clubs")
             .document(ActiveClub.current.firestoreId)
@@ -44,6 +48,7 @@ class FirestoreFeedbackRepository : FeedbackRepository {
                     "wishes" to input.wishes,
                     "wishesLength" to input.wishes.length,
                     "submittedAtMs" to nowMs,
+                    "submittedAtFormatted" to submittedAtFormatted,
                     "installedAtMs" to input.installedAtMs,
                     "playerName" to LoginSessionStore.currentSession?.playerName,
                     "clubKey" to ActiveClub.current.key,
@@ -59,6 +64,18 @@ class FirestoreFeedbackRepository : FeedbackRepository {
         return auth.currentUser?.uid
             ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
     }
+
+    private fun formatFeedbackTimestamp(epochMillis: Long): String = runCatching {
+        val instant = Instant.fromEpochMilliseconds(epochMillis)
+        val localDateTime = instant.toLocalDateTime(TimeZone.of("Europe/Berlin"))
+        val day = localDateTime.dayOfMonth.toString().padStart(2, '0')
+        val month = localDateTime.monthNumber.toString().padStart(2, '0')
+        val year = localDateTime.year
+        val hour = localDateTime.hour.toString().padStart(2, '0')
+        val minute = localDateTime.minute.toString().padStart(2, '0')
+        val second = localDateTime.second.toString().padStart(2, '0')
+        "$day.$month.$year $hour:$minute:$second"
+    }.getOrElse { "N/A" }
 }
 
 class SubmitAppFeedbackUseCase(

@@ -108,6 +108,7 @@ service cloud.firestore {
                         'wishes',
                         'wishesLength',
                         'submittedAtMs',
+                        'submittedAtFormatted',
                         'installedAtMs',
                         'playerName',
                         'clubKey',
