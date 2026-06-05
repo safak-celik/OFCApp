@@ -130,7 +130,11 @@ private fun FeedbackDialogContent(
         )
 
         Surface(
-            modifier = Modifier.fillMaxWidth().border(0.75.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(DimensionsImplementation.spacing.spacingS)),
+            modifier = Modifier.fillMaxWidth().border(
+                0.75.dp,
+                MaterialTheme.colorScheme.outline,
+                RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
+            ),
             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -173,9 +177,12 @@ private fun FeedbackRatingQuestion(
     selectedRating: Int,
     onRatingSelected: (Int) -> Unit,
 ) {
-
     Surface(
-        modifier = Modifier.fillMaxWidth().border(0.75.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(DimensionsImplementation.spacing.spacingS)),
+        modifier = Modifier.fillMaxWidth().border(
+            0.75.dp,
+            MaterialTheme.colorScheme.outline,
+            RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
+        ),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -186,7 +193,8 @@ private fun FeedbackRatingQuestion(
             Text(
                 modifier = Modifier.padding(
                     top = DimensionsImplementation.spacing.spacing3XS,
-                    start = DimensionsImplementation.spacing.spacingXS),
+                    start = DimensionsImplementation.spacing.spacingXS,
+                ),
                 text = title,
                 style = AppTextStyles.labelLargeBold(),
             )

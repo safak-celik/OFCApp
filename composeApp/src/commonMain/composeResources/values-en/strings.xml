@@ -26,6 +26,7 @@
     <string name="login_password_label">Password (6 digits)</string>
     <string name="login_locked_seconds">Password field locked: %1$d seconds remaining</string>
     <string name="login_submit">Log in</string>
+    <string name="login_non_host_contact_hint">You are not the host of your team. Please contact your team's host to receive your password: %1$s</string>
 
     <!-- Home -->
     <string name="home_start_poll">Start Player Rating</string>

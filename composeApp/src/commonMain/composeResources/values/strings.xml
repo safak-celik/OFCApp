@@ -26,6 +26,7 @@
     <string name="login_password_label">Kennwort (6 Zahlen)</string>
     <string name="login_locked_seconds">Passwortfeld gesperrt: noch %1$d Sekunden</string>
     <string name="login_submit">Einloggen</string>
+    <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
 
     <!-- Home -->
     <string name="home_start_poll">Spielerbewertung starten</string>

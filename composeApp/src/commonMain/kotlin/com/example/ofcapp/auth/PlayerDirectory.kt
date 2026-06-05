@@ -93,6 +93,11 @@ object PlayerDirectory {
     fun playersForClub(clubKey: String): List<String> = serverPlayersByClub[clubKey]
         ?: passwordMapForClub(clubKey).keys.toList()
 
+    fun hostContactsForClub(clubKey: String = ActiveClub.current.key): List<String> = hostPlayersForClub(clubKey)
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .sortedBy { it.lowercase() }
+
     @Suppress("unused")
     fun lastPlayerSyncAt(clubKey: String): Long? = lastPlayerSyncAtByClub[clubKey]
 

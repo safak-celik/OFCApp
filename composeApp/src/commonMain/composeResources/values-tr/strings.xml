@@ -26,6 +26,7 @@
     <string name="login_password_label">Şifre (6 rakam)</string>
     <string name="login_locked_seconds">Şifre alanı kilitli: %1$d saniye kaldı</string>
     <string name="login_submit">Giriş yap</string>
+    <string name="login_non_host_contact_hint">Takımının hostu değilsin. Şifreni almak için takım hostuyla iletişime geç: %1$s</string>
 
     <!-- Home -->
     <string name="home_start_poll">Oyuncu Değerlendirmesi Başlat</string>

@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -42,12 +43,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.login.component.LoginDataLoadingAnimation
@@ -55,6 +62,7 @@ import com.example.ofcapp.screens.login.component.LoginHostAccessSection
 import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_locked_seconds
+import ofcapp.composeapp.generated.resources.login_non_host_contact_hint
 import ofcapp.composeapp.generated.resources.login_password_label
 import ofcapp.composeapp.generated.resources.login_submit
 import ofcapp.composeapp.generated.resources.login_title
@@ -78,6 +86,22 @@ fun LoginScreen(
     val availableClubKeys = remember(state.clubs) { state.clubs.map { it.key }.toSet() }
     val availablePlayers = remember(state.players) { state.players.toSet() }
     val isClubSelected = state.selectedClubKey.isNotBlank()
+    val selectedPlayerIsHost =
+        state.selectedPlayer.isNotBlank() &&
+            state.selectedClubKey.isNotBlank() &&
+            PlayerDirectory.isHost(state.selectedPlayer, state.selectedClubKey)
+    val hostContacts =
+        if (state.selectedClubKey.isNotBlank()) {
+            PlayerDirectory.hostContactsForClub(state.selectedClubKey)
+        } else {
+            emptyList()
+        }
+    val shouldShowHostContactHint =
+        isClubSelected &&
+            state.selectedPlayer.isNotBlank() &&
+            !state.isPlayersLoading &&
+            !selectedPlayerIsHost &&
+            hostContacts.isNotEmpty()
     val hasPendingSavedClubSelection =
         rememberedClubKey.isNotBlank() && rememberedClubKey in availableClubKeys && rememberedClubKey != state.selectedClubKey
 
@@ -321,6 +345,49 @@ fun LoginScreen(
             }
 
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+
+            if (shouldShowHostContactHint) {
+                val hostNames = hostContacts.joinToString(" oder ")
+                val localizedHint = stringResource(Res.string.login_non_host_contact_hint, hostNames)
+                val hostNamesStartIndex = localizedHint.indexOf(hostNames)
+                val hintText =
+                    buildAnnotatedString {
+                        if (hostNamesStartIndex >= 0) {
+                            append(localizedHint.substring(0, hostNamesStartIndex))
+                            withStyle(
+                                SpanStyle(
+                                    textDecoration = TextDecoration.Underline,
+                                    fontWeight = FontWeight.SemiBold,
+                                ),
+                            ) {
+                                append(hostNames)
+                            }
+                            append(localizedHint.substring(hostNamesStartIndex + hostNames.length))
+                        } else {
+                            append(localizedHint)
+                        }
+                    }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = null,
+                        tint = AppColors.SoftRed,
+                    )
+                    Text(
+                        text = hintText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = AppColors.SoftRed,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+            }
 
             OutlinedTextField(
                 value = state.passwordInput,
