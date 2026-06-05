@@ -59,7 +59,7 @@
     <string name="survey_submit_button">Submit ratings</string>
 
     <!-- Feedback -->
-    <string name="feedback_prompt_title">App feedback</string>
+    <string name="feedback_prompt_title">App Feedback</string>
     <string name="feedback_prompt_description">Your feedback helps us improve design and functionality.</string>
     <string name="feedback_design_question">How do you like the app design?</string>
     <string name="feedback_functionality_question">How do you rate the app functionality?</string>

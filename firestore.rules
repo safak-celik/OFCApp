@@ -76,14 +76,14 @@ service cloud.firestore {
             match /poll_rounds/{pollId} {
                 allow read: if true;
                 allow create, update: if isHostUserForClub(clubId)
-                    && request.resource.data.keys().hasOnly(['createdAt', 'selectedParticipants']);
+                    && request.resource.data.keys().hasOnly(['createdAt', 'createdAtFormatted', 'selectedParticipants']);
                 allow delete: if isHostUserForClub(clubId);
 
                 match /user_ratings/{voterId} {
                     allow read: if true;
                     allow create, update: if request.auth != null
                         && request.auth.uid == voterId
-                        && request.resource.data.keys().hasOnly(['ratings', 'createdAt'])
+                        && request.resource.data.keys().hasOnly(['ratings', 'createdAt', 'createdAtFormatted'])
                         && isWritableCurrentPollRound(clubId, pollId);
                     allow delete: if isHostUserForClub(clubId);
                 }
@@ -92,7 +92,8 @@ service cloud.firestore {
             // Persistente Zusammenfassungen pro Runde
             match /poll_summaries/{pollId} {
                 allow read: if true;
-                allow create, update: if isHostUserForClub(clubId);
+                allow create, update: if isHostUserForClub(clubId)
+                    && request.resource.data.keys().hasOnly(['entries', 'savedAt', 'savedAtFormatted']);
                 allow delete: if isHostUserForClub(clubId);
             }
 
@@ -157,7 +158,7 @@ service cloud.firestore {
             match /availability_rounds/{roundId} {
                 allow read: if isClubMember(clubId);
                 allow create, update: if isHostUserForClub(clubId)
-                    && request.resource.data.keys().hasOnly(['createdAt', 'scheduledDateMillis', 'scheduledHour', 'scheduledMinute', 'scheduledTimeLabel', 'selectedParticipants'])
+                    && request.resource.data.keys().hasOnly(['createdAt', 'createdAtFormatted', 'scheduledDateMillis', 'scheduledDateFormatted', 'scheduledHour', 'scheduledMinute', 'scheduledTimeLabel', 'selectedParticipants'])
                     && request.resource.data.scheduledDateMillis is int;
                 allow delete: if isHostUserForClub(clubId);
 
@@ -166,7 +167,7 @@ service cloud.firestore {
                     allow create, update: if request.auth != null
                         && request.auth.uid == voterId
                         && isWritableCurrentAvailabilityRound(clubId, roundId)
-                        && request.resource.data.keys().hasOnly(['playerName', 'willPlay', 'createdAt'])
+                        && request.resource.data.keys().hasOnly(['playerName', 'willPlay', 'createdAt', 'createdAtFormatted'])
                         && request.resource.data.playerName is string
                         && request.resource.data.playerName == currentPlayerName()
                         && request.resource.data.willPlay is bool;
@@ -178,7 +179,7 @@ service cloud.firestore {
             match /potd_rounds/{potdId} {
                 allow read: if true;
                 allow create, update: if isHostUserForClub(clubId)
-                    && request.resource.data.keys().hasOnly(['createdAt', 'selectedParticipants']);
+                    && request.resource.data.keys().hasOnly(['createdAt', 'createdAtFormatted', 'selectedParticipants']);
                 allow delete: if isHostUserForClub(clubId);
 
                 match /user_votes/{voterId} {
@@ -186,7 +187,7 @@ service cloud.firestore {
                     allow create, update: if request.auth != null
                         && request.auth.uid == voterId
                         && isClubMember(clubId)
-                        && request.resource.data.keys().hasOnly(['selectedPlayer', 'createdAt'])
+                        && request.resource.data.keys().hasOnly(['selectedPlayer', 'createdAt', 'createdAtFormatted'])
                         && request.resource.data.selectedPlayer is string
                         && currentPlayerName() in get(/databases/$(database)/documents/clubs/$(clubId)/potd_rounds/$(potdId)).data.selectedParticipants
                         && request.resource.data.selectedPlayer in get(/databases/$(database)/documents/clubs/$(clubId)/potd_rounds/$(potdId)).data.selectedParticipants
@@ -198,13 +199,17 @@ service cloud.firestore {
             // Historische POTD-Gewinner pro Runde
             match /potd_winners/{potdId} {
                 allow read: if true;
-                allow create, update, delete: if isHostUserForClub(clubId);
+                allow create, update: if isHostUserForClub(clubId)
+                    && request.resource.data.keys().hasOnly(['playerName', 'potdId', 'voteCount', 'awardedAt', 'awardedAtFormatted']);
+                allow delete: if isHostUserForClub(clubId);
             }
 
             // Persistenter aktueller POTD-Gewinner
             match /potd_state/{docId} {
                 allow read: if true;
-                allow create, update, delete: if isHostUserForClub(clubId);
+                allow create, update: if isHostUserForClub(clubId)
+                    && request.resource.data.keys().hasOnly(['playerName', 'potdId', 'voteCount', 'awardedAt', 'awardedAtFormatted']);
+                allow delete: if isHostUserForClub(clubId);
             }
         }
 
@@ -273,7 +278,15 @@ service cloud.firestore {
                 && request.auth.uid == uid
                 && request.resource.data.playerName is string
                 && request.resource.data.isHost is bool
-                && request.resource.data.clubId is string;
+                && request.resource.data.clubId is string
+                && (
+                    !('updatedAt' in request.resource.data)
+                    || request.resource.data.updatedAt is int
+                )
+                && (
+                    !('updatedAtFormatted' in request.resource.data)
+                    || request.resource.data.updatedAtFormatted is string
+                );
         }
     }
 }
