@@ -96,6 +96,47 @@ service cloud.firestore {
                 allow delete: if isHostUserForClub(clubId);
             }
 
+            // App-Feedback der Nutzer
+            match /app_feedback/{feedbackId} {
+                allow read: if isHostUserForClub(clubId);
+                allow create: if request.auth != null
+                    && isClubMember(clubId)
+                    && request.resource.data.keys().hasOnly([
+                        'designRating',
+                        'functionalityRating',
+                        'overallRating',
+                        'wishes',
+                        'wishesLength',
+                        'submittedAtMs',
+                        'installedAtMs',
+                        'playerName',
+                        'clubKey',
+                        'uid'
+                    ])
+                    && request.resource.data.designRating is int
+                    && request.resource.data.designRating >= 1
+                    && request.resource.data.designRating <= 5
+                    && request.resource.data.functionalityRating is int
+                    && request.resource.data.functionalityRating >= 1
+                    && request.resource.data.functionalityRating <= 5
+                    && request.resource.data.overallRating is int
+                    && request.resource.data.overallRating >= 1
+                    && request.resource.data.overallRating <= 5
+                    && request.resource.data.wishes is string
+                    && request.resource.data.wishesLength is int
+                    && request.resource.data.wishesLength == request.resource.data.wishes.size()
+                    && request.resource.data.wishesLength <= 5000
+                    && request.resource.data.submittedAtMs is int
+                    && request.resource.data.installedAtMs is int
+                    && request.resource.data.clubKey is string
+                    && request.resource.data.uid == request.auth.uid
+                    && (
+                        !('playerName' in request.resource.data)
+                        || request.resource.data.playerName is string
+                    );
+                allow update, delete: if false;
+            }
+
             // Aktuelle POTD-Metadaten
             match /sessions/current_potd {
                 allow read: if true;
