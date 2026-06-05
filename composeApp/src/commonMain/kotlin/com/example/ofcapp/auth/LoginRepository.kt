@@ -4,6 +4,7 @@ import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.notifications.PushNotificationsBridge
+import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.firestore
@@ -51,10 +52,12 @@ class FirebaseLoginRepository : LoginRepository {
         val isHost = PlayerDirectory.isHost(playerName, resolvedClub.key)
 
         if (sessionClubId != resolvedClub.firestoreId) {
+            val nowMs = Clock.System.now().toEpochMilliseconds()
             sessions.document(userId).updateFields {
                 "clubId" to resolvedClub.firestoreId
                 "isHost" to isHost
-                "updatedAt" to Clock.System.now().toEpochMilliseconds()
+                "updatedAt" to nowMs
+                "updatedAtFormatted" to formatTimestampForFirebase(nowMs)
             }
         }
 
@@ -91,12 +94,14 @@ class FirebaseLoginRepository : LoginRepository {
                 clubKey = ActiveClub.current.key,
             )
 
+        val nowMs = Clock.System.now().toEpochMilliseconds()
         sessions.document(userId).set(
             mapOf(
                 "playerName" to session.playerName,
                 "isHost" to session.isHost,
                 "clubId" to activeClubId,
-                "updatedAt" to Clock.System.now().toEpochMilliseconds(),
+                "updatedAt" to nowMs,
+                "updatedAtFormatted" to formatTimestampForFirebase(nowMs),
             ),
         )
 

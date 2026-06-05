@@ -28,6 +28,8 @@ import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
+import com.example.ofcapp.screens.feedback.FeedbackScreen
+import com.example.ofcapp.screens.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.screens.login.LoginScreen
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.onboarding.AppTourEvent
@@ -164,6 +166,8 @@ private fun MainTabs(
     val potdViewModel: PotdViewModel = rememberKoinGet()
     val surveyScreenViewModel: SurveyScreenViewModel = rememberKoinGet()
     val availabilityViewModel: AvailabilityViewModel = rememberKoinGet()
+    val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
+    val feedbackState = feedbackScreenViewModel.state
 
     val availabilityState = availabilityViewModel.state
     val hasPendingAvailabilityVote =
@@ -249,6 +253,13 @@ private fun MainTabs(
     }
 
     val appBackgroundColor = MaterialTheme.colorScheme.background
+
+    if (feedbackState.shouldShowPrompt) {
+        FeedbackScreen(
+            viewModel = feedbackScreenViewModel,
+        )
+        return
+    }
 
     Scaffold(
         containerColor = appBackgroundColor,

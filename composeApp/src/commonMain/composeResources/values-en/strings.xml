@@ -58,6 +58,16 @@
     <!-- Survey -->
     <string name="survey_submit_button">Submit ratings</string>
 
+    <!-- Feedback -->
+    <string name="feedback_prompt_title">App Feedback</string>
+    <string name="feedback_prompt_description">Your feedback helps us improve design and functionality.</string>
+    <string name="feedback_design_question">How do you like the app design?</string>
+    <string name="feedback_functionality_question">How do you rate the app functionality?</string>
+    <string name="feedback_overall_question">What is your overall app rating?</string>
+    <string name="feedback_text_label">Wishes or ideas (optional)</string>
+    <string name="feedback_text_hint">Up to 5000 characters...</string>
+    <string name="feedback_send_action">Send feedback</string>
+
     <!-- Player Of The Day -->
     <string name="potd_title">Player of the Day</string>
     <string name="potd_start_desc">Start a new Player of the Day round.</string>

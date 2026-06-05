@@ -4,6 +4,7 @@ import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.DocumentSnapshot
@@ -81,18 +82,22 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
                 "isActive" to true,
                 "roundId" to roundId,
                 "scheduledDateMillis" to normalizedDateMillis,
+                "scheduledDateFormatted" to formatTimestampForFirebase(normalizedDateMillis),
                 "scheduledHour" to normalizedHour,
                 "scheduledMinute" to normalizedMinute,
                 "scheduledTimeLabel" to formatTimeLabel(normalizedDateMillis, normalizedHour, normalizedMinute),
                 "selectedParticipants" to selectedParticipants,
                 "createdAt" to nowMs,
+                "createdAtFormatted" to formatTimestampForFirebase(nowMs),
             ),
         )
 
         roundsCollection.document(roundId).set(
             mapOf(
                 "createdAt" to nowMs,
+                "createdAtFormatted" to formatTimestampForFirebase(nowMs),
                 "scheduledDateMillis" to normalizedDateMillis,
+                "scheduledDateFormatted" to formatTimestampForFirebase(normalizedDateMillis),
                 "scheduledHour" to normalizedHour,
                 "scheduledMinute" to normalizedMinute,
                 "scheduledTimeLabel" to formatTimeLabel(normalizedDateMillis, normalizedHour, normalizedMinute),
@@ -127,6 +132,7 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
                 "playerName" to playerName,
                 "willPlay" to willPlay,
                 "createdAt" to Clock.System.now().toEpochMilliseconds(),
+                "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
         )
     }

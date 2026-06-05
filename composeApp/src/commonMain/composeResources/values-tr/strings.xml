@@ -58,6 +58,16 @@
     <!-- Survey -->
     <string name="survey_submit_button">Değerlendirmeyi gönder</string>
 
+    <!-- Geri Bildirim -->
+    <string name="feedback_prompt_title">Uygulama Geri Bildirimi</string>
+    <string name="feedback_prompt_description">Geri bildirimin, tasarımı ve özellikleri daha iyi hale getirmemize yardımcı olur.</string>
+    <string name="feedback_design_question">Uygulamanın tasarımını nasıl buluyorsun?</string>
+    <string name="feedback_functionality_question">Uygulamanın işlevselliğini nasıl değerlendiriyorsun?</string>
+    <string name="feedback_overall_question">Uygulamayla ilgili genel değerlendirmen nedir?</string>
+    <string name="feedback_text_label">İstekler veya fikirler (isteğe bağlı)</string>
+    <string name="feedback_text_hint">En fazla 5000 karakter...</string>
+    <string name="feedback_send_action">Geri bildirim gönder</string>
+
     <!-- Player Of The Day -->
     <string name="potd_title">Günün Oyuncusu</string>
     <string name="potd_start_desc">Yeni bir Günün Oyuncusu turu başlat.</string>

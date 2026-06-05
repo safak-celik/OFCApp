@@ -7,6 +7,7 @@ import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.firebase.PlayerRatingEntry
 import com.example.ofcapp.firebase.PlayerSummary
 import com.example.ofcapp.firebase.RatingOutlierPolicy
+import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.CollectionReference
@@ -101,6 +102,7 @@ class FirestorePollRepository : PollRepository {
         roundsCollection.document(pollId).set(
             mapOf(
                 "createdAt" to nowMs,
+                "createdAtFormatted" to formatTimestampForFirebase(nowMs),
                 "selectedParticipants" to normalizedSelectedParticipants,
             ),
         )
@@ -134,6 +136,7 @@ class FirestorePollRepository : PollRepository {
             mapOf(
                 "ratings" to ratingsMap,
                 "createdAt" to Clock.System.now().toEpochMilliseconds(),
+                "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
         )
     }
@@ -200,6 +203,7 @@ class FirestorePollRepository : PollRepository {
             mapOf(
                 "entries" to summaryData,
                 "savedAt" to Clock.System.now().toEpochMilliseconds(),
+                "savedAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
         )
     }

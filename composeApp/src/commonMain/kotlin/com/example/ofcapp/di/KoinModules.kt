@@ -12,6 +12,7 @@ import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
+import com.example.ofcapp.screens.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.screens.home.HomeViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.onboarding.AppTourViewModel
@@ -22,7 +23,9 @@ import com.example.ofcapp.usecases.AvailabilityRepository
 import com.example.ofcapp.usecases.EndAvailabilityAsHostUseCase
 import com.example.ofcapp.usecases.EndPollUseCase
 import com.example.ofcapp.usecases.EndPotdAsHostUseCase
+import com.example.ofcapp.usecases.FeedbackRepository
 import com.example.ofcapp.usecases.FirestoreAvailabilityRepository
+import com.example.ofcapp.usecases.FirestoreFeedbackRepository
 import com.example.ofcapp.usecases.FirestorePollRepository
 import com.example.ofcapp.usecases.FirestorePotdRepository
 import com.example.ofcapp.usecases.HasUserVotedAvailabilityUseCase
@@ -45,6 +48,7 @@ import com.example.ofcapp.usecases.ResetAllRatingsAsHostUseCase
 import com.example.ofcapp.usecases.StartAvailabilityAsHostUseCase
 import com.example.ofcapp.usecases.StartPollAsHostUseCase
 import com.example.ofcapp.usecases.StartPotdAsHostUseCase
+import com.example.ofcapp.usecases.SubmitAppFeedbackUseCase
 import com.example.ofcapp.usecases.SubmitAvailabilityVoteUseCase
 import com.example.ofcapp.usecases.SubmitPotdVoteUseCase
 import com.example.ofcapp.usecases.SubmitRatingsUseCase
@@ -63,6 +67,7 @@ val appModule: Module =
         single<PollRepository> { FirestorePollRepository() }
         single<PotdRepository> { FirestorePotdRepository() }
         single<AvailabilityRepository> { FirestoreAvailabilityRepository() }
+        single<FeedbackRepository> { FirestoreFeedbackRepository() }
         single<ClubStatsRepository> { EaClubStatsRepository() }
 
         // Poll UseCases
@@ -94,6 +99,9 @@ val appModule: Module =
         factory { IsCurrentUserHostPotdUseCase(get()) }
         factory { LoadCurrentPotdWinnerUseCase(get()) }
         factory { LoadPlayerPotdTitlesCountUseCase(get()) }
+
+        // Feedback UseCases
+        factory { SubmitAppFeedbackUseCase(get()) }
 
         // ViewModels
         factory {
@@ -172,6 +180,12 @@ val appModule: Module =
         factory {
             ClubStatsViewModel(
                 repository = get(),
+            )
+        }
+        factory {
+            FeedbackScreenViewModel(
+                settings = get(),
+                submitAppFeedbackUseCase = get(),
             )
         }
         factory { params ->
