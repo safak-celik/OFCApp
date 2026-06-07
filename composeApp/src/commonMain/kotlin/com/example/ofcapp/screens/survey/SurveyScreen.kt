@@ -36,6 +36,7 @@ import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
 import ofcapp.composeapp.generated.resources.poll_not_eligible_title
 import ofcapp.composeapp.generated.resources.survey_submit_button
 import org.jetbrains.compose.resources.stringResource
+import kotlin.collections.sortedBy
 
 @Composable
 fun SurveyScreen(
@@ -81,13 +82,14 @@ private fun SurveyComponent(
     onSubmit: () -> Unit,
 ) {
     val isDesktopTarget = remember { isDesktop() }
+    val sortedUsers = remember(state.users) { state.users.sortedBy { it.name.lowercase() } }
 
     Column(
         Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         BoxWithConstraints(modifier = Modifier.weight(1f)) {
-            val useTwoColumns = isDesktopTarget && maxWidth >= 560.dp && state.users.size > 1
+            val useTwoColumns = isDesktopTarget && maxWidth >= 560.dp && sortedUsers.size > 1
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -95,7 +97,7 @@ private fun SurveyComponent(
                 contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
             ) {
                 if (useTwoColumns) {
-                    val rows = state.users.chunked(2)
+                    val rows = sortedUsers.chunked(2)
                     items(rows, key = { row -> row.joinToString("|") { it.name } }) { row ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -117,7 +119,7 @@ private fun SurveyComponent(
                         }
                     }
                 } else {
-                    items(state.users, key = { it.name }) { user ->
+                    items(sortedUsers, key = { it.name }) { user ->
                         RatingCard(
                             user = user,
                             rating = state.currentRatings[user.name] ?: 0,

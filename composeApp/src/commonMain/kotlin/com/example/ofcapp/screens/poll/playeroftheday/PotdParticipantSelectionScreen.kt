@@ -54,6 +54,7 @@ import ofcapp.composeapp.generated.resources.potd_participants_selected_count
 import ofcapp.composeapp.generated.resources.potd_start_button
 import ofcapp.composeapp.generated.resources.potd_start_loading
 import org.jetbrains.compose.resources.stringResource
+import kotlin.collections.sortedBy
 
 @Composable
 fun PotdParticipantSelectionScreen(
@@ -61,6 +62,7 @@ fun PotdParticipantSelectionScreen(
     viewModel: PotdViewModel,
 ) {
     val state = viewModel.state
+    val sortedAvailableParticipants = remember(state.availableParticipants) { state.availableParticipants.sortedBy { it.lowercase() } }
     val isStartLoading =
         state.actionState is PotdActionState.Loading &&
             state.actionState.action == PotdAction.START_POTD
@@ -136,7 +138,7 @@ fun PotdParticipantSelectionScreen(
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
                     items(
-                        items = state.availableParticipants,
+                        items = sortedAvailableParticipants,
                         key = { it },
                         contentType = { "potd_participant_item" },
                     ) { playerName ->

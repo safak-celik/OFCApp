@@ -130,7 +130,7 @@ fun PotdVoteScreen(
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
             ) {
                 items(
-                    items = state.voteCandidates,
+                    items = state.voteCandidates.sortedBy { it.lowercase() },
                     key = { it },
                     contentType = { "potd_vote_candidate" },
                 ) { candidate ->

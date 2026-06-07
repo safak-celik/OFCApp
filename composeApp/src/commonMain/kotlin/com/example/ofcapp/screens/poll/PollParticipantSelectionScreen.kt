@@ -118,7 +118,7 @@ fun PollParticipantSelectionScreen(
 @Composable
 fun ParticipantList(viewModel: PollViewModel) {
     val isDesktopTarget = remember { isDesktop() }
-    val availableParticipants = viewModel.state.availableParticipants
+    val availableParticipants = remember(viewModel.state.availableParticipants) { viewModel.state.availableParticipants.sortedBy { it.lowercase() } }
     val selectedParticipants = viewModel.state.selectedParticipants
     val selectedParticipantsSet = remember(selectedParticipants) { selectedParticipants.toSet() }
 
