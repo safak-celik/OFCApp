@@ -78,4 +78,3 @@ private fun formatLastSyncLabel(epochMillis: Long): String {
         "Letzte Aktualisierung: Unbekannt"
     }
 }
-

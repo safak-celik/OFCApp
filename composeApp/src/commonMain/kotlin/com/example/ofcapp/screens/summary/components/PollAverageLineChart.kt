@@ -247,6 +247,18 @@ fun PollAverageLineChart(
                                         drawPath(path = path, brush = fillBrush)
                                     }
 
+                                    if (pointOffsets.size == 1) {
+                                        // Draw a single point as a circle when only one data point exists
+                                        val point = pointOffsets.first()
+                                        val pointRadius = 4.dp.toPx()
+                                        val pointColor = chartColorForAverage(points.first().average)
+                                        drawCircle(
+                                            color = pointColor,
+                                            radius = pointRadius,
+                                            center = point,
+                                        )
+                                    }
+
                                     segmentCurves.forEachIndexed { index, segment ->
                                         segment.zipWithNext().forEach { (start, end) ->
                                             drawLine(
@@ -306,6 +318,7 @@ fun PollAverageLineChart(
                                 modifier =
                                 Modifier
                                     .fillMaxWidth()
+                                    .background(chartPlotBackgroundColor)
                                     .padding(
                                         top = DimensionsImplementation.spacing.spacingXXS,
                                         bottom = DimensionsImplementation.spacing.spacingXXS,
@@ -325,6 +338,7 @@ fun PollAverageLineChart(
                                 modifier =
                                 Modifier
                                     .fillMaxWidth()
+                                    .background(chartPlotBackgroundColor)
                                     .padding(
                                         top = DimensionsImplementation.spacing.spacingXXS,
                                         bottom = DimensionsImplementation.spacing.spacingXXS,
@@ -720,6 +734,31 @@ private fun PreviewPollAverageLineChart() {
                 showDividerBelow = false,
                 ratings = listOf(IndividualRatingUi(8, true), IndividualRatingUi(9, true), IndividualRatingUi(8, true)),
                 average = 8.3,
+                isValid = true,
+                invalidReason = null,
+            ),
+        ),
+    )
+}
+
+@Preview
+@Composable
+private fun PreviewPollAverageWithOnePointLineChart() {
+    PollAverageLineChart(
+        entries =
+        listOf(
+            PlayerRatingEntryUi(
+                pollId = "poll-1",
+                createdAtLabel = "01 Apr 2026, 21:00",
+                ratingLabel = "7/10",
+                showDividerBelow = false,
+                ratings =
+                listOf(
+                    IndividualRatingUi(7, true),
+                    IndividualRatingUi(8, true),
+                    IndividualRatingUi(6, true),
+                ),
+                average = 10.0,
                 isValid = true,
                 invalidReason = null,
             ),

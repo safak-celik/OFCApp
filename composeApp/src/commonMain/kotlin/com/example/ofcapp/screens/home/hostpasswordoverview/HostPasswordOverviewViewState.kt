@@ -2,11 +2,7 @@ package com.example.ofcapp.screens.home.hostpasswordoverview
 
 import com.example.ofcapp.base.BaseViewState
 
-data class HostPasswordOverviewPasswordItem(
-    val playerName: String,
-    val password: String,
-    val isManual: Boolean,
-)
+data class HostPasswordOverviewPasswordItem(val playerName: String, val password: String, val isManual: Boolean)
 
 data class HostPasswordOverviewViewState(
     val playerPasswords: List<HostPasswordOverviewPasswordItem>,
@@ -25,4 +21,3 @@ data class HostPasswordOverviewViewState(
         )
     }
 }
-

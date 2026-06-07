@@ -1,6 +1,7 @@
 package com.example.ofcapp.screens.home
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.firebase.PlayerRatingEntry
 import com.example.ofcapp.firebase.RatingOutlierPolicy
@@ -36,7 +37,6 @@ class HomeViewModel(
     private fun loadHomeData() {
         updateState {
             copy(
-                playerName = playerName,
                 isLoading = true,
                 errorMessage = null,
             )
@@ -64,7 +64,8 @@ class HomeViewModel(
 
             updateState {
                 copy(
-                    playerName = playerName,
+                    playerName = LoginSessionStore.currentPlayerName,
+                    isHostUser = LoginSessionStore.isCurrentUserHost,
                     playerStats = playerStats,
                     chartEntries = chartEntries,
                     isLoading = false,
@@ -144,4 +145,3 @@ private fun formatEuropeanDateTime(epochMillis: Long): String {
         "$day $month $year, $hour:$minute"
     }.getOrElse { "Unbekannt" }
 }
-

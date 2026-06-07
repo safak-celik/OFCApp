@@ -61,8 +61,8 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.login.component.LoginDataLoadingAnimation
 import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.login_locked_seconds
 import ofcapp.composeapp.generated.resources.login_host_names_separator
+import ofcapp.composeapp.generated.resources.login_locked_seconds
 import ofcapp.composeapp.generated.resources.login_non_host_contact_hint
 import ofcapp.composeapp.generated.resources.login_password_label
 import ofcapp.composeapp.generated.resources.login_submit

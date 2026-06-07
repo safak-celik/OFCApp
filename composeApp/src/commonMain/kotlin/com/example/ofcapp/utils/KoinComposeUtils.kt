@@ -34,4 +34,3 @@ inline fun <reified T : Any> rememberKoinGet(
     val resolved: T = koinInject { parametersOf(param1, param2) }
     return remember(param1, param2, resolved) { resolved }
 }
-

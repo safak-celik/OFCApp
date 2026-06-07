@@ -35,9 +35,7 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 
 @Composable
-fun HostPasswordOverviewScreen(
-    viewModel: HostPasswordOverviewViewModel,
-) {
+fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
     val state = viewModel.state
 
     if (state.isLoading) {
@@ -132,4 +130,3 @@ fun HostPasswordOverviewScreen(
         }
     }
 }
-

@@ -7,6 +7,7 @@ data class HomePlayerStatsUi(val goals: Int, val assists: Int)
 
 data class HomeViewState(
     val playerName: String,
+    val isHostUser: Boolean,
     val playerStats: HomePlayerStatsUi?,
     val chartEntries: List<PlayerRatingEntryUi>,
     val isLoading: Boolean,
@@ -16,6 +17,7 @@ data class HomeViewState(
         fun empty(playerName: String = ""): HomeViewState = HomeViewState(
             playerName = playerName,
             playerStats = null,
+            isHostUser = false,
             chartEntries = emptyList(),
             isLoading = true,
             errorMessage = null,

@@ -129,7 +129,7 @@ fun HomeScreen(
             }
         }
         Spacer(modifier = Modifier.weight(1f))
-        if (pollState.isCurrentUserHost ) {
+        if (state.isHostUser) {
             SecondaryButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.login_host_password_overview),
@@ -143,7 +143,7 @@ fun HomeScreen(
         ) {
             PrimaryButton(
                 text =
-                if (pollState.isCurrentUserHost && !pollState.votingStatus.isVotingActive) {
+                if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
                     stringResource(Res.string.home_start_poll)
                 } else {
                     stringResource(Res.string.home_join_poll)
@@ -155,18 +155,18 @@ fun HomeScreen(
                         onNavigateToPoll()
                     }
                 },
-                enabled = pollState.isCurrentUserHost || pollState.votingStatus.isVotingActive,
+                enabled = state.isHostUser || pollState.votingStatus.isVotingActive,
                 modifier = Modifier.weight(1f),
             )
             PrimaryButton(
                 text =
-                if (potdState.isCurrentUserHost && !potdState.isVotingActive) {
+                if (state.isHostUser && !potdState.isVotingActive) {
                     stringResource(Res.string.home_start_potd)
                 } else {
                     stringResource(Res.string.home_join_potd)
                 },
                 onClick = onNavigateToPotd,
-                enabled = potdState.isCurrentUserHost || potdState.isVotingActive,
+                enabled = state.isHostUser || potdState.isVotingActive,
                 modifier = Modifier.weight(1f),
             )
         }
