@@ -155,7 +155,8 @@ val appModule: Module =
         }
         factory { params ->
             HomeViewModel(
-                playerName = params.get(),
+                playerName = params[0],
+                clubKey = params[1],
                 loadPlayerRatingsUseCase = get(),
                 clubStatsRepository = get(),
             )

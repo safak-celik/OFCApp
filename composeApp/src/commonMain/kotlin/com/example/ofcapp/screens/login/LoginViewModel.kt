@@ -9,6 +9,7 @@ import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 class LoginViewModel(
     private val loginRepository: LoginRepository,
@@ -242,7 +243,7 @@ class LoginViewModel(
             viewModelScope.launch {
                 var remaining = totalSeconds
                 while (remaining > 0) {
-                    delay(1000)
+                    delay(1000.milliseconds)
                     remaining -= 1
                     updateState {
                         copy(lockoutSecondsRemaining = remaining)

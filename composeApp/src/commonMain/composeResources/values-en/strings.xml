@@ -159,7 +159,7 @@
     <!-- Login / Host Security -->
     <string name="login_host_section_title">Host area</string>
     <string name="login_host_password_overview">Show password overview</string>
-    <string name="login_host_password_gate_title">Confirm host</string>
+    <string name="login_host_password_gate_title">Password Overview</string>
     <string name="login_host_password_gate_desc">Enter the host password to open the password overview.</string>
     <string name="login_host_password_gate_label">Host password</string>
     <string name="login_host_password_gate_submit">Unlock</string>

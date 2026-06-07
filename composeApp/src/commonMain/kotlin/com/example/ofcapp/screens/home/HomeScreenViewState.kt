@@ -11,6 +11,7 @@ data class HomeViewState(
     val chartEntries: List<PlayerRatingEntryUi>,
     val isLoading: Boolean,
     val errorMessage: String?,
+    val clubKey: String = "",
 ) : BaseViewState {
     companion object {
         fun empty(playerName: String = ""): HomeViewState = HomeViewState(
@@ -19,6 +20,7 @@ data class HomeViewState(
             chartEntries = emptyList(),
             isLoading = true,
             errorMessage = null,
+            clubKey = "",
         )
     }
 }

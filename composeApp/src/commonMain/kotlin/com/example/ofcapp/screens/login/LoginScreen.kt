@@ -34,9 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,7 +59,6 @@ import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.login.component.LoginDataLoadingAnimation
-import com.example.ofcapp.screens.login.component.LoginHostAccessSection
 import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_locked_seconds
@@ -400,13 +399,6 @@ fun LoginScreen(
                 onClick = { viewModel.onEvent(LoginEvent.SubmitLogin) },
                 enabled = state.canSubmit,
                 modifier = Modifier.fillMaxWidth(),
-            )
-
-            LoginHostAccessSection(
-                selectedPlayer = state.selectedPlayer,
-                selectedClubKey = state.selectedClubKey,
-                players = state.players,
-                isPlayersLoading = state.isPlayersLoading,
             )
         }
     }

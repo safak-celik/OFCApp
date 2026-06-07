@@ -31,6 +31,7 @@ import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.home.HomeViewModel
+import com.example.ofcapp.screens.home.HostPasswordOverviewScreen
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
 import com.example.ofcapp.screens.poll.PollScreen
@@ -69,7 +70,10 @@ fun HomeTabNavigation(
     val entryProvider =
         entryProvider<NavKey> {
             entry<HomeScreenRoute> {
-                val homeViewModel: HomeViewModel = rememberKoinGet(loginState.selectedPlayer)
+                val homeViewModel: HomeViewModel = rememberKoinGet(
+                    loginState.selectedPlayer,
+                    loginState.selectedClubKey,
+                )
                 HomeScreen(
                     onNavigateToPoll = { backStack.add(PollScreenRoute) },
                     onNavigateToPotd = { backStack.add(PotdScreenRoute) },
@@ -77,6 +81,7 @@ fun HomeTabNavigation(
                     potdViewModel = potdViewModel,
                     viewModel = homeViewModel,
                     onNavigatePollVoteSubmittedWaiting = { backStack.add(PollVoteSubmittedWaitingScreenRoute) },
+                    onNavigateToHostPasswordOverview = { backStack.add(HostPasswordOverviewRoute) },
                 )
             }
             entry<PollVoteSubmittedWaitingScreenRoute> {
@@ -144,6 +149,14 @@ fun HomeTabNavigation(
                         backStack.add(HomeScreenRoute)
                     },
                     viewModel = potdViewModel,
+                )
+            }
+
+            entry<HostPasswordOverviewRoute> {
+                HostPasswordOverviewScreen(
+                    selectedPlayer = loginState.selectedPlayer,
+                    selectedClubKey = loginState.selectedClubKey,
+                    players = loginState.players,
                 )
             }
         }

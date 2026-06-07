@@ -17,6 +17,7 @@ import kotlin.time.Instant
 
 class HomeViewModel(
     private val playerName: String,
+    private val clubKey: String,
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
     private val clubStatsRepository: ClubStatsRepository,
     initialState: HomeViewState = HomeViewState.empty(playerName),
@@ -37,6 +38,7 @@ class HomeViewModel(
         updateState {
             copy(
                 playerName = playerName,
+                clubKey = clubKey,
                 isLoading = true,
                 errorMessage = null,
             )
@@ -65,6 +67,7 @@ class HomeViewModel(
             updateState {
                 copy(
                     playerName = playerName,
+                    clubKey = clubKey,
                     playerStats = playerStats,
                     chartEntries = chartEntries,
                     isLoading = false,

@@ -159,7 +159,7 @@
     <!-- Login / Host Security -->
     <string name="login_host_section_title">Host alanı</string>
     <string name="login_host_password_overview">Şifre özetini göster</string>
-    <string name="login_host_password_gate_title">Host'u doğrula</string>
+    <string name="login_host_password_gate_title">Şifre özetini</string>
     <string name="login_host_password_gate_desc">Şifre özetini açmak için host şifresini gir.</string>
     <string name="login_host_password_gate_label">Host şifresi</string>
     <string name="login_host_password_gate_submit">Kilidi aç</string>

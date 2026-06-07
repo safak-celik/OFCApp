@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
@@ -40,6 +41,7 @@ import ofcapp.composeapp.generated.resources.home_join_potd
 import ofcapp.composeapp.generated.resources.home_last_performance
 import ofcapp.composeapp.generated.resources.home_start_poll
 import ofcapp.composeapp.generated.resources.home_start_potd
+import ofcapp.composeapp.generated.resources.login_host_password_overview
 import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import org.jetbrains.compose.resources.stringResource
@@ -49,6 +51,7 @@ fun HomeScreen(
     onNavigateToPoll: () -> Unit,
     onNavigateToPotd: () -> Unit,
     onNavigatePollVoteSubmittedWaiting: () -> Unit,
+    onNavigateToHostPasswordOverview: () -> Unit,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
     viewModel: HomeViewModel,
@@ -114,7 +117,6 @@ fun HomeScreen(
                     title = stringResource(Res.string.player_detail_assists),
                     value = state.playerStats.assists.toString(),
                     modifier = Modifier.weight(1f).fillMaxHeight(),
-                    // icon = { Text("🎯", fontSize = 18.sp) }
                     icon = {
                         Icon(
                             imageVector = Icons.Default.Handshake, // Dein Vector-Icon
@@ -127,6 +129,14 @@ fun HomeScreen(
             }
         }
         Spacer(modifier = Modifier.weight(1f))
+        if (pollState.isCurrentUserHost ) {
+            SecondaryButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.login_host_password_overview),
+                onClick = onNavigateToHostPasswordOverview,
+            )
+        }
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
         Row(
             modifier = Modifier.fillMaxWidth().padding(bottom = DimensionsImplementation.spacing.spacingS),
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
