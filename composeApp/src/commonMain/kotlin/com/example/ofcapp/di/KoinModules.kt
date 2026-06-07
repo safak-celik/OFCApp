@@ -14,6 +14,7 @@ import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.screens.home.HomeViewModel
+import com.example.ofcapp.screens.home.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.summary.SummaryViewModel
@@ -155,8 +156,7 @@ val appModule: Module =
         }
         factory { params ->
             HomeViewModel(
-                playerName = params[0],
-                clubKey = params[1],
+                playerName = params.get(),
                 loadPlayerRatingsUseCase = get(),
                 clubStatsRepository = get(),
             )
@@ -181,6 +181,12 @@ val appModule: Module =
         factory {
             ClubStatsViewModel(
                 repository = get(),
+            )
+        }
+        factory { params ->
+            HostPasswordOverviewViewModel(
+                selectedClubKey = params[0] as String,
+                players = params[1] as List<String>,
             )
         }
         factory {

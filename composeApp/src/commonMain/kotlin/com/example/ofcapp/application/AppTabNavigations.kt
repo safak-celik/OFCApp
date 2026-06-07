@@ -17,6 +17,8 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.ofcapp.firebase.PollViewModel
+import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityAction
 import com.example.ofcapp.screens.availability.AvailabilityActionState
 import com.example.ofcapp.screens.availability.AvailabilityEvent
@@ -31,7 +33,8 @@ import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.home.HomeViewModel
-import com.example.ofcapp.screens.home.HostPasswordOverviewScreen
+import com.example.ofcapp.screens.home.hostpasswordoverview.HostPasswordOverviewScreen
+import com.example.ofcapp.screens.home.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
 import com.example.ofcapp.screens.poll.PollScreen
@@ -54,8 +57,8 @@ import com.example.ofcapp.utils.rememberKoinGet
 fun HomeTabNavigation(
     backStack: NavBackStack<NavKey>,
     loginViewModel: LoginViewModel,
-    pollViewModel: com.example.ofcapp.firebase.PollViewModel,
-    potdViewModel: com.example.ofcapp.firebase.PotdViewModel,
+    pollViewModel: PollViewModel,
+    potdViewModel: PotdViewModel,
     availabilityViewModel: AvailabilityViewModel,
     onNavigateToSummary: () -> Unit,
     rootPadding: PaddingValues,
@@ -70,10 +73,7 @@ fun HomeTabNavigation(
     val entryProvider =
         entryProvider<NavKey> {
             entry<HomeScreenRoute> {
-                val homeViewModel: HomeViewModel = rememberKoinGet(
-                    loginState.selectedPlayer,
-                    loginState.selectedClubKey,
-                )
+                val homeViewModel: HomeViewModel = rememberKoinGet(loginState.selectedPlayer)
                 HomeScreen(
                     onNavigateToPoll = { backStack.add(PollScreenRoute) },
                     onNavigateToPotd = { backStack.add(PotdScreenRoute) },
@@ -153,10 +153,12 @@ fun HomeTabNavigation(
             }
 
             entry<HostPasswordOverviewRoute> {
+                val hostPasswordOverviewViewModel: HostPasswordOverviewViewModel = rememberKoinGet(
+                    loginState.selectedClubKey,
+                    loginState.players,
+                )
                 HostPasswordOverviewScreen(
-                    selectedPlayer = loginState.selectedPlayer,
-                    selectedClubKey = loginState.selectedClubKey,
-                    players = loginState.players,
+                    viewModel = hostPasswordOverviewViewModel,
                 )
             }
         }
