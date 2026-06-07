@@ -34,15 +34,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupProperties
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -77,15 +78,12 @@ fun LoginScreen(
     onLoginSuccess: () -> Unit,
 ) {
     val state = viewModel.state
-    var rememberedClubKey by rememberSerializable { mutableStateOf(state.selectedClubKey) }
-    var rememberedPlayer by rememberSerializable { mutableStateOf(state.selectedPlayer) }
     var clubExpanded by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
     var clubDropdownAnchorWidthPx by remember { mutableStateOf(0) }
     var dropdownAnchorWidthPx by remember { mutableStateOf(0) }
     val density = LocalDensity.current
-    val availableClubKeys = remember(state.clubs) { state.clubs.map { it.key }.toSet() }
-    val availablePlayers = remember(state.players) { state.players.toSet() }
+    val focusManager = LocalFocusManager.current
     val isClubSelected = state.selectedClubKey.isNotBlank()
     val selectedPlayerIsHost =
         state.selectedPlayer.isNotBlank() &&
@@ -103,47 +101,9 @@ fun LoginScreen(
             !state.isPlayersLoading &&
             !selectedPlayerIsHost &&
             hostContacts.isNotEmpty()
-    val hasPendingSavedClubSelection =
-        rememberedClubKey.isNotBlank() && rememberedClubKey in availableClubKeys && rememberedClubKey != state.selectedClubKey
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { viewModel.onEvent(LoginEvent.ConsumeError) }
-    }
-
-    LaunchedEffect(rememberedClubKey, availableClubKeys, state.selectedClubKey, state.isLoggedIn) {
-        if (state.isLoggedIn) {
-            rememberedClubKey = state.selectedClubKey
-            return@LaunchedEffect
-        }
-
-        val savedClubKey = rememberedClubKey
-        when {
-            savedClubKey.isBlank() -> rememberedClubKey = state.selectedClubKey
-            savedClubKey !in availableClubKeys -> rememberedClubKey = state.selectedClubKey
-            savedClubKey != state.selectedClubKey -> viewModel.onEvent(LoginEvent.SelectClub(savedClubKey))
-        }
-    }
-
-    LaunchedEffect(
-        rememberedPlayer,
-        availablePlayers,
-        state.selectedPlayer,
-        state.isPlayersLoading,
-        state.isLoggedIn,
-        hasPendingSavedClubSelection,
-    ) {
-        if (state.isLoggedIn) {
-            rememberedPlayer = state.selectedPlayer
-            return@LaunchedEffect
-        }
-        if (state.isPlayersLoading || hasPendingSavedClubSelection) return@LaunchedEffect
-
-        val savedPlayer = rememberedPlayer
-        when {
-            savedPlayer.isBlank() -> rememberedPlayer = state.selectedPlayer
-            savedPlayer !in availablePlayers -> rememberedPlayer = state.selectedPlayer
-            savedPlayer != state.selectedPlayer -> viewModel.onEvent(LoginEvent.SelectPlayer(savedPlayer))
-        }
     }
 
     LaunchedEffect(state.isLoggedIn) {
@@ -167,13 +127,17 @@ fun LoginScreen(
 
             ExposedDropdownMenuBox(
                 expanded = clubExpanded,
-                onExpandedChange = { clubExpanded = !clubExpanded },
+                onExpandedChange = { shouldExpand ->
+                    clubExpanded = shouldExpand
+                },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 OutlinedTextField(
-                    value = state.selectedClub?.displayName.orEmpty(),
-                    onValueChange = {},
-                    readOnly = true,
+                    value = state.clubSearchQuery,
+                    onValueChange = {
+                        viewModel.onEvent(LoginEvent.UpdateClubSearchQuery(it))
+                        clubExpanded = true
+                    },
                     label = { Text("Mannschaft") },
                     shape = RoundedCornerShape(12.dp),
                     colors = TextFieldDefaults.colors(
@@ -185,7 +149,7 @@ fun LoginScreen(
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = clubExpanded) },
                     modifier = Modifier
                         .menuAnchor(
-                            type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
+                            type = ExposedDropdownMenuAnchorType.PrimaryEditable,
                             enabled = true,
                         )
                         .onGloballyPositioned { coordinates ->
@@ -197,6 +161,7 @@ fun LoginScreen(
                 DropdownMenu(
                     expanded = clubExpanded,
                     onDismissRequest = { clubExpanded = false },
+                    properties = PopupProperties(focusable = false),
                     containerColor = MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(12.dp),
                     tonalElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -211,7 +176,7 @@ fun LoginScreen(
                             },
                         ),
                 ) {
-                    state.clubs.forEachIndexed { index, club ->
+                    state.filteredClubs.forEachIndexed { index, club ->
                         val isSelected = club.key == state.selectedClubKey
                         DropdownMenuItem(
                             text = {
@@ -236,13 +201,12 @@ fun LoginScreen(
                                 trailingIconColor = MaterialTheme.colorScheme.primary,
                             ),
                             onClick = {
-                                rememberedClubKey = club.key
-                                rememberedPlayer = ""
                                 viewModel.onEvent(LoginEvent.SelectClub(club.key))
                                 clubExpanded = false
+                                focusManager.clearFocus()
                             },
                         )
-                        if (index < state.clubs.lastIndex) {
+                        if (index < state.filteredClubs.lastIndex) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         }
                     }
@@ -258,15 +222,21 @@ fun LoginScreen(
 
             ExposedDropdownMenuBox(
                 expanded = expanded,
-                onExpandedChange = {
-                    if (isClubSelected && !state.isPlayersLoading) expanded = !expanded
+                onExpandedChange = { shouldExpand ->
+                    if (isClubSelected && !state.isPlayersLoading) {
+                        expanded = shouldExpand
+                    }
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 OutlinedTextField(
-                    value = state.selectedPlayer,
-                    onValueChange = {},
-                    readOnly = true,
+                    value = state.playerSearchQuery,
+                    onValueChange = {
+                        viewModel.onEvent(LoginEvent.UpdatePlayerSearchQuery(it))
+                        if (isClubSelected && !state.isPlayersLoading) {
+                            expanded = true
+                        }
+                    },
                     enabled = isClubSelected && !state.isPlayersLoading,
                     label = { Text(stringResource(Res.string.login_user_label)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
@@ -279,8 +249,8 @@ fun LoginScreen(
                     ),
                     modifier = Modifier
                         .menuAnchor(
-                            type = ExposedDropdownMenuAnchorType.PrimaryNotEditable,
-                            enabled = true,
+                            type = ExposedDropdownMenuAnchorType.PrimaryEditable,
+                            enabled = isClubSelected && !state.isPlayersLoading,
                         )
                         .onGloballyPositioned { coordinates ->
                             dropdownAnchorWidthPx = coordinates.size.width
@@ -291,6 +261,7 @@ fun LoginScreen(
                 DropdownMenu(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
+                    properties = PopupProperties(focusable = false),
                     containerColor = MaterialTheme.colorScheme.surface,
                     shape = RoundedCornerShape(12.dp),
                     tonalElevation = DimensionsImplementation.spacing.spacing3XS,
@@ -305,8 +276,7 @@ fun LoginScreen(
                             },
                         ),
                 ) {
-                    val sortedPlayers = state.players.sortedBy { it.trim().lowercase() }
-                    sortedPlayers.forEachIndexed { index, player ->
+                    state.filteredPlayers.forEachIndexed { index, player ->
                         val isSelected = player == state.selectedPlayer
                         DropdownMenuItem(
                             text = {
@@ -333,12 +303,12 @@ fun LoginScreen(
                                 trailingIconColor = MaterialTheme.colorScheme.primary,
                             ),
                             onClick = {
-                                rememberedPlayer = player
                                 viewModel.onEvent(LoginEvent.SelectPlayer(player))
                                 expanded = false
+                                focusManager.clearFocus()
                             },
                         )
-                        if (index < sortedPlayers.lastIndex) {
+                        if (index < state.filteredPlayers.lastIndex) {
                             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
                         }
                     }

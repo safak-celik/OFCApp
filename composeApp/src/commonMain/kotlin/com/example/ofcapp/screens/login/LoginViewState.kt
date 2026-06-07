@@ -18,15 +18,29 @@ data class LoginViewState(
     val isSessionResolved: Boolean,
     val isLoggedIn: Boolean,
     val errorMessage: String?,
+    val clubSearchQuery: String,
+    val playerSearchQuery: String,
 ) : BaseViewState {
-    val selectedClub: ClubDefinition?
-        get() = clubs.firstOrNull { it.key == selectedClubKey }
-
     val isLockedOut: Boolean
         get() = lockoutSecondsRemaining > 0
 
     val canSubmit: Boolean
         get() = !isLoading && !isPlayersLoading && !isLockedOut && selectedPlayer.isNotBlank() && passwordInput.length == 6
+
+    val filteredClubs: List<ClubDefinition>
+        get() {
+            val query = clubSearchQuery.trim()
+            if (query.isBlank()) return clubs
+            return clubs.filter { club -> club.displayName.contains(query, ignoreCase = true) }
+        }
+
+    val filteredPlayers: List<String>
+        get() {
+            val sortedPlayers = players.sortedBy { it.trim().lowercase() }
+            val query = playerSearchQuery.trim()
+            if (query.isBlank()) return sortedPlayers
+            return sortedPlayers.filter { player -> player.contains(query, ignoreCase = true) }
+        }
 
     companion object {
         fun empty(): LoginViewState = LoginViewState(
@@ -43,6 +57,8 @@ data class LoginViewState(
             isSessionResolved = false,
             isLoggedIn = false,
             errorMessage = null,
+            clubSearchQuery = "",
+            playerSearchQuery = "",
         )
     }
 }

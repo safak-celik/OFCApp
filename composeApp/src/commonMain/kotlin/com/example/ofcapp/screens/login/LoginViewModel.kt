@@ -23,8 +23,12 @@ class LoginViewModel(
 
     override fun onEvent(event: LoginEvent) {
         when (event) {
+            is LoginEvent.UpdateClubSearchQuery -> updateState { copy(clubSearchQuery = event.value) }
+            is LoginEvent.UpdatePlayerSearchQuery -> updateState { copy(playerSearchQuery = event.value) }
             is LoginEvent.SelectClub -> selectClub(event.clubKey)
-            is LoginEvent.SelectPlayer -> updateState { copy(selectedPlayer = event.playerName) }
+            is LoginEvent.SelectPlayer -> {
+                updateState { copy(selectedPlayer = event.playerName, playerSearchQuery = event.playerName) }
+            }
             is LoginEvent.UpdatePassword -> {
                 if (state.isLockedOut) return
                 updateState { copy(passwordInput = event.value.filter { it.isDigit() }.take(6)) }
@@ -38,11 +42,14 @@ class LoginViewModel(
     private fun selectClub(clubKey: String) {
         ActiveClub.setCurrentByKey(clubKey)
         val playersForClub = PlayerDirectory.playersForClub(clubKey)
+        val selectedClub = state.clubs.firstOrNull { it.key == ActiveClub.current.key }
         updateState {
             copy(
                 selectedClubKey = ActiveClub.current.key,
                 players = playersForClub,
                 selectedPlayer = "",
+                clubSearchQuery = selectedClub?.displayName.orEmpty(),
+                playerSearchQuery = "",
                 passwordInput = "",
                 isPlayersLoading = true,
                 errorMessage = null,
@@ -63,6 +70,8 @@ class LoginViewModel(
                                 selectedClubKey = "",
                                 players = emptyList(),
                                 selectedPlayer = "",
+                                clubSearchQuery = "",
+                                playerSearchQuery = "",
                                 passwordInput = "",
                                 isLoading = false,
                                 isSessionResolved = true,
@@ -78,6 +87,8 @@ class LoginViewModel(
                                 selectedClubKey = ActiveClub.current.key,
                                 players = playersForClub,
                                 selectedPlayer = session.playerName,
+                                clubSearchQuery = ActiveClub.current.displayName,
+                                playerSearchQuery = session.playerName,
                                 passwordInput = "",
                                 isLoading = false,
                                 isSessionResolved = true,
@@ -115,6 +126,8 @@ class LoginViewModel(
                             isLoading = false,
                             isLoggedIn = false,
                             selectedPlayer = "",
+                            clubSearchQuery = "",
+                            playerSearchQuery = "",
                             passwordInput = "",
                             isPlayersLoading = false,
                             errorMessage = null,
@@ -282,6 +295,7 @@ class LoginViewModel(
                 copy(
                     players = playersForClub,
                     selectedPlayer = currentSelection.orEmpty(),
+                    playerSearchQuery = currentSelection.orEmpty(),
                     isPlayersLoading = false,
                     errorMessage =
                     if (hasMissingPasswords) {
