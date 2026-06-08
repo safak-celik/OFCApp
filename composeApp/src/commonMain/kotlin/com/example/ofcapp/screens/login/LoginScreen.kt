@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
@@ -64,6 +65,7 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.login.component.LoginDataLoadingAnimation
 import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.login_club_label
 import ofcapp.composeapp.generated.resources.login_host_names_separator
 import ofcapp.composeapp.generated.resources.login_locked_seconds
@@ -152,7 +154,21 @@ fun LoginScreen(
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                         focusedLabelColor = AppColors.PrimaryGreenDark,
                     ),
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = clubExpanded) },
+                    trailingIcon = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (state.clubSearchQuery.isNotEmpty()) {
+                                IconButton(
+                                    onClick = { viewModel.onEvent(LoginEvent.UpdateClubSearchQuery("")) },
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = stringResource(Res.string.common_clear_text),
+                                    )
+                                }
+                            }
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = clubExpanded)
+                        }
+                    },
                     modifier = Modifier
                         .menuAnchor(
                             type = ExposedDropdownMenuAnchorType.PrimaryEditable,
@@ -245,7 +261,21 @@ fun LoginScreen(
                     },
                     enabled = isClubSelected && !state.isPlayersLoading,
                     label = { Text(stringResource(Res.string.login_user_label)) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    trailingIcon = {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (state.playerSearchQuery.isNotEmpty()) {
+                                IconButton(
+                                    onClick = { viewModel.onEvent(LoginEvent.UpdatePlayerSearchQuery("")) },
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = stringResource(Res.string.common_clear_text),
+                                    )
+                                }
+                            }
+                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                        }
+                    },
                     shape = RoundedCornerShape(12.dp),
                     colors = TextFieldDefaults.colors(
                         focusedIndicatorColor = AppColors.PrimaryGreenDark,
@@ -380,18 +410,30 @@ fun LoginScreen(
                     PasswordVisualTransformation()
                 },
                 trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                        Icon(
-                            imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription =
-                            stringResource(
-                                if (passwordVisible) {
-                                    Res.string.login_password_hide
-                                } else {
-                                    Res.string.login_password_show
-                                },
-                            ),
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (state.passwordInput.isNotEmpty()) {
+                            IconButton(
+                                onClick = { viewModel.onEvent(LoginEvent.UpdatePassword("")) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(Res.string.common_clear_text),
+                                )
+                            }
+                        }
+                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                            Icon(
+                                imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                                contentDescription =
+                                stringResource(
+                                    if (passwordVisible) {
+                                        Res.string.login_password_hide
+                                    } else {
+                                        Res.string.login_password_show
+                                    },
+                                ),
+                            )
+                        }
                     }
                 },
                 singleLine = true,

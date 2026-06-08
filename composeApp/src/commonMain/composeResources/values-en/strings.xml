@@ -15,6 +15,7 @@
     <string name="common_all">All</string>
     <string name="common_none">None</string>
     <string name="common_retry">Retry</string>
+    <string name="common_clear_text">Clear text</string>
     <string name="common_logout">Log out</string>
     <string name="common_loading_check_host">Checking host permission...</string>
     <string name="common_loading_check_vote_status">Checking your vote status...</string>

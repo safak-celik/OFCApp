@@ -15,6 +15,7 @@
     <string name="common_all">Alle</string>
     <string name="common_none">Keine</string>
     <string name="common_retry">Erneut versuchen</string>
+    <string name="common_clear_text">Eingabe loeschen</string>
     <string name="common_logout">Abmelden</string>
     <string name="common_loading_check_host">Prüfe Host-Berechtigung...</string>
     <string name="common_loading_check_vote_status">Prüfe deinen Abstimmungsstatus...</string>
