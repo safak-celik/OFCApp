@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.components.ClubPlayersSection
@@ -27,6 +28,10 @@ import com.example.ofcapp.screens.clubstats.components.RecentResultsSection
 import com.example.ofcapp.screens.clubstats.components.WinDrawLossPieChart
 import com.example.ofcapp.screens.summary.details.StatCard
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.club_stats_category_defender
+import ofcapp.composeapp.generated.resources.club_stats_category_goalkeeper
+import ofcapp.composeapp.generated.resources.club_stats_category_midfielder
+import ofcapp.composeapp.generated.resources.club_stats_category_striker
 import ofcapp.composeapp.generated.resources.club_stats_loading
 import ofcapp.composeapp.generated.resources.club_stats_overview
 import ofcapp.composeapp.generated.resources.club_stats_stat_draws
@@ -140,15 +145,45 @@ fun ProClubStatsScreen(
                         losses = stats.losses,
                     )
                     RecentResultsSection(results = stats.recentResults)
-                    ClubPlayersSection(
-                        players = stats.players,
-                        onPlayerSelected = { playerName ->
-                            onNavigateToPlayerDetails(playerName)
-                        },
-                    )
+                    listOf(
+                        ClubPlayerCategory.GOALKEEPER to stringResource(Res.string.club_stats_category_goalkeeper),
+                        ClubPlayerCategory.DEFENDER to stringResource(Res.string.club_stats_category_defender),
+                        ClubPlayerCategory.MIDFIELDER to stringResource(Res.string.club_stats_category_midfielder),
+                        ClubPlayerCategory.STRIKER to stringResource(Res.string.club_stats_category_striker),
+                    ).forEach { (category, title) ->
+                        val players = stats.playersByCategory[category].orEmpty()
+                        if (players.isNotEmpty()) {
+                            PlayerCategorySection(
+                                title = title,
+                                players = players.sortedBy { it.lowercase() },
+                                onNavigateToPlayerDetails = onNavigateToPlayerDetails,
+                            )
+                        }
+                    }
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                 }
             }
         }
     }
 }
+
+@Composable
+private fun PlayerCategorySection(
+    title: String,
+    players: List<String>,
+    onNavigateToPlayerDetails: (String) -> Unit,
+) {
+    Spacer(modifier = Modifier.height(2.dp))
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.fillMaxWidth(),
+        textAlign = TextAlign.Start,
+    )
+    ClubPlayersSection(
+        players = players,
+        onPlayerSelected = onNavigateToPlayerDetails,
+        showSectionTitle = false,
+    )
+}
+

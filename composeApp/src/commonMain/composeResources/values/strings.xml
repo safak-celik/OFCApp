@@ -144,6 +144,10 @@
     <string name="club_stats_players_empty">Spielernamen sind aktuell nicht verfügbar.</string>
     <string name="club_stats_chart_empty">Noch keine ausreichenden Daten für das Kreisdiagramm.</string>
     <string name="club_stats_chart_title">Statistiken</string>
+    <string name="club_stats_category_goalkeeper">Torwart</string>
+    <string name="club_stats_category_defender">Verteidiger</string>
+    <string name="club_stats_category_midfielder">Mittelfeldspieler</string>
+    <string name="club_stats_category_striker">Stürmer</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_subtitle">Spielerstatistiken aus FC 26 Pro Clubs</string>

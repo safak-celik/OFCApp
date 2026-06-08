@@ -23,8 +23,28 @@ data class ClubStats(
     val draws: Int,
     val losses: Int,
     val players: List<String> = emptyList(),
+    val playersByCategory: Map<ClubPlayerCategory, List<String>> = ClubPlayerCategory.emptyMap(),
     val recentResults: List<String> = emptyList(),
 )
+
+enum class ClubPlayerCategory {
+    GOALKEEPER,
+    DEFENDER,
+    MIDFIELDER,
+    STRIKER,
+    UNKNOWN,
+    ;
+
+    companion object {
+        fun emptyMap(): Map<ClubPlayerCategory, List<String>> =
+            mapOf(
+                GOALKEEPER to emptyList(),
+                DEFENDER to emptyList(),
+                MIDFIELDER to emptyList(),
+                STRIKER to emptyList(),
+            )
+    }
+}
 
 data class ClubPlayerStats(val playerName: String, val matches: Int, val goals: Int, val assists: Int)
 
@@ -60,6 +80,41 @@ internal object ClubStatsParser {
         val names = linkedSetOf<String>()
         collectNames(root, names)
         return names.toList()
+    }
+
+    fun parsePlayersByCategory(rawJson: String): Map<ClubPlayerCategory, List<String>> {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
+        val names = linkedSetOf<String>()
+        collectNames(root, names)
+
+        val displayNameByNormalized = linkedMapOf<String, String>()
+        names.forEach { playerName -> displayNameByNormalized[playerName.trim().lowercase()] = playerName }
+
+        val categoryByNormalizedName = linkedMapOf<String, ClubPlayerCategory>()
+        collectMemberCategories(root, categoryByNormalizedName, displayNameByNormalized)
+
+        val grouped = mutableMapOf(
+            ClubPlayerCategory.GOALKEEPER to mutableListOf<String>(),
+            ClubPlayerCategory.DEFENDER to mutableListOf<String>(),
+            ClubPlayerCategory.MIDFIELDER to mutableListOf<String>(),
+            ClubPlayerCategory.STRIKER to mutableListOf<String>(),
+        )
+
+        val orderedNames =
+            if (names.isNotEmpty()) {
+                names.toList()
+            } else {
+                categoryByNormalizedName.keys.map { normalizedName -> displayNameByNormalized[normalizedName] ?: normalizedName }
+            }
+        orderedNames.forEach { playerName ->
+            val category =
+                categoryByNormalizedName[playerName.trim().lowercase()]
+                    ?.takeIf { it != ClubPlayerCategory.UNKNOWN }
+                    ?: ClubPlayerCategory.MIDFIELDER
+            grouped.getValue(category) += playerName
+        }
+
+        return grouped
     }
 
     fun parsePlayerStats(
@@ -302,6 +357,80 @@ internal object ClubStatsParser {
         }
     }
 
+    private fun collectMemberCategories(
+        element: JsonElement,
+        collector: MutableMap<String, ClubPlayerCategory>,
+        displayNameByNormalized: MutableMap<String, String>,
+    ) {
+        when (element) {
+            is JsonObject -> {
+                val memberName =
+                    element.entries.firstNotNullOfOrNull { (key, value) ->
+                        if (key.lowercase() in MEMBER_NAME_KEYS) {
+                            (value as? JsonPrimitive)?.contentOrNull?.trim()
+                        } else {
+                            null
+                        }
+                    }.orEmpty()
+
+                if (memberName.isNotEmpty() && memberName.length <= 32 && memberName.lowercase() !in IGNORED_NAMES) {
+                    val normalizedName = memberName.lowercase()
+                    if (!displayNameByNormalized.containsKey(normalizedName)) {
+                        displayNameByNormalized[normalizedName] = memberName
+                    }
+                    val parsedCategory = extractCategoryFromObject(element)
+                    val existing = collector[normalizedName]
+                    if (existing == null || (existing == ClubPlayerCategory.UNKNOWN && parsedCategory != ClubPlayerCategory.UNKNOWN)) {
+                        collector[normalizedName] = parsedCategory
+                    }
+                }
+
+                element.values.forEach { child -> collectMemberCategories(child, collector, displayNameByNormalized) }
+            }
+            is JsonArray -> element.forEach { child -> collectMemberCategories(child, collector, displayNameByNormalized) }
+            else -> Unit
+        }
+    }
+
+    private fun extractCategoryFromObject(node: JsonObject): ClubPlayerCategory {
+        val positionValue = findStringValue(node, MEMBER_POSITION_KEYS)
+        return positionValue.toCategory()
+    }
+
+    private fun findStringValue(
+        element: JsonElement,
+        keys: Set<String>,
+    ): String? = when (element) {
+        is JsonObject -> {
+            element.entries.firstNotNullOfOrNull { (key, value) ->
+                if (key in keys || key.lowercase() in keys) {
+                    (value as? JsonPrimitive)?.contentOrNull
+                } else {
+                    findStringValue(value, keys)
+                }
+            }
+        }
+        is JsonArray -> element.firstNotNullOfOrNull { child -> findStringValue(child, keys) }
+        else -> null
+    }
+
+    private fun String?.toCategory(): ClubPlayerCategory {
+        val normalized = this?.trim().orEmpty().uppercase().replace(Regex("[^A-Z0-9]"), "")
+        if (normalized.isEmpty()) return ClubPlayerCategory.UNKNOWN
+
+        return when {
+            normalized in GOALKEEPER_NUMERIC_CODES -> ClubPlayerCategory.GOALKEEPER
+            normalized in DEFENDER_NUMERIC_CODES -> ClubPlayerCategory.DEFENDER
+            normalized in MIDFIELDER_NUMERIC_CODES -> ClubPlayerCategory.MIDFIELDER
+            normalized in STRIKER_NUMERIC_CODES -> ClubPlayerCategory.STRIKER
+            normalized in GOALKEEPER_CODES || normalized.contains("GOALKEEPER") || normalized.contains("KEEPER") -> ClubPlayerCategory.GOALKEEPER
+            normalized in DEFENDER_CODES || normalized.contains("DEF") || normalized.contains("BACK") -> ClubPlayerCategory.DEFENDER
+            normalized in MIDFIELDER_CODES || normalized.contains("MID") -> ClubPlayerCategory.MIDFIELDER
+            normalized in STRIKER_CODES || normalized.contains("STRIKER") || normalized.contains("FORWARD") || normalized.contains("ATT") -> ClubPlayerCategory.STRIKER
+            else -> ClubPlayerCategory.UNKNOWN
+        }
+    }
+
     private val MEMBER_NAME_KEYS =
         setOf(
             "name",
@@ -311,6 +440,40 @@ internal object ClubStatsParser {
             "proName",
             "playerName",
         )
+
+    private val MEMBER_POSITION_KEYS =
+        setOf(
+            "position",
+            "pos",
+            "preferredposition",
+            "favoriteposition",
+            "favposition",
+            "preferredPosition",
+            "favoritePosition",
+            "favPosition",
+            "proposition",
+            "proPosition",
+            "propos",
+            "proPos",
+            "avatarposition",
+            "avatarPosition",
+            "playstyleposition",
+            "playStylePosition",
+            "positionname",
+            "positionName",
+            "role",
+        )
+
+    private val GOALKEEPER_CODES = setOf("GK", "GK1", "TW")
+    private val DEFENDER_CODES = setOf("CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB", "SW", "DEF")
+    private val MIDFIELDER_CODES = setOf("CDM", "CM", "LCM", "RCM", "CAM", "LAM", "RAM", "LM", "RM", "MID")
+    private val STRIKER_CODES = setOf("ST", "CF", "LF", "RF", "LW", "RW", "LS", "RS", "ATT", "FWD", "FW")
+
+    // EA nutzt in einigen Antworten numerische Positions-IDs (0..27).
+    private val GOALKEEPER_NUMERIC_CODES = setOf("0")
+    private val DEFENDER_NUMERIC_CODES = setOf("1", "2", "3", "4", "5", "6", "7", "8")
+    private val MIDFIELDER_NUMERIC_CODES = setOf("9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19")
+    private val STRIKER_NUMERIC_CODES = setOf("20", "21", "22", "23", "24", "25", "26", "27")
 
     private val MATCH_CLUB_KEYS = setOf("clubs", "club", "clubstats", "teamstats")
     private val MATCH_GOAL_KEYS = setOf("goals", "goalsscored", "score", "teamscore", "clubgoals")

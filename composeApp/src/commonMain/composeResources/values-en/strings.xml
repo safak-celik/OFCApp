@@ -143,6 +143,10 @@
     <string name="club_stats_players_empty">Player names are currently unavailable.</string>
     <string name="club_stats_chart_empty">Not enough data for the pie chart yet.</string>
     <string name="club_stats_chart_title">Statistics</string>
+    <string name="club_stats_category_goalkeeper">Goalkeeper</string>
+    <string name="club_stats_category_defender">Defender</string>
+    <string name="club_stats_category_midfielder">Midfielder</string>
+    <string name="club_stats_category_striker">Striker</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_subtitle">Player statistics from FC 26 Pro Clubs</string>

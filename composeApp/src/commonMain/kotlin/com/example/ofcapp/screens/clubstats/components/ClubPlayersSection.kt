@@ -30,14 +30,17 @@ import org.jetbrains.compose.resources.stringResource
 fun ClubPlayersSection(
     players: List<String>,
     onPlayerSelected: (String) -> Unit,
+    showSectionTitle: Boolean = true,
 ) {
-    Text(
-        modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
-        textAlign = TextAlign.Start,
-        text = stringResource(Res.string.club_stats_players_title),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-    )
+    if (showSectionTitle) {
+        Text(
+            modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
+            textAlign = TextAlign.Start,
+            text = stringResource(Res.string.club_stats_players_title),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
 
     if (players.isEmpty()) {
         Text(
@@ -89,6 +92,7 @@ fun ClubPlayersSection(
 @Composable
 private fun ClubPlayersSectionPreview() {
     ClubPlayersSection(
+        showSectionTitle = true,
         players = listOf("Player 1", "Player 2", "Player 3"),
         onPlayerSelected = {},
     )

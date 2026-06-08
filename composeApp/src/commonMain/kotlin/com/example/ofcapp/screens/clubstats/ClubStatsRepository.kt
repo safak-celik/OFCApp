@@ -51,11 +51,14 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
                 clubName = club.displayName,
             )
 
-        val playerNames = loadPlayerNames().getOrDefault(emptyList())
+        val membersPayload = loadMembersStatsPayload()
+        val playerNames = membersPayload?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
+        val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
         val recentResults = loadRecentResults().getOrDefault(emptyList())
 
         baseStats.copy(
             players = playerNames,
+            playersByCategory = playersByCategory,
             recentResults = recentResults,
         )
     }
@@ -86,6 +89,17 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
     }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
+        val membersPayload = loadMembersStatsPayload()
+        if (membersPayload == null) {
+            emptyList()
+        } else {
+            ClubStatsParser
+                .parseMemberNames(membersPayload)
+                .distinct()
+        }
+    }
+
+    private suspend fun loadMembersStatsPayload(): String? {
         val membersResponse =
             httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
                 url {
@@ -95,12 +109,10 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
                 applyEaHeaders()
             }
 
-        if (!membersResponse.status.isSuccess()) {
-            emptyList()
+        return if (!membersResponse.status.isSuccess()) {
+            null
         } else {
-            ClubStatsParser
-                .parseMemberNames(membersResponse.bodyAsText())
-                .distinct()
+            membersResponse.bodyAsText()
         }
     }
 

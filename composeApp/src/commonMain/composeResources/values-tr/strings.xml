@@ -143,6 +143,10 @@
     <string name="club_stats_players_empty">Oyuncu adları şu an mevcut değil.</string>
     <string name="club_stats_chart_empty">Pasta grafik için henüz yeterli veri yok.</string>
     <string name="club_stats_chart_title">İstatistikler</string>
+    <string name="club_stats_category_goalkeeper">Kaleci</string>
+    <string name="club_stats_category_defender">Defans</string>
+    <string name="club_stats_category_midfielder">Orta Saha</string>
+    <string name="club_stats_category_striker">Forvet</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_subtitle">FC 26 Pro Clubs oyuncu istatistikleri</string>
