@@ -66,6 +66,13 @@ object ClubCatalog {
         displayName = "LKS Elite",
     )
 
+    val SC_KINGS = ClubDefinition(
+        key = "sc_kings",
+        eaClubId = "5924263",
+        platform = "common-gen5",
+        displayName = "Kings Fc",
+    )
+
     val all: List<ClubDefinition> =
         listOf(
             FC_SCHALKE_24,
@@ -76,6 +83,7 @@ object ClubCatalog {
             ASC_MALOCHER,
             REAL_LEGENDS_XI,
             LKS_ELITE,
+            SC_KINGS,
         ).sortedBy { it.displayName }
 
     val default: ClubDefinition = OTIS_PRO_CLUBS
