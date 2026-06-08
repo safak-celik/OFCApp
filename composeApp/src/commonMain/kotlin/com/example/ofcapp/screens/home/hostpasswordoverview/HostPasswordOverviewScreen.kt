@@ -30,12 +30,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.host_password_copy_action
 import ofcapp.composeapp.generated.resources.host_password_copy_copied
+import ofcapp.composeapp.generated.resources.host_password_overview_hint
 import ofcapp.composeapp.generated.resources.host_password_player_count
 import org.jetbrains.compose.resources.stringResource
 
@@ -62,14 +65,20 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
+            textAlign = TextAlign.Center,
+            text = stringResource(Res.string.host_password_overview_hint),
+            style = AppTextStyles.titleMedium()
+        )
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+        Text(
             text = state.lastSyncLabel,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            style = AppTextStyles.bodyMedium()
         )
         Text(
             text = stringResource(Res.string.host_password_player_count, state.playerCount),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            style = AppTextStyles.bodyMedium()
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         HorizontalDivider()

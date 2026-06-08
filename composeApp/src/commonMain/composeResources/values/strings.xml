@@ -184,6 +184,7 @@
     <string name="host_password_player_count">%1$d Spieler</string>
     <string name="host_password_copy_copied">Kopiert</string>
     <string name="host_password_copy_action">Passwort kopieren</string>
+    <string name="host_password_overview_hint">Hier kannst du als Host die Passwörter deiner Teammitglieder kopieren und an sie verschicken.</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>

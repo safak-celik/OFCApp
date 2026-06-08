@@ -183,6 +183,7 @@
     <string name="host_password_player_count">%1$d oyuncu</string>
     <string name="host_password_copy_copied">Kopyalandı</string>
     <string name="host_password_copy_action">Şifreyi kopyala</string>
+    <string name="host_password_overview_hint">Host olarak burada takım üyelerinin şifrelerini kopyalayıp onlara gönderebilirsin.</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Ana Sayfa</string>
