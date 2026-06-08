@@ -27,13 +27,15 @@ import com.example.ofcapp.screens.clubstats.components.ClubPlayersSection
 import com.example.ofcapp.screens.clubstats.components.RecentResultsSection
 import com.example.ofcapp.screens.clubstats.components.WinDrawLossPieChart
 import com.example.ofcapp.screens.summary.details.StatCard
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_category_defender
 import ofcapp.composeapp.generated.resources.club_stats_category_goalkeeper
 import ofcapp.composeapp.generated.resources.club_stats_category_midfielder
 import ofcapp.composeapp.generated.resources.club_stats_category_striker
+import ofcapp.composeapp.generated.resources.club_stats_history_title
+import ofcapp.composeapp.generated.resources.club_stats_lineup_title
 import ofcapp.composeapp.generated.resources.club_stats_loading
-import ofcapp.composeapp.generated.resources.club_stats_overview
 import ofcapp.composeapp.generated.resources.club_stats_stat_draws
 import ofcapp.composeapp.generated.resources.club_stats_stat_losses
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
@@ -101,14 +103,11 @@ fun ProClubStatsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState()),
-                    horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
                 ) {
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(
-                        text = stringResource(Res.string.club_stats_overview),
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center,
+                        text = stringResource(Res.string.club_stats_history_title),
+                        style = AppTextStyles.headlineSmall(),
                     )
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(modifier = Modifier.fillMaxWidth()) {
@@ -150,6 +149,13 @@ fun ProClubStatsScreen(
                         isLoadingResults = state.isLoadingResults,
                         onMatchTypeChange = { viewModel.onEvent(ClubStatsEvent.ChangeMatchType(it)) },
                     )
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+
+                    Text(
+                        text = stringResource(Res.string.club_stats_lineup_title),
+                        style = AppTextStyles.headlineSmall(),
+                    )
+
                     listOf(
                         ClubPlayerCategory.GOALKEEPER to stringResource(Res.string.club_stats_category_goalkeeper),
                         ClubPlayerCategory.DEFENDER to stringResource(Res.string.club_stats_category_defender),

@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -26,6 +28,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
@@ -65,7 +68,9 @@ import ofcapp.composeapp.generated.resources.login_club_label
 import ofcapp.composeapp.generated.resources.login_host_names_separator
 import ofcapp.composeapp.generated.resources.login_locked_seconds
 import ofcapp.composeapp.generated.resources.login_non_host_contact_hint
+import ofcapp.composeapp.generated.resources.login_password_hide
 import ofcapp.composeapp.generated.resources.login_password_label
+import ofcapp.composeapp.generated.resources.login_password_show
 import ofcapp.composeapp.generated.resources.login_submit
 import ofcapp.composeapp.generated.resources.login_title
 import ofcapp.composeapp.generated.resources.login_user_label
@@ -80,6 +85,7 @@ fun LoginScreen(
     val state = viewModel.state
     var clubExpanded by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
+    var passwordVisible by remember { mutableStateOf(false) }
     var clubDropdownAnchorWidthPx by remember { mutableStateOf(0) }
     var dropdownAnchorWidthPx by remember { mutableStateOf(0) }
     val density = LocalDensity.current
@@ -366,7 +372,28 @@ fun LoginScreen(
                 onValueChange = { viewModel.onEvent(LoginEvent.UpdatePassword(it)) },
                 label = { Text(stringResource(Res.string.login_password_label)) },
                 keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
-                visualTransformation = if (state.passwordInput.isEmpty()) VisualTransformation.None else PasswordVisualTransformation(),
+                visualTransformation = if (passwordVisible ||
+                    state.passwordInput.isEmpty()
+                ) {
+                    VisualTransformation.None
+                } else {
+                    PasswordVisualTransformation()
+                },
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                            contentDescription =
+                            stringResource(
+                                if (passwordVisible) {
+                                    Res.string.login_password_hide
+                                } else {
+                                    Res.string.login_password_show
+                                },
+                            ),
+                        )
+                    }
+                },
                 singleLine = true,
                 enabled = isClubSelected && !state.isLockedOut && !state.isPlayersLoading,
                 shape = RoundedCornerShape(12.dp),

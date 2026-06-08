@@ -24,6 +24,8 @@
     <string name="login_title">Login</string>
     <string name="login_user_label">User</string>
     <string name="login_password_label">Password (6 digits)</string>
+    <string name="login_password_show">Show password</string>
+    <string name="login_password_hide">Hide password</string>
     <string name="login_locked_seconds">Password field locked: %1$d seconds remaining</string>
     <string name="login_submit">Log in</string>
     <string name="login_club_label">Team</string>
@@ -137,7 +139,7 @@
     <string name="club_stats_stat_wins">Wins</string>
     <string name="club_stats_stat_draws">Draws</string>
     <string name="club_stats_stat_losses">Losses</string>
-    <string name="club_stats_recent_results_title">Last 5 results</string>
+    <string name="club_stats_recent_results_title">Last match results</string>
     <string name="club_stats_recent_results_empty">The latest results are currently unavailable.</string>
     <string name="club_stats_players_title">Player list</string>
     <string name="club_stats_players_empty">Player names are currently unavailable.</string>
@@ -150,6 +152,8 @@
     <string name="club_stats_match_type_league">League</string>
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Friendly</string>
+    <string name="club_stats_history_title">Club History</string>
+    <string name="club_stats_lineup_title">Lineup</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_subtitle">Player statistics from FC 26 Pro Clubs</string>

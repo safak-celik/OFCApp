@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -30,7 +29,6 @@ import com.example.ofcapp.screens.clubstats.computePieChartData
 import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_chart_empty
-import ofcapp.composeapp.generated.resources.club_stats_chart_title
 import ofcapp.composeapp.generated.resources.club_stats_stat_draws
 import ofcapp.composeapp.generated.resources.club_stats_stat_losses
 import ofcapp.composeapp.generated.resources.club_stats_stat_wins
@@ -50,14 +48,6 @@ fun WinDrawLossPieChart(
         )
         return
     }
-
-    Text(
-        modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
-        textAlign = TextAlign.Start,
-        text = stringResource(Res.string.club_stats_chart_title),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-    )
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),

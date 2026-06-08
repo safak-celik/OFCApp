@@ -24,6 +24,8 @@
     <string name="login_title">Login</string>
     <string name="login_user_label">Nutzer</string>
     <string name="login_password_label">Kennwort (6 Zahlen)</string>
+    <string name="login_password_show">Kennwort anzeigen</string>
+    <string name="login_password_hide">Kennwort ausblenden</string>
     <string name="login_locked_seconds">Passwortfeld gesperrt: noch %1$d Sekunden</string>
     <string name="login_submit">Einloggen</string>
     <string name="login_club_label">Mannschaft</string>
@@ -138,7 +140,7 @@
     <string name="club_stats_stat_wins">Siege</string>
     <string name="club_stats_stat_draws">Remis</string>
     <string name="club_stats_stat_losses">Niederlagen</string>
-    <string name="club_stats_recent_results_title">Letzten 5 Ergebnisse</string>
+    <string name="club_stats_recent_results_title">Letzten Spielergebnisse</string>
     <string name="club_stats_recent_results_empty">Die letzten Ergebnisse sind aktuell nicht verfuegbar.</string>
     <string name="club_stats_players_title">Spielerliste</string>
     <string name="club_stats_players_empty">Spielernamen sind aktuell nicht verfügbar.</string>
@@ -151,6 +153,8 @@
     <string name="club_stats_match_type_league">Liga</string>
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Freundschaft</string>
+    <string name="club_stats_history_title">Mannschaft Historie</string>
+    <string name="club_stats_lineup_title">Aufstellung</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_subtitle">Spielerstatistiken aus FC 26 Pro Clubs</string>

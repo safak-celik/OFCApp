@@ -1,5 +1,6 @@
 package com.example.ofcapp.screens.clubstats.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -51,9 +53,13 @@ fun RecentResultsSection(
     onMatchTypeChange: (ProClubMatchType) -> Unit,
 ) {
     var dropdownExpanded by remember { mutableStateOf(false) }
+    val arrowRotation by animateFloatAsState(
+        targetValue = if (dropdownExpanded) 180f else 0f,
+        label = "recentResultsDropdownArrowRotation",
+    )
 
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -63,7 +69,7 @@ fun RecentResultsSection(
             fontWeight = FontWeight.SemiBold,
         )
         Box {
-            TextButton(onClick = { dropdownExpanded = true }) {
+            TextButton(onClick = { dropdownExpanded = !dropdownExpanded }) {
                 Text(
                     text = stringResource(selectedMatchType.labelRes()),
                     style = MaterialTheme.typography.bodyMedium,
@@ -71,11 +77,16 @@ fun RecentResultsSection(
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
                     contentDescription = null,
+                    modifier = Modifier.rotate(arrowRotation),
                 )
             }
             DropdownMenu(
                 expanded = dropdownExpanded,
                 onDismissRequest = { dropdownExpanded = false },
+                containerColor = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(12.dp),
+                tonalElevation = DimensionsImplementation.spacing.spacing3XS,
+                shadowElevation = DimensionsImplementation.spacing.spacingXXS,
             ) {
                 ProClubMatchType.entries.forEach { type ->
                     DropdownMenuItem(

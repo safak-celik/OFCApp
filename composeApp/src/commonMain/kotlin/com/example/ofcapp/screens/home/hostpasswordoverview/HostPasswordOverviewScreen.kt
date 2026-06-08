@@ -67,18 +67,18 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
         Text(
             textAlign = TextAlign.Center,
             text = stringResource(Res.string.host_password_overview_hint),
-            style = AppTextStyles.titleMedium()
+            style = AppTextStyles.titleMedium(),
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         Text(
             text = state.lastSyncLabel,
             textAlign = TextAlign.Center,
-            style = AppTextStyles.bodyMedium()
+            style = AppTextStyles.bodyMedium(),
         )
         Text(
             text = stringResource(Res.string.host_password_player_count, state.playerCount),
             textAlign = TextAlign.Center,
-            style = AppTextStyles.bodyMedium()
+            style = AppTextStyles.bodyMedium(),
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         HorizontalDivider()
