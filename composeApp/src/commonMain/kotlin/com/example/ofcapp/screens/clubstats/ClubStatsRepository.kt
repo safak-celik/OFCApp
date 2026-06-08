@@ -13,7 +13,7 @@ import io.ktor.http.isSuccess
 interface ClubStatsRepository {
     suspend fun loadStats(): Result<ClubStats>
 
-    suspend fun loadRecentResults(): Result<List<String>>
+    suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<String>>
 
     suspend fun loadPlayerNames(): Result<List<String>>
 
@@ -54,7 +54,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         val membersPayload = loadMembersStatsPayload()
         val playerNames = membersPayload?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
         val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
-        val recentResults = loadRecentResults().getOrDefault(emptyList())
+        val recentResults = loadRecentResults(ProClubMatchType.LEAGUE).getOrDefault(emptyList())
 
         baseStats.copy(
             players = playerNames,
@@ -63,13 +63,13 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         )
     }
 
-    override suspend fun loadRecentResults(): Result<List<String>> = runCatching {
+    override suspend fun loadRecentResults(matchType: ProClubMatchType): Result<List<String>> = runCatching {
         val response =
             httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
                 url {
                     parameters.append("platform", club.platform)
                     parameters.append("clubIds", club.eaClubId)
-                    parameters.append("matchType", "leagueMatch")
+                    parameters.append("matchType", matchType.apiValue)
                 }
                 applyEaHeaders()
             }

@@ -148,6 +148,9 @@
     <string name="club_stats_category_defender">Verteidiger</string>
     <string name="club_stats_category_midfielder">Mittelfeldspieler</string>
     <string name="club_stats_category_striker">Stürmer</string>
+    <string name="club_stats_match_type_league">Liga</string>
+    <string name="club_stats_match_type_playoffs">Playoff</string>
+    <string name="club_stats_match_type_friendlies">Freundschaft</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_subtitle">Spielerstatistiken aus FC 26 Pro Clubs</string>

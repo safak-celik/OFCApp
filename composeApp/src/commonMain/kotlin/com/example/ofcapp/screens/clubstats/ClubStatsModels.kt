@@ -27,6 +27,12 @@ data class ClubStats(
     val recentResults: List<String> = emptyList(),
 )
 
+enum class ProClubMatchType(val apiValue: String) {
+    LEAGUE("leagueMatch"),
+    PLAYOFFS("playoffMatch"),
+    FRIENDLIES("friendlyMatch"),
+}
+
 enum class ClubPlayerCategory {
     GOALKEEPER,
     DEFENDER,
@@ -36,13 +42,12 @@ enum class ClubPlayerCategory {
     ;
 
     companion object {
-        fun emptyMap(): Map<ClubPlayerCategory, List<String>> =
-            mapOf(
-                GOALKEEPER to emptyList(),
-                DEFENDER to emptyList(),
-                MIDFIELDER to emptyList(),
-                STRIKER to emptyList(),
-            )
+        fun emptyMap(): Map<ClubPlayerCategory, List<String>> = mapOf(
+            GOALKEEPER to emptyList(),
+            DEFENDER to emptyList(),
+            MIDFIELDER to emptyList(),
+            STRIKER to emptyList(),
+        )
     }
 }
 
@@ -426,7 +431,12 @@ internal object ClubStatsParser {
             normalized in GOALKEEPER_CODES || normalized.contains("GOALKEEPER") || normalized.contains("KEEPER") -> ClubPlayerCategory.GOALKEEPER
             normalized in DEFENDER_CODES || normalized.contains("DEF") || normalized.contains("BACK") -> ClubPlayerCategory.DEFENDER
             normalized in MIDFIELDER_CODES || normalized.contains("MID") -> ClubPlayerCategory.MIDFIELDER
-            normalized in STRIKER_CODES || normalized.contains("STRIKER") || normalized.contains("FORWARD") || normalized.contains("ATT") -> ClubPlayerCategory.STRIKER
+            normalized in STRIKER_CODES ||
+                normalized.contains(
+                    "STRIKER",
+                ) ||
+                normalized.contains("FORWARD") ||
+                normalized.contains("ATT") -> ClubPlayerCategory.STRIKER
             else -> ClubPlayerCategory.UNKNOWN
         }
     }

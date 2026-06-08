@@ -14,6 +14,28 @@ class ClubStatsViewModel(private val repository: ClubStatsRepository, initialSta
         when (event) {
             ClubStatsEvent.Refresh -> loadStats()
             ClubStatsEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
+            is ClubStatsEvent.ChangeMatchType -> {
+                updateState { copy(selectedMatchType = event.matchType) }
+                loadRecentResults(event.matchType)
+            }
+        }
+    }
+
+    private fun loadRecentResults(matchType: ProClubMatchType) {
+        updateState { copy(isLoadingResults = true) }
+        viewModelScope.launch {
+            repository.loadRecentResults(matchType)
+                .onSuccess { results ->
+                    updateState {
+                        copy(
+                            stats = stats?.copy(recentResults = results),
+                            isLoadingResults = false,
+                        )
+                    }
+                }
+                .onFailure {
+                    updateState { copy(isLoadingResults = false) }
+                }
         }
     }
 

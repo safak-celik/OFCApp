@@ -144,7 +144,12 @@ fun ProClubStatsScreen(
                         draws = stats.draws,
                         losses = stats.losses,
                     )
-                    RecentResultsSection(results = stats.recentResults)
+                    RecentResultsSection(
+                        results = stats.recentResults,
+                        selectedMatchType = state.selectedMatchType,
+                        isLoadingResults = state.isLoadingResults,
+                        onMatchTypeChange = { viewModel.onEvent(ClubStatsEvent.ChangeMatchType(it)) },
+                    )
                     listOf(
                         ClubPlayerCategory.GOALKEEPER to stringResource(Res.string.club_stats_category_goalkeeper),
                         ClubPlayerCategory.DEFENDER to stringResource(Res.string.club_stats_category_defender),
@@ -186,4 +191,3 @@ private fun PlayerCategorySection(
         showSectionTitle = false,
     )
 }
-
