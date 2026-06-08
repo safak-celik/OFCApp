@@ -25,6 +25,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.availability_schedule_title
+import ofcapp.composeapp.generated.resources.availability_start_poll
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -60,7 +64,7 @@ fun SummaryScreenVoting(
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {
         Text(
-            text = "Vereinbare für folgenden Zeitpunkt eine Umfrage",
+            text = stringResource(Res.string.availability_schedule_title),
             style = AppTextStyles.titleMediumSemiBold(),
             textAlign = TextAlign.Center,
         )
@@ -74,7 +78,7 @@ fun SummaryScreenVoting(
 
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = "Umfrage starten",
+            text = stringResource(Res.string.availability_start_poll),
             onClick = onStartAvailability,
             enabled = !isStartLoading,
         )

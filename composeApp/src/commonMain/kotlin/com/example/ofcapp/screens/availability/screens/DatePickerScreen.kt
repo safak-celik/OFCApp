@@ -32,6 +32,10 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isIos
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.availability_date_next_button
+import ofcapp.composeapp.generated.resources.availability_date_picker_title
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,7 +66,7 @@ fun DatePickerScreen(
             headline = {
                 Text(
                     modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
-                    text = "Wähle ein Datum",
+                    text = stringResource(Res.string.availability_date_picker_title),
                     style = AppTextStyles.titleLargeBold(),
                 )
             },
@@ -88,7 +92,7 @@ fun DatePickerScreen(
         Spacer(Modifier.weight(1f))
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = "Weiter",
+            text = stringResource(Res.string.availability_date_next_button),
             enabled = datePickerState.selectedDateMillis != null,
             onClick = {
                 val selectedMillis = datePickerState.selectedDateMillis ?: todayUtcStartMillis

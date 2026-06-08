@@ -26,6 +26,7 @@
     <string name="login_password_label">Kennwort (6 Zahlen)</string>
     <string name="login_locked_seconds">Passwortfeld gesperrt: noch %1$d Sekunden</string>
     <string name="login_submit">Einloggen</string>
+    <string name="login_club_label">Mannschaft</string>
     <string name="login_host_names_separator">oder</string>
     <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
 
@@ -36,7 +37,7 @@
     <string name="home_join_potd">An Player-of-the-Day teilnehmen</string>
     <string name="home_last_performance">Deine Formkurve</string>
 
-    <!-- Poll -->
+     <!-- Poll -->
     <string name="poll_title">Umfrage</string>
     <string name="poll_end_action">Beenden</string>
     <string name="poll_wait_host_title">Warte auf den Host...</string>
@@ -46,6 +47,7 @@
     <string name="poll_submit_success_title">Deine Bewertungen wurden erfolgreich übermittelt</string>
     <string name="poll_submit_wait_desc">Die aktuelle Umfrage läuft noch %1$d Sekunden.</string>
     <string name="poll_submit_wait_button_cancel_voting">Umfrage Beenden</string>
+    <string name="poll_submit_wait_view_results">Umfrageergebnisse einsehen</string>
     <string name="poll_host_mode_active">Host-Modus aktiv</string>
     <string name="poll_host_description">Als Host kannst du eine Umfrage starten. Danach bewerten sich die Teilnehmer gegenseitig, und du behältst den Ablauf im Blick.</string>
     <string name="poll_open_participant_selection">Teilnehmer wählen &amp; Runde starten</string>
@@ -93,6 +95,12 @@
     <!-- Availability -->
     <string name="availability_title">Treffpunkt</string>
     <string name="availability_host_hint">Als Host startest du eine Team-interne Verfügbarkeits-Umfrage. Die Umfrage wird automatisch an alle Mitglieder über Push-Notifcation gesendet.</string>
+    <string name="availability_host_start_prepare">Umfrage vorbereiten</string>
+    <string name="availability_schedule_title">Vereinbare für folgenden Zeitpunkt eine Umfrage</string>
+    <string name="availability_start_poll">Umfrage starten</string>
+    <string name="availability_date_picker_title">Wähle ein Datum</string>
+    <string name="availability_date_next_button">Weiter</string>
+    <string name="availability_time_summary_button">Zur Zusammenfassung</string>
     <string name="timepicker_screen_title">Uhrzeit</string>
     <string name="date_picker_screen_title">Datum</string>
     <string name="summary_screen_voting_availability_title">Zusammenfassung</string>
@@ -166,6 +174,9 @@
     <string name="login_host_password_gate_submit">Freigeben</string>
     <string name="login_host_password_gate_dismiss">Abbrechen</string>
     <string name="login_host_password_gate_error">Passwort ist falsch.</string>
+    <string name="host_password_player_count">%1$d Spieler</string>
+    <string name="host_password_copy_copied">Kopiert</string>
+    <string name="host_password_copy_action">Passwort kopieren</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>

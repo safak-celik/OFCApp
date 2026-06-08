@@ -17,6 +17,7 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_host_hint
+import ofcapp.composeapp.generated.resources.availability_host_start_prepare
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -43,7 +44,7 @@ fun HostStartFlowEntryCard(
             )
             PrimaryButton(
                 modifier = Modifier.fillMaxWidth(),
-                text = "Umfrage vorbereiten",
+                text = stringResource(Res.string.availability_host_start_prepare),
                 onClick = onStartSetup,
                 enabled = !isStartLoading,
             )

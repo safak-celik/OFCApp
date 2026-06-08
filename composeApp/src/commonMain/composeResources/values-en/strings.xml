@@ -26,6 +26,7 @@
     <string name="login_password_label">Password (6 digits)</string>
     <string name="login_locked_seconds">Password field locked: %1$d seconds remaining</string>
     <string name="login_submit">Log in</string>
+    <string name="login_club_label">Team</string>
     <string name="login_host_names_separator">or</string>
     <string name="login_non_host_contact_hint">You are not the host of your team. Please contact your team's host to receive your password: %1$s</string>
 
@@ -46,6 +47,7 @@
     <string name="poll_submit_success_title">Your ratings have been submitted successfully</string>
     <string name="poll_submit_wait_desc">The current poll runs for another %1$d seconds.</string>
     <string name="poll_submit_wait_button_cancel_voting">End Poll</string>
+    <string name="poll_submit_wait_view_results">View poll results</string>
     <string name="poll_host_mode_active">Host Mode Active</string>
     <string name="poll_host_description">As host you can start a poll. Participants will then rate each other and you keep track of the process.</string>
     <string name="poll_open_participant_selection">Select participants &amp; start round</string>
@@ -93,6 +95,12 @@
     <!-- Availability -->
     <string name="availability_title">Meeting Point</string>
     <string name="availability_host_hint">As host you start an internal team availability poll. The poll is automatically sent to all members via push notification.</string>
+    <string name="availability_host_start_prepare">Prepare poll</string>
+    <string name="availability_schedule_title">Schedule a poll for the following time</string>
+    <string name="availability_start_poll">Start poll</string>
+    <string name="availability_date_picker_title">Select a date</string>
+    <string name="availability_date_next_button">Next</string>
+    <string name="availability_time_summary_button">To summary</string>
     <string name="timepicker_screen_title">Time</string>
     <string name="date_picker_screen_title">Date</string>
     <string name="summary_screen_voting_availability_title">Summary</string>
@@ -165,6 +173,9 @@
     <string name="login_host_password_gate_submit">Unlock</string>
     <string name="login_host_password_gate_dismiss">Cancel</string>
     <string name="login_host_password_gate_error">Password is incorrect.</string>
+    <string name="host_password_player_count">%1$d players</string>
+    <string name="host_password_copy_copied">Copied</string>
+    <string name="host_password_copy_action">Copy password</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>

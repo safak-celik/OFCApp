@@ -61,6 +61,7 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.login.component.LoginDataLoadingAnimation
 import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.login_club_label
 import ofcapp.composeapp.generated.resources.login_host_names_separator
 import ofcapp.composeapp.generated.resources.login_locked_seconds
 import ofcapp.composeapp.generated.resources.login_non_host_contact_hint
@@ -137,7 +138,7 @@ fun LoginScreen(
                         viewModel.onEvent(LoginEvent.UpdateClubSearchQuery(it))
                         clubExpanded = true
                     },
-                    label = { Text("Mannschaft") },
+                    label = { Text(stringResource(Res.string.login_club_label)) },
                     shape = RoundedCornerShape(12.dp),
                     colors = TextFieldDefaults.colors(
                         focusedIndicatorColor = AppColors.PrimaryGreenDark,

@@ -33,6 +33,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.host_password_copy_action
+import ofcapp.composeapp.generated.resources.host_password_copy_copied
+import ofcapp.composeapp.generated.resources.host_password_player_count
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
@@ -62,7 +67,7 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = "${state.playerCount} Spieler",
+            text = stringResource(Res.string.host_password_player_count, state.playerCount),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -120,7 +125,9 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                         )
                         Icon(
                             imageVector = if (justCopied) Icons.Default.Check else Icons.Default.ContentCopy,
-                            contentDescription = if (justCopied) "Kopiert" else "Passwort kopieren",
+                            contentDescription = stringResource(
+                                if (justCopied) Res.string.host_password_copy_copied else Res.string.host_password_copy_action,
+                            ),
                             tint = if (justCopied) AppColors.SoftGreen else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(16.dp),
                         )

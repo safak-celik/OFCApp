@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.availability_time_summary_button
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,7 +57,7 @@ fun TimepickerScreen(
         Spacer(Modifier.weight(1f))
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = "Zur Zusammenfassung",
+            text = stringResource(Res.string.availability_time_summary_button),
             onClick = {
                 onTimeChanged(timePickerState.hour, timePickerState.minute)
                 onNavigateToSummaryScreen()

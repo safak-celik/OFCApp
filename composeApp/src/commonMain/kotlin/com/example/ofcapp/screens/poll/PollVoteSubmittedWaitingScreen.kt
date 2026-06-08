@@ -22,6 +22,7 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.poll_submit_success_title
 import ofcapp.composeapp.generated.resources.poll_submit_wait_button_cancel_voting
 import ofcapp.composeapp.generated.resources.poll_submit_wait_desc
+import ofcapp.composeapp.generated.resources.poll_submit_wait_view_results
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -59,7 +60,7 @@ fun PollVoteSubmittedWaitingScreen(
         Spacer(modifier = Modifier.weight(1f))
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
-            text = "Umfrageergebnisse einsehen",
+            text = stringResource(Res.string.poll_submit_wait_view_results),
             onClick = { onNavigationToSummaryClick() },
         )
         if (isHostUser) {
