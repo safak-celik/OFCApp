@@ -80,10 +80,14 @@ fun PlayerSummaryBar(
             .fillMaxWidth()
             .padding(vertical = DimensionsImplementation.spacing.spacing3XS)
             .clickable(onClick = onClick),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
-        border = if (isHighlighted) BorderStroke(2.dp, barColor) else null,
+        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
+        border = if (isHighlighted) {
+            BorderStroke(2.dp, barColor)
+        } else {
+            BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+        },
     ) {
         Column(
             modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),

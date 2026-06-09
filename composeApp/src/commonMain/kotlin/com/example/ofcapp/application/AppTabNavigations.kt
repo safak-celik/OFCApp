@@ -33,8 +33,6 @@ import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.home.HomeViewModel
-import com.example.ofcapp.screens.home.hostpasswordoverview.HostPasswordOverviewScreen
-import com.example.ofcapp.screens.home.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
 import com.example.ofcapp.screens.poll.PollScreen
@@ -45,6 +43,8 @@ import com.example.ofcapp.screens.poll.playeroftheday.PotdVoteScreen
 import com.example.ofcapp.screens.profile.ProfileScreen
 import com.example.ofcapp.screens.profile.ProfileSettingsEvent
 import com.example.ofcapp.screens.profile.ProfileSettingsViewModel
+import com.example.ofcapp.screens.profile.hostpasswordoverview.HostPasswordOverviewScreen
+import com.example.ofcapp.screens.profile.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen

@@ -1,6 +1,7 @@
-package com.example.ofcapp.screens.home.hostpasswordoverview
+package com.example.ofcapp.screens.profile.hostpasswordoverview
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -120,7 +121,7 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
         LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS),
         ) {
             items(filteredPlayerPasswords, key = { it.playerName }) { item ->
@@ -134,7 +135,12 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                             } else {
                                 MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                             },
-                            shape = RoundedCornerShape(8.dp),
+                            shape = RoundedCornerShape(12.dp),
+                        )
+                        .border(
+                            width = 1.dp,
+                            color = if (justCopied) AppColors.SoftGreen else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                            shape = RoundedCornerShape(12.dp),
                         )
                         .clickable {
                             clipboardManager.setText(AnnotatedString(item.password))
@@ -142,7 +148,7 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                         }
                         .padding(
                             horizontal = DimensionsImplementation.spacing.spacingS,
-                            vertical = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingS,
                         ),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,

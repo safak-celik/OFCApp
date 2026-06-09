@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.home.hostpasswordoverview
+package com.example.ofcapp.screens.profile.hostpasswordoverview
 
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel

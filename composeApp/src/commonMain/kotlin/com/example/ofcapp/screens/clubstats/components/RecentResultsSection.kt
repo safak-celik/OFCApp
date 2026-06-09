@@ -1,6 +1,7 @@
 package com.example.ofcapp.screens.clubstats.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -119,9 +120,11 @@ fun RecentResultsSection(
     }
 
     Surface(
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+        modifier = Modifier.fillMaxWidth()
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             results.take(5).forEachIndexed { _, score ->

@@ -14,11 +14,11 @@ import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.screens.home.HomeViewModel
-import com.example.ofcapp.screens.home.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.screens.profile.ProfileSettingsViewModel
+import com.example.ofcapp.screens.profile.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel

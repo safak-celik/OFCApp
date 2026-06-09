@@ -1,5 +1,6 @@
 package com.example.ofcapp.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 
 @Composable
@@ -26,10 +28,12 @@ fun StatsCard(
     icon: @Composable (() -> Unit)? = null,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+        modifier = modifier
+            .fillMaxWidth()
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
     ) {
         Column(
             modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),

@@ -1,5 +1,6 @@
 package com.example.ofcapp.screens.availability.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.availability.formatScheduledTimeForDisplay
@@ -46,10 +48,11 @@ fun ActiveAvailabilityCard(
     val isUiLocked = hasUserVoted || isVoteLoading
 
     Surface(
-        modifier = Modifier.fillMaxWidth().padding(top = DimensionsImplementation.spacing.spacingXS),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+        modifier = Modifier.fillMaxWidth().padding(top = DimensionsImplementation.spacing.spacingXS)
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
     ) {
         Column(
             modifier = Modifier

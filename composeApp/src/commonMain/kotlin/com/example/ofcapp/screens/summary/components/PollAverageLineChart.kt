@@ -138,7 +138,7 @@ fun PollAverageLineChart(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
             color = chartSurfaceColor,
-            shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+            shadowElevation = DimensionsImplementation.spacing.spacing4XS,
         ) {
             Column {
                 Box(

@@ -141,7 +141,7 @@ private fun FeedbackDialogContent(
             ),
             shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
             color = MaterialTheme.colorScheme.surface,
-            shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+            shadowElevation = DimensionsImplementation.spacing.spacing4XS,
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(10.dp),
@@ -189,7 +189,7 @@ private fun FeedbackRatingQuestion(
         ),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(10.dp),

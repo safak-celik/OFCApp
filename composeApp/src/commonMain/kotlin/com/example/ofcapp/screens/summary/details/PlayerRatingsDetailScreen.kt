@@ -1,5 +1,6 @@
 package com.example.ofcapp.screens.summary.details
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -213,10 +214,13 @@ fun StatCard(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth().fillMaxHeight(),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
+        modifier = modifier
+            .fillMaxWidth()
+            .fillMaxHeight()
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
         color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing3XS,
+        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
     ) {
         Column(Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
             Text(
