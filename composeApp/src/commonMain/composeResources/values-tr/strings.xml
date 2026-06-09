@@ -10,6 +10,7 @@
     <string name="nav_tab_summary">Özet</string>
     <string name="nav_tab_club_stats">Kulüp İstatistikleri</string>
     <string name="nav_tab_availability">Maç Günü</string>
+    <string name="nav_tab_profile">Profil</string>
 
     <!-- Common -->
     <string name="common_all">Tümü</string>
@@ -190,11 +191,22 @@
     <string name="host_password_copy_action">Şifreyi kopyala</string>
     <string name="host_password_overview_hint">Host olarak burada takım üyelerinin şifrelerini kopyalayıp onlara gönderebilirsin.</string>
 
+    <!-- Profile -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_analytics_title">Google Analytics</string>
+    <string name="profile_analytics_description">Anonim kullanım analizini aç veya kapat.</string>
+    <string name="profile_dark_mode_title">Karanlık Mod</string>
+    <string name="profile_dark_mode_description">Uygulamanın sistemi izlemesini ya da her zaman açık/koyu kalmasını seç.</string>
+    <string name="profile_theme_mode_system">Sistem</string>
+    <string name="profile_theme_mode_light">Açık</string>
+    <string name="profile_theme_mode_dark">Koyu</string>
+
     <!-- Accessibility -->
     <string name="a11y_home">Ana Sayfa</string>
     <string name="a11y_summary">Özet</string>
     <string name="a11y_ofc">OFC</string>
     <string name="a11y_availability">Müsaitlik</string>
+    <string name="a11y_profile">Profil</string>
     <string name="a11y_selected">Seçildi</string>
 
     <!-- Onboarding / App Tour -->

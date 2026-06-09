@@ -10,6 +10,7 @@
     <string name="nav_tab_summary">Summary</string>
     <string name="nav_tab_club_stats">Club Stats</string>
     <string name="nav_tab_availability">Spieltag</string>
+    <string name="nav_tab_profile">Profil</string>
 
     <!-- Common -->
     <string name="common_all">Alle</string>
@@ -191,11 +192,22 @@
     <string name="host_password_copy_action">Passwort kopieren</string>
     <string name="host_password_overview_hint">Hier kannst du als Host die Passwörter deiner Teammitglieder kopieren und an sie verschicken.</string>
 
+    <!-- Profile -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_analytics_title">Google Analytics</string>
+    <string name="profile_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
+    <string name="profile_dark_mode_title">Dark Mode</string>
+    <string name="profile_dark_mode_description">Wähle, ob die App dem System folgt oder immer hell/dunkel angezeigt wird.</string>
+    <string name="profile_theme_mode_system">System</string>
+    <string name="profile_theme_mode_light">Light</string>
+    <string name="profile_theme_mode_dark">Dark</string>
+
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>
     <string name="a11y_summary">Summary</string>
     <string name="a11y_ofc">OFC</string>
     <string name="a11y_availability">Verfuegbarkeit</string>
+    <string name="a11y_profile">Profil</string>
     <string name="a11y_selected">Ausgewählt</string>
 
     <!-- Onboarding / App Tour -->

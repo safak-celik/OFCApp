@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
@@ -16,10 +17,12 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.a11y_availability
 import ofcapp.composeapp.generated.resources.a11y_home
 import ofcapp.composeapp.generated.resources.a11y_ofc
+import ofcapp.composeapp.generated.resources.a11y_profile
 import ofcapp.composeapp.generated.resources.a11y_summary
 import ofcapp.composeapp.generated.resources.nav_tab_availability
 import ofcapp.composeapp.generated.resources.nav_tab_club_stats
 import ofcapp.composeapp.generated.resources.nav_tab_home
+import ofcapp.composeapp.generated.resources.nav_tab_profile
 import ofcapp.composeapp.generated.resources.nav_tab_summary
 import org.jetbrains.compose.resources.StringResource
 
@@ -76,6 +79,9 @@ data object ClubStatsRoute : AppRoute
 @Serializable
 data class OtisProClubPlayerDetailRoute(val playerName: String) : AppRoute
 
+@Serializable
+data object ProfileRoute : AppRoute
+
 val appNav3Config =
     SavedStateConfiguration {
         serializersModule =
@@ -97,6 +103,7 @@ val appNav3Config =
                     subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
                     subclass(ClubStatsRoute::class, ClubStatsRoute.serializer())
                     subclass(OtisProClubPlayerDetailRoute::class, OtisProClubPlayerDetailRoute.serializer())
+                    subclass(ProfileRoute::class, ProfileRoute.serializer())
                 }
             }
     }
@@ -113,5 +120,8 @@ enum class AppTab(val labelRes: StringResource, val contentDescriptionRes: Strin
     }),
     OTIS(Res.string.nav_tab_club_stats, Res.string.a11y_ofc, { desc ->
         Icon(Icons.Default.SportsSoccer, contentDescription = desc)
+    }),
+    PROFILE(Res.string.nav_tab_profile, Res.string.a11y_profile, { desc ->
+        Icon(Icons.Default.Person, contentDescription = desc)
     }),
 }

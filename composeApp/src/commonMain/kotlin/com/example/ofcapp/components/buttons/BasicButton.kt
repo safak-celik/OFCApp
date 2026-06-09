@@ -11,7 +11,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +35,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.isAppInDarkTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -81,7 +81,7 @@ fun InteractionSource.collectPressedAsState(delay: Duration = 150.milliseconds):
                 if (interaction is PressInteraction.Press) {
                     pressed.value = true
                 } else if (interaction is PressInteraction) {
-                    delay(delay.inWholeMilliseconds)
+                    delay(delay.inWholeMilliseconds.milliseconds)
                     pressed.value = false
                 }
             }
@@ -148,7 +148,7 @@ internal fun BasicButton(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectPressedAsState()
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
 
     val scale by animateFloatAsState(
         targetValue = if (pressed) 0.98f else 1f,

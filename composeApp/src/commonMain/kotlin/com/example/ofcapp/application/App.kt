@@ -3,9 +3,11 @@ package com.example.ofcapp.application
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,6 +41,10 @@ import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.screens.profile.ProfileScreen
+import com.example.ofcapp.screens.profile.ProfileSettingsEvent
+import com.example.ofcapp.screens.profile.ProfileSettingsViewModel
+import com.example.ofcapp.screens.profile.ProfileThemeMode
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.utils.AppTheme
 import com.example.ofcapp.utils.rememberKoinGet
@@ -52,6 +58,7 @@ import ofcapp.composeapp.generated.resources.poll_participant_selection_title
 import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.potd_participants_title
 import ofcapp.composeapp.generated.resources.potd_title
+import ofcapp.composeapp.generated.resources.profile_title
 import ofcapp.composeapp.generated.resources.summary_screen_voting_availability_title
 import ofcapp.composeapp.generated.resources.summary_title
 import ofcapp.composeapp.generated.resources.timepicker_screen_title
@@ -59,7 +66,16 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun App(openAvailabilitySignal: Int = 0) {
-    AppTheme {
+    val profileSettingsViewModel: ProfileSettingsViewModel = rememberKoinGet()
+    val profileSettingsState = profileSettingsViewModel.state
+    val resolvedDarkTheme =
+        when (profileSettingsState.themeMode) {
+            ProfileThemeMode.SYSTEM -> isSystemInDarkTheme()
+            ProfileThemeMode.LIGHT -> false
+            ProfileThemeMode.DARK -> true
+        }
+
+    AppTheme(darkTheme = resolvedDarkTheme) {
         val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
         val appConfigState = appConfigViewModel.state
 
@@ -80,7 +96,10 @@ fun App(openAvailabilitySignal: Int = 0) {
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
-            AppMainContent(openAvailabilitySignal = openAvailabilitySignal)
+            AppMainContent(
+                openAvailabilitySignal = openAvailabilitySignal,
+                profileSettingsViewModel = profileSettingsViewModel,
+            )
 
             if (!appConfigState.isAppActive) {
                 AppDisabledOverlay()
@@ -90,7 +109,10 @@ fun App(openAvailabilitySignal: Int = 0) {
 }
 
 @Composable
-private fun AppMainContent(openAvailabilitySignal: Int = 0) {
+private fun AppMainContent(
+    openAvailabilitySignal: Int = 0,
+    profileSettingsViewModel: ProfileSettingsViewModel,
+) {
     val tourViewModel: AppTourViewModel = rememberKoinGet()
     val tourState = tourViewModel.state
     val privacyConsentViewModel: PrivacyConsentViewModel = rememberKoinGet()
@@ -140,6 +162,8 @@ private fun AppMainContent(openAvailabilitySignal: Int = 0) {
             MainTabs(
                 loginViewModel = loginViewModel,
                 openAvailabilitySignal = openAvailabilitySignal,
+                privacyConsentViewModel = privacyConsentViewModel,
+                profileSettingsViewModel = profileSettingsViewModel,
             )
         }
     }
@@ -182,6 +206,8 @@ private fun AppDisabledOverlay() {
 private fun MainTabs(
     loginViewModel: LoginViewModel,
     openAvailabilitySignal: Int = 0,
+    privacyConsentViewModel: PrivacyConsentViewModel,
+    profileSettingsViewModel: ProfileSettingsViewModel,
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = rememberKoinGet()
@@ -190,6 +216,8 @@ private fun MainTabs(
     val availabilityViewModel: AvailabilityViewModel = rememberKoinGet()
     val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
     val feedbackState = feedbackScreenViewModel.state
+    val privacyConsentState = privacyConsentViewModel.state
+    val profileSettingsState = profileSettingsViewModel.state
 
     val availabilityState = availabilityViewModel.state
     val hasPendingAvailabilityVote =
@@ -199,6 +227,7 @@ private fun MainTabs(
     val summaryBackStack = rememberNavBackStack(appNav3Config, SummaryScreenRoute)
     val clubStatsBackStack = rememberNavBackStack(appNav3Config, ClubStatsRoute)
     val availabilityBackStack = rememberNavBackStack(appNav3Config, AvailabilityScreenRoute)
+    val profileBackStack = rememberNavBackStack(appNav3Config, ProfileRoute)
 
     val selectedBackStack =
         when (selectedTabIndex) {
@@ -206,6 +235,7 @@ private fun MainTabs(
             1 -> summaryBackStack
             2 -> availabilityBackStack
             3 -> clubStatsBackStack
+            4 -> profileBackStack
             else -> homeBackStack
         }
 
@@ -236,6 +266,7 @@ private fun MainTabs(
             AvailabilityTimePickerRoute -> stringResource(Res.string.timepicker_screen_title)
             AvailabilitySummaryRoute -> stringResource(Res.string.summary_screen_voting_availability_title)
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
+            ProfileRoute -> stringResource(Res.string.profile_title)
             null -> ""
         }
 
@@ -246,6 +277,7 @@ private fun MainTabs(
                 1 -> SummaryScreenRoute
                 2 -> AvailabilityScreenRoute
                 3 -> ClubStatsRoute
+                4 -> ProfileRoute
                 else -> return
             }
 
@@ -255,6 +287,7 @@ private fun MainTabs(
                 1 -> summaryBackStack
                 2 -> availabilityBackStack
                 3 -> clubStatsBackStack
+                4 -> profileBackStack
                 else -> return
             }
 
@@ -343,6 +376,26 @@ private fun MainTabs(
                     backStack = clubStatsBackStack,
                     rootPadding = rootPadding,
                 )
+
+            4 ->
+                AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+                    ProfileScreen(
+                        isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
+                        selectedThemeMode = profileSettingsState.themeMode,
+                        onAnalyticsChanged = { enabled ->
+                            privacyConsentViewModel.onEvent(
+                                if (enabled) {
+                                    PrivacyConsentEvent.AcceptAnalytics
+                                } else {
+                                    PrivacyConsentEvent.DeclineAnalytics
+                                },
+                            )
+                        },
+                        onThemeModeChanged = { mode ->
+                            profileSettingsViewModel.onEvent(ProfileSettingsEvent.SetThemeMode(mode))
+                        },
+                    )
+                }
         }
     }
 }
