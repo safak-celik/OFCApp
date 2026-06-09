@@ -6,8 +6,15 @@ import dev.gitlive.firebase.analytics.analytics
 object AnalyticsManager {
     private const val SCREEN_VIEW_EVENT = "screen_view"
     private const val SCREEN_NAME_PARAM = "screen_name"
+    private var isTrackingEnabled: Boolean = false
+
+    fun setTrackingEnabled(enabled: Boolean) {
+        isTrackingEnabled = enabled
+    }
 
     fun logScreen(screenName: String) {
+        if (!isTrackingEnabled) return
+
         val normalizedScreenName = screenName.trim()
         if (normalizedScreenName.isEmpty()) return
 
@@ -21,6 +28,8 @@ object AnalyticsManager {
         eventName: String,
         params: Map<String, Any>? = null,
     ) {
+        if (!isTrackingEnabled) return
+
         val normalizedEventName = eventName.trim()
         if (normalizedEventName.isEmpty()) return
 

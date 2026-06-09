@@ -210,6 +210,20 @@
     <string name="onboarding_button_next">Weiter</string>
     <string name="onboarding_button_to_login">Zum Login</string>
 
+    <!-- Privacy Consent -->
+    <string name="privacy_consent_title">Nutzung von Google Analytics</string>
+    <string name="privacy_consent_intro_text">Um unsere App kontinuierlich zu optimieren, Abstürze zu analysieren und das allgemeine Nutzererlebnis zu verbessern, verwenden wir mit deiner ausdrücklichen Zustimmung das Analysetool Google Analytics for Firebase, einen Dienst der Google Ireland Limited.</string>
+    <string name="privacy_consent_headline_what">Welche Daten werden erfasst?</string>
+    <string name="privacy_consent_item_interactions">Interaktionen: Anonymisierte Nutzungsdaten, wie z. B. welche Bildschirme aufgerufen werden oder welche Buttons häufig genutzt werden.</string>
+    <string name="privacy_consent_item_device">Gerätedaten: Allgemeine technische Informationen wie das verwendete Betriebssystem, Gerätemodelle und App-Versionen.</string>
+    <string name="privacy_consent_item_performance">Leistungsdaten: Dauer von App-Sitzungen und eventuelle Fehlerberichte.</string>
+    <string name="privacy_consent_headline_privacy">Schutz deiner Privatsphäre:</string>
+    <string name="privacy_consent_privacy_text">Wir nutzen diese Daten ausschließlich zur statistischen Auswertung und zur technischen Verbesserung der App. Es werden keine personenbezogenen Daten erfasst, die dich direkt identifizieren (wie z. B. dein Klarname oder deine E-Mail-Adresse). Die erhobenen Daten werden nicht für personalisierte Werbung genutzt.</string>
+    <string name="privacy_consent_headline_legal">Rechtsgrundlage:</string>
+    <string name="privacy_consent_legal_text">Die Verarbeitung dieser Daten erfolgt nur, wenn du uns beim Start der App deine einmalige Einwilligung dazu erteilt hast (gemäß Art. 6 Abs. 1 lit. a DSGVO).</string>
+    <string name="privacy_consent_accept">Zustimmen</string>
+    <string name="privacy_consent_decline">Ablehnen</string>
+
     <!-- Preview -->
     <string name="preview_primary_button">Primary Button</string>
 </resources>

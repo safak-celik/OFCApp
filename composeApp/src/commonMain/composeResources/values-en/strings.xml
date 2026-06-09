@@ -209,6 +209,20 @@
     <string name="onboarding_button_next">Next</string>
     <string name="onboarding_button_to_login">Go to Login</string>
 
+    <!-- Privacy Consent -->
+    <string name="privacy_consent_title">Use of Google Analytics</string>
+    <string name="privacy_consent_intro_text">To continuously improve our app, analyse crashes and enhance the overall user experience, we use the analytics tool Google Analytics for Firebase with your explicit consent, a service provided by Google Ireland Limited.</string>
+    <string name="privacy_consent_headline_what">What data is collected?</string>
+    <string name="privacy_consent_item_interactions">Interactions: Anonymised usage data, such as which screens are visited or which buttons are used frequently.</string>
+    <string name="privacy_consent_item_device">Device data: General technical information such as the operating system used, device models, and app versions.</string>
+    <string name="privacy_consent_item_performance">Performance data: Duration of app sessions and any error reports.</string>
+    <string name="privacy_consent_headline_privacy">Protecting your privacy:</string>
+    <string name="privacy_consent_privacy_text">We use this data exclusively for statistical analysis and technical improvement of the app. No personal data that directly identifies you (such as your full name or email address) is collected. The collected data is not used for personalised advertising.</string>
+    <string name="privacy_consent_headline_legal">Legal basis:</string>
+    <string name="privacy_consent_legal_text">This data is only processed if you have given us your one-time consent when launching the app (pursuant to Art. 6(1)(a) GDPR).</string>
+    <string name="privacy_consent_accept">Accept</string>
+    <string name="privacy_consent_decline">Decline</string>
+
     <!-- Preview -->
     <string name="preview_primary_button">Primary Button</string>
 </resources>
