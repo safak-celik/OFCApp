@@ -2,8 +2,10 @@ package com.example.ofcapp.screens.onboarding.googleanalytics
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -71,100 +73,105 @@ fun PrivacyConsentSheet(
         tonalElevation = 32.dp,
         dragHandle = null,
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(sheetBackgroundColor)
-                .verticalScroll(rememberScrollState())
-                .padding(all = DimensionsImplementation.spacing.spacingM)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // Titel
-            Text(
-                text = stringResource(Res.string.privacy_consent_title),
-                style = AppTextStyles.titleMediumBold(),
-                textAlign = TextAlign.Center,
-            )
-            HorizontalDivider()
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+            val maxSheetHeight = maxHeight * 0.8f
 
-            Text(
-                style = AppTextStyles.bodySmall(),
-                textAlign = TextAlign.Center,
-                text = stringResource(Res.string.privacy_consent_intro_text),
-            )
-            // Abschnitt: Welche Daten werden erfasst?
             Column(
-                Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = maxSheetHeight)
+                    .background(sheetBackgroundColor)
+                    .verticalScroll(rememberScrollState())
+                    .padding(all = DimensionsImplementation.spacing.spacingM)
+                    .navigationBarsPadding(),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                // Titel
                 Text(
-                    text = stringResource(Res.string.privacy_consent_headline_what),
-                    style = AppTextStyles.bodyMediumSemiBold(),
+                    text = stringResource(Res.string.privacy_consent_title),
+                    style = AppTextStyles.titleMediumBold(),
                     textAlign = TextAlign.Center,
                 )
-                Text(
-                    text = stringResource(Res.string.privacy_consent_item_interactions),
-                    textAlign = TextAlign.Center,
-                    style = AppTextStyles.bodySmall(),
-                )
-                Text(
-                    text = stringResource(Res.string.privacy_consent_item_device),
-                    textAlign = TextAlign.Center,
-                    style = AppTextStyles.bodySmall(),
-                )
-                Text(
-                    text = stringResource(Res.string.privacy_consent_item_performance),
-                    textAlign = TextAlign.Center,
-                    style = AppTextStyles.bodySmall(),
-                )
-            }
-            // Abschnitt: Schutz deiner Privatsphäre
-            Column(
-                Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = stringResource(Res.string.privacy_consent_headline_privacy),
-                    style = AppTextStyles.bodyMediumSemiBold(),
-                )
-                Text(
-                    text = stringResource(Res.string.privacy_consent_privacy_text),
-                    textAlign = TextAlign.Center,
-                    style = AppTextStyles.bodySmall(),
-                )
-            }
+                HorizontalDivider()
 
-            // Abschnitt: Rechtsgrundlage
-            Column(
-                Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
                 Text(
-                    text = stringResource(Res.string.privacy_consent_headline_legal),
-                    style = AppTextStyles.bodyMediumSemiBold(),
-                )
-                Text(
-                    text = stringResource(Res.string.privacy_consent_legal_text),
-                    textAlign = TextAlign.Center,
                     style = AppTextStyles.bodySmall(),
+                    textAlign = TextAlign.Center,
+                    text = stringResource(Res.string.privacy_consent_intro_text),
+                )
+                // Abschnitt: Welche Daten werden erfasst?
+                Column(
+                    Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.privacy_consent_headline_what),
+                        style = AppTextStyles.bodyMediumSemiBold(),
+                        textAlign = TextAlign.Center,
+                    )
+                    Text(
+                        text = stringResource(Res.string.privacy_consent_item_interactions),
+                        textAlign = TextAlign.Center,
+                        style = AppTextStyles.bodySmall(),
+                    )
+                    Text(
+                        text = stringResource(Res.string.privacy_consent_item_device),
+                        textAlign = TextAlign.Center,
+                        style = AppTextStyles.bodySmall(),
+                    )
+                    Text(
+                        text = stringResource(Res.string.privacy_consent_item_performance),
+                        textAlign = TextAlign.Center,
+                        style = AppTextStyles.bodySmall(),
+                    )
+                }
+                // Abschnitt: Schutz deiner Privatsphäre
+                Column(
+                    Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.privacy_consent_headline_privacy),
+                        style = AppTextStyles.bodyMediumSemiBold(),
+                    )
+                    Text(
+                        text = stringResource(Res.string.privacy_consent_privacy_text),
+                        textAlign = TextAlign.Center,
+                        style = AppTextStyles.bodySmall(),
+                    )
+                }
+
+                // Abschnitt: Rechtsgrundlage
+                Column(
+                    Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = stringResource(Res.string.privacy_consent_headline_legal),
+                        style = AppTextStyles.bodyMediumSemiBold(),
+                    )
+                    Text(
+                        text = stringResource(Res.string.privacy_consent_legal_text),
+                        textAlign = TextAlign.Center,
+                        style = AppTextStyles.bodySmall(),
+                    )
+                }
+                // Buttons
+                PrimaryButton(
+                    text = stringResource(Res.string.privacy_consent_accept),
+                    onClick = { dismissWith(onAccept) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                SecondaryButton(
+                    text = stringResource(Res.string.privacy_consent_decline),
+                    onClick = { dismissWith(onDecline) },
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
-            // Buttons
-            PrimaryButton(
-                text = stringResource(Res.string.privacy_consent_accept),
-                onClick = { dismissWith(onAccept) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            SecondaryButton(
-                text = stringResource(Res.string.privacy_consent_decline),
-                onClick = { dismissWith(onDecline) },
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
 }

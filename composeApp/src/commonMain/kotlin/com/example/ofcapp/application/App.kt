@@ -7,7 +7,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -41,8 +40,6 @@ import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.screens.profile.ProfileScreen
-import com.example.ofcapp.screens.profile.ProfileSettingsEvent
 import com.example.ofcapp.screens.profile.ProfileSettingsViewModel
 import com.example.ofcapp.screens.profile.ProfileThemeMode
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
@@ -219,8 +216,6 @@ private fun MainTabs(
     val availabilityViewModel: AvailabilityViewModel = rememberKoinGet()
     val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
     val feedbackState = feedbackScreenViewModel.state
-    val privacyConsentState = privacyConsentViewModel.state
-    val profileSettingsState = profileSettingsViewModel.state
 
     val availabilityState = availabilityViewModel.state
     val hasPendingAvailabilityVote =
@@ -381,24 +376,13 @@ private fun MainTabs(
                 )
 
             4 ->
-                AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
-                    ProfileScreen(
-                        isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
-                        selectedThemeMode = profileSettingsState.themeMode,
-                        onAnalyticsChanged = { enabled ->
-                            privacyConsentViewModel.onEvent(
-                                if (enabled) {
-                                    PrivacyConsentEvent.AcceptAnalytics
-                                } else {
-                                    PrivacyConsentEvent.DeclineAnalytics
-                                },
-                            )
-                        },
-                        onThemeModeChanged = { mode ->
-                            profileSettingsViewModel.onEvent(ProfileSettingsEvent.SetThemeMode(mode))
-                        },
-                    )
-                }
+                ProfileTabNavigation(
+                    backStack = profileBackStack,
+                    loginViewModel = loginViewModel,
+                    profileSettingsViewModel = profileSettingsViewModel,
+                    privacyConsentViewModel = privacyConsentViewModel,
+                    rootPadding = rootPadding,
+                )
         }
     }
 }

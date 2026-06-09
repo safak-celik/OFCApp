@@ -42,6 +42,9 @@ import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdParticipantSelectionScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdVoteScreen
+import com.example.ofcapp.screens.profile.ProfileScreen
+import com.example.ofcapp.screens.profile.ProfileSettingsEvent
+import com.example.ofcapp.screens.profile.ProfileSettingsViewModel
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
@@ -81,7 +84,6 @@ fun HomeTabNavigation(
                     potdViewModel = potdViewModel,
                     viewModel = homeViewModel,
                     onNavigatePollVoteSubmittedWaiting = { backStack.add(PollVoteSubmittedWaitingScreenRoute) },
-                    onNavigateToHostPasswordOverview = { backStack.add(HostPasswordOverviewRoute) },
                 )
             }
             entry<PollVoteSubmittedWaitingScreenRoute> {
@@ -290,6 +292,69 @@ fun ClubStatsTabNavigation(
                 val detailViewModel: PlayerDetailViewModel = rememberKoinGet(route.playerName)
                 ClubPlayerDetailScreen(
                     viewModel = detailViewModel,
+                )
+            }
+        }
+
+    val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
+
+    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        NavDisplay(
+            entries = entries,
+            modifier = Modifier.fillMaxSize(),
+            onBack = { backStack.removeLastOrNull() },
+            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
+            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
+        )
+    }
+}
+
+@Composable
+fun ProfileTabNavigation(
+    backStack: NavBackStack<NavKey>,
+    loginViewModel: LoginViewModel,
+    profileSettingsViewModel: ProfileSettingsViewModel,
+    privacyConsentViewModel: com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel,
+    rootPadding: PaddingValues,
+) {
+    val loginState = loginViewModel.state
+    val profileSettingsState = profileSettingsViewModel.state
+    val privacyConsentState = privacyConsentViewModel.state
+
+    val decorators =
+        listOf<NavEntryDecorator<NavKey>>(
+            rememberSaveableStateHolderNavEntryDecorator(),
+        )
+
+    val entryProvider =
+        entryProvider<NavKey> {
+            entry<ProfileRoute> {
+                ProfileScreen(
+                    isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
+                    selectedThemeMode = profileSettingsState.themeMode,
+                    onAnalyticsChanged = { enabled ->
+                        privacyConsentViewModel.onEvent(
+                            if (enabled) {
+                                com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent.AcceptAnalytics
+                            } else {
+                                com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent.DeclineAnalytics
+                            },
+                        )
+                    },
+                    onThemeModeChanged = { mode ->
+                        profileSettingsViewModel.onEvent(ProfileSettingsEvent.SetThemeMode(mode))
+                    },
+                    onNavigateToHostPasswordOverview = { backStack.add(HostPasswordOverviewRoute) },
+                )
+            }
+
+            entry<HostPasswordOverviewRoute> {
+                val hostPasswordOverviewViewModel: HostPasswordOverviewViewModel = rememberKoinGet(
+                    loginState.selectedClubKey,
+                    loginState.players,
+                )
+                HostPasswordOverviewScreen(
+                    viewModel = hostPasswordOverviewViewModel,
                 )
             }
         }

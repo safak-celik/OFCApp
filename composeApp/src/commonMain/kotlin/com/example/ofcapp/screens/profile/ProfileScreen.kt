@@ -6,12 +6,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
@@ -26,8 +29,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import ofcapp.composeapp.generated.resources.Res
@@ -38,6 +44,7 @@ import ofcapp.composeapp.generated.resources.profile_dark_mode_title
 import ofcapp.composeapp.generated.resources.profile_theme_mode_dark
 import ofcapp.composeapp.generated.resources.profile_theme_mode_light
 import ofcapp.composeapp.generated.resources.profile_theme_mode_system
+import ofcapp.composeapp.generated.resources.login_host_password_overview
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -46,11 +53,12 @@ fun ProfileScreen(
     selectedThemeMode: ProfileThemeMode,
     onAnalyticsChanged: (Boolean) -> Unit,
     onThemeModeChanged: (ProfileThemeMode) -> Unit,
+    onNavigateToHostPasswordOverview: () -> Unit = {},
 ) {
     var showAnalyticsConsentSheet by remember { mutableStateOf(false) }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 20.dp),
+        modifier = Modifier.fillMaxSize().padding(vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ProfileToggleItem(
@@ -68,6 +76,15 @@ fun ProfileScreen(
             selectedMode = selectedThemeMode,
             onModeChanged = onThemeModeChanged,
         )
+
+        if (LoginSessionStore.isCurrentUserHost) {
+            HorizontalDivider()
+
+            ProfileHostPasswordOverviewItem(
+                title = stringResource(Res.string.login_host_password_overview),
+                onClick = onNavigateToHostPasswordOverview,
+            )
+        }
     }
 
     if (showAnalyticsConsentSheet) {
@@ -111,12 +128,12 @@ private fun ProfileThemeModeItem(
         Box {
             Row(
                 modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp)
-                    .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
-                    .clickable { dropdownExpanded = true },
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp)
+                        .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 10.dp)
+                        .clickable { dropdownExpanded = true },
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -196,3 +213,50 @@ private fun ProfileToggleItem(
         )
     }
 }
+
+@Composable
+private fun ProfileHostPasswordOverviewItem(
+    title: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = "Als Host kannst du die Passwörter deiner Teamkollegen einsehen",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Preview
+@Composable
+fun ProfileHostPasswordOverviewItemPreview() {
+    ProfileHostPasswordOverviewItem(
+        title = "Passwort-Übersicht",
+        onClick = {},
+    )
+}
+

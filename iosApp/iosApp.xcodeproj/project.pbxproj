@@ -272,7 +272,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8.0;
+				MARKETING_VERSION = 1.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.safak-celik.ofcapp.OFCApp";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -371,7 +371,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.8.0;
+				MARKETING_VERSION = 1.9.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.safak-celik.ofcapp.OFCApp";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -413,7 +413,7 @@
 		};
 /* End XCRemoteSwiftPackageReference section */
 
-	/* Begin XCSwiftPackageProductDependency section */
+/* Begin XCSwiftPackageProductDependency section */
 		4264B4502FA4DB9100DB6049 /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4264B44F2FA4DB9100DB6049 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
@@ -439,7 +439,7 @@
 			package = 4264B44F2FA4DB9100DB6049 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAnalytics;
 		};
-	/* End XCSwiftPackageProductDependency section */
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 411BF1A5918ACFE14163AF7E /* Project object */;
 }
