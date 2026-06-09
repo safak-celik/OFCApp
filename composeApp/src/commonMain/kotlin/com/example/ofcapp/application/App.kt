@@ -22,6 +22,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.rememberNavBackStack
+import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
@@ -35,6 +36,9 @@ import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.onboarding.AppTourEvent
 import com.example.ofcapp.screens.onboarding.AppTourScreen
 import com.example.ofcapp.screens.onboarding.AppTourViewModel
+import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent
+import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
+import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.utils.AppTheme
 import com.example.ofcapp.utils.rememberKoinGet
@@ -89,12 +93,18 @@ fun App(openAvailabilitySignal: Int = 0) {
 private fun AppMainContent(openAvailabilitySignal: Int = 0) {
     val tourViewModel: AppTourViewModel = rememberKoinGet()
     val tourState = tourViewModel.state
+    val privacyConsentViewModel: PrivacyConsentViewModel = rememberKoinGet()
+    val privacyConsentState = privacyConsentViewModel.state
 
     val loginViewModel: LoginViewModel = rememberKoinGet()
     val loginState = loginViewModel.state
 
+    LaunchedEffect(privacyConsentState.isConsentResolved, privacyConsentState.isAnalyticsEnabled) {
+        AnalyticsManager.setTrackingEnabled(privacyConsentState.isConsentResolved && privacyConsentState.isAnalyticsEnabled)
+    }
+
     // Onboarding-Tour beim ersten Start anzeigen – VOR der Session-Prüfung,
-    // damit der Splash-Screen nicht stört.
+    // damit der Splash-Screen nicht stört. Hier kein Consent nötig.
     if (tourState.isFirstLaunch) {
         AppScreenContainer {
             AppTourScreen(
@@ -104,32 +114,43 @@ private fun AppMainContent(openAvailabilitySignal: Int = 0) {
         return
     }
 
-    if (!loginState.isSessionResolved) {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(stringResource(Res.string.app_session_loading))
+    // Haupt-Inhalt ohne frühe returns, damit das ConsentSheet stabil darunter liegen kann.
+    when {
+        !loginState.isSessionResolved -> {
+            Surface(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(stringResource(Res.string.app_session_loading))
+                }
             }
         }
-        return
-    }
 
-    if (!loginState.isLoggedIn) {
-        AppScreenContainer {
-            LoginScreen(
-                viewModel = loginViewModel,
-                onLoginSuccess = {},
+        !loginState.isLoggedIn -> {
+            AppScreenContainer {
+                LoginScreen(
+                    viewModel = loginViewModel,
+                    onLoginSuccess = {},
+                )
+            }
+        }
+
+        else -> {
+            MainTabs(
+                loginViewModel = loginViewModel,
+                openAvailabilitySignal = openAvailabilitySignal,
             )
         }
-        return
     }
 
-    MainTabs(
-        loginViewModel = loginViewModel,
-        openAvailabilitySignal = openAvailabilitySignal,
-    )
+    // ConsentSheet stabil nach dem Inhalts-Block – unabhängig von Login-Zustand sichtbar.
+    if (!privacyConsentState.isConsentResolved) {
+        PrivacyConsentSheet(
+            onAccept = { privacyConsentViewModel.onEvent(PrivacyConsentEvent.AcceptAnalytics) },
+            onDecline = { privacyConsentViewModel.onEvent(PrivacyConsentEvent.DeclineAnalytics) },
+        )
+    }
 }
 
 @Composable

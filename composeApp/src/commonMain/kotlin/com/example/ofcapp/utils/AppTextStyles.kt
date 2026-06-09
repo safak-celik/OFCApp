@@ -88,6 +88,9 @@ object AppTextStyles {
     fun bodyMedium(): TextStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Normal)
 
     @Composable
+    fun bodySmall(): TextStyle = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Normal)
+
+    @Composable
     fun bodyMediumSemiBold(): TextStyle = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
 
     // ─────────────────────────────────────────────
@@ -102,6 +105,9 @@ object AppTextStyles {
 
     @Composable
     fun labelSmall(): TextStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Normal)
+
+    @Composable
+    fun labelMedium(): TextStyle = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Normal)
 
     @Composable
     fun labelSmallBold(): TextStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)

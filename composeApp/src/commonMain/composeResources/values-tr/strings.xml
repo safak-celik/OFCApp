@@ -209,6 +209,20 @@
     <string name="onboarding_button_next">İleri</string>
     <string name="onboarding_button_to_login">Girişe Git</string>
 
+    <!-- Privacy Consent -->
+    <string name="privacy_consent_title">Google Analytics Kullanımı</string>
+    <string name="privacy_consent_intro_text">Uygulamayı sürekli olarak geliştirmek, çökmeleri analiz etmek ve genel kullanıcı deneyimini iyileştirmek için, açık rızanız ile Google Ireland Limited hizmetine ait Google Analytics for Firebase analytics aracını kullanıyoruz.</string>
+    <string name="privacy_consent_headline_what">Hangi veriler toplanıyor?</string>
+    <string name="privacy_consent_item_interactions">Etkileşimler: Hangi ekranların ziyaret edildiği veya hangi düğmelerin sıklıkla kullanıldığı gibi anonimleştirilmiş kullanım verileri.</string>
+    <string name="privacy_consent_item_device">Cihaz verileri: Kullanılan işletim sistemi, cihaz modelleri ve uygulama sürümleri gibi genel teknik bilgiler.</string>
+    <string name="privacy_consent_item_performance">Performans verileri: Uygulama oturumlarının süresi ve olası hata raporları.</string>
+    <string name="privacy_consent_headline_privacy">Gizliliğinin korunması:</string>
+    <string name="privacy_consent_privacy_text">Bu verileri yalnızca istatistiksel analiz ve uygulamanın teknik iyileştirmesi amacıyla kullanıyoruz. Seni doğrudan tanımlayan kişisel veriler (örneğin adın veya e-posta adresin) toplanmamaktadır. Toplanan veriler kişiselleştirilmiş reklamlarda kullanılmamaktadır.</string>
+    <string name="privacy_consent_headline_legal">Hukuki dayanak:</string>
+    <string name="privacy_consent_legal_text">Bu veriler yalnızca uygulamayı başlatırken bize tek seferlik onayını verdiğinde işlenir (GDPR Madde 6(1)(a) uyarınca).</string>
+    <string name="privacy_consent_accept">Kabul Et</string>
+    <string name="privacy_consent_decline">Reddet</string>
+
     <!-- Preview -->
     <string name="preview_primary_button">Birincil Düğme</string>
 </resources>

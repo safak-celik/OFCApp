@@ -51,7 +51,7 @@ fun BottomSheet(
         sheetState = bottomSheetState,
         containerColor = sheetBackgroundColor,
         tonalElevation = 32.dp,
-        scrimColor = Color.Black.copy(alpha = 0.32f),
+        scrimColor = Color.Black.copy(alpha = 0.5f),
         dragHandle = {
             Box(
                 modifier = Modifier
