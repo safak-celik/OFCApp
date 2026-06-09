@@ -23,17 +23,17 @@ actual fun SyncSystemBarAppearance(darkTheme: Boolean) {
 
         activity.enableEdgeToEdge(
             statusBarStyle =
-                if (darkTheme) {
-                    SystemBarStyle.dark(backgroundColorArgb)
-                } else {
-                    SystemBarStyle.light(backgroundColorArgb, backgroundColorArgb)
-                },
+            if (darkTheme) {
+                SystemBarStyle.dark(backgroundColorArgb)
+            } else {
+                SystemBarStyle.light(backgroundColorArgb, backgroundColorArgb)
+            },
             navigationBarStyle =
-                if (darkTheme) {
-                    SystemBarStyle.dark(backgroundColorArgb)
-                } else {
-                    SystemBarStyle.light(backgroundColorArgb, backgroundColorArgb)
-                },
+            if (darkTheme) {
+                SystemBarStyle.dark(backgroundColorArgb)
+            } else {
+                SystemBarStyle.light(backgroundColorArgb, backgroundColorArgb)
+            },
         )
     }
 }
@@ -43,6 +43,3 @@ private tailrec fun Context.findComponentActivity(): ComponentActivity? = when (
     is ContextWrapper -> baseContext.findComponentActivity()
     else -> null
 }
-
-
-

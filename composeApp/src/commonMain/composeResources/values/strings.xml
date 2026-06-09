@@ -198,9 +198,16 @@
     <string name="profile_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
     <string name="profile_dark_mode_title">Dark Mode</string>
     <string name="profile_dark_mode_description">Wähle, ob die App dem System folgt oder immer hell/dunkel angezeigt wird.</string>
+    <string name="profile_theme_card_title">App-Design</string>
+    <string name="profile_theme_card_description">Passe das App-Design nach deiner Wahl an.</string>
+    <string name="profile_theme_dialog_title">Theming anpassen</string>
     <string name="profile_theme_mode_system">System</string>
     <string name="profile_theme_mode_light">Light</string>
     <string name="profile_theme_mode_dark">Dark</string>
+    <string name="profile_theme_mode_system_description">Folgt automatisch den Einstellungen deines Geräts.</string>
+    <string name="profile_theme_mode_light_description">Die App bleibt immer im hellen Design.</string>
+    <string name="profile_theme_mode_dark_description">Die App bleibt immer im dunklen Design.</string>
+    <string name="profile_host_password_overview_description">Als Host kannst du die Passwörter deiner Teamkollegen einsehen.</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>

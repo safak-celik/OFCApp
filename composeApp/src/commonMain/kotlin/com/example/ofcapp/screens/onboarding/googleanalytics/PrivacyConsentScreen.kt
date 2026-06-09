@@ -33,14 +33,12 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.privacy_consent_accept
 import ofcapp.composeapp.generated.resources.privacy_consent_decline
 import ofcapp.composeapp.generated.resources.privacy_consent_headline_legal
-import ofcapp.composeapp.generated.resources.privacy_consent_headline_privacy
 import ofcapp.composeapp.generated.resources.privacy_consent_headline_what
 import ofcapp.composeapp.generated.resources.privacy_consent_intro_text
 import ofcapp.composeapp.generated.resources.privacy_consent_item_device
 import ofcapp.composeapp.generated.resources.privacy_consent_item_interactions
 import ofcapp.composeapp.generated.resources.privacy_consent_item_performance
 import ofcapp.composeapp.generated.resources.privacy_consent_legal_text
-import ofcapp.composeapp.generated.resources.privacy_consent_privacy_text
 import ofcapp.composeapp.generated.resources.privacy_consent_title
 import org.jetbrains.compose.resources.stringResource
 
@@ -123,22 +121,6 @@ fun PrivacyConsentSheet(
                     )
                     Text(
                         text = stringResource(Res.string.privacy_consent_item_performance),
-                        textAlign = TextAlign.Center,
-                        style = AppTextStyles.bodySmall(),
-                    )
-                }
-                // Abschnitt: Schutz deiner Privatsphäre
-                Column(
-                    Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = stringResource(Res.string.privacy_consent_headline_privacy),
-                        style = AppTextStyles.bodyMediumSemiBold(),
-                    )
-                    Text(
-                        text = stringResource(Res.string.privacy_consent_privacy_text),
                         textAlign = TextAlign.Center,
                         style = AppTextStyles.bodySmall(),
                     )
