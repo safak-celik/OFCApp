@@ -95,7 +95,7 @@ function normalizePlayerName(name) {
 
 function generatePasswordFor(playerName, clubKey) {
   const normalizedName = normalizePlayerName(playerName);
-  const seed = `${clubKey}|${normalizedName}`;
+  const seed = normalizedName;
   let raw = 7;
   for (const char of seed) {
     raw = ((raw * 31) + char.codePointAt(0)) & 0x7fffffff;

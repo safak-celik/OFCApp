@@ -11,8 +11,12 @@ struct ComposeView: UIViewControllerRepresentable {
 }
 
 struct ContentView: View {
+    @Environment(\.sizeCategory) private var sizeCategory
+
     var body: some View {
         ComposeView()
+            // Recreate the hosting controller when Dynamic Type changes.
+            .id(sizeCategory)
             .ignoresSafeArea()
     }
 }
