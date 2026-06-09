@@ -126,8 +126,9 @@ class FirebaseLoginRepository : LoginRepository {
     ): ClubDefinition? {
         if (playerName.isBlank()) return null
 
+        // Persistente Session soll auch dann wiederhergestellt werden, wenn die lokale
+        // Spielerliste beim Kaltstart noch nicht vom EA-Server geladen wurde.
         ClubCatalog.findByKey(sessionClubId)
-            ?.takeIf { club -> PlayerDirectory.isPlayerKnown(playerName, club.key) }
             ?.let { return it }
 
         return PlayerDirectory.findClubForPlayer(playerName)
