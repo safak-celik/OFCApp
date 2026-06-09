@@ -1,7 +1,6 @@
 package com.example.ofcapp.screens.availability.screens
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +31,7 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isIos
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_date_next_button
 import ofcapp.composeapp.generated.resources.availability_date_picker_title
@@ -47,7 +47,7 @@ fun DatePickerScreen(
 ) {
     val millisPerDay = 24L * 60L * 60L * 1000L
     val todayUtcStartMillis = remember { (Clock.System.now().toEpochMilliseconds() / millisPerDay) * millisPerDay }
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
     val accentColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreenLight
     val datePickerState =
         rememberDatePickerState(

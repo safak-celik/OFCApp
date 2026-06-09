@@ -1,7 +1,6 @@
 package com.example.ofcapp.screens.availability.screens
 
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_time_summary_button
 import org.jetbrains.compose.resources.stringResource
@@ -69,7 +69,7 @@ fun TimepickerScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TimePickerComponent(timePickerState: TimePickerState) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
     val accentColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreenLight
     Box(
         Modifier

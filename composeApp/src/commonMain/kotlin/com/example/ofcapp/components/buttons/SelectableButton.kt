@@ -3,7 +3,6 @@ package com.example.ofcapp.components.buttons
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.isAppInDarkTheme
 
 @Composable
 fun SelectableButton(
@@ -26,7 +26,7 @@ fun SelectableButton(
     text: String,
     onSelected: () -> Unit,
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
     val selectedColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreen
     val unselectedBackgroundColor = if (isDark) AppColors.NeutralCharcoal else Color.White
     val unselectedBorderColor = if (isDark) MaterialTheme.colorScheme.onSurface else Color.LightGray

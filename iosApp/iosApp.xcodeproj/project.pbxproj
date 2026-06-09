@@ -11,6 +11,7 @@
 		4264B4532FA4DB9100DB6049 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 4264B4522FA4DB9100DB6049 /* FirebaseFirestore */; };
 		7C4EAA90123B4E5600A1F101 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 7C4EAA8F123B4E5600A1F101 /* FirebaseMessaging */; };
 		B3A0D4F6E9C14B7A91A2D3E5 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = B3A0D4F5E9C14B7A91A2D3E5 /* FirebaseRemoteConfig */; };
+		D4E8F1A7B2C3D4E5F6A7B8C9 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = D4E8E0A6B1C2D3E4F5A6B7C8 /* FirebaseAnalytics */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -52,6 +53,7 @@
 				4264B4532FA4DB9100DB6049 /* FirebaseFirestore in Frameworks */,
 				7C4EAA90123B4E5600A1F101 /* FirebaseMessaging in Frameworks */,
 				B3A0D4F6E9C14B7A91A2D3E5 /* FirebaseRemoteConfig in Frameworks */,
+				D4E8F1A7B2C3D4E5F6A7B8C9 /* FirebaseAnalytics in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -100,6 +102,7 @@
 				4264B4522FA4DB9100DB6049 /* FirebaseFirestore */,
 				7C4EAA8F123B4E5600A1F101 /* FirebaseMessaging */,
 				B3A0D4F5E9C14B7A91A2D3E5 /* FirebaseRemoteConfig */,
+				D4E8E0A6B1C2D3E4F5A6B7C8 /* FirebaseAnalytics */,
 			);
 			productName = iosApp;
 			productReference = 7BF4DB2821E1669EDFABB4AB /* CTR App.app */;
@@ -269,7 +272,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7.8;
+				MARKETING_VERSION = 1.8.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.safak-celik.ofcapp.OFCApp";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -368,7 +371,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.7.8;
+				MARKETING_VERSION = 1.8.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.safak-celik.ofcapp.OFCApp";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -410,7 +413,7 @@
 		};
 /* End XCRemoteSwiftPackageReference section */
 
-/* Begin XCSwiftPackageProductDependency section */
+	/* Begin XCSwiftPackageProductDependency section */
 		4264B4502FA4DB9100DB6049 /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 4264B44F2FA4DB9100DB6049 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
@@ -431,7 +434,12 @@
 			package = 4264B44F2FA4DB9100DB6049 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseRemoteConfig;
 		};
-/* End XCSwiftPackageProductDependency section */
+		D4E8E0A6B1C2D3E4F5A6B7C8 /* FirebaseAnalytics */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4264B44F2FA4DB9100DB6049 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAnalytics;
+		};
+	/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 411BF1A5918ACFE14163AF7E /* Project object */;
 }

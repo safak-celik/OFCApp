@@ -5,7 +5,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -48,6 +47,7 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.isDesktop
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.a11y_selected
 import ofcapp.composeapp.generated.resources.common_all
@@ -218,7 +218,7 @@ private fun ParticipantItemCard(
     viewModel: PollViewModel,
 ) {
     val colorState = remember(isSelected) { viewModel.calculateParticipantItemColors(isSelected) }
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
 
     val resolvedBackgroundColor = if (!isSelected && isDark) AppColors.NeutralCharcoal else colorState.backgroundColor
     val resolvedBorderColor = if (!isSelected && isDark) Color.White.copy(alpha = 0.6f) else colorState.borderColor

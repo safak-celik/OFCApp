@@ -3,7 +3,6 @@ package com.example.ofcapp.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.user.User
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.isAppInDarkTheme
 
 @Composable
 fun RatingCard(
@@ -60,7 +60,7 @@ fun NumberRatingBar(
     selectedRating: Int,
     onRatingSelected: (Int) -> Unit,
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
     val selectedColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreen
 
     Row(

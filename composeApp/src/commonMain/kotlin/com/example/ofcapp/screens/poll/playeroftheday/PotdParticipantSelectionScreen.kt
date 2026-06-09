@@ -5,7 +5,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,6 +44,7 @@ import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.a11y_selected
 import ofcapp.composeapp.generated.resources.common_all
@@ -66,7 +66,7 @@ fun PotdParticipantSelectionScreen(
     val isStartLoading =
         state.actionState is PotdActionState.Loading &&
             state.actionState.action == PotdAction.START_POTD
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
     val selectedParticipantsSet = remember(state.selectedParticipants) { state.selectedParticipants.toSet() }
 
     LaunchedEffect(state.actionState) {

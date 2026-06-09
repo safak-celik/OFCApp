@@ -1,6 +1,5 @@
 package com.example.ofcapp.components.buttons
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
@@ -13,6 +12,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.isDesktop
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.DesktopScreenSize.DESKTOP_BUTTON_SIZE_WIDTH
+import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.preview_primary_button
 import org.jetbrains.compose.resources.stringResource
@@ -25,7 +25,7 @@ fun PrimaryButton(
     onClick: () -> Unit,
 ) {
     val isDesktopTarget = remember { isDesktop() }
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
 
     val buttonColors =
         ButtonColors(

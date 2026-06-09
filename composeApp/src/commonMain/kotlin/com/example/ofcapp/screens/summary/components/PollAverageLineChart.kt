@@ -3,7 +3,6 @@ package com.example.ofcapp.screens.summary.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -46,6 +45,7 @@ import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_chart_title
 import ofcapp.composeapp.generated.resources.player_ratings_no_poll_values
@@ -60,7 +60,7 @@ fun PollAverageLineChart(
     entries: List<PlayerRatingEntryUi>,
 ) {
     val isDesktopTarget = remember { isDesktop() }
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
     val chartSurfaceColor = MaterialTheme.colorScheme.surface
     val chartPlotBackgroundColor = if (isDark) AppColors.NeutralCharcoal else Color.White
     val chartBorderColor = if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.55f) else Color.LightGray.copy(alpha = 0.35f)
