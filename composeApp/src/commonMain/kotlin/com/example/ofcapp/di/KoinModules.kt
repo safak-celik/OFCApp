@@ -189,6 +189,8 @@ val appModule: Module =
             HostPasswordOverviewViewModel(
                 selectedClubKey = params[0] as String,
                 players = params[1] as List<String>,
+                currentPlayerName = params[2] as String,
+                clubStatsRepository = get(),
             )
         }
         factory {

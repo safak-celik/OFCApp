@@ -209,6 +209,8 @@
     <string name="profile_theme_mode_dark_description">Die App bleibt immer im dunklen Design.</string>
     <string name="profile_host_password_overview_description">Als Host kannst du die Passwörter deiner Teamkollegen einsehen.</string>
 
+    <string name="profile_password_search_user">Spieler suchen</string>
+
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>
     <string name="a11y_summary">Summary</string>

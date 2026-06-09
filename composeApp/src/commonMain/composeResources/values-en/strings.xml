@@ -208,6 +208,8 @@
     <string name="profile_theme_mode_dark_description">The app always stays in dark mode.</string>
     <string name="profile_host_password_overview_description">As host, you can view your teammates' passwords here.</string>
 
+    <string name="profile_password_search_user">Search for player</string>
+
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>
     <string name="a11y_summary">Summary</string>
