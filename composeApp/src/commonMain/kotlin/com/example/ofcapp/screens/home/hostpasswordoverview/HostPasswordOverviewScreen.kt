@@ -18,13 +18,20 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -42,6 +49,7 @@ import ofcapp.composeapp.generated.resources.host_password_copy_action
 import ofcapp.composeapp.generated.resources.host_password_copy_copied
 import ofcapp.composeapp.generated.resources.host_password_overview_hint
 import ofcapp.composeapp.generated.resources.host_password_player_count
+import ofcapp.composeapp.generated.resources.login_user_label
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -63,6 +71,11 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
 
     @Suppress("DEPRECATION")
     val clipboardManager = LocalClipboardManager.current
+    var playerSearchQuery by remember { mutableStateOf("") }
+    val filteredPlayerPasswords =
+        state.playerPasswords.filter { item ->
+            playerSearchQuery.isBlank() || item.playerName.contains(playerSearchQuery, ignoreCase = true)
+        }
 
     Column(
         modifier = Modifier.fillMaxSize(),
@@ -71,18 +84,36 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
         Text(
             textAlign = TextAlign.Center,
             text = stringResource(Res.string.host_password_overview_hint),
-            style = AppTextStyles.titleMedium(),
+            style = AppTextStyles.titleSmall(),
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         Text(
             text = state.lastSyncLabel,
             textAlign = TextAlign.Center,
-            style = AppTextStyles.bodyMedium(),
+            style = AppTextStyles.bodySmall(),
         )
         Text(
             text = stringResource(Res.string.host_password_player_count, state.playerCount),
             textAlign = TextAlign.Center,
-            style = AppTextStyles.bodyMedium(),
+            style = AppTextStyles.bodySmall(),
+        )
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+        OutlinedTextField(
+            value = playerSearchQuery,
+            onValueChange = { playerSearchQuery = it },
+            label = { Text(stringResource(Res.string.login_user_label)) },
+            singleLine = true,
+            trailingIcon = {
+                if (playerSearchQuery.isNotEmpty()) {
+                    IconButton(onClick = { playerSearchQuery = "" }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = null,
+                        )
+                    }
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         HorizontalDivider()
@@ -92,7 +123,7 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
             contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS),
         ) {
-            items(state.playerPasswords, key = { it.playerName }) { item ->
+            items(filteredPlayerPasswords, key = { it.playerName }) { item ->
                 val justCopied = state.copiedPlayerName == item.playerName
                 Row(
                     modifier = Modifier
