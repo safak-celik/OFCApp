@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -61,9 +60,7 @@ fun PollAverageLineChart(
 ) {
     val isDesktopTarget = remember { isDesktop() }
     val isDark = isAppInDarkTheme()
-    val chartSurfaceColor = MaterialTheme.colorScheme.surface
     val chartPlotBackgroundColor = if (isDark) AppColors.NeutralCharcoal else Color.White
-    val chartBorderColor = if (isDark) MaterialTheme.colorScheme.outline.copy(alpha = 0.55f) else Color.LightGray.copy(alpha = 0.35f)
     val chartGridColor = if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f) else Color.LightGray.copy(alpha = 0.35f)
     val chartLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val allAvailablePoints = remember(entries) { buildPollAveragePoints(entries) }
@@ -135,9 +132,10 @@ fun PollAverageLineChart(
         }
 
         Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingM),
-            color = chartSurfaceColor,
+            modifier = Modifier
+                .fillMaxWidth()
+                .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
+            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
             shadowElevation = DimensionsImplementation.spacing.spacing4XS,
         ) {
             Column {
@@ -146,13 +144,7 @@ fun PollAverageLineChart(
                     Modifier
                         .fillMaxWidth()
                         .height(chartContainerHeight)
-                        .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingS))
-                        .background(chartPlotBackgroundColor)
-                        .border(
-                            1.dp,
-                            chartBorderColor,
-                            RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-                        ),
+                        .background(MaterialTheme.colorScheme.surface),
                 ) {
                     Canvas(
                         modifier =
@@ -338,9 +330,8 @@ fun PollAverageLineChart(
                                 modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .background(chartPlotBackgroundColor)
+                                    .background(MaterialTheme.colorScheme.surface)
                                     .padding(
-                                        top = DimensionsImplementation.spacing.spacingXXS,
                                         bottom = DimensionsImplementation.spacing.spacingXXS,
                                         start = chartLeftPadding,
                                         end = DimensionsImplementation.spacing.spacingS,

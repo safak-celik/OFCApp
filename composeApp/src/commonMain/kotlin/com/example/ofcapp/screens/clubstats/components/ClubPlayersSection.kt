@@ -68,14 +68,15 @@ fun ClubPlayersSection(
                     Modifier
                         .fillMaxWidth()
                         .clickable { onPlayerSelected(playerName) }
-                        .padding(
-                            horizontal = DimensionsImplementation.spacing.spacingXS,
-                            vertical = DimensionsImplementation.spacing.spacingXS,
-                        ),
+                        .padding(all = DimensionsImplementation.spacing.spacingS),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = playerName, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        modifier = Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacingS),
+                        text = playerName,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                         contentDescription = null,

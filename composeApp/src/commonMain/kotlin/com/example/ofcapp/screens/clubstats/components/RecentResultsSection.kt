@@ -15,6 +15,7 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -132,10 +133,7 @@ fun RecentResultsSection(
                     modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(
-                            horizontal = DimensionsImplementation.spacing.spacingXS,
-                            vertical = DimensionsImplementation.spacing.spacingXS,
-                        ),
+                        .padding(all = DimensionsImplementation.spacing.spacingS),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -150,6 +148,7 @@ fun RecentResultsSection(
                         tint = score.toMatchResult().resultColor(),
                     )
                 }
+                HorizontalDivider()
             }
         }
     }
