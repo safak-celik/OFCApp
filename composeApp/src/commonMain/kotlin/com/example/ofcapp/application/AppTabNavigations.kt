@@ -153,16 +153,6 @@ fun HomeTabNavigation(
                     viewModel = potdViewModel,
                 )
             }
-
-            entry<HostPasswordOverviewRoute> {
-                val hostPasswordOverviewViewModel: HostPasswordOverviewViewModel = rememberKoinGet(
-                    loginState.selectedClubKey,
-                    loginState.players,
-                )
-                HostPasswordOverviewScreen(
-                    viewModel = hostPasswordOverviewViewModel,
-                )
-            }
         }
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
@@ -352,6 +342,7 @@ fun ProfileTabNavigation(
                 val hostPasswordOverviewViewModel: HostPasswordOverviewViewModel = rememberKoinGet(
                     loginState.selectedClubKey,
                     loginState.players,
+                    loginState.selectedPlayer,
                 )
                 HostPasswordOverviewScreen(
                     viewModel = hostPasswordOverviewViewModel,

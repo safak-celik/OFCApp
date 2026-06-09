@@ -34,3 +34,13 @@ inline fun <reified T : Any> rememberKoinGet(
     val resolved: T = koinInject { parametersOf(param1, param2) }
     return remember(param1, param2, resolved) { resolved }
 }
+
+@Composable
+inline fun <reified T : Any> rememberKoinGet(
+    param1: String,
+    param2: List<String>,
+    param3: String,
+): T {
+    val resolved: T = koinInject { parametersOf(param1, param2, param3) }
+    return remember(param1, param2, param3, resolved) { resolved }
+}

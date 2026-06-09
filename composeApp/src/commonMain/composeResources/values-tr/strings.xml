@@ -208,6 +208,8 @@
     <string name="profile_theme_mode_dark_description">Uygulama her zaman koyu modda kalır.</string>
     <string name="profile_host_password_overview_description">Host olarak takım arkadaşlarının şifrelerini burada görüntüleyebilirsin.</string>
 
+    <string name="profile_password_search_user">oyuncu ara</string>
+
     <!-- Accessibility -->
     <string name="a11y_home">Ana Sayfa</string>
     <string name="a11y_summary">Özet</string>

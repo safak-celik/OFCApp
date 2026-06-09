@@ -10,6 +10,7 @@ data class HostPasswordOverviewViewState(
     val lastSyncLabel: String,
     val playerCount: Int,
     val isLoading: Boolean,
+    val isRefreshing: Boolean,
 ) : BaseViewState {
     companion object {
         fun empty(): HostPasswordOverviewViewState = HostPasswordOverviewViewState(
@@ -18,6 +19,7 @@ data class HostPasswordOverviewViewState(
             lastSyncLabel = "Letzte Aktualisierung: Unbekannt",
             playerCount = 0,
             isLoading = true,
+            isRefreshing = false,
         )
     }
 }
