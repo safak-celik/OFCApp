@@ -40,6 +40,7 @@ ktor = "3.5.0"
 # Firebase
 firebase-bom = "34.14.0"
 firebase-gitlive = "2.4.0"
+firebase-gitlive-analytics = "2.4.0"
 firebaseMessaging = "24.1.2"
 firebaseMessagingKtx = "25.0.1"
 
@@ -66,6 +67,7 @@ material-icons-extended = { module = "org.jetbrains.compose.material:material-ic
 # Firebase
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
 firebase-admin = { module = "com.google.firebase:firebase-admin", version = "9.4.2" }
+firebase-analytics = { module = "dev.gitlive:firebase-analytics", version.ref = "firebase-gitlive-analytics" }
 firebase-auth = { module = "dev.gitlive:firebase-auth", version.ref = "firebase-gitlive" }
 firebase-config = { module = "dev.gitlive:firebase-config", version.ref = "firebase-gitlive" }
 firebase-firestore = { module = "dev.gitlive:firebase-firestore", version.ref = "firebase-gitlive" }

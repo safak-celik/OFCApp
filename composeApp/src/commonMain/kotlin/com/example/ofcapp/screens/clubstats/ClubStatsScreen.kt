@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.components.ClubPlayersSection
@@ -50,6 +52,8 @@ fun ProClubStatsScreen(
     onNavigateToPlayerDetails: (String) -> Unit,
     viewModel: ClubStatsViewModel,
 ) {
+    TrackScreenView(AnalyticsScreen.CLUB_STATS)
+
     val state = viewModel.state
 
     LaunchedEffect(state.errorMessage) {

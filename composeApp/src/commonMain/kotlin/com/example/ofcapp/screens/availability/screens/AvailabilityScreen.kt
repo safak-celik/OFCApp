@@ -22,6 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.availability.AvailabilityAction
@@ -48,6 +50,8 @@ fun AvailabilityScreen(
     viewModel: AvailabilityViewModel,
     onNavigateToStartSetup: () -> Unit = {},
 ) {
+    TrackScreenView(AnalyticsScreen.AVAILABILITY)
+
     val state = viewModel.state
     var hideVoteCard by remember(state.currentRoundId) { mutableStateOf(false) }
     var renderHostStartCard by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }

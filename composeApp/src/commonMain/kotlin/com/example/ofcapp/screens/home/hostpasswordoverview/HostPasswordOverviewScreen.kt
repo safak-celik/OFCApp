@@ -32,6 +32,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -44,6 +46,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
+    TrackScreenView(AnalyticsScreen.HOST_PASSWORD_OVERVIEW)
+
     val state = viewModel.state
 
     if (state.isLoading) {
