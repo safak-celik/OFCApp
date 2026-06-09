@@ -187,7 +187,7 @@ object PlayerDirectory {
             return null
         }
 
-        val seed = "$clubKey|$normalizedName"
+        val seed = normalizedName
         val raw =
             seed.fold(7) { acc, char ->
                 ((acc * 31) + char.code) and Int.MAX_VALUE
