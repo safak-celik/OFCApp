@@ -1,5 +1,6 @@
 package com.example.ofcapp.screens.onboarding.googleanalytics
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -60,17 +61,20 @@ fun PrivacyConsentSheet(
         }
     }
 
+    val sheetBackgroundColor = MaterialTheme.colorScheme.surface
+
     ModalBottomSheet(
         onDismissRequest = {},
         scrimColor = Color.Black.copy(alpha = 0.5f),
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = sheetBackgroundColor,
         tonalElevation = 32.dp,
         dragHandle = null,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(sheetBackgroundColor)
                 .verticalScroll(rememberScrollState())
                 .padding(all = DimensionsImplementation.spacing.spacingM)
                 .navigationBarsPadding(),

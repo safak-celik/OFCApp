@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.profile_analytics_description
 import ofcapp.composeapp.generated.resources.profile_analytics_title
@@ -46,6 +47,8 @@ fun ProfileScreen(
     onAnalyticsChanged: (Boolean) -> Unit,
     onThemeModeChanged: (ProfileThemeMode) -> Unit,
 ) {
+    var showAnalyticsConsentSheet by remember { mutableStateOf(false) }
+
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -54,7 +57,7 @@ fun ProfileScreen(
             title = stringResource(Res.string.profile_analytics_title),
             description = stringResource(Res.string.profile_analytics_description),
             checked = isAnalyticsEnabled,
-            onCheckedChange = onAnalyticsChanged,
+            onCheckedChange = { showAnalyticsConsentSheet = true },
         )
 
         HorizontalDivider()
@@ -64,6 +67,19 @@ fun ProfileScreen(
             description = stringResource(Res.string.profile_dark_mode_description),
             selectedMode = selectedThemeMode,
             onModeChanged = onThemeModeChanged,
+        )
+    }
+
+    if (showAnalyticsConsentSheet) {
+        PrivacyConsentSheet(
+            onAccept = {
+                showAnalyticsConsentSheet = false
+                onAnalyticsChanged(true)
+            },
+            onDecline = {
+                showAnalyticsConsentSheet = false
+                onAnalyticsChanged(false)
+            },
         )
     }
 }

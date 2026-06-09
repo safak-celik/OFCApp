@@ -47,6 +47,7 @@ import com.example.ofcapp.screens.profile.ProfileSettingsViewModel
 import com.example.ofcapp.screens.profile.ProfileThemeMode
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.utils.AppTheme
+import com.example.ofcapp.utils.SyncSystemBarAppearance
 import com.example.ofcapp.utils.rememberKoinGet
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_name_full
@@ -74,6 +75,8 @@ fun App(openAvailabilitySignal: Int = 0) {
             ProfileThemeMode.LIGHT -> false
             ProfileThemeMode.DARK -> true
         }
+
+    SyncSystemBarAppearance(darkTheme = resolvedDarkTheme)
 
     AppTheme(darkTheme = resolvedDarkTheme) {
         val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
