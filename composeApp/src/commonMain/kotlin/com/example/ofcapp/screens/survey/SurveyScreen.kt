@@ -25,6 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.PollAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -43,6 +47,8 @@ fun SurveyScreen(
     onSubmitVoting: () -> Unit,
     viewModel: SurveyScreenViewModel,
 ) {
+    TrackScreenView(AnalyticsScreen.SURVEY)
+
     val state = viewModel.state
 
     LaunchedEffect(state.navigationTarget) {
@@ -65,6 +71,7 @@ fun SurveyScreen(
             SurveyComponent(
                 state = viewModel.state,
                 onSubmit = {
+                    AnalyticsManager.logEvent(PollAnalyticsEvent.SURVEY_SUBMIT_CLICKED)
                     viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
                 },
                 onRatingChanged = { playerName, newRating ->

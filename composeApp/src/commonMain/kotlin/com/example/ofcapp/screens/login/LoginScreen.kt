@@ -59,6 +59,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.AuthAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -84,6 +88,8 @@ fun LoginScreen(
     viewModel: LoginViewModel,
     onLoginSuccess: () -> Unit,
 ) {
+    TrackScreenView(AnalyticsScreen.LOGIN)
+
     val state = viewModel.state
     var clubExpanded by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
@@ -115,7 +121,10 @@ fun LoginScreen(
     }
 
     LaunchedEffect(state.isLoggedIn) {
-        if (state.isLoggedIn) onLoginSuccess()
+        if (state.isLoggedIn) {
+            AnalyticsManager.logEvent(AuthAnalyticsEvent.LOGIN_SUCCEEDED)
+            onLoginSuccess()
+        }
     }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
@@ -466,7 +475,10 @@ fun LoginScreen(
 
             PrimaryButton(
                 text = stringResource(Res.string.login_submit),
-                onClick = { viewModel.onEvent(LoginEvent.SubmitLogin) },
+                onClick = {
+                    AnalyticsManager.logEvent(AuthAnalyticsEvent.LOGIN_SUBMIT_CLICKED)
+                    viewModel.onEvent(LoginEvent.SubmitLogin)
+                },
                 enabled = state.canSubmit,
                 modifier = Modifier.fillMaxWidth(),
             )

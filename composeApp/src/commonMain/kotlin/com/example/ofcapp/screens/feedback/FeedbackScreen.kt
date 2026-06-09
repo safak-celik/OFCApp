@@ -33,6 +33,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppTextStyles
@@ -52,6 +54,8 @@ fun FeedbackScreen(
     viewModel: FeedbackScreenViewModel,
     modifier: Modifier = Modifier,
 ) {
+    TrackScreenView(AnalyticsScreen.FEEDBACK)
+
     val state = viewModel.state
 
     if (!state.shouldShowPrompt) return

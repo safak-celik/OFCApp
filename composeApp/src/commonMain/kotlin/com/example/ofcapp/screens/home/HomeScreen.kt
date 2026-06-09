@@ -25,6 +25,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsParamKey
+import com.example.ofcapp.analytics.AnalyticsParamValue
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.PollAnalyticsEvent
+import com.example.ofcapp.analytics.PotdAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
@@ -56,6 +63,8 @@ fun HomeScreen(
     potdViewModel: PotdViewModel,
     viewModel: HomeViewModel,
 ) {
+    TrackScreenView(AnalyticsScreen.HOME)
+
     val pollState = pollViewModel.state
     val potdState = potdViewModel.state
     val state = viewModel.state
@@ -149,6 +158,15 @@ fun HomeScreen(
                     stringResource(Res.string.home_join_poll)
                 },
                 onClick = {
+                    val pollEvent =
+                        if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
+                            PollAnalyticsEvent.START_CTA_CLICKED
+                        } else {
+                            PollAnalyticsEvent.JOIN_CTA_CLICKED
+                        }
+                    val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
+                    AnalyticsManager.logEvent(pollEvent, mapOf(AnalyticsParamKey.ROLE to role))
+
                     if (pollState.votingStatus.isVotingActive && pollState.votingStatus.hasUserVoted) {
                         onNavigatePollVoteSubmittedWaiting()
                     } else {
@@ -165,7 +183,17 @@ fun HomeScreen(
                 } else {
                     stringResource(Res.string.home_join_potd)
                 },
-                onClick = onNavigateToPotd,
+                onClick = {
+                    val potdEvent =
+                        if (state.isHostUser && !potdState.isVotingActive) {
+                            PotdAnalyticsEvent.START_CTA_CLICKED
+                        } else {
+                            PotdAnalyticsEvent.JOIN_CTA_CLICKED
+                        }
+                    val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
+                    AnalyticsManager.logEvent(potdEvent, mapOf(AnalyticsParamKey.ROLE to role))
+                    onNavigateToPotd()
+                },
                 enabled = state.isHostUser || potdState.isVotingActive,
                 modifier = Modifier.weight(1f),
             )

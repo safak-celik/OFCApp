@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -31,6 +33,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ClubPlayerDetailScreen(viewModel: PlayerDetailViewModel) {
+    TrackScreenView(AnalyticsScreen.CLUB_PLAYER_DETAIL)
+
     val state = viewModel.state
 
     LaunchedEffect(state.errorMessage) {

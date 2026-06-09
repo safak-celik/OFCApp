@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.onboarding.PagerDotIndicator
@@ -49,6 +51,8 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
+    TrackScreenView(AnalyticsScreen.PLAYER_RATINGS_DETAIL)
+
     val state = viewModel.state
     val allEntries = state.monthGroups.flatMap { it.entries }
 
