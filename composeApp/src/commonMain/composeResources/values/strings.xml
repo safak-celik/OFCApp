@@ -155,6 +155,9 @@
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Freundschaft</string>
     <string name="club_stats_history_title">Mannschaft Historie</string>
+    <string name="club_stats_top_performers_title">Top-Performer</string>
+    <string name="club_stats_top_scorers_title">Top 3 Torschützen</string>
+    <string name="club_stats_top_assists_title">Top 3 Assist-Geber</string>
     <string name="club_stats_lineup_title">Aufstellung</string>
 
     <!-- Player Details / Ratings -->

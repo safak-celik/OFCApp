@@ -68,13 +68,13 @@ fun RecentResultsSection(
     ) {
         Text(
             text = stringResource(Res.string.club_stats_recent_results_title),
-            style = AppTextStyles.titleSmallSemiBold(),
+            style = AppTextStyles.bodyLargeBold(),
         )
         Box {
             TextButton(onClick = { dropdownExpanded = !dropdownExpanded }) {
                 Text(
                     text = stringResource(selectedMatchType.labelRes()),
-                    style = AppTextStyles.bodyMediumSemiBold(),
+                    style = AppTextStyles.bodyLargeBold(),
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,

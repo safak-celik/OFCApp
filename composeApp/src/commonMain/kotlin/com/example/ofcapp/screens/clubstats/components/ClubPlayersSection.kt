@@ -39,7 +39,7 @@ fun ClubPlayersSection(
             modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
             textAlign = TextAlign.Start,
             text = stringResource(Res.string.club_stats_players_title),
-            style = AppTextStyles.titleSmallSemiBold(),
+            style = AppTextStyles.bodyLargeBold(),
         )
     }
 

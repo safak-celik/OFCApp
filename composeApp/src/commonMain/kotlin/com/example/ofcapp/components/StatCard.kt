@@ -15,10 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.AppTextStyles
 
 @Composable
 fun StatsCard(
@@ -30,6 +30,7 @@ fun StatsCard(
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .height(100.dp)
             .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
         color = MaterialTheme.colorScheme.surface,
@@ -46,24 +47,19 @@ fun StatsCard(
                 Text(
                     text = title,
                     textAlign = TextAlign.Start,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = AppTextStyles.labelLarge(),
                 )
 
                 if (icon != null) {
                     icon()
                 }
             }
-
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
-
+            Spacer(modifier = Modifier.weight(1f))
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 text = value,
                 textAlign = TextAlign.Start,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                style = AppTextStyles.titleLargeSemiBold(),
             )
         }
     }

@@ -23,6 +23,7 @@ data class ClubStats(
     val draws: Int,
     val losses: Int,
     val players: List<String> = emptyList(),
+    val playerStats: List<ClubPlayerStats> = emptyList(),
     val playersByCategory: Map<ClubPlayerCategory, List<String>> = ClubPlayerCategory.emptyMap(),
     val recentResults: List<String> = emptyList(),
 )
@@ -146,6 +147,13 @@ internal object ClubStatsParser {
             goals = goals,
             assists = assists,
         )
+    }
+
+    fun parseAllPlayerStats(rawJson: String): List<ClubPlayerStats> {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
+        val statsByNormalizedName = linkedMapOf<String, ClubPlayerStats>()
+        collectAllPlayerStats(root, statsByNormalizedName)
+        return statsByNormalizedName.values.toList()
     }
 
     fun parsePlayerStatsFromHtml(
@@ -397,6 +405,47 @@ internal object ClubStatsParser {
         }
     }
 
+    private fun collectAllPlayerStats(
+        element: JsonElement,
+        collector: MutableMap<String, ClubPlayerStats>,
+    ) {
+        when (element) {
+            is JsonObject -> {
+                val memberName =
+                    element.entries.firstNotNullOfOrNull { (key, value) ->
+                        if (key.lowercase() in MEMBER_NAME_KEYS) {
+                            (value as? JsonPrimitive)?.contentOrNull?.trim()
+                        } else {
+                            null
+                        }
+                    }.orEmpty()
+
+                if (memberName.isNotEmpty() && memberName.length <= 32 && memberName.lowercase() !in IGNORED_NAMES) {
+                    val matches = findInt(element, MEMBER_MATCH_KEYS) ?: 0
+                    val goals = findInt(element, MEMBER_GOAL_KEYS) ?: 0
+                    val assists = findInt(element, MEMBER_ASSIST_KEYS) ?: 0
+                    val normalizedName = memberName.lowercase()
+                    val nextEntry =
+                        ClubPlayerStats(
+                            playerName = memberName,
+                            matches = matches,
+                            goals = goals,
+                            assists = assists,
+                        )
+
+                    val currentEntry = collector[normalizedName]
+                    if (currentEntry == null || nextEntry.matches >= currentEntry.matches) {
+                        collector[normalizedName] = nextEntry
+                    }
+                }
+
+                element.values.forEach { child -> collectAllPlayerStats(child, collector) }
+            }
+            is JsonArray -> element.forEach { child -> collectAllPlayerStats(child, collector) }
+            else -> Unit
+        }
+    }
+
     private fun extractCategoryFromObject(node: JsonObject): ClubPlayerCategory {
         val positionValue = findStringValue(node, MEMBER_POSITION_KEYS)
         return positionValue.toCategory()
@@ -473,6 +522,10 @@ internal object ClubStatsParser {
             "positionName",
             "role",
         )
+
+    private val MEMBER_MATCH_KEYS = setOf("gamesplayed", "matchesplayed", "games", "matches", "appearances")
+    private val MEMBER_GOAL_KEYS = setOf("goals", "goal")
+    private val MEMBER_ASSIST_KEYS = setOf("assists", "assist")
 
     private val GOALKEEPER_CODES = setOf("GK", "GK1", "TW")
     private val DEFENDER_CODES = setOf("CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB", "SW", "DEF")

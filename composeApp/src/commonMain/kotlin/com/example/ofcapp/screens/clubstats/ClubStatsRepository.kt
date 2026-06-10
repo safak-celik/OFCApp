@@ -53,11 +53,13 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
 
         val membersPayload = loadMembersStatsPayload()
         val playerNames = membersPayload?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
+        val playerStats = membersPayload?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
         val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
         val recentResults = loadRecentResults(ProClubMatchType.LEAGUE).getOrDefault(emptyList())
 
         baseStats.copy(
             players = playerNames,
+            playerStats = playerStats,
             playersByCategory = playersByCategory,
             recentResults = recentResults,
         )

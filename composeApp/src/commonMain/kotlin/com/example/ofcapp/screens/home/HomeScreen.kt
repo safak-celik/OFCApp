@@ -126,7 +126,7 @@ fun HomeScreen(
                             imageVector = Icons.Default.Handshake, // Dein Vector-Icon
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(24.dp),
                         )
                     },
                 )

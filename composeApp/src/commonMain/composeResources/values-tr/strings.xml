@@ -155,6 +155,9 @@
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Hazırlık</string>
     <string name="club_stats_history_title">Kulup Gecmisi</string>
+    <string name="club_stats_top_performers_title">En iyi oyuncular</string>
+    <string name="club_stats_top_scorers_title">En iyi 3 golcü</string>
+    <string name="club_stats_top_assists_title">En iyi 3 asist</string>
     <string name="club_stats_lineup_title">Kadro</string>
 
     <!-- Player Details / Ratings -->
