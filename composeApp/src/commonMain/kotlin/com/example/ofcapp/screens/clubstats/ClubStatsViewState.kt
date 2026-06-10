@@ -7,6 +7,7 @@ data class ClubStatsViewState(
     val isLoading: Boolean,
     val isLoadingResults: Boolean,
     val selectedMatchType: ProClubMatchType,
+    val selectedTopPerformerFilter: ClubTopPerformerFilter,
     val errorMessage: String?,
 ) : BaseViewState {
     companion object {
@@ -15,6 +16,7 @@ data class ClubStatsViewState(
             isLoading = false,
             isLoadingResults = false,
             selectedMatchType = ProClubMatchType.LEAGUE,
+            selectedTopPerformerFilter = ClubTopPerformerFilter.SCORER,
             errorMessage = null,
         )
     }

@@ -18,8 +18,20 @@ class ClubStatsViewModel(private val repository: ClubStatsRepository, initialSta
                 updateState { copy(selectedMatchType = event.matchType) }
                 loadRecentResults(event.matchType)
             }
+            is ClubStatsEvent.ChangeTopPerformerFilter -> {
+                updateState { copy(selectedTopPerformerFilter = event.filter) }
+            }
         }
     }
+
+    fun topPerformerItems(): List<TopPerformerCardUiModel> =
+        buildTopPerformerItems(
+            stats = state.stats,
+            filter = state.selectedTopPerformerFilter,
+        )
+
+    fun playerCategorySections(): List<ClubPlayerCategorySectionUi> =
+        buildPlayerCategorySections(state.stats)
 
     private fun loadRecentResults(matchType: ProClubMatchType) {
         updateState { copy(isLoadingResults = true) }
@@ -36,6 +48,57 @@ class ClubStatsViewModel(private val repository: ClubStatsRepository, initialSta
                 .onFailure {
                     updateState { copy(isLoadingResults = false) }
                 }
+        }
+    }
+
+    private fun buildTopPerformerItems(
+        stats: ClubStats?,
+        filter: ClubTopPerformerFilter,
+    ): List<TopPerformerCardUiModel> {
+        val players = stats?.playerStats.orEmpty()
+        return players
+            .sortedWith(
+                compareByDescending<ClubPlayerStats> {
+                    when (filter) {
+                        ClubTopPerformerFilter.SCORER -> it.goals
+                        ClubTopPerformerFilter.ASSIST -> it.assists
+                    }
+                }.thenBy { it.playerName.lowercase() },
+            )
+            .filter {
+                when (filter) {
+                    ClubTopPerformerFilter.SCORER -> it.goals > 0
+                    ClubTopPerformerFilter.ASSIST -> it.assists > 0
+                }
+            }
+            .take(5)
+            .map { player ->
+                TopPerformerCardUiModel(
+                    playerName = player.playerName,
+                    value = when (filter) {
+                        ClubTopPerformerFilter.SCORER -> player.goals
+                        ClubTopPerformerFilter.ASSIST -> player.assists
+                    },
+                )
+            }
+    }
+
+    private fun buildPlayerCategorySections(stats: ClubStats?): List<ClubPlayerCategorySectionUi> {
+        val categories =
+            listOf(
+                ClubPlayerCategory.GOALKEEPER,
+                ClubPlayerCategory.DEFENDER,
+                ClubPlayerCategory.MIDFIELDER,
+                ClubPlayerCategory.STRIKER,
+            )
+
+        return categories.mapNotNull { category ->
+            val players = stats?.playersByCategory?.get(category).orEmpty().sortedBy { it.lowercase() }
+            if (players.isEmpty()) {
+                null
+            } else {
+                ClubPlayerCategorySectionUi(category = category, players = players)
+            }
         }
     }
 

@@ -143,7 +143,9 @@ fun ProClubStatsScreen(
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
 
                     TopPerformerSection(
-                        players = stats.playerStats,
+                        cards = viewModel.topPerformerItems(),
+                        selectedFilter = state.selectedTopPerformerFilter,
+                        onFilterChange = { viewModel.onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
                         emptyLabel = stringResource(Res.string.player_ratings_no_data),
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
@@ -153,20 +155,18 @@ fun ProClubStatsScreen(
                         style = AppTextStyles.headlineSmall(),
                     )
 
-                    listOf(
-                        ClubPlayerCategory.GOALKEEPER to stringResource(Res.string.club_stats_category_goalkeeper),
-                        ClubPlayerCategory.DEFENDER to stringResource(Res.string.club_stats_category_defender),
-                        ClubPlayerCategory.MIDFIELDER to stringResource(Res.string.club_stats_category_midfielder),
-                        ClubPlayerCategory.STRIKER to stringResource(Res.string.club_stats_category_striker),
-                    ).forEach { (category, title) ->
-                        val players = stats.playersByCategory[category].orEmpty()
-                        if (players.isNotEmpty()) {
-                            PlayerCategorySection(
-                                title = title,
-                                players = players.sortedBy { it.lowercase() },
-                                onNavigateToPlayerDetails = onNavigateToPlayerDetails,
-                            )
-                        }
+                    viewModel.playerCategorySections().forEach { section ->
+                        PlayerCategorySection(
+                            title = when (section.category) {
+                                ClubPlayerCategory.GOALKEEPER -> stringResource(Res.string.club_stats_category_goalkeeper)
+                                ClubPlayerCategory.DEFENDER -> stringResource(Res.string.club_stats_category_defender)
+                                ClubPlayerCategory.MIDFIELDER -> stringResource(Res.string.club_stats_category_midfielder)
+                                ClubPlayerCategory.STRIKER -> stringResource(Res.string.club_stats_category_striker)
+                                ClubPlayerCategory.UNKNOWN -> section.category.name
+                            },
+                            players = section.players,
+                            onNavigateToPlayerDetails = onNavigateToPlayerDetails,
+                        )
                     }
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                 }
@@ -175,17 +175,13 @@ fun ProClubStatsScreen(
     }
 }
 
-private enum class TopPerformerFilter(val label: String) {
-    SCORER("Scores"),
-    ASSIST("Assists"),
-}
-
 @Composable
 private fun TopPerformerSection(
-    players: List<ClubPlayerStats>,
+    cards: List<TopPerformerCardUiModel>,
+    selectedFilter: ClubTopPerformerFilter,
+    onFilterChange: (ClubTopPerformerFilter) -> Unit,
     emptyLabel: String,
 ) {
-    var selectedFilter by remember { mutableStateOf(TopPerformerFilter.SCORER) }
     var dropdownExpanded by remember { mutableStateOf(false) }
     val lazyListState = rememberLazyListState()
     val arrowRotation by animateFloatAsState(
@@ -194,26 +190,9 @@ private fun TopPerformerSection(
     )
 
     LaunchedEffect(selectedFilter) {
-        lazyListState.animateScrollToItem(0)
-    }
-
-    val sortedPlayers = remember(players, selectedFilter) {
-        players
-            .sortedWith(
-                compareByDescending<ClubPlayerStats> {
-                    when (selectedFilter) {
-                        TopPerformerFilter.SCORER -> it.goals
-                        TopPerformerFilter.ASSIST -> it.assists
-                    }
-                }.thenBy { it.playerName.lowercase() },
-            )
-            .filter {
-                when (selectedFilter) {
-                    TopPerformerFilter.SCORER -> it.goals > 0
-                    TopPerformerFilter.ASSIST -> it.assists > 0
-                }
-            }
-            .take(3)
+        if (cards.isNotEmpty()) {
+            lazyListState.animateScrollToItem(0)
+        }
     }
 
     Row(
@@ -244,11 +223,11 @@ private fun TopPerformerSection(
                 shape = RoundedCornerShape(12.dp),
                 tonalElevation = DimensionsImplementation.spacing.spacing3XS,
             ) {
-                TopPerformerFilter.entries.forEach { filter ->
+                ClubTopPerformerFilter.entries.forEach { filter ->
                     DropdownMenuItem(
                         text = { Text(filter.label) },
                         onClick = {
-                            selectedFilter = filter
+                            onFilterChange(filter)
                             dropdownExpanded = false
                         },
                     )
@@ -257,7 +236,7 @@ private fun TopPerformerSection(
         }
     }
 
-    if (sortedPlayers.isEmpty()) {
+    if (cards.isEmpty()) {
         Text(
             text = emptyLabel,
             style = MaterialTheme.typography.bodyLarge,
@@ -271,27 +250,22 @@ private fun TopPerformerSection(
         horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         contentPadding = PaddingValues(horizontal = 2.dp),
     ) {
-        items(sortedPlayers.withIndex().toList(), key = { (_, playerStats) -> playerStats.playerName }) { (index, playerStats) ->
-            val value =
-                when (selectedFilter) {
-                    TopPerformerFilter.SCORER -> playerStats.goals
-                    TopPerformerFilter.ASSIST -> playerStats.assists
-                }
+        items(cards.withIndex().toList(), key = { (_, item) -> item.playerName }) { (index, item) ->
             StatsCard(
                 icon = {
-                    if (selectedFilter == TopPerformerFilter.SCORER) {
+                    if (selectedFilter == ClubTopPerformerFilter.SCORER) {
                         Text("⚽", fontSize = 16.sp)
                     } else {
                         Icon(
-                            imageVector = Icons.Default.Handshake, // Dein Vector-Icon
+                            imageVector = Icons.Default.Handshake,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
+                            tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(22.dp),
                         )
                     }
                 },
-                title = "${index + 1}. ${playerStats.playerName}",
-                value = value.toString(),
+                title = "${index + 1}. ${item.playerName}",
+                value = item.value.toString(),
             )
         }
     }

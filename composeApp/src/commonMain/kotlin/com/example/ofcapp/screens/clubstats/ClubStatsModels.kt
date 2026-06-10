@@ -54,6 +54,21 @@ enum class ClubPlayerCategory {
 
 data class ClubPlayerStats(val playerName: String, val matches: Int, val goals: Int, val assists: Int)
 
+enum class ClubTopPerformerFilter(val label: String) {
+    SCORER("Scores"),
+    ASSIST("Assists"),
+}
+
+data class TopPerformerCardUiModel(
+    val playerName: String,
+    val value: Int,
+)
+
+data class ClubPlayerCategorySectionUi(
+    val category: ClubPlayerCategory,
+    val players: List<String>,
+)
+
 internal object ClubStatsParser {
     fun parse(
         rawJson: String,
