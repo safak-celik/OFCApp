@@ -6,7 +6,9 @@ data class HostPasswordOverviewPasswordItem(val playerName: String, val password
 
 data class HostPasswordOverviewViewState(
     val playerPasswords: List<HostPasswordOverviewPasswordItem>,
+    val filteredPlayerPasswords: List<HostPasswordOverviewPasswordItem>,
     val copiedPlayerName: String?,
+    val searchQuery: String,
     val lastSyncLabel: String,
     val playerCount: Int,
     val isLoading: Boolean,
@@ -15,7 +17,9 @@ data class HostPasswordOverviewViewState(
     companion object {
         fun empty(): HostPasswordOverviewViewState = HostPasswordOverviewViewState(
             playerPasswords = emptyList(),
+            filteredPlayerPasswords = emptyList(),
             copiedPlayerName = null,
+            searchQuery = "",
             lastSyncLabel = "Letzte Aktualisierung: Unbekannt",
             playerCount = 0,
             isLoading = true,

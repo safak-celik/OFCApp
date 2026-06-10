@@ -6,4 +6,5 @@ sealed interface HostPasswordOverviewEvent : BaseEvent {
     data object LoadData : HostPasswordOverviewEvent
     data object RefreshData : HostPasswordOverviewEvent
     data class MarkPasswordCopied(val playerName: String?) : HostPasswordOverviewEvent
+    data class SearchQueryChanged(val query: String) : HostPasswordOverviewEvent
 }

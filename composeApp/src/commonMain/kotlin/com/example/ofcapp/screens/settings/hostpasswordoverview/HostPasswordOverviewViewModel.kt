@@ -6,10 +6,13 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.screens.clubstats.ClubStatsRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
+import kotlin.time.Duration.Companion.milliseconds
 
 class HostPasswordOverviewViewModel(
     private val selectedClubKey: String,
@@ -18,6 +21,7 @@ class HostPasswordOverviewViewModel(
     private val clubStatsRepository: ClubStatsRepository,
     initialState: HostPasswordOverviewViewState = HostPasswordOverviewViewState.empty(),
 ) : BaseViewModel<HostPasswordOverviewViewState, HostPasswordOverviewEvent>(initialState = initialState) {
+    private var searchJob: Job? = null
 
     init {
         onEvent(HostPasswordOverviewEvent.LoadData)
@@ -30,6 +34,7 @@ class HostPasswordOverviewViewModel(
             is HostPasswordOverviewEvent.MarkPasswordCopied -> {
                 updateState { copy(copiedPlayerName = event.playerName) }
             }
+            is HostPasswordOverviewEvent.SearchQueryChanged -> updateSearchQuery(event.query)
         }
     }
 
@@ -71,6 +76,9 @@ class HostPasswordOverviewViewModel(
                 )
             }
 
+        val searchQuery = state.searchQuery
+        val filteredPasswords = filterPasswords(playerPasswords, searchQuery)
+
         val formattedLastSyncLabel =
             latestSyncTime
                 ?.let(::formatLastSyncLabel)
@@ -79,7 +87,9 @@ class HostPasswordOverviewViewModel(
         updateState {
             copy(
                 playerPasswords = playerPasswords,
+                filteredPlayerPasswords = filteredPasswords,
                 copiedPlayerName = null,
+                searchQuery = searchQuery,
                 lastSyncLabel = formattedLastSyncLabel,
                 playerCount = allPlayers.size,
                 isLoading = false,
@@ -111,6 +121,38 @@ class HostPasswordOverviewViewModel(
             }
 
             loadData()
+        }
+    }
+
+    private fun updateSearchQuery(query: String) {
+        updateState { copy(searchQuery = query) }
+
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            if (shouldDebounceSearch(query)) {
+                delay(180.milliseconds)
+            }
+
+            if (state.searchQuery != query) return@launch
+
+            updateState {
+                copy(filteredPlayerPasswords = filterPasswords(playerPasswords, query))
+            }
+        }
+    }
+
+    private fun shouldDebounceSearch(query: String): Boolean =
+        query.isNotBlank() && state.playerPasswords.size >= DEBOUNCE_THRESHOLD
+
+    private fun filterPasswords(
+        playerPasswords: List<HostPasswordOverviewPasswordItem>,
+        query: String,
+    ): List<HostPasswordOverviewPasswordItem> {
+        val normalizedQuery = query.trim()
+        if (normalizedQuery.isBlank()) return playerPasswords
+
+        return playerPasswords.filter { item ->
+            item.playerName.contains(normalizedQuery, ignoreCase = true)
         }
     }
 
@@ -147,6 +189,15 @@ class HostPasswordOverviewViewModel(
         }
         // Ansonsten lade aus PlayerDirectory
         return PlayerDirectory.playersForClub(clubKey)
+    }
+
+    override fun onCleared() {
+        searchJob?.cancel()
+        super.onCleared()
+    }
+
+    private companion object {
+        const val DEBOUNCE_THRESHOLD = 100
     }
 }
 
