@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -92,7 +91,7 @@ fun HomeScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
         if (state.chartEntries.isNotEmpty()) {
             Text(
@@ -134,58 +133,52 @@ fun HomeScreen(
                 )
             }
         }
-        Spacer(modifier = Modifier.weight(1f))
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = DimensionsImplementation.spacing.spacingS),
-            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-        ) {
-            PrimaryButton(
-                text =
+        Spacer(Modifier.weight(1f))
+        PrimaryButton(
+            text =
                 if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
                     stringResource(Res.string.home_start_poll)
                 } else {
                     stringResource(Res.string.home_join_poll)
                 },
-                onClick = {
-                    val pollEvent =
-                        if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
-                            PollAnalyticsEvent.START_CTA_CLICKED
-                        } else {
-                            PollAnalyticsEvent.JOIN_CTA_CLICKED
-                        }
-                    val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
-                    AnalyticsManager.logEvent(pollEvent, mapOf(AnalyticsParamKey.ROLE to role))
-
-                    if (pollState.votingStatus.isVotingActive && pollState.votingStatus.hasUserVoted) {
-                        onNavigatePollVoteSubmittedWaiting()
+            onClick = {
+                val pollEvent =
+                    if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
+                        PollAnalyticsEvent.START_CTA_CLICKED
                     } else {
-                        onNavigateToPoll()
+                        PollAnalyticsEvent.JOIN_CTA_CLICKED
                     }
-                },
-                enabled = state.isHostUser || pollState.votingStatus.isVotingActive,
-                modifier = Modifier.weight(1f),
-            )
-            PrimaryButton(
-                text =
+                val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
+                AnalyticsManager.logEvent(pollEvent, mapOf(AnalyticsParamKey.ROLE to role))
+
+                if (pollState.votingStatus.isVotingActive && pollState.votingStatus.hasUserVoted) {
+                    onNavigatePollVoteSubmittedWaiting()
+                } else {
+                    onNavigateToPoll()
+                }
+            },
+            enabled = state.isHostUser || pollState.votingStatus.isVotingActive,
+        )
+        PrimaryButton(
+            text =
                 if (state.isHostUser && !potdState.isVotingActive) {
                     stringResource(Res.string.home_start_potd)
                 } else {
                     stringResource(Res.string.home_join_potd)
                 },
-                onClick = {
-                    val potdEvent =
-                        if (state.isHostUser && !potdState.isVotingActive) {
-                            PotdAnalyticsEvent.START_CTA_CLICKED
-                        } else {
-                            PotdAnalyticsEvent.JOIN_CTA_CLICKED
-                        }
-                    val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
-                    AnalyticsManager.logEvent(potdEvent, mapOf(AnalyticsParamKey.ROLE to role))
-                    onNavigateToPotd()
-                },
-                enabled = state.isHostUser || potdState.isVotingActive,
-                modifier = Modifier.weight(1f),
-            )
-        }
+            onClick = {
+                val potdEvent =
+                    if (state.isHostUser && !potdState.isVotingActive) {
+                        PotdAnalyticsEvent.START_CTA_CLICKED
+                    } else {
+                        PotdAnalyticsEvent.JOIN_CTA_CLICKED
+                    }
+                val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
+                AnalyticsManager.logEvent(potdEvent, mapOf(AnalyticsParamKey.ROLE to role))
+                onNavigateToPotd()
+            },
+            enabled = state.isHostUser || potdState.isVotingActive,
+        )
+        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
     }
 }
