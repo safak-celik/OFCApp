@@ -136,11 +136,11 @@ fun HomeScreen(
         Spacer(Modifier.weight(1f))
         PrimaryButton(
             text =
-                if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
-                    stringResource(Res.string.home_start_poll)
-                } else {
-                    stringResource(Res.string.home_join_poll)
-                },
+            if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
+                stringResource(Res.string.home_start_poll)
+            } else {
+                stringResource(Res.string.home_join_poll)
+            },
             onClick = {
                 val pollEvent =
                     if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
@@ -161,11 +161,11 @@ fun HomeScreen(
         )
         PrimaryButton(
             text =
-                if (state.isHostUser && !potdState.isVotingActive) {
-                    stringResource(Res.string.home_start_potd)
-                } else {
-                    stringResource(Res.string.home_join_potd)
-                },
+            if (state.isHostUser && !potdState.isVotingActive) {
+                stringResource(Res.string.home_start_potd)
+            } else {
+                stringResource(Res.string.home_join_potd)
+            },
             onClick = {
                 val potdEvent =
                     if (state.isHostUser && !potdState.isVotingActive) {
