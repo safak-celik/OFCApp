@@ -211,6 +211,7 @@
     <string name="settings_theme_mode_dark_description">The app always stays in dark mode.</string>
     <string name="settings_host_password_overview_description">As host, you can view your team members' passwords.</string>
     <string name="settings_password_search_user">Search player</string>
+    <string name="settings_app_version">App version: %1$s</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>

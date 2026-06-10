@@ -44,7 +44,7 @@ import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdParticipantSelectionScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdVoteScreen
-import com.example.ofcapp.screens.settings.ProfileScreen
+import com.example.ofcapp.screens.settings.SettingsScreen
 import com.example.ofcapp.screens.settings.SettingsScreenEvent
 import com.example.ofcapp.screens.settings.SettingsScreenViewModel
 import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOverviewScreen
@@ -162,7 +162,7 @@ fun HomeTabNavigation(
                 )
             }
             entry<ProfileRoute> {
-                ProfileScreen(
+                SettingsScreen(
                     isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
                     selectedThemeMode = profileSettingsState.themeMode,
                     onAnalyticsChanged = { enabled ->

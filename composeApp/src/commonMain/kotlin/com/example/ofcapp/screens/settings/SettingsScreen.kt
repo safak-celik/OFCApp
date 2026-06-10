@@ -30,17 +30,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.components.buttons.SecondaryButton
+import com.example.ofcapp.config.getDisplayAppVersionName
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.login_host_password_overview
 import ofcapp.composeapp.generated.resources.settings_analytics_description
 import ofcapp.composeapp.generated.resources.settings_analytics_title
+import ofcapp.composeapp.generated.resources.settings_app_version
 import ofcapp.composeapp.generated.resources.settings_host_password_overview_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_title
@@ -54,7 +58,7 @@ import ofcapp.composeapp.generated.resources.settings_theme_mode_system_descript
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun ProfileScreen(
+fun SettingsScreen(
     isAnalyticsEnabled: Boolean,
     selectedThemeMode: ProfileThemeMode,
     onAnalyticsChanged: (Boolean) -> Unit,
@@ -63,9 +67,11 @@ fun ProfileScreen(
     onLogout: () -> Unit,
 ) {
     var showAnalyticsConsentSheet by remember { mutableStateOf(false) }
+    val appVersionName = remember { getDisplayAppVersionName() }
 
     Column(
         modifier = Modifier.fillMaxSize().padding(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ProfileToggleItem(
@@ -92,6 +98,13 @@ fun ProfileScreen(
                 onClick = onNavigateToHostPasswordOverview,
             )
         }
+        HorizontalDivider()
+        Text(
+            style = AppTextStyles.bodySmall(),
+            text = stringResource(Res.string.settings_app_version, appVersionName),
+            textAlign = TextAlign.Center,
+        )
+
         Spacer(modifier = Modifier.weight(1f))
         SecondaryButton(
             text = stringResource(Res.string.common_logout),

@@ -209,6 +209,7 @@
     <string name="settings_theme_mode_dark_description">Uygulama her zaman koyu modda kalır.</string>
     <string name="settings_host_password_overview_description">Host olarak takım üyelerinin şifrelerini burada görüntüleyebilirsin.</string>
     <string name="settings_password_search_user">Oyuncu ara</string>
+    <string name="settings_app_version">Uygulama sürümü: %1$s</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Ana Sayfa</string>
