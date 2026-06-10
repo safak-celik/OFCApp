@@ -3,6 +3,7 @@ import java.util.Properties
 
 val versionPropertiesFile = rootProject.file("version.properties")
 val versionProperties = Properties()
+val iosProjectFile = rootProject.file("iosApp/iosApp.xcodeproj/project.pbxproj")
 
 if (versionPropertiesFile.exists()) {
     versionPropertiesFile.inputStream().use { input -> versionProperties.load(input) }
@@ -38,6 +39,38 @@ val resolvedVersionCode =
 
 val resolvedVersionName = explicitVersionName ?: defaultVersionName
 val androidPackageName = "com.safakcelik.ctrapp"
+val generatedAppVersionFile = rootProject.file("composeApp/src/commonMain/kotlin/com/example/ofcapp/config/AppVersionValues.kt")
+
+fun escapeKotlinString(value: String): String = value.replace("\\", "\\\\").replace("\"", "\\\"")
+
+val androidVersionNameForDisplay = versionProperties.getProperty("ANDROID_VERSION_NAME") ?: resolvedVersionName
+val iosVersionNameForDisplay =
+    iosProjectFile
+        .takeIf { it.exists() }
+        ?.readText()
+        ?.let { content ->
+            Regex("""MARKETING_VERSION\s*=\s*([^;]+);""")
+                .find(content)
+                ?.groupValues
+                ?.getOrNull(1)
+                ?.trim()
+                ?.trim('"')
+        }
+        ?: resolvedVersionName
+
+val escapedAndroidVersionName = escapeKotlinString(androidVersionNameForDisplay)
+val escapedIosVersionName = escapeKotlinString(iosVersionNameForDisplay)
+
+generatedAppVersionFile.parentFile.mkdirs()
+generatedAppVersionFile.writeText(
+    buildString {
+        appendLine("package com.example.ofcapp.config")
+        appendLine()
+        appendLine("const val ANDROID_APP_VERSION_NAME = \"$escapedAndroidVersionName\"")
+        appendLine("const val IOS_APP_VERSION_NAME = \"$escapedIosVersionName\"")
+        appendLine("const val DESKTOP_APP_VERSION_NAME = \"-\"")
+    },
+)
 
 if (isReleaseTaskRequested && autoIncrementVersion && explicitVersionCode == null) {
     versionProperties.setProperty("ANDROID_VERSION_CODE", resolvedVersionCode.toString())

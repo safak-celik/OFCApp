@@ -3,12 +3,10 @@ package com.example.ofcapp.screens.clubstats
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -28,7 +26,6 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.components.ClubPlayersSection
 import com.example.ofcapp.screens.clubstats.components.RecentResultsSection
 import com.example.ofcapp.screens.clubstats.components.WinDrawLossPieChart
-import com.example.ofcapp.screens.summary.details.StatCard
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_category_defender
@@ -38,10 +35,6 @@ import ofcapp.composeapp.generated.resources.club_stats_category_striker
 import ofcapp.composeapp.generated.resources.club_stats_history_title
 import ofcapp.composeapp.generated.resources.club_stats_lineup_title
 import ofcapp.composeapp.generated.resources.club_stats_loading
-import ofcapp.composeapp.generated.resources.club_stats_stat_draws
-import ofcapp.composeapp.generated.resources.club_stats_stat_losses
-import ofcapp.composeapp.generated.resources.club_stats_stat_matches
-import ofcapp.composeapp.generated.resources.club_stats_stat_wins
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
@@ -113,35 +106,6 @@ fun ProClubStatsScreen(
                         text = stringResource(Res.string.club_stats_history_title),
                         style = AppTextStyles.headlineSmall(),
                     )
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            StatCard(
-                                title = stringResource(Res.string.club_stats_stat_matches),
-                                value = stats.totalMatches.toString(),
-                                modifier = Modifier.weight(1f),
-                            )
-                            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
-                            StatCard(
-                                title = stringResource(Res.string.club_stats_stat_wins),
-                                value = stats.wins.toString(),
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            StatCard(
-                                title = stringResource(Res.string.club_stats_stat_draws),
-                                value = stats.draws.toString(),
-                                modifier = Modifier.weight(1f),
-                            )
-                            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
-                            StatCard(
-                                title = stringResource(Res.string.club_stats_stat_losses),
-                                value = stats.losses.toString(),
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    }
                     WinDrawLossPieChart(
                         wins = stats.wins,
                         draws = stats.draws,

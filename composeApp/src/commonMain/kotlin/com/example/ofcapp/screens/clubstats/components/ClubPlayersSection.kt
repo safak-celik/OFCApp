@@ -18,11 +18,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_players_empty
 import ofcapp.composeapp.generated.resources.club_stats_players_title
@@ -39,8 +39,7 @@ fun ClubPlayersSection(
             modifier = Modifier.fillMaxWidth().padding(start = DimensionsImplementation.spacing.spacingXS),
             textAlign = TextAlign.Start,
             text = stringResource(Res.string.club_stats_players_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = AppTextStyles.titleSmallSemiBold(),
         )
     }
 
@@ -75,7 +74,7 @@ fun ClubPlayersSection(
                     Text(
                         modifier = Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacingS),
                         text = playerName,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = AppTextStyles.bodyMedium(),
                     )
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,

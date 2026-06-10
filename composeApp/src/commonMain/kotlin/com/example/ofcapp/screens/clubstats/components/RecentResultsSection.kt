@@ -38,6 +38,7 @@ import com.example.ofcapp.screens.clubstats.ProClubMatchType
 import com.example.ofcapp.screens.clubstats.resultColor
 import com.example.ofcapp.screens.clubstats.resultIcon
 import com.example.ofcapp.screens.clubstats.toMatchResult
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_match_type_friendlies
 import ofcapp.composeapp.generated.resources.club_stats_match_type_league
@@ -67,14 +68,13 @@ fun RecentResultsSection(
     ) {
         Text(
             text = stringResource(Res.string.club_stats_recent_results_title),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
+            style = AppTextStyles.titleSmallSemiBold(),
         )
         Box {
             TextButton(onClick = { dropdownExpanded = !dropdownExpanded }) {
                 Text(
                     text = stringResource(selectedMatchType.labelRes()),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTextStyles.bodyMediumSemiBold(),
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,

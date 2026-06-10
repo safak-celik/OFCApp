@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.profile
+package com.example.ofcapp.screens.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,44 +30,53 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.components.buttons.SecondaryButton
+import com.example.ofcapp.config.getDisplayAppVersionName
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.login_host_password_overview
-import ofcapp.composeapp.generated.resources.profile_analytics_description
-import ofcapp.composeapp.generated.resources.profile_analytics_title
-import ofcapp.composeapp.generated.resources.profile_host_password_overview_description
-import ofcapp.composeapp.generated.resources.profile_theme_card_description
-import ofcapp.composeapp.generated.resources.profile_theme_card_title
-import ofcapp.composeapp.generated.resources.profile_theme_dialog_title
-import ofcapp.composeapp.generated.resources.profile_theme_mode_dark
-import ofcapp.composeapp.generated.resources.profile_theme_mode_dark_description
-import ofcapp.composeapp.generated.resources.profile_theme_mode_light
-import ofcapp.composeapp.generated.resources.profile_theme_mode_light_description
-import ofcapp.composeapp.generated.resources.profile_theme_mode_system
-import ofcapp.composeapp.generated.resources.profile_theme_mode_system_description
+import ofcapp.composeapp.generated.resources.settings_analytics_description
+import ofcapp.composeapp.generated.resources.settings_analytics_title
+import ofcapp.composeapp.generated.resources.settings_app_version
+import ofcapp.composeapp.generated.resources.settings_host_password_overview_description
+import ofcapp.composeapp.generated.resources.settings_theme_card_description
+import ofcapp.composeapp.generated.resources.settings_theme_card_title
+import ofcapp.composeapp.generated.resources.settings_theme_dialog_title
+import ofcapp.composeapp.generated.resources.settings_theme_mode_dark
+import ofcapp.composeapp.generated.resources.settings_theme_mode_dark_description
+import ofcapp.composeapp.generated.resources.settings_theme_mode_light
+import ofcapp.composeapp.generated.resources.settings_theme_mode_light_description
+import ofcapp.composeapp.generated.resources.settings_theme_mode_system
+import ofcapp.composeapp.generated.resources.settings_theme_mode_system_description
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun ProfileScreen(
+fun SettingsScreen(
     isAnalyticsEnabled: Boolean,
     selectedThemeMode: ProfileThemeMode,
     onAnalyticsChanged: (Boolean) -> Unit,
     onThemeModeChanged: (ProfileThemeMode) -> Unit,
     onNavigateToHostPasswordOverview: () -> Unit = {},
+    onLogout: () -> Unit,
 ) {
     var showAnalyticsConsentSheet by remember { mutableStateOf(false) }
+    val appVersionName = remember { getDisplayAppVersionName() }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(vertical = 20.dp),
+        modifier = Modifier.fillMaxSize().padding(vertical = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         ProfileToggleItem(
-            title = stringResource(Res.string.profile_analytics_title),
-            description = stringResource(Res.string.profile_analytics_description),
+            title = stringResource(Res.string.settings_analytics_title),
+            description = stringResource(Res.string.settings_analytics_description),
             checked = isAnalyticsEnabled,
             onCheckedChange = { showAnalyticsConsentSheet = true },
         )
@@ -75,7 +84,7 @@ fun ProfileScreen(
         HorizontalDivider()
 
         ProfileThemeModeItem(
-            title = stringResource(Res.string.profile_theme_card_title),
+            title = stringResource(Res.string.settings_theme_card_title),
             selectedMode = selectedThemeMode,
             onModeChanged = onThemeModeChanged,
         )
@@ -85,10 +94,23 @@ fun ProfileScreen(
 
             ProfileHostPasswordOverviewItem(
                 title = stringResource(Res.string.login_host_password_overview),
-                description = stringResource(Res.string.profile_host_password_overview_description),
+                description = stringResource(Res.string.settings_host_password_overview_description),
                 onClick = onNavigateToHostPasswordOverview,
             )
         }
+        HorizontalDivider()
+        Text(
+            style = AppTextStyles.bodySmall(),
+            text = stringResource(Res.string.settings_app_version, appVersionName),
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(modifier = Modifier.weight(1f))
+        SecondaryButton(
+            text = stringResource(Res.string.common_logout),
+            onClick = { onLogout() },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 
     if (showAnalyticsConsentSheet) {
@@ -133,7 +155,7 @@ private fun ProfileThemeModeItem(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = stringResource(Res.string.profile_theme_card_description),
+                text = stringResource(Res.string.settings_theme_card_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -150,7 +172,7 @@ private fun ProfileThemeModeItem(
             onDismissRequest = { showThemeDialog = false },
             title = {
                 Text(
-                    text = stringResource(Res.string.profile_theme_dialog_title),
+                    text = stringResource(Res.string.settings_theme_dialog_title),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -209,15 +231,15 @@ private fun ProfileThemeModeItem(
 }
 
 private fun ProfileThemeMode.labelRes() = when (this) {
-    ProfileThemeMode.SYSTEM -> Res.string.profile_theme_mode_system
-    ProfileThemeMode.LIGHT -> Res.string.profile_theme_mode_light
-    ProfileThemeMode.DARK -> Res.string.profile_theme_mode_dark
+    ProfileThemeMode.SYSTEM -> Res.string.settings_theme_mode_system
+    ProfileThemeMode.LIGHT -> Res.string.settings_theme_mode_light
+    ProfileThemeMode.DARK -> Res.string.settings_theme_mode_dark
 }
 
 private fun ProfileThemeMode.descriptionRes() = when (this) {
-    ProfileThemeMode.SYSTEM -> Res.string.profile_theme_mode_system_description
-    ProfileThemeMode.LIGHT -> Res.string.profile_theme_mode_light_description
-    ProfileThemeMode.DARK -> Res.string.profile_theme_mode_dark_description
+    ProfileThemeMode.SYSTEM -> Res.string.settings_theme_mode_system_description
+    ProfileThemeMode.LIGHT -> Res.string.settings_theme_mode_light_description
+    ProfileThemeMode.DARK -> Res.string.settings_theme_mode_dark_description
 }
 
 @Composable

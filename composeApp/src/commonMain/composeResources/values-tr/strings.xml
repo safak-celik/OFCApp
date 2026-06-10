@@ -191,24 +191,25 @@
     <string name="host_password_copy_action">Şifreyi kopyala</string>
     <string name="host_password_overview_hint">Host olarak burada takım üyelerinin şifrelerini kopyalayıp onlara gönderebilirsin.</string>
 
-    <!-- Profile -->
-    <string name="profile_title">Profil</string>
-    <string name="profile_analytics_title">Google Analytics</string>
-    <string name="profile_analytics_description">Anonim kullanım analizini aç veya kapat.</string>
-    <string name="profile_dark_mode_title">Karanlık Mod</string>
-    <string name="profile_dark_mode_description">Uygulamanın sistemi izlemesini ya da her zaman açık/koyu kalmasını seç.</string>
-    <string name="profile_theme_card_title">Uygulama Tasarımı</string>
-    <string name="profile_theme_card_description">Uygulama tasarımını istediğin gibi özelleştir.</string>
-    <string name="profile_theme_dialog_title">Temayı özelleştir</string>
-    <string name="profile_theme_mode_system">Sistem</string>
-    <string name="profile_theme_mode_light">Açık</string>
-    <string name="profile_theme_mode_dark">Koyu</string>
-    <string name="profile_theme_mode_system_description">Cihaz ayarlarını otomatik olarak takip eder.</string>
-    <string name="profile_theme_mode_light_description">Uygulama her zaman açık modda kalır.</string>
-    <string name="profile_theme_mode_dark_description">Uygulama her zaman koyu modda kalır.</string>
-    <string name="profile_host_password_overview_description">Host olarak takım arkadaşlarının şifrelerini burada görüntüleyebilirsin.</string>
 
-    <string name="profile_password_search_user">oyuncu ara</string>
+    <!-- Settings -->
+    <string name="settings_title">Ayarlar</string>
+    <string name="settings_analytics_title">Google Analytics</string>
+    <string name="settings_analytics_description">Anonim kullanım analizini aç veya kapat.</string>
+    <string name="settings_dark_mode_title">Koyu Mod</string>
+    <string name="settings_dark_mode_description">Uygulamanın sistemi izleyip izlemeyeceğini ya da her zaman açık/koyu kalıp kalmayacağını seç.</string>
+    <string name="settings_theme_card_title">Uygulama Tasarımı</string>
+    <string name="settings_theme_card_description">Uygulama tasarımını istediğin şekilde özelleştir.</string>
+    <string name="settings_theme_dialog_title">Görünümü Özelleştir</string>
+    <string name="settings_theme_mode_system">Sistem</string>
+    <string name="settings_theme_mode_light">Açık</string>
+    <string name="settings_theme_mode_dark">Koyu</string>
+    <string name="settings_theme_mode_system_description">Cihaz ayarlarını otomatik olarak takip eder.</string>
+    <string name="settings_theme_mode_light_description">Uygulama her zaman açık modda kalır.</string>
+    <string name="settings_theme_mode_dark_description">Uygulama her zaman koyu modda kalır.</string>
+    <string name="settings_host_password_overview_description">Host olarak takım üyelerinin şifrelerini burada görüntüleyebilirsin.</string>
+    <string name="settings_password_search_user">Oyuncu ara</string>
+    <string name="settings_app_version">Uygulama sürümü: %1$s</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Ana Sayfa</string>
