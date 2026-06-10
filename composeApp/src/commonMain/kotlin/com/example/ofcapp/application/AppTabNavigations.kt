@@ -33,18 +33,22 @@ import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
 import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.screens.home.HomeScreen
 import com.example.ofcapp.screens.home.HomeViewModel
+import com.example.ofcapp.screens.login.LoginEvent
 import com.example.ofcapp.screens.login.LoginViewModel
+import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent.AcceptAnalytics
+import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent.DeclineAnalytics
+import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
 import com.example.ofcapp.screens.poll.PollScreen
 import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdParticipantSelectionScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdScreen
 import com.example.ofcapp.screens.poll.playeroftheday.PotdVoteScreen
-import com.example.ofcapp.screens.profile.ProfileScreen
-import com.example.ofcapp.screens.profile.ProfileSettingsEvent
-import com.example.ofcapp.screens.profile.ProfileSettingsViewModel
-import com.example.ofcapp.screens.profile.hostpasswordoverview.HostPasswordOverviewScreen
-import com.example.ofcapp.screens.profile.hostpasswordoverview.HostPasswordOverviewViewModel
+import com.example.ofcapp.screens.settings.ProfileScreen
+import com.example.ofcapp.screens.settings.SettingsScreenEvent
+import com.example.ofcapp.screens.settings.SettingsScreenViewModel
+import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOverviewScreen
+import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.screens.summary.SummaryScreen
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
@@ -63,10 +67,14 @@ fun HomeTabNavigation(
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
     availabilityViewModel: AvailabilityViewModel,
+    settingsScreenViewModel: SettingsScreenViewModel,
+    privacyConsentViewModel: PrivacyConsentViewModel,
     onNavigateToSummary: () -> Unit,
     rootPadding: PaddingValues,
 ) {
     val loginState = loginViewModel.state
+    val profileSettingsState = settingsScreenViewModel.state
+    val privacyConsentState = privacyConsentViewModel.state
 
     val decorators =
         listOf<NavEntryDecorator<NavKey>>(
@@ -151,6 +159,36 @@ fun HomeTabNavigation(
                         backStack.add(HomeScreenRoute)
                     },
                     viewModel = potdViewModel,
+                )
+            }
+            entry<ProfileRoute> {
+                ProfileScreen(
+                    isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
+                    selectedThemeMode = profileSettingsState.themeMode,
+                    onAnalyticsChanged = { enabled ->
+                        privacyConsentViewModel.onEvent(
+                            if (enabled) {
+                                AcceptAnalytics
+                            } else {
+                                DeclineAnalytics
+                            },
+                        )
+                    },
+                    onThemeModeChanged = { mode ->
+                        settingsScreenViewModel.onEvent(SettingsScreenEvent.SetThemeMode(mode))
+                    },
+                    onNavigateToHostPasswordOverview = { backStack.add(HostPasswordOverviewRoute) },
+                    onLogout = { loginViewModel.onEvent(LoginEvent.Logout) },
+                )
+            }
+            entry<HostPasswordOverviewRoute> {
+                val hostPasswordOverviewViewModel: HostPasswordOverviewViewModel = rememberKoinGet(
+                    loginState.selectedClubKey,
+                    loginState.players,
+                    loginState.selectedPlayer,
+                )
+                HostPasswordOverviewScreen(
+                    viewModel = hostPasswordOverviewViewModel,
                 )
             }
         }
@@ -272,80 +310,16 @@ fun ClubStatsTabNavigation(
                 val clubStatsViewModel: ClubStatsViewModel = rememberKoinGet()
                 ProClubStatsScreen(
                     onNavigateToPlayerDetails = { playerName ->
-                        backStack.add(OtisProClubPlayerDetailRoute(playerName))
+                        backStack.add(ProClubPlayerDetailRoute(playerName))
                     },
                     viewModel = clubStatsViewModel,
                 )
             }
 
-            entry<OtisProClubPlayerDetailRoute> { route ->
+            entry<ProClubPlayerDetailRoute> { route ->
                 val detailViewModel: PlayerDetailViewModel = rememberKoinGet(route.playerName)
                 ClubPlayerDetailScreen(
                     viewModel = detailViewModel,
-                )
-            }
-        }
-
-    val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
-
-    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
-        NavDisplay(
-            entries = entries,
-            modifier = Modifier.fillMaxSize(),
-            onBack = { backStack.removeLastOrNull() },
-            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
-            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
-        )
-    }
-}
-
-@Composable
-fun ProfileTabNavigation(
-    backStack: NavBackStack<NavKey>,
-    loginViewModel: LoginViewModel,
-    profileSettingsViewModel: ProfileSettingsViewModel,
-    privacyConsentViewModel: com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel,
-    rootPadding: PaddingValues,
-) {
-    val loginState = loginViewModel.state
-    val profileSettingsState = profileSettingsViewModel.state
-    val privacyConsentState = privacyConsentViewModel.state
-
-    val decorators =
-        listOf<NavEntryDecorator<NavKey>>(
-            rememberSaveableStateHolderNavEntryDecorator(),
-        )
-
-    val entryProvider =
-        entryProvider<NavKey> {
-            entry<ProfileRoute> {
-                ProfileScreen(
-                    isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
-                    selectedThemeMode = profileSettingsState.themeMode,
-                    onAnalyticsChanged = { enabled ->
-                        privacyConsentViewModel.onEvent(
-                            if (enabled) {
-                                com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent.AcceptAnalytics
-                            } else {
-                                com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent.DeclineAnalytics
-                            },
-                        )
-                    },
-                    onThemeModeChanged = { mode ->
-                        profileSettingsViewModel.onEvent(ProfileSettingsEvent.SetThemeMode(mode))
-                    },
-                    onNavigateToHostPasswordOverview = { backStack.add(HostPasswordOverviewRoute) },
-                )
-            }
-
-            entry<HostPasswordOverviewRoute> {
-                val hostPasswordOverviewViewModel: HostPasswordOverviewViewModel = rememberKoinGet(
-                    loginState.selectedClubKey,
-                    loginState.players,
-                    loginState.selectedPlayer,
-                )
-                HostPasswordOverviewScreen(
-                    viewModel = hostPasswordOverviewViewModel,
                 )
             }
         }

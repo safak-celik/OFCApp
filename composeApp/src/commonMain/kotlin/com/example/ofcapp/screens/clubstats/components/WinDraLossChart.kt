@@ -180,30 +180,50 @@ fun StatsLegendItem(
     color: Brush,
 ) {
     Row(
-        modifier =
-        Modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacing3XS),
+            .padding(
+                horizontal = DimensionsImplementation.spacing.spacingS,
+                vertical = DimensionsImplementation.spacing.spacing3XS,
+            ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+        // ÄNDERUNG: Nutze Center, um die Inhalte in die Mitte zu rücken
+        horizontalArrangement = Arrangement.Center,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        // Ein Spacer auf der linken Seite, um das Ganze auszubalancieren
+        Spacer(modifier = Modifier.weight(1f))
+
+        // 1. Der Farbblock und das Label (Kompakt nebeneinander)
+        Row(
+            modifier = Modifier.fillMaxWidth(0.6f), // FESTE BREITE für das Label-Feld
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box(
-                modifier =
-                Modifier
+                modifier = Modifier
                     .width(24.dp)
                     .height(8.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(color),
             )
-            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
-            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXS))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyMedium,
+            )
         }
+
+        // 2. Die Zahlen (Bündig untereinander)
         Text(
+            // FESTE BREITE für das Zahlen-Feld, damit alles bündig ist
+            modifier = Modifier.width(80.dp),
             text = "$count ($percent%)",
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.Start, // oder TextAlign.End, je nachdem was du bevorzugst
         )
+
+        // Ein Spacer auf der rechten Seite, um das Ganze auszubalancieren
+        Spacer(modifier = Modifier.weight(1f))
     }
 }
 

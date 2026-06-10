@@ -24,7 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.example.ofcapp.analytics.AnalyticsManager
-import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollViewModel
@@ -40,8 +40,8 @@ import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.screens.profile.ProfileSettingsViewModel
-import com.example.ofcapp.screens.profile.ProfileThemeMode
+import com.example.ofcapp.screens.settings.ProfileThemeMode
+import com.example.ofcapp.screens.settings.SettingsScreenViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.utils.AppTheme
 import com.example.ofcapp.utils.SyncSystemBarAppearance
@@ -56,7 +56,7 @@ import ofcapp.composeapp.generated.resources.poll_participant_selection_title
 import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.potd_participants_title
 import ofcapp.composeapp.generated.resources.potd_title
-import ofcapp.composeapp.generated.resources.profile_title
+import ofcapp.composeapp.generated.resources.settings_title
 import ofcapp.composeapp.generated.resources.summary_screen_voting_availability_title
 import ofcapp.composeapp.generated.resources.summary_title
 import ofcapp.composeapp.generated.resources.timepicker_screen_title
@@ -64,8 +64,8 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun App(openAvailabilitySignal: Int = 0) {
-    val profileSettingsViewModel: ProfileSettingsViewModel = rememberKoinGet()
-    val profileSettingsState = profileSettingsViewModel.state
+    val settingsScreenViewModel: SettingsScreenViewModel = rememberKoinGet()
+    val profileSettingsState = settingsScreenViewModel.state
     val resolvedDarkTheme =
         when (profileSettingsState.themeMode) {
             ProfileThemeMode.SYSTEM -> isSystemInDarkTheme()
@@ -98,7 +98,7 @@ fun App(openAvailabilitySignal: Int = 0) {
         Box(modifier = Modifier.fillMaxSize()) {
             AppMainContent(
                 openAvailabilitySignal = openAvailabilitySignal,
-                profileSettingsViewModel = profileSettingsViewModel,
+                settingsScreenViewModel = settingsScreenViewModel,
             )
 
             if (!appConfigState.isAppActive) {
@@ -111,7 +111,7 @@ fun App(openAvailabilitySignal: Int = 0) {
 @Composable
 private fun AppMainContent(
     openAvailabilitySignal: Int = 0,
-    profileSettingsViewModel: ProfileSettingsViewModel,
+    settingsScreenViewModel: SettingsScreenViewModel,
 ) {
     val tourViewModel: AppTourViewModel = rememberKoinGet()
     val tourState = tourViewModel.state
@@ -163,7 +163,7 @@ private fun AppMainContent(
                 loginViewModel = loginViewModel,
                 openAvailabilitySignal = openAvailabilitySignal,
                 privacyConsentViewModel = privacyConsentViewModel,
-                profileSettingsViewModel = profileSettingsViewModel,
+                settingsScreenViewModel = settingsScreenViewModel,
             )
         }
     }
@@ -207,7 +207,7 @@ private fun MainTabs(
     loginViewModel: LoginViewModel,
     openAvailabilitySignal: Int = 0,
     privacyConsentViewModel: PrivacyConsentViewModel,
-    profileSettingsViewModel: ProfileSettingsViewModel,
+    settingsScreenViewModel: SettingsScreenViewModel,
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = rememberKoinGet()
@@ -242,7 +242,7 @@ private fun MainTabs(
     val playerDetailTopBarTrendUiState = remember { mutableStateOf<PlayerDetailTopBarTrendUi?>(null) }
 
     val title =
-        when (val route = currentRoute) {
+        when (currentRoute) {
             HomeScreenRoute -> stringResource(Res.string.app_name_full)
             PollScreenRoute,
             PollVoteSubmittedWaitingScreenRoute,
@@ -256,15 +256,15 @@ private fun MainTabs(
 
             PotdParticipantSelectionRoute -> stringResource(Res.string.potd_participants_title)
             SummaryScreenRoute -> stringResource(Res.string.summary_title)
-            is PlayerRatingsDetailRoute -> route.playerName
-            ClubStatsRoute -> ActiveClub.current.displayName
-            is OtisProClubPlayerDetailRoute -> route.playerName
+            is PlayerRatingsDetailRoute -> currentRoute.playerName
+            ClubStatsRoute -> LoginSessionStore.currentClubDisplayName
+            is ProClubPlayerDetailRoute -> currentRoute.playerName
             AvailabilityScreenRoute -> stringResource(Res.string.availability_title)
             AvailabilityDatePickerRoute -> stringResource(Res.string.date_picker_screen_title)
             AvailabilityTimePickerRoute -> stringResource(Res.string.timepicker_screen_title)
             AvailabilitySummaryRoute -> stringResource(Res.string.summary_screen_voting_availability_title)
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
-            ProfileRoute -> stringResource(Res.string.profile_title)
+            ProfileRoute -> stringResource(Res.string.settings_title)
             null -> ""
         }
 
@@ -330,6 +330,11 @@ private fun MainTabs(
                 potdViewModel = potdViewModel,
                 surveyScreenViewModel = surveyScreenViewModel,
                 onNavigateBack = { selectedBackStack.removeLastOrNull() },
+                onNavigateToProfile = {
+                    if (homeBackStack.lastOrNull() != ProfileRoute) {
+                        homeBackStack.add(ProfileRoute)
+                    }
+                },
             )
         },
         bottomBar = {
@@ -350,6 +355,8 @@ private fun MainTabs(
                     availabilityViewModel = availabilityViewModel,
                     rootPadding = rootPadding,
                     onNavigateToSummary = { selectedTabIndex = 1 },
+                    settingsScreenViewModel = settingsScreenViewModel,
+                    privacyConsentViewModel = privacyConsentViewModel,
                 )
 
             1 ->
@@ -372,15 +379,6 @@ private fun MainTabs(
             3 ->
                 ClubStatsTabNavigation(
                     backStack = clubStatsBackStack,
-                    rootPadding = rootPadding,
-                )
-
-            4 ->
-                ProfileTabNavigation(
-                    backStack = profileBackStack,
-                    loginViewModel = loginViewModel,
-                    profileSettingsViewModel = profileSettingsViewModel,
-                    privacyConsentViewModel = privacyConsentViewModel,
                     rootPadding = rootPadding,
                 )
         }

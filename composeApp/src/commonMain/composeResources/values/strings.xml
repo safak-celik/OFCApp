@@ -10,7 +10,6 @@
     <string name="nav_tab_summary">Summary</string>
     <string name="nav_tab_club_stats">Club Stats</string>
     <string name="nav_tab_availability">Spieltag</string>
-    <string name="nav_tab_profile">Profil</string>
 
     <!-- Common -->
     <string name="common_all">Alle</string>
@@ -192,24 +191,23 @@
     <string name="host_password_copy_action">Passwort kopieren</string>
     <string name="host_password_overview_hint">Hier kannst du als Host die Passwörter deiner Teammitglieder kopieren und an sie verschicken.</string>
 
-    <!-- Profile -->
-    <string name="profile_title">Profil</string>
-    <string name="profile_analytics_title">Google Analytics</string>
-    <string name="profile_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
-    <string name="profile_dark_mode_title">Dark Mode</string>
-    <string name="profile_dark_mode_description">Wähle, ob die App dem System folgt oder immer hell/dunkel angezeigt wird.</string>
-    <string name="profile_theme_card_title">App-Design</string>
-    <string name="profile_theme_card_description">Passe das App-Design nach deiner Wahl an.</string>
-    <string name="profile_theme_dialog_title">Theming anpassen</string>
-    <string name="profile_theme_mode_system">System</string>
-    <string name="profile_theme_mode_light">Light</string>
-    <string name="profile_theme_mode_dark">Dark</string>
-    <string name="profile_theme_mode_system_description">Folgt automatisch den Einstellungen deines Geräts.</string>
-    <string name="profile_theme_mode_light_description">Die App bleibt immer im hellen Design.</string>
-    <string name="profile_theme_mode_dark_description">Die App bleibt immer im dunklen Design.</string>
-    <string name="profile_host_password_overview_description">Als Host kannst du die Passwörter deiner Teamkollegen einsehen.</string>
-
-    <string name="profile_password_search_user">Spieler suchen</string>
+    <!-- Settings -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_analytics_title">Google Analytics</string>
+    <string name="settings_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
+    <string name="settings_dark_mode_title">Dunkler Modus</string>
+    <string name="settings_dark_mode_description">Wähle, ob die App dem System folgt oder immer hell/dunkel angezeigt wird.</string>
+    <string name="settings_theme_card_title">App-Design</string>
+    <string name="settings_theme_card_description">Passe das App-Design nach deiner Wahl an.</string>
+    <string name="settings_theme_dialog_title">Theming anpassen</string>
+    <string name="settings_theme_mode_system">System</string>
+    <string name="settings_theme_mode_light">Hell</string>
+    <string name="settings_theme_mode_dark">Dunkel</string>
+    <string name="settings_theme_mode_system_description">Folgt automatisch den Einstellungen deines Geräts.</string>
+    <string name="settings_theme_mode_light_description">Die App bleibt immer im hellen Design.</string>
+    <string name="settings_theme_mode_dark_description">Die App bleibt immer im dunklen Design.</string>
+    <string name="settings_host_password_overview_description">Als Host kannst du die Passwörter deiner Teamkollegen einsehen.</string>
+    <string name="settings_password_search_user">Spieler suchen</string>
 
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>

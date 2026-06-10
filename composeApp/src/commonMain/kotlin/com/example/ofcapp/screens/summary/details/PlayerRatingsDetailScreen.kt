@@ -119,7 +119,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
                         val recentMatches = allEntries
                             .distinctBy { it.pollId } // Nur einzigartige Umfragen
-                            .take(3)
+                            .take(5)
                         if (recentMatches.isEmpty()) {
                             // Fallback wenn keine Matches vorhanden sind
                             PlayerMatchSummaryCard(

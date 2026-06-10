@@ -15,11 +15,11 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Gamepad
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,9 +45,9 @@ import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdAction
+import com.example.ofcapp.firebase.PotdActionState.Loading
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.login.LoginEvent
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.summary.details.PlayerTrendDirection
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
@@ -76,6 +76,7 @@ fun AppTopBar(
     potdViewModel: PotdViewModel,
     surveyScreenViewModel: SurveyScreenViewModel,
     onNavigateBack: () -> Unit,
+    onNavigateToProfile: () -> Unit,
 ) {
     if (currentRoute == null) return
 
@@ -192,7 +193,7 @@ fun AppTopBar(
                 -> {
                     val potdState = potdViewModel.state
                     val isEndLoading =
-                        potdState.actionState is com.example.ofcapp.firebase.PotdActionState.Loading &&
+                        potdState.actionState is Loading &&
                             potdState.actionState.action == PotdAction.END_POTD
                     if (potdState.isCurrentUserHost && potdState.isVotingActive) {
                         TextButton(
@@ -205,8 +206,8 @@ fun AppTopBar(
                 }
 
                 HomeScreenRoute -> {
-                    IconButton(onClick = { loginViewModel.onEvent(LoginEvent.Logout) }) {
-                        Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null)
+                    IconButton(onClick = onNavigateToProfile) {
+                        Icon(Icons.Default.Settings, contentDescription = null)
                     }
                 }
 

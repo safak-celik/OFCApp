@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.profile
+package com.example.ofcapp.screens.settings
 
 import com.example.ofcapp.base.BaseViewState
 

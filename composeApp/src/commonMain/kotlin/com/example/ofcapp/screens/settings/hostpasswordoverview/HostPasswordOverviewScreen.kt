@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.profile.hostpasswordoverview
+package com.example.ofcapp.screens.settings.hostpasswordoverview
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -53,7 +53,7 @@ import ofcapp.composeapp.generated.resources.host_password_copy_action
 import ofcapp.composeapp.generated.resources.host_password_copy_copied
 import ofcapp.composeapp.generated.resources.host_password_overview_hint
 import ofcapp.composeapp.generated.resources.host_password_player_count
-import ofcapp.composeapp.generated.resources.profile_password_search_user
+import ofcapp.composeapp.generated.resources.settings_password_search_user
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -116,7 +116,7 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                 OutlinedTextField(
                     value = playerSearchQuery,
                     onValueChange = { playerSearchQuery = it },
-                    label = { Text(stringResource(Res.string.profile_password_search_user)) },
+                    label = { Text(stringResource(Res.string.settings_password_search_user)) },
                     singleLine = true,
                     trailingIcon = {
                         if (playerSearchQuery.isNotEmpty()) {

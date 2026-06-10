@@ -1,17 +1,17 @@
-package com.example.ofcapp.screens.profile
+package com.example.ofcapp.screens.settings
 
 import com.example.ofcapp.base.BaseViewModel
 import com.russhwolf.settings.Settings
 
-class ProfileSettingsViewModel(
+class SettingsScreenViewModel(
     private val settings: Settings,
     initialState: ProfileSettingsViewState = ProfileSettingsViewState.initial(
         themeMode = settings.getString(KEY_THEME_MODE, ProfileThemeMode.SYSTEM.name).toThemeMode(),
     ),
-) : BaseViewModel<ProfileSettingsViewState, ProfileSettingsEvent>(initialState = initialState) {
-    override fun onEvent(event: ProfileSettingsEvent) {
+) : BaseViewModel<ProfileSettingsViewState, SettingsScreenEvent>(initialState = initialState) {
+    override fun onEvent(event: SettingsScreenEvent) {
         when (event) {
-            is ProfileSettingsEvent.SetThemeMode -> updateThemeMode(event.mode)
+            is SettingsScreenEvent.SetThemeMode -> updateThemeMode(event.mode)
         }
     }
 

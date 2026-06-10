@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.profile.hostpasswordoverview
+package com.example.ofcapp.screens.settings.hostpasswordoverview
 
 import com.example.ofcapp.base.BaseEvent
 

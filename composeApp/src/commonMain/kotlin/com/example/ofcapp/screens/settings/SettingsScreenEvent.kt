@@ -1,0 +1,7 @@
+package com.example.ofcapp.screens.settings
+
+import com.example.ofcapp.base.BaseEvent
+
+sealed interface SettingsScreenEvent : BaseEvent {
+    data class SetThemeMode(val mode: ProfileThemeMode) : SettingsScreenEvent
+}
