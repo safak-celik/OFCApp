@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -29,7 +30,6 @@ fun StatsCard(
 ) {
     Surface(
         modifier = modifier
-            .fillMaxWidth()
             .height(100.dp)
             .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
@@ -47,16 +47,16 @@ fun StatsCard(
                 Text(
                     text = title,
                     textAlign = TextAlign.Start,
-                    style = AppTextStyles.labelLarge(),
+                    style = AppTextStyles.titleMedium(),
                 )
 
                 if (icon != null) {
+                    Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXS))
                     icon()
                 }
             }
             Spacer(modifier = Modifier.weight(1f))
             Text(
-                modifier = Modifier.fillMaxWidth(),
                 text = value,
                 textAlign = TextAlign.Start,
                 style = AppTextStyles.titleLargeSemiBold(),

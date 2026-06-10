@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -195,7 +194,7 @@ private fun TopPerformerSection(
     )
 
     LaunchedEffect(selectedFilter) {
-        lazyListState.scrollToItem(0)
+        lazyListState.animateScrollToItem(0)
     }
 
     val sortedPlayers = remember(players, selectedFilter) {
@@ -293,7 +292,6 @@ private fun TopPerformerSection(
                 },
                 title = "${index + 1}. ${playerStats.playerName}",
                 value = value.toString(),
-                modifier = Modifier.width(180.dp),
             )
         }
     }
