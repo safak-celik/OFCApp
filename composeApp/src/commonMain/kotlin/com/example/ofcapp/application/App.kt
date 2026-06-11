@@ -48,7 +48,6 @@ import com.example.ofcapp.utils.SyncSystemBarAppearance
 import com.example.ofcapp.utils.rememberKoinGet
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_name_full
-import ofcapp.composeapp.generated.resources.app_maintenance_message
 import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.availability_title
 import ofcapp.composeapp.generated.resources.date_picker_screen_title
@@ -195,7 +194,7 @@ private fun AppMaintenanceModeOverlay() {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = stringResource(Res.string.app_maintenance_message),
+            text = "Aktuell finden Wartungsarbeiten statt. Bitte versuche es später erneut",
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )

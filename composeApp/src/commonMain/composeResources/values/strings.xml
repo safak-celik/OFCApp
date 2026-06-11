@@ -4,7 +4,6 @@
     <string name="app_name">CTR App</string>
     <string name="app_name_full">Clubs Team Rating</string>
     <string name="app_session_loading">Session wird geladen...</string>
-    <string name="app_maintenance_message">Aktuell finden Wartungsarbeiten statt. Bitte versuche es später erneut.</string>
 
     <!-- Navigation -->
     <string name="nav_tab_home">Home</string>

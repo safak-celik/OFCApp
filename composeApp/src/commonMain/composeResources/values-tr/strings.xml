@@ -4,7 +4,6 @@
     <string name="app_name">CTR App</string>
     <string name="app_name_full">Clubs Team Rating</string>
     <string name="app_session_loading">Oturum yükleniyor...</string>
-    <string name="app_maintenance_message">Bakım çalışmaları şu anda devam ediyor. Lütfen daha sonra tekrar deneyin.</string>
 
     <!-- Navigation -->
     <string name="nav_tab_home">Ana Sayfa</string>
