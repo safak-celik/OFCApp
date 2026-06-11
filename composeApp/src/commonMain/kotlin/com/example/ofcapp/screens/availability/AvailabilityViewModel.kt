@@ -1,6 +1,7 @@
 package com.example.ofcapp.screens.availability
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.usecases.AvailabilityVoteEntry
 import com.example.ofcapp.usecases.EndAvailabilityAsHostUseCase
@@ -31,10 +32,37 @@ class AvailabilityViewModel(
     initialState = AvailabilityViewState(),
 ) {
     private var voteStatusJob: Job? = null
+    private var participantsObserverJob: Job? = null
 
     init {
+        observeAvailableParticipants()
         resolveHostStatus()
         observeAvailabilityState()
+    }
+
+    private fun observeAvailableParticipants() {
+        participantsObserverJob?.cancel()
+        participantsObserverJob =
+            viewModelScope.launch {
+                PlayerDirectory.observeCurrentClubPlayers().collect { players ->
+                    updateState {
+                        val normalizedAvailable = players.distinct()
+                        val normalizedSelected =
+                            if (!votingStatus.isAvailabilityActive) {
+                                selectedParticipants
+                                    .filter { it in normalizedAvailable }
+                                    .distinct()
+                            } else {
+                                selectedParticipants
+                            }
+
+                        copy(
+                            availableParticipants = normalizedAvailable,
+                            selectedParticipants = normalizedSelected,
+                        )
+                    }
+                }
+            }
     }
 
     override fun onEvent(event: AvailabilityEvent) {

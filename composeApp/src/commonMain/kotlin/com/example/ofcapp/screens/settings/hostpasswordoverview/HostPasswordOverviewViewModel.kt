@@ -7,6 +7,7 @@ import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -22,8 +23,10 @@ class HostPasswordOverviewViewModel(
     initialState: HostPasswordOverviewViewState = HostPasswordOverviewViewState.empty(),
 ) : BaseViewModel<HostPasswordOverviewViewState, HostPasswordOverviewEvent>(initialState = initialState) {
     private var searchJob: Job? = null
+    private var rosterObserverJob: Job? = null
 
     init {
+        observeRosterChanges()
         onEvent(HostPasswordOverviewEvent.LoadData)
     }
 
@@ -38,7 +41,7 @@ class HostPasswordOverviewViewModel(
         }
     }
 
-    private fun loadData() {
+    private fun loadData(resetCopiedPlayer: Boolean = true) {
         // Ermittele alle zu ladenden Clubs (aktueller Club + Partner-Club falls vorhanden)
         val clubsToLoad = getClubsToLoad()
 
@@ -88,7 +91,7 @@ class HostPasswordOverviewViewModel(
             copy(
                 playerPasswords = playerPasswords,
                 filteredPlayerPasswords = filteredPasswords,
-                copiedPlayerName = null,
+                copiedPlayerName = if (resetCopiedPlayer) null else copiedPlayerName,
                 searchQuery = searchQuery,
                 lastSyncLabel = formattedLastSyncLabel,
                 playerCount = allPlayers.size,
@@ -122,6 +125,23 @@ class HostPasswordOverviewViewModel(
 
             loadData()
         }
+    }
+
+    private fun observeRosterChanges() {
+        rosterObserverJob?.cancel()
+        rosterObserverJob =
+            viewModelScope.launch {
+                val clubsToObserve = getClubsToLoad()
+                coroutineScope {
+                    clubsToObserve.forEach { clubKey ->
+                        launch {
+                            PlayerDirectory.observePlayersForClub(clubKey).collect {
+                                loadData(resetCopiedPlayer = false)
+                            }
+                        }
+                    }
+                }
+            }
     }
 
     private fun updateSearchQuery(query: String) {
@@ -182,9 +202,10 @@ class HostPasswordOverviewViewModel(
      * Gibt die Spieler für einen bestimmten Club zurück.
      */
     private fun getPlayersForClub(clubKey: String): List<String> {
-        // Falls es der aktuelle Club ist, nutze die übergebenen players
+        // Fuer den aktuellen Club zuerst den zentralen Store nutzen, dann Fallback auf den Konstruktor-Snapshot.
         if (clubKey == selectedClubKey) {
-            return players
+            val currentRoster = PlayerDirectory.playersForClub(clubKey)
+            return currentRoster.ifEmpty { players }
         }
         // Ansonsten lade aus PlayerDirectory
         return PlayerDirectory.playersForClub(clubKey)
@@ -192,6 +213,7 @@ class HostPasswordOverviewViewModel(
 
     override fun onCleared() {
         searchJob?.cancel()
+        rosterObserverJob?.cancel()
         super.onCleared()
     }
 

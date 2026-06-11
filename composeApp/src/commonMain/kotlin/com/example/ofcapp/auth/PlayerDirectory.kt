@@ -3,6 +3,11 @@ package com.example.ofcapp.auth
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlin.time.Clock
 
 object PlayerDirectory {
@@ -16,6 +21,7 @@ object PlayerDirectory {
     // Optionaler Laufzeit-Override aus EA-Serverdaten (pro Club).
     private val serverPlayersByClub = mutableMapOf<String, List<String>>()
     private val lastPlayerSyncAtByClub = mutableMapOf<String, Long>()
+    private val rosterRevision = MutableStateFlow(0L)
 
     /* Set Host Users */
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
@@ -75,6 +81,7 @@ object PlayerDirectory {
             // Fuer die UI alle geladenen Spieler bereitstellen, auch ohne Passwort.
             serverPlayersByClub[clubKey] = uniqueServerNames
             lastPlayerSyncAtByClub[clubKey] = Clock.System.now().toEpochMilliseconds()
+            notifyRosterChanged()
         }
 
         return PlayerSyncResult(
@@ -86,6 +93,20 @@ object PlayerDirectory {
 
     fun playersForClub(clubKey: String): List<String> = serverPlayersByClub[clubKey]
         ?: passwordMapForClub(clubKey).keys.toList()
+
+    fun observeCurrentClubPlayers(): Flow<List<String>> = rosterRevision
+        .map { players }
+        .onStart { emit(players) }
+        .distinctUntilChanged()
+
+    fun observePlayersForClub(clubKey: String): Flow<List<String>> = rosterRevision
+        .map { playersForClub(clubKey) }
+        .onStart { emit(playersForClub(clubKey)) }
+        .distinctUntilChanged()
+
+    fun notifyClubContextChanged() {
+        notifyRosterChanged()
+    }
 
     fun hostContactsForClub(clubKey: String = ActiveClub.current.key): List<String> = hostPlayersForClub(clubKey)
         .map { it.trim() }
@@ -185,5 +206,9 @@ object PlayerDirectory {
             }
 
         return (raw % PASSWORD_MODULO).toString().padStart(6, '0')
+    }
+
+    private fun notifyRosterChanged() {
+        rosterRevision.value = rosterRevision.value + 1L
     }
 }

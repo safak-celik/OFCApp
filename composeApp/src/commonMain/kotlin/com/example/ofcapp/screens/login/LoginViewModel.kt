@@ -42,6 +42,7 @@ class LoginViewModel(
 
     private fun selectClub(clubKey: String) {
         ActiveClub.setCurrentByKey(clubKey)
+        PlayerDirectory.notifyClubContextChanged()
         val playersForClub = PlayerDirectory.playersForClub(clubKey)
         val selectedClub = state.clubs.firstOrNull { it.key == ActiveClub.current.key }
         updateState {
@@ -82,6 +83,7 @@ class LoginViewModel(
                             )
                         }
                     } else {
+                        PlayerDirectory.notifyClubContextChanged()
                         val playersForClub = PlayerDirectory.players
                         updateState {
                             copy(

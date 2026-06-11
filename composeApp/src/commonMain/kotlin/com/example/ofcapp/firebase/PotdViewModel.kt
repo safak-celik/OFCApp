@@ -1,6 +1,7 @@
 package com.example.ofcapp.firebase
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.usecases.EndPotdAsHostUseCase
 import com.example.ofcapp.usecases.HasUserVotedPotdUseCase
@@ -12,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 class PotdViewModel(
     private val startPotdAsHostUseCase: StartPotdAsHostUseCase,
@@ -25,10 +27,50 @@ class PotdViewModel(
 ) {
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
+    private var participantsObserverJob: Job? = null
 
     init {
+        observeAvailableParticipants()
         resolveHostStatus()
         observePotdState()
+    }
+
+    private fun observeAvailableParticipants() {
+        participantsObserverJob?.cancel()
+        participantsObserverJob =
+            viewModelScope.launch {
+                PlayerDirectory.observeCurrentClubPlayers().collect { players ->
+                    updateState {
+                        val normalizedAvailable = players.distinct()
+                        val shouldPruneSelection = !isVotingActive
+                        val normalizedSelected =
+                            if (shouldPruneSelection) {
+                                selectedParticipants
+                                    .filter { it in normalizedAvailable }
+                                    .distinct()
+                            } else {
+                                selectedParticipants
+                            }
+
+                        val hadNoParticipantsBefore = availableParticipants.isEmpty()
+                        val nextSelectedParticipants =
+                            if (!isVotingActive && hadNoParticipantsBefore && normalizedSelected.isEmpty() && normalizedAvailable.isNotEmpty()) {
+                                normalizedAvailable
+                            } else {
+                                normalizedSelected
+                            }
+
+                        val nextCandidates = nextSelectedParticipants.filterNot { it == currentPlayerName }
+
+                        copy(
+                            availableParticipants = normalizedAvailable,
+                            selectedParticipants = nextSelectedParticipants,
+                            voteCandidates = nextCandidates,
+                            selectedCandidate = selectedCandidate?.takeIf { it in nextCandidates },
+                        )
+                    }
+                }
+            }
     }
 
     override fun onEvent(event: PotdEvent) {
@@ -269,7 +311,7 @@ class PotdViewModel(
 
                     if (remainingMs > 0) {
                         updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
-                        delay(1000)
+                        delay(1000.milliseconds)
                     } else {
                         updateState { copy(timeLeftSeconds = 0) }
 

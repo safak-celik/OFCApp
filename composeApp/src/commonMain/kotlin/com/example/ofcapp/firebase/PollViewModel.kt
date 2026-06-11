@@ -4,6 +4,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.usecases.EndPollUseCase
 import com.example.ofcapp.usecases.HasUserVotedUseCase
@@ -17,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 class PollViewModel(
     private val startPollAsHostUseCase: StartPollAsHostUseCase,
@@ -31,8 +33,10 @@ class PollViewModel(
 ) {
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
+    private var participantsObserverJob: Job? = null
 
     init {
+        observeAvailableParticipants()
         resolveHostStatus()
         observePollState()
     }
@@ -129,6 +133,39 @@ class PollViewModel(
     private fun clearParticipantSelection() {
         if (!state.isCurrentUserHost || state.votingStatus.isVotingActive) return
         updateState { copy(selectedParticipants = emptyList()) }
+    }
+
+    private fun observeAvailableParticipants() {
+        participantsObserverJob?.cancel()
+        participantsObserverJob =
+            viewModelScope.launch {
+                PlayerDirectory.observeCurrentClubPlayers().collect { players ->
+                    updateState {
+                        val normalizedAvailable = players.distinct()
+                        val hadNoParticipantsBefore = availableParticipants.isEmpty()
+                        val normalizedSelected =
+                            selectedParticipants
+                                .filter { it in normalizedAvailable }
+                                .distinct()
+
+                        val nextSelectedParticipants =
+                            if (!votingStatus.isVotingActive &&
+                                hadNoParticipantsBefore &&
+                                normalizedSelected.isEmpty() &&
+                                normalizedAvailable.isNotEmpty()
+                            ) {
+                                normalizedAvailable
+                            } else {
+                                normalizedSelected
+                            }
+
+                        copy(
+                            availableParticipants = normalizedAvailable,
+                            selectedParticipants = nextSelectedParticipants,
+                        )
+                    }
+                }
+            }
     }
 
     private fun resolveHostStatus() {
@@ -366,7 +403,7 @@ class PollViewModel(
                                 ),
                             )
                         }
-                        delay(1000)
+                        delay(1000.milliseconds)
                     } else {
                         updateState {
                             copy(
