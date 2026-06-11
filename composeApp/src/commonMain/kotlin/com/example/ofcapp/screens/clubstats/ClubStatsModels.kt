@@ -59,15 +59,9 @@ enum class ClubTopPerformerFilter(val label: String) {
     ASSIST("Assists"),
 }
 
-data class TopPerformerCardUiModel(
-    val playerName: String,
-    val value: Int,
-)
+data class TopPerformerCardUiModel(val playerName: String, val value: Int)
 
-data class ClubPlayerCategorySectionUi(
-    val category: ClubPlayerCategory,
-    val players: List<String>,
-)
+data class ClubPlayerCategorySectionUi(val category: ClubPlayerCategory, val players: List<String>)
 
 internal object ClubStatsParser {
     fun parse(

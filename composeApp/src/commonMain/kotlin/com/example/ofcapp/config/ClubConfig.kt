@@ -74,7 +74,7 @@ object ClubCatalog {
     )
 
     val NOARDINOPARTYFC = ClubDefinition(
-        key ="noArdiNoPartyFC",
+        key = "noArdiNoPartyFC",
         eaClubId = "4848683",
         platform = "common-gen5",
         displayName = "NoArdiNoPartyFC",
@@ -91,7 +91,7 @@ object ClubCatalog {
             REAL_LEGENDS_XI,
             LKS_ELITE,
             SC_KINGS,
-            NOARDINOPARTYFC
+            NOARDINOPARTYFC,
         ).sortedBy { it.displayName }
 
     val default: ClubDefinition = OTIS_PRO_CLUBS

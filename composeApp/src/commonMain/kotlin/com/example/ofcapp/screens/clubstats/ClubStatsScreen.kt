@@ -208,7 +208,7 @@ private fun TopPerformerSection(
             TextButton(onClick = { dropdownExpanded = !dropdownExpanded }) {
                 Text(
                     text = selectedFilter.label,
-                    style = AppTextStyles.bodyLargeBold(),
+                    style = AppTextStyles.bodyMediumSemiBold(),
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,

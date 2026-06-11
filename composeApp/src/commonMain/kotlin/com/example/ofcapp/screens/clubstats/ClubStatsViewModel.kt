@@ -24,14 +24,12 @@ class ClubStatsViewModel(private val repository: ClubStatsRepository, initialSta
         }
     }
 
-    fun topPerformerItems(): List<TopPerformerCardUiModel> =
-        buildTopPerformerItems(
-            stats = state.stats,
-            filter = state.selectedTopPerformerFilter,
-        )
+    fun topPerformerItems(): List<TopPerformerCardUiModel> = buildTopPerformerItems(
+        stats = state.stats,
+        filter = state.selectedTopPerformerFilter,
+    )
 
-    fun playerCategorySections(): List<ClubPlayerCategorySectionUi> =
-        buildPlayerCategorySections(state.stats)
+    fun playerCategorySections(): List<ClubPlayerCategorySectionUi> = buildPlayerCategorySections(state.stats)
 
     private fun loadRecentResults(matchType: ProClubMatchType) {
         updateState { copy(isLoadingResults = true) }

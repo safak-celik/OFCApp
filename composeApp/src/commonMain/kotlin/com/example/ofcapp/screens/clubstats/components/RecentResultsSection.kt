@@ -29,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -74,7 +73,7 @@ fun RecentResultsSection(
             TextButton(onClick = { dropdownExpanded = !dropdownExpanded }) {
                 Text(
                     text = stringResource(selectedMatchType.labelRes()),
-                    style = AppTextStyles.bodyLargeBold(),
+                    style = AppTextStyles.bodyMediumSemiBold(),
                 )
                 Icon(
                     imageVector = Icons.Default.ArrowDropDown,
@@ -139,8 +138,7 @@ fun RecentResultsSection(
                 ) {
                     Text(
                         text = score,
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
+                        style = AppTextStyles.bodyMedium(),
                     )
                     Icon(
                         imageVector = score.toMatchResult().resultIcon(),

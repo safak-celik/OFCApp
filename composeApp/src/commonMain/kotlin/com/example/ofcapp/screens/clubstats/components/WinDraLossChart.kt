@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,11 +26,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.computePieChartData
 import com.example.ofcapp.utils.AppColors
@@ -42,6 +49,8 @@ import ofcapp.composeapp.generated.resources.club_stats_stat_matches
 import ofcapp.composeapp.generated.resources.club_stats_stat_wins
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 @Composable
 fun WinDrawLossPieChart(
@@ -67,6 +76,17 @@ fun WinDrawLossPieChart(
     ) {
         val totalGames = (wins + draws + losses).coerceAtLeast(0)
         val chartColors = modernWdlChartColors()
+        val textMeasurer = rememberTextMeasurer()
+        val segmentLabelStyle = TextStyle(
+            color = Color.White,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            shadow = Shadow(
+                color = Color.Black.copy(alpha = 0.55f),
+                offset = Offset(0.5f, 0.5f),
+                blurRadius = 2f,
+            ),
+        )
 
         Column(
             modifier = Modifier
@@ -78,8 +98,8 @@ fun WinDrawLossPieChart(
                 modifier = Modifier.size(250.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Canvas(modifier = Modifier.matchParentSize()) {
-                    val strokeWidth = 25.dp.toPx()
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val strokeWidth = 42.dp.toPx()
                     val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Butt) // Flache Enden
                     val diameter = size.minDimension
                     val arcDiameter = diameter - strokeWidth
@@ -104,15 +124,15 @@ fun WinDrawLossPieChart(
 
                     // Alle validen Segmente filtern
                     val segments = listOf(
-                        chartData.winsSweep to chartColors.wins,
-                        chartData.drawsSweep to chartColors.draws,
-                        chartData.lossesSweep to chartColors.losses,
-                    ).filter { it.first > 0f } // Leere Segmente ignorieren
+                        Triple(chartData.winsSweep, chartColors.wins, chartData.winsPercent),
+                        Triple(chartData.drawsSweep, chartColors.draws, chartData.drawsPercent),
+                        Triple(chartData.lossesSweep, chartColors.losses, chartData.lossesPercent),
+                    ).filter { (sweep, _, _) -> sweep > 0f }
 
                     var currentStartAngle = -90f
 
                     // 2. Normal vorwärts zeichnen mit berechnetem Gap
-                    segments.forEach { (rawSweep, brush) ->
+                    segments.forEach { (rawSweep, brush, percent) ->
                         // Den gezeichneten Bogen um den Abstand verkleinern
                         val sweepAngle = (rawSweep - gapAngle).coerceAtLeast(0.1f)
 
@@ -127,6 +147,22 @@ fun WinDrawLossPieChart(
                             style = stroke,
                         )
 
+                        // Prozentualen Text in die Mitte des Segments zeichnen (nur ab 8 %)
+                        if (percent > 8) {
+                            val midAngle = currentStartAngle + (rawSweep / 2f)
+                            val midAngleRad = (midAngle * PI / 180f).toFloat()
+                            val textRadius = arcDiameter / 2f
+                            val center = Offset(size.width / 2f, size.height / 2f)
+                            val textLabel = "$percent%"
+                            val textLayout = textMeasurer.measure(textLabel, style = segmentLabelStyle)
+                            val labelX = center.x + cos(midAngleRad) * textRadius - textLayout.size.width / 2f
+                            val labelY = center.y + sin(midAngleRad) * textRadius - textLayout.size.height / 2f
+                            drawText(
+                                textLayoutResult = textLayout,
+                                topLeft = Offset(labelX, labelY),
+                            )
+                        }
+
                         // Den Startwinkel für das nächste Segment um den *originalen* Wert weiterbewegen
                         currentStartAngle += rawSweep
                     }
@@ -135,12 +171,12 @@ fun WinDrawLossPieChart(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = stringResource(Res.string.club_stats_stat_matches),
-                        style = AppTextStyles.titleLargeSemiBold(),
+                        style = AppTextStyles.titleMediumSemiBold(),
                         textAlign = TextAlign.Center,
                     )
                     Text(
                         text = totalGames.toString(),
-                        style = AppTextStyles.titleMediumSemiBold(),
+                        style = AppTextStyles.titleSmallSemiBold(),
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -150,19 +186,16 @@ fun WinDrawLossPieChart(
             StatsLegendItem(
                 label = stringResource(Res.string.club_stats_stat_wins),
                 count = wins,
-                percent = chartData.winsPercent,
                 color = chartColors.wins,
             )
             StatsLegendItem(
                 label = stringResource(Res.string.club_stats_stat_draws),
                 count = draws,
-                percent = chartData.drawsPercent,
                 color = chartColors.draws,
             )
             StatsLegendItem(
                 label = stringResource(Res.string.club_stats_stat_losses),
                 count = losses,
-                percent = chartData.lossesPercent,
                 color = chartColors.losses,
             )
         }
@@ -173,7 +206,6 @@ fun WinDrawLossPieChart(
 fun StatsLegendItem(
     label: String,
     count: Int,
-    percent: Int,
     color: Brush,
 ) {
     Row(
@@ -192,7 +224,7 @@ fun StatsLegendItem(
 
         // 1. Der Farbblock und das Label (Kompakt nebeneinander)
         Row(
-            modifier = Modifier.fillMaxWidth(0.5f), // FESTE BREITE für das Label-Feld
+            modifier = Modifier.fillMaxWidth(0.6f), // FESTE BREITE für das Label-Feld
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -212,17 +244,9 @@ fun StatsLegendItem(
         // 2. Die Zahlen (Bündig untereinander)
         Text(
             // FESTE BREITE für das Zahlen-Feld, damit alles bündig ist
-            modifier = Modifier.width(32.dp),
+            modifier = Modifier.width(48.dp),
             text = "$count",
             style = AppTextStyles.bodyMediumSemiBold(),
-            textAlign = TextAlign.Start,
-        )
-        Spacer(modifier = Modifier.width(4.dp))
-
-        Text(
-            modifier = Modifier.width(45.dp),
-            text = "($percent%)",
-            style = AppTextStyles.bodyMedium(),
             textAlign = TextAlign.Start,
         )
 

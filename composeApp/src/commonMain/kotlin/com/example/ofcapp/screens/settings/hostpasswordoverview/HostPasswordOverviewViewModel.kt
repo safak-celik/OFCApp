@@ -11,8 +11,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 class HostPasswordOverviewViewModel(
     private val selectedClubKey: String,
@@ -141,8 +141,7 @@ class HostPasswordOverviewViewModel(
         }
     }
 
-    private fun shouldDebounceSearch(query: String): Boolean =
-        query.isNotBlank() && state.playerPasswords.size >= DEBOUNCE_THRESHOLD
+    private fun shouldDebounceSearch(query: String): Boolean = query.isNotBlank() && state.playerPasswords.size >= DEBOUNCE_THRESHOLD
 
     private fun filterPasswords(
         playerPasswords: List<HostPasswordOverviewPasswordItem>,
