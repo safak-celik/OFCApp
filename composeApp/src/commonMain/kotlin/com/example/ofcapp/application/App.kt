@@ -48,6 +48,7 @@ import com.example.ofcapp.utils.SyncSystemBarAppearance
 import com.example.ofcapp.utils.rememberKoinGet
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_name_full
+import ofcapp.composeapp.generated.resources.app_maintenance_message
 import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.availability_title
 import ofcapp.composeapp.generated.resources.date_picker_screen_title
@@ -102,7 +103,7 @@ fun App(openAvailabilitySignal: Int = 0) {
             )
 
             if (!appConfigState.isAppActive) {
-                AppDisabledOverlay()
+                AppMaintenanceModeOverlay()
             }
         }
     }
@@ -178,7 +179,7 @@ private fun AppMainContent(
 }
 
 @Composable
-private fun AppDisabledOverlay() {
+private fun AppMaintenanceModeOverlay() {
     val interactionSource = remember { MutableInteractionSource() }
 
     Box(
@@ -194,7 +195,7 @@ private fun AppDisabledOverlay() {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = "Testzeitraum beendet",
+            text = stringResource(Res.string.app_maintenance_message),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
         )

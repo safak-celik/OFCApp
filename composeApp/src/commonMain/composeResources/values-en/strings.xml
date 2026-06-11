@@ -4,6 +4,7 @@
     <string name="app_name">CTR App</string>
     <string name="app_name_full">Clubs Team Rating</string>
     <string name="app_session_loading">Loading session...</string>
+    <string name="app_maintenance_message">Maintenance is currently in progress. Please try again later.</string>
 
     <!-- Navigation -->
     <string name="nav_tab_home">Home</string>
