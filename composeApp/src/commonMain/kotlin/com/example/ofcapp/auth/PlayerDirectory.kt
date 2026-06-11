@@ -18,15 +18,10 @@ object PlayerDirectory {
     private val lastPlayerSyncAtByClub = mutableMapOf<String, Long>()
 
     /* Set Host Users */
-    private val fcSchalke24CLubHostPlayers = setOf("Hawk354", "Devynonfire")
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
     private val fcSayaClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
     private val sayaSquadClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
-    private val ascMalocherClubHostPlayers = setOf("snepone2", "Buenyamin_Bilgin")
-    private val lksEliteHostPlayers = setOf("TTV-Hxmudi313")
-    private val realLegendsXiHostPlayers = setOf("LittleJcK08", "Pro_julian_1")
     private val fcJackson4LifeClubHostPlayers = setOf("Hasanii_LP")
-    private val scKingsHostPlayer = setOf("Igel_Game123")
     private val noArdiNoPartyFCHostPlayers = setOf("NoArdiNoParty", "NoFelixNoParty")
     /* End Set Host Users */
 
@@ -52,15 +47,10 @@ object PlayerDirectory {
     }
 
     private fun hostPlayersForClub(clubKey: String): Set<String> = when (clubKey) {
-        ClubCatalog.FC_SCHALKE_24.key -> fcSchalke24CLubHostPlayers
         ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
         ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubHostPlayers
         ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
         ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
-        ClubCatalog.ASC_MALOCHER.key -> ascMalocherClubHostPlayers
-        ClubCatalog.REAL_LEGENDS_XI.key -> realLegendsXiHostPlayers
-        ClubCatalog.LKS_ELITE.key -> lksEliteHostPlayers
-        ClubCatalog.SC_KINGS.key -> scKingsHostPlayer
         ClubCatalog.NOARDINOPARTYFC.key -> noArdiNoPartyFCHostPlayers
         else -> emptySet()
     }

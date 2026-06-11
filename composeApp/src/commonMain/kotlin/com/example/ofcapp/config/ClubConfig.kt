@@ -9,13 +9,6 @@ data class ClubDefinition(val key: String, val eaClubId: String, val platform: S
  * TODO Add hehre further Teams
  */
 object ClubCatalog {
-    val FC_SCHALKE_24 = ClubDefinition(
-        key = "fc_schalke_24",
-        eaClubId = "3906625",
-        platform = "common-gen5",
-        displayName = "FC Schalke 04",
-    )
-
     val OTIS_PRO_CLUBS =
         ClubDefinition(
             key = "otis_pro_clubs",
@@ -31,13 +24,6 @@ object ClubCatalog {
         displayName = "SayaSquad",
     )
 
-    val FC_JACKSON4LIFE = ClubDefinition(
-        key = "fc_jackson4life",
-        eaClubId = "58662",
-        platform = "common-gen5",
-        displayName = "Fc Jackson4life",
-    )
-
     val FC_SAYA = ClubDefinition(
         key = "fc_saya",
         eaClubId = "2646022",
@@ -45,34 +31,12 @@ object ClubCatalog {
         displayName = "FC Saya",
     )
 
-    val ASC_MALOCHER = ClubDefinition(
-        key = "asc_malocher",
-        eaClubId = "150438",
+    val FC_JACKSON4LIFE = ClubDefinition(
+        key = "fc_jackson4life",
+        eaClubId = "58662",
         platform = "common-gen5",
-        displayName = "ASC Malocher",
+        displayName = "Fc Jackson4life",
     )
-
-    val REAL_LEGENDS_XI = ClubDefinition(
-        key = "real_legends_xi",
-        eaClubId = "6371311",
-        platform = "common-gen5",
-        displayName = "Real Legends XI",
-    )
-
-    val LKS_ELITE = ClubDefinition(
-        key = "lks_elite",
-        eaClubId = "5644336",
-        platform = "common-gen5",
-        displayName = "LKS Elite",
-    )
-
-    val SC_KINGS = ClubDefinition(
-        key = "sc_kings",
-        eaClubId = "5924263",
-        platform = "common-gen5",
-        displayName = "Kings Fc",
-    )
-
     val NOARDINOPARTYFC = ClubDefinition(
         key = "noArdiNoPartyFC",
         eaClubId = "4848683",
@@ -82,15 +46,10 @@ object ClubCatalog {
 
     val all: List<ClubDefinition> =
         listOf(
-            FC_SCHALKE_24,
             OTIS_PRO_CLUBS,
             SAYA_SQUAD,
             FC_JACKSON4LIFE,
             FC_SAYA,
-            ASC_MALOCHER,
-            REAL_LEGENDS_XI,
-            LKS_ELITE,
-            SC_KINGS,
             NOARDINOPARTYFC,
         ).sortedBy { it.displayName }
 
