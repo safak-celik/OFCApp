@@ -27,13 +27,13 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.computePieChartData
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_chart_empty
 import ofcapp.composeapp.generated.resources.club_stats_stat_draws
@@ -135,15 +135,12 @@ fun WinDrawLossPieChart(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = stringResource(Res.string.club_stats_stat_matches),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = AppTextStyles.titleLargeSemiBold(),
                         textAlign = TextAlign.Center,
                     )
                     Text(
                         text = totalGames.toString(),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = AppTextStyles.titleMediumSemiBold(),
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -195,7 +192,7 @@ fun StatsLegendItem(
 
         // 1. Der Farbblock und das Label (Kompakt nebeneinander)
         Row(
-            modifier = Modifier.fillMaxWidth(0.6f), // FESTE BREITE für das Label-Feld
+            modifier = Modifier.fillMaxWidth(0.5f), // FESTE BREITE für das Label-Feld
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -208,18 +205,25 @@ fun StatsLegendItem(
             Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXS))
             Text(
                 text = label,
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTextStyles.bodyMedium(),
             )
         }
 
         // 2. Die Zahlen (Bündig untereinander)
         Text(
             // FESTE BREITE für das Zahlen-Feld, damit alles bündig ist
-            modifier = Modifier.width(80.dp),
-            text = "$count ($percent%)",
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            textAlign = TextAlign.Start, // oder TextAlign.End, je nachdem was du bevorzugst
+            modifier = Modifier.width(32.dp),
+            text = "$count",
+            style = AppTextStyles.bodyMediumSemiBold(),
+            textAlign = TextAlign.Start,
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+
+        Text(
+            modifier = Modifier.width(45.dp),
+            text = "($percent%)",
+            style = AppTextStyles.bodyMedium(),
+            textAlign = TextAlign.Start,
         )
 
         // Ein Spacer auf der rechten Seite, um das Ganze auszubalancieren
@@ -230,7 +234,7 @@ fun StatsLegendItem(
 @Preview
 @Composable
 private fun WinDrawLossPieChartPreview() {
-    WinDrawLossPieChart(wins = 5, draws = 3, losses = 2)
+    WinDrawLossPieChart(wins = 20, draws = 7, losses = 2)
 }
 
 @Composable
