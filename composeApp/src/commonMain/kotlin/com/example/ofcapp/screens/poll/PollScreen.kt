@@ -16,12 +16,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
-import com.example.ofcapp.analytics.PollAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
@@ -36,17 +33,12 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PollScreen(
-    onNavigateToParticipantSelection: () -> Unit,
     onNavigateToSurveyScreen: () -> Unit,
     viewModel: PollViewModel,
 ) {
     TrackScreenView(AnalyticsScreen.POLL)
 
     val state = viewModel.state
-
-    val isResetLoading =
-        state.actionState is PollActionState.Loading &&
-            state.actionState.action == PollAction.RESET_RATINGS
 
     LaunchedEffect(state.actionState) {
         when (state.actionState) {
@@ -86,17 +78,6 @@ fun PollScreen(
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_loading_check_host))
-                }
-
-                !state.votingStatus.isVotingActive && state.isCurrentUserHost -> {
-                    PollHostControlScreen(
-                        isResetLoading = isResetLoading,
-                        onOpenParticipantSelection = {
-                            AnalyticsManager.logEvent(PollAnalyticsEvent.PARTICIPANT_SELECTION_OPENED)
-                            onNavigateToParticipantSelection()
-                        },
-                        onResetRatings = { viewModel.onEvent(PollEvent.ResetAllRatingsAsHost) },
-                    )
                 }
 
                 !state.votingStatus.isVotingActive -> {
@@ -139,18 +120,6 @@ private fun PollVoteSubmittedWaitingScreenPreView() {
             time = 100,
             onCancelVoting = {},
             onNavigationToSummaryClick = {},
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun PollHostControlScreenPreview() {
-    Surface {
-        PollHostControlScreen(
-            isResetLoading = false,
-            onOpenParticipantSelection = {},
-            onResetRatings = {},
         )
     }
 }

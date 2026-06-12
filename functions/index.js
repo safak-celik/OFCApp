@@ -266,3 +266,63 @@ exports.notifyAvailabilityStarted = onDocumentWritten(
   },
 );
 
+exports.autoEndPollWhenAllParticipantsVoted = onDocumentWritten(
+  "clubs/{clubId}/poll_rounds/{pollId}/user_ratings/{voterId}",
+  async (event) => {
+    if (!event.data.after.exists) {
+      return;
+    }
+
+    const clubId = String(event.params.clubId || "").trim();
+    const pollId = String(event.params.pollId || "").trim();
+    if (!clubId || !pollId) {
+      return;
+    }
+
+    const db = admin.firestore();
+    const currentPollRef = db.doc(`clubs/${clubId}/sessions/current_poll`);
+    const currentPollSnap = await currentPollRef.get();
+    if (!currentPollSnap.exists) {
+      return;
+    }
+
+    const currentPoll = currentPollSnap.data() || {};
+    const isActive = currentPoll.isActive === true;
+    const currentPollId = getTrimmedString(currentPoll, "pollId");
+    if (!isActive || currentPollId !== pollId) {
+      return;
+    }
+
+    const selectedParticipants = Array.isArray(currentPoll.selectedParticipants)
+      ? [...new Set(currentPoll.selectedParticipants
+        .map((name) => String(name || "").trim())
+        .filter((name) => name.length > 0))]
+      : [];
+    const expectedVotes = selectedParticipants.length;
+    if (expectedVotes === 0) {
+      return;
+    }
+
+    const votesSnap = await db.collection(`clubs/${clubId}/poll_rounds/${pollId}/user_ratings`).get();
+    const voteCount = votesSnap.size;
+    if (voteCount < expectedVotes) {
+      return;
+    }
+
+    await currentPollRef.set(
+      {
+        isActive: false,
+        endTime: 0,
+      },
+      { merge: true },
+    );
+
+    logger.info("Auto-ended poll after all participants voted", {
+      clubId,
+      pollId,
+      expectedVotes,
+      voteCount,
+    });
+  },
+);
+

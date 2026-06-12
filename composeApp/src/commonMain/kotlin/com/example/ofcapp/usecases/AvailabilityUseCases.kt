@@ -107,9 +107,10 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
     }
 
     override suspend fun submitAvailabilityVote(willPlay: Boolean): Result<Unit> = runCatching {
-        val userId = ensureUserId()
+        ensureUserId()
         val playerName = LoginSessionStore.currentSession?.playerName?.trim().orEmpty()
         require(playerName.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
+        val voterId = playerName
 
         val snapshot = currentAvailabilityDoc.get()
         require(snapshot.exists) { "Keine aktive Verfuegbarkeits-Umfrage vorhanden." }
@@ -125,7 +126,7 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
             roundsCollection
                 .document(roundId)
                 .collection("user_votes")
-                .document(userId)
+                .document(voterId)
 
         voteDoc.set(
             mapOf(
@@ -134,6 +135,11 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
                 "createdAt" to Clock.System.now().toEpochMilliseconds(),
                 "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
+        )
+
+        autoEndAvailabilityIfEveryoneVoted(
+            roundId = roundId,
+            selectedParticipants = selectedParticipants,
         )
     }
 
@@ -148,7 +154,7 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
     }
 
     override suspend fun hasUserVoted(): Result<Boolean> = runCatching {
-        val userId = ensureUserId()
+        val voterId = currentVoterId()
         val snapshot = currentAvailabilityDoc.get()
         if (!snapshot.exists) return@runCatching false
 
@@ -159,13 +165,13 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         roundsCollection
             .document(roundId)
             .collection("user_votes")
-            .document(userId)
+            .document(voterId)
             .get()
             .exists
     }
 
     override suspend fun loadCurrentUserVote(): Result<Boolean?> = runCatching {
-        val userId = ensureUserId()
+        val voterId = currentVoterId()
         val snapshot = currentAvailabilityDoc.get()
         if (!snapshot.exists) return@runCatching null
 
@@ -177,7 +183,7 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
             roundsCollection
                 .document(roundId)
                 .collection("user_votes")
-                .document(userId)
+                .document(voterId)
                 .get()
 
         if (!voteDoc.exists) {
@@ -270,6 +276,34 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         votes = emptyList(),
     )
 
+    private suspend fun autoEndAvailabilityIfEveryoneVoted(
+        roundId: String,
+        selectedParticipants: List<String>,
+    ) {
+        val expectedVotes = selectedParticipants.distinct().size
+        if (expectedVotes == 0) return
+
+        val voteCount =
+            roundsCollection
+                .document(roundId)
+                .collection("user_votes")
+                .get()
+                .documents
+                .size
+        if (voteCount < expectedVotes) return
+
+        val latestAvailabilitySnapshot = currentAvailabilityDoc.get()
+        if (!latestAvailabilitySnapshot.exists) return
+
+        val latestRoundId = resolveRoundId(latestAvailabilitySnapshot)
+        val isStillActive = runCatching { latestAvailabilitySnapshot.get<Boolean>("isActive") }.getOrDefault(false)
+        if (!isStillActive || latestRoundId != roundId) return
+
+        currentAvailabilityDoc.updateFields {
+            "isActive" to false
+        }
+    }
+
     private suspend fun isCurrentUserHostInternal(): Boolean {
         LoginSessionStore.currentSession?.let { session ->
             if (session.clubKey == ActiveClub.current.key) {
@@ -321,6 +355,12 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         auth.signInAnonymously()
         return auth.currentUser?.uid
             ?: throw IllegalStateException("Kein eingeloggter User verfuegbar.")
+    }
+
+    private fun currentVoterId(): String {
+        val voterId = LoginSessionStore.currentSession?.playerName.orEmpty().trim()
+        require(voterId.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
+        return voterId
     }
 
     private fun formatTimeLabel(

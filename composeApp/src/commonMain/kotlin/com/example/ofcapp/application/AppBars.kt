@@ -76,6 +76,7 @@ fun AppTopBar(
     potdViewModel: PotdViewModel,
     surveyScreenViewModel: SurveyScreenViewModel,
     onNavigateBack: () -> Unit,
+    onNavigateToHomeScreen: () -> Unit,
     onNavigateToProfile: () -> Unit,
 ) {
     if (currentRoute == null) return
@@ -180,7 +181,12 @@ fun AppTopBar(
                             pollState.actionState.action == PollAction.END_POLL
                     if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
                         TextButton(
-                            onClick = { pollViewModel.onEvent(PollEvent.EndPollAsHost) },
+                            onClick = {
+                                pollViewModel.onEvent(
+                                    PollEvent.EndPollAsHost,
+                                )
+                                onNavigateToHomeScreen()
+                            },
                             enabled = !isEndLoading,
                         ) {
                             Text(stringResource(Res.string.poll_end_action))

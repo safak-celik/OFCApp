@@ -82,8 +82,10 @@ service cloud.firestore {
                 match /user_ratings/{voterId} {
                     allow read: if true;
                     allow create, update: if request.auth != null
-                        && request.auth.uid == voterId
-                        && request.resource.data.keys().hasOnly(['ratings', 'createdAt', 'createdAtFormatted'])
+                        && voterId == currentPlayerName()
+                        && request.resource.data.keys().hasOnly(['ratings', 'voterName', 'createdAt', 'createdAtFormatted'])
+                        && request.resource.data.voterName is string
+                        && request.resource.data.voterName == currentPlayerName()
                         && isWritableCurrentPollRound(clubId, pollId);
                     allow delete: if isHostUserForClub(clubId);
                 }
@@ -165,7 +167,7 @@ service cloud.firestore {
                 match /user_votes/{voterId} {
                     allow read: if isClubMember(clubId);
                     allow create, update: if request.auth != null
-                        && request.auth.uid == voterId
+                        && voterId == currentPlayerName()
                         && isWritableCurrentAvailabilityRound(clubId, roundId)
                         && request.resource.data.keys().hasOnly(['playerName', 'willPlay', 'createdAt', 'createdAtFormatted'])
                         && request.resource.data.playerName is string
@@ -185,7 +187,7 @@ service cloud.firestore {
                 match /user_votes/{voterId} {
                     allow read: if true;
                     allow create, update: if request.auth != null
-                        && request.auth.uid == voterId
+                        && voterId == currentPlayerName()
                         && isClubMember(clubId)
                         && request.resource.data.keys().hasOnly(['selectedPlayer', 'createdAt', 'createdAtFormatted'])
                         && request.resource.data.selectedPlayer is string

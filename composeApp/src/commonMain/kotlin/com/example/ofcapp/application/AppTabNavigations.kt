@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityAction
@@ -84,10 +85,26 @@ fun HomeTabNavigation(
     val entryProvider =
         entryProvider<NavKey> {
             entry<HomeScreenRoute> {
+                val status = pollViewModel.state.votingStatus
+
                 val homeViewModel: HomeViewModel = rememberKoinGet(loginState.selectedPlayer)
                 HomeScreen(
-                    onNavigateToPoll = { backStack.add(PollScreenRoute) },
+                    onNavigateToPoll = {
+                        when {
+                            status.isVotingActive && !status.hasUserVoted -> {
+                                backStack.add(SurveyScreenRoute)
+                            }
+                            status.hasUserVoted -> {
+                                backStack.add(PollVoteSubmittedWaitingScreenRoute)
+                            }
+                            else -> {
+                                backStack.add(PollScreenRoute)
+                            }
+                        }
+                    },
+                    onNavigateToPollParticipantSelection = { backStack.add(PollParticipantSelectionRoute) },
                     onNavigateToPotd = { backStack.add(PotdScreenRoute) },
+                    onNavigateToPotdParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
                     pollViewModel = pollViewModel,
                     potdViewModel = potdViewModel,
                     viewModel = homeViewModel,
@@ -111,15 +128,20 @@ fun HomeTabNavigation(
 
             entry<PollScreenRoute> {
                 PollScreen(
-                    onNavigateToParticipantSelection = { backStack.add(PollParticipantSelectionRoute) },
-                    onNavigateToSurveyScreen = { backStack.add(SurveyScreenRoute) },
+                    onNavigateToSurveyScreen = {
+                        backStack.add(SurveyScreenRoute)
+                        backStack.removeLastOrNull()
+                    },
                     viewModel = pollViewModel,
                 )
             }
 
             entry<PollParticipantSelectionRoute> {
                 PollParticipantSelectionScreen(
-                    onPollStarted = { backStack.add(SurveyScreenRoute) },
+                    onPollStarted = {
+                        backStack.removeLastOrNull()
+                        backStack.add(SurveyScreenRoute)
+                    },
                     viewModel = pollViewModel,
                 )
             }
@@ -128,7 +150,7 @@ fun HomeTabNavigation(
                 val surveyViewModel: SurveyScreenViewModel = rememberKoinGet()
                 SurveyScreen(
                     onSubmitVoting = {
-                        pollViewModel.onEvent(com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus)
+                        pollViewModel.onEvent(RefreshVoteStatus)
                         backStack.clear()
                         backStack.add(HomeScreenRoute)
                         onNavigateToSummary()
@@ -139,7 +161,6 @@ fun HomeTabNavigation(
 
             entry<PotdScreenRoute> {
                 PotdScreen(
-                    onNavigateToParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
                     onNavigateToVoteScreen = { backStack.add(PotdVoteRoute) },
                     viewModel = potdViewModel,
                 )
@@ -199,7 +220,9 @@ fun HomeTabNavigation(
         NavDisplay(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
-            onBack = { backStack.removeLastOrNull() },
+            onBack = {
+                backStack.removeLastOrNull()
+            },
             transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
             popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
         )

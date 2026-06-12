@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -76,11 +75,10 @@ fun PlayerSummaryBar(
     val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
 
     Surface(
-        modifier =
-        Modifier
+        onClick = onClick,
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = DimensionsImplementation.spacing.spacing3XS)
-            .clickable(onClick = onClick),
+            .padding(vertical = DimensionsImplementation.spacing.spacing3XS),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = DimensionsImplementation.spacing.spacing4XS,

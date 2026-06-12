@@ -40,11 +40,13 @@ import com.example.ofcapp.screens.summary.components.PollAverageLineChart
 import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.home_join_poll
-import ofcapp.composeapp.generated.resources.home_join_potd
+import ofcapp.composeapp.generated.resources.home_join_poll_active
+import ofcapp.composeapp.generated.resources.home_join_poll_waiting
+import ofcapp.composeapp.generated.resources.home_join_potd_active
+import ofcapp.composeapp.generated.resources.home_join_potd_waiting
 import ofcapp.composeapp.generated.resources.home_last_performance
-import ofcapp.composeapp.generated.resources.home_start_poll
-import ofcapp.composeapp.generated.resources.home_start_potd
+import ofcapp.composeapp.generated.resources.home_start_poll_host
+import ofcapp.composeapp.generated.resources.home_start_potd_host
 import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import org.jetbrains.compose.resources.stringResource
@@ -52,7 +54,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun HomeScreen(
     onNavigateToPoll: () -> Unit,
+    onNavigateToPollParticipantSelection: () -> Unit,
     onNavigateToPotd: () -> Unit,
+    onNavigateToPotdParticipantSelection: () -> Unit,
     onNavigatePollVoteSubmittedWaiting: () -> Unit,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
@@ -134,11 +138,13 @@ fun HomeScreen(
         }
         Spacer(Modifier.weight(1f))
         PrimaryButton(
-            text =
-            if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
-                stringResource(Res.string.home_start_poll)
-            } else {
-                stringResource(Res.string.home_join_poll)
+            text = when {
+                state.isHostUser && !pollState.votingStatus.isVotingActive ->
+                    stringResource(Res.string.home_start_poll_host)
+                pollState.votingStatus.isVotingActive ->
+                    stringResource(Res.string.home_join_poll_active)
+                else ->
+                    stringResource(Res.string.home_join_poll_waiting)
             },
             onClick = {
                 val pollEvent =
@@ -150,7 +156,9 @@ fun HomeScreen(
                 val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
                 AnalyticsManager.logEvent(pollEvent, mapOf(AnalyticsParamKey.ROLE to role))
 
-                if (pollState.votingStatus.isVotingActive && pollState.votingStatus.hasUserVoted) {
+                if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
+                    onNavigateToPollParticipantSelection()
+                } else if (pollState.votingStatus.isVotingActive && pollState.votingStatus.hasUserVoted) {
                     onNavigatePollVoteSubmittedWaiting()
                 } else {
                     onNavigateToPoll()
@@ -159,11 +167,13 @@ fun HomeScreen(
             enabled = state.isHostUser || pollState.votingStatus.isVotingActive,
         )
         PrimaryButton(
-            text =
-            if (state.isHostUser && !potdState.isVotingActive) {
-                stringResource(Res.string.home_start_potd)
-            } else {
-                stringResource(Res.string.home_join_potd)
+            text = when {
+                state.isHostUser && !potdState.isVotingActive ->
+                    stringResource(Res.string.home_start_potd_host)
+                potdState.isVotingActive ->
+                    stringResource(Res.string.home_join_potd_active)
+                else ->
+                    stringResource(Res.string.home_join_potd_waiting)
             },
             onClick = {
                 val potdEvent =
@@ -174,7 +184,11 @@ fun HomeScreen(
                     }
                 val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
                 AnalyticsManager.logEvent(potdEvent, mapOf(AnalyticsParamKey.ROLE to role))
-                onNavigateToPotd()
+                if (state.isHostUser && !potdState.isVotingActive) {
+                    onNavigateToPotdParticipantSelection()
+                } else {
+                    onNavigateToPotd()
+                }
             },
             enabled = state.isHostUser || potdState.isVotingActive,
         )
