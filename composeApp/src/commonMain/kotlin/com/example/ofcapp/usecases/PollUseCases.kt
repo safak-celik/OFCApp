@@ -113,7 +113,7 @@ class FirestorePollRepository : PollRepository {
     override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> = runCatching {
         require(ratingsMap.isNotEmpty()) { "Keine Bewertung zum Speichern vorhanden." }
 
-        val userId = ensureUserId()
+        val voterId = currentVoterId()
         val pollSnapshot = pollDoc.get()
         require(pollSnapshot.exists) { "Keine aktive Umfrage vorhanden." }
 
@@ -130,21 +130,24 @@ class FirestorePollRepository : PollRepository {
             roundsCollection
                 .document(pollId)
                 .collection("user_ratings")
-                .document(userId)
+                .document(voterId)
 
         ratingDoc.set(
             mapOf(
                 "ratings" to ratingsMap,
+                "voterName" to voterId,
                 "createdAt" to Clock.System.now().toEpochMilliseconds(),
                 "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
         )
 
         // Beendet die Runde automatisch, sobald alle freigeschalteten Teilnehmer abgestimmt haben.
-        autoEndPollIfEveryoneVoted(
-            pollId = pollId,
-            selectedParticipants = extractSelectedParticipants(pollSnapshot),
-        )
+        runCatching {
+            autoEndPollIfEveryoneVoted(
+                pollId = pollId,
+                selectedParticipants = extractSelectedParticipants(pollSnapshot),
+            )
+        }
     }
 
     override suspend fun endPoll(): Result<Unit> = runCatching {
@@ -322,7 +325,7 @@ class FirestorePollRepository : PollRepository {
         )
 
     override suspend fun hasUserVoted(): Result<Boolean> = runCatching {
-        val userId = ensureUserId()
+        val voterId = currentVoterId()
         val pollSnapshot = pollDoc.get()
         if (!pollSnapshot.exists) return@runCatching false
 
@@ -335,7 +338,7 @@ class FirestorePollRepository : PollRepository {
             roundsCollection
                 .document(pollId)
                 .collection("user_ratings")
-                .document(userId)
+                .document(voterId)
 
         ratingDoc.get().exists
     }
@@ -521,6 +524,12 @@ class FirestorePollRepository : PollRepository {
         auth.signInAnonymously()
         return auth.currentUser?.uid
             ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
+    }
+
+    private fun currentVoterId(): String {
+        val voterId = LoginSessionStore.currentSession?.playerName.orEmpty().trim()
+        require(voterId.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
+        return voterId
     }
 }
 

@@ -92,9 +92,9 @@ class FirestorePotdRepository : PotdRepository {
     }
 
     override suspend fun submitVote(selectedPlayerName: String): Result<Unit> = runCatching {
-        val userId = ensureUserId()
         val voterName = LoginSessionStore.currentSession?.playerName?.trim().orEmpty()
         require(voterName.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
+        val voterId = voterName
 
         val pollSnapshot = currentPotdDoc.get()
         require(pollSnapshot.exists) { "Keine aktive Player-of-the-Day-Umfrage vorhanden." }
@@ -114,7 +114,7 @@ class FirestorePotdRepository : PotdRepository {
             roundsCollection
                 .document(potdId)
                 .collection("user_votes")
-                .document(userId)
+                .document(voterId)
 
         require(!voteDoc.get().exists) { "Du hast bereits abgestimmt." }
 
@@ -147,7 +147,7 @@ class FirestorePotdRepository : PotdRepository {
     }
 
     override suspend fun hasUserVoted(): Result<Boolean> = runCatching {
-        val userId = ensureUserId()
+        val voterId = currentVoterId()
         val snapshot = currentPotdDoc.get()
         if (!snapshot.exists) return@runCatching false
 
@@ -159,7 +159,7 @@ class FirestorePotdRepository : PotdRepository {
             roundsCollection
                 .document(potdId)
                 .collection("user_votes")
-                .document(userId)
+                .document(voterId)
 
         voteDoc.get().exists
     }
@@ -380,6 +380,12 @@ class FirestorePotdRepository : PotdRepository {
         auth.signInAnonymously()
         return auth.currentUser?.uid
             ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
+    }
+
+    private fun currentVoterId(): String {
+        val voterId = LoginSessionStore.currentSession?.playerName.orEmpty().trim()
+        require(voterId.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
+        return voterId
     }
 
     private data class WinnerCandidate(val playerName: String, val voteCount: Int, val earliestVoteAt: Long, val tieBreakId: String)
