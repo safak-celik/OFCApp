@@ -23,6 +23,9 @@ data class SurveyScreenViewState(
     val isEndLoading: Boolean,
     val navigationTarget: SurveyNavigationTarget?,
 ) : BaseViewState {
+    val hasAtLeastOneRating: Boolean
+        get() = currentRatings.values.any { it > 0 }
+
     val canSubmit: Boolean
         get() =
             !isSubmitLoading &&
@@ -30,7 +33,8 @@ data class SurveyScreenViewState(
                 isVoteStatusResolved &&
                 isVotingActive &&
                 timeLeftSeconds > 0 &&
-                isCurrentUserEligibleForCurrentPoll
+                isCurrentUserEligibleForCurrentPoll &&
+                hasAtLeastOneRating
 
     companion object {
         fun empty(users: List<User> = emptyList()): SurveyScreenViewState = SurveyScreenViewState(
