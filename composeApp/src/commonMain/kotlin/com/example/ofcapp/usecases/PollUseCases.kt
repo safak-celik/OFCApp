@@ -139,6 +139,12 @@ class FirestorePollRepository : PollRepository {
                 "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
         )
+
+        // Beendet die Runde automatisch, sobald alle freigeschalteten Teilnehmer abgestimmt haben.
+        autoEndPollIfEveryoneVoted(
+            pollId = pollId,
+            selectedParticipants = extractSelectedParticipants(pollSnapshot),
+        )
     }
 
     override suspend fun endPoll(): Result<Unit> = runCatching {
@@ -206,6 +212,39 @@ class FirestorePollRepository : PollRepository {
                 "savedAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
         )
+    }
+
+    private suspend fun autoEndPollIfEveryoneVoted(
+        pollId: String,
+        selectedParticipants: List<String>,
+    ) {
+        val expectedVotes = selectedParticipants.distinct().size
+        if (expectedVotes == 0) return
+
+        val voteCount =
+            roundsCollection
+                .document(pollId)
+                .collection("user_ratings")
+                .get()
+                .documents
+                .size
+        if (voteCount < expectedVotes) return
+
+        val latestPollSnapshot = pollDoc.get()
+        if (!latestPollSnapshot.exists) return
+
+        val latestPollId = resolvePollId(latestPollSnapshot)
+        val isStillActive = runCatching { latestPollSnapshot.get<Boolean>("isActive") }.getOrDefault(false)
+        if (!isStillActive || latestPollId != pollId) return
+
+        val summaryRef = summariesCollection.document(pollId)
+        if (!summaryRef.get().exists) {
+            persistSummaryForPoll(pollId)
+        }
+
+        pollDoc.updateFields {
+            "isActive" to false
+        }
     }
 
     private suspend fun computeSummary(pollId: String): List<PlayerSummary> {

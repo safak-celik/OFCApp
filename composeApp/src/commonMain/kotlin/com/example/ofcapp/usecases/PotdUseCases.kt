@@ -125,6 +125,11 @@ class FirestorePotdRepository : PotdRepository {
                 "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
         )
+
+        autoEndPotdIfEveryoneVoted(
+            potdId = potdId,
+            selectedParticipants = participants,
+        )
     }
 
     override suspend fun endPotdAsHost(): Result<Unit> = runCatching {
@@ -272,6 +277,40 @@ class FirestorePotdRepository : PotdRepository {
 
         winnersCollection.document(potdId).set(payload)
         stateCollection.document("current_winner").set(payload)
+    }
+
+    private suspend fun autoEndPotdIfEveryoneVoted(
+        potdId: String,
+        selectedParticipants: List<String>,
+    ) {
+        val expectedVotes = selectedParticipants.distinct().size
+        if (expectedVotes == 0) return
+
+        val voteCount =
+            roundsCollection
+                .document(potdId)
+                .collection("user_votes")
+                .get()
+                .documents
+                .size
+        if (voteCount < expectedVotes) return
+
+        val latestPotdSnapshot = currentPotdDoc.get()
+        if (!latestPotdSnapshot.exists) return
+
+        val latestPotdId = resolvePotdId(latestPotdSnapshot)
+        val isStillActive = runCatching { latestPotdSnapshot.get<Boolean>("isActive") }.getOrDefault(false)
+        if (!isStillActive || latestPotdId != potdId) return
+
+        val winnerRef = winnersCollection.document(potdId)
+        if (!winnerRef.get().exists) {
+            finalizeWinnerForRound(potdId)
+        }
+
+        currentPotdDoc.updateFields {
+            "isActive" to false
+            "endTime" to 0L
+        }
     }
 
     private fun resolvePotdId(snapshot: DocumentSnapshot): String = runCatching { snapshot.get<String>("potdId") }

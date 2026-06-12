@@ -135,6 +135,11 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
                 "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
         )
+
+        autoEndAvailabilityIfEveryoneVoted(
+            roundId = roundId,
+            selectedParticipants = selectedParticipants,
+        )
     }
 
     override suspend fun endAvailabilityAsHost(): Result<Unit> = runCatching {
@@ -269,6 +274,34 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         selectedParticipants = emptyList(),
         votes = emptyList(),
     )
+
+    private suspend fun autoEndAvailabilityIfEveryoneVoted(
+        roundId: String,
+        selectedParticipants: List<String>,
+    ) {
+        val expectedVotes = selectedParticipants.distinct().size
+        if (expectedVotes == 0) return
+
+        val voteCount =
+            roundsCollection
+                .document(roundId)
+                .collection("user_votes")
+                .get()
+                .documents
+                .size
+        if (voteCount < expectedVotes) return
+
+        val latestAvailabilitySnapshot = currentAvailabilityDoc.get()
+        if (!latestAvailabilitySnapshot.exists) return
+
+        val latestRoundId = resolveRoundId(latestAvailabilitySnapshot)
+        val isStillActive = runCatching { latestAvailabilitySnapshot.get<Boolean>("isActive") }.getOrDefault(false)
+        if (!isStillActive || latestRoundId != roundId) return
+
+        currentAvailabilityDoc.updateFields {
+            "isActive" to false
+        }
+    }
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
         LoginSessionStore.currentSession?.let { session ->
