@@ -120,7 +120,10 @@ fun HomeTabNavigation(
 
             entry<PollParticipantSelectionRoute> {
                 PollParticipantSelectionScreen(
-                    onPollStarted = { backStack.add(SurveyScreenRoute) },
+                    onPollStarted = {
+                        backStack.removeLastOrNull()
+                        backStack.add(SurveyScreenRoute)
+                    },
                     viewModel = pollViewModel,
                 )
             }
@@ -199,7 +202,9 @@ fun HomeTabNavigation(
         NavDisplay(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
-            onBack = { backStack.removeLastOrNull() },
+            onBack = {
+                backStack.removeLastOrNull()
+            },
             transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
             popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
         )
@@ -393,8 +398,8 @@ fun AvailabilityTabNavigation(
                     selectedHour = state.timeSelection.selectedHour,
                     selectedMinute = state.timeSelection.selectedMinute,
                     isStartLoading =
-                    state.actionState is AvailabilityActionState.Loading &&
-                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                        state.actionState is AvailabilityActionState.Loading &&
+                                state.actionState.action == AvailabilityAction.START_AVAILABILITY,
                     onStartAvailability = {
                         availabilityViewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost)
                     },

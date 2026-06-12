@@ -330,6 +330,10 @@ private fun MainTabs(
                 potdViewModel = potdViewModel,
                 surveyScreenViewModel = surveyScreenViewModel,
                 onNavigateBack = { selectedBackStack.removeLastOrNull() },
+                onNavigateToHomeScreen = {
+                    homeBackStack.clear()
+                    homeBackStack.add(HomeScreenRoute)
+                },
                 onNavigateToProfile = {
                     if (homeBackStack.lastOrNull() != ProfileRoute) {
                         homeBackStack.add(ProfileRoute)
