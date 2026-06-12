@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityAction
@@ -84,9 +85,23 @@ fun HomeTabNavigation(
     val entryProvider =
         entryProvider<NavKey> {
             entry<HomeScreenRoute> {
+                val status = pollViewModel.state.votingStatus
+
                 val homeViewModel: HomeViewModel = rememberKoinGet(loginState.selectedPlayer)
                 HomeScreen(
-                    onNavigateToPoll = { backStack.add(PollScreenRoute) },
+                    onNavigateToPoll = {
+                        when {
+                            status.isVotingActive && !status.hasUserVoted -> {
+                                backStack.add(SurveyScreenRoute)
+                            }
+                            status.hasUserVoted -> {
+                                backStack.add(PollVoteSubmittedWaitingScreenRoute)
+                            }
+                            else -> {
+                                backStack.add(PollScreenRoute)
+                            }
+                        }
+                    },
                     onNavigateToPollParticipantSelection = { backStack.add(PollParticipantSelectionRoute) },
                     onNavigateToPotd = { backStack.add(PotdScreenRoute) },
                     onNavigateToPotdParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
@@ -113,7 +128,10 @@ fun HomeTabNavigation(
 
             entry<PollScreenRoute> {
                 PollScreen(
-                    onNavigateToSurveyScreen = { backStack.add(SurveyScreenRoute) },
+                    onNavigateToSurveyScreen = {
+                        backStack.add(SurveyScreenRoute)
+                        backStack.removeLastOrNull()
+                    },
                     viewModel = pollViewModel,
                 )
             }
@@ -132,7 +150,7 @@ fun HomeTabNavigation(
                 val surveyViewModel: SurveyScreenViewModel = rememberKoinGet()
                 SurveyScreen(
                     onSubmitVoting = {
-                        pollViewModel.onEvent(com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus)
+                        pollViewModel.onEvent(RefreshVoteStatus)
                         backStack.clear()
                         backStack.add(HomeScreenRoute)
                         onNavigateToSummary()
@@ -398,8 +416,8 @@ fun AvailabilityTabNavigation(
                     selectedHour = state.timeSelection.selectedHour,
                     selectedMinute = state.timeSelection.selectedMinute,
                     isStartLoading =
-                        state.actionState is AvailabilityActionState.Loading &&
-                                state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                    state.actionState is AvailabilityActionState.Loading &&
+                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
                     onStartAvailability = {
                         availabilityViewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost)
                     },

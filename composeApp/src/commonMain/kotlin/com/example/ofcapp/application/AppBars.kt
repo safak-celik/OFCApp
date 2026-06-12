@@ -178,12 +178,12 @@ fun AppTopBar(
                     val pollState = pollViewModel.state
                     val isEndLoading =
                         pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
-                                pollState.actionState.action == PollAction.END_POLL
+                            pollState.actionState.action == PollAction.END_POLL
                     if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
                         TextButton(
                             onClick = {
                                 pollViewModel.onEvent(
-                                    PollEvent.EndPollAsHost
+                                    PollEvent.EndPollAsHost,
                                 )
                                 onNavigateToHomeScreen()
                             },

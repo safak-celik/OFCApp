@@ -34,10 +34,16 @@
     <string name="login_non_host_contact_hint">You are not the host of your team. Please contact your team's host to receive your password: %1$s</string>
 
     <!-- Home -->
-    <string name="home_start_poll">Start Player Rating</string>
-    <string name="home_join_poll">Join a Poll</string>
-    <string name="home_start_potd">Start Player of the Day</string>
-    <string name="home_join_potd">Join Player of the Day</string>
+    <!-- Host: Start actions -->
+    <string name="home_start_poll_host">Start Player Rating</string>
+    <string name="home_start_potd_host">Start POTD Vote</string>
+    <!-- Participant: Waiting (greyed out) -->
+    <string name="home_join_poll_waiting">Waiting for rating...</string>
+    <string name="home_join_potd_waiting">Waiting for POTD vote...</string>
+    <!-- Participant: Active (clickable) -->
+    <string name="home_join_poll_active">Rate the team</string>
+    <string name="home_join_potd_active">Vote Player of the Day</string>
+
     <string name="home_last_performance">Current performance</string>
 
     <!-- Poll -->

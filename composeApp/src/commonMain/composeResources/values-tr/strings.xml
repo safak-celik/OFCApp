@@ -34,10 +34,16 @@
     <string name="login_non_host_contact_hint">Takımının hostu değilsin. Şifreni almak için takım hostuyla iletişime geç: %1$s</string>
 
     <!-- Home -->
-    <string name="home_start_poll">Oyuncu Değerlendirmesi Başlat</string>
-    <string name="home_join_poll">Ankete Katıl</string>
-    <string name="home_start_potd">Günün Oyuncusunu Başlat</string>
-    <string name="home_join_potd">Günün Oyuncusuna Katıl</string>
+    <!-- Host: Başlat -->
+    <string name="home_start_poll_host">Oyuncu Değerlendirmesi Başlat</string>
+    <string name="home_start_potd_host">POTD Oylamasını Başlat</string>
+    <!-- Katılımcı: Bekliyor (Gri) -->
+    <string name="home_join_poll_waiting">Değerlendirme bekleniyor...</string>
+    <string name="home_join_potd_waiting">POTD oylaması bekleniyor...</string>
+    <!-- Katılımcı: Aktif (Tıklanabilir) -->
+    <string name="home_join_poll_active">Takımı değerlendir</string>
+    <string name="home_join_potd_active">Günün Oyuncusunu seç</string>
+
     <string name="home_last_performance">Şu anki performansın</string>
 
     <!-- Poll -->

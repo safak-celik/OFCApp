@@ -34,13 +34,19 @@
     <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
 
     <!-- Home -->
-    <string name="home_start_poll">Spielerbewertung starten</string>
-    <string name="home_join_poll">An einer Umfrage teilnehmen</string>
-    <string name="home_start_potd">Player of the Day starten</string>
-    <string name="home_join_potd">An Player-of-the-Day teilnehmen</string>
+    <!-- Host: Aktionen starten -->
+    <string name="home_start_poll_host">Spielerbewertung starten</string>
+    <string name="home_start_potd_host">POTD-Wahl starten</string>
+    <!-- Teilnehmer: Warten (Ausgegraut) -->
+    <string name="home_join_poll_waiting">Warten auf Bewertung...</string>
+    <string name="home_join_potd_waiting">Warten auf POTD-Wahl...</string>
+    <!-- Teilnehmer: Aktiv (Klickbar) -->
+    <string name="home_join_poll_active">Team bewerten</string>
+    <string name="home_join_potd_active">Player of the Day wählen</string>
+
     <string name="home_last_performance">Deine Formkurve</string>
 
-     <!-- Poll -->
+    <!-- Poll -->
     <string name="poll_title">Umfrage</string>
     <string name="poll_end_action">Beenden</string>
     <string name="poll_wait_host_title">Warte auf den Host...</string>
