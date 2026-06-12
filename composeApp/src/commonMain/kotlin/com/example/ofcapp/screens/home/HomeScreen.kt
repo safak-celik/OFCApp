@@ -52,7 +52,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun HomeScreen(
     onNavigateToPoll: () -> Unit,
+    onNavigateToPollParticipantSelection: () -> Unit,
     onNavigateToPotd: () -> Unit,
+    onNavigateToPotdParticipantSelection: () -> Unit,
     onNavigatePollVoteSubmittedWaiting: () -> Unit,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
@@ -150,7 +152,9 @@ fun HomeScreen(
                 val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
                 AnalyticsManager.logEvent(pollEvent, mapOf(AnalyticsParamKey.ROLE to role))
 
-                if (pollState.votingStatus.isVotingActive && pollState.votingStatus.hasUserVoted) {
+                if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
+                    onNavigateToPollParticipantSelection()
+                } else if (pollState.votingStatus.isVotingActive && pollState.votingStatus.hasUserVoted) {
                     onNavigatePollVoteSubmittedWaiting()
                 } else {
                     onNavigateToPoll()
@@ -174,7 +178,11 @@ fun HomeScreen(
                     }
                 val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
                 AnalyticsManager.logEvent(potdEvent, mapOf(AnalyticsParamKey.ROLE to role))
-                onNavigateToPotd()
+                if (state.isHostUser && !potdState.isVotingActive) {
+                    onNavigateToPotdParticipantSelection()
+                } else {
+                    onNavigateToPotd()
+                }
             },
             enabled = state.isHostUser || potdState.isVotingActive,
         )

@@ -87,7 +87,9 @@ fun HomeTabNavigation(
                 val homeViewModel: HomeViewModel = rememberKoinGet(loginState.selectedPlayer)
                 HomeScreen(
                     onNavigateToPoll = { backStack.add(PollScreenRoute) },
+                    onNavigateToPollParticipantSelection = { backStack.add(PollParticipantSelectionRoute) },
                     onNavigateToPotd = { backStack.add(PotdScreenRoute) },
+                    onNavigateToPotdParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
                     pollViewModel = pollViewModel,
                     potdViewModel = potdViewModel,
                     viewModel = homeViewModel,
@@ -111,7 +113,6 @@ fun HomeTabNavigation(
 
             entry<PollScreenRoute> {
                 PollScreen(
-                    onNavigateToParticipantSelection = { backStack.add(PollParticipantSelectionRoute) },
                     onNavigateToSurveyScreen = { backStack.add(SurveyScreenRoute) },
                     viewModel = pollViewModel,
                 )
@@ -139,7 +140,6 @@ fun HomeTabNavigation(
 
             entry<PotdScreenRoute> {
                 PotdScreen(
-                    onNavigateToParticipantSelection = { backStack.add(PotdParticipantSelectionRoute) },
                     onNavigateToVoteScreen = { backStack.add(PotdVoteRoute) },
                     viewModel = potdViewModel,
                 )

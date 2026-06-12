@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,14 +28,10 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_loading_check_host
 import ofcapp.composeapp.generated.resources.common_loading_check_vote_status
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
-import ofcapp.composeapp.generated.resources.poll_host_mode_active
 import ofcapp.composeapp.generated.resources.potd_end_loading
 import ofcapp.composeapp.generated.resources.potd_end_now
 import ofcapp.composeapp.generated.resources.potd_not_eligible
-import ofcapp.composeapp.generated.resources.potd_participants_selected_count
 import ofcapp.composeapp.generated.resources.potd_running_title
-import ofcapp.composeapp.generated.resources.potd_select_start_button
-import ofcapp.composeapp.generated.resources.potd_start_desc
 import ofcapp.composeapp.generated.resources.potd_thanks_voted
 import ofcapp.composeapp.generated.resources.potd_wait_desc
 import ofcapp.composeapp.generated.resources.potd_wait_host
@@ -44,7 +39,6 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PotdScreen(
-    onNavigateToParticipantSelection: () -> Unit,
     onNavigateToVoteScreen: () -> Unit,
     viewModel: PotdViewModel,
 ) {
@@ -94,29 +88,6 @@ fun PotdScreen(
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_loading_check_host))
-                }
-
-                !state.isVotingActive && state.isCurrentUserHost -> {
-                    Text(stringResource(Res.string.poll_host_mode_active), style = MaterialTheme.typography.headlineLarge)
-                    Text(
-                        text = stringResource(Res.string.potd_start_desc),
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        text =
-                        stringResource(
-                            Res.string.potd_participants_selected_count,
-                            state.selectedParticipants.size,
-                            state.availableParticipants.size,
-                        ),
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    PrimaryButton(
-                        text = stringResource(Res.string.potd_select_start_button),
-                        onClick = onNavigateToParticipantSelection,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
                 }
 
                 state.hasUserVoted -> {
