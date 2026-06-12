@@ -51,11 +51,6 @@
     <string name="poll_submit_wait_desc">Die aktuelle Umfrage läuft noch %1$d Sekunden.</string>
     <string name="poll_submit_wait_button_cancel_voting">Umfrage Beenden</string>
     <string name="poll_submit_wait_view_results">Umfrageergebnisse einsehen</string>
-    <string name="poll_host_mode_active">Host-Modus aktiv</string>
-    <string name="poll_host_description">Als Host kannst du eine Umfrage starten. Danach bewerten sich die Teilnehmer gegenseitig, und du behältst den Ablauf im Blick.</string>
-    <string name="poll_open_participant_selection">Teilnehmer wählen &amp; Runde starten</string>
-    <string name="poll_reset_loading">Lösche Bewertungen...</string>
-    <string name="poll_reset_button">Als Host: Alle Bewertungen löschen</string>
     <string name="poll_participant_selection_title">Teilnehmer auswählen</string>
     <string name="poll_participant_selection_desc">Wähle vor dem Start aus, welche Nutzer an dieser Umfrage teilnehmen dürfen.</string>
     <string name="poll_participant_selection_count">Auswahl: %1$d/%2$d</string>
@@ -77,9 +72,7 @@
 
     <!-- Player Of The Day -->
     <string name="potd_title">Player of the Day</string>
-    <string name="potd_start_desc">Starte eine neue Runde für den Player of the Day.</string>
     <string name="potd_participants_selected_count">Teilnehmer ausgewählt: %1$d/%2$d</string>
-    <string name="potd_select_start_button">Teilnehmer wählen &amp; starten</string>
     <string name="potd_thanks_voted">Danke! Deine Stimme wurde abgegeben.</string>
     <string name="potd_running_title">POTD-Runde läuft</string>
     <string name="potd_end_loading">Beende...</string>
@@ -136,7 +129,6 @@
     <string name="club_stats_loading">Lade offizielle Pro-Club-Statistiken...</string>
     <string name="club_stats_unavailable_title">Live-Statistiken aktuell nicht verfügbar.</string>
     <string name="club_stats_unavailable_desc">EA stellt zwar einen inoffiziellen Clubs-Endpunkt bereit, blockiert direkte App-Zugriffe aber teilweise mit 403. Für stabile Live-Daten wäre ein kleiner Proxy/Backend-Service am zuverlässigsten.</string>
-    <string name="club_stats_overview">Gesamtübersicht der Club-Historie aus EA Sports FC Clubs.</string>
     <string name="club_stats_stat_matches">Spiele</string>
     <string name="club_stats_stat_wins">Siege</string>
     <string name="club_stats_stat_draws">Remis</string>
@@ -146,7 +138,6 @@
     <string name="club_stats_players_title">Spielerliste</string>
     <string name="club_stats_players_empty">Spielernamen sind aktuell nicht verfügbar.</string>
     <string name="club_stats_chart_empty">Noch keine ausreichenden Daten für das Kreisdiagramm.</string>
-    <string name="club_stats_chart_title">Statistiken</string>
     <string name="club_stats_category_goalkeeper">Torwart</string>
     <string name="club_stats_category_defender">Verteidiger</string>
     <string name="club_stats_category_midfielder">Mittelfeld</string>
@@ -155,9 +146,6 @@
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Freundschaft</string>
     <string name="club_stats_history_title">Mannschaft Historie</string>
-    <string name="club_stats_top_performers_title">Top-Performer</string>
-    <string name="club_stats_top_scorers_title">Top 3 Torschützen</string>
-    <string name="club_stats_top_assists_title">Top 3 Assist-Geber</string>
     <string name="club_stats_lineup_title">Aufstellung</string>
 
     <!-- Player Details / Ratings -->
@@ -168,7 +156,6 @@
     <string name="player_detail_assists">Assists</string>
     <string name="player_ratings_overview">Übersicht</string>
     <string name="player_ratings_matches">Matches</string>
-    <string name="player_ratings_trend">Trend</string>
     <string name="player_ratings_potd">Player of the Day</string>
     <string name="player_ratings_potd_subtitle">Gewonnene Titel</string>
     <string name="player_ratings_last_match">Deine erhaltenen Bewertungen im Detail</string>
@@ -181,14 +168,8 @@
     <string name="player_ratings_invalid_info_message">Ausgegraute Bewertungswerte werden nicht in die Durchschnittswertung einbezogen.</string>
 
     <!-- Login / Host Security -->
-    <string name="login_host_section_title">Host-Bereich</string>
     <string name="login_host_password_overview">Passwort-Übersicht anzeigen</string>
     <string name="login_host_password_gate_title">Passwort-Übersicht</string>
-    <string name="login_host_password_gate_desc">Bitte das Host-Passwort eingeben, um die Passwort-Übersicht zu öffnen.</string>
-    <string name="login_host_password_gate_label">Host-Passwort</string>
-    <string name="login_host_password_gate_submit">Freigeben</string>
-    <string name="login_host_password_gate_dismiss">Abbrechen</string>
-    <string name="login_host_password_gate_error">Passwort ist falsch.</string>
     <string name="host_password_player_count">%1$d Spieler</string>
     <string name="host_password_copy_copied">Kopiert</string>
     <string name="host_password_copy_action">Passwort kopieren</string>
@@ -198,8 +179,6 @@
     <string name="settings_title">Einstellungen</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
-    <string name="settings_dark_mode_title">Dunkler Modus</string>
-    <string name="settings_dark_mode_description">Wähle, ob die App dem System folgt oder immer hell/dunkel angezeigt wird.</string>
     <string name="settings_theme_card_title">App-Design</string>
     <string name="settings_theme_card_description">Passe das App-Design nach deiner Wahl an.</string>
     <string name="settings_theme_dialog_title">Theming anpassen</string>
@@ -218,7 +197,6 @@
     <string name="a11y_summary">Summary</string>
     <string name="a11y_ofc">OFC</string>
     <string name="a11y_availability">Verfuegbarkeit</string>
-    <string name="a11y_profile">Profil</string>
     <string name="a11y_selected">Ausgewählt</string>
 
     <!-- Onboarding / App Tour -->
@@ -240,8 +218,6 @@
     <string name="privacy_consent_item_interactions">Interaktionen: Anonymisierte Nutzungsdaten, wie z. B. welche Bildschirme aufgerufen werden oder welche Buttons häufig genutzt werden.</string>
     <string name="privacy_consent_item_device">Gerätedaten: Allgemeine technische Informationen wie das verwendete Betriebssystem, Gerätemodelle und App-Versionen.</string>
     <string name="privacy_consent_item_performance">Leistungsdaten: Dauer von App-Sitzungen und eventuelle Fehlerberichte.</string>
-    <string name="privacy_consent_headline_privacy">Schutz deiner Privatsphäre:</string>
-    <string name="privacy_consent_privacy_text">Wir nutzen diese Daten ausschließlich zur statistischen Auswertung und zur technischen Verbesserung der App. Es werden keine personenbezogenen Daten erfasst, die dich direkt identifizieren (wie z. B. dein Klarname oder deine E-Mail-Adresse). Die erhobenen Daten werden nicht für personalisierte Werbung genutzt.</string>
     <string name="privacy_consent_headline_legal">Rechtsgrundlage:</string>
     <string name="privacy_consent_legal_text">Die Verarbeitung dieser Daten erfolgt nur, wenn du uns beim Start der App deine einmalige Einwilligung dazu erteilt hast (gemäß Art. 6 Abs. 1 lit. a DSGVO).</string>
     <string name="privacy_consent_accept">Zustimmen</string>

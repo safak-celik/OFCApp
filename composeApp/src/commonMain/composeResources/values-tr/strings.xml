@@ -10,7 +10,6 @@
     <string name="nav_tab_summary">Özet</string>
     <string name="nav_tab_club_stats">Kulüp İstatistikleri</string>
     <string name="nav_tab_availability">Maç Günü</string>
-    <string name="nav_tab_profile">Profil</string>
 
     <!-- Common -->
     <string name="common_all">Tümü</string>
@@ -52,11 +51,6 @@
     <string name="poll_submit_wait_desc">Mevcut anket %1$d saniye daha sürecek.</string>
     <string name="poll_submit_wait_button_cancel_voting">Anketi Bitir</string>
     <string name="poll_submit_wait_view_results">Anket sonuçlarını görüntüle</string>
-    <string name="poll_host_mode_active">Host Modu Aktif</string>
-    <string name="poll_host_description">Host olarak bir anket başlatabilirsin. Katılımcılar birbirini değerlendirir ve süreci takip edersin.</string>
-    <string name="poll_open_participant_selection">Katılımcıları seç &amp; turu başlat</string>
-    <string name="poll_reset_loading">Değerlendirmeler siliniyor…</string>
-    <string name="poll_reset_button">Host: Tüm değerlendirmeleri sil</string>
     <string name="poll_participant_selection_title">Katılımcı Seç</string>
     <string name="poll_participant_selection_desc">Başlamadan önce hangi kullanıcıların ankete katılabileceğini seç.</string>
     <string name="poll_participant_selection_count">Seçili: %1$d/%2$d</string>
@@ -78,9 +72,7 @@
 
     <!-- Player Of The Day -->
     <string name="potd_title">Günün Oyuncusu</string>
-    <string name="potd_start_desc">Yeni bir Günün Oyuncusu turu başlat.</string>
     <string name="potd_participants_selected_count">Seçili katılımcı: %1$d/%2$d</string>
-    <string name="potd_select_start_button">Katılımcıları seç &amp; başlat</string>
     <string name="potd_thanks_voted">Teşekkürler! Oyun kullanıldı.</string>
     <string name="potd_running_title">POTD turu devam ediyor</string>
     <string name="potd_end_loading">Sonlandırılıyor…</string>
@@ -136,7 +128,6 @@
     <string name="club_stats_loading">Resmi Pro Club istatistikleri yükleniyor…</string>
     <string name="club_stats_unavailable_title">Canlı istatistikler şu an kullanılamıyor.</string>
     <string name="club_stats_unavailable_desc">EA, resmi olmayan bir Clubs uç noktası sunmaktadır; ancak doğrudan uygulama erişimlerini zaman zaman 403 hatasıyla engellemektedir. Stabil canlı veriler için küçük bir proxy/backend servisi en güvenilir çözüm olacaktır.</string>
-    <string name="club_stats_overview">EA Sports FC Clubs'tan kulüp geçmişinin genel özeti.</string>
     <string name="club_stats_stat_matches">Maçlar</string>
     <string name="club_stats_stat_wins">Galibiyetler</string>
     <string name="club_stats_stat_draws">Beraberlikler</string>
@@ -146,7 +137,6 @@
     <string name="club_stats_players_title">Oyuncu listesi</string>
     <string name="club_stats_players_empty">Oyuncu adları şu an mevcut değil.</string>
     <string name="club_stats_chart_empty">Pasta grafik için henüz yeterli veri yok.</string>
-    <string name="club_stats_chart_title">İstatistikler</string>
     <string name="club_stats_category_goalkeeper">Kaleci</string>
     <string name="club_stats_category_defender">Defans</string>
     <string name="club_stats_category_midfielder">Orta Saha</string>
@@ -155,9 +145,6 @@
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Hazırlık</string>
     <string name="club_stats_history_title">Kulup Gecmisi</string>
-    <string name="club_stats_top_performers_title">En iyi oyuncular</string>
-    <string name="club_stats_top_scorers_title">En iyi 3 golcü</string>
-    <string name="club_stats_top_assists_title">En iyi 3 asist</string>
     <string name="club_stats_lineup_title">Kadro</string>
 
     <!-- Player Details / Ratings -->
@@ -168,7 +155,6 @@
     <string name="player_detail_assists">Asistler</string>
     <string name="player_ratings_overview">Genel Bakış</string>
     <string name="player_ratings_matches">Maçlar</string>
-    <string name="player_ratings_trend">Trend</string>
     <string name="player_ratings_potd">Günün Oyuncusu</string>
     <string name="player_ratings_potd_subtitle">Kazanılan unvanlar</string>
     <string name="player_ratings_last_match">Aldığın puanlar detaylı</string>
@@ -181,14 +167,8 @@
     <string name="player_ratings_invalid_info_message">Gri olan değerlendirme değerleri ortalama hesabına dahil edilmez.</string>
 
     <!-- Login / Host Security -->
-    <string name="login_host_section_title">Host alanı</string>
     <string name="login_host_password_overview">Şifre özetini göster</string>
     <string name="login_host_password_gate_title">Şifre özetini</string>
-    <string name="login_host_password_gate_desc">Şifre özetini açmak için host şifresini gir.</string>
-    <string name="login_host_password_gate_label">Host şifresi</string>
-    <string name="login_host_password_gate_submit">Kilidi aç</string>
-    <string name="login_host_password_gate_dismiss">İptal</string>
-    <string name="login_host_password_gate_error">Şifre yanlış.</string>
     <string name="host_password_player_count">%1$d oyuncu</string>
     <string name="host_password_copy_copied">Kopyalandı</string>
     <string name="host_password_copy_action">Şifreyi kopyala</string>
@@ -199,8 +179,6 @@
     <string name="settings_title">Ayarlar</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Anonim kullanım analizini aç veya kapat.</string>
-    <string name="settings_dark_mode_title">Koyu Mod</string>
-    <string name="settings_dark_mode_description">Uygulamanın sistemi izleyip izlemeyeceğini ya da her zaman açık/koyu kalıp kalmayacağını seç.</string>
     <string name="settings_theme_card_title">Uygulama Tasarımı</string>
     <string name="settings_theme_card_description">Uygulama tasarımını istediğin şekilde özelleştir.</string>
     <string name="settings_theme_dialog_title">Görünümü Özelleştir</string>
@@ -219,7 +197,6 @@
     <string name="a11y_summary">Özet</string>
     <string name="a11y_ofc">OFC</string>
     <string name="a11y_availability">Müsaitlik</string>
-    <string name="a11y_profile">Profil</string>
     <string name="a11y_selected">Seçildi</string>
 
     <!-- Onboarding / App Tour -->
@@ -241,8 +218,6 @@
     <string name="privacy_consent_item_interactions">Etkileşimler: Hangi ekranların ziyaret edildiği veya hangi düğmelerin sıklıkla kullanıldığı gibi anonimleştirilmiş kullanım verileri.</string>
     <string name="privacy_consent_item_device">Cihaz verileri: Kullanılan işletim sistemi, cihaz modelleri ve uygulama sürümleri gibi genel teknik bilgiler.</string>
     <string name="privacy_consent_item_performance">Performans verileri: Uygulama oturumlarının süresi ve olası hata raporları.</string>
-    <string name="privacy_consent_headline_privacy">Gizliliğinin korunması:</string>
-    <string name="privacy_consent_privacy_text">Bu verileri yalnızca istatistiksel analiz ve uygulamanın teknik iyileştirmesi amacıyla kullanıyoruz. Seni doğrudan tanımlayan kişisel veriler (örneğin adın veya e-posta adresin) toplanmamaktadır. Toplanan veriler kişiselleştirilmiş reklamlarda kullanılmamaktadır.</string>
     <string name="privacy_consent_headline_legal">Hukuki dayanak:</string>
     <string name="privacy_consent_legal_text">Bu veriler yalnızca uygulamayı başlatırken bize tek seferlik onayını verdiğinde işlenir (GDPR Madde 6(1)(a) uyarınca).</string>
     <string name="privacy_consent_accept">Kabul Et</string>
