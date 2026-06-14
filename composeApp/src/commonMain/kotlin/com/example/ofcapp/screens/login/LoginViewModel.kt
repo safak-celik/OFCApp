@@ -5,6 +5,8 @@ import com.example.ofcapp.auth.LoginRepository
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.AppConfigService
+import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -14,12 +16,34 @@ import kotlin.time.Duration.Companion.milliseconds
 class LoginViewModel(
     private val loginRepository: LoginRepository,
     private val clubStatsRepository: ClubStatsRepository,
+    private val appConfigService: AppConfigService,
     initialState: LoginViewState = LoginViewState.empty(),
 ) : BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
     private var lockoutJob: Job? = null
 
     init {
-        restoreSession()
+        loadRuntimeClubConfig()
+    }
+
+    private fun loadRuntimeClubConfig() {
+        viewModelScope.launch {
+            appConfigService.loadDynamicClubConfig()
+                .onSuccess { config ->
+                    ClubCatalog.applyRemoteClubs(config.clubs)
+                    PlayerDirectory.applyHostOverrides(config.hostPlayersByClub)
+                }
+
+            updateState {
+                val selectedClub = ClubCatalog.findByKey(selectedClubKey)
+                copy(
+                    clubs = ClubCatalog.all,
+                    selectedClubKey = selectedClub?.key.orEmpty(),
+                    clubSearchQuery = selectedClub?.displayName.orEmpty(),
+                )
+            }
+
+            restoreSession()
+        }
     }
 
     override fun onEvent(event: LoginEvent) {

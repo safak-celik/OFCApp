@@ -21,6 +21,7 @@ object PlayerDirectory {
     // Optionaler Laufzeit-Override aus EA-Serverdaten (pro Club).
     private val serverPlayersByClub = mutableMapOf<String, List<String>>()
     private val lastPlayerSyncAtByClub = mutableMapOf<String, Long>()
+    private val runtimeHostPlayersByClub = mutableMapOf<String, Set<String>>()
     private val rosterRevision = MutableStateFlow(0L)
 
     /* Set Host Users */
@@ -29,7 +30,6 @@ object PlayerDirectory {
     private val sayaSquadClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
     private val fcJackson4LifeClubHostPlayers = setOf("Hasanii_LP")
     private val noArdiNoPartyFCHostPlayers = setOf("NoArdiNoParty", "NoFelixNoParty")
-    private val clubBangerz73HostPlayers = setOf("malatya1992")
     /* End Set Host Users */
 
     private val otisProClubPasswordByPlayer =
@@ -53,14 +53,39 @@ object PlayerDirectory {
         else -> emptyMap()
     }
 
-    private fun hostPlayersForClub(clubKey: String): Set<String> = when (clubKey) {
-        ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
-        ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubHostPlayers
-        ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
-        ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
-        ClubCatalog.NOARDINOPARTYFC.key -> noArdiNoPartyFCHostPlayers
-        ClubCatalog.CLUB_BANGERZ_73.key -> clubBangerz73HostPlayers
-        else -> emptySet()
+    private fun hostPlayersForClub(clubKey: String): Set<String> {
+        val builtInHosts = when (clubKey) {
+            ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
+            ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubHostPlayers
+            ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
+            ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
+            ClubCatalog.NOARDINOPARTYFC.key -> noArdiNoPartyFCHostPlayers
+            else -> emptySet()
+        }
+
+        val remoteHosts = runtimeHostPlayersByClub[clubKey.trim().lowercase()].orEmpty()
+        return builtInHosts + remoteHosts
+    }
+
+    /**
+     * Setzt Host-Overrides aus Firebase: key=clubKey, value=Host-Spielerliste.
+     */
+    fun applyHostOverrides(hostPlayersByClub: Map<String, List<String>>) {
+        runtimeHostPlayersByClub.clear()
+        hostPlayersByClub.forEach { (clubKey, players) ->
+            val normalizedClubKey = clubKey.trim().lowercase()
+            if (normalizedClubKey.isEmpty()) return@forEach
+            val normalizedPlayers =
+                players
+                    .asSequence()
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .toSet()
+            if (normalizedPlayers.isNotEmpty()) {
+                runtimeHostPlayersByClub[normalizedClubKey] = normalizedPlayers
+            }
+        }
+        notifyRosterChanged()
     }
 
     /**

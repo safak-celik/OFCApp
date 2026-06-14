@@ -3,15 +3,22 @@ package com.example.ofcapp.config
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.remoteconfig.remoteConfig
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 interface AppConfigService {
     suspend fun checkAppStatus(clubKey: String): Result<Boolean>
+
+    suspend fun loadDynamicClubConfig(): Result<DynamicClubConfig>
 }
+
+data class DynamicClubConfig(val clubs: List<ClubDefinition>, val hostPlayersByClub: Map<String, List<String>>)
 
 class FirebaseAppConfigService : AppConfigService {
     override suspend fun checkAppStatus(clubKey: String): Result<Boolean> = runCatching {
@@ -43,9 +50,31 @@ class FirebaseAppConfigService : AppConfigService {
         normalizedClubKey !in blockedClubKeys
     }
 
+    override suspend fun loadDynamicClubConfig(): Result<DynamicClubConfig> = runCatching {
+        val remoteConfig = Firebase.remoteConfig
+        remoteConfig.setDefaults(
+            CLUBS_JSON_KEY to "{\"clubs\":[]}",
+            CLUB_HOSTS_JSON_KEY to "{\"hosts\":{}}",
+        )
+        remoteConfig.settings {
+            minimumFetchInterval = REMOTE_CONFIG_FETCH_INTERVAL
+        }
+        remoteConfig.fetchAndActivate()
+
+        val clubsRaw = remoteConfig.getValue(CLUBS_JSON_KEY).asString()
+        val hostsRaw = remoteConfig.getValue(CLUB_HOSTS_JSON_KEY).asString()
+
+        DynamicClubConfig(
+            clubs = parseDynamicClubs(clubsRaw),
+            hostPlayersByClub = parseHostOverrides(hostsRaw),
+        )
+    }
+
     private companion object {
         private const val APP_ACTIVE_KEY = "is_app_active"
         private const val BLOCKED_CLUBS_JSON_KEY = "blocked_clubs_json"
+        private const val CLUBS_JSON_KEY = "clubs_catalog_json"
+        private const val CLUB_HOSTS_JSON_KEY = "club_hosts_json"
         private val REMOTE_CONFIG_FETCH_INTERVAL = 10.minutes
 
         private val configJson = Json { ignoreUnknownKeys = true }
@@ -79,5 +108,60 @@ class FirebaseAppConfigService : AppConfigService {
             .map { it.trim().lowercase() }
             .filter { it.isNotEmpty() }
             .toSet()
+    }
+
+    private fun parseDynamicClubs(rawConfig: String): List<ClubDefinition> {
+        val normalizedRaw = rawConfig.trim()
+        if (normalizedRaw.isEmpty()) return emptyList()
+
+        val jsonArray =
+            runCatching {
+                configJson
+                    .parseToJsonElement(normalizedRaw)
+                    .jsonObject["clubs"]
+                    ?.jsonArray
+                    .orEmpty()
+            }.getOrDefault(emptyList())
+
+        return jsonArray.mapNotNull { item ->
+            val obj = item as? JsonObject ?: return@mapNotNull null
+            val key = (obj["key"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+            val eaClubId = (obj["eaClubId"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+            val displayName = (obj["displayName"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+            val platform = (obj["platform"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+
+            if (key.isEmpty() || eaClubId.isEmpty() || displayName.isEmpty() || platform.isEmpty()) {
+                null
+            } else {
+                ClubDefinition(
+                    key = key,
+                    eaClubId = eaClubId,
+                    platform = platform,
+                    displayName = displayName,
+                )
+            }
+        }
+    }
+
+    private fun parseHostOverrides(rawConfig: String): Map<String, List<String>> {
+        val normalizedRaw = rawConfig.trim()
+        if (normalizedRaw.isEmpty()) return emptyMap()
+
+        val hostsNode =
+            runCatching {
+                configJson
+                    .parseToJsonElement(normalizedRaw)
+                    .jsonObject["hosts"]
+                    ?.jsonObject
+                    .orEmpty()
+            }.getOrDefault(emptyMap())
+
+        return hostsNode.mapValues { (_, value) ->
+            (value as? JsonArray)
+                .orEmpty()
+                .mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim() }
+                .filter { it.isNotEmpty() }
+                .distinct()
+        }
     }
 }

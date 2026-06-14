@@ -44,29 +44,42 @@ object ClubCatalog {
         displayName = "NoArdiNoPartyFC",
     )
 
-    val CLUB_BANGERZ_73 = ClubDefinition(
-        key = "club_bangerz_73",
-        eaClubId = "703774",
-        platform = "common-gen5",
-        displayName = "Club Bangerz 73",
-    )
-
-    val all: List<ClubDefinition> =
+    private val builtInClubs: List<ClubDefinition> =
         listOf(
             OTIS_PRO_CLUBS,
             SAYA_SQUAD,
             FC_JACKSON4LIFE,
             FC_SAYA,
             NOARDINOPARTYFC,
-            CLUB_BANGERZ_73
         ).sortedBy { it.displayName }
 
-    val default: ClubDefinition = OTIS_PRO_CLUBS
+    private var runtimeClubs: List<ClubDefinition> = builtInClubs
+
+    val all: List<ClubDefinition>
+        get() = runtimeClubs
+
+    val default: ClubDefinition
+        get() = findByKey(OTIS_PRO_CLUBS.key) ?: all.first()
+
+    /**
+     * Aktualisiert den Laufzeit-Katalog aus Remote Config.
+     * Built-in Clubs bleiben als Fallback erhalten; gleiche Keys werden remote ueberschrieben.
+     */
+    fun applyRemoteClubs(remoteClubs: List<ClubDefinition>) {
+        val mergedByKey = linkedMapOf<String, ClubDefinition>()
+        builtInClubs.forEach { club -> mergedByKey[club.key.lowercase()] = club }
+        remoteClubs.forEach { club -> mergedByKey[club.key.trim().lowercase()] = club }
+        runtimeClubs = mergedByKey.values.sortedBy { it.displayName }
+    }
+
+    fun resetToBuiltIn() {
+        runtimeClubs = builtInClubs
+    }
 
     fun findByKey(clubKey: String?): ClubDefinition? {
         val normalizedKey = clubKey?.trim().orEmpty()
         if (normalizedKey.isEmpty()) return null
-        return all.firstOrNull { it.key == normalizedKey }
+        return all.firstOrNull { it.key.equals(normalizedKey, ignoreCase = true) }
     }
 }
 
