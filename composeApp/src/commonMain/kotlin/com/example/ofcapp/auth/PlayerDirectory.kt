@@ -26,10 +26,6 @@ object PlayerDirectory {
 
     /* Set Host Users */
     private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
-    private val fcSayaClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
-    private val sayaSquadClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
-    private val fcJackson4LifeClubHostPlayers = setOf("Hasanii_LP")
-    private val noArdiNoPartyFCHostPlayers = setOf("NoArdiNoParty", "NoFelixNoParty")
     /* End Set Host Users */
 
     private val otisProClubPasswordByPlayer =
@@ -56,10 +52,6 @@ object PlayerDirectory {
     private fun hostPlayersForClub(clubKey: String): Set<String> {
         val builtInHosts = when (clubKey) {
             ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
-            ClubCatalog.SAYA_SQUAD.key -> sayaSquadClubHostPlayers
-            ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
-            ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
-            ClubCatalog.NOARDINOPARTYFC.key -> noArdiNoPartyFCHostPlayers
             else -> emptySet()
         }
 
@@ -118,8 +110,13 @@ object PlayerDirectory {
         )
     }
 
-    fun playersForClub(clubKey: String): List<String> = serverPlayersByClub[clubKey]
-        ?: passwordMapForClub(clubKey).keys.toList()
+    fun playersForClub(clubKey: String): List<String> {
+        val merged = linkedSetOf<String>()
+        merged += passwordMapForClub(clubKey).keys
+        merged += hostPlayersForClub(clubKey)
+        merged += serverPlayersByClub[clubKey].orEmpty()
+        return merged.toList()
+    }
 
     fun observeCurrentClubPlayers(): Flow<List<String>> = rosterRevision
         .map { players }
@@ -222,7 +219,9 @@ object PlayerDirectory {
         clubKey: String,
     ): String? {
         val normalizedName = normalizePlayerName(playerName)
-        if (normalizedName !in normalizedServerPlayerSetForClub(clubKey)) {
+        val isKnownServerPlayer = normalizedName in normalizedServerPlayerSetForClub(clubKey)
+        val isKnownHost = normalizedName in normalizedHostSetForClub(clubKey)
+        if (!isKnownServerPlayer && !isKnownHost) {
             return null
         }
 
@@ -236,6 +235,6 @@ object PlayerDirectory {
     }
 
     private fun notifyRosterChanged() {
-        rosterRevision.value = rosterRevision.value + 1L
+        rosterRevision.value += 1L
     }
 }

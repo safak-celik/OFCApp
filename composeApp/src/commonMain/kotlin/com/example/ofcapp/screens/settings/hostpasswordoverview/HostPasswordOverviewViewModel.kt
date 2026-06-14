@@ -177,25 +177,22 @@ class HostPasswordOverviewViewModel(
 
     /**
      * Gibt alle Clubs zurück, deren Passwörter angezeigt werden sollen.
-     * Falls der aktuelle Spieler in FC Saya oder SayaSquad Host ist, werden beide geladen.
+     * Falls der aktuelle Spieler in mehreren Clubs Host ist, werden diese zusaetzlich geladen.
      */
     private fun getClubsToLoad(): List<String> {
         val currentClub = selectedClubKey
-        val partnerClub = when (currentClub) {
-            ClubCatalog.FC_SAYA.key -> ClubCatalog.SAYA_SQUAD.key
-            ClubCatalog.SAYA_SQUAD.key -> ClubCatalog.FC_SAYA.key
-            else -> null
-        }
 
-        // Falls Partner-Club existiert und der aktuelle Spieler Host in beiden ist
-        if (partnerClub != null &&
-            PlayerDirectory.isHost(currentPlayerName, currentClub) &&
-            PlayerDirectory.isHost(currentPlayerName, partnerClub)
-        ) {
-            return listOf(currentClub, partnerClub)
-        }
+        // Dynamisch ueber Laufzeit-Clubkatalog (inkl. Remote Config):
+        // alle Clubs laden, in denen der aktuelle Spieler Host ist.
+        val hostClubs =
+            ClubCatalog.all
+                .asSequence()
+                .map { it.key }
+                .filter { it != currentClub }
+                .filter { PlayerDirectory.isHost(currentPlayerName, it) }
+                .toList()
 
-        return listOf(currentClub)
+        return (listOf(currentClub) + hostClubs).distinct()
     }
 
     /**
