@@ -22,5 +22,11 @@ npm-debug.log*
 dist/
 local/dev-passwords.json
 local/dev-password-extra-players.json
+local/dev-host-passwords-remote.json
+local/dev-host-passwords-remote.csv
 local/dev-club-player-lists/
 local/dev-club-rosters/
+
+# Local secrets / service account keys
+keys/
+*.service-account.json

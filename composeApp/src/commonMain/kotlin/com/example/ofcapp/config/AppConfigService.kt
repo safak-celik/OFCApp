@@ -9,7 +9,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 interface AppConfigService {
@@ -75,7 +74,7 @@ class FirebaseAppConfigService : AppConfigService {
         private const val BLOCKED_CLUBS_JSON_KEY = "blocked_clubs_json"
         private const val CLUBS_JSON_KEY = "clubs_catalog_json"
         private const val CLUB_HOSTS_JSON_KEY = "club_hosts_json"
-        private val REMOTE_CONFIG_FETCH_INTERVAL = 10.minutes
+        private val REMOTE_CONFIG_FETCH_INTERVAL = 10.seconds
 
         private val configJson = Json { ignoreUnknownKeys = true }
     }
