@@ -29,6 +29,7 @@ object PlayerDirectory {
     private val sayaSquadClubHostPlayers = setOf("SayaDin777", "DarkPoisen611")
     private val fcJackson4LifeClubHostPlayers = setOf("Hasanii_LP")
     private val noArdiNoPartyFCHostPlayers = setOf("NoArdiNoParty", "NoFelixNoParty")
+    private val clubBangerz73HostPlayers = setOf("malatya1992")
     /* End Set Host Users */
 
     private val otisProClubPasswordByPlayer =
@@ -58,6 +59,7 @@ object PlayerDirectory {
         ClubCatalog.FC_JACKSON4LIFE.key -> fcJackson4LifeClubHostPlayers
         ClubCatalog.FC_SAYA.key -> fcSayaClubHostPlayers
         ClubCatalog.NOARDINOPARTYFC.key -> noArdiNoPartyFCHostPlayers
+        ClubCatalog.CLUB_BANGERZ_73.key -> clubBangerz73HostPlayers
         else -> emptySet()
     }
 

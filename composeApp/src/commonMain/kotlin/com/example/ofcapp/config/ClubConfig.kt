@@ -44,6 +44,13 @@ object ClubCatalog {
         displayName = "NoArdiNoPartyFC",
     )
 
+    val CLUB_BANGERZ_73 = ClubDefinition(
+        key = "club_bangerz_73",
+        eaClubId = "703774",
+        platform = "common-gen5",
+        displayName = "Club Bangerz 73",
+    )
+
     val all: List<ClubDefinition> =
         listOf(
             OTIS_PRO_CLUBS,
@@ -51,6 +58,7 @@ object ClubCatalog {
             FC_JACKSON4LIFE,
             FC_SAYA,
             NOARDINOPARTYFC,
+            CLUB_BANGERZ_73
         ).sortedBy { it.displayName }
 
     val default: ClubDefinition = OTIS_PRO_CLUBS
