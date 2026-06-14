@@ -6,18 +6,14 @@ data class ClubDefinition(val key: String, val eaClubId: String, val platform: S
 }
 
 object ClubCatalog {
-    val OTIS_PRO_CLUBS =
+    private val builtInClubs: List<ClubDefinition> = emptyList()
+    private val fallbackClub =
         ClubDefinition(
-            key = "otis_pro_clubs",
-            eaClubId = "454995",
+            key = "remote_config_pending",
+            eaClubId = "",
             platform = "common-gen5",
-            displayName = "Otis Pro Club",
+            displayName = "Club wird geladen",
         )
-
-    private val builtInClubs: List<ClubDefinition> =
-        listOf(
-            OTIS_PRO_CLUBS,
-        ).sortedBy { it.displayName }
 
     private var runtimeClubs: List<ClubDefinition> = builtInClubs
 
@@ -25,7 +21,7 @@ object ClubCatalog {
         get() = runtimeClubs
 
     val default: ClubDefinition
-        get() = findByKey(OTIS_PRO_CLUBS.key) ?: all.first()
+        get() = all.firstOrNull() ?: fallbackClub
 
     /**
      * Aktualisiert den Laufzeit-Katalog aus Remote Config.
@@ -36,10 +32,6 @@ object ClubCatalog {
         builtInClubs.forEach { club -> mergedByKey[club.key.lowercase()] = club }
         remoteClubs.forEach { club -> mergedByKey[club.key.trim().lowercase()] = club }
         runtimeClubs = mergedByKey.values.sortedBy { it.displayName }
-    }
-
-    fun resetToBuiltIn() {
-        runtimeClubs = builtInClubs
     }
 
     fun findByKey(clubKey: String?): ClubDefinition? {

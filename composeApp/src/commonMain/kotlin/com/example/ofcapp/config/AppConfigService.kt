@@ -9,7 +9,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Duration.Companion.minutes
 
 interface AppConfigService {
     suspend fun checkAppStatus(clubKey: String): Result<Boolean>
@@ -17,7 +17,11 @@ interface AppConfigService {
     suspend fun loadDynamicClubConfig(): Result<DynamicClubConfig>
 }
 
-data class DynamicClubConfig(val clubs: List<ClubDefinition>, val hostPlayersByClub: Map<String, List<String>>)
+data class DynamicClubConfig(
+    val clubs: List<ClubDefinition>,
+    val hostPlayersByClub: Map<String, List<String>>,
+    val passwordOverridesByClub: Map<String, Map<String, String>>,
+)
 
 class FirebaseAppConfigService : AppConfigService {
     override suspend fun checkAppStatus(clubKey: String): Result<Boolean> = runCatching {
@@ -54,6 +58,7 @@ class FirebaseAppConfigService : AppConfigService {
         remoteConfig.setDefaults(
             CLUBS_JSON_KEY to "{\"clubs\":[]}",
             CLUB_HOSTS_JSON_KEY to "{\"hosts\":{}}",
+            CLUB_PASSWORDS_JSON_KEY to "{\"passwords\":{}}",
         )
         remoteConfig.settings {
             minimumFetchInterval = REMOTE_CONFIG_FETCH_INTERVAL
@@ -62,10 +67,12 @@ class FirebaseAppConfigService : AppConfigService {
 
         val clubsRaw = remoteConfig.getValue(CLUBS_JSON_KEY).asString()
         val hostsRaw = remoteConfig.getValue(CLUB_HOSTS_JSON_KEY).asString()
+        val passwordsRaw = remoteConfig.getValue(CLUB_PASSWORDS_JSON_KEY).asString()
 
         DynamicClubConfig(
             clubs = parseDynamicClubs(clubsRaw),
             hostPlayersByClub = parseHostOverrides(hostsRaw),
+            passwordOverridesByClub = parsePasswordOverrides(passwordsRaw),
         )
     }
 
@@ -74,7 +81,8 @@ class FirebaseAppConfigService : AppConfigService {
         private const val BLOCKED_CLUBS_JSON_KEY = "blocked_clubs_json"
         private const val CLUBS_JSON_KEY = "clubs_catalog_json"
         private const val CLUB_HOSTS_JSON_KEY = "club_hosts_json"
-        private val REMOTE_CONFIG_FETCH_INTERVAL = 10.seconds
+        private const val CLUB_PASSWORDS_JSON_KEY = "club_password_overrides_json"
+        private val REMOTE_CONFIG_FETCH_INTERVAL = 30.minutes
 
         private val configJson = Json { ignoreUnknownKeys = true }
     }
@@ -161,6 +169,31 @@ class FirebaseAppConfigService : AppConfigService {
                 .mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim() }
                 .filter { it.isNotEmpty() }
                 .distinct()
+        }
+    }
+
+    private fun parsePasswordOverrides(rawConfig: String): Map<String, Map<String, String>> {
+        val normalizedRaw = rawConfig.trim()
+        if (normalizedRaw.isEmpty()) return emptyMap()
+
+        val passwordNode =
+            runCatching {
+                configJson
+                    .parseToJsonElement(normalizedRaw)
+                    .jsonObject["passwords"]
+                    ?.jsonObject
+                    .orEmpty()
+            }.getOrDefault(emptyMap())
+
+        return passwordNode.mapValues { (_, clubPasswordsNode) ->
+            (clubPasswordsNode as? JsonObject)
+                .orEmpty()
+                .mapNotNull { (playerName, passwordNode) ->
+                    val player = playerName.trim()
+                    val password = (passwordNode as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+                    if (player.isEmpty() || password.isEmpty()) null else player to password
+                }
+                .toMap()
         }
     }
 }

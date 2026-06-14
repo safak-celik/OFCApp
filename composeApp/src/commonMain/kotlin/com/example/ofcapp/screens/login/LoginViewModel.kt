@@ -31,6 +31,7 @@ class LoginViewModel(
                 .onSuccess { config ->
                     ClubCatalog.applyRemoteClubs(config.clubs)
                     PlayerDirectory.applyHostOverrides(config.hostPlayersByClub)
+                    PlayerDirectory.applyPasswordOverrides(config.passwordOverridesByClub)
                 }
 
             updateState {

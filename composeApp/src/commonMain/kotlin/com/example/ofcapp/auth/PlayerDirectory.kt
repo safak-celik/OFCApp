@@ -22,41 +22,17 @@ object PlayerDirectory {
     private val serverPlayersByClub = mutableMapOf<String, List<String>>()
     private val lastPlayerSyncAtByClub = mutableMapOf<String, Long>()
     private val runtimeHostPlayersByClub = mutableMapOf<String, Set<String>>()
+    private val runtimePasswordOverridesByClub = mutableMapOf<String, Map<String, String>>()
     private val rosterRevision = MutableStateFlow(0L)
 
-    /* Set Host Users */
-    private val otisProClubHostPlayers = setOf("malatya1992", "Otis-Airlines")
-    /* End Set Host Users */
-
-    private val otisProClubPasswordByPlayer =
-        mapOf(
-            "malatya1992" to "199244",
-            "Otis-Airlines" to "284105",
-            "Tughan92" to "739482",
-            "Bugrah05" to "105627",
-            "levoli" to "941038",
-            "Furricane2K" to "526114",
-            "GreyHeadOzi" to "380759",
-            "Akan4343" to "612893",
-            "Toggal2006" to "457201",
-            "sucuktoast67" to "893564",
-            "ari596mu" to "168347",
-            "Chief_EA75" to "924015",
-        )
-
-    private fun passwordMapForClub(clubKey: String): Map<String, String> = when (clubKey) {
-        ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubPasswordByPlayer
-        else -> emptyMap()
+    private fun passwordMapForClub(clubKey: String): Map<String, String> {
+        val remotePasswords = runtimePasswordOverridesByClub[clubKey.trim().lowercase()].orEmpty()
+        return remotePasswords
     }
 
     private fun hostPlayersForClub(clubKey: String): Set<String> {
-        val builtInHosts = when (clubKey) {
-            ClubCatalog.OTIS_PRO_CLUBS.key -> otisProClubHostPlayers
-            else -> emptySet()
-        }
-
         val remoteHosts = runtimeHostPlayersByClub[clubKey.trim().lowercase()].orEmpty()
-        return builtInHosts + remoteHosts
+        return remoteHosts
     }
 
     /**
@@ -75,6 +51,35 @@ object PlayerDirectory {
                     .toSet()
             if (normalizedPlayers.isNotEmpty()) {
                 runtimeHostPlayersByClub[normalizedClubKey] = normalizedPlayers
+            }
+        }
+        notifyRosterChanged()
+    }
+
+    /**
+     * Setzt manuelle Passwort-Overrides aus Firebase: key=clubKey, value=(playerName -> password).
+     */
+    fun applyPasswordOverrides(passwordsByClub: Map<String, Map<String, String>>) {
+        runtimePasswordOverridesByClub.clear()
+        passwordsByClub.forEach { (clubKey, playerPasswords) ->
+            val normalizedClubKey = clubKey.trim().lowercase()
+            if (normalizedClubKey.isEmpty()) return@forEach
+
+            val sanitized =
+                playerPasswords
+                    .mapNotNull { (playerName, password) ->
+                        val normalizedPlayer = playerName.trim()
+                        val normalizedPassword = password.trim()
+                        if (normalizedPlayer.isEmpty() || normalizedPassword.isEmpty()) {
+                            null
+                        } else {
+                            normalizedPlayer to normalizedPassword
+                        }
+                    }
+                    .toMap()
+
+            if (sanitized.isNotEmpty()) {
+                runtimePasswordOverridesByClub[normalizedClubKey] = sanitized
             }
         }
         notifyRosterChanged()
