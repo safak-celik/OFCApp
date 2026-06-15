@@ -5,68 +5,39 @@ data class ClubDefinition(val key: String, val eaClubId: String, val platform: S
         get() = key
 }
 
-/**
- * TODO Add hehre further Teams
- */
 object ClubCatalog {
-    val OTIS_PRO_CLUBS =
+    private val builtInClubs: List<ClubDefinition> = emptyList()
+    private val fallbackClub =
         ClubDefinition(
-            key = "otis_pro_clubs",
-            eaClubId = "454995",
+            key = "remote_config_pending",
+            eaClubId = "",
             platform = "common-gen5",
-            displayName = "Otis Pro Club",
+            displayName = "Club wird geladen",
         )
 
-    val SAYA_SQUAD = ClubDefinition(
-        key = "saya_squad",
-        eaClubId = "700226",
-        platform = "common-gen5",
-        displayName = "SayaSquad",
-    )
+    private var runtimeClubs: List<ClubDefinition> = builtInClubs
 
-    val FC_SAYA = ClubDefinition(
-        key = "fc_saya",
-        eaClubId = "2646022",
-        platform = "common-gen5",
-        displayName = "FC Saya",
-    )
+    val all: List<ClubDefinition>
+        get() = runtimeClubs
 
-    val FC_JACKSON4LIFE = ClubDefinition(
-        key = "fc_jackson4life",
-        eaClubId = "58662",
-        platform = "common-gen5",
-        displayName = "Fc Jackson4life",
-    )
-    val NOARDINOPARTYFC = ClubDefinition(
-        key = "noArdiNoPartyFC",
-        eaClubId = "4848683",
-        platform = "common-gen5",
-        displayName = "NoArdiNoPartyFC",
-    )
+    val default: ClubDefinition
+        get() = all.firstOrNull() ?: fallbackClub
 
-    val CLUB_BANGERZ_73 = ClubDefinition(
-        key = "club_bangerz_73",
-        eaClubId = "703774",
-        platform = "common-gen5",
-        displayName = "Club Bangerz 73",
-    )
-
-    val all: List<ClubDefinition> =
-        listOf(
-            OTIS_PRO_CLUBS,
-            SAYA_SQUAD,
-            FC_JACKSON4LIFE,
-            FC_SAYA,
-            NOARDINOPARTYFC,
-            CLUB_BANGERZ_73
-        ).sortedBy { it.displayName }
-
-    val default: ClubDefinition = OTIS_PRO_CLUBS
+    /**
+     * Aktualisiert den Laufzeit-Katalog aus Remote Config.
+     * Built-in Clubs bleiben als Fallback erhalten; gleiche Keys werden remote ueberschrieben.
+     */
+    fun applyRemoteClubs(remoteClubs: List<ClubDefinition>) {
+        val mergedByKey = linkedMapOf<String, ClubDefinition>()
+        builtInClubs.forEach { club -> mergedByKey[club.key.lowercase()] = club }
+        remoteClubs.forEach { club -> mergedByKey[club.key.trim().lowercase()] = club }
+        runtimeClubs = mergedByKey.values.sortedBy { it.displayName }
+    }
 
     fun findByKey(clubKey: String?): ClubDefinition? {
         val normalizedKey = clubKey?.trim().orEmpty()
         if (normalizedKey.isEmpty()) return null
-        return all.firstOrNull { it.key == normalizedKey }
+        return all.firstOrNull { it.key.equals(normalizedKey, ignoreCase = true) }
     }
 }
 
