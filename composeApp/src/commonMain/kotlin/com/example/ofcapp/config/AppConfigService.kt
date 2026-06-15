@@ -10,11 +10,12 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 interface AppConfigService {
     suspend fun checkAppStatus(clubKey: String): Result<Boolean>
 
-    suspend fun loadDynamicClubConfig(): Result<DynamicClubConfig>
+    suspend fun loadDynamicClubConfig(forceRefresh: Boolean = false): Result<DynamicClubConfig>
 }
 
 data class DynamicClubConfig(
@@ -53,15 +54,16 @@ class FirebaseAppConfigService : AppConfigService {
         normalizedClubKey !in blockedClubKeys
     }
 
-    override suspend fun loadDynamicClubConfig(): Result<DynamicClubConfig> = runCatching {
+    override suspend fun loadDynamicClubConfig(forceRefresh: Boolean): Result<DynamicClubConfig> = runCatching {
         val remoteConfig = Firebase.remoteConfig
         remoteConfig.setDefaults(
             CLUBS_JSON_KEY to "{\"clubs\":[]}",
             CLUB_HOSTS_JSON_KEY to "{\"hosts\":{}}",
             CLUB_PASSWORDS_JSON_KEY to "{\"passwords\":{}}",
         )
+        val fetchInterval = if (forceRefresh) 0.seconds else REMOTE_CONFIG_FETCH_INTERVAL
         remoteConfig.settings {
-            minimumFetchInterval = REMOTE_CONFIG_FETCH_INTERVAL
+            minimumFetchInterval = fetchInterval
         }
         remoteConfig.fetchAndActivate()
 

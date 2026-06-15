@@ -27,7 +27,7 @@ class LoginViewModel(
 
     private fun loadRuntimeClubConfig() {
         viewModelScope.launch {
-            appConfigService.loadDynamicClubConfig()
+            appConfigService.loadDynamicClubConfig(forceRefresh = true)
                 .onSuccess { config ->
                     ClubCatalog.applyRemoteClubs(config.clubs)
                     PlayerDirectory.applyHostOverrides(config.hostPlayersByClub)
