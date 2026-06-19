@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.availability.screens
+package com.example.ofcapp.screens.availability
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -9,11 +9,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,25 +30,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.screens.availability.AvailabilityAction
-import com.example.ofcapp.screens.availability.AvailabilityActionState
-import com.example.ofcapp.screens.availability.AvailabilityEvent
-import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.availability.components.ActiveAvailabilityCard
 import com.example.ofcapp.screens.availability.components.HostStartFlowEntryCard
 import com.example.ofcapp.screens.availability.components.InfoCard
 import com.example.ofcapp.screens.availability.components.ResultCard
+import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import kotlinx.coroutines.delay
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_end_as_host
 import ofcapp.composeapp.generated.resources.availability_no_active
+import ofcapp.composeapp.generated.resources.availability_no_active_desc
 import ofcapp.composeapp.generated.resources.availability_voted_no
 import ofcapp.composeapp.generated.resources.availability_voted_yes
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val HOST_START_EXIT_DURATION_MS = 650L
 
@@ -96,7 +107,7 @@ fun AvailabilityScreen(
 
         if (renderHostStartCard || hostStartCardVisible) {
             hostStartCardVisible = false
-            delay(HOST_START_EXIT_DURATION_MS)
+            delay(HOST_START_EXIT_DURATION_MS.milliseconds)
             renderHostStartCard = false
         }
 
@@ -112,13 +123,7 @@ fun AvailabilityScreen(
             }
 
             !state.votingStatus.isAvailabilityActive && !state.isCurrentUserHost -> {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    InfoCard(text = stringResource(Res.string.availability_no_active))
-                }
+                NoAvailabilityScreenComponent()
             }
 
             else -> {
@@ -133,17 +138,17 @@ fun AvailabilityScreen(
                             AnimatedVisibility(
                                 visible = hostStartCardVisible,
                                 exit =
-                                slideOutVertically(
-                                    targetOffsetY = { -it },
-                                    animationSpec = tween(durationMillis = 650),
-                                ) +
-                                    fadeOut(animationSpec = tween(durationMillis = 650)) +
-                                    shrinkVertically(animationSpec = tween(durationMillis = 650)),
+                                    slideOutVertically(
+                                        targetOffsetY = { -it },
+                                        animationSpec = tween(durationMillis = 650),
+                                    ) +
+                                            fadeOut(animationSpec = tween(durationMillis = 650)) +
+                                            shrinkVertically(animationSpec = tween(durationMillis = 650)),
                             ) {
                                 HostStartFlowEntryCard(
                                     isStartLoading =
-                                    state.actionState is AvailabilityActionState.Loading &&
-                                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                                        state.actionState is AvailabilityActionState.Loading &&
+                                                state.actionState.action == AvailabilityAction.START_AVAILABILITY,
                                     onStartSetup = onNavigateToStartSetup,
                                 )
                             }
@@ -164,8 +169,8 @@ fun AvailabilityScreen(
                                     onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
                                     onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
                                     isVoteLoading =
-                                    state.actionState is AvailabilityActionState.Loading &&
-                                        state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
+                                        state.actionState is AvailabilityActionState.Loading &&
+                                                state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
                                 )
                             }
                         }
@@ -201,5 +206,43 @@ fun AvailabilityScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun NoAvailabilityScreenComponent() {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            modifier = Modifier.size(width = 200.dp, height = 200.dp),
+            imageVector = Icons.Outlined.Info,
+            contentDescription = null,
+            tint = AppColors.AccentBlue,
+        )
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+
+        Text(
+            text = stringResource(Res.string.availability_no_active),
+            style = AppTextStyles.titleMediumSemiBold(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+        Text(
+            text = stringResource(Res.string.availability_no_active_desc),
+            style = AppTextStyles.bodyMedium(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+@Preview
+fun EmptySummaryScreenComponentPreview() {
+    Surface {
+        NoAvailabilityScreenComponent()
     }
 }

@@ -26,7 +26,7 @@ materialIconsExtended = "1.7.3"
 junit = "4.13.2"
 
 # DI
-koin = "4.2.1"
+koin = "4.2.2"
 
 # Settings / Preferences
 multiplatform-settings = "1.3.0"
@@ -38,7 +38,7 @@ kotlinx-serialization = "1.11.0"
 ktor = "3.5.0"
 
 # Firebase
-firebase-bom = "34.14.1"
+firebase-bom = "34.15.0"
 firebase-gitlive = "2.4.0"
 firebase-gitlive-analytics = "2.4.0"
 firebaseMessaging = "24.1.2"
@@ -104,7 +104,7 @@ androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidLibrary = { id = "com.android.library", version.ref = "agp" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
-google-services = { id = "com.google.gms.google-services", version = "4.4.4" }
+google-services = { id = "com.google.gms.google-services", version = "4.5.0" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlinxSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }

@@ -10,10 +10,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -22,11 +27,14 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.components.PotdWinnerBanner
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_empty_desc
@@ -64,9 +72,7 @@ fun SummaryScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             Column(
-                modifier =
-                Modifier
-                    .fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
             ) {
                 when {
                     state.isLoading && state.summaryEntries.isEmpty() -> {
@@ -81,25 +87,7 @@ fun SummaryScreen(
                     }
 
                     state.summaryEntries.isEmpty() -> {
-                        Column(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.summary_empty_title),
-                                style = AppTextStyles.titleMediumSemiBold(),
-                                textAlign = TextAlign.Center,
-                            )
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                            Text(
-                                text = stringResource(Res.string.summary_empty_desc),
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Center,
-                            )
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
+                        EmptySummaryScreenComponent()
                     }
 
                     else -> {
@@ -170,5 +158,43 @@ fun SummaryScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+fun EmptySummaryScreenComponent() {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            modifier = Modifier.size(width = 200.dp, height = 200.dp),
+            imageVector = Icons.Outlined.Info,
+            contentDescription = null,
+            tint = AppColors.AccentBlue,
+        )
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+
+        Text(
+            text = stringResource(Res.string.summary_empty_title),
+            style = AppTextStyles.titleMediumSemiBold(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+        Text(
+            text = stringResource(Res.string.summary_empty_desc),
+            style = AppTextStyles.bodyMedium(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+@Preview
+fun EmptySummaryScreenComponentPreview() {
+    Surface {
+        EmptySummaryScreenComponent()
     }
 }
