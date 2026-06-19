@@ -30,6 +30,7 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.PollAnalyticsEvent
 import com.example.ofcapp.analytics.PotdAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -67,6 +68,7 @@ fun HomeScreen(
     val pollState = pollViewModel.state
     val potdState = potdViewModel.state
     val state = viewModel.state
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     LaunchedEffect(pollState.currentPollId, pollState.votingStatus.isVotingActive) {
         pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
@@ -92,7 +94,7 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(vertical = 16.dp),
+            .padding(top = 16.dp, bottom = 16.dp + floatingBottomBarInset),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {

@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
@@ -39,6 +40,7 @@ fun TimepickerScreen(
     onNavigateToSummaryScreen: () -> Unit,
     onTimeChanged: (hour: Int, minute: Int) -> Unit,
 ) {
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val timePickerState =
         rememberTimePickerState(
             initialHour = initialHour,
@@ -49,7 +51,11 @@ fun TimepickerScreen(
     Column(
         modifier =
         Modifier
-            .fillMaxSize().padding(vertical = DimensionsImplementation.spacing.spacingS),
+            .fillMaxSize().padding(
+                top = DimensionsImplementation.spacing.spacingS,
+                bottom =
+                DimensionsImplementation.spacing.spacingS + floatingBottomBarInset,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {

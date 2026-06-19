@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -33,6 +34,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.availability.components.ActiveAvailabilityCard
@@ -59,6 +62,7 @@ fun AvailabilityScreen(
     TrackScreenView(AnalyticsScreen.AVAILABILITY)
 
     val state = viewModel.state
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     var hideVoteCard by remember(state.currentRoundId) { mutableStateOf(false) }
     var renderHostStartCard by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
     var hostStartCardVisible by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
@@ -122,7 +126,8 @@ fun AvailabilityScreen(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS),
+                    contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS)
+                        .withAdditionalBottomPadding(floatingBottomBarInset),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                 ) {
@@ -130,8 +135,8 @@ fun AvailabilityScreen(
                         item {
                             HostStartFlowEntryCard(
                                 isStartLoading =
-                                    state.actionState is AvailabilityActionState.Loading &&
-                                            state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                                state.actionState is AvailabilityActionState.Loading &&
+                                    state.actionState.action == AvailabilityAction.START_AVAILABILITY,
                                 onStartSetup = onNavigateToStartSetup,
                             )
                         }
@@ -151,8 +156,8 @@ fun AvailabilityScreen(
                                     onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
                                     onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
                                     isVoteLoading =
-                                        state.actionState is AvailabilityActionState.Loading &&
-                                                state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
+                                    state.actionState is AvailabilityActionState.Loading &&
+                                        state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
                                 )
                             }
                         }
@@ -186,7 +191,7 @@ fun AvailabilityScreen(
 @Composable
 fun NoAvailabilityScreenComponent() {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(bottom = LocalFloatingBottomBarInset.current),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

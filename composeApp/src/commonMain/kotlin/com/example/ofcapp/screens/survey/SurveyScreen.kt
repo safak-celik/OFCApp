@@ -29,6 +29,8 @@ import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.PollAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -50,6 +52,7 @@ fun SurveyScreen(
     TrackScreenView(AnalyticsScreen.SURVEY)
 
     val state = viewModel.state
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     LaunchedEffect(state.navigationTarget) {
         if (state.navigationTarget != null) {
@@ -61,7 +64,7 @@ fun SurveyScreen(
     Column(
         modifier =
         Modifier
-            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
     ) {
@@ -101,7 +104,8 @@ private fun SurveyComponent(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
-                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
+                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+                    .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
             ) {
                 if (useTwoColumns) {
                     val rows = sortedUsers.chunked(2)

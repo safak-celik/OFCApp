@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -62,6 +64,7 @@ fun PotdParticipantSelectionScreen(
     viewModel: PotdViewModel,
 ) {
     val state = viewModel.state
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val sortedAvailableParticipants = remember(state.availableParticipants) { state.availableParticipants.sortedBy { it.lowercase() } }
     val isStartLoading =
         state.actionState is PotdActionState.Loading &&
@@ -92,7 +95,7 @@ fun PotdParticipantSelectionScreen(
         Column(
             modifier =
             Modifier
-                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
         ) {
             Text(
                 text = stringResource(Res.string.potd_participants_desc),
@@ -135,6 +138,7 @@ fun PotdParticipantSelectionScreen(
             Box(modifier = Modifier.weight(1f)) {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(bottom = floatingBottomBarInset),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
                     items(

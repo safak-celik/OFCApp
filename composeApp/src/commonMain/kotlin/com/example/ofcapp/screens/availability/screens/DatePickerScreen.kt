@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.isIos
@@ -45,6 +46,7 @@ fun DatePickerScreen(
     onNavigateToTimePickerScreen: () -> Unit,
     onDateChanged: (Long) -> Unit,
 ) {
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val millisPerDay = 24L * 60L * 60L * 1000L
     val todayUtcStartMillis = remember { (Clock.System.now().toEpochMilliseconds() / millisPerDay) * millisPerDay }
     val isDark = isAppInDarkTheme()
@@ -58,7 +60,11 @@ fun DatePickerScreen(
             },
         )
     Column(
-        modifier = Modifier.fillMaxSize().padding(vertical = DimensionsImplementation.spacing.spacingS),
+        modifier = Modifier.fillMaxSize().padding(
+            top = DimensionsImplementation.spacing.spacingS,
+            bottom =
+            DimensionsImplementation.spacing.spacingS + floatingBottomBarInset,
+        ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {

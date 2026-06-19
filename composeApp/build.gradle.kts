@@ -143,6 +143,7 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)
             implementation(libs.compose.ui)
+            implementation(libs.backdrop)
             implementation(libs.material.icons.extended)
             implementation(libs.compose.navigation3.ui)
             implementation(libs.kotlinx.serialization)

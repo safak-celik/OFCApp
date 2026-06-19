@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdAction
@@ -55,6 +57,7 @@ fun PotdVoteScreen(
     viewModel: PotdViewModel,
 ) {
     val state = viewModel.state
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val isDark = isAppInDarkTheme()
     val selectedCandidate = state.selectedCandidate
 
@@ -107,7 +110,7 @@ fun PotdVoteScreen(
         Column(
             modifier =
             Modifier
-                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -126,7 +129,8 @@ fun PotdVoteScreen(
 
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingXXS),
+                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingXXS)
+                    .withAdditionalBottomPadding(floatingBottomBarInset),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
             ) {
                 items(

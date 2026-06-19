@@ -37,6 +37,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -64,6 +66,7 @@ fun PollParticipantSelectionScreen(
     viewModel: PollViewModel,
 ) {
     val state = viewModel.state
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val isStartLoading =
         state.actionState is PollActionState.Loading &&
             state.actionState.action == PollAction.START_POLL
@@ -88,7 +91,7 @@ fun PollParticipantSelectionScreen(
     }
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
         ) {
@@ -127,7 +130,8 @@ fun ParticipantList(viewModel: PollViewModel) {
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
+            contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+                .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
         ) {
             item {

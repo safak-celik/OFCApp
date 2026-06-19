@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -32,6 +33,8 @@ fun PollVoteSubmittedWaitingScreen(
     onCancelVoting: () -> Unit,
     onNavigationToSummaryClick: () -> Unit,
 ) {
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
+
     LaunchedEffect(time) {
         if (time <= 0) {
             onNavigationToSummaryClick()
@@ -41,7 +44,7 @@ fun PollVoteSubmittedWaitingScreen(
     Column(
         modifier =
         Modifier
-            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {

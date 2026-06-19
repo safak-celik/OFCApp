@@ -58,7 +58,6 @@ fun HostStartFlowEntryCard(
     }
 }
 
-
 @Preview
 @Composable
 private fun HostStartFlowEntryCardPreview() {
