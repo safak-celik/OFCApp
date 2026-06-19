@@ -1,10 +1,8 @@
 package com.example.ofcapp.screens.availability
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,8 +65,6 @@ fun AvailabilityScreen(
     var renderHostStartCard by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
     var hostStartCardVisible by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
     var showAvailabilityContent by remember { mutableStateOf(state.votingStatus.isAvailabilityActive) }
-    val votedYesMessage = stringResource(Res.string.availability_voted_yes)
-    val votedNoMessage = stringResource(Res.string.availability_voted_no)
 
     LaunchedEffect(state.actionState) {
         when (val action = state.actionState) {
