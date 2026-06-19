@@ -18,6 +18,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdAction
@@ -45,6 +46,7 @@ fun PotdScreen(
     TrackScreenView(AnalyticsScreen.POTD)
 
     val state = viewModel.state
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     val isEndLoading =
         state.actionState is PotdActionState.Loading &&
@@ -79,7 +81,7 @@ fun PotdScreen(
         Column(
             modifier =
             Modifier
-                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
         ) {

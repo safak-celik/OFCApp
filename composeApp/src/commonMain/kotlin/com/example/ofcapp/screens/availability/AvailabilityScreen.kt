@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
@@ -33,6 +34,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.availability.components.ActiveAvailabilityCard
@@ -45,6 +48,7 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_end_as_host
 import ofcapp.composeapp.generated.resources.availability_no_active
 import ofcapp.composeapp.generated.resources.availability_no_active_desc
+import ofcapp.composeapp.generated.resources.availability_results
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -63,6 +67,7 @@ fun AvailabilityScreen(
     var renderHostStartCard by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
     var hostStartCardVisible by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
     var showAvailabilityContent by remember { mutableStateOf(state.votingStatus.isAvailabilityActive) }
+    val displayTime = remember(state.timeSelection.scheduledTimeLabel) { formatScheduledTimeForDisplay(state.timeSelection.scheduledTimeLabel) }
 
     LaunchedEffect(state.actionState) {
         when (val action = state.actionState) {
@@ -122,22 +127,33 @@ fun AvailabilityScreen(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                    contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+                        .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                 ) {
                     if (renderHostStartCard) {
                         item {
-                            HostStartFlowEntryCard(
-                                isStartLoading =
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                HostStartFlowEntryCard(
+                                    isStartLoading =
                                     state.actionState is AvailabilityActionState.Loading &&
-                                            state.actionState.action == AvailabilityAction.START_AVAILABILITY,
-                                onStartSetup = onNavigateToStartSetup,
-                            )
+                                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                                    onStartSetup = onNavigateToStartSetup,
+                                )
+                            }
                         }
                     }
 
                     if (showAvailabilityContent) {
+                        item {
+                            Text(
+                                modifier = Modifier.fillMaxWidth(),
+                                text = stringResource(Res.string.availability_results, displayTime),
+                                style = AppTextStyles.titleLargeBold(),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+
                         item {
                             AnimatedVisibility(
                                 visible = !state.votingStatus.hasUserVoted && !hideVoteCard,
@@ -151,8 +167,8 @@ fun AvailabilityScreen(
                                     onVoteYes = { viewModel.onEvent(AvailabilityEvent.SubmitYesVote) },
                                     onVoteNo = { viewModel.onEvent(AvailabilityEvent.SubmitNoVote) },
                                     isVoteLoading =
-                                        state.actionState is AvailabilityActionState.Loading &&
-                                                state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
+                                    state.actionState is AvailabilityActionState.Loading &&
+                                        state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
                                 )
                             }
                         }
@@ -162,12 +178,10 @@ fun AvailabilityScreen(
                                 yesPlayers = state.votingStatus.yesVoterNames,
                                 noPlayers = state.votingStatus.noVoterNames,
                                 notVotedPlayers = state.notVotedPlayerNames,
-                                time = state.timeSelection.scheduledTimeLabel,
                             )
                         }
-
-                        if (state.isCurrentUserHost) {
-                            item {
+                        item {
+                            if (state.isCurrentUserHost) {
                                 SecondaryButton(
                                     modifier = Modifier.fillMaxWidth(),
                                     text = stringResource(Res.string.availability_end_as_host),
@@ -186,7 +200,7 @@ fun AvailabilityScreen(
 @Composable
 fun NoAvailabilityScreenComponent() {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(bottom = LocalFloatingBottomBarInset.current),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

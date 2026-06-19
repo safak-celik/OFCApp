@@ -13,6 +13,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,6 +47,8 @@ import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.utils.AppTheme
 import com.example.ofcapp.utils.SyncSystemBarAppearance
 import com.example.ofcapp.utils.rememberKoinGet
+import com.kashif_e.backdrop.backdrops.layerBackdrop
+import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
@@ -307,6 +310,7 @@ private fun MainTabs(
     }
 
     val appBackgroundColor = MaterialTheme.colorScheme.background
+    val bottomBarBackdrop = rememberLayerBackdrop()
 
     if (feedbackState.shouldShowPrompt) {
         FeedbackScreen(
@@ -341,50 +345,57 @@ private fun MainTabs(
                 },
             )
         },
-        bottomBar = {
-            AppBottomBar(
-                selectedTabIndex = selectedTabIndex,
-                hasPendingAvailabilityVote = hasPendingAvailabilityVote,
-                onSelectTab = { navigateToTabRoot(it) },
-            )
-        },
     ) { rootPadding ->
-        when (selectedTabIndex) {
-            0 ->
-                HomeTabNavigation(
-                    backStack = homeBackStack,
-                    loginViewModel = loginViewModel,
-                    pollViewModel = pollViewModel,
-                    potdViewModel = potdViewModel,
-                    availabilityViewModel = availabilityViewModel,
-                    rootPadding = rootPadding,
-                    onNavigateToSummary = { selectedTabIndex = 1 },
-                    settingsScreenViewModel = settingsScreenViewModel,
-                    privacyConsentViewModel = privacyConsentViewModel,
-                )
+        CompositionLocalProvider(LocalFloatingBottomBarInset provides FloatingBottomBarReservedSpace) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(modifier = Modifier.fillMaxSize().layerBackdrop(bottomBarBackdrop)) {
+                    when (selectedTabIndex) {
+                        0 ->
+                            HomeTabNavigation(
+                                backStack = homeBackStack,
+                                loginViewModel = loginViewModel,
+                                pollViewModel = pollViewModel,
+                                potdViewModel = potdViewModel,
+                                availabilityViewModel = availabilityViewModel,
+                                rootPadding = rootPadding,
+                                onNavigateToSummary = { selectedTabIndex = 1 },
+                                settingsScreenViewModel = settingsScreenViewModel,
+                                privacyConsentViewModel = privacyConsentViewModel,
+                            )
 
-            1 ->
-                SummaryTabNavigation(
-                    backStack = summaryBackStack,
-                    loginViewModel = loginViewModel,
-                    rootPadding = rootPadding,
-                    onPlayerDetailTopBarTrendChanged = { trendUi ->
-                        playerDetailTopBarTrendUiState.value = trendUi
-                    },
-                )
+                        1 ->
+                            SummaryTabNavigation(
+                                backStack = summaryBackStack,
+                                loginViewModel = loginViewModel,
+                                rootPadding = rootPadding,
+                                onPlayerDetailTopBarTrendChanged = { trendUi ->
+                                    playerDetailTopBarTrendUiState.value = trendUi
+                                },
+                            )
 
-            2 ->
-                AvailabilityTabNavigation(
-                    backStack = availabilityBackStack,
-                    availabilityViewModel = availabilityViewModel,
-                    rootPadding = rootPadding,
-                )
+                        2 ->
+                            AvailabilityTabNavigation(
+                                backStack = availabilityBackStack,
+                                availabilityViewModel = availabilityViewModel,
+                                rootPadding = rootPadding,
+                            )
 
-            3 ->
-                ClubStatsTabNavigation(
-                    backStack = clubStatsBackStack,
-                    rootPadding = rootPadding,
+                        3 ->
+                            ClubStatsTabNavigation(
+                                backStack = clubStatsBackStack,
+                                rootPadding = rootPadding,
+                            )
+                    }
+                }
+
+                AppBottomBar(
+                    selectedTabIndex = selectedTabIndex,
+                    hasPendingAvailabilityVote = hasPendingAvailabilityVote,
+                    backdrop = bottomBarBackdrop,
+                    onSelectTab = { navigateToTabRoot(it) },
+                    modifier = Modifier.align(Alignment.BottomCenter),
                 )
+            }
         }
     }
 }

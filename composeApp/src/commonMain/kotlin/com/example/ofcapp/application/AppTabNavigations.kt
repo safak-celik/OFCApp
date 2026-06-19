@@ -23,8 +23,8 @@ import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityAction
 import com.example.ofcapp.screens.availability.AvailabilityActionState
 import com.example.ofcapp.screens.availability.AvailabilityEvent
-import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.availability.AvailabilityScreen
+import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.availability.screens.DatePickerScreen
 import com.example.ofcapp.screens.availability.screens.SummaryScreenVoting
 import com.example.ofcapp.screens.availability.screens.TimepickerScreen

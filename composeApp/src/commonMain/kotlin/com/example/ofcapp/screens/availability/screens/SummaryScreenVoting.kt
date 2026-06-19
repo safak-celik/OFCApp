@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.availability.AvailabilityAction
@@ -44,6 +45,7 @@ fun SummaryScreenVoting(
     actionState: AvailabilityActionState,
     onConsumeActionState: () -> Unit,
 ) {
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val summaryLabel =
         remember(selectedDateMillis, selectedHour, selectedMinute) {
             formatSummaryLabel(selectedDateMillis, selectedHour, selectedMinute)
@@ -59,7 +61,7 @@ fun SummaryScreenVoting(
     Column(
         modifier =
         Modifier
-            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.CenterVertically),
     ) {

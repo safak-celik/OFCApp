@@ -36,10 +36,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.isDesktop
 import com.example.ofcapp.screens.summary.details.IndividualRatingUi
 import com.example.ofcapp.screens.summary.details.PlayerRatingEntryUi
-import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
@@ -58,9 +56,8 @@ fun PollAverageLineChart(
     titleAndSelectorsAreVisible: Boolean = true,
     entries: List<PlayerRatingEntryUi>,
 ) {
-    val isDesktopTarget = remember { isDesktop() }
     val isDark = isAppInDarkTheme()
-    val chartPlotBackgroundColor = if (isDark) AppColors.NeutralCharcoal else Color.White
+    val chartPlotBackgroundColor = MaterialTheme.colorScheme.surface
     val chartGridColor = if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f) else Color.LightGray.copy(alpha = 0.35f)
     val chartLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val allAvailablePoints = remember(entries) { buildPollAveragePoints(entries) }
@@ -89,10 +86,10 @@ fun PollAverageLineChart(
             }
         }
     val yAxisLabels = listOf("10", "8", "6", "4", "2", "0")
-    val chartContainerHeight = if (isDesktopTarget) 320.dp else 220.dp
-    val chartLeftPadding = if (isDesktopTarget) 60.dp else 44.dp
+    val chartContainerHeight = 220.dp
+    val chartLeftPadding = 44.dp
     val chartTopPadding = DimensionsImplementation.spacing.spacingS
-    val chartBottomPadding = if (isDesktopTarget) 40.dp else DimensionsImplementation.spacing.spacingL
+    val chartBottomPadding = DimensionsImplementation.spacing.spacingL
 
     if (points.isEmpty()) {
         Text(
@@ -144,7 +141,7 @@ fun PollAverageLineChart(
                     Modifier
                         .fillMaxWidth()
                         .height(chartContainerHeight)
-                        .background(MaterialTheme.colorScheme.surface),
+                        .background(chartPlotBackgroundColor),
                 ) {
                     Canvas(
                         modifier =
@@ -295,10 +292,9 @@ fun PollAverageLineChart(
                             .value
                             .coerceAtLeast(0f)
                     val xAxisLabels =
-                        remember(points, isDesktopTarget, availableWidthDp) {
+                        remember(points, availableWidthDp) {
                             buildXAxisLabels(
                                 points = points,
-                                isDesktopTarget = isDesktopTarget,
                                 availableWidthDp = availableWidthDp,
                             )
                         }
@@ -312,7 +308,6 @@ fun PollAverageLineChart(
                                     .fillMaxWidth()
                                     .background(chartPlotBackgroundColor)
                                     .padding(
-                                        top = DimensionsImplementation.spacing.spacingXXS,
                                         bottom = DimensionsImplementation.spacing.spacingXXS,
                                         start = chartLeftPadding,
                                         end = DimensionsImplementation.spacing.spacingS,
@@ -321,7 +316,7 @@ fun PollAverageLineChart(
                             ) {
                                 Text(
                                     text = xAxisLabels.first(),
-                                    style = if (isDesktopTarget) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = chartLabelColor,
                                 )
                             }
@@ -341,7 +336,7 @@ fun PollAverageLineChart(
                                 xAxisLabels.forEach { label ->
                                     Text(
                                         text = label,
-                                        style = if (isDesktopTarget) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                                        style = MaterialTheme.typography.bodySmall,
                                         color = chartLabelColor,
                                         maxLines = 1,
                                     )
@@ -358,19 +353,12 @@ fun PollAverageLineChart(
 
 private fun buildXAxisLabels(
     points: List<PollAveragePointUi>,
-    isDesktopTarget: Boolean,
     availableWidthDp: Float,
 ): List<String> {
     if (points.isEmpty()) return emptyList()
 
     val labels = points.map { shortXAxisLabel(it.label) }
     if (points.size == 1) return listOf(labels.first())
-
-    if (!isDesktopTarget) {
-        val desiredCount = minOf(4, points.size)
-        return evenlyDistributedIndices(points.lastIndex, desiredCount)
-            .map { index -> labels[index] }
-    }
 
     val minSpacingDp = 84f
     val countByWidth = (availableWidthDp / minSpacingDp).toInt().coerceAtLeast(2)

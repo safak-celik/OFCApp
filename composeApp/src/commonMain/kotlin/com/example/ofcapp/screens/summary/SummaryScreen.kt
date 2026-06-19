@@ -31,6 +31,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.components.PotdWinnerBanner
@@ -53,6 +55,7 @@ fun SummaryScreen(
 
     val state = viewModel.state
     val pullToRefreshState = rememberPullToRefreshState()
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     // Pull-to-Refresh-Spinner nur zeigen, wenn bereits Daten vorhanden sind (Refresh)
     // Beim initialen Laden (keine Daten) zeigt der Screen-eigene Spinner
@@ -97,7 +100,8 @@ fun SummaryScreen(
                             LazyColumn(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
+                                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+                                    .withAdditionalBottomPadding(floatingBottomBarInset),
                                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                             ) {
                                 item {

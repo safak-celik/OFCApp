@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -44,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -74,6 +76,7 @@ fun ProClubStatsScreen(
     TrackScreenView(AnalyticsScreen.CLUB_STATS)
 
     val state = viewModel.state
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let {
@@ -97,7 +100,7 @@ fun ProClubStatsScreen(
 
             state.stats == null -> {
                 EmptyClubStatsScreenComponent(
-                    onRetryClick = { viewModel.onEvent(ClubStatsEvent.Refresh) }
+                    onRetryClick = { viewModel.onEvent(ClubStatsEvent.Refresh) },
                 )
             }
 
@@ -106,7 +109,8 @@ fun ProClubStatsScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = floatingBottomBarInset),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
                 ) {
                     Text(
@@ -276,9 +280,7 @@ private fun PlayerCategorySection(
 }
 
 @Composable
-fun EmptyClubStatsScreenComponent(
-    onRetryClick: () -> Unit,
-) {
+fun EmptyClubStatsScreenComponent(onRetryClick: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -318,8 +320,7 @@ fun EmptyClubStatsScreenComponent(
 fun EmptySummaryScreenComponentPreview() {
     Surface {
         EmptyClubStatsScreenComponent(
-            onRetryClick = {}
+            onRetryClick = {},
         )
     }
 }
-

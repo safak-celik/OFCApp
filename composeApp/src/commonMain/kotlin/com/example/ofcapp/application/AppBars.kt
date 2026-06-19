@@ -1,18 +1,23 @@
 package com.example.ofcapp.application
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
@@ -35,8 +40,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,6 +56,7 @@ import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState.Loading
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
+import com.example.ofcapp.isIos
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.summary.details.PlayerTrendDirection
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
@@ -56,10 +65,20 @@ import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.isAppInDarkTheme
+import com.kashif_e.backdrop.backdrops.LayerBackdrop
+import com.kashif_e.backdrop.drawBackdrop
+import com.kashif_e.backdrop.effects.blur
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.poll_end_action
 import org.jetbrains.compose.resources.stringResource
+
+internal val FloatingBottomBarHeight = 84.dp
+internal val FloatingBottomBarBottomSpacing = 8.dp
+private val FloatingBottomBarContentClearance = 32.dp
+internal val FloatingBottomBarReservedSpace =
+    FloatingBottomBarHeight + FloatingBottomBarBottomSpacing + FloatingBottomBarContentClearance
 
 data class PlayerDetailTopBarTrendUi(val value: String, val valueColor: Color, val trend: PlayerTrendDirection?)
 
@@ -153,7 +172,26 @@ fun AppTopBar(
                         val timerColor = if (surveyScreenViewModel.state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
                         Text(
                             text = stringResource(Res.string.common_time_left_seconds, surveyScreenViewModel.state.timeLeftSeconds),
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = AppTextStyles.bodyLarge(),
+                            color = timerColor,
+                            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS),
+                        )
+                    }
+                }
+
+                PotdVoteRoute -> {
+                    Column(
+                        modifier = Modifier.wrapContentWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = title,
+                            textAlign = TextAlign.Center,
+                        )
+                        val timerColor = if (potdViewModel.state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
+                        Text(
+                            text = stringResource(Res.string.common_time_left_seconds, potdViewModel.state.timeLeftSeconds),
+                            style = AppTextStyles.bodyLarge(),
                             color = timerColor,
                             modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS),
                         )
@@ -227,15 +265,64 @@ fun AppTopBar(
 fun AppBottomBar(
     selectedTabIndex: Int,
     hasPendingAvailabilityVote: Boolean,
+    backdrop: LayerBackdrop,
     onSelectTab: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val navBarContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
+    val isIosPlatform = isIos()
+    val isDark = isAppInDarkTheme()
+    val barShape = RoundedCornerShape(28.dp)
+    val navBarContainerBrush =
+        Brush.verticalGradient(
+            colors =
+            if (isDark) {
+                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.09f))
+            } else {
+                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.32f))
+            },
+        )
+    val selectedColor = if (isDark) {
+        AppColors.PrimaryGreenDark
+    } else {
+        AppColors.PrimaryGreen
+    }
+    val unselectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isIosPlatform) 0.65f else 0.6f)
 
     NavigationBar(
-        containerColor = navBarContainerColor,
-        tonalElevation = 0.dp,
-        windowInsets = WindowInsets.systemBars.only(WindowInsetsSides.Bottom),
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 12.dp)
+            .padding(bottom = FloatingBottomBarBottomSpacing)
+            .clip(barShape)
+            .height(FloatingBottomBarHeight)
+            .drawBackdrop(
+                backdrop = backdrop,
+                shape = { barShape },
+                effects = { blur(radius = 32f) },
+                onDrawSurface = {
+                    val cornerRadiusPx = CornerRadius(28.dp.toPx(), 28.dp.toPx())
+                    drawRoundRect(
+                        brush = navBarContainerBrush,
+                        cornerRadius = cornerRadiusPx,
+                    )
+                    drawRoundRect(
+                        color = if (isDark) {
+                            if (isIosPlatform) {
+                                Color.White.copy(alpha = 0.12f)
+                            } else {
+                                Color.White.copy(alpha = 0.20f)
+                            }
+                        } else {
+                            Color.Black.copy(alpha = 0.25f)
+                        },
+                        style = Stroke(width = 1.dp.toPx()),
+                        cornerRadius = cornerRadiusPx,
+                    )
+                },
+            ),
+        containerColor = Color.Transparent,
+        windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         AppTab.entries.forEachIndexed { index, tab ->
             val isAvailabilityTab = tab == AppTab.AVAILABILITY
@@ -248,7 +335,11 @@ fun AppBottomBar(
                     if (isAvailabilityTab) {
                         BadgedBox(
                             badge = {
-                                if (emphasizeAvailabilityTab) {
+                                androidx.compose.animation.AnimatedVisibility(
+                                    visible = emphasizeAvailabilityTab,
+                                    enter = scaleIn() + fadeIn(),
+                                    exit = scaleOut() + fadeOut(),
+                                ) {
                                     Box(
                                         modifier = Modifier
                                             .size(10.dp)
@@ -260,11 +351,7 @@ fun AppBottomBar(
                             Icon(
                                 imageVector = Icons.Default.Gamepad,
                                 contentDescription = stringResource(tab.contentDescriptionRes),
-                                tint = if (selectedTabIndex == index) {
-                                    if (isDark) AppColors.PrimaryGreenLight else AppColors.PrimaryGreen
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
-                                },
+                                tint = if (selectedTabIndex == index) selectedColor else unselectedColor,
                             )
                         }
                     } else {
@@ -273,11 +360,10 @@ fun AppBottomBar(
                 },
                 colors = NavigationBarItemDefaults.colors(
                     indicatorColor = Color.Transparent,
-                    selectedIconColor = if (isDark) AppColors.PrimaryGreenLight else AppColors.PrimaryGreen,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-
-                    selectedTextColor = if (isDark) AppColors.PrimaryGreenLight else AppColors.PrimaryGreen,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                    selectedIconColor = selectedColor,
+                    unselectedIconColor = unselectedColor,
+                    selectedTextColor = selectedColor,
+                    unselectedTextColor = unselectedColor,
                 ),
                 label = {
                     Text(

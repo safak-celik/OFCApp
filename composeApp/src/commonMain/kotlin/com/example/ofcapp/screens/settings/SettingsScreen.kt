@@ -33,6 +33,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.getDisplayAppVersionName
@@ -68,9 +69,10 @@ fun SettingsScreen(
 ) {
     var showAnalyticsConsentSheet by remember { mutableStateOf(false) }
     val appVersionName = remember { getDisplayAppVersionName() }
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(vertical = 16.dp),
+        modifier = Modifier.fillMaxSize().padding(top = 16.dp, bottom = 16.dp + floatingBottomBarInset),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {

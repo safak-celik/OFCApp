@@ -31,8 +31,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdAction
@@ -43,8 +44,6 @@ import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.common_time_left_seconds
-import ofcapp.composeapp.generated.resources.potd_vote_instruction
 import ofcapp.composeapp.generated.resources.potd_vote_submit_button
 import ofcapp.composeapp.generated.resources.potd_vote_submit_loading
 import org.jetbrains.compose.resources.stringResource
@@ -55,6 +54,7 @@ fun PotdVoteScreen(
     viewModel: PotdViewModel,
 ) {
     val state = viewModel.state
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val isDark = isAppInDarkTheme()
     val selectedCandidate = state.selectedCandidate
 
@@ -107,27 +107,16 @@ fun PotdVoteScreen(
         Column(
             modifier =
             Modifier
-                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
+                .fillMaxSize()
+                .padding(bottom = DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            val timerColor = if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
-            Text(
-                text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
-                style = AppTextStyles.headlineSmallBold(),
-                color = timerColor,
-            )
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-            Text(
-                text = stringResource(Res.string.potd_vote_instruction),
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingXXS),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingXXS)
+                    .withAdditionalBottomPadding(floatingBottomBarInset),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             ) {
                 items(
                     items = state.voteCandidates.sortedBy { it.lowercase() },
@@ -141,24 +130,28 @@ fun PotdVoteScreen(
                         onSelect = { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
                     )
                 }
-            }
+                item {
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                }
+                item {
+                    if (isSubmitLoading) {
+                        CircularProgressIndicator()
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                    }
 
-            if (isSubmitLoading) {
-                CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                    PrimaryButton(
+                        text =
+                        if (isSubmitLoading) {
+                            stringResource(Res.string.potd_vote_submit_loading)
+                        } else {
+                            stringResource(Res.string.potd_vote_submit_button)
+                        },
+                        onClick = { viewModel.onEvent(PotdEvent.SubmitVote) },
+                        enabled = !isSubmitLoading && !isEndLoading && state.canSubmitVote,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
-
-            PrimaryButton(
-                text =
-                if (isSubmitLoading) {
-                    stringResource(Res.string.potd_vote_submit_loading)
-                } else {
-                    stringResource(Res.string.potd_vote_submit_button)
-                },
-                onClick = { viewModel.onEvent(PotdEvent.SubmitVote) },
-                enabled = !isSubmitLoading && !isEndLoading && state.canSubmitVote,
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
 }
@@ -201,7 +194,7 @@ private fun PotdVoteCandidateItem(
             modifier =
             Modifier
                 .fillMaxWidth()
-                .padding(DimensionsImplementation.spacing.spacingXS),
+                .padding(DimensionsImplementation.spacing.spacingS),
         ) {
             Text(
                 text = candidate,

@@ -7,7 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,6 +35,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -54,7 +56,6 @@ import ofcapp.composeapp.generated.resources.potd_participants_selected_count
 import ofcapp.composeapp.generated.resources.potd_start_button
 import ofcapp.composeapp.generated.resources.potd_start_loading
 import org.jetbrains.compose.resources.stringResource
-import kotlin.collections.sortedBy
 
 @Composable
 fun PotdParticipantSelectionScreen(
@@ -88,19 +89,20 @@ fun PotdParticipantSelectionScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier =
-            Modifier
-                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
-        ) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+            .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+    ) {
+        item {
             Text(
                 text = stringResource(Res.string.potd_participants_desc),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
+        }
+        item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -130,108 +132,100 @@ fun PotdParticipantSelectionScreen(
                     )
                 }
             }
+        }
+        items(
+            items = sortedAvailableParticipants,
+            key = { it },
+            contentType = { "potd_participant_item" },
+        ) { playerName ->
+            val isSelected = playerName in selectedParticipantsSet
+            val backgroundColor by animateColorAsState(
+                targetValue =
+                if (isSelected) {
+                    AppColors.PrimaryGreen.copy(alpha = 0.12f)
+                } else if (isDark) {
+                    AppColors.NeutralCharcoal
+                } else {
+                    Color.White
+                },
+                label = "potdBackgroundAnimation",
+            )
 
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-            Box(modifier = Modifier.weight(1f)) {
-                LazyColumn(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+            val borderColor by animateColorAsState(
+                targetValue =
+                if (isSelected) {
+                    AppColors.PrimaryGreen
+                } else if (isDark) {
+                    Color.White.copy(alpha = 0.6f)
+                } else {
+                    Color.LightGray.copy(alpha = 0.4f)
+                },
+                label = "potdBorderAnimation",
+            )
+
+            Surface(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
+                    .clickable {
+                        viewModel.onEvent(PotdEvent.ToggleParticipantSelection(playerName))
+                    },
+                shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
+                border = BorderStroke(1.dp, borderColor),
+                color = backgroundColor,
+                tonalElevation = if (isSelected) 2.dp else 0.dp,
+            ) {
+                Row(
+                    modifier =
+                    Modifier
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingS,
+                            vertical = DimensionsImplementation.spacing.spacingS,
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    items(
-                        items = sortedAvailableParticipants,
-                        key = { it },
-                        contentType = { "potd_participant_item" },
-                    ) { playerName ->
-                        val isSelected = playerName in selectedParticipantsSet
+                    Text(
+                        text = playerName,
+                        style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
+                        color =
+                        if (isSelected) {
+                            AppColors.PrimaryGreen
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
+                    )
 
-                        val backgroundColor by animateColorAsState(
-                            targetValue =
-                            if (isSelected) {
-                                AppColors.PrimaryGreen.copy(alpha = 0.12f)
-                            } else if (isDark) {
-                                AppColors.NeutralCharcoal
-                            } else {
-                                Color.White
-                            },
-                            label = "potdBackgroundAnimation",
-                        )
-
-                        val borderColor by animateColorAsState(
-                            targetValue =
-                            if (isSelected) {
-                                AppColors.PrimaryGreen
-                            } else if (isDark) {
-                                Color.White.copy(alpha = 0.6f)
-                            } else {
-                                Color.LightGray.copy(alpha = 0.4f)
-                            },
-                            label = "potdBorderAnimation",
-                        )
-
-                        Surface(
-                            modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
-                                .clickable {
-                                    viewModel.onEvent(PotdEvent.ToggleParticipantSelection(playerName))
-                                },
-                            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
-                            border = BorderStroke(1.dp, borderColor),
-                            color = backgroundColor,
-                            tonalElevation = if (isSelected) 2.dp else 0.dp,
-                        ) {
-                            Row(
-                                modifier =
-                                Modifier
-                                    .padding(
-                                        horizontal = DimensionsImplementation.spacing.spacingS,
-                                        vertical = DimensionsImplementation.spacing.spacingXS,
-                                    ),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = playerName,
-                                    style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
-                                    color =
-                                    if (isSelected) {
-                                        AppColors.PrimaryGreen
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
-                                )
-
-                                Box(
-                                    modifier =
-                                    Modifier
-                                        .size(DimensionsImplementation.spacing.spacingM)
-                                        .clip(CircleShape)
-                                        .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
-                                        .border(
-                                            width = 2.dp,
-                                            color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
-                                            shape = CircleShape,
-                                        ),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    if (isSelected) {
-                                        Icon(
-                                            imageVector = Icons.Filled.Check,
-                                            contentDescription = stringResource(Res.string.a11y_selected),
-                                            tint = Color.White,
-                                            modifier = Modifier.size(DimensionsImplementation.spacing.spacingS),
-                                        )
-                                    }
-                                }
-                            }
+                    Box(
+                        modifier =
+                        Modifier
+                            .size(DimensionsImplementation.spacing.spacingM)
+                            .clip(CircleShape)
+                            .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
+                            .border(
+                                width = 2.dp,
+                                color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
+                                shape = CircleShape,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = stringResource(Res.string.a11y_selected),
+                                tint = Color.White,
+                                modifier = Modifier.size(DimensionsImplementation.spacing.spacingS),
+                            )
                         }
                     }
                 }
             }
-
+        }
+        item {
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
+        }
+        item {
             PrimaryButton(
                 text =
                 if (isStartLoading) {

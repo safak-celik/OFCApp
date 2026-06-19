@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.onboarding.PagerDotIndicator
@@ -56,6 +58,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
 
     val state = viewModel.state
     val allEntries = state.monthGroups.flatMap { it.entries }
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let {
@@ -71,7 +74,8 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
             }
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS),
+                contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS)
+                    .withAdditionalBottomPadding(floatingBottomBarInset),
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
