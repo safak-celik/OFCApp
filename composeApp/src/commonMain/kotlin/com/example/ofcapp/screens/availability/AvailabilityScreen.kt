@@ -39,7 +39,6 @@ import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.availability.components.ActiveAvailabilityCard
 import com.example.ofcapp.screens.availability.components.HostStartFlowEntryCard
-import com.example.ofcapp.screens.availability.components.InfoCard
 import com.example.ofcapp.screens.availability.components.ResultCard
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -135,23 +134,12 @@ fun AvailabilityScreen(
                 ) {
                     if (renderHostStartCard) {
                         item {
-                            AnimatedVisibility(
-                                visible = hostStartCardVisible,
-                                exit =
-                                    slideOutVertically(
-                                        targetOffsetY = { -it },
-                                        animationSpec = tween(durationMillis = 650),
-                                    ) +
-                                            fadeOut(animationSpec = tween(durationMillis = 650)) +
-                                            shrinkVertically(animationSpec = tween(durationMillis = 650)),
-                            ) {
-                                HostStartFlowEntryCard(
-                                    isStartLoading =
-                                        state.actionState is AvailabilityActionState.Loading &&
-                                                state.actionState.action == AvailabilityAction.START_AVAILABILITY,
-                                    onStartSetup = onNavigateToStartSetup,
-                                )
-                            }
+                            HostStartFlowEntryCard(
+                                isStartLoading =
+                                    state.actionState is AvailabilityActionState.Loading &&
+                                            state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                                onStartSetup = onNavigateToStartSetup,
+                            )
                         }
                     }
 
@@ -171,14 +159,6 @@ fun AvailabilityScreen(
                                     isVoteLoading =
                                         state.actionState is AvailabilityActionState.Loading &&
                                                 state.actionState.action == AvailabilityAction.SUBMIT_VOTE,
-                                )
-                            }
-                        }
-
-                        if (state.votingStatus.hasUserVoted) {
-                            item {
-                                InfoCard(
-                                    text = if (state.votingStatus.userVote == true) votedYesMessage else votedNoMessage,
                                 )
                             }
                         }
