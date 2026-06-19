@@ -20,11 +20,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,8 +38,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.analytics.AnalyticsScreen
@@ -48,6 +50,7 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.components.ClubPlayersSection
 import com.example.ofcapp.screens.clubstats.components.RecentResultsSection
 import com.example.ofcapp.screens.clubstats.components.WinDrawLossPieChart
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_category_defender
@@ -93,28 +96,9 @@ fun ProClubStatsScreen(
             }
 
             state.stats == null -> {
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Text(
-                        text = stringResource(Res.string.club_stats_unavailable_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Text(
-                        text = stringResource(Res.string.club_stats_unavailable_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
-                    PrimaryButton(
-                        text = stringResource(Res.string.common_retry),
-                        onClick = { viewModel.onEvent(ClubStatsEvent.Refresh) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
+                EmptyClubStatsScreenComponent(
+                    onRetryClick = { viewModel.onEvent(ClubStatsEvent.Refresh) }
+                )
             }
 
             else -> {
@@ -290,3 +274,52 @@ private fun PlayerCategorySection(
         showSectionTitle = false,
     )
 }
+
+@Composable
+fun EmptyClubStatsScreenComponent(
+    onRetryClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            modifier = Modifier.size(width = 200.dp, height = 200.dp),
+            imageVector = Icons.Outlined.Info,
+            contentDescription = null,
+            tint = AppColors.AccentBlue,
+        )
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+
+        Text(
+            text = stringResource(Res.string.club_stats_unavailable_title),
+            style = AppTextStyles.titleMediumSemiBold(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+        Text(
+            text = stringResource(Res.string.club_stats_unavailable_desc),
+            style = AppTextStyles.bodyMedium(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.weight(1f))
+
+        PrimaryButton(
+            text = stringResource(Res.string.common_retry),
+            onClick = { onRetryClick() },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+@Preview
+fun EmptySummaryScreenComponentPreview() {
+    Surface {
+        EmptyClubStatsScreenComponent(
+            onRetryClick = {}
+        )
+    }
+}
+
