@@ -7,7 +7,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -64,7 +63,6 @@ fun PotdParticipantSelectionScreen(
     viewModel: PotdViewModel,
 ) {
     val state = viewModel.state
-    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val sortedAvailableParticipants = remember(state.availableParticipants) { state.availableParticipants.sortedBy { it.lowercase() } }
     val isStartLoading =
         state.actionState is PotdActionState.Loading &&

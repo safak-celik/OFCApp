@@ -31,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.withAdditionalBottomPadding
@@ -45,7 +44,6 @@ import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.potd_vote_instruction
 import ofcapp.composeapp.generated.resources.potd_vote_submit_button
 import ofcapp.composeapp.generated.resources.potd_vote_submit_loading
 import org.jetbrains.compose.resources.stringResource
