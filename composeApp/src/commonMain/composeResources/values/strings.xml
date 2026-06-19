@@ -99,6 +99,8 @@
     <string name="availability_host_title">Starte eine Team-interne Verfügbarkeits-Umfrage.</string>
     <string name="availability_host_hint">Sobald du die Umfrage startest, erhalten alle Teammitglieder automatisch eine Push-Benachrichtigung. So werden sie direkt informiert und können ihre Verfügbarkeit umgehend eintragen.</string>
     <string name="availability_host_start_prepare">Umfrage vorbereiten</string>
+    <string name="availability_notification_body_label">Nachricht</string>
+    <string name="availability_notification_optional_hint">Falls gewünscht, kannst du deiner Umfrage eine persönliche Nachricht hinzufügen.</string>
     <string name="availability_schedule_title">Vereinbare für folgenden Zeitpunkt eine Umfrage</string>
     <string name="availability_start_poll">Umfrage starten</string>
     <string name="availability_date_picker_title">Wähle ein Datum</string>

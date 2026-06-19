@@ -69,6 +69,7 @@ data class AvailabilityViewState(
     val votingStatus: VotingAvailabilityStatus = VotingAvailabilityStatus.idle(),
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
+    val notificationBody: String = "",
     val actionState: AvailabilityActionState = AvailabilityActionState.Idle,
     val lastErrorMessage: String? = null,
 ) : BaseViewState {

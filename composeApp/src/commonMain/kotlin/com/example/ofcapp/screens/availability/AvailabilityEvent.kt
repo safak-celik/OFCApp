@@ -7,6 +7,8 @@ sealed interface AvailabilityEvent : BaseEvent {
 
     data class SetDate(val utcDateMillis: Long) : AvailabilityEvent
 
+    data class SetNotificationBody(val value: String) : AvailabilityEvent
+
     data object StartAvailabilityAsHost : AvailabilityEvent
 
     data object SubmitYesVote : AvailabilityEvent

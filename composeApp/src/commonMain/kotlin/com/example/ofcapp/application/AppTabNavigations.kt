@@ -418,6 +418,10 @@ fun AvailabilityTabNavigation(
                     isStartLoading =
                     state.actionState is AvailabilityActionState.Loading &&
                         state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                    notificationBody = state.notificationBody,
+                    onNotificationBodyChanged = { value ->
+                        availabilityViewModel.onEvent(AvailabilityEvent.SetNotificationBody(value))
+                    },
                     onStartAvailability = {
                         availabilityViewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost)
                     },

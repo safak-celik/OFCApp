@@ -35,6 +35,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ActiveAvailabilityCard(
     scheduledTimeLabel: String,
+    notificationBody: String,
     currentVote: Boolean?,
     hasUserVoted: Boolean,
     onSubmitStarted: () -> Unit,
@@ -62,7 +63,7 @@ fun ActiveAvailabilityCard(
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
             Text(
-                text = stringResource(Res.string.availability_join),
+                text = notificationBody.trim().ifBlank { stringResource(Res.string.availability_join) },
                 style = AppTextStyles.titleMediumBold(),
             )
             Text(
@@ -111,6 +112,7 @@ fun ActiveAvailabilityCard(
 private fun ActiveAvailabilityCardPreView() {
     ActiveAvailabilityCard(
         scheduledTimeLabel = "Heute 20:00 Uhr",
+        notificationBody = "",
         currentVote = null,
         hasUserVoted = false,
         onSubmitStarted = {},

@@ -99,6 +99,8 @@
     <string name="availability_host_title">Start an internal team availability poll.</string>
     <string name="availability_host_hint">As soon as you start the poll, all team members automatically receive a push notification. This informs them right away so they can enter their availability immediately.</string>
     <string name="availability_host_start_prepare">Prepare poll</string>
+    <string name="availability_notification_body_label">Message</string>
+    <string name="availability_notification_optional_hint">If you wish, you can add a personal message to your survey.</string>
     <string name="availability_schedule_title">Schedule a poll for the following time</string>
     <string name="availability_start_poll">Start poll</string>
     <string name="availability_date_picker_title">Select a date</string>

@@ -208,11 +208,8 @@ exports.notifyAvailabilityStarted = onDocumentWritten(
 
     const scheduledTimeLabel = buildAvailabilityLabel(afterData);
     const roundId = getTrimmedString(afterData, "roundId");
-
-
-
-     const title = "Zocken?";
-     const body = `Treffpunkt: ${scheduledTimeLabel}?`;
+    const title = getTrimmedString(afterData, "notificationTitle") || "Zocken?";
+    const body = getTrimmedString(afterData, "notificationBody") || `Treffpunkt: ${scheduledTimeLabel}?`;
 
     try {
       await admin.messaging().send({

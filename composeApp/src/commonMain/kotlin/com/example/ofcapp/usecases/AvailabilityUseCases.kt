@@ -39,6 +39,8 @@ interface AvailabilityRepository {
         dateMillis: Long,
         hour: Int,
         minute: Int,
+        notificationTitle: String,
+        notificationBody: String,
     ): Result<Unit>
 
     suspend fun submitAvailabilityVote(willPlay: Boolean): Result<Unit>
@@ -67,6 +69,8 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         dateMillis: Long,
         hour: Int,
         minute: Int,
+        notificationTitle: String,
+        notificationBody: String,
     ): Result<Unit> = runCatching {
         require(isCurrentUserHostInternal()) { "Nur der Host darf eine Verfuegbarkeits-Umfrage starten." }
 
@@ -76,6 +80,9 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
         val nowMs = Clock.System.now().toEpochMilliseconds()
         val roundId = nowMs.toString()
         val selectedParticipants = PlayerDirectory.players
+        val sanitizedNotificationTitle = notificationTitle.trim().ifBlank { "Zocken?" }.take(120)
+        val fallbackBody = "Treffpunkt: ${formatTimeLabel(normalizedDateMillis, normalizedHour, normalizedMinute)}?"
+        val sanitizedNotificationBody = notificationBody.trim().ifBlank { fallbackBody }.take(240)
 
         currentAvailabilityDoc.set(
             mapOf(
@@ -87,6 +94,8 @@ class FirestoreAvailabilityRepository : AvailabilityRepository {
                 "scheduledMinute" to normalizedMinute,
                 "scheduledTimeLabel" to formatTimeLabel(normalizedDateMillis, normalizedHour, normalizedMinute),
                 "selectedParticipants" to selectedParticipants,
+                "notificationTitle" to sanitizedNotificationTitle,
+                "notificationBody" to sanitizedNotificationBody,
                 "createdAt" to nowMs,
                 "createdAtFormatted" to formatTimestampForFirebase(nowMs),
             ),
@@ -381,7 +390,9 @@ class StartAvailabilityAsHostUseCase(private val repository: AvailabilityReposit
         dateMillis: Long,
         hour: Int,
         minute: Int,
-    ): Result<Unit> = repository.startAvailabilityAsHost(dateMillis, hour, minute)
+        notificationTitle: String,
+        notificationBody: String,
+    ): Result<Unit> = repository.startAvailabilityAsHost(dateMillis, hour, minute, notificationTitle, notificationBody)
 }
 
 class SubmitAvailabilityVoteUseCase(private val repository: AvailabilityRepository) {

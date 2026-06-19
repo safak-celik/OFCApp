@@ -161,6 +161,7 @@ fun AvailabilityScreen(
                             ) {
                                 ActiveAvailabilityCard(
                                     scheduledTimeLabel = state.timeSelection.scheduledTimeLabel,
+                                    notificationBody = state.notificationBody,
                                     currentVote = state.votingStatus.userVote,
                                     hasUserVoted = state.votingStatus.hasUserVoted,
                                     onSubmitStarted = { hideVoteCard = true },

@@ -86,6 +86,11 @@ class AvailabilityViewModel(
                     )
                 }
             }
+            is AvailabilityEvent.SetNotificationBody -> {
+                updateState {
+                    copy(notificationBody = event.value)
+                }
+            }
             AvailabilityEvent.StartAvailabilityAsHost -> startAvailabilityAsHost()
             AvailabilityEvent.SubmitYesVote -> submitVote(willPlay = true)
             AvailabilityEvent.SubmitNoVote -> submitVote(willPlay = false)
@@ -224,11 +229,22 @@ class AvailabilityViewModel(
             }
 
             setLoading(AvailabilityAction.START_AVAILABILITY)
+            val scheduledLabel = formatAvailabilityLabel(
+                dateMillis = state.timeSelection.selectedDateMillis,
+                hour = state.timeSelection.selectedHour,
+                minute = state.timeSelection.selectedMinute,
+            )
+            val displayLabel = formatScheduledTimeForDisplay(scheduledLabel)
+            val resolvedNotificationBody = state.notificationBody.trim().ifBlank {
+                buildDefaultAvailabilityNotificationBody(displayLabel)
+            }
             val result =
                 startAvailabilityAsHostUseCase(
                     hour = state.timeSelection.selectedHour,
                     minute = state.timeSelection.selectedMinute,
                     dateMillis = state.timeSelection.selectedDateMillis,
+                    notificationTitle = displayLabel,
+                    notificationBody = resolvedNotificationBody,
                 )
             handleResult(AvailabilityAction.START_AVAILABILITY, result)
         }
@@ -356,6 +372,8 @@ private fun formatAvailabilityLabel(
 }
 
 private fun Int.to2Digits(): String = toString().padStart(2, '0')
+
+private fun buildDefaultAvailabilityNotificationBody(scheduledLabel: String): String = "Treffpunkt: $scheduledLabel?"
 
 /**
  * Formats a raw date/time label for display in active cards.
