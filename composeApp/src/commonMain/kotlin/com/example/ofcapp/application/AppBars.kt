@@ -1,5 +1,9 @@
 package com.example.ofcapp.application
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +41,8 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -121,18 +127,18 @@ fun AppTopBar(
                             )
                             Icon(
                                 imageVector =
-                                when (playerDetailTopBarTrendUi?.trend) {
-                                    PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                                    PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
-                                    else -> Icons.AutoMirrored.Filled.TrendingFlat
-                                },
+                                    when (playerDetailTopBarTrendUi?.trend) {
+                                        PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                                        PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                                        else -> Icons.AutoMirrored.Filled.TrendingFlat
+                                    },
                                 contentDescription = null,
                                 tint = iconColor,
                                 modifier =
-                                Modifier
-                                    .size(20.dp)
-                                    .background(iconColor.copy(alpha = 0.1f), CircleShape)
-                                    .padding(DimensionsImplementation.spacing.spacing3XS),
+                                    Modifier
+                                        .size(20.dp)
+                                        .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                                        .padding(DimensionsImplementation.spacing.spacing3XS),
                             )
                         }
                     }
@@ -206,7 +212,7 @@ fun AppTopBar(
                     val pollState = pollViewModel.state
                     val isEndLoading =
                         pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
-                            pollState.actionState.action == PollAction.END_POLL
+                                pollState.actionState.action == PollAction.END_POLL
                     if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
                         TextButton(
                             onClick = {
@@ -224,11 +230,11 @@ fun AppTopBar(
 
                 PotdScreenRoute,
                 PotdVoteRoute,
-                -> {
+                    -> {
                     val potdState = potdViewModel.state
                     val isEndLoading =
                         potdState.actionState is Loading &&
-                            potdState.actionState.action == PotdAction.END_POTD
+                                potdState.actionState.action == PotdAction.END_POTD
                     if (potdState.isCurrentUserHost && potdState.isVotingActive) {
                         TextButton(
                             onClick = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },
@@ -265,48 +271,51 @@ fun AppBottomBar(
     val navBarContainerBrush =
         Brush.verticalGradient(
             colors =
-            if (isDark) {
-                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.09f))
-            } else {
-                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.32f))
-            },
+                if (isDark) {
+                    listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.09f))
+                } else {
+                    listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.32f))
+                },
         )
-    val selectedColor = if (isIosPlatform) {
-        Color(0xFF0A84FF)
-    } else if (isDark) {
-        AppColors.PrimaryGreenLight
+    val selectedColor = if (isDark) {
+        AppColors.PrimaryGreenDark
     } else {
         AppColors.PrimaryGreen
     }
     val unselectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isIosPlatform) 0.65f else 0.6f)
 
     NavigationBar(
-        modifier =
-        modifier
+        modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
             .navigationBarsPadding()
-            .padding(bottom = 16.dp)
+            .padding(horizontal = 12.dp)
+            .padding(bottom = 8.dp)
+            .clip(barShape)
             .height(72.dp)
             .drawBackdrop(
                 backdrop = backdrop,
                 shape = { barShape },
-                effects = { blur(radius = 32.dp.toPx()) },
+                effects = { blur(radius = 32f) },
                 onDrawSurface = {
-                    drawRect(brush = navBarContainerBrush)
+                    drawRoundRect(
+                        brush = navBarContainerBrush,
+                    )
                     drawRoundRect(
                         color = if (isDark) {
-                            Color.White.copy(alpha = 0.42f)
+                            if (isIos()) {
+                                Color.White.copy(alpha = 0.12f)
+                            } else {
+                                Color.White.copy(alpha = 0.20f)
+                            }
                         } else {
-                            Color.Black.copy(alpha = 0.20f)
+                            Color.Black.copy(alpha = 0.25f)
                         },
                         style = Stroke(width = 1.dp.toPx()),
-                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(28.dp.toPx(), 28.dp.toPx()),
+                        cornerRadius = CornerRadius(28.dp.toPx(), 28.dp.toPx()),
                     )
                 },
             ),
         containerColor = Color.Transparent,
-        tonalElevation = 0.dp,
         windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         AppTab.entries.forEachIndexed { index, tab ->
@@ -320,7 +329,11 @@ fun AppBottomBar(
                     if (isAvailabilityTab) {
                         BadgedBox(
                             badge = {
-                                if (emphasizeAvailabilityTab) {
+                                androidx.compose.animation.AnimatedVisibility(
+                                    visible = emphasizeAvailabilityTab,
+                                    enter = scaleIn() + fadeIn(),
+                                    exit = scaleOut() + fadeOut()
+                                ) {
                                     Box(
                                         modifier = Modifier
                                             .size(10.dp)
@@ -343,11 +356,9 @@ fun AppBottomBar(
                     indicatorColor = Color.Transparent,
                     selectedIconColor = selectedColor,
                     unselectedIconColor = unselectedColor,
-
                     selectedTextColor = selectedColor,
                     unselectedTextColor = unselectedColor,
                 ),
-                alwaysShowLabel = !isIosPlatform,
                 label = {
                     Text(
                         text = stringResource(tab.labelRes),
