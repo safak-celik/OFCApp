@@ -5,7 +5,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -66,6 +65,7 @@ import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.isAppInDarkTheme
 import com.kashif_e.backdrop.backdrops.LayerBackdrop
 import com.kashif_e.backdrop.drawBackdrop
 import com.kashif_e.backdrop.effects.blur
@@ -74,7 +74,11 @@ import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.poll_end_action
 import org.jetbrains.compose.resources.stringResource
 
-internal val FloatingBottomBarReservedSpace = 112.dp
+internal val FloatingBottomBarHeight = 84.dp
+internal val FloatingBottomBarBottomSpacing = 8.dp
+private val FloatingBottomBarContentClearance = 32.dp
+internal val FloatingBottomBarReservedSpace =
+    FloatingBottomBarHeight + FloatingBottomBarBottomSpacing + FloatingBottomBarContentClearance
 
 data class PlayerDetailTopBarTrendUi(val value: String, val valueColor: Color, val trend: PlayerTrendDirection?)
 
@@ -127,18 +131,18 @@ fun AppTopBar(
                             )
                             Icon(
                                 imageVector =
-                                    when (playerDetailTopBarTrendUi?.trend) {
-                                        PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                                        PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
-                                        else -> Icons.AutoMirrored.Filled.TrendingFlat
-                                    },
+                                when (playerDetailTopBarTrendUi?.trend) {
+                                    PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                                    PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                                    else -> Icons.AutoMirrored.Filled.TrendingFlat
+                                },
                                 contentDescription = null,
                                 tint = iconColor,
                                 modifier =
-                                    Modifier
-                                        .size(20.dp)
-                                        .background(iconColor.copy(alpha = 0.1f), CircleShape)
-                                        .padding(DimensionsImplementation.spacing.spacing3XS),
+                                Modifier
+                                    .size(20.dp)
+                                    .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                                    .padding(DimensionsImplementation.spacing.spacing3XS),
                             )
                         }
                     }
@@ -212,7 +216,7 @@ fun AppTopBar(
                     val pollState = pollViewModel.state
                     val isEndLoading =
                         pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
-                                pollState.actionState.action == PollAction.END_POLL
+                            pollState.actionState.action == PollAction.END_POLL
                     if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
                         TextButton(
                             onClick = {
@@ -230,11 +234,11 @@ fun AppTopBar(
 
                 PotdScreenRoute,
                 PotdVoteRoute,
-                    -> {
+                -> {
                     val potdState = potdViewModel.state
                     val isEndLoading =
                         potdState.actionState is Loading &&
-                                potdState.actionState.action == PotdAction.END_POTD
+                            potdState.actionState.action == PotdAction.END_POTD
                     if (potdState.isCurrentUserHost && potdState.isVotingActive) {
                         TextButton(
                             onClick = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },
@@ -266,16 +270,16 @@ fun AppBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val isIosPlatform = isIos()
-    val isDark = isSystemInDarkTheme()
+    val isDark = isAppInDarkTheme()
     val barShape = RoundedCornerShape(28.dp)
     val navBarContainerBrush =
         Brush.verticalGradient(
             colors =
-                if (isDark) {
-                    listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.09f))
-                } else {
-                    listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.32f))
-                },
+            if (isDark) {
+                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.09f))
+            } else {
+                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.32f))
+            },
         )
     val selectedColor = if (isDark) {
         AppColors.PrimaryGreenDark
@@ -289,9 +293,9 @@ fun AppBottomBar(
             .fillMaxWidth()
             .navigationBarsPadding()
             .padding(horizontal = 12.dp)
-            .padding(bottom = 8.dp)
+            .padding(bottom = FloatingBottomBarBottomSpacing)
             .clip(barShape)
-            .height(72.dp)
+            .height(FloatingBottomBarHeight)
             .drawBackdrop(
                 backdrop = backdrop,
                 shape = { barShape },
@@ -300,7 +304,7 @@ fun AppBottomBar(
                     val cornerRadiusPx = CornerRadius(28.dp.toPx(), 28.dp.toPx())
                     drawRoundRect(
                         brush = navBarContainerBrush,
-                        cornerRadius = cornerRadiusPx
+                        cornerRadius = cornerRadiusPx,
                     )
                     drawRoundRect(
                         color = if (isDark) {
@@ -334,7 +338,7 @@ fun AppBottomBar(
                                 androidx.compose.animation.AnimatedVisibility(
                                     visible = emphasizeAvailabilityTab,
                                     enter = scaleIn() + fadeIn(),
-                                    exit = scaleOut() + fadeOut()
+                                    exit = scaleOut() + fadeOut(),
                                 ) {
                                     Box(
                                         modifier = Modifier
