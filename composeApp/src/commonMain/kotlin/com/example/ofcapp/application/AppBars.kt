@@ -297,12 +297,14 @@ fun AppBottomBar(
                 shape = { barShape },
                 effects = { blur(radius = 32f) },
                 onDrawSurface = {
+                    val cornerRadiusPx = CornerRadius(28.dp.toPx(), 28.dp.toPx())
                     drawRoundRect(
                         brush = navBarContainerBrush,
+                        cornerRadius = cornerRadiusPx
                     )
                     drawRoundRect(
                         color = if (isDark) {
-                            if (isIos()) {
+                            if (isIosPlatform) {
                                 Color.White.copy(alpha = 0.12f)
                             } else {
                                 Color.White.copy(alpha = 0.20f)
@@ -311,7 +313,7 @@ fun AppBottomBar(
                             Color.Black.copy(alpha = 0.25f)
                         },
                         style = Stroke(width = 1.dp.toPx()),
-                        cornerRadius = CornerRadius(28.dp.toPx(), 28.dp.toPx()),
+                        cornerRadius = cornerRadiusPx,
                     )
                 },
             ),
