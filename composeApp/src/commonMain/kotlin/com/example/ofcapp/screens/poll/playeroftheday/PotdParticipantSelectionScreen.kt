@@ -66,7 +66,7 @@ fun PotdParticipantSelectionScreen(
     val sortedAvailableParticipants = remember(state.availableParticipants) { state.availableParticipants.sortedBy { it.lowercase() } }
     val isStartLoading =
         state.actionState is PotdActionState.Loading &&
-                state.actionState.action == PotdAction.START_POTD
+            state.actionState.action == PotdAction.START_POTD
     val isDark = isAppInDarkTheme()
     val selectedParticipantsSet = remember(state.selectedParticipants) { state.selectedParticipants.toSet() }
 
@@ -110,11 +110,11 @@ fun PotdParticipantSelectionScreen(
             ) {
                 Text(
                     text =
-                        stringResource(
-                            Res.string.potd_participants_selected_count,
-                            state.selectedParticipants.size,
-                            state.availableParticipants.size,
-                        ),
+                    stringResource(
+                        Res.string.potd_participants_selected_count,
+                        state.selectedParticipants.size,
+                        state.availableParticipants.size,
+                    ),
                     style = AppTextStyles.titleMediumSemiBold(),
                 )
                 Row(
@@ -141,36 +141,36 @@ fun PotdParticipantSelectionScreen(
             val isSelected = playerName in selectedParticipantsSet
             val backgroundColor by animateColorAsState(
                 targetValue =
-                    if (isSelected) {
-                        AppColors.PrimaryGreen.copy(alpha = 0.12f)
-                    } else if (isDark) {
-                        AppColors.NeutralCharcoal
-                    } else {
-                        Color.White
-                    },
+                if (isSelected) {
+                    AppColors.PrimaryGreen.copy(alpha = 0.12f)
+                } else if (isDark) {
+                    AppColors.NeutralCharcoal
+                } else {
+                    Color.White
+                },
                 label = "potdBackgroundAnimation",
             )
 
             val borderColor by animateColorAsState(
                 targetValue =
-                    if (isSelected) {
-                        AppColors.PrimaryGreen
-                    } else if (isDark) {
-                        Color.White.copy(alpha = 0.6f)
-                    } else {
-                        Color.LightGray.copy(alpha = 0.4f)
-                    },
+                if (isSelected) {
+                    AppColors.PrimaryGreen
+                } else if (isDark) {
+                    Color.White.copy(alpha = 0.6f)
+                } else {
+                    Color.LightGray.copy(alpha = 0.4f)
+                },
                 label = "potdBorderAnimation",
             )
 
             Surface(
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
-                        .clickable {
-                            viewModel.onEvent(PotdEvent.ToggleParticipantSelection(playerName))
-                        },
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
+                    .clickable {
+                        viewModel.onEvent(PotdEvent.ToggleParticipantSelection(playerName))
+                    },
                 shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
                 border = BorderStroke(1.dp, borderColor),
                 color = backgroundColor,
@@ -178,11 +178,11 @@ fun PotdParticipantSelectionScreen(
             ) {
                 Row(
                     modifier =
-                        Modifier
-                            .padding(
-                                horizontal = DimensionsImplementation.spacing.spacingS,
-                                vertical = DimensionsImplementation.spacing.spacingS,
-                            ),
+                    Modifier
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingS,
+                            vertical = DimensionsImplementation.spacing.spacingS,
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -190,24 +190,24 @@ fun PotdParticipantSelectionScreen(
                         text = playerName,
                         style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
                         color =
-                            if (isSelected) {
-                                AppColors.PrimaryGreen
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            },
+                        if (isSelected) {
+                            AppColors.PrimaryGreen
+                        } else {
+                            MaterialTheme.colorScheme.onSurface
+                        },
                     )
 
                     Box(
                         modifier =
-                            Modifier
-                                .size(DimensionsImplementation.spacing.spacingM)
-                                .clip(CircleShape)
-                                .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
-                                .border(
-                                    width = 2.dp,
-                                    color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
-                                    shape = CircleShape,
-                                ),
+                        Modifier
+                            .size(DimensionsImplementation.spacing.spacingM)
+                            .clip(CircleShape)
+                            .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
+                            .border(
+                                width = 2.dp,
+                                color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
+                                shape = CircleShape,
+                            ),
                         contentAlignment = Alignment.Center,
                     ) {
                         if (isSelected) {
@@ -228,11 +228,11 @@ fun PotdParticipantSelectionScreen(
         item {
             PrimaryButton(
                 text =
-                    if (isStartLoading) {
-                        stringResource(Res.string.potd_start_loading)
-                    } else {
-                        stringResource(Res.string.potd_start_button)
-                    },
+                if (isStartLoading) {
+                    stringResource(Res.string.potd_start_loading)
+                } else {
+                    stringResource(Res.string.potd_start_button)
+                },
                 onClick = { viewModel.onEvent(PotdEvent.StartPotdAsHost) },
                 enabled = !isStartLoading && state.selectedParticipants.size >= 2,
                 modifier = Modifier.fillMaxWidth(),
@@ -240,4 +240,3 @@ fun PotdParticipantSelectionScreen(
         }
     }
 }
-

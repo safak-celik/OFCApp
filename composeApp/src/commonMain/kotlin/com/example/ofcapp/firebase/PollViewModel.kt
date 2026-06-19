@@ -1,8 +1,6 @@
 package com.example.ofcapp.firebase
 
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
@@ -55,18 +53,6 @@ class PollViewModel(
             PollEvent.ConsumeActionState -> consumeActionState()
         }
     }
-
-    // --- LAYOUT HELPERS ---
-
-    /**
-     * Bestimmt, ob zwei Spalten für die Teilnehmerliste verwendet werden sollen.
-     * Berücksichtigt Desktop-Ansicht, verfügbare Breite und Anzahl der Teilnehmer.
-     */
-    internal fun shouldUseTwoColumns(
-        isDesktopTarget: Boolean,
-        maxWidth: Dp,
-        participantCount: Int,
-    ): Boolean = isDesktopTarget && maxWidth >= 560.dp && participantCount > 1
 
     /**
      * Color States für das Participant Item Card basierend auf Selection-Status.

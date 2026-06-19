@@ -121,18 +121,18 @@ fun AppTopBar(
                             )
                             Icon(
                                 imageVector =
-                                    when (playerDetailTopBarTrendUi?.trend) {
-                                        PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                                        PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
-                                        else -> Icons.AutoMirrored.Filled.TrendingFlat
-                                    },
+                                when (playerDetailTopBarTrendUi?.trend) {
+                                    PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                                    PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                                    else -> Icons.AutoMirrored.Filled.TrendingFlat
+                                },
                                 contentDescription = null,
                                 tint = iconColor,
                                 modifier =
-                                    Modifier
-                                        .size(20.dp)
-                                        .background(iconColor.copy(alpha = 0.1f), CircleShape)
-                                        .padding(DimensionsImplementation.spacing.spacing3XS),
+                                Modifier
+                                    .size(20.dp)
+                                    .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                                    .padding(DimensionsImplementation.spacing.spacing3XS),
                             )
                         }
                     }
@@ -175,7 +175,8 @@ fun AppTopBar(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
-                            text = title, textAlign = TextAlign.Center,
+                            text = title,
+                            textAlign = TextAlign.Center,
                         )
                         val timerColor = if (potdViewModel.state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
                         Text(
@@ -205,7 +206,7 @@ fun AppTopBar(
                     val pollState = pollViewModel.state
                     val isEndLoading =
                         pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
-                                pollState.actionState.action == PollAction.END_POLL
+                            pollState.actionState.action == PollAction.END_POLL
                     if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
                         TextButton(
                             onClick = {
@@ -223,11 +224,11 @@ fun AppTopBar(
 
                 PotdScreenRoute,
                 PotdVoteRoute,
-                    -> {
+                -> {
                     val potdState = potdViewModel.state
                     val isEndLoading =
                         potdState.actionState is Loading &&
-                                potdState.actionState.action == PotdAction.END_POTD
+                            potdState.actionState.action == PotdAction.END_POTD
                     if (potdState.isCurrentUserHost && potdState.isVotingActive) {
                         TextButton(
                             onClick = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },
@@ -264,11 +265,11 @@ fun AppBottomBar(
     val navBarContainerBrush =
         Brush.verticalGradient(
             colors =
-                if (isDark) {
-                    listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.09f))
-                } else {
-                    listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.32f))
-                },
+            if (isDark) {
+                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.09f))
+            } else {
+                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.32f))
+            },
         )
     val selectedColor = if (isIosPlatform) {
         Color(0xFF0A84FF)
@@ -281,29 +282,29 @@ fun AppBottomBar(
 
     NavigationBar(
         modifier =
-            modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .navigationBarsPadding()
-                .padding(bottom = 16.dp)
-                .height(72.dp)
-                .drawBackdrop(
-                    backdrop = backdrop,
-                    shape = { barShape },
-                    effects = { blur(radius = 32.dp.toPx()) },
-                    onDrawSurface = {
-                        drawRect(brush = navBarContainerBrush)
-                        drawRoundRect(
-                            color = if (isDark) {
-                                Color.White.copy(alpha = 0.42f)
-                            } else {
-                                Color.Black.copy(alpha = 0.20f)
-                            },
-                            style = Stroke(width = 1.dp.toPx()),
-                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(28.dp.toPx(), 28.dp.toPx()),
-                        )
-                    },
-                ),
+        modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .navigationBarsPadding()
+            .padding(bottom = 16.dp)
+            .height(72.dp)
+            .drawBackdrop(
+                backdrop = backdrop,
+                shape = { barShape },
+                effects = { blur(radius = 32.dp.toPx()) },
+                onDrawSurface = {
+                    drawRect(brush = navBarContainerBrush)
+                    drawRoundRect(
+                        color = if (isDark) {
+                            Color.White.copy(alpha = 0.42f)
+                        } else {
+                            Color.Black.copy(alpha = 0.20f)
+                        },
+                        style = Stroke(width = 1.dp.toPx()),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(28.dp.toPx(), 28.dp.toPx()),
+                    )
+                },
+            ),
         containerColor = Color.Transparent,
         tonalElevation = 0.dp,
         windowInsets = WindowInsets(0, 0, 0, 0),
