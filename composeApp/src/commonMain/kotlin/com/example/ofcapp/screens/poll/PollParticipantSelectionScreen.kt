@@ -66,7 +66,6 @@ fun PollParticipantSelectionScreen(
     viewModel: PollViewModel,
 ) {
     val state = viewModel.state
-    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val isStartLoading =
         state.actionState is PollActionState.Loading &&
             state.actionState.action == PollAction.START_POLL
@@ -91,35 +90,23 @@ fun PollParticipantSelectionScreen(
     }
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
+            modifier = Modifier.fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
         ) {
-            Text(
-                text = stringResource(Res.string.poll_participant_selection_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
-            Box(modifier = Modifier.weight(1f)) {
-                ParticipantList(viewModel = viewModel)
-            }
-            PrimaryButton(
-                text =
-                if (isStartLoading) {
-                    stringResource(Res.string.poll_start_loading)
-                } else {
-                    stringResource(Res.string.poll_start_button)
-                },
-                onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) },
-                enabled = !isStartLoading && state.selectedParticipants.isNotEmpty(),
-                modifier = Modifier.fillMaxWidth(),
+            ParticipantList(
+                viewModel = viewModel,
+                isStartLoading = isStartLoading,
             )
         }
     }
 }
 
 @Composable
-fun ParticipantList(viewModel: PollViewModel) {
+fun ParticipantList(
+    viewModel: PollViewModel,
+    isStartLoading: Boolean,
+) {
     val isDesktopTarget = remember { isDesktop() }
     val availableParticipants = remember(viewModel.state.availableParticipants) { viewModel.state.availableParticipants.sortedBy { it.lowercase() } }
     val selectedParticipants = viewModel.state.selectedParticipants
@@ -132,8 +119,16 @@ fun ParticipantList(viewModel: PollViewModel) {
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
                 .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
+            item {
+                Text(
+                    text = stringResource(Res.string.poll_participant_selection_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
+
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -209,13 +204,29 @@ fun ParticipantList(viewModel: PollViewModel) {
                         viewModel = viewModel,
                     )
                 }
+                item {
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                }
+                item {
+                    PrimaryButton(
+                        text =
+                        if (isStartLoading) {
+                            stringResource(Res.string.poll_start_loading)
+                        } else {
+                            stringResource(Res.string.poll_start_button)
+                        },
+                        onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) },
+                        enabled = !isStartLoading && viewModel.state.selectedParticipants.isNotEmpty(),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ParticipantItemCard(
+ fun ParticipantItemCard(
     playerName: String,
     isSelected: Boolean,
     onToggle: () -> Unit,
@@ -253,7 +264,7 @@ private fun ParticipantItemCard(
             Modifier
                 .padding(
                     horizontal = DimensionsImplementation.spacing.spacingS,
-                    vertical = DimensionsImplementation.spacing.spacingXS,
+                    vertical = DimensionsImplementation.spacing.spacingS,
                 ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -271,7 +282,7 @@ private fun ParticipantItemCard(
                     .clip(CircleShape)
                     .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
                     .border(
-                        width = 2.dp,
+                        width = 1.dp,
                         color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
                         shape = CircleShape,
                     ),
