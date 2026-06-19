@@ -90,7 +90,7 @@
     <string name="potd_participants_desc">Wähle aus, wer in dieser Runde den 'Player of the Day' wählen darf.</string>
     <string name="potd_start_loading">Starte...</string>
     <string name="potd_start_button">POTD-Runde starten (180s)</string>
-    <string name="potd_vote_instruction">Wähle den besten Spieler des Tages (nicht dich selbst).</string>
+    <string name="potd_vote_instruction">Wähle den besten Spieler des Tages.</string>
     <string name="potd_vote_submit_loading">Speichere...</string>
     <string name="potd_vote_submit_button">Stimme abgeben</string>
 

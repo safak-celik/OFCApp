@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -89,156 +91,155 @@ fun PotdParticipantSelectionScreen(
         }
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize().padding(bottom = 16.dp + floatingBottomBarInset),
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+            .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-        ) {
-            item {
+        item {
+            Text(
+                text = stringResource(Res.string.potd_participants_desc),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+        item {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    text = stringResource(Res.string.potd_participants_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
+                    text =
+                        stringResource(
+                            Res.string.potd_participants_selected_count,
+                            state.selectedParticipants.size,
+                            state.availableParticipants.size,
+                        ),
+                    style = AppTextStyles.titleMediumSemiBold(),
                 )
-            }
-            item {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
-                    Text(
-                        text =
-                            stringResource(
-                                Res.string.potd_participants_selected_count,
-                                state.selectedParticipants.size,
-                                state.availableParticipants.size,
-                            ),
-                        style = AppTextStyles.titleMediumSemiBold(),
+                    SelectableButton(
+                        text = stringResource(Res.string.common_all),
+                        isSelected = state.selectedParticipants.size == state.availableParticipants.size && state.availableParticipants.isNotEmpty(),
+                        onSelected = { viewModel.onEvent(PotdEvent.SelectAllParticipants) },
                     )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-                    ) {
-                        SelectableButton(
-                            text = stringResource(Res.string.common_all),
-                            isSelected = state.selectedParticipants.size == state.availableParticipants.size && state.availableParticipants.isNotEmpty(),
-                            onSelected = { viewModel.onEvent(PotdEvent.SelectAllParticipants) },
-                        )
-                        SelectableButton(
-                            text = stringResource(Res.string.common_none),
-                            isSelected = state.selectedParticipants.isEmpty(),
-                            onSelected = { viewModel.onEvent(PotdEvent.ClearParticipantSelection) },
-                        )
-                    }
+                    SelectableButton(
+                        text = stringResource(Res.string.common_none),
+                        isSelected = state.selectedParticipants.isEmpty(),
+                        onSelected = { viewModel.onEvent(PotdEvent.ClearParticipantSelection) },
+                    )
                 }
             }
-            items(
-                items = sortedAvailableParticipants,
-                key = { it },
-                contentType = { "potd_participant_item" },
-            ) { playerName ->
-                val isSelected = playerName in selectedParticipantsSet
-                val backgroundColor by animateColorAsState(
-                    targetValue =
-                        if (isSelected) {
-                            AppColors.PrimaryGreen.copy(alpha = 0.12f)
-                        } else if (isDark) {
-                            AppColors.NeutralCharcoal
-                        } else {
-                            Color.White
-                        },
-                    label = "potdBackgroundAnimation",
-                )
+        }
+        items(
+            items = sortedAvailableParticipants,
+            key = { it },
+            contentType = { "potd_participant_item" },
+        ) { playerName ->
+            val isSelected = playerName in selectedParticipantsSet
+            val backgroundColor by animateColorAsState(
+                targetValue =
+                    if (isSelected) {
+                        AppColors.PrimaryGreen.copy(alpha = 0.12f)
+                    } else if (isDark) {
+                        AppColors.NeutralCharcoal
+                    } else {
+                        Color.White
+                    },
+                label = "potdBackgroundAnimation",
+            )
 
-                val borderColor by animateColorAsState(
-                    targetValue =
-                        if (isSelected) {
-                            AppColors.PrimaryGreen
-                        } else if (isDark) {
-                            Color.White.copy(alpha = 0.6f)
-                        } else {
-                            Color.LightGray.copy(alpha = 0.4f)
-                        },
-                    label = "potdBorderAnimation",
-                )
+            val borderColor by animateColorAsState(
+                targetValue =
+                    if (isSelected) {
+                        AppColors.PrimaryGreen
+                    } else if (isDark) {
+                        Color.White.copy(alpha = 0.6f)
+                    } else {
+                        Color.LightGray.copy(alpha = 0.4f)
+                    },
+                label = "potdBorderAnimation",
+            )
 
-                Surface(
+            Surface(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
+                        .clickable {
+                            viewModel.onEvent(PotdEvent.ToggleParticipantSelection(playerName))
+                        },
+                shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
+                border = BorderStroke(1.dp, borderColor),
+                color = backgroundColor,
+                tonalElevation = if (isSelected) 2.dp else 0.dp,
+            ) {
+                Row(
                     modifier =
                         Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
-                            .clickable {
-                                viewModel.onEvent(PotdEvent.ToggleParticipantSelection(playerName))
-                            },
-                    shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
-                    border = BorderStroke(1.dp, borderColor),
-                    color = backgroundColor,
-                    tonalElevation = if (isSelected) 2.dp else 0.dp,
+                            .padding(
+                                horizontal = DimensionsImplementation.spacing.spacingS,
+                                vertical = DimensionsImplementation.spacing.spacingS,
+                            ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Row(
+                    Text(
+                        text = playerName,
+                        style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
+                        color =
+                            if (isSelected) {
+                                AppColors.PrimaryGreen
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
+                    )
+
+                    Box(
                         modifier =
                             Modifier
-                                .padding(
-                                    horizontal = DimensionsImplementation.spacing.spacingS,
-                                    vertical = DimensionsImplementation.spacing.spacingS,
+                                .size(DimensionsImplementation.spacing.spacingM)
+                                .clip(CircleShape)
+                                .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
+                                .border(
+                                    width = 2.dp,
+                                    color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
+                                    shape = CircleShape,
                                 ),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = playerName,
-                            style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
-                            color =
-                                if (isSelected) {
-                                    AppColors.PrimaryGreen
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                        )
-
-                        Box(
-                            modifier =
-                                Modifier
-                                    .size(DimensionsImplementation.spacing.spacingM)
-                                    .clip(CircleShape)
-                                    .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
-                                    .border(
-                                        width = 2.dp,
-                                        color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
-                                        shape = CircleShape,
-                                    ),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Filled.Check,
-                                    contentDescription = stringResource(Res.string.a11y_selected),
-                                    tint = Color.White,
-                                    modifier = Modifier.size(DimensionsImplementation.spacing.spacingS),
-                                )
-                            }
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Filled.Check,
+                                contentDescription = stringResource(Res.string.a11y_selected),
+                                tint = Color.White,
+                                modifier = Modifier.size(DimensionsImplementation.spacing.spacingS),
+                            )
                         }
                     }
                 }
             }
-            item {
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-            }
-            item {
-                PrimaryButton(
-                    text =
-                        if (isStartLoading) {
-                            stringResource(Res.string.potd_start_loading)
-                        } else {
-                            stringResource(Res.string.potd_start_button)
-                        },
-                    onClick = { viewModel.onEvent(PotdEvent.StartPotdAsHost) },
-                    enabled = !isStartLoading && state.selectedParticipants.size >= 2,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
+        }
+        item {
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+        }
+        item {
+            PrimaryButton(
+                text =
+                    if (isStartLoading) {
+                        stringResource(Res.string.potd_start_loading)
+                    } else {
+                        stringResource(Res.string.potd_start_button)
+                    },
+                onClick = { viewModel.onEvent(PotdEvent.StartPotdAsHost) },
+                enabled = !isStartLoading && state.selectedParticipants.size >= 2,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
+

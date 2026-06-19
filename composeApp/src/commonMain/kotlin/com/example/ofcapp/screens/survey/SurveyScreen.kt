@@ -52,7 +52,6 @@ fun SurveyScreen(
     TrackScreenView(AnalyticsScreen.SURVEY)
 
     val state = viewModel.state
-    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     LaunchedEffect(state.navigationTarget) {
         if (state.navigationTarget != null) {
@@ -62,9 +61,7 @@ fun SurveyScreen(
     }
 
     Column(
-        modifier =
-        Modifier
-            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
+        modifier = Modifier.fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
     ) {
@@ -103,9 +100,9 @@ private fun SurveyComponent(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                 contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
                     .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             ) {
                 if (useTwoColumns) {
                     val rows = sortedUsers.chunked(2)
@@ -138,21 +135,23 @@ private fun SurveyComponent(
                         )
                     }
                 }
+                item {
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                }
+                item {
+                    if (state.isSubmitLoading) {
+                        CircularProgressIndicator()
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                    }
+                    PrimaryButton(
+                        onClick = { onSubmit() },
+                        enabled = state.canSubmit,
+                        text = stringResource(Res.string.survey_submit_button),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
-
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
-        if (state.isSubmitLoading) {
-            CircularProgressIndicator()
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-        }
-        PrimaryButton(
-            onClick = { onSubmit() },
-            enabled = state.canSubmit,
-            text = stringResource(Res.string.survey_submit_button),
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
 
@@ -185,10 +184,10 @@ private fun SurveyComponentPreview() {
             SurveyScreenViewState
                 .empty(
                     users =
-                    listOf(
-                        User(hostUser = true, name = "Hawk354", rating = 0),
-                        User(hostUser = false, name = "Devynonfire", rating = 0),
-                    ),
+                        listOf(
+                            User(hostUser = true, name = "Hawk354", rating = 0),
+                            User(hostUser = false, name = "Devynonfire", rating = 0),
+                        ),
                 ).copy(
                     currentRatings = mapOf("Hawk354" to 7, "Devynonfire" to 9),
                     isVotingActive = true,

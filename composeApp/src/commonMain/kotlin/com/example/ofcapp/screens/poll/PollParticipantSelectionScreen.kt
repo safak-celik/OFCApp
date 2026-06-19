@@ -161,7 +161,6 @@ fun ParticipantList(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
             }
 
             if (useTwoColumns) {

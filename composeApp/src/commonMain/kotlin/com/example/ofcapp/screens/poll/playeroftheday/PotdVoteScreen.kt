@@ -45,7 +45,6 @@ import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.potd_vote_instruction
 import ofcapp.composeapp.generated.resources.potd_vote_submit_button
 import ofcapp.composeapp.generated.resources.potd_vote_submit_loading
@@ -63,10 +62,10 @@ fun PotdVoteScreen(
 
     val isSubmitLoading =
         state.actionState is PotdActionState.Loading &&
-            state.actionState.action == PotdAction.SUBMIT_VOTE
+                state.actionState.action == PotdAction.SUBMIT_VOTE
     val isEndLoading =
         state.actionState is PotdActionState.Loading &&
-            state.actionState.action == PotdAction.END_POTD
+                state.actionState.action == PotdAction.END_POTD
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -88,7 +87,7 @@ fun PotdVoteScreen(
                 when (actionState.action) {
                     PotdAction.SUBMIT_VOTE,
                     PotdAction.END_POTD,
-                    -> {
+                        -> {
                         viewModel.onEvent(PotdEvent.ConsumeActionState)
                     }
 
@@ -109,29 +108,17 @@ fun PotdVoteScreen(
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
-            Modifier
-                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
+                Modifier
+                    .fillMaxSize()
+                    .padding(bottom = DimensionsImplementation.spacing.spacingS),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            val timerColor = if (state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
-            Text(
-                text = stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds),
-                style = AppTextStyles.headlineSmallBold(),
-                color = timerColor,
-            )
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-            Text(
-                text = stringResource(Res.string.potd_vote_instruction),
-                textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
             LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingXXS)
                     .withAdditionalBottomPadding(floatingBottomBarInset),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             ) {
                 items(
                     items = state.voteCandidates.sortedBy { it.lowercase() },
@@ -145,24 +132,28 @@ fun PotdVoteScreen(
                         onSelect = { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
                     )
                 }
-            }
+                item {
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                }
+                item {
+                    if (isSubmitLoading) {
+                        CircularProgressIndicator()
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                    }
 
-            if (isSubmitLoading) {
-                CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                    PrimaryButton(
+                        text =
+                            if (isSubmitLoading) {
+                                stringResource(Res.string.potd_vote_submit_loading)
+                            } else {
+                                stringResource(Res.string.potd_vote_submit_button)
+                            },
+                        onClick = { viewModel.onEvent(PotdEvent.SubmitVote) },
+                        enabled = !isSubmitLoading && !isEndLoading && state.canSubmitVote,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
-
-            PrimaryButton(
-                text =
-                if (isSubmitLoading) {
-                    stringResource(Res.string.potd_vote_submit_loading)
-                } else {
-                    stringResource(Res.string.potd_vote_submit_button)
-                },
-                onClick = { viewModel.onEvent(PotdEvent.SubmitVote) },
-                enabled = !isSubmitLoading && !isEndLoading && state.canSubmitVote,
-                modifier = Modifier.fillMaxWidth(),
-            )
         }
     }
 }
@@ -176,36 +167,36 @@ private fun PotdVoteCandidateItem(
 ) {
     Surface(
         modifier =
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
-            .clickable { onSelect() },
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(DimensionsImplementation.spacing.spacingXS))
+                .clickable { onSelect() },
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
         color =
-        if (isSelected) {
-            AppColors.PrimaryGreen.copy(alpha = 0.12f)
-        } else if (isDark) {
-            AppColors.NeutralCharcoal
-        } else {
-            Color.White
-        },
-        border =
-        BorderStroke(
-            1.dp,
             if (isSelected) {
-                AppColors.PrimaryGreen
+                AppColors.PrimaryGreen.copy(alpha = 0.12f)
             } else if (isDark) {
-                Color.White.copy(alpha = 0.6f)
+                AppColors.NeutralCharcoal
             } else {
-                Color.LightGray.copy(alpha = 0.5f)
+                Color.White
             },
-        ),
+        border =
+            BorderStroke(
+                1.dp,
+                if (isSelected) {
+                    AppColors.PrimaryGreen
+                } else if (isDark) {
+                    Color.White.copy(alpha = 0.6f)
+                } else {
+                    Color.LightGray.copy(alpha = 0.5f)
+                },
+            ),
     ) {
         Box(
             modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(DimensionsImplementation.spacing.spacingXS),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(DimensionsImplementation.spacing.spacingS),
         ) {
             Text(
                 text = candidate,
@@ -215,22 +206,22 @@ private fun PotdVoteCandidateItem(
 
             Box(
                 modifier =
-                Modifier
-                    .align(Alignment.CenterEnd)
-                    .size(DimensionsImplementation.spacing.spacingM)
-                    .clip(CircleShape)
-                    .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
-                    .border(
-                        2.dp,
-                        if (isSelected) {
-                            AppColors.PrimaryGreen
-                        } else if (isDark) {
-                            Color.White.copy(alpha = 0.6f)
-                        } else {
-                            Color.LightGray
-                        },
-                        CircleShape,
-                    ),
+                    Modifier
+                        .align(Alignment.CenterEnd)
+                        .size(DimensionsImplementation.spacing.spacingM)
+                        .clip(CircleShape)
+                        .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
+                        .border(
+                            2.dp,
+                            if (isSelected) {
+                                AppColors.PrimaryGreen
+                            } else if (isDark) {
+                                Color.White.copy(alpha = 0.6f)
+                            } else {
+                                Color.LightGray
+                            },
+                            CircleShape,
+                        ),
                 contentAlignment = Alignment.Center,
             ) {
                 if (isSelected) {
