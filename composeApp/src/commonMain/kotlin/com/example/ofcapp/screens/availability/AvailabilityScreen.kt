@@ -45,8 +45,6 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_end_as_host
 import ofcapp.composeapp.generated.resources.availability_no_active
 import ofcapp.composeapp.generated.resources.availability_no_active_desc
-import ofcapp.composeapp.generated.resources.availability_voted_no
-import ofcapp.composeapp.generated.resources.availability_voted_yes
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
