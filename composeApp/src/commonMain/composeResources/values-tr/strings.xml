@@ -96,7 +96,8 @@
 
     <!-- Availability -->
     <string name="availability_title">Buluşma Noktası</string>
-    <string name="availability_host_hint">Host olarak takım içi bir müsaitlik anketi başlatırsın. Anket, push bildirimi aracılığıyla tüm üyelere otomatik olarak gönderilir.</string>
+    <string name="availability_host_title">Takım içi bir müsaitlik anketi başlat.</string>
+    <string name="availability_host_hint">Anketi başlattığında, tüm takım üyeleri otomatik olarak bir push bildirimi alır. Böylece hemen bilgilendirilirler ve müsaitliklerini gecikmeden girebilirler.</string>
     <string name="availability_host_start_prepare">Anketi hazırla</string>
     <string name="availability_schedule_title">Aşağıdaki zaman için bir anket planla</string>
     <string name="availability_start_poll">Anketi başlat</string>

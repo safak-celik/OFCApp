@@ -96,7 +96,8 @@
 
     <!-- Availability -->
     <string name="availability_title">Treffpunkt</string>
-    <string name="availability_host_hint">Als Host startest du eine Team-interne Verfügbarkeits-Umfrage. Die Umfrage wird automatisch an alle Mitglieder über Push-Notifcation gesendet.</string>
+    <string name="availability_host_title">Starte eine Team-interne Verfügbarkeits-Umfrage.</string>
+    <string name="availability_host_hint">Sobald du die Umfrage startest, erhalten alle Teammitglieder automatisch eine Push-Benachrichtigung. So werden sie direkt informiert und können ihre Verfügbarkeit umgehend eintragen.</string>
     <string name="availability_host_start_prepare">Umfrage vorbereiten</string>
     <string name="availability_schedule_title">Vereinbare für folgenden Zeitpunkt eine Umfrage</string>
     <string name="availability_start_poll">Umfrage starten</string>

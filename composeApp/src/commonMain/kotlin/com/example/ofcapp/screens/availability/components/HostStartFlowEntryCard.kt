@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,9 +20,11 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_host_hint
 import ofcapp.composeapp.generated.resources.availability_host_start_prepare
+import ofcapp.composeapp.generated.resources.availability_host_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -43,9 +44,14 @@ fun HostStartFlowEntryCard(
             tint = if (isSystemInDarkTheme()) AppColors.PrimaryGreenDark else AppColors.PrimaryGreen,
         )
         Text(
+            text = stringResource(Res.string.availability_host_title),
+            style = AppTextStyles.titleMediumSemiBold(),
+            textAlign = TextAlign.Center,
+        )
+
+        Text(
             text = stringResource(Res.string.availability_host_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = AppTextStyles.bodyMedium(),
             textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.weight(1f))

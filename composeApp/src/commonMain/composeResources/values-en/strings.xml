@@ -96,7 +96,8 @@
 
     <!-- Availability -->
     <string name="availability_title">Meeting Point</string>
-    <string name="availability_host_hint">As host you start an internal team availability poll. The poll is automatically sent to all members via push notification.</string>
+    <string name="availability_host_title">Start an internal team availability poll.</string>
+    <string name="availability_host_hint">As soon as you start the poll, all team members automatically receive a push notification. This informs them right away so they can enter their availability immediately.</string>
     <string name="availability_host_start_prepare">Prepare poll</string>
     <string name="availability_schedule_title">Schedule a poll for the following time</string>
     <string name="availability_start_poll">Start poll</string>
