@@ -2,9 +2,7 @@ package com.example.ofcapp.screens.availability.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -20,7 +18,7 @@ fun PlayerNameList(
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
         playerNames.forEach { playerName ->
             Text(
@@ -30,7 +28,6 @@ fun PlayerNameList(
                 color = textColor,
                 textAlign = TextAlign.Start,
             )
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacing3XS))
         }
     }
 }

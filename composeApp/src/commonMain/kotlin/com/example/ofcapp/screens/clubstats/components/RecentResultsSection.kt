@@ -6,12 +6,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.ErrorOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -37,6 +40,7 @@ import com.example.ofcapp.screens.clubstats.ProClubMatchType
 import com.example.ofcapp.screens.clubstats.resultColor
 import com.example.ofcapp.screens.clubstats.resultIcon
 import com.example.ofcapp.screens.clubstats.toMatchResult
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_match_type_friendlies
@@ -110,12 +114,7 @@ fun RecentResultsSection(
     }
 
     if (results.isEmpty()) {
-        Text(
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Start,
-            text = stringResource(Res.string.club_stats_recent_results_empty),
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        EmptyLastResultComponent()
         return
     }
 
@@ -153,10 +152,48 @@ fun RecentResultsSection(
 }
 
 @Composable
+private fun EmptyLastResultComponent() {
+    Surface(
+        modifier = Modifier.fillMaxWidth()
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingM),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Icon(
+                modifier = Modifier.size(width = 64.dp, height = 64.dp),
+                imageVector = Icons.Filled.ErrorOutline,
+                contentDescription = null,
+                tint = AppColors.ErrorRed,
+            )
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+                text = stringResource(Res.string.club_stats_recent_results_empty),
+                style = AppTextStyles.titleMediumSemiBold(),
+            )
+        }
+    }
+    return
+}
+
+@Composable
 private fun ProClubMatchType.labelRes(): StringResource = when (this) {
     ProClubMatchType.LEAGUE -> Res.string.club_stats_match_type_league
     ProClubMatchType.PLAYOFFS -> Res.string.club_stats_match_type_playoffs
     ProClubMatchType.FRIENDLIES -> Res.string.club_stats_match_type_friendlies
+}
+
+@Preview
+@Composable
+private fun RecentResultsSectionLoadingPreview() {
+    EmptyLastResultComponent()
 }
 
 @Preview

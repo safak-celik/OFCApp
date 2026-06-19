@@ -48,6 +48,7 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.availability_end_as_host
 import ofcapp.composeapp.generated.resources.availability_no_active
 import ofcapp.composeapp.generated.resources.availability_no_active_desc
+import ofcapp.composeapp.generated.resources.availability_results
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -62,11 +63,11 @@ fun AvailabilityScreen(
     TrackScreenView(AnalyticsScreen.AVAILABILITY)
 
     val state = viewModel.state
-    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     var hideVoteCard by remember(state.currentRoundId) { mutableStateOf(false) }
     var renderHostStartCard by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
     var hostStartCardVisible by remember { mutableStateOf(state.isCurrentUserHost && !state.votingStatus.isAvailabilityActive) }
     var showAvailabilityContent by remember { mutableStateOf(state.votingStatus.isAvailabilityActive) }
+    val displayTime = remember(state.timeSelection.scheduledTimeLabel) { formatScheduledTimeForDisplay(state.timeSelection.scheduledTimeLabel) }
 
     LaunchedEffect(state.actionState) {
         when (val action = state.actionState) {
@@ -126,23 +127,33 @@ fun AvailabilityScreen(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS)
-                        .withAdditionalBottomPadding(floatingBottomBarInset),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                    contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+                        .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                 ) {
                     if (renderHostStartCard) {
                         item {
-                            HostStartFlowEntryCard(
-                                isStartLoading =
-                                state.actionState is AvailabilityActionState.Loading &&
-                                    state.actionState.action == AvailabilityAction.START_AVAILABILITY,
-                                onStartSetup = onNavigateToStartSetup,
-                            )
+                            Column(modifier = Modifier.fillMaxSize()) {
+                                HostStartFlowEntryCard(
+                                    isStartLoading =
+                                    state.actionState is AvailabilityActionState.Loading &&
+                                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
+                                    onStartSetup = onNavigateToStartSetup,
+                                )
+                            }
                         }
                     }
 
                     if (showAvailabilityContent) {
+                        item {
+                            Text(
+                                modifier = Modifier.fillMaxWidth(),
+                                text = stringResource(Res.string.availability_results, displayTime),
+                                style = AppTextStyles.titleLargeBold(),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+
                         item {
                             AnimatedVisibility(
                                 visible = !state.votingStatus.hasUserVoted && !hideVoteCard,
@@ -167,12 +178,10 @@ fun AvailabilityScreen(
                                 yesPlayers = state.votingStatus.yesVoterNames,
                                 noPlayers = state.votingStatus.noVoterNames,
                                 notVotedPlayers = state.notVotedPlayerNames,
-                                time = state.timeSelection.scheduledTimeLabel,
                             )
                         }
-
-                        if (state.isCurrentUserHost) {
-                            item {
+                        item {
+                            if (state.isCurrentUserHost) {
                                 SecondaryButton(
                                     modifier = Modifier.fillMaxWidth(),
                                     text = stringResource(Res.string.availability_end_as_host),

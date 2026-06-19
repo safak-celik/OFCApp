@@ -38,7 +38,6 @@ import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.summary.details.IndividualRatingUi
 import com.example.ofcapp.screens.summary.details.PlayerRatingEntryUi
-import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
@@ -58,7 +57,7 @@ fun PollAverageLineChart(
     entries: List<PlayerRatingEntryUi>,
 ) {
     val isDark = isAppInDarkTheme()
-    val chartPlotBackgroundColor = if (isDark) AppColors.NeutralCharcoal else Color.White
+    val chartPlotBackgroundColor = MaterialTheme.colorScheme.surface
     val chartGridColor = if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f) else Color.LightGray.copy(alpha = 0.35f)
     val chartLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val allAvailablePoints = remember(entries) { buildPollAveragePoints(entries) }
@@ -142,7 +141,7 @@ fun PollAverageLineChart(
                     Modifier
                         .fillMaxWidth()
                         .height(chartContainerHeight)
-                        .background(MaterialTheme.colorScheme.surface),
+                        .background(chartPlotBackgroundColor),
                 ) {
                     Canvas(
                         modifier =
@@ -309,7 +308,6 @@ fun PollAverageLineChart(
                                     .fillMaxWidth()
                                     .background(chartPlotBackgroundColor)
                                     .padding(
-                                        top = DimensionsImplementation.spacing.spacingXXS,
                                         bottom = DimensionsImplementation.spacing.spacingXXS,
                                         start = chartLeftPadding,
                                         end = DimensionsImplementation.spacing.spacingS,

@@ -119,6 +119,7 @@
     <string name="availability_no_pending_votes">Alle ausgewählten Spieler haben bereits abgestimmt.</string>
     <string name="availability_no_active">Noch kein Spieltag vereinbart.</string>
     <string name="availability_no_active_desc">Hier ist noch nichts geplant. Der Host muss eine Abstimmung starten, um einen Termin für den nächsten Spieltag zu finden.</string>
+    <string name="availability_end_as_host">Umfrage beenden</string>
 
     <!-- Summary -->
     <string name="summary_title">Bewertungsübersicht</string>
