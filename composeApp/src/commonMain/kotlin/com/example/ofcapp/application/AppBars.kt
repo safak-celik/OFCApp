@@ -131,18 +131,18 @@ fun AppTopBar(
                             )
                             Icon(
                                 imageVector =
-                                when (playerDetailTopBarTrendUi?.trend) {
-                                    PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                                    PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
-                                    else -> Icons.AutoMirrored.Filled.TrendingFlat
-                                },
+                                    when (playerDetailTopBarTrendUi?.trend) {
+                                        PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                                        PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                                        else -> Icons.AutoMirrored.Filled.TrendingFlat
+                                    },
                                 contentDescription = null,
                                 tint = iconColor,
                                 modifier =
-                                Modifier
-                                    .size(20.dp)
-                                    .background(iconColor.copy(alpha = 0.1f), CircleShape)
-                                    .padding(DimensionsImplementation.spacing.spacing3XS),
+                                    Modifier
+                                        .size(20.dp)
+                                        .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                                        .padding(DimensionsImplementation.spacing.spacing3XS),
                             )
                         }
                     }
@@ -216,7 +216,7 @@ fun AppTopBar(
                     val pollState = pollViewModel.state
                     val isEndLoading =
                         pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
-                            pollState.actionState.action == PollAction.END_POLL
+                                pollState.actionState.action == PollAction.END_POLL
                     if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
                         TextButton(
                             onClick = {
@@ -234,11 +234,11 @@ fun AppTopBar(
 
                 PotdScreenRoute,
                 PotdVoteRoute,
-                -> {
+                    -> {
                     val potdState = potdViewModel.state
                     val isEndLoading =
                         potdState.actionState is Loading &&
-                            potdState.actionState.action == PotdAction.END_POTD
+                                potdState.actionState.action == PotdAction.END_POTD
                     if (potdState.isCurrentUserHost && potdState.isVotingActive) {
                         TextButton(
                             onClick = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },
@@ -275,11 +275,11 @@ fun AppBottomBar(
     val navBarContainerBrush =
         Brush.verticalGradient(
             colors =
-            if (isDark) {
-                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.09f))
-            } else {
-                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.32f))
-            },
+                if (isDark) {
+                    listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.09f))
+                } else {
+                    listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.32f))
+                },
         )
     val selectedColor = if (isDark) {
         AppColors.PrimaryGreenDark
@@ -342,7 +342,7 @@ fun AppBottomBar(
                                 ) {
                                     Box(
                                         modifier = Modifier
-                                            .size(10.dp)
+                                            .size(12.dp)
                                             .background(AppColors.AccentBlue, CircleShape),
                                     )
                                 }
