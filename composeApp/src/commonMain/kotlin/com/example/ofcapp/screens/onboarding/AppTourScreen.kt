@@ -187,7 +187,7 @@ private fun TourPageContent(
         TourPageImages(
             images = page.images,
             modifier = Modifier
-                .weight(1f)
+                .weight(0.75f)
                 .fillMaxWidth(),
         )
 
@@ -207,7 +207,7 @@ private fun TourPageContent(
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun TourPageImages(
+fun TourPageImages(
     images: List<DrawableResource>,
     modifier: Modifier = Modifier,
 ) {
@@ -278,27 +278,6 @@ private fun TourPageImages(
                         .fillMaxWidth()
                         .padding(horizontal = DimensionsImplementation.spacing.spacingXXS),
                 )
-            }
-        }
-
-        else -> {
-            // Fallback: alle Bilder nebeneinander
-            Row(
-                modifier = modifier,
-                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                images.forEach { imageRes ->
-                    Image(
-                        painter = painterResource(imageRes),
-                        contentDescription = null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .padding(DimensionsImplementation.spacing.spacing3XS),
-                    )
-                }
             }
         }
     }
