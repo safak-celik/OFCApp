@@ -1,11 +1,8 @@
 package com.example.ofcapp.screens.whatsnew
 
-import androidx.compose.runtime.Composable
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.onboarding_1_0
-import ofcapp.composeapp.generated.resources.onboarding_1_1
 import ofcapp.composeapp.generated.resources.onboarding_2_0
-import org.jetbrains.compose.resources.painterResource
 
 /**
  * Hardcoded Release-Notes pro App-Version.

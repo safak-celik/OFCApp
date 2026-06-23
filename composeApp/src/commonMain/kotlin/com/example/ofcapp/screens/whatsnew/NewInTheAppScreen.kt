@@ -22,7 +22,6 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.onboarding.PagerDotIndicator
 import com.example.ofcapp.screens.onboarding.TourPageImages
-import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.rememberKoinGet
 import kotlinx.coroutines.launch
 
