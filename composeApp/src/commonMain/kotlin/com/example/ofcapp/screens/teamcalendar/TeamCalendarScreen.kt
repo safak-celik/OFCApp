@@ -1,5 +1,10 @@
 package com.example.ofcapp.screens.teamcalendar
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -275,7 +280,7 @@ private fun TeamCalendarEventCard(
             ) {
                 Text(
                     text = getEventTypeName(event.type),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = AppTextStyles.titleMedium(),
                 )
                 if (canDelete) {
                     IconButton(onClick = onDeleteClick) {
@@ -286,7 +291,7 @@ private fun TeamCalendarEventCard(
             Spacer(modifier = Modifier.height(spacing.spacingXXS))
             Text(
                 text = stringResource(Res.string.time_prefix) + "${event.time.hour.to2Digits()}:${event.time.minute.to2Digits()}",
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTextStyles.bodyMedium(),
             )
             Spacer(modifier = Modifier.height(spacing.spacingXS))
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.spacingM)) {
@@ -469,7 +474,7 @@ private fun TeamCalendarMonthHeader(
 }
 
 @Composable
-private fun TeamCalendarGrid(
+fun TeamCalendarGrid(
     monthStart: LocalDate,
     selectedDate: LocalDate?,
     eventDates: Set<LocalDate>,
@@ -496,6 +501,7 @@ private fun TeamCalendarGrid(
             .padding(spacing.spacingXS),
         verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
     ) {
+        // Kopfzeile: Wochentage
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             weekDayLabels().forEach { label ->
                 Text(
@@ -508,84 +514,98 @@ private fun TeamCalendarGrid(
             }
         }
 
+        // Grid-Zeilen
         calendarCells.chunked(7).forEach { week ->
             val isSelectedWeek = week.any { it == selectedDate }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
-            ) {
-                week.forEach { date ->
-                    if (date == null) {
-                        Box(modifier = Modifier.weight(1f).height(42.dp))
-                    } else {
-                        val hasEvent = date in eventDates
-                        val isSelected = date == selectedDate
-                        val isToday = date == today
-                        val isOutOfRange = date !in today..maxSelectableDate
 
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(42.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(
-                                    when {
-                                        isSelected -> AppColors.PrimaryGreenDeep
-                                        hasEvent -> AppColors.PrimaryGreenContainer.copy(alpha = 0.45f)
-                                        else -> Color.Transparent
-                                    },
-                                )
-                                .border(
-                                    width = if (isToday) 2.dp else 1.dp,
-                                    color = if (isToday) AppColors.AccentBlue else Color.Transparent,
-                                    shape = RoundedCornerShape(8.dp),
-                                )
-                                .clickable(enabled = !isOutOfRange) { onDateSelected(date) },
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = date.day.toString(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = when {
-                                        isSelected -> Color.White
-                                        isOutOfRange -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
-                                        else -> MaterialTheme.colorScheme.onSurface
-                                    },
-                                )
-                                if (hasEvent) {
-                                    Box(
-                                        modifier = Modifier.size(6.dp).clip(CircleShape).background(AppColors.AccentBlue),
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateContentSize(animationSpec = tween(300))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
+                ) {
+                    week.forEach { date ->
+                        if (date == null) {
+                            Box(modifier = Modifier.weight(1f).height(42.dp))
+                        } else {
+                            val hasEvent = date in eventDates
+                            val isSelected = date == selectedDate
+                            val isToday = date == today
+                            val isOutOfRange = date !in today..maxSelectableDate
+
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(42.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(
+                                        when {
+                                            isSelected -> AppColors.PrimaryGreenDeep
+                                            hasEvent -> AppColors.PrimaryGreenContainer.copy(alpha = 0.45f)
+                                            else -> Color.Transparent
+                                        },
                                     )
+                                    .border(
+                                        width = if (isToday) 2.dp else 1.dp,
+                                        color = if (isToday) AppColors.AccentBlue else Color.Transparent,
+                                        shape = RoundedCornerShape(8.dp),
+                                    )
+                                    .clickable(enabled = !isOutOfRange) { onDateSelected(date) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = date.day.toString(),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = when {
+                                            isSelected -> Color.White
+                                            isOutOfRange -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                                            else -> MaterialTheme.colorScheme.onSurface
+                                        },
+                                    )
+                                    if (hasEvent) {
+                                        Box(
+                                            modifier = Modifier.size(6.dp).clip(CircleShape).background(AppColors.AccentBlue),
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            if (isSelectedWeek && selectedDayEvents.isNotEmpty() && selectedDate != null) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = spacing.spacingXXS),
-                    verticalArrangement = Arrangement.spacedBy(spacing.spacingXS),
-                ) {
-                    Text(
-                        text = stringResource(Res.string.events_on) + formatDate(selectedDate),
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    selectedDayEvents.forEach { event ->
-                        val canDelete = isCurrentUserHost || event.createdByUserId == currentUserId
-                        TeamCalendarEventCard(
-                            event = event,
-                            canDelete = canDelete,
-                            onDeleteClick = { onDeleteClick(event.id) },
-                            onLikeClick = { onLikeClick(event.id) },
-                            onDislikeClick = { onDislikeClick(event.id) },
-                            onLikeLongClick = { onLikeLongClick(event.id) },
-                            onDislikeLongClick = { onDislikeLongClick(event.id) },
+                // Animierter Bereich für Events unter der Woche
+                AnimatedVisibility(
+                    visible = isSelectedWeek && selectedDayEvents.isNotEmpty(),
+                    enter = fadeIn(tween(300)),
+                    exit = fadeOut(tween(250))
+
+                ) { // WICHTIG für sauberes Schließen{
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = spacing.spacingXXS),
+                        verticalArrangement = Arrangement.spacedBy(spacing.spacingXS),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.events_on) + " " + (selectedDate?.let { formatDate(it) } ?: ""),
+                            style = MaterialTheme.typography.titleSmall,
                         )
+                        selectedDayEvents.forEach { event ->
+                            val canDelete = isCurrentUserHost || event.createdByUserId == currentUserId
+                            TeamCalendarEventCard(
+                                event = event,
+                                canDelete = canDelete,
+                                onDeleteClick = { onDeleteClick(event.id) },
+                                onLikeClick = { onLikeClick(event.id) },
+                                onDislikeClick = { onDislikeClick(event.id) },
+                                onLikeLongClick = { onLikeLongClick(event.id) },
+                                onDislikeLongClick = { onDislikeLongClick(event.id) },
+                            )
+                        }
                     }
                 }
             }

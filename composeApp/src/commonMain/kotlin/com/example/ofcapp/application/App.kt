@@ -56,7 +56,6 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.login_host_password_gate_title
-import ofcapp.composeapp.generated.resources.nav_tab_availability
 import ofcapp.composeapp.generated.resources.poll_participant_selection_title
 import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.potd_participants_title
@@ -239,14 +238,14 @@ private fun MainTabs(
     val homeBackStack = rememberNavBackStack(appNav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(appNav3Config, SummaryScreenRoute)
     val clubStatsBackStack = rememberNavBackStack(appNav3Config, ClubStatsRoute)
-    val availabilityBackStack = rememberNavBackStack(appNav3Config, TeamCalendarRoute)
+    val teamCalenderBackStack = rememberNavBackStack(appNav3Config, TeamCalenderScreenRoute)
     val profileBackStack = rememberNavBackStack(appNav3Config, ProfileRoute)
 
     val selectedBackStack =
         when (selectedTabIndex) {
             0 -> homeBackStack
             1 -> summaryBackStack
-            2 -> availabilityBackStack
+            2 -> teamCalenderBackStack
             3 -> clubStatsBackStack
             4 -> profileBackStack
             else -> homeBackStack
@@ -274,8 +273,7 @@ private fun MainTabs(
             is PlayerRatingsDetailRoute -> currentRoute.playerName
             ClubStatsRoute -> LoginSessionStore.currentClubDisplayName
             is ProClubPlayerDetailRoute -> currentRoute.playerName
-            TeamCalenderScreenRoute -> stringResource(Res.string.nav_tab_availability)
-            TeamCalendarRoute -> stringResource(Res.string.nav_tab_availability)
+            TeamCalenderScreenRoute -> "Team-Calender"
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
             ProfileRoute -> stringResource(Res.string.settings_title)
             null -> ""
@@ -286,7 +284,7 @@ private fun MainTabs(
             when (tabIndex) {
                 0 -> HomeScreenRoute
                 1 -> SummaryScreenRoute
-                2 -> TeamCalendarRoute
+                2 -> TeamCalenderScreenRoute
                 3 -> ClubStatsRoute
                 4 -> ProfileRoute
                 else -> return
@@ -296,7 +294,7 @@ private fun MainTabs(
             when (tabIndex) {
                 0 -> homeBackStack
                 1 -> summaryBackStack
-                2 -> availabilityBackStack
+                2 -> teamCalenderBackStack
                 3 -> clubStatsBackStack
                 4 -> profileBackStack
                 else -> return
@@ -383,8 +381,8 @@ private fun MainTabs(
                             )
 
                         2 ->
-                            AvailabilityTabNavigation(
-                                backStack = availabilityBackStack,
+                            TeamCalenderTabNavigation(
+                                backStack = teamCalenderBackStack,
                                 rootPadding = rootPadding,
                             )
 

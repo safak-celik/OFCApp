@@ -38,9 +38,6 @@ data object PollParticipantSelectionRoute : AppRoute
 data object TeamCalenderScreenRoute : AppRoute
 
 @Serializable
-data object TeamCalendarRoute : AppRoute
-
-@Serializable
 data object SurveyScreenRoute : AppRoute
 
 @Serializable
@@ -82,7 +79,6 @@ val appNav3Config =
                     subclass(PollScreenRoute::class, PollScreenRoute.serializer())
                     subclass(PollParticipantSelectionRoute::class, PollParticipantSelectionRoute.serializer())
                     subclass(TeamCalenderScreenRoute::class, TeamCalenderScreenRoute.serializer())
-                    subclass(TeamCalendarRoute::class, TeamCalendarRoute.serializer())
                     subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
                     subclass(PotdScreenRoute::class, PotdScreenRoute.serializer())
                     subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())

@@ -118,11 +118,6 @@ fun HomeTabNavigation(
                 TeamCalendarScreen(viewModel = teamCalendarViewModel)
             }
 
-            entry<TeamCalendarRoute> {
-                val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
-                TeamCalendarScreen(viewModel = teamCalendarViewModel)
-            }
-
             entry<PollScreenRoute> {
                 PollScreen(
                     onNavigateToSurveyScreen = {
@@ -358,7 +353,7 @@ fun ClubStatsTabNavigation(
 }
 
 @Composable
-fun AvailabilityTabNavigation(
+fun TeamCalenderTabNavigation(
     backStack: NavBackStack<NavKey>,
     rootPadding: PaddingValues,
 ) {
@@ -370,11 +365,6 @@ fun AvailabilityTabNavigation(
     val entryProvider =
         entryProvider<NavKey> {
             entry<TeamCalenderScreenRoute> {
-                val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
-                TeamCalendarScreen(viewModel = teamCalendarViewModel)
-            }
-
-            entry<TeamCalendarRoute> {
                 val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
                 TeamCalendarScreen(viewModel = teamCalendarViewModel)
             }
