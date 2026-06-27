@@ -11,7 +11,7 @@ object AppColors {
     val PrimaryGreenDark = Color(0xFF3F8F41)
     val PrimaryGreenDeep = Color(0xFF0D3B13)
     val PrimaryGreenLight = Color(0xFF81C784)
-    val PrimaryGreenContainer = Color(0xFFA5D6A7)
+    val PrimaryGreenContainer = Color(0xff478449)
 
     val AccentBlue = Color(0xFF2196F3)
     val AccentAmber = Color(0xFFFFC107)

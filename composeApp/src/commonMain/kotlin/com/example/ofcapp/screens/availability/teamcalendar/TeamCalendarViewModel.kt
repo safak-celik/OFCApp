@@ -93,6 +93,10 @@ class TeamCalendarViewModel(
                 toggleReaction(event.eventId, TeamReactionType.DISLIKE)
             }
 
+            is TeamCalendarEvent.DeleteEvent -> {
+                deleteEvent(event.eventId)
+            }
+
             is TeamCalendarEvent.ShowParticipants -> {
                 showParticipants(event.eventId, event.reaction)
             }
@@ -190,6 +194,7 @@ class TeamCalendarViewModel(
                 type = CalendarEventType.TRAINING,
                 date = eventDate,
                 time = LocalTime(session.scheduledHour, session.scheduledMinute),
+                createdByUserId = "SYSTEM_AVAILABILITY",
                 likes = likes,
                 dislikes = dislikes,
             ),
@@ -208,6 +213,7 @@ class TeamCalendarViewModel(
                     type = createDraft.type,
                     date = targetDate,
                     time = LocalTime(hour = createDraft.hour, minute = createDraft.minute),
+                    createdByUserId = playerName,
                     likes = listOf(player),
                     dislikes = emptyList(),
                 )
@@ -291,6 +297,28 @@ class TeamCalendarViewModel(
             copy(
                 participantsDialogTitle = title,
                 participantsDialogNames = names,
+            )
+        }
+    }
+
+    private fun deleteEvent(eventId: String) {
+        val currentUserId = LoginSessionStore.currentPlayerName.ifBlank { return }
+        updateState {
+            val targetEvent = allEvents.firstOrNull { it.id == eventId } ?: return@updateState this
+            val canDelete = isCurrentUserHost || targetEvent.createdByUserId == currentUserId
+            if (!canDelete) {
+                return@updateState copy(errorMessage = "Du kannst nur deine eigenen Eintraege loeschen.")
+            }
+
+            val updatedCustomEvents = customEvents.filterNot { it.id == eventId }
+            val updatedAvailabilityEvents = availabilityEvents.filterNot { it.id == eventId }
+            val merged = mergeEvents(updatedCustomEvents, updatedAvailabilityEvents)
+            copy(
+                customEvents = updatedCustomEvents,
+                availabilityEvents = updatedAvailabilityEvents,
+                allEvents = merged,
+                selectedDayEvents = selectedDate?.let { date -> merged.filter { it.date == date } }.orEmpty(),
+                errorMessage = null,
             )
         }
     }

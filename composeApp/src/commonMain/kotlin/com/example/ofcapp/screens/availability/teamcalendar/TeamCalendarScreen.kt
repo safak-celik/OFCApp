@@ -19,6 +19,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ThumbDown
@@ -27,9 +28,10 @@ import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,7 +55,10 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.screens.availability.components.ScrollableTimePicker
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.isAppInDarkTheme
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -70,6 +75,8 @@ import kotlin.time.Clock
 @Composable
 fun TeamCalendarScreen(viewModel: TeamCalendarViewModel) {
     val state = viewModel.state
+    val isCreateEnabled = state.selectedDate != null
+    val currentUserId = LoginSessionStore.currentPlayerName
     val spacing = DimensionsImplementation.spacing
     val today = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date }
     var visibleMonthStart by remember {
@@ -82,7 +89,13 @@ fun TeamCalendarScreen(viewModel: TeamCalendarViewModel) {
         floatingActionButton = {
             FloatingActionButton(
                 modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current),
-                onClick = { viewModel.onEvent(TeamCalendarEvent.OpenCreateEventDialog) },
+                onClick = {
+                    if (isCreateEnabled) {
+                        viewModel.onEvent(TeamCalendarEvent.OpenCreateEventDialog)
+                    }
+                },
+                containerColor = if (isCreateEnabled) AppColors.PrimaryGreenDeep else MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = if (!isAppInDarkTheme() && !isCreateEnabled) Color.Black else Color.White,
             ) {
                 Icon(Icons.Default.Add, contentDescription = "Event hinzufuegen")
             }
@@ -109,10 +122,13 @@ fun TeamCalendarScreen(viewModel: TeamCalendarViewModel) {
                     selectedDate = state.selectedDate,
                     eventDates = eventDates,
                     selectedDayEvents = state.selectedDayEvents,
+                    isCurrentUserHost = state.isCurrentUserHost,
+                    currentUserId = currentUserId,
                     today = today,
                     onDateSelected = { date -> viewModel.onEvent(TeamCalendarEvent.SelectDate(date)) },
                     onLikeClick = { eventId -> viewModel.onEvent(TeamCalendarEvent.ToggleLike(eventId)) },
                     onDislikeClick = { eventId -> viewModel.onEvent(TeamCalendarEvent.ToggleDislike(eventId)) },
+                    onDeleteClick = { eventId -> viewModel.onEvent(TeamCalendarEvent.DeleteEvent(eventId)) },
                     onLikeLongClick = { eventId ->
                         viewModel.onEvent(TeamCalendarEvent.ShowParticipants(eventId, TeamReactionType.LIKE))
                     },
@@ -173,6 +189,8 @@ fun TeamCalendarScreen(viewModel: TeamCalendarViewModel) {
 @Composable
 private fun TeamCalendarEventCard(
     event: CalendarEventUiModel,
+    canDelete: Boolean,
+    onDeleteClick: () -> Unit,
     onLikeClick: () -> Unit,
     onDislikeClick: () -> Unit,
     onLikeLongClick: () -> Unit,
@@ -191,10 +209,21 @@ private fun TeamCalendarEventCard(
             modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),
             verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
         ) {
-            Text(
-                text = event.type.toDisplayName(),
-                style = MaterialTheme.typography.titleSmall,
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = event.type.toDisplayName(),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                if (canDelete) {
+                    IconButton(onClick = onDeleteClick) {
+                        Icon(Icons.Default.Cancel, contentDescription = "Eintrag loeschen")
+                    }
+                }
+            }
             Text(
                 text = "Uhrzeit: ${event.time.hour.to2Digits()}:${event.time.minute.to2Digits()}",
                 style = MaterialTheme.typography.bodySmall,
@@ -265,19 +294,28 @@ private fun TeamCreateEventBottomSheet(
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),
-            verticalArrangement = Arrangement.spacedBy(spacing.spacingS),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(spacing.spacingM),
         ) {
-            Text("Neues Team-Event", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Neues Team-Event",
+                style = AppTextStyles.headlineSmall(),
+                textAlign = TextAlign.Center,
+            )
 
-            Box(modifier = Modifier.fillMaxWidth()) {
+            ExposedDropdownMenuBox(
+                expanded = isTypeMenuExpanded,
+                onExpandedChange = { isTypeMenuExpanded = it },
+            ) {
                 OutlinedTextField(
                     value = draft.type.toDisplayName(),
                     onValueChange = {},
                     readOnly = true,
                     label = { Text("Event-Typ") },
-                    modifier = Modifier.fillMaxWidth().clickable { isTypeMenuExpanded = true },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isTypeMenuExpanded) },
+                    modifier = Modifier.fillMaxWidth().menuAnchor(),
                 )
-                DropdownMenu(
+                ExposedDropdownMenu(
                     expanded = isTypeMenuExpanded,
                     onDismissRequest = { isTypeMenuExpanded = false },
                 ) {
@@ -293,27 +331,21 @@ private fun TeamCreateEventBottomSheet(
                 }
             }
 
-            Row(
+            Text(
+                "Wähle die Uhrzeit",
+                style = AppTextStyles.bodyLarge(),
+                textAlign = TextAlign.Center,
+            )
+
+            ScrollableTimePicker(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(spacing.spacingS),
-            ) {
-                TimeAdjuster(
-                    label = "Stunde",
-                    value = draft.hour,
-                    min = 0,
-                    max = 23,
-                    onValueChange = onHourChange,
-                    modifier = Modifier.weight(1f),
-                )
-                TimeAdjuster(
-                    label = "Minute",
-                    value = draft.minute,
-                    min = 0,
-                    max = 59,
-                    onValueChange = onMinuteChange,
-                    modifier = Modifier.weight(1f),
-                )
-            }
+                initialHour = draft.hour,
+                initialMinute = draft.minute,
+                onTimeChanged = { hour, minute ->
+                    onHourChange(hour)
+                    onMinuteChange(minute)
+                },
+            )
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -326,31 +358,6 @@ private fun TeamCreateEventBottomSheet(
                     Text("Erstellen")
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun TimeAdjuster(
-    label: String,
-    value: Int,
-    min: Int,
-    max: Int,
-    onValueChange: (Int) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier,
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(text = label, style = MaterialTheme.typography.bodySmall)
-        IconButton(onClick = { onValueChange((value - 1).coerceAtLeast(min)) }) {
-            Text("-")
-        }
-        Text(text = value.to2Digits(), style = MaterialTheme.typography.bodyMedium)
-        IconButton(onClick = { onValueChange((value + 1).coerceAtMost(max)) }) {
-            Text("+")
         }
     }
 }
@@ -385,10 +392,13 @@ private fun TeamCalendarGrid(
     selectedDate: LocalDate?,
     eventDates: Set<LocalDate>,
     selectedDayEvents: List<CalendarEventUiModel>,
+    isCurrentUserHost: Boolean,
+    currentUserId: String,
     today: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
     onLikeClick: (String) -> Unit,
     onDislikeClick: (String) -> Unit,
+    onDeleteClick: (String) -> Unit,
     onLikeLongClick: (String) -> Unit,
     onDislikeLongClick: (String) -> Unit,
 ) {
@@ -439,7 +449,7 @@ private fun TeamCalendarGrid(
                                 .background(
                                     when {
                                         isSelected -> AppColors.PrimaryGreenDeep
-                                        hasEvent -> AppColors.PrimaryGreenDeep.copy(alpha = 0.6f)
+                                        hasEvent -> AppColors.PrimaryGreenContainer.copy(alpha = 0.45f)
                                         else -> Color.Transparent
                                     },
                                 )
@@ -482,8 +492,11 @@ private fun TeamCalendarGrid(
                             style = MaterialTheme.typography.titleSmall,
                         )
                         selectedDayEvents.forEach { event ->
+                            val canDelete = isCurrentUserHost || event.createdByUserId == currentUserId
                             TeamCalendarEventCard(
                                 event = event,
+                                canDelete = canDelete,
+                                onDeleteClick = { onDeleteClick(event.id) },
                                 onLikeClick = { onLikeClick(event.id) },
                                 onDislikeClick = { onDislikeClick(event.id) },
                                 onLikeLongClick = { onLikeLongClick(event.id) },
@@ -544,11 +557,11 @@ private fun formatDate(date: LocalDate): String =
 
 private fun CalendarEventType.toDisplayName(): String = when (this) {
     CalendarEventType.STREAM -> "Stream"
-    CalendarEventType.FRIENDLY_MATCH -> "Friendly Match"
+    CalendarEventType.FRIENDLY_MATCH -> "Freundschaftsspiel"
     CalendarEventType.TRAINING -> "Training"
-    CalendarEventType.LEAGUE_MATCH -> "League Match"
+    CalendarEventType.LEAGUE_MATCH -> "Liga Spiel"
     CalendarEventType.PLAY_OFFS -> "Play-Offs"
-    CalendarEventType.TOURNAMENT -> "Tournament"
+    CalendarEventType.TOURNAMENT -> "Turnier"
 }
 
 private fun Int.to2Digits(): String = toString().padStart(2, '0')

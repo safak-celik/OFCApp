@@ -27,6 +27,8 @@ sealed interface TeamCalendarEvent : BaseEvent {
 
     data class ToggleDislike(val eventId: String) : TeamCalendarEvent
 
+    data class DeleteEvent(val eventId: String) : TeamCalendarEvent
+
     data class ShowParticipants(val eventId: String, val reaction: TeamReactionType) : TeamCalendarEvent
 
     data object DismissParticipantsDialog : TeamCalendarEvent

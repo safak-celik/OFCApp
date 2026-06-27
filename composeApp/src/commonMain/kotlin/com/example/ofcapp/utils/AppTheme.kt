@@ -32,7 +32,7 @@ private val DarkAppColorScheme: ColorScheme =
     darkColorScheme(
         primary = Color(0xFF7CD67F),
         onPrimary = Color(0xFF0E2A11),
-        primaryContainer = Color(0xFF1F4D25),
+        primaryContainer = AppColors.PrimaryGreenContainer,
         onPrimaryContainer = Color(0xFFC7F5C8),
         secondary = Color(0xFF81C7FF),
         onSecondary = Color(0xFF0A2F4A),

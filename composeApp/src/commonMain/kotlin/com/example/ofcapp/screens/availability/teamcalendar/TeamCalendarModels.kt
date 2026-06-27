@@ -19,6 +19,7 @@ data class CalendarEventUiModel(
     val type: CalendarEventType,
     val date: LocalDate,
     val time: LocalTime,
+    val createdByUserId: String,
     val likes: List<CalendarEventParticipantUiModel>,
     val dislikes: List<CalendarEventParticipantUiModel>,
 )
