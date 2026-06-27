@@ -25,6 +25,7 @@ data class TeamCalendarEventDocument(
     val createdByUserId: String,
     val createdAt: Long,
     val likes: List<String>,
+    val dislikes: List<String>,
 )
 
 // ─── Repository interface ─────────────────────────────────────────────────────
@@ -42,7 +43,10 @@ interface TeamCalendarRepository {
         eventId: String,
         isHost: Boolean,
     ): Result<Unit>
-    suspend fun toggleLike(eventId: String): Result<Unit>
+    suspend fun toggleReaction(
+        eventId: String,
+        reaction: TeamReactionType,
+    ): Result<Unit>
 }
 
 // ─── Firestore implementation ─────────────────────────────────────────────────
@@ -70,6 +74,7 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
                         createdByUserId = runCatching { doc.get<String>("createdByUserId") }.getOrDefault(""),
                         createdAt = readLongField(doc, "createdAt", 0L),
                         likes = parseLikes(doc),
+                        dislikes = parseDislikes(doc),
                     )
                 }
             }
@@ -95,6 +100,7 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
                 "createdByUserId" to playerName,
                 "createdAt" to nowMs,
                 "likes" to listOf(playerName),
+                "dislikes" to emptyList<String>(),
             ),
         )
     }
@@ -113,16 +119,32 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
         eventsCollection.document(eventId).delete()
     }
 
-    override suspend fun toggleLike(eventId: String): Result<Unit> = runCatching {
+    override suspend fun toggleReaction(
+        eventId: String,
+        reaction: TeamReactionType,
+    ): Result<Unit> = runCatching {
         val playerName = requirePlayerName()
         val doc = eventsCollection.document(eventId).get()
         require(doc.exists) { "Event nicht gefunden." }
 
         val likes = parseLikes(doc).toMutableSet()
-        if (likes.contains(playerName)) likes.remove(playerName) else likes.add(playerName)
+        val dislikes = parseDislikes(doc).toMutableSet()
+
+        when (reaction) {
+            TeamReactionType.LIKE -> {
+                if (likes.contains(playerName)) likes.remove(playerName) else likes.add(playerName)
+                dislikes.remove(playerName)
+            }
+
+            TeamReactionType.DISLIKE -> {
+                if (dislikes.contains(playerName)) dislikes.remove(playerName) else dislikes.add(playerName)
+                likes.remove(playerName)
+            }
+        }
 
         eventsCollection.document(eventId).updateFields {
             "likes" to likes.toList()
+            "dislikes" to dislikes.toList()
         }
     }
 
@@ -144,6 +166,24 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
         val mapLikes = runCatching { doc.get<Map<String, Any>>("likes") }.getOrNull()
         if (mapLikes != null) {
             return mapLikes.values
+                .mapNotNull { it as? String }
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+                .distinct()
+        }
+
+        return emptyList()
+    }
+
+    private fun parseDislikes(doc: dev.gitlive.firebase.firestore.DocumentSnapshot): List<String> {
+        val listDislikes = runCatching { doc.get<List<String>>("dislikes") }.getOrNull()
+        if (listDislikes != null) {
+            return listDislikes.map { it.trim() }.filter { it.isNotBlank() }.distinct()
+        }
+
+        val mapDislikes = runCatching { doc.get<Map<String, Any>>("dislikes") }.getOrNull()
+        if (mapDislikes != null) {
+            return mapDislikes.values
                 .mapNotNull { it as? String }
                 .map { it.trim() }
                 .filter { it.isNotBlank() }
@@ -193,7 +233,10 @@ class DeleteTeamCalendarEventUseCase(private val repository: TeamCalendarReposit
 }
 
 class ToggleTeamCalendarReactionUseCase(private val repository: TeamCalendarRepository) {
-    suspend operator fun invoke(eventId: String): Result<Unit> = repository.toggleLike(eventId)
+    suspend operator fun invoke(
+        eventId: String,
+        reaction: TeamReactionType,
+    ): Result<Unit> = repository.toggleReaction(eventId, reaction)
 }
 
 // ─── Mapping helper ───────────────────────────────────────────────────────────
@@ -205,5 +248,5 @@ fun TeamCalendarEventDocument.toUiModel(): CalendarEventUiModel = CalendarEventU
     time = LocalTime(hour, minute),
     createdByUserId = createdByUserId,
     likes = likes.map { name -> CalendarEventParticipantUiModel(name, name) },
-    dislikes = emptyList(),
+    dislikes = dislikes.map { name -> CalendarEventParticipantUiModel(name, name) },
 )

@@ -91,9 +91,11 @@ class TeamCalendarScreenViewModel(
 
             is TeamCalendarScreenEvent.ToggleLike -> toggleLike(event.eventId)
 
+            is TeamCalendarScreenEvent.ToggleDislike -> toggleDislike(event.eventId)
+
             is TeamCalendarScreenEvent.DeleteEvent -> deleteEvent(event.eventId)
 
-            is TeamCalendarScreenEvent.ShowParticipants -> showParticipants(event.eventId)
+            is TeamCalendarScreenEvent.ShowParticipants -> showParticipants(event.eventId, event.reaction)
 
             TeamCalendarScreenEvent.DismissParticipantsDialog -> {
                 updateState { copy(participantsDialogTitle = null, participantsDialogNames = emptyList()) }
@@ -228,7 +230,7 @@ class TeamCalendarScreenViewModel(
     }
 
     private fun toggleLike(eventId: String) {
-        applyLocalLike(eventId)
+        applyLocalReaction(eventId, TeamReactionType.LIKE)
         viewModelScope.launch {
             if (eventId.startsWith("availability_")) {
                 submitAvailabilityVoteUseCase(true)
@@ -236,7 +238,7 @@ class TeamCalendarScreenViewModel(
                         updateState { copy(errorMessage = error.message ?: "Vote konnte nicht gespeichert werden.") }
                     }
             } else {
-                toggleTeamCalendarReactionUseCase(eventId)
+                toggleTeamCalendarReactionUseCase(eventId, TeamReactionType.LIKE)
                     .onFailure { error ->
                         updateState { copy(errorMessage = error.message ?: "Like konnte nicht gespeichert werden.") }
                     }
@@ -244,7 +246,27 @@ class TeamCalendarScreenViewModel(
         }
     }
 
-    private fun applyLocalLike(eventId: String) {
+    private fun toggleDislike(eventId: String) {
+        applyLocalReaction(eventId, TeamReactionType.DISLIKE)
+        viewModelScope.launch {
+            if (eventId.startsWith("availability_")) {
+                submitAvailabilityVoteUseCase(false)
+                    .onFailure { error ->
+                        updateState { copy(errorMessage = error.message ?: "Vote konnte nicht gespeichert werden.") }
+                    }
+            } else {
+                toggleTeamCalendarReactionUseCase(eventId, TeamReactionType.DISLIKE)
+                    .onFailure { error ->
+                        updateState { copy(errorMessage = error.message ?: "Dislike konnte nicht gespeichert werden.") }
+                    }
+            }
+        }
+    }
+
+    private fun applyLocalReaction(
+        eventId: String,
+        reaction: TeamReactionType,
+    ) {
         val playerName = LoginSessionStore.currentPlayerName.ifBlank { return }
         val actor = CalendarEventParticipantUiModel(userId = playerName, userName = playerName)
 
@@ -252,19 +274,33 @@ class TeamCalendarScreenViewModel(
             val updatedCustomEvents =
                 customEvents.map { event ->
                     if (event.id != eventId) return@map event
-                    event.copy(
-                        likes = event.likes.toggle(actor),
-                        dislikes = event.dislikes.remove(actor),
-                    )
+                    when (reaction) {
+                        TeamReactionType.LIKE -> event.copy(
+                            likes = event.likes.toggle(actor),
+                            dislikes = event.dislikes.remove(actor),
+                        )
+
+                        TeamReactionType.DISLIKE -> event.copy(
+                            likes = event.likes.remove(actor),
+                            dislikes = event.dislikes.toggle(actor),
+                        )
+                    }
                 }
 
             val updatedAvailabilityEvents =
                 availabilityEvents.map { event ->
                     if (event.id != eventId) return@map event
-                    event.copy(
-                        likes = event.likes.toggle(actor),
-                        dislikes = event.dislikes.remove(actor),
-                    )
+                    when (reaction) {
+                        TeamReactionType.LIKE -> event.copy(
+                            likes = event.likes.toggle(actor),
+                            dislikes = event.dislikes.remove(actor),
+                        )
+
+                        TeamReactionType.DISLIKE -> event.copy(
+                            likes = event.likes.remove(actor),
+                            dislikes = event.dislikes.toggle(actor),
+                        )
+                    }
                 }
 
             val merged = mergeEvents(updatedCustomEvents, updatedAvailabilityEvents)
@@ -287,11 +323,20 @@ class TeamCalendarScreenViewModel(
         }
     }
 
-    private fun showParticipants(eventId: String) {
+    private fun showParticipants(
+        eventId: String,
+        reaction: TeamReactionType,
+    ) {
         updateState {
             val event = allEvents.firstOrNull { it.id == eventId }
-            val names = event?.likes.orEmpty().map { it.userName }
-            val title = "Zusagen"
+            val names = when (reaction) {
+                TeamReactionType.LIKE -> event?.likes.orEmpty().map { it.userName }
+                TeamReactionType.DISLIKE -> event?.dislikes.orEmpty().map { it.userName }
+            }
+            val title = when (reaction) {
+                TeamReactionType.LIKE -> "Zusagen"
+                TeamReactionType.DISLIKE -> "Absagen"
+            }
             copy(participantsDialogTitle = title, participantsDialogNames = names)
         }
     }

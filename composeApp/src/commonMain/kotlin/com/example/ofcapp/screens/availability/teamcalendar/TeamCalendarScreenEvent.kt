@@ -24,11 +24,18 @@ sealed interface TeamCalendarScreenEvent : BaseEvent {
 
     data class ToggleLike(val eventId: String) : TeamCalendarScreenEvent
 
+    data class ToggleDislike(val eventId: String) : TeamCalendarScreenEvent
+
     data class DeleteEvent(val eventId: String) : TeamCalendarScreenEvent
 
-    data class ShowParticipants(val eventId: String) : TeamCalendarScreenEvent
+    data class ShowParticipants(val eventId: String, val reaction: TeamReactionType) : TeamCalendarScreenEvent
 
     data object DismissParticipantsDialog : TeamCalendarScreenEvent
 
     data object ConsumeError : TeamCalendarScreenEvent
+}
+
+enum class TeamReactionType {
+    LIKE,
+    DISLIKE,
 }

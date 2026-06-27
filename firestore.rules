@@ -220,7 +220,7 @@ service cloud.firestore {
 
                 // Jedes Club-Mitglied darf Events anlegen
                 allow create: if isClubMember(clubId)
-                    && request.resource.data.keys().hasAll(['type', 'year', 'month', 'day', 'hour', 'minute', 'createdByUserId', 'createdAt', 'likes'])
+                    && request.resource.data.keys().hasAll(['type', 'year', 'month', 'day', 'hour', 'minute', 'createdByUserId', 'createdAt', 'likes', 'dislikes'])
                     && request.resource.data.type is string
                     && request.resource.data.createdByUserId == currentPlayerName()
                     && request.resource.data.year is number
@@ -228,11 +228,12 @@ service cloud.firestore {
                     && request.resource.data.day is number
                     && request.resource.data.hour is number
                     && request.resource.data.minute is number
-                    && request.resource.data.likes is list;
+                    && request.resource.data.likes is list
+                    && request.resource.data.dislikes is list;
 
-                // Jedes Club-Mitglied darf Reaktionen (likes) updaten
+                // Jedes Club-Mitglied darf Reaktionen (likes/dislikes) updaten
                 allow update: if isClubMember(clubId)
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes']);
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes']);
 
                 // Nur der Ersteller oder der Host darf löschen
                 allow delete: if isClubMember(clubId)
