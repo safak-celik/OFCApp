@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.availability.components
+package com.example.ofcapp.screens.teamcalendar.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background

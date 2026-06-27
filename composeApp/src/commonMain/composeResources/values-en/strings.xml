@@ -9,7 +9,7 @@
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_summary">Summary</string>
     <string name="nav_tab_club_stats">Club Stats</string>
-    <string name="nav_tab_availability">Match Day</string>
+    <string name="nav_tab_availability">Calender</string>
 
     <!-- Common -->
     <string name="common_all">All</string>
@@ -93,35 +93,6 @@
     <string name="potd_vote_instruction">Select the best player of the day (not yourself).</string>
     <string name="potd_vote_submit_loading">Saving…</string>
     <string name="potd_vote_submit_button">Submit vote</string>
-
-    <!-- Availability -->
-    <string name="availability_title">Meeting Point</string>
-    <string name="availability_host_title">Start an internal team availability poll.</string>
-    <string name="availability_host_hint">As soon as you start the poll, all team members automatically receive a push notification. This informs them right away so they can enter their availability immediately.</string>
-    <string name="availability_host_start_prepare">Prepare poll</string>
-    <string name="availability_notification_body_label">Message</string>
-    <string name="availability_notification_optional_hint">If you wish, you can add a personal message to your survey.</string>
-    <string name="availability_schedule_title">Schedule a poll for the following time</string>
-    <string name="availability_start_poll">Start poll</string>
-    <string name="availability_date_picker_title">Select a date</string>
-    <string name="availability_date_next_button">Next</string>
-    <string name="availability_time_summary_button">To summary</string>
-    <string name="timepicker_screen_title">Time</string>
-    <string name="date_picker_screen_title">Date</string>
-    <string name="summary_screen_voting_availability_title">Summary</string>
-    <string name="availability_join">Do you feel like playing?</string>
-    <string name="availability_submit_yes">Yes</string>
-    <string name="availability_submit_no">No</string>
-    <string name="availability_submit_vote">Submit vote</string>
-    <string name="availability_voted_yes">You confirmed!</string>
-    <string name="availability_voted_no">You declined</string>
-    <string name="availability_results">Player participation %1$s:</string>
-    <string name="availability_yes_players">Confirmed:</string>
-    <string name="availability_no_players">Declined:</string>
-    <string name="availability_pending_players">Not voted yet:</string>
-    <string name="availability_no_pending_votes">All selected players have already voted.</string>
-    <string name="availability_no_active">No match day has been arranged yet.</string>
-    <string name="availability_end_as_host">End poll</string>
 
     <!-- Summary -->
     <string name="summary_title">Ratings Overview</string>

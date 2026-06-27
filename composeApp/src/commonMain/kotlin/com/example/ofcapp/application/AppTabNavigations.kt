@@ -20,16 +20,6 @@ import androidx.navigation3.ui.NavDisplay
 import com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.availability.AvailabilityAction
-import com.example.ofcapp.screens.availability.AvailabilityActionState
-import com.example.ofcapp.screens.availability.AvailabilityEvent
-import com.example.ofcapp.screens.availability.AvailabilityScreen
-import com.example.ofcapp.screens.availability.AvailabilityViewModel
-import com.example.ofcapp.screens.availability.screens.DatePickerScreen
-import com.example.ofcapp.screens.availability.screens.SummaryScreenVoting
-import com.example.ofcapp.screens.availability.screens.TimepickerScreen
-import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarScreen
-import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
@@ -58,6 +48,8 @@ import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreen
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
+import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreen
+import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
@@ -69,7 +61,6 @@ fun HomeTabNavigation(
     loginViewModel: LoginViewModel,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
-    availabilityViewModel: AvailabilityViewModel,
     settingsScreenViewModel: SettingsScreenViewModel,
     privacyConsentViewModel: PrivacyConsentViewModel,
     onNavigateToSummary: () -> Unit,
@@ -122,11 +113,9 @@ fun HomeTabNavigation(
                 )
             }
 
-            entry<AvailabilityScreenRoute> {
-                AvailabilityScreen(
-                    viewModel = availabilityViewModel,
-                    onNavigateToTeamCalendar = { backStack.add(TeamCalendarRoute) },
-                )
+            entry<TeamCalenderScreenRoute> {
+                val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
+                TeamCalendarScreen(viewModel = teamCalendarViewModel)
             }
 
             entry<TeamCalendarRoute> {
@@ -371,7 +360,6 @@ fun ClubStatsTabNavigation(
 @Composable
 fun AvailabilityTabNavigation(
     backStack: NavBackStack<NavKey>,
-    availabilityViewModel: AvailabilityViewModel,
     rootPadding: PaddingValues,
 ) {
     val decorators =
@@ -381,75 +369,14 @@ fun AvailabilityTabNavigation(
 
     val entryProvider =
         entryProvider<NavKey> {
-            entry<AvailabilityScreenRoute> {
-                AvailabilityScreen(
-                    viewModel = availabilityViewModel,
-                    onNavigateToStartSetup = {
-                        backStack.add(AvailabilityDatePickerRoute)
-                    },
-                    onNavigateToTeamCalendar = {
-                        backStack.add(TeamCalendarRoute)
-                    },
-                )
+            entry<TeamCalenderScreenRoute> {
+                val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
+                TeamCalendarScreen(viewModel = teamCalendarViewModel)
             }
 
             entry<TeamCalendarRoute> {
                 val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
                 TeamCalendarScreen(viewModel = teamCalendarViewModel)
-            }
-
-            entry<AvailabilityDatePickerRoute> {
-                val state = availabilityViewModel.state
-                DatePickerScreen(
-                    initialDateMillis = state.timeSelection.selectedDateMillis,
-                    onNavigateToTimePickerScreen = {
-                        backStack.add(AvailabilityTimePickerRoute)
-                    },
-                    onDateChanged = { utcDateMillis ->
-                        availabilityViewModel.onEvent(AvailabilityEvent.SetDate(utcDateMillis))
-                    },
-                )
-            }
-
-            entry<AvailabilityTimePickerRoute> {
-                val state = availabilityViewModel.state
-                TimepickerScreen(
-                    initialHour = state.timeSelection.selectedHour,
-                    initialMinute = state.timeSelection.selectedMinute,
-                    onNavigateToSummaryScreen = {
-                        backStack.add(AvailabilitySummaryRoute)
-                    },
-                    onTimeChanged = { hour, minute ->
-                        availabilityViewModel.onEvent(AvailabilityEvent.SetTime(hour, minute))
-                    },
-                )
-            }
-
-            entry<AvailabilitySummaryRoute> {
-                val state = availabilityViewModel.state
-                SummaryScreenVoting(
-                    selectedDateMillis = state.timeSelection.selectedDateMillis,
-                    selectedHour = state.timeSelection.selectedHour,
-                    selectedMinute = state.timeSelection.selectedMinute,
-                    isStartLoading =
-                    state.actionState is AvailabilityActionState.Loading &&
-                        state.actionState.action == AvailabilityAction.START_AVAILABILITY,
-                    notificationBody = state.notificationBody,
-                    onNotificationBodyChanged = { value ->
-                        availabilityViewModel.onEvent(AvailabilityEvent.SetNotificationBody(value))
-                    },
-                    onStartAvailability = {
-                        availabilityViewModel.onEvent(AvailabilityEvent.StartAvailabilityAsHost)
-                    },
-                    onStarted = {
-                        backStack.clear()
-                        backStack.add(AvailabilityScreenRoute)
-                    },
-                    actionState = state.actionState,
-                    onConsumeActionState = {
-                        availabilityViewModel.onEvent(AvailabilityEvent.ConsumeActionState)
-                    },
-                )
             }
         }
 

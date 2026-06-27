@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.availability.teamcalendar
+package com.example.ofcapp.screens.teamcalendar
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime

@@ -1,8 +1,9 @@
-package com.example.ofcapp.screens.availability.teamcalendar
+package com.example.ofcapp.screens.teamcalendar
 
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
 import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -156,7 +157,7 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
     }
 
     @Suppress("UNCHECKED_CAST")
-    private fun parseLikes(doc: dev.gitlive.firebase.firestore.DocumentSnapshot): List<String> {
+    private fun parseLikes(doc: DocumentSnapshot): List<String> {
         val listLikes = runCatching { doc.get<List<String>>("likes") }.getOrNull()
         if (listLikes != null) {
             return listLikes.map { it.trim() }.filter { it.isNotBlank() }.distinct()
@@ -175,7 +176,7 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
         return emptyList()
     }
 
-    private fun parseDislikes(doc: dev.gitlive.firebase.firestore.DocumentSnapshot): List<String> {
+    private fun parseDislikes(doc: DocumentSnapshot): List<String> {
         val listDislikes = runCatching { doc.get<List<String>>("dislikes") }.getOrNull()
         if (listDislikes != null) {
             return listDislikes.map { it.trim() }.filter { it.isNotBlank() }.distinct()
@@ -194,13 +195,13 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
     }
 
     private fun readIntField(
-        doc: dev.gitlive.firebase.firestore.DocumentSnapshot,
+        doc: DocumentSnapshot,
         key: String,
         fallback: Int,
     ): Int = readLongField(doc, key, fallback.toLong()).toInt()
 
     private fun readLongField(
-        doc: dev.gitlive.firebase.firestore.DocumentSnapshot,
+        doc: DocumentSnapshot,
         key: String,
         fallback: Long,
     ): Long = runCatching { doc.get<Long>(key) }

@@ -2,7 +2,7 @@ package com.example.ofcapp.application
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
-import androidx.compose.material.icons.filled.Gamepad
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.Icon
@@ -35,16 +35,7 @@ data object PollScreenRoute : AppRoute
 data object PollParticipantSelectionRoute : AppRoute
 
 @Serializable
-data object AvailabilityScreenRoute : AppRoute
-
-@Serializable
-data object AvailabilityDatePickerRoute : AppRoute
-
-@Serializable
-data object AvailabilityTimePickerRoute : AppRoute
-
-@Serializable
-data object AvailabilitySummaryRoute : AppRoute
+data object TeamCalenderScreenRoute : AppRoute
 
 @Serializable
 data object TeamCalendarRoute : AppRoute
@@ -90,10 +81,7 @@ val appNav3Config =
                     subclass(HomeScreenRoute::class, HomeScreenRoute.serializer())
                     subclass(PollScreenRoute::class, PollScreenRoute.serializer())
                     subclass(PollParticipantSelectionRoute::class, PollParticipantSelectionRoute.serializer())
-                    subclass(AvailabilityScreenRoute::class, AvailabilityScreenRoute.serializer())
-                    subclass(AvailabilityDatePickerRoute::class, AvailabilityDatePickerRoute.serializer())
-                    subclass(AvailabilityTimePickerRoute::class, AvailabilityTimePickerRoute.serializer())
-                    subclass(AvailabilitySummaryRoute::class, AvailabilitySummaryRoute.serializer())
+                    subclass(TeamCalenderScreenRoute::class, TeamCalenderScreenRoute.serializer())
                     subclass(TeamCalendarRoute::class, TeamCalendarRoute.serializer())
                     subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
                     subclass(PotdScreenRoute::class, PotdScreenRoute.serializer())
@@ -117,7 +105,7 @@ enum class AppTab(val labelRes: StringResource, val contentDescriptionRes: Strin
         Icon(Icons.Default.Assessment, contentDescription = desc)
     }),
     AVAILABILITY(Res.string.nav_tab_availability, Res.string.a11y_availability, { desc ->
-        Icon(Icons.Default.Gamepad, contentDescription = desc)
+        Icon(Icons.Default.CalendarMonth, contentDescription = desc)
     }),
     OTIS(Res.string.nav_tab_club_stats, Res.string.a11y_ofc, { desc ->
         Icon(Icons.Default.SportsSoccer, contentDescription = desc)

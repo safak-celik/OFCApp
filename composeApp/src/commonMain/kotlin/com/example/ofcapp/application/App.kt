@@ -55,17 +55,14 @@ import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
-import ofcapp.composeapp.generated.resources.availability_title
-import ofcapp.composeapp.generated.resources.date_picker_screen_title
 import ofcapp.composeapp.generated.resources.login_host_password_gate_title
+import ofcapp.composeapp.generated.resources.nav_tab_availability
 import ofcapp.composeapp.generated.resources.poll_participant_selection_title
 import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.potd_participants_title
 import ofcapp.composeapp.generated.resources.potd_title
 import ofcapp.composeapp.generated.resources.settings_title
-import ofcapp.composeapp.generated.resources.summary_screen_voting_availability_title
 import ofcapp.composeapp.generated.resources.summary_title
-import ofcapp.composeapp.generated.resources.timepicker_screen_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -242,7 +239,7 @@ private fun MainTabs(
     val homeBackStack = rememberNavBackStack(appNav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(appNav3Config, SummaryScreenRoute)
     val clubStatsBackStack = rememberNavBackStack(appNav3Config, ClubStatsRoute)
-    val availabilityBackStack = rememberNavBackStack(appNav3Config, AvailabilityScreenRoute)
+    val availabilityBackStack = rememberNavBackStack(appNav3Config, TeamCalendarRoute)
     val profileBackStack = rememberNavBackStack(appNav3Config, ProfileRoute)
 
     val selectedBackStack =
@@ -277,11 +274,8 @@ private fun MainTabs(
             is PlayerRatingsDetailRoute -> currentRoute.playerName
             ClubStatsRoute -> LoginSessionStore.currentClubDisplayName
             is ProClubPlayerDetailRoute -> currentRoute.playerName
-            AvailabilityScreenRoute -> stringResource(Res.string.availability_title)
-            AvailabilityDatePickerRoute -> stringResource(Res.string.date_picker_screen_title)
-            AvailabilityTimePickerRoute -> stringResource(Res.string.timepicker_screen_title)
-            AvailabilitySummaryRoute -> stringResource(Res.string.summary_screen_voting_availability_title)
-            TeamCalendarRoute -> "Team Kalender"
+            TeamCalenderScreenRoute -> stringResource(Res.string.nav_tab_availability)
+            TeamCalendarRoute -> stringResource(Res.string.nav_tab_availability)
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
             ProfileRoute -> stringResource(Res.string.settings_title)
             null -> ""
@@ -292,7 +286,7 @@ private fun MainTabs(
             when (tabIndex) {
                 0 -> HomeScreenRoute
                 1 -> SummaryScreenRoute
-                2 -> AvailabilityScreenRoute
+                2 -> TeamCalendarRoute
                 3 -> ClubStatsRoute
                 4 -> ProfileRoute
                 else -> return
@@ -372,7 +366,6 @@ private fun MainTabs(
                                 loginViewModel = loginViewModel,
                                 pollViewModel = pollViewModel,
                                 potdViewModel = potdViewModel,
-                                availabilityViewModel = availabilityViewModel,
                                 rootPadding = rootPadding,
                                 onNavigateToSummary = { selectedTabIndex = 1 },
                                 settingsScreenViewModel = settingsScreenViewModel,
@@ -392,7 +385,6 @@ private fun MainTabs(
                         2 ->
                             AvailabilityTabNavigation(
                                 backStack = availabilityBackStack,
-                                availabilityViewModel = availabilityViewModel,
                                 rootPadding = rootPadding,
                             )
 

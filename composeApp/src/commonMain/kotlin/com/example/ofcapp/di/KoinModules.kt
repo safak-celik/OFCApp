@@ -8,13 +8,6 @@ import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
-import com.example.ofcapp.screens.availability.teamcalendar.CreateTeamCalendarEventUseCase
-import com.example.ofcapp.screens.availability.teamcalendar.DeleteTeamCalendarEventUseCase
-import com.example.ofcapp.screens.availability.teamcalendar.FirestoreTeamCalendarRepository
-import com.example.ofcapp.screens.availability.teamcalendar.ObserveTeamCalendarEventsUseCase
-import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarRepository
-import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarScreenViewModel
-import com.example.ofcapp.screens.availability.teamcalendar.ToggleTeamCalendarReactionUseCase
 import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
@@ -29,6 +22,13 @@ import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOver
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
+import com.example.ofcapp.screens.teamcalendar.CreateTeamCalendarEventUseCase
+import com.example.ofcapp.screens.teamcalendar.DeleteTeamCalendarEventUseCase
+import com.example.ofcapp.screens.teamcalendar.FirestoreTeamCalendarRepository
+import com.example.ofcapp.screens.teamcalendar.ObserveTeamCalendarEventsUseCase
+import com.example.ofcapp.screens.teamcalendar.TeamCalendarRepository
+import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreenViewModel
+import com.example.ofcapp.screens.teamcalendar.ToggleTeamCalendarReactionUseCase
 import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.usecases.AvailabilityRepository
 import com.example.ofcapp.usecases.EndAvailabilityAsHostUseCase
@@ -136,13 +136,9 @@ val appModule: Module =
         }
         factory {
             AvailabilityViewModel(
-                startAvailabilityAsHostUseCase = get(),
-                submitAvailabilityVoteUseCase = get(),
                 observeAvailabilityStateUseCase = get(),
-                endAvailabilityAsHostUseCase = get(),
                 hasUserVotedAvailabilityUseCase = get(),
                 loadCurrentUserAvailabilityVoteUseCase = get(),
-                isCurrentUserHostAvailabilityUseCase = get(),
             )
         }
         factory {

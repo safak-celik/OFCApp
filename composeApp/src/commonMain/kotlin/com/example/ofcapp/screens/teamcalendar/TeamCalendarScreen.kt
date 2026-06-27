@@ -1,4 +1,4 @@
-package com.example.ofcapp.screens.availability.teamcalendar
+package com.example.ofcapp.screens.teamcalendar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,7 +63,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.screens.availability.components.ScrollableTimePicker
+import com.example.ofcapp.screens.teamcalendar.components.ScrollableTimePicker
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.isAppInDarkTheme

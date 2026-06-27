@@ -9,7 +9,7 @@
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_summary">Summary</string>
     <string name="nav_tab_club_stats">Club Stats</string>
-    <string name="nav_tab_availability">Spieltag</string>
+    <string name="nav_tab_availability">Calender</string>
 
     <!-- Common -->
     <string name="common_all">Alle</string>
@@ -93,36 +93,6 @@
     <string name="potd_vote_instruction">Wähle den besten Spieler des Tages.</string>
     <string name="potd_vote_submit_loading">Speichere...</string>
     <string name="potd_vote_submit_button">Stimme abgeben</string>
-
-    <!-- Availability -->
-    <string name="availability_title">Treffpunkt</string>
-    <string name="availability_host_title">Starte eine Team-interne Verfügbarkeits-Umfrage.</string>
-    <string name="availability_host_hint">Sobald du die Umfrage startest, erhalten alle Teammitglieder automatisch eine Push-Benachrichtigung. So werden sie direkt informiert und können ihre Verfügbarkeit umgehend eintragen.</string>
-    <string name="availability_host_start_prepare">Umfrage vorbereiten</string>
-    <string name="availability_notification_body_label">Nachricht</string>
-    <string name="availability_notification_optional_hint">Falls gewünscht, kannst du deiner Umfrage eine persönliche Nachricht hinzufügen.</string>
-    <string name="availability_schedule_title">Vereinbare für folgenden Zeitpunkt eine Umfrage</string>
-    <string name="availability_start_poll">Umfrage starten</string>
-    <string name="availability_date_picker_title">Wähle ein Datum</string>
-    <string name="availability_date_next_button">Weiter</string>
-    <string name="availability_time_summary_button">Zur Zusammenfassung</string>
-    <string name="timepicker_screen_title">Uhrzeit</string>
-    <string name="date_picker_screen_title">Datum</string>
-    <string name="summary_screen_voting_availability_title">Zusammenfassung</string>
-    <string name="availability_join">Hast du Lust zu zocken?</string>
-    <string name="availability_submit_yes">Ja</string>
-    <string name="availability_submit_no">Nein</string>
-    <string name="availability_submit_vote">Stimme abgeben</string>
-    <string name="availability_voted_yes">Du hast zugesagt!</string>
-    <string name="availability_voted_no">Du hast abgesagt</string>
-    <string name="availability_results">Spielerteilnahme %1$s:</string>
-    <string name="availability_yes_players">Zugesagt:</string>
-    <string name="availability_no_players">Abgesagt:</string>
-    <string name="availability_pending_players">Noch nicht abgestimmt:</string>
-    <string name="availability_no_pending_votes">Alle ausgewählten Spieler haben bereits abgestimmt.</string>
-    <string name="availability_no_active">Noch kein Spieltag vereinbart.</string>
-    <string name="availability_no_active_desc">Hier ist noch nichts geplant. Der Host muss eine Abstimmung starten, um einen Termin für den nächsten Spieltag zu finden.</string>
-    <string name="availability_end_as_host">Umfrage beenden</string>
 
     <!-- Summary -->
     <string name="summary_title">Bewertungsübersicht</string>
