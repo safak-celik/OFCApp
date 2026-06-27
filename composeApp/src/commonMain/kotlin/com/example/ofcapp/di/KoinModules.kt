@@ -17,6 +17,7 @@ import com.example.ofcapp.screens.home.HomeViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.screens.settings.SettingsScreenViewModel
 import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.screens.summary.SummaryViewModel
@@ -210,4 +211,6 @@ val appModule: Module =
         factory { AppTourViewModel(settings = get()) }
         factory { PrivacyConsentViewModel(settings = get()) }
         factory { SettingsScreenViewModel(settings = get()) }
+        // What's New after Update
+        factory { NewInTheAppViewModel(settings = get()) }
     }

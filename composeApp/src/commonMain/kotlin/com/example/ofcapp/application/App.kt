@@ -41,6 +41,9 @@ import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.screens.whatsnew.NewInTheAppEvent
+import com.example.ofcapp.screens.whatsnew.NewInTheAppScreen
+import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.screens.settings.ProfileThemeMode
 import com.example.ofcapp.screens.settings.SettingsScreenViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
@@ -120,6 +123,8 @@ private fun AppMainContent(
     val tourState = tourViewModel.state
     val privacyConsentViewModel: PrivacyConsentViewModel = rememberKoinGet()
     val privacyConsentState = privacyConsentViewModel.state
+    val whatsNewViewModel: NewInTheAppViewModel = rememberKoinGet()
+    val whatsNewState = whatsNewViewModel.state
 
     val loginViewModel: LoginViewModel = rememberKoinGet()
     val loginState = loginViewModel.state
@@ -162,6 +167,16 @@ private fun AppMainContent(
         }
 
         else -> {
+            // "What's New" einmalig nach einem Update anzeigen – vor den MainTabs.
+            if (whatsNewState.shouldShow) {
+                AppScreenContainer {
+                    NewInTheAppScreen(
+                        onDismiss = { whatsNewViewModel.onEvent(NewInTheAppEvent.DismissWhatsNew) },
+                    )
+                }
+                return
+            }
+
             MainTabs(
                 loginViewModel = loginViewModel,
                 openAvailabilitySignal = openAvailabilitySignal,
