@@ -227,7 +227,8 @@ service cloud.firestore {
                     && request.resource.data.month is number
                     && request.resource.data.day is number
                     && request.resource.data.hour is number
-                    && request.resource.data.minute is number;
+                    && request.resource.data.minute is number
+                    && request.resource.data.likes is list;
 
                 // Jedes Club-Mitglied darf Reaktionen (likes) updaten
                 allow update: if isClubMember(clubId)

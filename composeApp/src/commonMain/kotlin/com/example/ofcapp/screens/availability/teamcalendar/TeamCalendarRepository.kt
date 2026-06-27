@@ -24,8 +24,7 @@ data class TeamCalendarEventDocument(
     val minute: Int,
     val createdByUserId: String,
     val createdAt: Long,
-    // key = userId, value = userName
-    val likes: Map<String, String>,
+    val likes: List<String>,
 )
 
 // ─── Repository interface ─────────────────────────────────────────────────────
@@ -70,7 +69,7 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
                         minute = readIntField(doc, "minute", 0),
                         createdByUserId = runCatching { doc.get<String>("createdByUserId") }.getOrDefault(""),
                         createdAt = readLongField(doc, "createdAt", 0L),
-                        likes = parseLikeMap(runCatching { doc.get<Map<String, Any>>("likes") }.getOrNull()),
+                        likes = parseLikes(doc),
                     )
                 }
             }
@@ -95,7 +94,7 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
                 "minute" to minute,
                 "createdByUserId" to playerName,
                 "createdAt" to nowMs,
-                "likes" to mapOf(playerName to playerName),
+                "likes" to listOf(playerName),
             ),
         )
     }
@@ -119,14 +118,12 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
         val doc = eventsCollection.document(eventId).get()
         require(doc.exists) { "Event nicht gefunden." }
 
-        val likes = parseLikeMap(runCatching { doc.get<Map<String, Any>>("likes") }.getOrDefault(emptyMap())).toMutableMap()
-        if (likes.containsKey(playerName)) likes.remove(playerName) else likes[playerName] = playerName
+        val likes = parseLikes(doc).toMutableSet()
+        if (likes.contains(playerName)) likes.remove(playerName) else likes.add(playerName)
 
-        eventsCollection.document(eventId).update(
-            mapOf(
-                "likes" to likes,
-            ),
-        )
+        eventsCollection.document(eventId).updateFields {
+            "likes" to likes.toList()
+        }
     }
 
     // ─── Helpers ─────────────────────────────────────────────────────────────
@@ -137,12 +134,23 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
     }
 
     @Suppress("UNCHECKED_CAST")
-    private fun parseLikeMap(raw: Map<String, Any>?): Map<String, String> {
-        if (raw == null) return emptyMap()
-        return raw.mapNotNull { (k, v) ->
-            val value = v as? String
-            if (k.isBlank() || value.isNullOrBlank()) null else k to value
-        }.toMap()
+    private fun parseLikes(doc: dev.gitlive.firebase.firestore.DocumentSnapshot): List<String> {
+        val listLikes = runCatching { doc.get<List<String>>("likes") }.getOrNull()
+        if (listLikes != null) {
+            return listLikes.map { it.trim() }.filter { it.isNotBlank() }.distinct()
+        }
+
+        // Backward compatibility for older docs where likes were stored as map
+        val mapLikes = runCatching { doc.get<Map<String, Any>>("likes") }.getOrNull()
+        if (mapLikes != null) {
+            return mapLikes.values
+                .mapNotNull { it as? String }
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+                .distinct()
+        }
+
+        return emptyList()
     }
 
     private fun readIntField(
@@ -196,6 +204,6 @@ fun TeamCalendarEventDocument.toUiModel(): CalendarEventUiModel = CalendarEventU
     date = LocalDate(year, month, day),
     time = LocalTime(hour, minute),
     createdByUserId = createdByUserId,
-    likes = likes.map { (userId, userName) -> CalendarEventParticipantUiModel(userId, userName) },
+    likes = likes.map { name -> CalendarEventParticipantUiModel(name, name) },
     dislikes = emptyList(),
 )
