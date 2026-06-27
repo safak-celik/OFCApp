@@ -1,8 +1,9 @@
 package com.example.ofcapp.screens.whatsnew
 
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.onboarding_1_0
-import ofcapp.composeapp.generated.resources.onboarding_2_0
+import ofcapp.composeapp.generated.resources.v2_1_team_calender_1
+import ofcapp.composeapp.generated.resources.v2_1_team_calender_2
+import ofcapp.composeapp.generated.resources.v2_1_team_calender_3
 
 /**
  * Hardcoded Release-Notes pro App-Version.
@@ -25,37 +26,29 @@ object WhatsNewReleaseNotes {
 
     fun getPagesForVersion(version: String): List<NewFeaturePageUiModel>? = when (version) {
         // ----------------------------------------------------------------
-        // Version 2.0.6
+        // Version 2.1.0
         // ----------------------------------------------------------------
-        "2.0.6" ->
+        "2.1.0" ->
             listOf(
                 NewFeaturePageUiModel(
-                    images = listOf(
-                        Res.drawable.onboarding_2_0,
-                    ),
-                    title = "Willkommen bei Version 2.0.6 🎉",
-                    description =
-                    "Wir haben fleißig gearbeitet und einige coole neue Funktionen für dich.",
+                    title = "Version 2.1.0 ist da! 🎉",
+                    description = "Wir haben fleißig an deiner App geschraubt und das Erlebnis für dein Team massiv verbessert."
                 ),
                 NewFeaturePageUiModel(
-                    images = listOf(
-                        Res.drawable.onboarding_1_0,
-                    ),
-                    title = "Verbesserte Statistiken",
-                    description =
-                    "Deine Spieler-Statistiken sind jetzt noch detaillierter – " +
-                        "verfolge Trends und Entwicklungen auf einen Blick.",
+                    images = listOf(Res.drawable.v2_1_team_calender_1),
+                    title = "Alles im Blick: Team-Kalender",
+                    description = "Nie wieder den Überblick verlieren! Finde alle Trainings, Matches und Turniere deines Teams übersichtlich in einem neuen Kalender-Tab."
                 ),
                 NewFeaturePageUiModel(
-                    images = listOf(
-                        Res.drawable.onboarding_1_0,
-                    ),
-
-                    title = "Schnellere Push-Benachrichtigungen",
-                    description =
-                    "Availability-Benachrichtigungen kommen jetzt noch schneller an " +
-                        "und öffnen direkt den richtigen Tab.",
+                    images = listOf(Res.drawable.v2_1_team_calender_2),
+                    title = "Events spielend leicht erstellen",
+                    description = "Ob Training oder großes Match: Erstelle neue Team-Events mit nur wenigen Klicks und warte bis deine Team Kollegen abgestimmt haben."
                 ),
+                NewFeaturePageUiModel(
+                    images = listOf(Res.drawable.v2_1_team_calender_3),
+                    title = "Mit einem Klick dabei",
+                    description = "Zeige deinem Team sofort, ob du am Start bist! Mit dem neuen Daumen-hoch/Daumen-runter System ist deine Zu- oder Absage in Sekunden erledigt."
+                )
             )
 
         // ----------------------------------------------------------------

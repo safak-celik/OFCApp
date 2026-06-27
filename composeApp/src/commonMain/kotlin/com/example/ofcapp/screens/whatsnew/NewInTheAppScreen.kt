@@ -87,6 +87,7 @@ internal fun NewInTheAppScreenContent(
 
             // Punkt-Indikator (nur anzeigen, wenn mehr als eine Seite)
             if (state.pages.size > 1) {
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                 PagerDotIndicator(
                     pagerState = pagerState,
                     pageCount = state.pages.size,
