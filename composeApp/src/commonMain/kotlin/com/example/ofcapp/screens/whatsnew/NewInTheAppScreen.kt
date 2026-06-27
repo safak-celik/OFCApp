@@ -56,18 +56,18 @@ internal fun NewInTheAppScreenContent(
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
+            Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             // Pager mit den Feature-Seiten
             HorizontalPager(
                 state = pagerState,
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
             ) { pageIndex ->
                 val isLastPage = pageIndex == state.pages.lastIndex
                 NewFeaturePageContent(
@@ -119,7 +119,7 @@ private fun NewFeaturePageContent(
         if (page.images != null) {
             TourPageImages(
                 images = page.images,
-                modifier = Modifier.fillMaxSize(0.6f)
+                modifier = Modifier.fillMaxSize(0.6f),
             )
         } else {
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
@@ -150,6 +150,3 @@ private fun NewFeaturePageContent(
         )
     }
 }
-
-
-

@@ -9,11 +9,7 @@ import com.example.ofcapp.base.BaseViewState
  * @param currentVersion Die aktuelle App-Version, für die Release-Notes geladen wurden.
  * @param pages          Die anzuzeigenden Feature-Seiten.
  */
-data class NewInTheAppViewState(
-    val shouldShow: Boolean,
-    val currentVersion: String,
-    val pages: List<NewFeaturePageUiModel>,
-) : BaseViewState {
+data class NewInTheAppViewState(val shouldShow: Boolean, val currentVersion: String, val pages: List<NewFeaturePageUiModel>) : BaseViewState {
     companion object {
         /** Initialer Hidden-State – der Screen ist standardmäßig nicht sichtbar. */
         val hidden =
@@ -24,4 +20,3 @@ data class NewInTheAppViewState(
             )
     }
 }
-

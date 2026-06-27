@@ -28,6 +28,8 @@ import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.availability.screens.DatePickerScreen
 import com.example.ofcapp.screens.availability.screens.SummaryScreenVoting
 import com.example.ofcapp.screens.availability.screens.TimepickerScreen
+import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarScreen
+import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarViewModel
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
@@ -123,7 +125,13 @@ fun HomeTabNavigation(
             entry<AvailabilityScreenRoute> {
                 AvailabilityScreen(
                     viewModel = availabilityViewModel,
+                    onNavigateToTeamCalendar = { backStack.add(TeamCalendarRoute) },
                 )
+            }
+
+            entry<TeamCalendarRoute> {
+                val teamCalendarViewModel: TeamCalendarViewModel = rememberKoinGet()
+                TeamCalendarScreen(viewModel = teamCalendarViewModel)
             }
 
             entry<PollScreenRoute> {
@@ -379,7 +387,15 @@ fun AvailabilityTabNavigation(
                     onNavigateToStartSetup = {
                         backStack.add(AvailabilityDatePickerRoute)
                     },
+                    onNavigateToTeamCalendar = {
+                        backStack.add(TeamCalendarRoute)
+                    },
                 )
+            }
+
+            entry<TeamCalendarRoute> {
+                val teamCalendarViewModel: TeamCalendarViewModel = rememberKoinGet()
+                TeamCalendarScreen(viewModel = teamCalendarViewModel)
             }
 
             entry<AvailabilityDatePickerRoute> {

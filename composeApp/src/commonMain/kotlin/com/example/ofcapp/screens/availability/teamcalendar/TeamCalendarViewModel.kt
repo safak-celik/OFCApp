@@ -1,0 +1,319 @@
+package com.example.ofcapp.screens.availability.teamcalendar
+
+import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.usecases.AvailabilitySession
+import com.example.ofcapp.usecases.IsCurrentUserHostAvailabilityUseCase
+import com.example.ofcapp.usecases.ObserveAvailabilityStateUseCase
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+class TeamCalendarViewModel(
+    private val observeAvailabilityStateUseCase: ObserveAvailabilityStateUseCase,
+    private val isCurrentUserHostAvailabilityUseCase: IsCurrentUserHostAvailabilityUseCase,
+) : BaseViewModel<TeamCalendarViewState, TeamCalendarEvent>(
+    initialState = TeamCalendarViewState(),
+) {
+    private var observeEventsJob: Job? = null
+
+    init {
+        onEvent(TeamCalendarEvent.Initialize)
+    }
+
+    override fun onEvent(event: TeamCalendarEvent) {
+        when (event) {
+            TeamCalendarEvent.Initialize -> {
+                resolveHostStatus()
+                observeCalendarEvents()
+            }
+
+            TeamCalendarEvent.Refresh -> observeCalendarEvents()
+
+            is TeamCalendarEvent.SelectDate -> {
+                updateState {
+                    if (event.date == selectedDate) {
+                        // zweiter Klick → Datum abwählen und Liste einklappen
+                        copy(
+                            selectedDate = null,
+                            selectedDayEvents = emptyList(),
+                        )
+                    } else {
+                        copy(
+                            selectedDate = event.date,
+                            selectedDayEvents = allEvents.filter { it.date == event.date },
+                        )
+                    }
+                }
+            }
+
+            TeamCalendarEvent.OpenCreateEventDialog -> {
+                updateState {
+                    val defaultType = allowedCreateEventTypes.firstOrNull() ?: CalendarEventType.TRAINING
+                    copy(
+                        isCreateDialogOpen = true,
+                        createDraft = createDraft.copy(type = defaultType),
+                    )
+                }
+            }
+
+            TeamCalendarEvent.DismissCreateEventDialog -> {
+                updateState { copy(isCreateDialogOpen = false) }
+            }
+
+            is TeamCalendarEvent.SetDraftType -> {
+                updateState {
+                    val safeType = if (event.type in allowedCreateEventTypes) event.type else createDraft.type
+                    copy(createDraft = createDraft.copy(type = safeType))
+                }
+            }
+
+            is TeamCalendarEvent.SetDraftHour -> {
+                updateState { copy(createDraft = createDraft.copy(hour = event.hour.coerceIn(0, 23))) }
+            }
+
+            is TeamCalendarEvent.SetDraftMinute -> {
+                updateState { copy(createDraft = createDraft.copy(minute = event.minute.coerceIn(0, 59))) }
+            }
+
+            TeamCalendarEvent.CreateEventForSelectedDate -> {
+                createEventForSelectedDate()
+            }
+
+            is TeamCalendarEvent.ToggleLike -> {
+                toggleReaction(event.eventId, TeamReactionType.LIKE)
+            }
+
+            is TeamCalendarEvent.ToggleDislike -> {
+                toggleReaction(event.eventId, TeamReactionType.DISLIKE)
+            }
+
+            is TeamCalendarEvent.ShowParticipants -> {
+                showParticipants(event.eventId, event.reaction)
+            }
+
+            TeamCalendarEvent.DismissParticipantsDialog -> {
+                updateState {
+                    copy(
+                        participantsDialogTitle = null,
+                        participantsDialogNames = emptyList(),
+                    )
+                }
+            }
+
+            TeamCalendarEvent.ConsumeError -> {
+                updateState { copy(errorMessage = null) }
+            }
+        }
+    }
+
+    private fun observeCalendarEvents() {
+        observeEventsJob?.cancel()
+        observeEventsJob =
+            viewModelScope.launch {
+                observeAvailabilityStateUseCase().collect { result ->
+                    result
+                        .onSuccess { session ->
+                            val events = mapAvailabilityToCalendarEvents(session)
+                            updateState {
+                                val merged = mergeEvents(customEvents, events)
+                                copy(
+                                    availabilityEvents = events,
+                                    allEvents = merged,
+                                    selectedDayEvents = merged.filter { it.date == selectedDate },
+                                    isLoading = false,
+                                    errorMessage = null,
+                                )
+                            }
+                        }
+                        .onFailure { throwable ->
+                            updateState {
+                                copy(
+                                    isLoading = false,
+                                    errorMessage = throwable.message ?: "Kalenderdaten konnten nicht geladen werden.",
+                                )
+                            }
+                        }
+                }
+            }
+    }
+
+    private fun resolveHostStatus() {
+        viewModelScope.launch {
+            isCurrentUserHostAvailabilityUseCase()
+                .onSuccess { isHost ->
+                    updateState {
+                        copy(
+                            isCurrentUserHost = isHost,
+                            isHostStatusResolved = true,
+                            allowedCreateEventTypes = allowedEventTypes(isHost),
+                        )
+                    }
+                }
+                .onFailure {
+                    updateState {
+                        copy(
+                            isCurrentUserHost = false,
+                            isHostStatusResolved = true,
+                            allowedCreateEventTypes = allowedEventTypes(false),
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun mapAvailabilityToCalendarEvents(session: AvailabilitySession): List<CalendarEventUiModel> {
+        if (!session.isActive || session.roundId.isBlank()) return emptyList()
+
+        val eventDate = Instant.fromEpochMilliseconds(session.scheduledDateMillis)
+            .toLocalDateTime(TimeZone.currentSystemDefault())
+            .date
+
+        val likes =
+            session.votes
+                .filter { it.willPlay }
+                .map { vote -> CalendarEventParticipantUiModel(userId = vote.voterId, userName = vote.playerName) }
+
+        val dislikes =
+            session.votes
+                .filterNot { it.willPlay }
+                .map { vote -> CalendarEventParticipantUiModel(userId = vote.voterId, userName = vote.playerName) }
+
+        return listOf(
+            CalendarEventUiModel(
+                id = "availability_${session.roundId}",
+                type = CalendarEventType.TRAINING,
+                date = eventDate,
+                time = LocalTime(session.scheduledHour, session.scheduledMinute),
+                likes = likes,
+                dislikes = dislikes,
+            ),
+        )
+    }
+
+    private fun createEventForSelectedDate() {
+        val playerName = LoginSessionStore.currentPlayerName.ifBlank { "Unbekannt" }
+        val player = CalendarEventParticipantUiModel(userId = playerName, userName = playerName)
+
+        updateState {
+            val targetDate = selectedDate ?: return@updateState this
+            val createdEvent =
+                CalendarEventUiModel(
+                    id = "custom_${Clock.System.now().toEpochMilliseconds()}",
+                    type = createDraft.type,
+                    date = targetDate,
+                    time = LocalTime(hour = createDraft.hour, minute = createDraft.minute),
+                    likes = listOf(player),
+                    dislikes = emptyList(),
+                )
+            val updatedCustomEvents = (customEvents + createdEvent).sortedWith(compareBy({ it.date }, { it.time }, { it.id }))
+            val merged = mergeEvents(updatedCustomEvents, availabilityEvents)
+            copy(
+                customEvents = updatedCustomEvents,
+                allEvents = merged,
+                selectedDayEvents = merged.filter { it.date == targetDate },
+                isCreateDialogOpen = false,
+            )
+        }
+    }
+
+    private fun toggleReaction(
+        eventId: String,
+        reaction: TeamReactionType,
+    ) {
+        val playerName = LoginSessionStore.currentPlayerName.ifBlank { "Unbekannt" }
+        val actor = CalendarEventParticipantUiModel(userId = playerName, userName = playerName)
+
+        updateState {
+            val updatedCustomEvents =
+                customEvents.map { event ->
+                    if (event.id != eventId) return@map event
+                    when (reaction) {
+                        TeamReactionType.LIKE -> event.copy(
+                            likes = event.likes.toggle(actor),
+                            dislikes = event.dislikes.remove(actor),
+                        )
+
+                        TeamReactionType.DISLIKE -> event.copy(
+                            likes = event.likes.remove(actor),
+                            dislikes = event.dislikes.toggle(actor),
+                        )
+                    }
+                }
+
+            val updatedAvailabilityEvents =
+                availabilityEvents.map { event ->
+                    if (event.id != eventId) return@map event
+                    when (reaction) {
+                        TeamReactionType.LIKE -> event.copy(
+                            likes = event.likes.toggle(actor),
+                            dislikes = event.dislikes.remove(actor),
+                        )
+
+                        TeamReactionType.DISLIKE -> event.copy(
+                            likes = event.likes.remove(actor),
+                            dislikes = event.dislikes.toggle(actor),
+                        )
+                    }
+                }
+
+            val merged = mergeEvents(updatedCustomEvents, updatedAvailabilityEvents)
+            copy(
+                customEvents = updatedCustomEvents,
+                availabilityEvents = updatedAvailabilityEvents,
+                allEvents = merged,
+                selectedDayEvents = merged.filter { it.date == selectedDate },
+            )
+        }
+    }
+
+    private fun showParticipants(
+        eventId: String,
+        reaction: TeamReactionType,
+    ) {
+        updateState {
+            val event = allEvents.firstOrNull { it.id == eventId }
+            val names =
+                when (reaction) {
+                    TeamReactionType.LIKE -> event?.likes.orEmpty().map { it.userName }
+                    TeamReactionType.DISLIKE -> event?.dislikes.orEmpty().map { it.userName }
+                }
+            val title =
+                when (reaction) {
+                    TeamReactionType.LIKE -> "Zusagen"
+                    TeamReactionType.DISLIKE -> "Absagen"
+                }
+            copy(
+                participantsDialogTitle = title,
+                participantsDialogNames = names,
+            )
+        }
+    }
+}
+
+private fun allowedEventTypes(isHost: Boolean): List<CalendarEventType> = if (isHost) {
+    CalendarEventType.entries
+} else {
+    CalendarEventType.entries.filterNot { it == CalendarEventType.STREAM }
+}
+
+private fun mergeEvents(
+    customEvents: List<CalendarEventUiModel>,
+    availabilityEvents: List<CalendarEventUiModel>,
+): List<CalendarEventUiModel> = (customEvents + availabilityEvents)
+    .sortedWith(compareBy<CalendarEventUiModel>({ it.date }, { it.time }, { it.id }))
+
+private fun List<CalendarEventParticipantUiModel>.toggle(actor: CalendarEventParticipantUiModel): List<CalendarEventParticipantUiModel> =
+    if (any { it.userId == actor.userId }) {
+        filterNot { it.userId == actor.userId }
+    } else {
+        this + actor
+    }
+
+private fun List<CalendarEventParticipantUiModel>.remove(actor: CalendarEventParticipantUiModel): List<CalendarEventParticipantUiModel> =
+    filterNot { it.userId == actor.userId }

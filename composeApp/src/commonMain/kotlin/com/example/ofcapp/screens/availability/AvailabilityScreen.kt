@@ -59,6 +59,7 @@ private const val HOST_START_EXIT_DURATION_MS = 650L
 fun AvailabilityScreen(
     viewModel: AvailabilityViewModel,
     onNavigateToStartSetup: () -> Unit = {},
+    onNavigateToTeamCalendar: () -> Unit = {},
 ) {
     TrackScreenView(AnalyticsScreen.AVAILABILITY)
 
@@ -121,7 +122,7 @@ fun AvailabilityScreen(
             }
 
             !state.votingStatus.isAvailabilityActive && !state.isCurrentUserHost -> {
-                NoAvailabilityScreenComponent()
+                NoAvailabilityScreenComponent(onNavigateToTeamCalendar = onNavigateToTeamCalendar)
             }
 
             else -> {
@@ -131,6 +132,15 @@ fun AvailabilityScreen(
                         .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                 ) {
+                    item {
+                        SecondaryButton(
+                            modifier = Modifier.fillMaxWidth(),
+                            text = "Team Kalender",
+                            onClick = onNavigateToTeamCalendar,
+                            enabled = true,
+                        )
+                    }
+
                     if (renderHostStartCard) {
                         item {
                             Column(modifier = Modifier.fillMaxSize()) {
@@ -199,7 +209,7 @@ fun AvailabilityScreen(
 }
 
 @Composable
-fun NoAvailabilityScreenComponent() {
+fun NoAvailabilityScreenComponent(onNavigateToTeamCalendar: () -> Unit = {}) {
     Column(
         modifier = Modifier.fillMaxSize().padding(bottom = LocalFloatingBottomBarInset.current),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -223,6 +233,13 @@ fun NoAvailabilityScreenComponent() {
             text = stringResource(Res.string.availability_no_active_desc),
             style = AppTextStyles.bodyMedium(),
             textAlign = TextAlign.Center,
+        )
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
+        SecondaryButton(
+            modifier = Modifier.fillMaxWidth(),
+            text = "Team Kalender",
+            onClick = onNavigateToTeamCalendar,
+            enabled = true,
         )
         Spacer(modifier = Modifier.weight(1f))
     }

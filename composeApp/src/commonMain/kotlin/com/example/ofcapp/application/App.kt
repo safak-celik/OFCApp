@@ -41,12 +41,12 @@ import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.screens.whatsnew.NewInTheAppEvent
-import com.example.ofcapp.screens.whatsnew.NewInTheAppScreen
-import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.screens.settings.ProfileThemeMode
 import com.example.ofcapp.screens.settings.SettingsScreenViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
+import com.example.ofcapp.screens.whatsnew.NewInTheAppEvent
+import com.example.ofcapp.screens.whatsnew.NewInTheAppScreen
+import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.utils.AppTheme
 import com.example.ofcapp.utils.SyncSystemBarAppearance
 import com.example.ofcapp.utils.rememberKoinGet
@@ -281,6 +281,7 @@ private fun MainTabs(
             AvailabilityDatePickerRoute -> stringResource(Res.string.date_picker_screen_title)
             AvailabilityTimePickerRoute -> stringResource(Res.string.timepicker_screen_title)
             AvailabilitySummaryRoute -> stringResource(Res.string.summary_screen_voting_availability_title)
+            TeamCalendarRoute -> "Team Kalender"
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
             ProfileRoute -> stringResource(Res.string.settings_title)
             null -> ""

@@ -47,6 +47,9 @@ data object AvailabilityTimePickerRoute : AppRoute
 data object AvailabilitySummaryRoute : AppRoute
 
 @Serializable
+data object TeamCalendarRoute : AppRoute
+
+@Serializable
 data object SurveyScreenRoute : AppRoute
 
 @Serializable
@@ -91,6 +94,7 @@ val appNav3Config =
                     subclass(AvailabilityDatePickerRoute::class, AvailabilityDatePickerRoute.serializer())
                     subclass(AvailabilityTimePickerRoute::class, AvailabilityTimePickerRoute.serializer())
                     subclass(AvailabilitySummaryRoute::class, AvailabilitySummaryRoute.serializer())
+                    subclass(TeamCalendarRoute::class, TeamCalendarRoute.serializer())
                     subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
                     subclass(PotdScreenRoute::class, PotdScreenRoute.serializer())
                     subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())

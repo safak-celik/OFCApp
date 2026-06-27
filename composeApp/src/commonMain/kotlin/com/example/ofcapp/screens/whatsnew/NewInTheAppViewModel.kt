@@ -26,11 +26,10 @@ import com.russhwolf.settings.Settings
  *  - iOS      → NSUserDefaults
  *  - Desktop  → Java Preferences API
  */
-class NewInTheAppViewModel(
-    private val settings: Settings,
-) : BaseViewModel<NewInTheAppViewState, NewInTheAppEvent>(
-    initialState = buildInitialState(settings),
-) {
+class NewInTheAppViewModel(private val settings: Settings) :
+    BaseViewModel<NewInTheAppViewState, NewInTheAppEvent>(
+        initialState = buildInitialState(settings),
+    ) {
 
     override fun onEvent(event: NewInTheAppEvent) {
         when (event) {
@@ -75,4 +74,3 @@ class NewInTheAppViewModel(
         }
     }
 }
-

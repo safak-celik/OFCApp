@@ -8,6 +8,7 @@ import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
+import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarViewModel
 import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
@@ -17,12 +18,12 @@ import com.example.ofcapp.screens.home.HomeViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.screens.settings.SettingsScreenViewModel
 import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
+import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.usecases.AvailabilityRepository
 import com.example.ofcapp.usecases.EndAvailabilityAsHostUseCase
 import com.example.ofcapp.usecases.EndPollUseCase
@@ -128,6 +129,12 @@ val appModule: Module =
                 endAvailabilityAsHostUseCase = get(),
                 hasUserVotedAvailabilityUseCase = get(),
                 loadCurrentUserAvailabilityVoteUseCase = get(),
+                isCurrentUserHostAvailabilityUseCase = get(),
+            )
+        }
+        factory {
+            TeamCalendarViewModel(
+                observeAvailabilityStateUseCase = get(),
                 isCurrentUserHostAvailabilityUseCase = get(),
             )
         }
