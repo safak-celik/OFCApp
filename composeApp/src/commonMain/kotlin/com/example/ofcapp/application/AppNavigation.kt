@@ -104,7 +104,7 @@ enum class AppTab(val labelRes: StringResource, val contentDescriptionRes: Strin
     SUMMARY(Res.string.nav_tab_summary, Res.string.a11y_summary, { desc ->
         Icon(Icons.Default.Assessment, contentDescription = desc)
     }),
-    AVAILABILITY(Res.string.nav_tab_availability, Res.string.a11y_availability, { desc ->
+    TEAM_CALENDER(Res.string.nav_tab_availability, Res.string.a11y_availability, { desc ->
         Icon(Icons.Default.CalendarMonth, contentDescription = desc)
     }),
     OTIS(Res.string.nav_tab_club_stats, Res.string.a11y_ofc, { desc ->
