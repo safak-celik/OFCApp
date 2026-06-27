@@ -1,0 +1,709 @@
+package com.example.ofcapp.screens.teamcalendar
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChevronLeft
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.ThumbDown
+import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.outlined.ThumbUp
+import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.screens.teamcalendar.components.ScrollableTimePicker
+import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.isAppInDarkTheme
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
+import kotlinx.datetime.number
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.agree
+import ofcapp.composeapp.generated.resources.button_cancel
+import ofcapp.composeapp.generated.resources.button_close
+import ofcapp.composeapp.generated.resources.button_create
+import ofcapp.composeapp.generated.resources.choose_time_label
+import ofcapp.composeapp.generated.resources.create_team_event
+import ofcapp.composeapp.generated.resources.delete_entry
+import ofcapp.composeapp.generated.resources.disagree
+import ofcapp.composeapp.generated.resources.event_add
+import ofcapp.composeapp.generated.resources.event_type_friendly_match
+import ofcapp.composeapp.generated.resources.event_type_label
+import ofcapp.composeapp.generated.resources.event_type_league_match
+import ofcapp.composeapp.generated.resources.event_type_play_offs
+import ofcapp.composeapp.generated.resources.event_type_stream
+import ofcapp.composeapp.generated.resources.event_type_tournament
+import ofcapp.composeapp.generated.resources.event_type_training
+import ofcapp.composeapp.generated.resources.events_on
+import ofcapp.composeapp.generated.resources.month_april
+import ofcapp.composeapp.generated.resources.month_august
+import ofcapp.composeapp.generated.resources.month_december
+import ofcapp.composeapp.generated.resources.month_february
+import ofcapp.composeapp.generated.resources.month_january
+import ofcapp.composeapp.generated.resources.month_july
+import ofcapp.composeapp.generated.resources.month_june
+import ofcapp.composeapp.generated.resources.month_march
+import ofcapp.composeapp.generated.resources.month_may
+import ofcapp.composeapp.generated.resources.month_november
+import ofcapp.composeapp.generated.resources.month_october
+import ofcapp.composeapp.generated.resources.month_september
+import ofcapp.composeapp.generated.resources.next_month
+import ofcapp.composeapp.generated.resources.no_entries
+import ofcapp.composeapp.generated.resources.previous_month
+import ofcapp.composeapp.generated.resources.time_prefix
+import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
+    val state = viewModel.state
+    val isCreateEnabled = state.selectedDate != null
+    val currentUserId = LoginSessionStore.currentPlayerName
+    val spacing = DimensionsImplementation.spacing
+    val today = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date }
+    val maxSelectableDate = remember(today) {
+        today
+            .atStartOfDayIn(TimeZone.UTC)
+            .plus(DatePeriod(months = 6), TimeZone.UTC)
+            .toLocalDateTime(TimeZone.UTC)
+            .date
+    }
+    val minMonthStart = remember(today) { LocalDate(today.year, today.month, 1) }
+    val maxMonthStart = remember(maxSelectableDate) { LocalDate(maxSelectableDate.year, maxSelectableDate.month, 1) }
+    var visibleMonthStart by remember {
+        mutableStateOf(LocalDate(today.year, today.month, 1))
+    }
+
+    val eventDates = remember(state.allEvents) { state.allEvents.map { it.date }.toSet() }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.errorMessage) {
+        val msg = state.errorMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        viewModel.onEvent(TeamCalendarScreenEvent.ConsumeError)
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        floatingActionButton = {
+            FloatingActionButton(
+                shape = CircleShape,
+                modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current - 32.dp),
+                onClick = {
+                    if (isCreateEnabled) {
+                        viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventDialog)
+                    }
+                },
+                containerColor = if (isCreateEnabled) AppColors.PrimaryGreenDeep else MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = if (!isAppInDarkTheme() && !isCreateEnabled) Color.Black else Color.White,
+            ) {
+                Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.event_add))
+            }
+        },
+    ) {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = LocalFloatingBottomBarInset.current),
+            contentPadding = PaddingValues(spacing.spacingS),
+            verticalArrangement = Arrangement.spacedBy(spacing.spacingS),
+        ) {
+            item {
+                TeamCalendarMonthHeader(
+                    monthStart = visibleMonthStart,
+                    canGoPrevious = visibleMonthStart > minMonthStart,
+                    canGoNext = visibleMonthStart < maxMonthStart,
+                    onPrevious = { visibleMonthStart = shiftMonth(visibleMonthStart, -1) },
+                    onNext = { visibleMonthStart = shiftMonth(visibleMonthStart, 1) },
+                )
+            }
+
+            item {
+                TeamCalendarGrid(
+                    monthStart = visibleMonthStart,
+                    selectedDate = state.selectedDate,
+                    eventDates = eventDates,
+                    selectedDayEvents = state.selectedDayEvents,
+                    isCurrentUserHost = state.isCurrentUserHost,
+                    currentUserId = currentUserId,
+                    today = today,
+                    maxSelectableDate = maxSelectableDate,
+                    onDateSelected = { date -> viewModel.onEvent(TeamCalendarScreenEvent.SelectDate(date)) },
+                    onLikeClick = { eventId -> viewModel.onEvent(TeamCalendarScreenEvent.ToggleLike(eventId)) },
+                    onDislikeClick = { eventId -> viewModel.onEvent(TeamCalendarScreenEvent.ToggleDislike(eventId)) },
+                    onDeleteClick = { eventId -> viewModel.onEvent(TeamCalendarScreenEvent.DeleteEvent(eventId)) },
+                    onLikeLongClick = { eventId ->
+                        viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId, TeamReactionType.LIKE))
+                    },
+                    onDislikeLongClick = { eventId ->
+                        viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId, TeamReactionType.DISLIKE))
+                    },
+                )
+            }
+        }
+    }
+
+    if (state.isCreateDialogOpen) {
+        TeamCreateEventBottomSheet(
+            allowedTypes = state.allowedCreateEventTypes,
+            draft = state.createDraft,
+            onTypeChange = { type -> viewModel.onEvent(TeamCalendarScreenEvent.SetDraftType(type)) },
+            onHourChange = { hour -> viewModel.onEvent(TeamCalendarScreenEvent.SetDraftHour(hour)) },
+            onMinuteChange = { minute -> viewModel.onEvent(TeamCalendarScreenEvent.SetDraftMinute(minute)) },
+            onDismiss = { viewModel.onEvent(TeamCalendarScreenEvent.DismissCreateEventDialog) },
+            onCreate = { viewModel.onEvent(TeamCalendarScreenEvent.CreateEventForSelectedDate) },
+        )
+    }
+
+    if (state.participantsDialogTitle != null) {
+        AlertDialog(
+            onDismissRequest = { viewModel.onEvent(TeamCalendarScreenEvent.DismissParticipantsDialog) },
+            title = { Text(text = state.participantsDialogTitle) },
+            text = {
+                if (state.participantsDialogNames.isEmpty()) {
+                    Text(stringResource(Res.string.no_entries))
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        state.participantsDialogNames.forEach { name ->
+                            Text(text = "- $name", style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.onEvent(TeamCalendarScreenEvent.DismissParticipantsDialog) }) {
+                    Text(stringResource(Res.string.button_close))
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun TeamCalendarEventCard(
+    event: CalendarEventUiModel,
+    canDelete: Boolean,
+    onDeleteClick: () -> Unit,
+    onLikeClick: () -> Unit,
+    onDislikeClick: () -> Unit,
+    onLikeLongClick: () -> Unit,
+    onDislikeLongClick: () -> Unit,
+) {
+    val spacing = DimensionsImplementation.spacing
+    val currentUserId = LoginSessionStore.currentPlayerName
+    val userHasLiked = event.likes.any { it.userId == currentUserId }
+    val userHasDisliked = event.dislikes.any { it.userId == currentUserId }
+
+    Card(
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(
+                start = spacing.spacingS,
+                end = spacing.spacingS,
+                top = spacing.spacingXS,
+                bottom = spacing.spacingS,
+            ),
+            verticalArrangement = Arrangement.Top,
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = getEventTypeName(event.type),
+                        style = AppTextStyles.bodyMedium(),
+                    )
+                    Spacer(modifier = Modifier.width(spacing.spacingS))
+                    Icon(
+                        tint = when (event.type) {
+                            CalendarEventType.STREAM -> AppColors.AccentBlue
+                            CalendarEventType.FRIENDLY_MATCH -> AppColors.PrimaryGreenDark
+                            CalendarEventType.TRAINING -> AppColors.PrimaryGreenDark
+                            CalendarEventType.LEAGUE_MATCH -> AppColors.AccentAmber
+                            CalendarEventType.PLAY_OFFS -> AppColors.PrimaryGreenDark
+                            CalendarEventType.TOURNAMENT -> AppColors.PrimaryGreenDark
+                        },
+                        imageVector =
+                            when (event.type) {
+                                CalendarEventType.STREAM -> Icons.Filled.LiveTv
+                                CalendarEventType.FRIENDLY_MATCH -> Icons.Filled.Handshake
+                                CalendarEventType.TRAINING -> Icons.Filled.FitnessCenter
+                                CalendarEventType.LEAGUE_MATCH -> Icons.Filled.EmojiEvents
+                                CalendarEventType.PLAY_OFFS -> Icons.Filled.Timer
+                                CalendarEventType.TOURNAMENT -> Icons.Filled.Groups
+                            },
+                        contentDescription = null
+                    )
+                }
+
+                if (canDelete) {
+                    IconButton(onClick = onDeleteClick) {
+                        Icon(Icons.Rounded.Cancel, contentDescription = stringResource(Res.string.delete_entry))
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(spacing.spacingXXS))
+            Text(
+                text = stringResource(Res.string.time_prefix) + "${event.time.hour.to2Digits()}:${event.time.minute.to2Digits()}",
+                style = AppTextStyles.bodyMedium(),
+            )
+            Spacer(modifier = Modifier.height(spacing.spacingXS))
+            Row(horizontalArrangement = Arrangement.spacedBy(spacing.spacingM)) {
+                // Like-Button
+                Row(
+                    modifier = Modifier.combinedClickable(
+                        onClick = onLikeClick,
+                        onLongClick = onLikeLongClick,
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = if (userHasLiked) Icons.Default.ThumbUp else Icons.Outlined.ThumbUp,
+                        contentDescription = stringResource(Res.string.agree),
+                        tint = if (userHasLiked) AppColors.AccentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = "${event.likes.size}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (userHasLiked) AppColors.AccentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                // Dislike-Button
+                Row(
+                    modifier = Modifier.combinedClickable(
+                        onClick = onDislikeClick,
+                        onLongClick = onDislikeLongClick,
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(
+                        imageVector = if (userHasDisliked) Icons.Default.ThumbDown else Icons.Outlined.ThumbDown,
+                        contentDescription = stringResource(Res.string.disagree),
+                        tint = if (userHasDisliked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Text(
+                        text = "${event.dislikes.size}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (userHasDisliked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TeamCreateEventBottomSheet(
+    allowedTypes: List<CalendarEventType>,
+    draft: CreateEventDraft,
+    onTypeChange: (CalendarEventType) -> Unit,
+    onHourChange: (Int) -> Unit,
+    onMinuteChange: (Int) -> Unit,
+    onDismiss: () -> Unit,
+    onCreate: () -> Unit,
+) {
+    val spacing = DimensionsImplementation.spacing
+    var isTypeMenuExpanded by remember { mutableStateOf(false) }
+
+    val sheetState = rememberModalBottomSheetState(
+        skipPartiallyExpanded = true,
+    )
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(spacing.spacingM),
+        ) {
+            Text(
+                stringResource(Res.string.create_team_event),
+                style = AppTextStyles.headlineSmall(),
+                textAlign = TextAlign.Center,
+            )
+
+            ExposedDropdownMenuBox(
+                expanded = isTypeMenuExpanded,
+                onExpandedChange = { isTypeMenuExpanded = it },
+            ) {
+                OutlinedTextField(
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = AppColors.PrimaryGreenDark,
+                        focusedContainerColor = MaterialTheme.colorScheme.surface,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedLabelColor = AppColors.PrimaryGreenDark,
+                    ),
+                    value = getEventTypeName(draft.type),
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text(stringResource(Res.string.event_type_label)) },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isTypeMenuExpanded) },
+                    modifier = Modifier
+                        .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                        .fillMaxWidth(),
+                )
+                ExposedDropdownMenu(
+                    expanded = isTypeMenuExpanded,
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    onDismissRequest = { isTypeMenuExpanded = false },
+                ) {
+                    allowedTypes.forEach { type ->
+                        DropdownMenuItem(
+                            text = { Text(getEventTypeName(type)) },
+                            onClick = {
+                                onTypeChange(type)
+                                isTypeMenuExpanded = false
+                            },
+                        )
+                    }
+                }
+            }
+
+            Text(
+                stringResource(Res.string.choose_time_label),
+                style = AppTextStyles.bodyLarge(),
+                textAlign = TextAlign.Center,
+            )
+
+            ScrollableTimePicker(
+                modifier = Modifier.fillMaxWidth(),
+                initialHour = draft.hour,
+                initialMinute = draft.minute,
+                onTimeChanged = { hour, minute ->
+                    onHourChange(hour)
+                    onMinuteChange(minute)
+                },
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = spacing.spacingM),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                TextButton(onClick = onDismiss) {
+                    Text(stringResource(Res.string.button_cancel))
+                }
+                TextButton(onClick = onCreate) {
+                    Text(stringResource(Res.string.button_create))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TeamCalendarMonthHeader(
+    monthStart: LocalDate,
+    canGoPrevious: Boolean,
+    canGoNext: Boolean,
+    onPrevious: () -> Unit,
+    onNext: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onPrevious, enabled = canGoPrevious) {
+            Icon(Icons.Default.ChevronLeft, contentDescription = stringResource(Res.string.previous_month))
+        }
+        Text(
+            text = "${getMonthName(monthStart.month)} ${monthStart.year}",
+            style = MaterialTheme.typography.titleMedium,
+        )
+        IconButton(onClick = onNext, enabled = canGoNext) {
+            Icon(Icons.Default.ChevronRight, contentDescription = stringResource(Res.string.next_month))
+        }
+    }
+}
+
+@Composable
+fun TeamCalendarGrid(
+    monthStart: LocalDate,
+    selectedDate: LocalDate?,
+    eventDates: Set<LocalDate>,
+    selectedDayEvents: List<CalendarEventUiModel>,
+    isCurrentUserHost: Boolean,
+    currentUserId: String,
+    today: LocalDate,
+    maxSelectableDate: LocalDate,
+    onDateSelected: (LocalDate) -> Unit,
+    onLikeClick: (String) -> Unit,
+    onDislikeClick: (String) -> Unit,
+    onDeleteClick: (String) -> Unit,
+    onLikeLongClick: (String) -> Unit,
+    onDislikeLongClick: (String) -> Unit,
+) {
+    val spacing = DimensionsImplementation.spacing
+    val calendarCells = remember(monthStart) { buildMonthCells(monthStart) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
+            .padding(spacing.spacingXS),
+        verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
+    ) {
+        // Kopfzeile: Wochentage
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            weekDayLabels().forEach { label ->
+                Text(
+                    text = label,
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        // Grid-Zeilen
+        calendarCells.chunked(7).forEach { week ->
+            val isSelectedWeek = week.any { it == selectedDate }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateContentSize(animationSpec = tween(300))
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
+                ) {
+                    week.forEach { date ->
+                        if (date == null) {
+                            Box(modifier = Modifier.weight(1f).height(42.dp))
+                        } else {
+                            val hasEvent = date in eventDates
+                            val isSelected = date == selectedDate
+                            val isToday = date == today
+                            val isOutOfRange = date !in today..maxSelectableDate
+
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(42.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(
+                                        when {
+                                            isSelected -> AppColors.PrimaryGreenDeep
+                                            hasEvent -> AppColors.PrimaryGreenContainer.copy(alpha = 0.45f)
+                                            else -> Color.Transparent
+                                        },
+                                    )
+                                    .border(
+                                        width = if (isToday) 2.dp else 1.dp,
+                                        color = if (isToday) AppColors.AccentBlue else Color.Transparent,
+                                        shape = RoundedCornerShape(8.dp),
+                                    )
+                                    .clickable(enabled = !isOutOfRange) { onDateSelected(date) },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text(
+                                        text = date.day.toString(),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = when {
+                                            isSelected -> Color.White
+                                            isOutOfRange -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
+                                            else -> MaterialTheme.colorScheme.onSurface
+                                        },
+                                    )
+                                    if (hasEvent) {
+                                        Box(
+                                            modifier = Modifier.size(6.dp).clip(CircleShape).background(AppColors.AccentBlue),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // Animierter Bereich für Events unter der Woche
+                AnimatedVisibility(
+                    visible = isSelectedWeek && selectedDayEvents.isNotEmpty(),
+                    enter = fadeIn(tween(300)),
+                    exit = fadeOut(tween(250))
+
+                ) { // WICHTIG für sauberes Schließen{
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = spacing.spacingXXS),
+                        verticalArrangement = Arrangement.spacedBy(spacing.spacingXS),
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.events_on) + " " + (selectedDate?.let { formatDate(it) } ?: ""),
+                            style = AppTextStyles.titleSmallSemiBold(),
+                        )
+                        selectedDayEvents.forEach { event ->
+                            val canDelete = isCurrentUserHost || event.createdByUserId == currentUserId
+                            TeamCalendarEventCard(
+                                event = event,
+                                canDelete = canDelete,
+                                onDeleteClick = { onDeleteClick(event.id) },
+                                onLikeClick = { onLikeClick(event.id) },
+                                onDislikeClick = { onDislikeClick(event.id) },
+                                onLikeLongClick = { onLikeLongClick(event.id) },
+                                onDislikeLongClick = { onDislikeLongClick(event.id) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun weekDayLabels(): List<String> = listOf("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So")
+
+private fun buildMonthCells(monthStart: LocalDate): List<LocalDate?> {
+    val leadingEmpty = monthStart.dayOfWeek.isoDayNumber - 1
+    val nextMonthStart = shiftMonth(monthStart, 1)
+    val daysInMonth = nextMonthStart.minus(DatePeriod(days = 1)).day
+
+    val cells = mutableListOf<LocalDate?>()
+    repeat(leadingEmpty) { cells.add(null) }
+    for (day in 1..daysInMonth) {
+        cells.add(LocalDate(monthStart.year, monthStart.month, day))
+    }
+
+    val trailing = (7 - (cells.size % 7)).let { if (it == 7) 0 else it }
+    repeat(trailing) { cells.add(null) }
+    return cells
+}
+
+private fun shiftMonth(
+    start: LocalDate,
+    deltaMonths: Int,
+): LocalDate {
+    val shiftedInstant = start.atStartOfDayIn(TimeZone.UTC).plus(DatePeriod(months = deltaMonths), TimeZone.UTC)
+    val shiftedDate = shiftedInstant.toLocalDateTime(TimeZone.UTC).date
+    return LocalDate(shiftedDate.year, shiftedDate.month, 1)
+}
+
+@Composable
+private fun getMonthName(month: Month): String = stringResource(
+    when (month) {
+        Month.JANUARY -> Res.string.month_january
+        Month.FEBRUARY -> Res.string.month_february
+        Month.MARCH -> Res.string.month_march
+        Month.APRIL -> Res.string.month_april
+        Month.MAY -> Res.string.month_may
+        Month.JUNE -> Res.string.month_june
+        Month.JULY -> Res.string.month_july
+        Month.AUGUST -> Res.string.month_august
+        Month.SEPTEMBER -> Res.string.month_september
+        Month.OCTOBER -> Res.string.month_october
+        Month.NOVEMBER -> Res.string.month_november
+        Month.DECEMBER -> Res.string.month_december
+    },
+)
+
+private fun formatDate(date: LocalDate): String =
+    "${date.day.toString().padStart(2, '0')}.${date.month.number.toString().padStart(2, '0')}.${date.year}"
+
+@Composable
+private fun getEventTypeName(type: CalendarEventType): String = stringResource(
+    when (type) {
+        CalendarEventType.STREAM -> Res.string.event_type_stream
+        CalendarEventType.FRIENDLY_MATCH -> Res.string.event_type_friendly_match
+        CalendarEventType.TRAINING -> Res.string.event_type_training
+        CalendarEventType.LEAGUE_MATCH -> Res.string.event_type_league_match
+        CalendarEventType.PLAY_OFFS -> Res.string.event_type_play_offs
+        CalendarEventType.TOURNAMENT -> Res.string.event_type_tournament
+    },
+)
+
+private fun Int.to2Digits(): String = toString().padStart(2, '0')

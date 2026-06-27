@@ -9,9 +9,4 @@ import org.jetbrains.compose.resources.DrawableResource
  * @param title     Kurzer Seitentitel.
  * @param description Längere Beschreibung des neuen Features.
  */
-data class NewFeaturePageUiModel(
-    val title: String,
-    val description: String,
-    val images: List<DrawableResource>? = null,
-)
-
+data class NewFeaturePageUiModel(val title: String, val description: String, val images: List<DrawableResource>? = null)

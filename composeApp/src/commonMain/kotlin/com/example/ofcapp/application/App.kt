@@ -41,12 +41,12 @@ import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.screens.whatsnew.NewInTheAppEvent
-import com.example.ofcapp.screens.whatsnew.NewInTheAppScreen
-import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.screens.settings.ProfileThemeMode
 import com.example.ofcapp.screens.settings.SettingsScreenViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
+import com.example.ofcapp.screens.whatsnew.NewInTheAppEvent
+import com.example.ofcapp.screens.whatsnew.NewInTheAppScreen
+import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.utils.AppTheme
 import com.example.ofcapp.utils.SyncSystemBarAppearance
 import com.example.ofcapp.utils.rememberKoinGet
@@ -55,17 +55,13 @@ import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
-import ofcapp.composeapp.generated.resources.availability_title
-import ofcapp.composeapp.generated.resources.date_picker_screen_title
 import ofcapp.composeapp.generated.resources.login_host_password_gate_title
 import ofcapp.composeapp.generated.resources.poll_participant_selection_title
 import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.potd_participants_title
 import ofcapp.composeapp.generated.resources.potd_title
 import ofcapp.composeapp.generated.resources.settings_title
-import ofcapp.composeapp.generated.resources.summary_screen_voting_availability_title
 import ofcapp.composeapp.generated.resources.summary_title
-import ofcapp.composeapp.generated.resources.timepicker_screen_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -242,14 +238,14 @@ private fun MainTabs(
     val homeBackStack = rememberNavBackStack(appNav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(appNav3Config, SummaryScreenRoute)
     val clubStatsBackStack = rememberNavBackStack(appNav3Config, ClubStatsRoute)
-    val availabilityBackStack = rememberNavBackStack(appNav3Config, AvailabilityScreenRoute)
+    val teamCalenderBackStack = rememberNavBackStack(appNav3Config, TeamCalenderScreenRoute)
     val profileBackStack = rememberNavBackStack(appNav3Config, ProfileRoute)
 
     val selectedBackStack =
         when (selectedTabIndex) {
             0 -> homeBackStack
             1 -> summaryBackStack
-            2 -> availabilityBackStack
+            2 -> teamCalenderBackStack
             3 -> clubStatsBackStack
             4 -> profileBackStack
             else -> homeBackStack
@@ -277,10 +273,7 @@ private fun MainTabs(
             is PlayerRatingsDetailRoute -> currentRoute.playerName
             ClubStatsRoute -> LoginSessionStore.currentClubDisplayName
             is ProClubPlayerDetailRoute -> currentRoute.playerName
-            AvailabilityScreenRoute -> stringResource(Res.string.availability_title)
-            AvailabilityDatePickerRoute -> stringResource(Res.string.date_picker_screen_title)
-            AvailabilityTimePickerRoute -> stringResource(Res.string.timepicker_screen_title)
-            AvailabilitySummaryRoute -> stringResource(Res.string.summary_screen_voting_availability_title)
+            TeamCalenderScreenRoute -> "Team-Calender"
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
             ProfileRoute -> stringResource(Res.string.settings_title)
             null -> ""
@@ -291,7 +284,7 @@ private fun MainTabs(
             when (tabIndex) {
                 0 -> HomeScreenRoute
                 1 -> SummaryScreenRoute
-                2 -> AvailabilityScreenRoute
+                2 -> TeamCalenderScreenRoute
                 3 -> ClubStatsRoute
                 4 -> ProfileRoute
                 else -> return
@@ -301,7 +294,7 @@ private fun MainTabs(
             when (tabIndex) {
                 0 -> homeBackStack
                 1 -> summaryBackStack
-                2 -> availabilityBackStack
+                2 -> teamCalenderBackStack
                 3 -> clubStatsBackStack
                 4 -> profileBackStack
                 else -> return
@@ -371,7 +364,6 @@ private fun MainTabs(
                                 loginViewModel = loginViewModel,
                                 pollViewModel = pollViewModel,
                                 potdViewModel = potdViewModel,
-                                availabilityViewModel = availabilityViewModel,
                                 rootPadding = rootPadding,
                                 onNavigateToSummary = { selectedTabIndex = 1 },
                                 settingsScreenViewModel = settingsScreenViewModel,
@@ -389,9 +381,8 @@ private fun MainTabs(
                             )
 
                         2 ->
-                            AvailabilityTabNavigation(
-                                backStack = availabilityBackStack,
-                                availabilityViewModel = availabilityViewModel,
+                            TeamCalenderTabNavigation(
+                                backStack = teamCalenderBackStack,
                                 rootPadding = rootPadding,
                             )
 

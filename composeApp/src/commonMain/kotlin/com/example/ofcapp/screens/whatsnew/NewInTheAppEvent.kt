@@ -9,4 +9,3 @@ sealed interface NewInTheAppEvent : BaseEvent {
      */
     data object DismissWhatsNew : NewInTheAppEvent
 }
-

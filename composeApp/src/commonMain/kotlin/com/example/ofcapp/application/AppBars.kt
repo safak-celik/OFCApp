@@ -23,7 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.Gamepad
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -325,7 +325,7 @@ fun AppBottomBar(
         windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         AppTab.entries.forEachIndexed { index, tab ->
-            val isAvailabilityTab = tab == AppTab.AVAILABILITY
+            val isAvailabilityTab = tab == AppTab.TEAM_CALENDER
             val emphasizeAvailabilityTab = isAvailabilityTab && hasPendingAvailabilityVote
 
             NavigationBarItem(
@@ -349,7 +349,7 @@ fun AppBottomBar(
                             },
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Gamepad,
+                                imageVector = Icons.Default.CalendarMonth,
                                 contentDescription = stringResource(tab.contentDescriptionRes),
                                 tint = if (selectedTabIndex == index) selectedColor else unselectedColor,
                             )

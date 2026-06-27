@@ -9,7 +9,7 @@
     <string name="nav_tab_home">Ana Sayfa</string>
     <string name="nav_tab_summary">Özet</string>
     <string name="nav_tab_club_stats">Kulüp İstatistikleri</string>
-    <string name="nav_tab_availability">Maç Günü</string>
+    <string name="nav_tab_availability">Calender</string>
 
     <!-- Common -->
     <string name="common_all">Tümü</string>
@@ -93,35 +93,6 @@
     <string name="potd_vote_instruction">Günün en iyi oyuncusunu seç (kendini seçemezsin).</string>
     <string name="potd_vote_submit_loading">Kaydediliyor…</string>
     <string name="potd_vote_submit_button">Oyu gönder</string>
-
-    <!-- Availability -->
-    <string name="availability_title">Buluşma Noktası</string>
-    <string name="availability_host_title">Takım içi bir müsaitlik anketi başlat.</string>
-    <string name="availability_host_hint">Anketi başlattığında, tüm takım üyeleri otomatik olarak bir push bildirimi alır. Böylece hemen bilgilendirilirler ve müsaitliklerini gecikmeden girebilirler.</string>
-    <string name="availability_host_start_prepare">Anketi hazırla</string>
-    <string name="availability_notification_body_label">mesajı</string>
-    <string name="availability_notification_optional_hint">Dilersen anketine kişisel bir mesaj ekleyebilirsin.</string>
-    <string name="availability_schedule_title">Aşağıdaki zaman için bir anket planla</string>
-    <string name="availability_start_poll">Anketi başlat</string>
-    <string name="availability_date_picker_title">Bir tarih seç</string>
-    <string name="availability_date_next_button">İleri</string>
-    <string name="availability_time_summary_button">Özete git</string>
-    <string name="timepicker_screen_title">Saat</string>
-    <string name="date_picker_screen_title">Tarih</string>
-    <string name="summary_screen_voting_availability_title">Özet</string>
-    <string name="availability_join">Oynamak ister misin?</string>
-    <string name="availability_submit_yes">Evet</string>
-    <string name="availability_submit_no">Hayır</string>
-    <string name="availability_submit_vote">Oyumu kullan</string>
-    <string name="availability_voted_yes">Katılacağını onayladın!</string>
-    <string name="availability_voted_no">Katılmayacağını belirledin</string>
-    <string name="availability_results">Oyuncu katılımı %1$s:</string>
-    <string name="availability_yes_players">Katılacaklar:</string>
-    <string name="availability_no_players">Katılmayacaklar:</string>
-    <string name="availability_pending_players">Henüz oy kullanmayanlar:</string>
-    <string name="availability_no_pending_votes">Seçili tüm oyuncular zaten oy kullandı.</string>
-    <string name="availability_no_active">Henüz bir maç günü belirlenmedi.</string>
-    <string name="availability_end_as_host">Anketi bitir</string>
 
     <!-- Summary -->
     <string name="summary_title">Değerlendirme Özeti</string>

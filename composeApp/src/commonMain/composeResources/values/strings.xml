@@ -9,7 +9,7 @@
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_summary">Summary</string>
     <string name="nav_tab_club_stats">Club Stats</string>
-    <string name="nav_tab_availability">Spieltag</string>
+    <string name="nav_tab_availability">Calender</string>
 
     <!-- Common -->
     <string name="common_all">Alle</string>
@@ -93,36 +93,6 @@
     <string name="potd_vote_instruction">Wähle den besten Spieler des Tages.</string>
     <string name="potd_vote_submit_loading">Speichere...</string>
     <string name="potd_vote_submit_button">Stimme abgeben</string>
-
-    <!-- Availability -->
-    <string name="availability_title">Treffpunkt</string>
-    <string name="availability_host_title">Starte eine Team-interne Verfügbarkeits-Umfrage.</string>
-    <string name="availability_host_hint">Sobald du die Umfrage startest, erhalten alle Teammitglieder automatisch eine Push-Benachrichtigung. So werden sie direkt informiert und können ihre Verfügbarkeit umgehend eintragen.</string>
-    <string name="availability_host_start_prepare">Umfrage vorbereiten</string>
-    <string name="availability_notification_body_label">Nachricht</string>
-    <string name="availability_notification_optional_hint">Falls gewünscht, kannst du deiner Umfrage eine persönliche Nachricht hinzufügen.</string>
-    <string name="availability_schedule_title">Vereinbare für folgenden Zeitpunkt eine Umfrage</string>
-    <string name="availability_start_poll">Umfrage starten</string>
-    <string name="availability_date_picker_title">Wähle ein Datum</string>
-    <string name="availability_date_next_button">Weiter</string>
-    <string name="availability_time_summary_button">Zur Zusammenfassung</string>
-    <string name="timepicker_screen_title">Uhrzeit</string>
-    <string name="date_picker_screen_title">Datum</string>
-    <string name="summary_screen_voting_availability_title">Zusammenfassung</string>
-    <string name="availability_join">Hast du Lust zu zocken?</string>
-    <string name="availability_submit_yes">Ja</string>
-    <string name="availability_submit_no">Nein</string>
-    <string name="availability_submit_vote">Stimme abgeben</string>
-    <string name="availability_voted_yes">Du hast zugesagt!</string>
-    <string name="availability_voted_no">Du hast abgesagt</string>
-    <string name="availability_results">Spielerteilnahme %1$s:</string>
-    <string name="availability_yes_players">Zugesagt:</string>
-    <string name="availability_no_players">Abgesagt:</string>
-    <string name="availability_pending_players">Noch nicht abgestimmt:</string>
-    <string name="availability_no_pending_votes">Alle ausgewählten Spieler haben bereits abgestimmt.</string>
-    <string name="availability_no_active">Noch kein Spieltag vereinbart.</string>
-    <string name="availability_no_active_desc">Hier ist noch nichts geplant. Der Host muss eine Abstimmung starten, um einen Termin für den nächsten Spieltag zu finden.</string>
-    <string name="availability_end_as_host">Umfrage beenden</string>
 
     <!-- Summary -->
     <string name="summary_title">Bewertungsübersicht</string>
@@ -232,7 +202,51 @@
     <string name="privacy_consent_accept">Zustimmen</string>
     <string name="privacy_consent_decline">Ablehnen</string>
 
-    <!-- Preview -->
-    <string name="preview_primary_button">Primary Button</string>
+     <!-- Preview -->
+     <string name="preview_primary_button">Primary Button</string>
+
+     <!-- Team Calendar Screen -->
+     <string name="event_add">Event hinzufügen</string>
+     <string name="previous_month">Vorheriger Monat</string>
+     <string name="next_month">Nächster Monat</string>
+     <string name="create_team_event">Erstelle ein Team-Event</string>
+     <string name="event_type_label">Event-Typ</string>
+     <string name="choose_time_label">Wähle die Uhrzeit</string>
+     <string name="button_cancel">Abbrechen</string>
+     <string name="button_create">Erstellen</string>
+     <string name="button_close">Schließen</string>
+     <string name="agree">Zusagen</string>
+     <string name="disagree">Absagen</string>
+     <string name="delete_entry">Eintrag löschen</string>
+     <string name="time_prefix">Uhrzeit: </string>
+     <string name="events_on">Events am </string>
+     <string name="no_events">Keine Ereignisse für </string>
+     <string name="add_event_hint">. Füge eins hinzu!</string>
+     <string name="no_entries">Noch keine Einträge vorhanden.</string>
+
+     <!-- Month names -->
+     <string name="month_january">Januar</string>
+     <string name="month_february">Februar</string>
+     <string name="month_march">März</string>
+     <string name="month_april">April</string>
+     <string name="month_may">Mai</string>
+     <string name="month_june">Juni</string>
+     <string name="month_july">Juli</string>
+     <string name="month_august">August</string>
+     <string name="month_september">September</string>
+     <string name="month_october">Oktober</string>
+     <string name="month_november">November</string>
+     <string name="month_december">Dezember</string>
+
+     <!-- Event types -->
+     <string name="event_type_stream">Stream</string>
+     <string name="event_type_friendly_match">Freundschaftsspiel</string>
+     <string name="event_type_training">Training</string>
+     <string name="event_type_league_match">Liga Spiel</string>
+     <string name="event_type_play_offs">Play-Offs</string>
+     <string name="event_type_tournament">Turnier</string>
+
+     <!-- Wheel Time Picker -->
+     <string name="error_items_empty">items darf nicht leer sein.</string>
 </resources>
 

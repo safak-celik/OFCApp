@@ -17,12 +17,19 @@ import com.example.ofcapp.screens.home.HomeViewModel
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.onboarding.AppTourViewModel
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.screens.settings.SettingsScreenViewModel
 import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.screens.summary.SummaryViewModel
 import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.screens.survey.SurveyScreenViewModel
+import com.example.ofcapp.screens.teamcalendar.CreateTeamCalendarEventUseCase
+import com.example.ofcapp.screens.teamcalendar.DeleteTeamCalendarEventUseCase
+import com.example.ofcapp.screens.teamcalendar.FirestoreTeamCalendarRepository
+import com.example.ofcapp.screens.teamcalendar.ObserveTeamCalendarEventsUseCase
+import com.example.ofcapp.screens.teamcalendar.TeamCalendarRepository
+import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreenViewModel
+import com.example.ofcapp.screens.teamcalendar.ToggleTeamCalendarReactionUseCase
+import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.usecases.AvailabilityRepository
 import com.example.ofcapp.usecases.EndAvailabilityAsHostUseCase
 import com.example.ofcapp.usecases.EndPollUseCase
@@ -73,6 +80,13 @@ val appModule: Module =
         single<AvailabilityRepository> { FirestoreAvailabilityRepository() }
         single<FeedbackRepository> { FirestoreFeedbackRepository() }
         single<ClubStatsRepository> { EaClubStatsRepository() }
+        single<TeamCalendarRepository> { FirestoreTeamCalendarRepository() }
+
+        // Team Calendar UseCases
+        factory { ObserveTeamCalendarEventsUseCase(get()) }
+        factory { CreateTeamCalendarEventUseCase(get()) }
+        factory { DeleteTeamCalendarEventUseCase(get()) }
+        factory { ToggleTeamCalendarReactionUseCase(get()) }
 
         // Poll UseCases
         factory { StartPollAsHostUseCase(get()) }
@@ -122,13 +136,20 @@ val appModule: Module =
         }
         factory {
             AvailabilityViewModel(
-                startAvailabilityAsHostUseCase = get(),
-                submitAvailabilityVoteUseCase = get(),
                 observeAvailabilityStateUseCase = get(),
-                endAvailabilityAsHostUseCase = get(),
                 hasUserVotedAvailabilityUseCase = get(),
                 loadCurrentUserAvailabilityVoteUseCase = get(),
+            )
+        }
+        factory {
+            TeamCalendarScreenViewModel(
+                observeAvailabilityStateUseCase = get(),
                 isCurrentUserHostAvailabilityUseCase = get(),
+                observeTeamCalendarEventsUseCase = get(),
+                createTeamCalendarEventUseCase = get(),
+                deleteTeamCalendarEventUseCase = get(),
+                toggleTeamCalendarReactionUseCase = get(),
+                submitAvailabilityVoteUseCase = get(),
             )
         }
         factory {
