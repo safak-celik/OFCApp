@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,8 +28,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
+import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Cancel
@@ -278,10 +285,36 @@ private fun TeamCalendarEventCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = getEventTypeName(event.type),
-                    style = AppTextStyles.titleMedium(),
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = getEventTypeName(event.type),
+                        style = AppTextStyles.bodyMedium(),
+                    )
+                    Spacer(modifier = Modifier.width(spacing.spacingS))
+                    Icon(
+                        tint = when (event.type) {
+                            CalendarEventType.STREAM -> AppColors.AccentBlue
+                            CalendarEventType.FRIENDLY_MATCH -> AppColors.PrimaryGreenDark
+                            CalendarEventType.TRAINING -> AppColors.PrimaryGreenDark
+                            CalendarEventType.LEAGUE_MATCH -> AppColors.AccentAmber
+                            CalendarEventType.PLAY_OFFS -> AppColors.PrimaryGreenDark
+                            CalendarEventType.TOURNAMENT -> AppColors.PrimaryGreenDark
+                        },
+                        imageVector =
+                            when (event.type) {
+                                CalendarEventType.STREAM -> Icons.Filled.LiveTv
+                                CalendarEventType.FRIENDLY_MATCH -> Icons.Filled.Handshake
+                                CalendarEventType.TRAINING -> Icons.Filled.FitnessCenter
+                                CalendarEventType.LEAGUE_MATCH -> Icons.Filled.EmojiEvents
+                                CalendarEventType.PLAY_OFFS -> Icons.Filled.Timer
+                                CalendarEventType.TOURNAMENT -> Icons.Filled.Groups
+                            },
+                        contentDescription = null
+                    )
+                }
+
                 if (canDelete) {
                     IconButton(onClick = onDeleteClick) {
                         Icon(Icons.Rounded.Cancel, contentDescription = stringResource(Res.string.delete_entry))
@@ -592,7 +625,7 @@ fun TeamCalendarGrid(
                     ) {
                         Text(
                             text = stringResource(Res.string.events_on) + " " + (selectedDate?.let { formatDate(it) } ?: ""),
-                            style = MaterialTheme.typography.titleSmall,
+                            style = AppTextStyles.titleSmallSemiBold(),
                         )
                         selectedDayEvents.forEach { event ->
                             val canDelete = isCurrentUserHost || event.createdByUserId == currentUserId
