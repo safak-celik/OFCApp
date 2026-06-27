@@ -29,7 +29,7 @@ import com.example.ofcapp.screens.availability.screens.DatePickerScreen
 import com.example.ofcapp.screens.availability.screens.SummaryScreenVoting
 import com.example.ofcapp.screens.availability.screens.TimepickerScreen
 import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarScreen
-import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarViewModel
+import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
 import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
@@ -130,7 +130,7 @@ fun HomeTabNavigation(
             }
 
             entry<TeamCalendarRoute> {
-                val teamCalendarViewModel: TeamCalendarViewModel = rememberKoinGet()
+                val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
                 TeamCalendarScreen(viewModel = teamCalendarViewModel)
             }
 
@@ -394,7 +394,7 @@ fun AvailabilityTabNavigation(
             }
 
             entry<TeamCalendarRoute> {
-                val teamCalendarViewModel: TeamCalendarViewModel = rememberKoinGet()
+                val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
                 TeamCalendarScreen(viewModel = teamCalendarViewModel)
             }
 

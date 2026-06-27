@@ -8,7 +8,7 @@ import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
-import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarViewModel
+import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
@@ -133,7 +133,7 @@ val appModule: Module =
             )
         }
         factory {
-            TeamCalendarViewModel(
+            TeamCalendarScreenViewModel(
                 observeAvailabilityStateUseCase = get(),
                 isCurrentUserHostAvailabilityUseCase = get(),
             )

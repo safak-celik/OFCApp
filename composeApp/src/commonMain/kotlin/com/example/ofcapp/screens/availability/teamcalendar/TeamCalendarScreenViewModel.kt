@@ -14,28 +14,28 @@ import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-class TeamCalendarViewModel(
+class TeamCalendarScreenViewModel(
     private val observeAvailabilityStateUseCase: ObserveAvailabilityStateUseCase,
     private val isCurrentUserHostAvailabilityUseCase: IsCurrentUserHostAvailabilityUseCase,
-) : BaseViewModel<TeamCalendarViewState, TeamCalendarEvent>(
-    initialState = TeamCalendarViewState(),
+) : BaseViewModel<TeamCalendarScreenViewState, TeamCalendarScreenEvent>(
+    initialState = TeamCalendarScreenViewState(),
 ) {
     private var observeEventsJob: Job? = null
 
     init {
-        onEvent(TeamCalendarEvent.Initialize)
+        onEvent(TeamCalendarScreenEvent.Initialize)
     }
 
-    override fun onEvent(event: TeamCalendarEvent) {
+    override fun onEvent(event: TeamCalendarScreenEvent) {
         when (event) {
-            TeamCalendarEvent.Initialize -> {
+            TeamCalendarScreenEvent.Initialize -> {
                 resolveHostStatus()
                 observeCalendarEvents()
             }
 
-            TeamCalendarEvent.Refresh -> observeCalendarEvents()
+            TeamCalendarScreenEvent.Refresh -> observeCalendarEvents()
 
-            is TeamCalendarEvent.SelectDate -> {
+            is TeamCalendarScreenEvent.SelectDate -> {
                 updateState {
                     if (event.date == selectedDate) {
                         // zweiter Klick → Datum abwählen und Liste einklappen
@@ -52,7 +52,7 @@ class TeamCalendarViewModel(
                 }
             }
 
-            TeamCalendarEvent.OpenCreateEventDialog -> {
+            TeamCalendarScreenEvent.OpenCreateEventDialog -> {
                 updateState {
                     val defaultType = allowedCreateEventTypes.firstOrNull() ?: CalendarEventType.TRAINING
                     copy(
@@ -62,46 +62,46 @@ class TeamCalendarViewModel(
                 }
             }
 
-            TeamCalendarEvent.DismissCreateEventDialog -> {
+            TeamCalendarScreenEvent.DismissCreateEventDialog -> {
                 updateState { copy(isCreateDialogOpen = false) }
             }
 
-            is TeamCalendarEvent.SetDraftType -> {
+            is TeamCalendarScreenEvent.SetDraftType -> {
                 updateState {
                     val safeType = if (event.type in allowedCreateEventTypes) event.type else createDraft.type
                     copy(createDraft = createDraft.copy(type = safeType))
                 }
             }
 
-            is TeamCalendarEvent.SetDraftHour -> {
+            is TeamCalendarScreenEvent.SetDraftHour -> {
                 updateState { copy(createDraft = createDraft.copy(hour = event.hour.coerceIn(0, 23))) }
             }
 
-            is TeamCalendarEvent.SetDraftMinute -> {
+            is TeamCalendarScreenEvent.SetDraftMinute -> {
                 updateState { copy(createDraft = createDraft.copy(minute = event.minute.coerceIn(0, 59))) }
             }
 
-            TeamCalendarEvent.CreateEventForSelectedDate -> {
+            TeamCalendarScreenEvent.CreateEventForSelectedDate -> {
                 createEventForSelectedDate()
             }
 
-            is TeamCalendarEvent.ToggleLike -> {
+            is TeamCalendarScreenEvent.ToggleLike -> {
                 toggleReaction(event.eventId, TeamReactionType.LIKE)
             }
 
-            is TeamCalendarEvent.ToggleDislike -> {
+            is TeamCalendarScreenEvent.ToggleDislike -> {
                 toggleReaction(event.eventId, TeamReactionType.DISLIKE)
             }
 
-            is TeamCalendarEvent.DeleteEvent -> {
+            is TeamCalendarScreenEvent.DeleteEvent -> {
                 deleteEvent(event.eventId)
             }
 
-            is TeamCalendarEvent.ShowParticipants -> {
+            is TeamCalendarScreenEvent.ShowParticipants -> {
                 showParticipants(event.eventId, event.reaction)
             }
 
-            TeamCalendarEvent.DismissParticipantsDialog -> {
+            TeamCalendarScreenEvent.DismissParticipantsDialog -> {
                 updateState {
                     copy(
                         participantsDialogTitle = null,
@@ -110,7 +110,7 @@ class TeamCalendarViewModel(
                 }
             }
 
-            TeamCalendarEvent.ConsumeError -> {
+            TeamCalendarScreenEvent.ConsumeError -> {
                 updateState { copy(errorMessage = null) }
             }
         }

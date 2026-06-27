@@ -231,7 +231,51 @@
     <string name="privacy_consent_accept">Accept</string>
     <string name="privacy_consent_decline">Decline</string>
 
-    <!-- Preview -->
-    <string name="preview_primary_button">Primary Button</string>
+     <!-- Preview -->
+     <string name="preview_primary_button">Primary Button</string>
+
+     <!-- Team Calendar Screen -->
+     <string name="event_add">Add event</string>
+     <string name="previous_month">Previous month</string>
+     <string name="next_month">Next month</string>
+     <string name="create_team_event">Create a team event</string>
+     <string name="event_type_label">Event type</string>
+     <string name="choose_time_label">Choose time</string>
+     <string name="button_cancel">Cancel</string>
+     <string name="button_create">Create</string>
+     <string name="button_close">Close</string>
+     <string name="agree">Agree</string>
+     <string name="disagree">Disagree</string>
+     <string name="delete_entry">Delete entry</string>
+     <string name="time_prefix">Time: </string>
+     <string name="events_on">Events on </string>
+     <string name="no_events">No events for </string>
+     <string name="add_event_hint">. Add one!</string>
+     <string name="no_entries">No entries yet.</string>
+
+     <!-- Month names -->
+     <string name="month_january">January</string>
+     <string name="month_february">February</string>
+     <string name="month_march">March</string>
+     <string name="month_april">April</string>
+     <string name="month_may">May</string>
+     <string name="month_june">June</string>
+     <string name="month_july">July</string>
+     <string name="month_august">August</string>
+     <string name="month_september">September</string>
+     <string name="month_october">October</string>
+     <string name="month_november">November</string>
+     <string name="month_december">December</string>
+
+     <!-- Event types -->
+     <string name="event_type_stream">Stream</string>
+     <string name="event_type_friendly_match">Friendly Match</string>
+     <string name="event_type_training">Training</string>
+     <string name="event_type_league_match">League Match</string>
+     <string name="event_type_play_offs">Play-Offs</string>
+     <string name="event_type_tournament">Tournament</string>
+
+     <!-- Wheel Time Picker -->
+     <string name="error_items_empty">items must not be empty.</string>
 </resources>
 
