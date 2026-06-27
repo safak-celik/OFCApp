@@ -8,7 +8,13 @@ import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.screens.availability.AvailabilityViewModel
+import com.example.ofcapp.screens.availability.teamcalendar.CreateTeamCalendarEventUseCase
+import com.example.ofcapp.screens.availability.teamcalendar.DeleteTeamCalendarEventUseCase
+import com.example.ofcapp.screens.availability.teamcalendar.FirestoreTeamCalendarRepository
+import com.example.ofcapp.screens.availability.teamcalendar.ObserveTeamCalendarEventsUseCase
+import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarRepository
 import com.example.ofcapp.screens.availability.teamcalendar.TeamCalendarScreenViewModel
+import com.example.ofcapp.screens.availability.teamcalendar.ToggleTeamCalendarReactionUseCase
 import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
@@ -74,6 +80,13 @@ val appModule: Module =
         single<AvailabilityRepository> { FirestoreAvailabilityRepository() }
         single<FeedbackRepository> { FirestoreFeedbackRepository() }
         single<ClubStatsRepository> { EaClubStatsRepository() }
+        single<TeamCalendarRepository> { FirestoreTeamCalendarRepository() }
+
+        // Team Calendar UseCases
+        factory { ObserveTeamCalendarEventsUseCase(get()) }
+        factory { CreateTeamCalendarEventUseCase(get()) }
+        factory { DeleteTeamCalendarEventUseCase(get()) }
+        factory { ToggleTeamCalendarReactionUseCase(get()) }
 
         // Poll UseCases
         factory { StartPollAsHostUseCase(get()) }
@@ -136,6 +149,11 @@ val appModule: Module =
             TeamCalendarScreenViewModel(
                 observeAvailabilityStateUseCase = get(),
                 isCurrentUserHostAvailabilityUseCase = get(),
+                observeTeamCalendarEventsUseCase = get(),
+                createTeamCalendarEventUseCase = get(),
+                deleteTeamCalendarEventUseCase = get(),
+                toggleTeamCalendarReactionUseCase = get(),
+                submitAvailabilityVoteUseCase = get(),
             )
         }
         factory {

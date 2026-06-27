@@ -22,9 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material3.AlertDialog
@@ -42,11 +40,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,7 +83,6 @@ import ofcapp.composeapp.generated.resources.button_create
 import ofcapp.composeapp.generated.resources.choose_time_label
 import ofcapp.composeapp.generated.resources.create_team_event
 import ofcapp.composeapp.generated.resources.delete_entry
-import ofcapp.composeapp.generated.resources.disagree
 import ofcapp.composeapp.generated.resources.event_add
 import ofcapp.composeapp.generated.resources.event_type_friendly_match
 import ofcapp.composeapp.generated.resources.event_type_label
@@ -133,8 +133,16 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     }
 
     val eventDates = remember(state.allEvents) { state.allEvents.map { it.date }.toSet() }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(state.errorMessage) {
+        val msg = state.errorMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        viewModel.onEvent(TeamCalendarScreenEvent.ConsumeError)
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(
                 shape = CircleShape,
@@ -180,13 +188,9 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                     maxSelectableDate = maxSelectableDate,
                     onDateSelected = { date -> viewModel.onEvent(TeamCalendarScreenEvent.SelectDate(date)) },
                     onLikeClick = { eventId -> viewModel.onEvent(TeamCalendarScreenEvent.ToggleLike(eventId)) },
-                    onDislikeClick = { eventId -> viewModel.onEvent(TeamCalendarScreenEvent.ToggleDislike(eventId)) },
                     onDeleteClick = { eventId -> viewModel.onEvent(TeamCalendarScreenEvent.DeleteEvent(eventId)) },
                     onLikeLongClick = { eventId ->
-                        viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId, TeamReactionType.LIKE))
-                    },
-                    onDislikeLongClick = { eventId ->
-                        viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId, TeamReactionType.DISLIKE))
+                        viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId))
                     },
                 )
             }
@@ -235,14 +239,11 @@ private fun TeamCalendarEventCard(
     canDelete: Boolean,
     onDeleteClick: () -> Unit,
     onLikeClick: () -> Unit,
-    onDislikeClick: () -> Unit,
     onLikeLongClick: () -> Unit,
-    onDislikeLongClick: () -> Unit,
 ) {
     val spacing = DimensionsImplementation.spacing
     val currentUserId = LoginSessionStore.currentPlayerName
     val userHasLiked = event.likes.any { it.userId == currentUserId }
-    val userHasDisliked = event.dislikes.any { it.userId == currentUserId }
 
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
@@ -298,28 +299,6 @@ private fun TeamCalendarEventCard(
                         text = "${event.likes.size}",
                         style = MaterialTheme.typography.bodySmall,
                         color = if (userHasLiked) AppColors.AccentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                // Dislike-Button
-                Row(
-                    modifier = Modifier.combinedClickable(
-                        onClick = onDislikeClick,
-                        onLongClick = onDislikeLongClick,
-                    ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        imageVector = if (userHasDisliked) Icons.Default.ThumbDown else Icons.Outlined.ThumbDown,
-                        contentDescription = stringResource(Res.string.disagree),
-                        tint = if (userHasDisliked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(
-                        text = "${event.dislikes.size}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (userHasDisliked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Spacer(modifier = Modifier.height(4.dp))
@@ -469,10 +448,8 @@ private fun TeamCalendarGrid(
     maxSelectableDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
     onLikeClick: (String) -> Unit,
-    onDislikeClick: (String) -> Unit,
     onDeleteClick: (String) -> Unit,
     onLikeLongClick: (String) -> Unit,
-    onDislikeLongClick: (String) -> Unit,
 ) {
     val spacing = DimensionsImplementation.spacing
     val calendarCells = remember(monthStart) { buildMonthCells(monthStart) }
@@ -571,9 +548,7 @@ private fun TeamCalendarGrid(
                             canDelete = canDelete,
                             onDeleteClick = { onDeleteClick(event.id) },
                             onLikeClick = { onLikeClick(event.id) },
-                            onDislikeClick = { onDislikeClick(event.id) },
                             onLikeLongClick = { onLikeLongClick(event.id) },
-                            onDislikeLongClick = { onDislikeLongClick(event.id) },
                         )
                     }
                 }
