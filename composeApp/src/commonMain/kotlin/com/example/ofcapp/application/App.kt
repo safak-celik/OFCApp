@@ -340,7 +340,6 @@ private fun MainTabs(
                 loginViewModel = loginViewModel,
                 pollViewModel = pollViewModel,
                 potdViewModel = potdViewModel,
-                surveyScreenViewModel = surveyScreenViewModel,
                 onNavigateBack = { selectedBackStack.removeLastOrNull() },
                 onNavigateToHomeScreen = {
                     homeBackStack.clear()

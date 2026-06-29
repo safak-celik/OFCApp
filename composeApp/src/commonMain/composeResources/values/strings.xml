@@ -19,7 +19,6 @@
     <string name="common_logout">Abmelden</string>
     <string name="common_loading_check_host">Prüfe Host-Berechtigung...</string>
     <string name="common_loading_check_vote_status">Prüfe deinen Abstimmungsstatus...</string>
-    <string name="common_time_left_seconds">Endet in: %1$d Sekunden</string>
 
     <!-- Login -->
     <string name="login_title">Login</string>
@@ -54,7 +53,7 @@
     <string name="poll_not_eligible_title">Du bist für diese Umfrage nicht freigeschaltet.</string>
     <string name="poll_not_eligible_desc">Nur die vom Host ausgewählten Nutzer können an dieser Runde teilnehmen.</string>
     <string name="poll_submit_success_title">Deine Bewertungen wurden erfolgreich übermittelt</string>
-    <string name="poll_submit_wait_desc">Die aktuelle Umfrage läuft noch %1$d Sekunden.</string>
+    <string name="poll_submit_wait_desc">Die Umfrage läuft noch. Du kannst dir bereits die Ergebnisse ansehen.</string>
     <string name="poll_submit_wait_button_cancel_voting">Umfrage Beenden</string>
     <string name="poll_submit_wait_view_results">Umfrageergebnisse einsehen</string>
     <string name="poll_participant_selection_title">Teilnehmer auswählen</string>
@@ -89,7 +88,7 @@
     <string name="potd_participants_title">POTD Teilnehmer</string>
     <string name="potd_participants_desc">Wähle aus, wer in dieser Runde den 'Player of the Day' wählen darf.</string>
     <string name="potd_start_loading">Starte...</string>
-    <string name="potd_start_button">POTD-Runde starten (180s)</string>
+    <string name="potd_start_button">POTD-Runde starten</string>
     <string name="potd_vote_instruction">Wähle den besten Spieler des Tages.</string>
     <string name="potd_vote_submit_loading">Speichere...</string>
     <string name="potd_vote_submit_button">Stimme abgeben</string>

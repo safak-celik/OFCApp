@@ -117,7 +117,7 @@ private fun PollVoteSubmittedWaitingScreenPreView() {
     Surface {
         PollVoteSubmittedWaitingScreen(
             isHostUser = true,
-            time = 100,
+            isVotingActive = true,
             onCancelVoting = {},
             onNavigationToSummaryClick = {},
         )

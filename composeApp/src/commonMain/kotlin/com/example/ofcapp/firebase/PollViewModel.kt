@@ -276,7 +276,7 @@ class PollViewModel(
             if (state.votingStatus.isVotingActive && state.votingStatus.hasUserVoted) {
                 updateFailureState(
                     PollAction.SUBMIT_RATINGS,
-                    IllegalStateException("Du hast bereits abgestimmt. Bitte warte bis der Timer abgelaufen ist."),
+                    IllegalStateException("Du hast bereits abgestimmt."),
                 )
                 return@launch
             }
@@ -397,11 +397,6 @@ class PollViewModel(
                                     timeLeftSeconds = 0,
                                 ),
                             )
-                        }
-
-                        if (state.isCurrentUserHost) {
-                            val result = endPollUseCase()
-                            handleResult(PollAction.END_POLL, result)
                         }
                         break
                     }

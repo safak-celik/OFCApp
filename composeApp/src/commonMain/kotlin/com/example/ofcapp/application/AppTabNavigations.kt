@@ -108,7 +108,7 @@ fun HomeTabNavigation(
                 PollVoteSubmittedWaitingScreen(
                     onCancelVoting = { pollViewModel.onEvent(com.example.ofcapp.firebase.PollEvent.EndPollAsHost) },
                     onNavigationToSummaryClick = { onNavigateToSummary() },
-                    time = pollViewModel.state.votingStatus.timeLeftSeconds,
+                    isVotingActive = pollViewModel.state.votingStatus.isVotingActive,
                     isHostUser = pollViewModel.state.isCurrentUserHost,
                 )
             }

@@ -19,7 +19,6 @@
     <string name="common_logout">Log out</string>
     <string name="common_loading_check_host">Checking host permission...</string>
     <string name="common_loading_check_vote_status">Checking your vote status...</string>
-    <string name="common_time_left_seconds">Time left: %1$d seconds</string>
 
     <!-- Login -->
     <string name="login_title">Login</string>
@@ -54,7 +53,7 @@
     <string name="poll_not_eligible_title">You are not eligible for this poll.</string>
     <string name="poll_not_eligible_desc">Only users selected by the host can participate in this round.</string>
     <string name="poll_submit_success_title">Your ratings have been submitted successfully</string>
-    <string name="poll_submit_wait_desc">The current poll runs for another %1$d seconds.</string>
+    <string name="poll_submit_wait_desc">The poll is still running. You can already view the results.</string>
     <string name="poll_submit_wait_button_cancel_voting">End Poll</string>
     <string name="poll_submit_wait_view_results">View poll results</string>
     <string name="poll_participant_selection_title">Select Participants</string>
@@ -89,7 +88,7 @@
     <string name="potd_participants_title">POTD Participants</string>
     <string name="potd_participants_desc">Choose who is allowed to vote for the Player of the Day in this round.</string>
     <string name="potd_start_loading">Starting…</string>
-    <string name="potd_start_button">Start POTD round (180s)</string>
+    <string name="potd_start_button">Start POTD round</string>
     <string name="potd_vote_instruction">Select the best player of the day (not yourself).</string>
     <string name="potd_vote_submit_loading">Saving…</string>
     <string name="potd_vote_submit_button">Submit vote</string>

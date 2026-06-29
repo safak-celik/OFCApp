@@ -120,10 +120,6 @@ class FirestorePollRepository : PollRepository {
         val isActive = pollSnapshot.get<Boolean>("isActive")
         require(isActive) { "Die Umfrage ist bereits beendet." }
 
-        val endTimeMs = pollSnapshot.get<Long>("endTime")
-        val nowMs = Clock.System.now().toEpochMilliseconds()
-        require(nowMs < endTimeMs) { "Die Abstimmungszeit ist abgelaufen." }
-
         val pollId = resolvePollId(pollSnapshot)
 
         val ratingDoc =
@@ -143,10 +139,7 @@ class FirestorePollRepository : PollRepository {
 
         // Beendet die Runde automatisch, sobald alle freigeschalteten Teilnehmer abgestimmt haben.
         runCatching {
-            autoEndPollIfEveryoneVoted(
-                pollId = pollId,
-                selectedParticipants = extractSelectedParticipants(pollSnapshot),
-            )
+            autoEndPollIfEveryoneVoted(pollId = pollId)
         }
     }
 
@@ -217,11 +210,11 @@ class FirestorePollRepository : PollRepository {
         )
     }
 
-    private suspend fun autoEndPollIfEveryoneVoted(
-        pollId: String,
-        selectedParticipants: List<String>,
-    ) {
-        val expectedVotes = selectedParticipants.distinct().size
+    private suspend fun autoEndPollIfEveryoneVoted(pollId: String) {
+        val roundSnapshot = roundsCollection.document(pollId).get()
+        if (!roundSnapshot.exists) return
+
+        val expectedVotes = extractSelectedParticipants(roundSnapshot).distinct().size
         if (expectedVotes == 0) return
 
         val voteCount =

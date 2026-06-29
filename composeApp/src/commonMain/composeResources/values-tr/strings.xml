@@ -19,7 +19,6 @@
     <string name="common_logout">Çıkış yap</string>
     <string name="common_loading_check_host">Host yetkisi kontrol ediliyor...</string>
     <string name="common_loading_check_vote_status">Oy durumun kontrol ediliyor...</string>
-    <string name="common_time_left_seconds">Bitmesine: %1$d saniye</string>
 
     <!-- Login -->
     <string name="login_title">Giriş</string>
@@ -54,7 +53,7 @@
     <string name="poll_not_eligible_title">Bu ankete katılma hakkın yok.</string>
     <string name="poll_not_eligible_desc">Yalnızca host tarafından seçilen kullanıcılar bu tura katılabilir.</string>
     <string name="poll_submit_success_title">Değerlendirmeleriniz başarıyla gönderildi</string>
-    <string name="poll_submit_wait_desc">Mevcut anket %1$d saniye daha sürecek.</string>
+    <string name="poll_submit_wait_desc">Anket hâlâ devam ediyor. Sonuçları şimdiden görüntüleyebilirsin.</string>
     <string name="poll_submit_wait_button_cancel_voting">Anketi Bitir</string>
     <string name="poll_submit_wait_view_results">Anket sonuçlarını görüntüle</string>
     <string name="poll_participant_selection_title">Katılımcı Seç</string>
@@ -89,7 +88,7 @@
     <string name="potd_participants_title">POTD Katılımcıları</string>
     <string name="potd_participants_desc">Bu turda Günün Oyuncusunu kimin seçebileceğini belirle.</string>
     <string name="potd_start_loading">Başlatılıyor…</string>
-    <string name="potd_start_button">POTD turunu başlat (180s)</string>
+    <string name="potd_start_button">POTD turunu başlat</string>
     <string name="potd_vote_instruction">Günün en iyi oyuncusunu seç (kendini seçemezsin).</string>
     <string name="potd_vote_submit_loading">Kaydediliyor…</string>
     <string name="potd_vote_submit_button">Oyu gönder</string>

@@ -303,15 +303,15 @@ private fun TeamCalendarEventCard(
                             CalendarEventType.TOURNAMENT -> AppColors.PrimaryGreenDark
                         },
                         imageVector =
-                            when (event.type) {
-                                CalendarEventType.STREAM -> Icons.Filled.LiveTv
-                                CalendarEventType.FRIENDLY_MATCH -> Icons.Filled.Handshake
-                                CalendarEventType.TRAINING -> Icons.Filled.FitnessCenter
-                                CalendarEventType.LEAGUE_MATCH -> Icons.Filled.EmojiEvents
-                                CalendarEventType.PLAY_OFFS -> Icons.Filled.Timer
-                                CalendarEventType.TOURNAMENT -> Icons.Filled.Groups
-                            },
-                        contentDescription = null
+                        when (event.type) {
+                            CalendarEventType.STREAM -> Icons.Filled.LiveTv
+                            CalendarEventType.FRIENDLY_MATCH -> Icons.Filled.Handshake
+                            CalendarEventType.TRAINING -> Icons.Filled.FitnessCenter
+                            CalendarEventType.LEAGUE_MATCH -> Icons.Filled.EmojiEvents
+                            CalendarEventType.PLAY_OFFS -> Icons.Filled.Timer
+                            CalendarEventType.TOURNAMENT -> Icons.Filled.Groups
+                        },
+                        contentDescription = null,
                     )
                 }
 
@@ -554,7 +554,7 @@ fun TeamCalendarGrid(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .animateContentSize(animationSpec = tween(300))
+                    .animateContentSize(animationSpec = tween(300)),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -614,9 +614,10 @@ fun TeamCalendarGrid(
                 AnimatedVisibility(
                     visible = isSelectedWeek && selectedDayEvents.isNotEmpty(),
                     enter = fadeIn(tween(300)),
-                    exit = fadeOut(tween(250))
+                    exit = fadeOut(tween(250)),
 
-                ) { // WICHTIG für sauberes Schließen{
+                ) {
+                    // WICHTIG für sauberes Schließen{
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()

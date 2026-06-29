@@ -32,7 +32,6 @@ data class SurveyScreenViewState(
                 !hasUserVoted &&
                 isVoteStatusResolved &&
                 isVotingActive &&
-                timeLeftSeconds > 0 &&
                 isCurrentUserEligibleForCurrentPoll &&
                 hasAtLeastOneRating
 

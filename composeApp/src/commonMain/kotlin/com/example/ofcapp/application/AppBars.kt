@@ -59,7 +59,6 @@ import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.isIos
 import com.example.ofcapp.screens.login.LoginViewModel
 import com.example.ofcapp.screens.summary.details.PlayerTrendDirection
-import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
@@ -70,7 +69,6 @@ import com.kashif_e.backdrop.backdrops.LayerBackdrop
 import com.kashif_e.backdrop.drawBackdrop
 import com.kashif_e.backdrop.effects.blur
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.poll_end_action
 import org.jetbrains.compose.resources.stringResource
 
@@ -93,7 +91,6 @@ fun AppTopBar(
     loginViewModel: LoginViewModel,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
-    surveyScreenViewModel: SurveyScreenViewModel,
     onNavigateBack: () -> Unit,
     onNavigateToHomeScreen: () -> Unit,
     onNavigateToProfile: () -> Unit,
@@ -169,13 +166,6 @@ fun AppTopBar(
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(text = title, textAlign = TextAlign.Center)
-                        val timerColor = if (surveyScreenViewModel.state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
-                        Text(
-                            text = stringResource(Res.string.common_time_left_seconds, surveyScreenViewModel.state.timeLeftSeconds),
-                            style = AppTextStyles.bodyLarge(),
-                            color = timerColor,
-                            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS),
-                        )
                     }
                 }
 
@@ -187,13 +177,6 @@ fun AppTopBar(
                         Text(
                             text = title,
                             textAlign = TextAlign.Center,
-                        )
-                        val timerColor = if (potdViewModel.state.timeLeftSeconds <= 10) Color.Red else MaterialTheme.colorScheme.onBackground
-                        Text(
-                            text = stringResource(Res.string.common_time_left_seconds, potdViewModel.state.timeLeftSeconds),
-                            style = AppTextStyles.bodyLarge(),
-                            color = timerColor,
-                            modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS),
                         )
                     }
                 }

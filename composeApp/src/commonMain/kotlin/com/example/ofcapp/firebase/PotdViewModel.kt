@@ -314,11 +314,6 @@ class PotdViewModel(
                         delay(1000.milliseconds)
                     } else {
                         updateState { copy(timeLeftSeconds = 0) }
-
-                        if (state.isCurrentUserHost) {
-                            val result = endPotdAsHostUseCase()
-                            handleResult(PotdAction.END_POTD, result)
-                        }
                         break
                     }
                 }

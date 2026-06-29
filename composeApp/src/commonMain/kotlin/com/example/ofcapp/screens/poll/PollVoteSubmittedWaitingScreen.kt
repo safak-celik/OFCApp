@@ -28,15 +28,15 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PollVoteSubmittedWaitingScreen(
-    time: Int,
+    isVotingActive: Boolean,
     isHostUser: Boolean,
     onCancelVoting: () -> Unit,
     onNavigationToSummaryClick: () -> Unit,
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
-    LaunchedEffect(time) {
-        if (time <= 0) {
+    LaunchedEffect(isVotingActive) {
+        if (!isVotingActive) {
             onNavigationToSummaryClick()
         }
     }
@@ -55,7 +55,7 @@ fun PollVoteSubmittedWaitingScreen(
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
         Text(
-            text = stringResource(Res.string.poll_submit_wait_desc, time),
+            text = stringResource(Res.string.poll_submit_wait_desc),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )

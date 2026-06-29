@@ -242,10 +242,6 @@ class SurveyScreenViewModel(
                                 isSubmitLoading = false,
                             )
                         }
-
-                        if (state.isCurrentUserHost) {
-                            endPollAsHost()
-                        }
                         break
                     }
                 }
@@ -253,7 +249,7 @@ class SurveyScreenViewModel(
     }
 
     private fun submitRatings() {
-        if (!state.isVotingActive || state.timeLeftSeconds <= 0) {
+        if (!state.isVotingActive) {
             updateState {
                 copy(
                     isSubmitLoading = false,
