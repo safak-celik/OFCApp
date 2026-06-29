@@ -43,7 +43,6 @@ import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.screens.settings.ProfileThemeMode
 import com.example.ofcapp.screens.settings.SettingsScreenViewModel
-import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.screens.whatsnew.NewInTheAppEvent
 import com.example.ofcapp.screens.whatsnew.NewInTheAppScreen
 import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
