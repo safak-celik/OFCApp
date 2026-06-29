@@ -11,7 +11,6 @@ data class TeamCalendarScreenViewState(
     val selectedDayEvents: List<CalendarEventUiModel> = emptyList(),
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
-    val allowedCreateEventTypes: List<CalendarEventType> = CalendarEventType.entries.filterNot { it == CalendarEventType.STREAM },
     val customEvents: List<CalendarEventUiModel> = emptyList(),
     val availabilityEvents: List<CalendarEventUiModel> = emptyList(),
     val isCreateDialogOpen: Boolean = false,

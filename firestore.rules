@@ -217,8 +217,8 @@ service cloud.firestore {
             match /team_events/{eventId} {
                 allow read: if isClubMember(clubId);
 
-                // Jedes Club-Mitglied darf Events anlegen
-                allow create: if isClubMember(clubId)
+                // Nur der Host darf Events anlegen
+                allow create: if isHostUserForClub(clubId)
                     && request.resource.data.keys().hasAll(['type', 'year', 'month', 'day', 'hour', 'minute', 'createdByUserId', 'createdAt', 'likes', 'dislikes'])
                     && request.resource.data.type is string
                     && request.resource.data.createdByUserId == currentPlayerName()
@@ -234,9 +234,8 @@ service cloud.firestore {
                 allow update: if isClubMember(clubId)
                     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes']);
 
-                // Nur der Ersteller oder der Host darf löschen
-                allow delete: if isClubMember(clubId)
-                    && (resource.data.createdByUserId == currentPlayerName() || isHostUserForClub(clubId));
+                // Nur der Host darf löschen
+                allow delete: if isHostUserForClub(clubId);
             }
         }
 

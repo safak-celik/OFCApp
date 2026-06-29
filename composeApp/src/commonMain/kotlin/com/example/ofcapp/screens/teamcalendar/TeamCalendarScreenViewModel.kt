@@ -59,11 +59,14 @@ class TeamCalendarScreenViewModel(
             }
 
             TeamCalendarScreenEvent.OpenCreateEventDialog -> {
+                if (!state.isCurrentUserHost) {
+                    updateState { copy(errorMessage = "Nur der Host kann Events erstellen.") }
+                    return
+                }
                 updateState {
-                    val defaultType = allowedCreateEventTypes.firstOrNull() ?: CalendarEventType.TRAINING
                     copy(
                         isCreateDialogOpen = true,
-                        createDraft = createDraft.copy(type = defaultType),
+                        createDraft = createDraft.copy(type = CalendarEventType.TRAINING),
                     )
                 }
             }
@@ -73,10 +76,7 @@ class TeamCalendarScreenViewModel(
             }
 
             is TeamCalendarScreenEvent.SetDraftType -> {
-                updateState {
-                    val safeType = if (event.type in allowedCreateEventTypes) event.type else createDraft.type
-                    copy(createDraft = createDraft.copy(type = safeType))
-                }
+                updateState { copy(createDraft = createDraft.copy(type = event.type)) }
             }
 
             is TeamCalendarScreenEvent.SetDraftHour -> {
@@ -175,7 +175,6 @@ class TeamCalendarScreenViewModel(
                         copy(
                             isCurrentUserHost = isHost,
                             isHostStatusResolved = true,
-                            allowedCreateEventTypes = allowedEventTypes(isHost),
                         )
                     }
                 }
@@ -184,7 +183,6 @@ class TeamCalendarScreenViewModel(
                         copy(
                             isCurrentUserHost = false,
                             isHostStatusResolved = true,
-                            allowedCreateEventTypes = allowedEventTypes(false),
                         )
                     }
                 }
@@ -218,6 +216,10 @@ class TeamCalendarScreenViewModel(
     // ─── Mutations (delegated to Firebase) ───────────────────────────────────
 
     private fun createEventForSelectedDate() {
+        if (!state.isCurrentUserHost) {
+            updateState { copy(isCreateDialogOpen = false, errorMessage = "Nur der Host kann Events erstellen.") }
+            return
+        }
         val draft = state.createDraft
         val date = state.selectedDate ?: return
         viewModelScope.launch {
@@ -314,9 +316,8 @@ class TeamCalendarScreenViewModel(
     }
 
     private fun deleteEvent(eventId: String) {
-        val isHost = state.isCurrentUserHost
         viewModelScope.launch {
-            deleteTeamCalendarEventUseCase(eventId, isHost)
+            deleteTeamCalendarEventUseCase(eventId)
                 .onFailure { error ->
                     updateState { copy(errorMessage = error.message ?: "Event konnte nicht gelöscht werden.") }
                 }
@@ -343,9 +344,6 @@ class TeamCalendarScreenViewModel(
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
-
-private fun allowedEventTypes(isHost: Boolean): List<CalendarEventType> =
-    if (isHost) CalendarEventType.entries else CalendarEventType.entries.filterNot { it == CalendarEventType.STREAM }
 
 private fun mergeEvents(
     customEvents: List<CalendarEventUiModel>,

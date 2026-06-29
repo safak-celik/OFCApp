@@ -40,10 +40,7 @@ interface TeamCalendarRepository {
         minute: Int,
     ): Result<Unit>
 
-    suspend fun deleteEvent(
-        eventId: String,
-        isHost: Boolean,
-    ): Result<Unit>
+    suspend fun deleteEvent(eventId: String): Result<Unit>
     suspend fun toggleReaction(
         eventId: String,
         reaction: TeamReactionType,
@@ -88,6 +85,7 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
         hour: Int,
         minute: Int,
     ): Result<Unit> = runCatching {
+        require(LoginSessionStore.currentSession?.isHost == true) { "Nur der Host kann Events erstellen." }
         val playerName = requirePlayerName()
         val nowMs = Clock.System.now().toEpochMilliseconds()
         eventsCollection.add(
@@ -106,17 +104,8 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
         )
     }
 
-    override suspend fun deleteEvent(
-        eventId: String,
-        isHost: Boolean,
-    ): Result<Unit> = runCatching {
-        val playerName = requirePlayerName()
-        val doc = eventsCollection.document(eventId).get()
-        require(doc.exists) { "Event nicht gefunden." }
-        val createdBy = runCatching { doc.get<String>("createdByUserId") }.getOrDefault("")
-        require(isHost || createdBy == playerName) {
-            "Du kannst nur deine eigenen Ereignisse löschen."
-        }
+    override suspend fun deleteEvent(eventId: String): Result<Unit> = runCatching {
+        require(LoginSessionStore.currentSession?.isHost == true) { "Nur der Host kann Events löschen." }
         eventsCollection.document(eventId).delete()
     }
 
@@ -227,10 +216,7 @@ class CreateTeamCalendarEventUseCase(private val repository: TeamCalendarReposit
 }
 
 class DeleteTeamCalendarEventUseCase(private val repository: TeamCalendarRepository) {
-    suspend operator fun invoke(
-        eventId: String,
-        isHost: Boolean,
-    ): Result<Unit> = repository.deleteEvent(eventId, isHost)
+    suspend operator fun invoke(eventId: String): Result<Unit> = repository.deleteEvent(eventId)
 }
 
 class ToggleTeamCalendarReactionUseCase(private val repository: TeamCalendarRepository) {
