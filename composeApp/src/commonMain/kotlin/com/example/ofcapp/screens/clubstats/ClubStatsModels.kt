@@ -575,13 +575,6 @@ fun MatchResult.resultIcon(): ImageVector = when (this) {
     MatchResult.DRAW, MatchResult.UNKNOWN -> Icons.Default.Remove
 }
 
-fun MatchResult.resultColor(): Color = when (this) {
-    MatchResult.WIN -> AppColors.PrimaryColor
-    MatchResult.LOSS -> AppColors.ErrorRed
-    MatchResult.DRAW -> AppColors.WarningOrange
-    MatchResult.UNKNOWN -> AppColors.NeutralGray
-}
-
 /**
  * Calculates win/draw/loss sweep angles and percentages for a pie chart.
  * Returns a [PieChartData] or null if there are no matches.
