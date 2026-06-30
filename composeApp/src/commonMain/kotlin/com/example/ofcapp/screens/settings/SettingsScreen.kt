@@ -54,10 +54,14 @@ import ofcapp.composeapp.generated.resources.settings_theme_color_card_title
 import ofcapp.composeapp.generated.resources.settings_theme_color_dialog_title
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_blue
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_blue_description
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_cyber
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_cyber_description
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_green
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_green_description
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_orange
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_orange_description
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_stealth
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_stealth_description
 import ofcapp.composeapp.generated.resources.settings_theme_dialog_title
 import ofcapp.composeapp.generated.resources.settings_theme_mode_dark
 import ofcapp.composeapp.generated.resources.settings_theme_mode_dark_description
@@ -363,12 +367,16 @@ private fun ProfileThemeColorMode.labelRes() = when (this) {
     ProfileThemeColorMode.GREEN -> Res.string.settings_theme_color_mode_green
     ProfileThemeColorMode.BLUE -> Res.string.settings_theme_color_mode_blue
     ProfileThemeColorMode.ORANGE -> Res.string.settings_theme_color_mode_orange
+    ProfileThemeColorMode.CYBER -> Res.string.settings_theme_color_mode_cyber
+    ProfileThemeColorMode.STEALTH -> Res.string.settings_theme_color_mode_stealth
 }
 
 private fun ProfileThemeColorMode.descriptionRes() = when (this) {
     ProfileThemeColorMode.GREEN -> Res.string.settings_theme_color_mode_green_description
     ProfileThemeColorMode.BLUE -> Res.string.settings_theme_color_mode_blue_description
     ProfileThemeColorMode.ORANGE -> Res.string.settings_theme_color_mode_orange_description
+    ProfileThemeColorMode.CYBER -> Res.string.settings_theme_color_mode_cyber_description
+    ProfileThemeColorMode.STEALTH -> Res.string.settings_theme_color_mode_stealth_description
 }
 
 @Composable

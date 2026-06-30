@@ -172,9 +172,13 @@
     <string name="settings_theme_color_mode_green">Grün</string>
     <string name="settings_theme_color_mode_blue">Blau</string>
     <string name="settings_theme_color_mode_orange">Orange</string>
+    <string name="settings_theme_color_mode_cyber">Cyber</string>
+    <string name="settings_theme_color_mode_stealth">Stealth</string>
     <string name="settings_theme_color_mode_green_description">Klassisch, ruhig und übersichtlich.</string>
     <string name="settings_theme_color_mode_blue_description">Klar, modern und etwas kühler.</string>
     <string name="settings_theme_color_mode_orange_description">Warm, aktiv und aufmerksamkeitsstark.</string>
+    <string name="settings_theme_color_mode_cyber_description">Leuchtend, kontrastreich und futuristisch.</string>
+    <string name="settings_theme_color_mode_stealth_description">Dunkel, reduziert und besonders dezent.</string>
     <string name="settings_host_password_overview_description">Als Host kannst du die Passwörter deiner Teamkollegen einsehen.</string>
     <string name="settings_password_search_user">Spieler suchen</string>
     <string name="settings_app_version">App-Version: %1$s</string>

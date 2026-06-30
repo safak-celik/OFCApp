@@ -12,6 +12,8 @@ enum class ProfileThemeColorMode {
     GREEN,
     BLUE,
     ORANGE,
+    CYBER,
+    STEALTH,
 }
 
 data class ProfileSettingsViewState(val themeMode: ProfileThemeMode, val themeColorMode: ProfileThemeColorMode) : BaseViewState {
