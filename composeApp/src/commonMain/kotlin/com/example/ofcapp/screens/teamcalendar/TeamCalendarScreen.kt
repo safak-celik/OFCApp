@@ -302,14 +302,14 @@ private fun TeamCalendarEventCard(
                             CalendarEventType.TOURNAMENT -> AppColors.PrimaryDarkColor
                         },
                         imageVector =
-                        when (event.type) {
-                            CalendarEventType.STREAM -> Icons.Filled.LiveTv
-                            CalendarEventType.FRIENDLY_MATCH -> Icons.Filled.Handshake
-                            CalendarEventType.TRAINING -> Icons.Filled.FitnessCenter
-                            CalendarEventType.LEAGUE_MATCH -> Icons.Filled.EmojiEvents
-                            CalendarEventType.PLAY_OFFS -> Icons.Filled.Timer
-                            CalendarEventType.TOURNAMENT -> Icons.Filled.Groups
-                        },
+                            when (event.type) {
+                                CalendarEventType.STREAM -> Icons.Filled.LiveTv
+                                CalendarEventType.FRIENDLY_MATCH -> Icons.Filled.Handshake
+                                CalendarEventType.TRAINING -> Icons.Filled.FitnessCenter
+                                CalendarEventType.LEAGUE_MATCH -> Icons.Filled.EmojiEvents
+                                CalendarEventType.PLAY_OFFS -> Icons.Filled.Timer
+                                CalendarEventType.TOURNAMENT -> Icons.Filled.Groups
+                            },
                         contentDescription = null,
                     )
                 }
@@ -433,7 +433,7 @@ private fun TeamCreateEventBottomSheet(
                     containerColor = MaterialTheme.colorScheme.surface,
                     onDismissRequest = { isTypeMenuExpanded = false },
                 ) {
-                    CalendarEventType.entries.forEach { type ->
+                    CalendarEventType.entries.sortedBy { it.name }.forEach { type ->
                         DropdownMenuItem(
                             text = { Text(getEventTypeName(type)) },
                             onClick = {
@@ -613,7 +613,7 @@ fun TeamCalendarGrid(
                     enter = fadeIn(tween(300)),
                     exit = fadeOut(tween(250)),
 
-                ) {
+                    ) {
                     // WICHTIG für sauberes Schließen{
                     Column(
                         modifier = Modifier

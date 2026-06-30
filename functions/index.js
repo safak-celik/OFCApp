@@ -127,6 +127,69 @@ function buildAvailabilityLabel(data) {
   return "bald";
 }
 
+function shouldSendTeamEventNotification(beforeData, afterData) {
+  return !beforeData && Boolean(afterData);
+}
+
+function normalizeTeamEventType(typeValue) {
+  const normalizedType = String(typeValue || "").trim().toUpperCase();
+  switch (normalizedType) {
+    case "STREAM":
+      return "Stream";
+    case "FRIENDLY_MATCH":
+      return "Freundschaftsspiel";
+    case "TRAINING":
+      return "Training";
+    case "LEAGUE_MATCH":
+      return "Ligaspiel";
+    case "PLAY_OFFS":
+      return "Play-Off Spiel";
+    case "TOURNAMENT":
+      return "Turnier";
+    default:
+      return "Event";
+  }
+}
+
+function buildTeamEventDateLabel(data) {
+  const year = Number(data?.year);
+  const month = Number(data?.month);
+  const day = Number(data?.day);
+  if (!Number.isFinite(year) || !Number.isFinite(month) || !Number.isFinite(day)) {
+    return "";
+  }
+  if (month < 1 || month > 12 || day < 1 || day > 31 || year < 1970) {
+    return "";
+  }
+  return `${String(day).padStart(2, "0")}.${String(month).padStart(2, "0")}.${String(year).padStart(4, "0")}`;
+}
+
+function buildTeamEventTimeLabel(data) {
+  const hour = Number(data?.hour);
+  const minute = Number(data?.minute);
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) {
+    return "bald";
+  }
+  const normalizedHour = Math.min(23, Math.max(0, Math.trunc(hour)));
+  const normalizedMinute = Math.min(59, Math.max(0, Math.trunc(minute)));
+  const timeLabel = `${String(normalizedHour).padStart(2, "0")}:${String(normalizedMinute).padStart(2, "0")} Uhr`;
+
+  const dateLabel = buildTeamEventDateLabel(data);
+  if (!dateLabel) {
+    return `Heute um ${timeLabel}`;
+  }
+
+  const todayLabel = dateLabelInBerlin(Date.now());
+  const tomorrowLabel = dateLabelInBerlin(Date.now() + 24 * 60 * 60 * 1000);
+  if (dateLabel === todayLabel) {
+    return `Heute um ${timeLabel}`;
+  }
+  if (dateLabel === tomorrowLabel) {
+    return `Morgen um ${timeLabel}`;
+  }
+  return `Am ${dateLabel} um ${timeLabel}`;
+}
+
 exports.syncTeamTopicSubscription = onDocumentWritten(
   "app_sessions/{uid}",
   async (event) => {
@@ -263,6 +326,80 @@ exports.notifyAvailabilityStarted = onDocumentWritten(
   },
 );
 
+exports.notifyTeamEventCreated = onDocumentWritten(
+  "clubs/{clubId}/team_events/{eventId}",
+  async (event) => {
+    const beforeData = event.data.before.exists ? event.data.before.data() : null;
+    const afterData = event.data.after.exists ? event.data.after.data() : null;
+    if (!shouldSendTeamEventNotification(beforeData, afterData)) {
+      return;
+    }
+
+    const topic = normalizeTopic(event.params.clubId);
+    if (!topic) {
+      logger.warn("Skipping team event push because topic could not be resolved", {
+        clubId: event.params.clubId,
+        eventId: event.params.eventId,
+      });
+      return;
+    }
+
+    const eventTypeLabel = normalizeTeamEventType(afterData?.type);
+    const title = `Es steht ein ${eventTypeLabel} an`;
+    const body = buildTeamEventTimeLabel(afterData);
+
+    try {
+      await admin.messaging().send({
+        topic,
+        notification: {
+          title,
+          body,
+        },
+        data: {
+          type: "team_event_created",
+          clubId: String(event.params.clubId || ""),
+          eventId: String(event.params.eventId || ""),
+          eventType: getTrimmedString(afterData, "type"),
+          title,
+          body,
+        },
+        android: {
+          priority: "high",
+          notification: {
+            channelId: "availability_updates",
+          },
+        },
+        apns: {
+          payload: {
+            aps: {
+              sound: "default",
+              badge: 1,
+            },
+          },
+          headers: {
+            "apns-priority": "10",
+            "apns-push-type": "alert",
+          },
+        },
+      });
+    } catch (error) {
+      logger.error("Failed to send team event push", {
+        clubId: event.params.clubId,
+        eventId: event.params.eventId,
+        topic,
+        errorMessage: error?.message || String(error),
+      });
+      throw error;
+    }
+
+    logger.info("Team event push sent to team topic", {
+      clubId: event.params.clubId,
+      eventId: event.params.eventId,
+      topic,
+    });
+  },
+);
+
 exports.autoEndPollWhenAllParticipantsVoted = onDocumentWritten(
   "clubs/{clubId}/poll_rounds/{pollId}/user_ratings/{voterId}",
   async (event) => {
@@ -322,4 +459,3 @@ exports.autoEndPollWhenAllParticipantsVoted = onDocumentWritten(
     });
   },
 );
-

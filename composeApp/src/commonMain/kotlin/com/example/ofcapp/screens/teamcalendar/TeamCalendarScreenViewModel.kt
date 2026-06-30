@@ -59,10 +59,6 @@ class TeamCalendarScreenViewModel(
             }
 
             TeamCalendarScreenEvent.OpenCreateEventDialog -> {
-                if (!state.isCurrentUserHost) {
-                    updateState { copy(errorMessage = "Nur der Host kann Events erstellen.") }
-                    return
-                }
                 updateState {
                     copy(
                         isCreateDialogOpen = true,
