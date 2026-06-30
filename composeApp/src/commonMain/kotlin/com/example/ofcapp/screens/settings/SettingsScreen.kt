@@ -49,6 +49,15 @@ import ofcapp.composeapp.generated.resources.settings_app_version
 import ofcapp.composeapp.generated.resources.settings_host_password_overview_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_title
+import ofcapp.composeapp.generated.resources.settings_theme_color_card_description
+import ofcapp.composeapp.generated.resources.settings_theme_color_card_title
+import ofcapp.composeapp.generated.resources.settings_theme_color_dialog_title
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_blue
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_blue_description
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_green
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_green_description
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_orange
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_orange_description
 import ofcapp.composeapp.generated.resources.settings_theme_dialog_title
 import ofcapp.composeapp.generated.resources.settings_theme_mode_dark
 import ofcapp.composeapp.generated.resources.settings_theme_mode_dark_description
@@ -62,8 +71,10 @@ import org.jetbrains.compose.resources.stringResource
 fun SettingsScreen(
     isAnalyticsEnabled: Boolean,
     selectedThemeMode: ProfileThemeMode,
+    selectedThemeColorMode: ProfileThemeColorMode,
     onAnalyticsChanged: (Boolean) -> Unit,
     onThemeModeChanged: (ProfileThemeMode) -> Unit,
+    onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
     onNavigateToHostPasswordOverview: () -> Unit = {},
     onLogout: () -> Unit,
 ) {
@@ -89,6 +100,14 @@ fun SettingsScreen(
             title = stringResource(Res.string.settings_theme_card_title),
             selectedMode = selectedThemeMode,
             onModeChanged = onThemeModeChanged,
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        ProfileThemeColorModeItem(
+            title = stringResource(Res.string.settings_theme_color_card_title),
+            selectedMode = selectedThemeColorMode,
+            onModeChanged = onThemeColorModeChanged,
         )
 
         if (LoginSessionStore.isCurrentUserHost) {
@@ -232,6 +251,102 @@ private fun ProfileThemeModeItem(
     }
 }
 
+@Composable
+private fun ProfileThemeColorModeItem(
+    title: String,
+    selectedMode: ProfileThemeColorMode,
+    onModeChanged: (ProfileThemeColorMode) -> Unit,
+) {
+    var showThemeDialog by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(12.dp))
+            .clickable { showThemeDialog = true }
+            .padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = stringResource(Res.string.settings_theme_color_card_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+
+    if (showThemeDialog) {
+        AlertDialog(
+            onDismissRequest = { showThemeDialog = false },
+            title = {
+                Text(
+                    text = stringResource(Res.string.settings_theme_color_dialog_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ProfileThemeColorMode.entries.forEach { mode ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    showThemeDialog = false
+                                    onModeChanged(mode)
+                                }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                                Text(
+                                    text = stringResource(mode.labelRes()),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = if (mode == selectedMode) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (mode == selectedMode) AppColors.PrimaryGreen else MaterialTheme.colorScheme.onSurface,
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = stringResource(mode.descriptionRes()),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            if (mode == selectedMode) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = AppColors.PrimaryGreen,
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {},
+        )
+    }
+}
+
 private fun ProfileThemeMode.labelRes() = when (this) {
     ProfileThemeMode.SYSTEM -> Res.string.settings_theme_mode_system
     ProfileThemeMode.LIGHT -> Res.string.settings_theme_mode_light
@@ -242,6 +357,18 @@ private fun ProfileThemeMode.descriptionRes() = when (this) {
     ProfileThemeMode.SYSTEM -> Res.string.settings_theme_mode_system_description
     ProfileThemeMode.LIGHT -> Res.string.settings_theme_mode_light_description
     ProfileThemeMode.DARK -> Res.string.settings_theme_mode_dark_description
+}
+
+private fun ProfileThemeColorMode.labelRes() = when (this) {
+    ProfileThemeColorMode.GREEN -> Res.string.settings_theme_color_mode_green
+    ProfileThemeColorMode.BLUE -> Res.string.settings_theme_color_mode_blue
+    ProfileThemeColorMode.ORANGE -> Res.string.settings_theme_color_mode_orange
+}
+
+private fun ProfileThemeColorMode.descriptionRes() = when (this) {
+    ProfileThemeColorMode.GREEN -> Res.string.settings_theme_color_mode_green_description
+    ProfileThemeColorMode.BLUE -> Res.string.settings_theme_color_mode_blue_description
+    ProfileThemeColorMode.ORANGE -> Res.string.settings_theme_color_mode_orange_description
 }
 
 @Composable

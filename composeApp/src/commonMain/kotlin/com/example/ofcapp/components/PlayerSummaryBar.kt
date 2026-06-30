@@ -68,7 +68,7 @@ fun PlayerSummaryBar(
     val barColor =
         when {
             summary.averageRating < 5.0 -> AppColors.ErrorRed // Sanftes Rot
-            summary.averageRating < 7.9 -> AppColors.WarningOrange // Sanftes Orange
+            summary.averageRating < 7.9 -> AppColors.WarningColor // Sanftes Orange (themendynamisch)
             else -> AppColors.PrimaryGreen // Sanftes Grün
         }
 

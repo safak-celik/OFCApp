@@ -166,6 +166,15 @@
     <string name="settings_theme_mode_system_description">Automatically follows your device settings.</string>
     <string name="settings_theme_mode_light_description">The app always stays in light mode.</string>
     <string name="settings_theme_mode_dark_description">The app always stays in dark mode.</string>
+    <string name="settings_theme_color_card_title">Color theme</string>
+    <string name="settings_theme_color_card_description">Choose a color direction for buttons, accents and backgrounds.</string>
+    <string name="settings_theme_color_dialog_title">Select color theme</string>
+    <string name="settings_theme_color_mode_green">Green</string>
+    <string name="settings_theme_color_mode_blue">Blue</string>
+    <string name="settings_theme_color_mode_orange">Orange</string>
+    <string name="settings_theme_color_mode_green_description">Classic, calm and easy to read.</string>
+    <string name="settings_theme_color_mode_blue_description">Clear, modern and slightly cooler.</string>
+    <string name="settings_theme_color_mode_orange_description">Warm, active and attention-grabbing.</string>
     <string name="settings_host_password_overview_description">As host, you can view your team members' passwords.</string>
     <string name="settings_password_search_user">Search player</string>
     <string name="settings_app_version">App version: %1$s</string>

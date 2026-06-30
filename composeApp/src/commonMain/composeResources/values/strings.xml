@@ -166,6 +166,15 @@
     <string name="settings_theme_mode_system_description">Folgt automatisch den Einstellungen deines Geräts.</string>
     <string name="settings_theme_mode_light_description">Die App bleibt immer im hellen Design.</string>
     <string name="settings_theme_mode_dark_description">Die App bleibt immer im dunklen Design.</string>
+    <string name="settings_theme_color_card_title">Farbthema</string>
+    <string name="settings_theme_color_card_description">Wähle eine Farbrichtung für Buttons, Akzente und Hintergründe.</string>
+    <string name="settings_theme_color_dialog_title">Farbthema auswählen</string>
+    <string name="settings_theme_color_mode_green">Grün</string>
+    <string name="settings_theme_color_mode_blue">Blau</string>
+    <string name="settings_theme_color_mode_orange">Orange</string>
+    <string name="settings_theme_color_mode_green_description">Klassisch, ruhig und übersichtlich.</string>
+    <string name="settings_theme_color_mode_blue_description">Klar, modern und etwas kühler.</string>
+    <string name="settings_theme_color_mode_orange_description">Warm, aktiv und aufmerksamkeitsstark.</string>
     <string name="settings_host_password_overview_description">Als Host kannst du die Passwörter deiner Teamkollegen einsehen.</string>
     <string name="settings_password_search_user">Spieler suchen</string>
     <string name="settings_app_version">App-Version: %1$s</string>

@@ -317,19 +317,19 @@ fun AppBottomBar(
                 icon = {
                     if (isAvailabilityTab) {
                         BadgedBox(
-                            badge = {
-                                androidx.compose.animation.AnimatedVisibility(
-                                    visible = emphasizeAvailabilityTab,
-                                    enter = scaleIn() + fadeIn(),
-                                    exit = scaleOut() + fadeOut(),
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(12.dp)
-                                            .background(AppColors.AccentBlue, CircleShape),
-                                    )
-                                }
-                            },
+                             badge = {
+                                 androidx.compose.animation.AnimatedVisibility(
+                                     visible = emphasizeAvailabilityTab,
+                                     enter = scaleIn() + fadeIn(),
+                                     exit = scaleOut() + fadeOut(),
+                                 ) {
+                                     Box(
+                                         modifier = Modifier
+                                             .size(12.dp)
+                                             .background(AppColors.AccentColor, CircleShape),
+                                     )
+                                 }
+                             },
                         ) {
                             Icon(
                                 imageVector = Icons.Default.CalendarMonth,
