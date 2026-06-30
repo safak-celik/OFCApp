@@ -12,7 +12,6 @@ data class TeamCalendarScreenViewState(
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
     val customEvents: List<CalendarEventUiModel> = emptyList(),
-    val availabilityEvents: List<CalendarEventUiModel> = emptyList(),
     val isCreateDialogOpen: Boolean = false,
     val createDraft: CreateEventDraft = CreateEventDraft(type = CalendarEventType.TRAINING, hour = 20, minute = 0),
     val participantsDialogTitle: String? = null,

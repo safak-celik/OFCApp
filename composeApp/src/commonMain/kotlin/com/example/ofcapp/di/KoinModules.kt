@@ -7,7 +7,6 @@ import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
 import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
@@ -30,37 +29,28 @@ import com.example.ofcapp.screens.teamcalendar.TeamCalendarRepository
 import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.screens.teamcalendar.ToggleTeamCalendarReactionUseCase
 import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
-import com.example.ofcapp.usecases.AvailabilityRepository
-import com.example.ofcapp.usecases.EndAvailabilityAsHostUseCase
 import com.example.ofcapp.usecases.EndPollUseCase
 import com.example.ofcapp.usecases.EndPotdAsHostUseCase
 import com.example.ofcapp.usecases.FeedbackRepository
-import com.example.ofcapp.usecases.FirestoreAvailabilityRepository
 import com.example.ofcapp.usecases.FirestoreFeedbackRepository
 import com.example.ofcapp.usecases.FirestorePollRepository
 import com.example.ofcapp.usecases.FirestorePotdRepository
-import com.example.ofcapp.usecases.HasUserVotedAvailabilityUseCase
 import com.example.ofcapp.usecases.HasUserVotedPotdUseCase
 import com.example.ofcapp.usecases.HasUserVotedUseCase
-import com.example.ofcapp.usecases.IsCurrentUserHostAvailabilityUseCase
 import com.example.ofcapp.usecases.IsCurrentUserHostPotdUseCase
 import com.example.ofcapp.usecases.IsCurrentUserHostUseCase
 import com.example.ofcapp.usecases.LoadCurrentPollSummaryUseCase
 import com.example.ofcapp.usecases.LoadCurrentPotdWinnerUseCase
-import com.example.ofcapp.usecases.LoadCurrentUserAvailabilityVoteUseCase
 import com.example.ofcapp.usecases.LoadPlayerPotdTitlesCountUseCase
 import com.example.ofcapp.usecases.LoadPlayerRatingsUseCase
-import com.example.ofcapp.usecases.ObserveAvailabilityStateUseCase
 import com.example.ofcapp.usecases.ObservePollStateUseCase
 import com.example.ofcapp.usecases.ObservePotdStateUseCase
 import com.example.ofcapp.usecases.PollRepository
 import com.example.ofcapp.usecases.PotdRepository
 import com.example.ofcapp.usecases.ResetAllRatingsAsHostUseCase
-import com.example.ofcapp.usecases.StartAvailabilityAsHostUseCase
 import com.example.ofcapp.usecases.StartPollAsHostUseCase
 import com.example.ofcapp.usecases.StartPotdAsHostUseCase
 import com.example.ofcapp.usecases.SubmitAppFeedbackUseCase
-import com.example.ofcapp.usecases.SubmitAvailabilityVoteUseCase
 import com.example.ofcapp.usecases.SubmitPotdVoteUseCase
 import com.example.ofcapp.usecases.SubmitRatingsUseCase
 import com.russhwolf.settings.Settings
@@ -77,7 +67,6 @@ val appModule: Module =
         single<AppConfigService> { FirebaseAppConfigService() }
         single<PollRepository> { FirestorePollRepository() }
         single<PotdRepository> { FirestorePotdRepository() }
-        single<AvailabilityRepository> { FirestoreAvailabilityRepository() }
         single<FeedbackRepository> { FirestoreFeedbackRepository() }
         single<ClubStatsRepository> { EaClubStatsRepository() }
         single<TeamCalendarRepository> { FirestoreTeamCalendarRepository() }
@@ -98,15 +87,6 @@ val appModule: Module =
         factory { IsCurrentUserHostUseCase(get()) }
         factory { LoadCurrentPollSummaryUseCase(get()) }
         factory { LoadPlayerRatingsUseCase(get()) }
-
-        // Availability UseCases
-        factory { StartAvailabilityAsHostUseCase(get()) }
-        factory { SubmitAvailabilityVoteUseCase(get()) }
-        factory { EndAvailabilityAsHostUseCase(get()) }
-        factory { HasUserVotedAvailabilityUseCase(get()) }
-        factory { LoadCurrentUserAvailabilityVoteUseCase(get()) }
-        factory { IsCurrentUserHostAvailabilityUseCase(get()) }
-        factory { ObserveAvailabilityStateUseCase(get()) }
 
         // POTD UseCases
         factory { StartPotdAsHostUseCase(get()) }
@@ -135,21 +115,11 @@ val appModule: Module =
             )
         }
         factory {
-            AvailabilityViewModel(
-                observeAvailabilityStateUseCase = get(),
-                hasUserVotedAvailabilityUseCase = get(),
-                loadCurrentUserAvailabilityVoteUseCase = get(),
-            )
-        }
-        factory {
             TeamCalendarScreenViewModel(
-                observeAvailabilityStateUseCase = get(),
-                isCurrentUserHostAvailabilityUseCase = get(),
                 observeTeamCalendarEventsUseCase = get(),
                 createTeamCalendarEventUseCase = get(),
                 deleteTeamCalendarEventUseCase = get(),
                 toggleTeamCalendarReactionUseCase = get(),
-                submitAvailabilityVoteUseCase = get(),
             )
         }
         factory {

@@ -146,7 +146,19 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
         mutableStateOf(LocalDate(today.year, today.month, 1))
     }
 
+    val currentUserId = LoginSessionStore.currentPlayerName
     val eventDates = remember(state.allEvents) { state.allEvents.map { it.date }.toSet() }
+    val fullyReactedEventDates = remember(state.allEvents, currentUserId) {
+        state.allEvents
+            .groupBy { it.date }
+            .mapNotNull { (date, eventsOnDate) ->
+                val hasReactedToAllEvents = eventsOnDate.all { event ->
+                    event.likes.any { it.userId == currentUserId } || event.dislikes.any { it.userId == currentUserId }
+                }
+                if (hasReactedToAllEvents) date else null
+            }
+            .toSet()
+    }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.errorMessage) {
@@ -197,6 +209,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                     monthStart = visibleMonthStart,
                     selectedDate = state.selectedDate,
                     eventDates = eventDates,
+                    fullyReactedEventDates = fullyReactedEventDates,
                     selectedDayEvents = state.selectedDayEvents,
                     isCurrentUserHost = state.isCurrentUserHost,
                     today = today,
@@ -509,6 +522,7 @@ fun TeamCalendarGrid(
     monthStart: LocalDate,
     selectedDate: LocalDate?,
     eventDates: Set<LocalDate>,
+    fullyReactedEventDates: Set<LocalDate>,
     selectedDayEvents: List<CalendarEventUiModel>,
     isCurrentUserHost: Boolean,
     today: LocalDate,
@@ -562,6 +576,7 @@ fun TeamCalendarGrid(
                             Box(modifier = Modifier.weight(1f).height(42.dp))
                         } else {
                             val hasEvent = date in eventDates
+                            val hasReactedToAllEvents = date in fullyReactedEventDates
                             val isSelected = date == selectedDate
                             val isToday = date == today
                             val isOutOfRange = date !in today..maxSelectableDate
@@ -598,7 +613,16 @@ fun TeamCalendarGrid(
                                     )
                                     if (hasEvent) {
                                         Box(
-                                            modifier = Modifier.size(6.dp).clip(CircleShape).background(AppColors.AccentBlue),
+                                            modifier = Modifier
+                                                .size(6.dp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                    if (hasReactedToAllEvents) {
+                                                        AppColors.PrimaryColor
+                                                    } else {
+                                                        AppColors.WarningColor
+                                                    },
+                                                ),
                                         )
                                     }
                                 }
