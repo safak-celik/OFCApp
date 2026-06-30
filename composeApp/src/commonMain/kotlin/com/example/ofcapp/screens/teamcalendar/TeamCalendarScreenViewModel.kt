@@ -3,29 +3,17 @@ package com.example.ofcapp.screens.teamcalendar
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.usecases.AvailabilitySession
-import com.example.ofcapp.usecases.IsCurrentUserHostAvailabilityUseCase
-import com.example.ofcapp.usecases.ObserveAvailabilityStateUseCase
-import com.example.ofcapp.usecases.SubmitAvailabilityVoteUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlin.time.Instant
 
 class TeamCalendarScreenViewModel(
-    private val observeAvailabilityStateUseCase: ObserveAvailabilityStateUseCase,
-    private val isCurrentUserHostAvailabilityUseCase: IsCurrentUserHostAvailabilityUseCase,
     private val observeTeamCalendarEventsUseCase: ObserveTeamCalendarEventsUseCase,
     private val createTeamCalendarEventUseCase: CreateTeamCalendarEventUseCase,
     private val deleteTeamCalendarEventUseCase: DeleteTeamCalendarEventUseCase,
     private val toggleTeamCalendarReactionUseCase: ToggleTeamCalendarReactionUseCase,
-    private val submitAvailabilityVoteUseCase: SubmitAvailabilityVoteUseCase,
 ) : BaseViewModel<TeamCalendarScreenViewState, TeamCalendarScreenEvent>(
     initialState = TeamCalendarScreenViewState(),
 ) {
-    private var observeAvailabilityJob: Job? = null
     private var observeCustomEventsJob: Job? = null
 
     init {
@@ -36,12 +24,10 @@ class TeamCalendarScreenViewModel(
         when (event) {
             TeamCalendarScreenEvent.Initialize -> {
                 resolveHostStatus()
-                observeAvailabilityEvents()
                 observeCustomEvents()
             }
 
             TeamCalendarScreenEvent.Refresh -> {
-                observeAvailabilityEvents()
                 observeCustomEvents()
             }
 
@@ -101,38 +87,6 @@ class TeamCalendarScreenViewModel(
         }
     }
 
-    // ─── Observe availability session (read-only, mapped to UI) ──────────────
-
-    private fun observeAvailabilityEvents() {
-        observeAvailabilityJob?.cancel()
-        observeAvailabilityJob = viewModelScope.launch {
-            observeAvailabilityStateUseCase().collect { result ->
-                result
-                    .onSuccess { session ->
-                        val events = mapAvailabilityToCalendarEvents(session)
-                        updateState {
-                            val merged = mergeEvents(customEvents, events)
-                            copy(
-                                availabilityEvents = events,
-                                allEvents = merged,
-                                selectedDayEvents = merged.filter { it.date == selectedDate },
-                                isLoading = false,
-                                errorMessage = null,
-                            )
-                        }
-                    }
-                    .onFailure { error ->
-                        updateState {
-                            copy(
-                                isLoading = false,
-                                errorMessage = error.message ?: "Kalenderdaten konnten nicht geladen werden.",
-                            )
-                        }
-                    }
-            }
-        }
-    }
-
     // ─── Observe Firestore custom events (real-time) ──────────────────────────
 
     private fun observeCustomEvents() {
@@ -142,12 +96,12 @@ class TeamCalendarScreenViewModel(
                 result
                     .onSuccess { docs ->
                         val events = docs.map { it.toUiModel() }
+                        val sortedEvents = sortEvents(events)
                         updateState {
-                            val merged = mergeEvents(events, availabilityEvents)
                             copy(
-                                customEvents = events,
-                                allEvents = merged,
-                                selectedDayEvents = merged.filter { it.date == selectedDate },
+                                customEvents = sortedEvents,
+                                allEvents = sortedEvents,
+                                selectedDayEvents = sortedEvents.filter { it.date == selectedDate },
                                 isLoading = false,
                             )
                         }
@@ -164,49 +118,12 @@ class TeamCalendarScreenViewModel(
     // ─── Host status ──────────────────────────────────────────────────────────
 
     private fun resolveHostStatus() {
-        viewModelScope.launch {
-            isCurrentUserHostAvailabilityUseCase()
-                .onSuccess { isHost ->
-                    updateState {
-                        copy(
-                            isCurrentUserHost = isHost,
-                            isHostStatusResolved = true,
-                        )
-                    }
-                }
-                .onFailure {
-                    updateState {
-                        copy(
-                            isCurrentUserHost = false,
-                            isHostStatusResolved = true,
-                        )
-                    }
-                }
+        updateState {
+            copy(
+                isCurrentUserHost = LoginSessionStore.currentSession?.isHost == true,
+                isHostStatusResolved = true,
+            )
         }
-    }
-
-    // ─── Availability → UI ────────────────────────────────────────────────────
-
-    private fun mapAvailabilityToCalendarEvents(session: AvailabilitySession): List<CalendarEventUiModel> {
-        if (!session.isActive || session.roundId.isBlank()) return emptyList()
-        val eventDate = Instant.fromEpochMilliseconds(session.scheduledDateMillis)
-            .toLocalDateTime(TimeZone.currentSystemDefault())
-            .date
-        val likes = session.votes.filter { it.willPlay }
-            .map { CalendarEventParticipantUiModel(userId = it.voterId, userName = it.playerName) }
-        val dislikes = session.votes.filterNot { it.willPlay }
-            .map { CalendarEventParticipantUiModel(userId = it.voterId, userName = it.playerName) }
-        return listOf(
-            CalendarEventUiModel(
-                id = "availability_${session.roundId}",
-                type = CalendarEventType.TRAINING,
-                date = eventDate,
-                time = LocalTime(session.scheduledHour, session.scheduledMinute),
-                createdByUserId = "SYSTEM_AVAILABILITY",
-                likes = likes,
-                dislikes = dislikes,
-            ),
-        )
     }
 
     // ─── Mutations (delegated to Firebase) ───────────────────────────────────
@@ -230,34 +147,20 @@ class TeamCalendarScreenViewModel(
     private fun toggleLike(eventId: String) {
         applyLocalReaction(eventId, TeamReactionType.LIKE)
         viewModelScope.launch {
-            if (eventId.startsWith("availability_")) {
-                submitAvailabilityVoteUseCase(true)
-                    .onFailure { error ->
-                        updateState { copy(errorMessage = error.message ?: "Vote konnte nicht gespeichert werden.") }
-                    }
-            } else {
-                toggleTeamCalendarReactionUseCase(eventId, TeamReactionType.LIKE)
-                    .onFailure { error ->
-                        updateState { copy(errorMessage = error.message ?: "Like konnte nicht gespeichert werden.") }
-                    }
-            }
+            toggleTeamCalendarReactionUseCase(eventId, TeamReactionType.LIKE)
+                .onFailure { error ->
+                    updateState { copy(errorMessage = error.message ?: "Like konnte nicht gespeichert werden.") }
+                }
         }
     }
 
     private fun toggleDislike(eventId: String) {
         applyLocalReaction(eventId, TeamReactionType.DISLIKE)
         viewModelScope.launch {
-            if (eventId.startsWith("availability_")) {
-                submitAvailabilityVoteUseCase(false)
-                    .onFailure { error ->
-                        updateState { copy(errorMessage = error.message ?: "Vote konnte nicht gespeichert werden.") }
-                    }
-            } else {
-                toggleTeamCalendarReactionUseCase(eventId, TeamReactionType.DISLIKE)
-                    .onFailure { error ->
-                        updateState { copy(errorMessage = error.message ?: "Dislike konnte nicht gespeichert werden.") }
-                    }
-            }
+            toggleTeamCalendarReactionUseCase(eventId, TeamReactionType.DISLIKE)
+                .onFailure { error ->
+                    updateState { copy(errorMessage = error.message ?: "Dislike konnte nicht gespeichert werden.") }
+                }
         }
     }
 
@@ -269,7 +172,7 @@ class TeamCalendarScreenViewModel(
         val actor = CalendarEventParticipantUiModel(userId = playerName, userName = playerName)
 
         updateState {
-            val updatedCustomEvents =
+            val updatedEvents =
                 customEvents.map { event ->
                     if (event.id != eventId) return@map event
                     when (reaction) {
@@ -284,29 +187,11 @@ class TeamCalendarScreenViewModel(
                         )
                     }
                 }
-
-            val updatedAvailabilityEvents =
-                availabilityEvents.map { event ->
-                    if (event.id != eventId) return@map event
-                    when (reaction) {
-                        TeamReactionType.LIKE -> event.copy(
-                            likes = event.likes.toggle(actor),
-                            dislikes = event.dislikes.remove(actor),
-                        )
-
-                        TeamReactionType.DISLIKE -> event.copy(
-                            likes = event.likes.remove(actor),
-                            dislikes = event.dislikes.toggle(actor),
-                        )
-                    }
-                }
-
-            val merged = mergeEvents(updatedCustomEvents, updatedAvailabilityEvents)
+            val sortedEvents = sortEvents(updatedEvents)
             copy(
-                customEvents = updatedCustomEvents,
-                availabilityEvents = updatedAvailabilityEvents,
-                allEvents = merged,
-                selectedDayEvents = selectedDate?.let { date -> merged.filter { it.date == date } }.orEmpty(),
+                customEvents = sortedEvents,
+                allEvents = sortedEvents,
+                selectedDayEvents = selectedDate?.let { date -> sortedEvents.filter { it.date == date } }.orEmpty(),
             )
         }
     }
@@ -341,11 +226,8 @@ class TeamCalendarScreenViewModel(
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
-private fun mergeEvents(
-    customEvents: List<CalendarEventUiModel>,
-    availabilityEvents: List<CalendarEventUiModel>,
-): List<CalendarEventUiModel> = (customEvents + availabilityEvents)
-    .sortedWith(compareBy<CalendarEventUiModel>({ it.date }, { it.time }, { it.id }))
+private fun sortEvents(events: List<CalendarEventUiModel>): List<CalendarEventUiModel> = events
+    .sortedWith(compareBy({ it.date }, { it.time }, { it.id }))
 
 private fun List<CalendarEventParticipantUiModel>.toggle(actor: CalendarEventParticipantUiModel): List<CalendarEventParticipantUiModel> =
     if (any { it.userId == actor.userId }) {

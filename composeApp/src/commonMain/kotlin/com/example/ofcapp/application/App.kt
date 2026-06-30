@@ -30,7 +30,6 @@ import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.availability.AvailabilityViewModel
 import com.example.ofcapp.screens.feedback.FeedbackScreen
 import com.example.ofcapp.screens.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.screens.login.LoginScreen
@@ -43,6 +42,7 @@ import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.screens.settings.ProfileThemeMode
 import com.example.ofcapp.screens.settings.SettingsScreenViewModel
+import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.screens.whatsnew.NewInTheAppEvent
 import com.example.ofcapp.screens.whatsnew.NewInTheAppScreen
 import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
@@ -231,13 +231,16 @@ private fun MainTabs(
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = rememberKoinGet()
     val potdViewModel: PotdViewModel = rememberKoinGet()
-    val availabilityViewModel: AvailabilityViewModel = rememberKoinGet()
+    val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
     val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
     val feedbackState = feedbackScreenViewModel.state
 
-    val availabilityState = availabilityViewModel.state
-    val hasPendingAvailabilityVote =
-        availabilityState.votingStatus.isAvailabilityActive && !availabilityState.votingStatus.hasUserVoted
+    val currentUserId = LoginSessionStore.currentPlayerName
+    val allTeamEvents = teamCalendarViewModel.state.allEvents
+    val hasPendingAvailabilityVote = allTeamEvents.isNotEmpty() &&
+        allTeamEvents.any { event ->
+            event.likes.none { it.userId == currentUserId } && event.dislikes.none { it.userId == currentUserId }
+        }
 
     val homeBackStack = rememberNavBackStack(appNav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(appNav3Config, SummaryScreenRoute)
@@ -387,6 +390,7 @@ private fun MainTabs(
                             TeamCalenderTabNavigation(
                                 backStack = teamCalenderBackStack,
                                 rootPadding = rootPadding,
+                                teamCalendarViewModel = teamCalendarViewModel,
                             )
 
                         3 ->
@@ -399,7 +403,7 @@ private fun MainTabs(
 
                 AppBottomBar(
                     selectedTabIndex = selectedTabIndex,
-                    hasPendingAvailabilityVote = hasPendingAvailabilityVote,
+                    hasPendingEventVote = hasPendingAvailabilityVote,
                     backdrop = bottomBarBackdrop,
                     onSelectTab = { navigateToTabRoot(it) },
                     modifier = Modifier.align(Alignment.BottomCenter),

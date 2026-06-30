@@ -10,7 +10,9 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
+import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 // ─── Firestore data model ────────────────────────────────────────────────────
@@ -60,21 +62,33 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
     override fun observeEvents(): Flow<Result<List<TeamCalendarEventDocument>>> = eventsCollection.snapshots
         .map { snapshot ->
             runCatching {
-                snapshot.documents.map { doc ->
-                    TeamCalendarEventDocument(
-                        id = doc.id,
-                        type = runCatching { doc.get<String>("type") }.getOrDefault(CalendarEventType.TRAINING.name),
-                        year = readIntField(doc, "year", 1970),
-                        month = readIntField(doc, "month", 1),
-                        day = readIntField(doc, "day", 1),
-                        hour = readIntField(doc, "hour", 20),
-                        minute = readIntField(doc, "minute", 0),
-                        createdByUserId = runCatching { doc.get<String>("createdByUserId") }.getOrDefault(""),
-                        createdAt = readLongField(doc, "createdAt", 0L),
-                        likes = parseLikes(doc),
-                        dislikes = parseDislikes(doc),
-                    )
-                }
+                val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                val pastEventIds = snapshot.documents
+                    .filter { doc ->
+                        extractEventDate(doc)?.let { eventDate -> eventDate < today } == true
+                    }
+                    .map { it.id }
+                val pastEventIdSet = pastEventIds.toSet()
+
+                deletePastEventsIfHost(pastEventIds)
+
+                snapshot.documents
+                    .filterNot { it.id in pastEventIdSet }
+                    .map { doc ->
+                        TeamCalendarEventDocument(
+                            id = doc.id,
+                            type = runCatching { doc.get<String>("type") }.getOrDefault(CalendarEventType.TRAINING.name),
+                            year = readIntField(doc, "year", 1970),
+                            month = readIntField(doc, "month", 1),
+                            day = readIntField(doc, "day", 1),
+                            hour = readIntField(doc, "hour", 20),
+                            minute = readIntField(doc, "minute", 0),
+                            createdByUserId = runCatching { doc.get<String>("createdByUserId") }.getOrDefault(""),
+                            createdAt = readLongField(doc, "createdAt", 0L),
+                            likes = parseLikes(doc),
+                            dislikes = parseDislikes(doc),
+                        )
+                    }
             }
         }
         .catch { emit(Result.failure(it)) }
@@ -198,6 +212,22 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
             runCatching { doc.get<Double>(key).toLong() }
                 .getOrElse { fallback }
         }
+
+    private fun extractEventDate(doc: DocumentSnapshot): LocalDate? {
+        val year = readIntField(doc, "year", 1970)
+        val month = readIntField(doc, "month", 1)
+        val day = readIntField(doc, "day", 1)
+        return runCatching { LocalDate(year, month, day) }.getOrNull()
+    }
+
+    private suspend fun deletePastEventsIfHost(pastEventIds: List<String>) {
+        if (pastEventIds.isEmpty()) return
+        if (LoginSessionStore.currentSession?.isHost != true) return
+
+        pastEventIds.forEach { eventId ->
+            eventsCollection.document(eventId).delete()
+        }
+    }
 }
 
 // ─── Use Cases ────────────────────────────────────────────────────────────────
