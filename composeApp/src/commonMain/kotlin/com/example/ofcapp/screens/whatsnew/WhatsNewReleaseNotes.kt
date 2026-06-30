@@ -33,10 +33,15 @@ object WhatsNewReleaseNotes {
                     description = "Wir haben fleißig an deiner App geschraubt und das Erlebnis für dein Team massiv verbessert.",
                 ),
                 NewFeaturePageUiModel(
+                    title = "Nichts mehr verpassen",
+                    description = "Sei immer als Erstes informiert. " +
+                            "Mit unseren Benachrichtigungen bleibst du stets auf dem aktuellen Stand, sobald neue Events für euch geplant werden."
+                ),
+                NewFeaturePageUiModel(
                     images = listOf(Res.drawable.v2_1_1_themes),
                     title = "Gestalte die App nach deinen Wünschen!",
                     description = "Dein Style, deine App! Wähle in den Einstellungen aus 5 stylischen Farbpaletten und " +
-                        "verpasse der kompletten App im Handumdrehen einen frischen neuen Look.",
+                            "verpasse der kompletten App im Handumdrehen einen frischen neuen Look.",
                 ),
             )
 
