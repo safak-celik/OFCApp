@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ofcapp.utils.AppColors
 
 @Composable
 fun SecondaryButton(
@@ -19,8 +20,8 @@ fun SecondaryButton(
         backgroundColor = MaterialTheme.colorScheme.surface,
         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
         disabledBackgroundColor = MaterialTheme.colorScheme.surface,
-        pressedBackgroundColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f),
-        borderColor = MaterialTheme.colorScheme.outline,
+        pressedBackgroundColor = AppColors.PrimaryColor.copy(alpha = 0.12f),
+        borderColor = AppColors.PrimaryColor,
         disabledBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
     )
 

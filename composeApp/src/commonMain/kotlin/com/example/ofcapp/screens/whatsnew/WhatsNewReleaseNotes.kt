@@ -32,23 +32,26 @@ object WhatsNewReleaseNotes {
             listOf(
                 NewFeaturePageUiModel(
                     title = "Version 2.1.0 ist da! 🎉",
-                    description = "Wir haben fleißig an deiner App geschraubt und das Erlebnis für dein Team massiv verbessert."
+                    description = "Wir haben fleißig an deiner App geschraubt und das Erlebnis für dein Team massiv verbessert.",
                 ),
                 NewFeaturePageUiModel(
                     images = listOf(Res.drawable.v2_1_team_calender_1),
                     title = "Alles im Blick: Team-Kalender",
-                    description = "Nie wieder den Überblick verlieren! Finde alle Trainings, Matches und Turniere deines Teams übersichtlich in einem neuen Kalender-Tab."
+                    description = "Nie wieder den Überblick verlieren! Finde alle Trainings, " +
+                        "Matches und Turniere deines Teams übersichtlich in einem neuen Kalender-Tab.",
                 ),
                 NewFeaturePageUiModel(
                     images = listOf(Res.drawable.v2_1_team_calender_2),
                     title = "Events spielend leicht erstellen",
-                    description = "Ob Training oder großes Match: Erstelle neue Team-Events mit nur wenigen Klicks und warte bis deine Team Kollegen abgestimmt haben."
+                    description = "Ob Training oder großes Match: Erstelle neue Team-Events mit nur wenigen Klicks und" +
+                        " warte bis deine Team Kollegen abgestimmt haben.",
                 ),
                 NewFeaturePageUiModel(
                     images = listOf(Res.drawable.v2_1_team_calender_3),
                     title = "Mit einem Klick dabei",
-                    description = "Zeige deinem Team sofort, ob du am Start bist! Mit dem neuen Daumen-hoch/Daumen-runter System ist deine Zu- oder Absage in Sekunden erledigt."
-                )
+                    description = "Zeige deinem Team sofort, ob du am Start bist! Mit dem neuen Daumen-hoch/Daumen-runter System ist " +
+                        "deine Zu- oder Absage in Sekunden erledigt.",
+                ),
             )
 
         // ----------------------------------------------------------------

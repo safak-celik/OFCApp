@@ -5,9 +5,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.ofcapp.utils.AppColors
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -573,13 +571,6 @@ fun MatchResult.resultIcon(): ImageVector = when (this) {
     MatchResult.WIN -> Icons.Default.Check
     MatchResult.LOSS -> Icons.Default.Close
     MatchResult.DRAW, MatchResult.UNKNOWN -> Icons.Default.Remove
-}
-
-fun MatchResult.resultColor(): Color = when (this) {
-    MatchResult.WIN -> AppColors.PrimaryGreen
-    MatchResult.LOSS -> AppColors.ErrorRed
-    MatchResult.DRAW -> AppColors.WarningOrange
-    MatchResult.UNKNOWN -> AppColors.NeutralGray
 }
 
 /**

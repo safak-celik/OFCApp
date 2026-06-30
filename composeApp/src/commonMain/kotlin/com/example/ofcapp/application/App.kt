@@ -43,7 +43,6 @@ import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.screens.settings.ProfileThemeMode
 import com.example.ofcapp.screens.settings.SettingsScreenViewModel
-import com.example.ofcapp.screens.survey.SurveyScreenViewModel
 import com.example.ofcapp.screens.whatsnew.NewInTheAppEvent
 import com.example.ofcapp.screens.whatsnew.NewInTheAppScreen
 import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
@@ -75,9 +74,15 @@ fun App(openAvailabilitySignal: Int = 0) {
             ProfileThemeMode.DARK -> true
         }
 
-    SyncSystemBarAppearance(darkTheme = resolvedDarkTheme)
+    AppTheme(
+        themeColorMode = profileSettingsState.themeColorMode,
+        darkTheme = resolvedDarkTheme,
+    ) {
+        SyncSystemBarAppearance(
+            darkTheme = resolvedDarkTheme,
+            backgroundColor = MaterialTheme.colorScheme.background,
+        )
 
-    AppTheme(darkTheme = resolvedDarkTheme) {
         val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
         val appConfigState = appConfigViewModel.state
 
@@ -226,7 +231,6 @@ private fun MainTabs(
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = rememberKoinGet()
     val potdViewModel: PotdViewModel = rememberKoinGet()
-    val surveyScreenViewModel: SurveyScreenViewModel = rememberKoinGet()
     val availabilityViewModel: AvailabilityViewModel = rememberKoinGet()
     val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
     val feedbackState = feedbackScreenViewModel.state
@@ -340,7 +344,6 @@ private fun MainTabs(
                 loginViewModel = loginViewModel,
                 pollViewModel = pollViewModel,
                 potdViewModel = potdViewModel,
-                surveyScreenViewModel = surveyScreenViewModel,
                 onNavigateBack = { selectedBackStack.removeLastOrNull() },
                 onNavigateToHomeScreen = {
                     homeBackStack.clear()

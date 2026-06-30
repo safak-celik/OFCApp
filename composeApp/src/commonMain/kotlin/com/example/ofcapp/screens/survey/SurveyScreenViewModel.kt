@@ -15,6 +15,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 class SurveyScreenViewModel(
     private val loginRepository: LoginRepository,
@@ -234,17 +235,13 @@ class SurveyScreenViewModel(
 
                     if (remainingMs > 0) {
                         updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
-                        delay(1000)
+                        delay(1000.milliseconds)
                     } else {
                         updateState {
                             copy(
                                 timeLeftSeconds = 0,
                                 isSubmitLoading = false,
                             )
-                        }
-
-                        if (state.isCurrentUserHost) {
-                            endPollAsHost()
                         }
                         break
                     }
@@ -253,7 +250,7 @@ class SurveyScreenViewModel(
     }
 
     private fun submitRatings() {
-        if (!state.isVotingActive || state.timeLeftSeconds <= 0) {
+        if (!state.isVotingActive) {
             updateState {
                 copy(
                     isSubmitLoading = false,

@@ -172,7 +172,7 @@ private fun PotdVoteCandidateItem(
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingXS),
         color =
         if (isSelected) {
-            AppColors.PrimaryGreen.copy(alpha = 0.12f)
+            AppColors.PrimaryColor.copy(alpha = 0.12f)
         } else if (isDark) {
             AppColors.NeutralCharcoal
         } else {
@@ -182,7 +182,7 @@ private fun PotdVoteCandidateItem(
         BorderStroke(
             1.dp,
             if (isSelected) {
-                AppColors.PrimaryGreen
+                AppColors.PrimaryColor
             } else if (isDark) {
                 Color.White.copy(alpha = 0.6f)
             } else {
@@ -199,7 +199,7 @@ private fun PotdVoteCandidateItem(
             Text(
                 text = candidate,
                 style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
-                color = if (isSelected) AppColors.PrimaryGreen else MaterialTheme.colorScheme.onSurface,
+                color = if (isSelected) AppColors.PrimaryColor else MaterialTheme.colorScheme.onSurface,
             )
 
             Box(
@@ -208,11 +208,11 @@ private fun PotdVoteCandidateItem(
                     .align(Alignment.CenterEnd)
                     .size(DimensionsImplementation.spacing.spacingM)
                     .clip(CircleShape)
-                    .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
+                    .background(if (isSelected) AppColors.PrimaryColor else Color.Transparent)
                     .border(
                         2.dp,
                         if (isSelected) {
-                            AppColors.PrimaryGreen
+                            AppColors.PrimaryColor
                         } else if (isDark) {
                             Color.White.copy(alpha = 0.6f)
                         } else {

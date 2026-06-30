@@ -36,7 +36,7 @@ fun PotdWinnerBanner(winner: PotdWinner?) {
         modifier = Modifier.fillMaxWidth()
             .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-        color = AppColors.PrimaryGreen.copy(alpha = 0.12f),
+        color = AppColors.PrimaryColor.copy(alpha = 0.12f),
     ) {
         Column(
             modifier =
@@ -59,7 +59,7 @@ fun PotdWinnerBanner(winner: PotdWinner?) {
                 Text(
                     text = stringResource(Res.string.summary_potd_title),
                     style = AppTextStyles.titleLargeSemiBold(),
-                    color = AppColors.PrimaryGreen,
+                    color = AppColors.PrimaryColor,
                 )
             }
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))

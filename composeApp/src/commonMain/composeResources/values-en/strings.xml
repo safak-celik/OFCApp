@@ -19,7 +19,6 @@
     <string name="common_logout">Log out</string>
     <string name="common_loading_check_host">Checking host permission...</string>
     <string name="common_loading_check_vote_status">Checking your vote status...</string>
-    <string name="common_time_left_seconds">Time left: %1$d seconds</string>
 
     <!-- Login -->
     <string name="login_title">Login</string>
@@ -54,7 +53,7 @@
     <string name="poll_not_eligible_title">You are not eligible for this poll.</string>
     <string name="poll_not_eligible_desc">Only users selected by the host can participate in this round.</string>
     <string name="poll_submit_success_title">Your ratings have been submitted successfully</string>
-    <string name="poll_submit_wait_desc">The current poll runs for another %1$d seconds.</string>
+    <string name="poll_submit_wait_desc">The poll is still running. You can already view the results.</string>
     <string name="poll_submit_wait_button_cancel_voting">End Poll</string>
     <string name="poll_submit_wait_view_results">View poll results</string>
     <string name="poll_participant_selection_title">Select Participants</string>
@@ -89,7 +88,7 @@
     <string name="potd_participants_title">POTD Participants</string>
     <string name="potd_participants_desc">Choose who is allowed to vote for the Player of the Day in this round.</string>
     <string name="potd_start_loading">Starting…</string>
-    <string name="potd_start_button">Start POTD round (180s)</string>
+    <string name="potd_start_button">Start POTD round</string>
     <string name="potd_vote_instruction">Select the best player of the day (not yourself).</string>
     <string name="potd_vote_submit_loading">Saving…</string>
     <string name="potd_vote_submit_button">Submit vote</string>
@@ -167,6 +166,19 @@
     <string name="settings_theme_mode_system_description">Automatically follows your device settings.</string>
     <string name="settings_theme_mode_light_description">The app always stays in light mode.</string>
     <string name="settings_theme_mode_dark_description">The app always stays in dark mode.</string>
+    <string name="settings_theme_color_card_title">Color theme</string>
+    <string name="settings_theme_color_card_description">Choose a color direction for buttons, accents and backgrounds.</string>
+    <string name="settings_theme_color_dialog_title">Select color theme</string>
+    <string name="settings_theme_color_mode_green">Green</string>
+    <string name="settings_theme_color_mode_blue">Blue</string>
+    <string name="settings_theme_color_mode_orange">Orange</string>
+    <string name="settings_theme_color_mode_cyber">Cyber</string>
+    <string name="settings_theme_color_mode_stealth">Stealth</string>
+    <string name="settings_theme_color_mode_green_description">Classic, calm and easy to read.</string>
+    <string name="settings_theme_color_mode_blue_description">Clear, modern and slightly cooler.</string>
+    <string name="settings_theme_color_mode_orange_description">Warm, active and attention-grabbing.</string>
+    <string name="settings_theme_color_mode_cyber_description">Bright, high-contrast and futuristic.</string>
+    <string name="settings_theme_color_mode_stealth_description">Dark, minimal and especially subtle.</string>
     <string name="settings_host_password_overview_description">As host, you can view your team members' passwords.</string>
     <string name="settings_password_search_user">Search player</string>
     <string name="settings_app_version">App version: %1$s</string>

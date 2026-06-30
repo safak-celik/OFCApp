@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.computePieChartData
-import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_chart_empty
@@ -263,9 +262,10 @@ private fun WinDrawLossPieChartPreview() {
 
 @Composable
 private fun modernWdlChartColors(): WdlChartColors {
-    val winBase = AppColors.PrimaryGreen
-    val drawBase = AppColors.WarningOrange
-    val lossBase = AppColors.ErrorRed
+    // Feste Default-Farben (nicht vom aktiven Theme abhaengig)
+    val winBase = Color(0xFF2E7D32)
+    val drawBase = Color(0xFFFFA726)
+    val lossBase = Color(0xFFEF5350)
 
     return WdlChartColors(
         wins = Brush.linearGradient(listOf(winBase, winBase.copy(alpha = 0.45f))),

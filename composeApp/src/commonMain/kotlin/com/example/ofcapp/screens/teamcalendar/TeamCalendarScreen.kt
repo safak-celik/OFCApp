@@ -130,8 +130,7 @@ import kotlin.time.Clock
 @Composable
 fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     val state = viewModel.state
-    val isCreateEnabled = state.selectedDate != null
-    val currentUserId = LoginSessionStore.currentPlayerName
+    val isCreateEnabled = state.isCurrentUserHost && state.selectedDate != null
     val spacing = DimensionsImplementation.spacing
     val today = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date }
     val maxSelectableDate = remember(today) {
@@ -159,18 +158,20 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(
-                shape = CircleShape,
-                modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current - 32.dp),
-                onClick = {
-                    if (isCreateEnabled) {
-                        viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventDialog)
-                    }
-                },
-                containerColor = if (isCreateEnabled) AppColors.PrimaryGreenDeep else MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = if (!isAppInDarkTheme() && !isCreateEnabled) Color.Black else Color.White,
-            ) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.event_add))
+            if (isCreateEnabled) {
+                FloatingActionButton(
+                    shape = CircleShape,
+                    modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current - 32.dp),
+                    onClick = {
+                        if (isCreateEnabled) {
+                            viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventDialog)
+                        }
+                    },
+                    containerColor = AppColors.PrimaryColor,
+                    contentColor = if (isAppInDarkTheme()) Color.Black else Color.White,
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.event_add))
+                }
             }
         },
     ) {
@@ -198,7 +199,6 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                     eventDates = eventDates,
                     selectedDayEvents = state.selectedDayEvents,
                     isCurrentUserHost = state.isCurrentUserHost,
-                    currentUserId = currentUserId,
                     today = today,
                     maxSelectableDate = maxSelectableDate,
                     onDateSelected = { date -> viewModel.onEvent(TeamCalendarScreenEvent.SelectDate(date)) },
@@ -218,7 +218,6 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
 
     if (state.isCreateDialogOpen) {
         TeamCreateEventBottomSheet(
-            allowedTypes = state.allowedCreateEventTypes,
             draft = state.createDraft,
             onTypeChange = { type -> viewModel.onEvent(TeamCalendarScreenEvent.SetDraftType(type)) },
             onHourChange = { hour -> viewModel.onEvent(TeamCalendarScreenEvent.SetDraftHour(hour)) },
@@ -296,11 +295,11 @@ private fun TeamCalendarEventCard(
                     Icon(
                         tint = when (event.type) {
                             CalendarEventType.STREAM -> AppColors.AccentBlue
-                            CalendarEventType.FRIENDLY_MATCH -> AppColors.PrimaryGreenDark
-                            CalendarEventType.TRAINING -> AppColors.PrimaryGreenDark
+                            CalendarEventType.FRIENDLY_MATCH -> AppColors.PrimaryDarkColor
+                            CalendarEventType.TRAINING -> AppColors.PrimaryDarkColor
                             CalendarEventType.LEAGUE_MATCH -> AppColors.AccentAmber
-                            CalendarEventType.PLAY_OFFS -> AppColors.PrimaryGreenDark
-                            CalendarEventType.TOURNAMENT -> AppColors.PrimaryGreenDark
+                            CalendarEventType.PLAY_OFFS -> AppColors.PrimaryDarkColor
+                            CalendarEventType.TOURNAMENT -> AppColors.PrimaryDarkColor
                         },
                         imageVector =
                             when (event.type) {
@@ -311,7 +310,7 @@ private fun TeamCalendarEventCard(
                                 CalendarEventType.PLAY_OFFS -> Icons.Filled.Timer
                                 CalendarEventType.TOURNAMENT -> Icons.Filled.Groups
                             },
-                        contentDescription = null
+                        contentDescription = null,
                     )
                 }
 
@@ -380,7 +379,6 @@ private fun TeamCalendarEventCard(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TeamCreateEventBottomSheet(
-    allowedTypes: List<CalendarEventType>,
     draft: CreateEventDraft,
     onTypeChange: (CalendarEventType) -> Unit,
     onHourChange: (Int) -> Unit,
@@ -416,10 +414,10 @@ private fun TeamCreateEventBottomSheet(
             ) {
                 OutlinedTextField(
                     colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = AppColors.PrimaryGreenDark,
+                        focusedIndicatorColor = AppColors.PrimaryDarkColor,
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedLabelColor = AppColors.PrimaryGreenDark,
+                        focusedLabelColor = AppColors.PrimaryDarkColor,
                     ),
                     value = getEventTypeName(draft.type),
                     onValueChange = {},
@@ -435,7 +433,7 @@ private fun TeamCreateEventBottomSheet(
                     containerColor = MaterialTheme.colorScheme.surface,
                     onDismissRequest = { isTypeMenuExpanded = false },
                 ) {
-                    allowedTypes.forEach { type ->
+                    CalendarEventType.entries.sortedBy { it.name }.forEach { type ->
                         DropdownMenuItem(
                             text = { Text(getEventTypeName(type)) },
                             onClick = {
@@ -513,7 +511,6 @@ fun TeamCalendarGrid(
     eventDates: Set<LocalDate>,
     selectedDayEvents: List<CalendarEventUiModel>,
     isCurrentUserHost: Boolean,
-    currentUserId: String,
     today: LocalDate,
     maxSelectableDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
@@ -554,7 +551,7 @@ fun TeamCalendarGrid(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .animateContentSize(animationSpec = tween(300))
+                    .animateContentSize(animationSpec = tween(300)),
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -576,8 +573,8 @@ fun TeamCalendarGrid(
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(
                                         when {
-                                            isSelected -> AppColors.PrimaryGreenDeep
-                                            hasEvent -> AppColors.PrimaryGreenContainer.copy(alpha = 0.45f)
+                                            isSelected -> AppColors.PrimaryDeepColor
+                                            hasEvent -> AppColors.PrimaryContainerColor.copy(alpha = 0.45f)
                                             else -> Color.Transparent
                                         },
                                     )
@@ -614,9 +611,10 @@ fun TeamCalendarGrid(
                 AnimatedVisibility(
                     visible = isSelectedWeek && selectedDayEvents.isNotEmpty(),
                     enter = fadeIn(tween(300)),
-                    exit = fadeOut(tween(250))
+                    exit = fadeOut(tween(250)),
 
-                ) { // WICHTIG für sauberes Schließen{
+                    ) {
+                    // WICHTIG für sauberes Schließen{
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -628,10 +626,9 @@ fun TeamCalendarGrid(
                             style = AppTextStyles.titleSmallSemiBold(),
                         )
                         selectedDayEvents.forEach { event ->
-                            val canDelete = isCurrentUserHost || event.createdByUserId == currentUserId
                             TeamCalendarEventCard(
                                 event = event,
-                                canDelete = canDelete,
+                                canDelete = isCurrentUserHost,
                                 onDeleteClick = { onDeleteClick(event.id) },
                                 onLikeClick = { onLikeClick(event.id) },
                                 onDislikeClick = { onDislikeClick(event.id) },

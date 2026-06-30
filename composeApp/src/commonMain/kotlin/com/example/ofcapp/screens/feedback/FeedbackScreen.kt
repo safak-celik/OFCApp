@@ -28,7 +28,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,6 +36,7 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.feedback_design_question
@@ -212,7 +212,7 @@ private fun FeedbackRatingQuestion(
                         Icon(
                             imageVector = if (selected) Icons.Filled.Star else Icons.Outlined.StarOutline,
                             contentDescription = null,
-                            tint = if (selected) Color(0xFFFFB300) else MaterialTheme.colorScheme.outline,
+                            tint = if (selected) AppColors.AccentColor else MaterialTheme.colorScheme.outline,
                         )
                     }
                 }

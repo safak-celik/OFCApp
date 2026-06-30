@@ -108,7 +108,7 @@ fun HomeTabNavigation(
                 PollVoteSubmittedWaitingScreen(
                     onCancelVoting = { pollViewModel.onEvent(com.example.ofcapp.firebase.PollEvent.EndPollAsHost) },
                     onNavigationToSummaryClick = { onNavigateToSummary() },
-                    time = pollViewModel.state.votingStatus.timeLeftSeconds,
+                    isVotingActive = pollViewModel.state.votingStatus.isVotingActive,
                     isHostUser = pollViewModel.state.isCurrentUserHost,
                 )
             }
@@ -178,6 +178,7 @@ fun HomeTabNavigation(
                 SettingsScreen(
                     isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
                     selectedThemeMode = profileSettingsState.themeMode,
+                    selectedThemeColorMode = profileSettingsState.themeColorMode,
                     onAnalyticsChanged = { enabled ->
                         privacyConsentViewModel.onEvent(
                             if (enabled) {
@@ -189,6 +190,9 @@ fun HomeTabNavigation(
                     },
                     onThemeModeChanged = { mode ->
                         settingsScreenViewModel.onEvent(SettingsScreenEvent.SetThemeMode(mode))
+                    },
+                    onThemeColorModeChanged = { mode ->
+                        settingsScreenViewModel.onEvent(SettingsScreenEvent.SetThemeColorMode(mode))
                     },
                     onNavigateToHostPasswordOverview = { backStack.add(HostPasswordOverviewRoute) },
                     onLogout = { loginViewModel.onEvent(LoginEvent.Logout) },

@@ -28,7 +28,6 @@ import com.example.ofcapp.firebase.PotdViewModel
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_loading_check_host
 import ofcapp.composeapp.generated.resources.common_loading_check_vote_status
-import ofcapp.composeapp.generated.resources.common_time_left_seconds
 import ofcapp.composeapp.generated.resources.potd_end_loading
 import ofcapp.composeapp.generated.resources.potd_end_now
 import ofcapp.composeapp.generated.resources.potd_not_eligible
@@ -99,7 +98,6 @@ fun PotdScreen(
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                     )
-                    Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
                 }
 
                 state.isVotingActive && state.isCurrentUserHost -> {
@@ -108,7 +106,6 @@ fun PotdScreen(
                         textAlign = TextAlign.Center,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Text(stringResource(Res.string.common_time_left_seconds, state.timeLeftSeconds))
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     PrimaryButton(
                         text =

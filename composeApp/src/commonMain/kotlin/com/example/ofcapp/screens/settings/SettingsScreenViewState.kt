@@ -8,8 +8,22 @@ enum class ProfileThemeMode {
     DARK,
 }
 
-data class ProfileSettingsViewState(val themeMode: ProfileThemeMode) : BaseViewState {
+enum class ProfileThemeColorMode {
+    GREEN,
+    BLUE,
+    ORANGE,
+    CYBER,
+    STEALTH,
+}
+
+data class ProfileSettingsViewState(val themeMode: ProfileThemeMode, val themeColorMode: ProfileThemeColorMode) : BaseViewState {
     companion object {
-        fun initial(themeMode: ProfileThemeMode) = ProfileSettingsViewState(themeMode = themeMode)
+        fun initial(
+            themeMode: ProfileThemeMode,
+            themeColorMode: ProfileThemeColorMode,
+        ) = ProfileSettingsViewState(
+            themeMode = themeMode,
+            themeColorMode = themeColorMode,
+        )
     }
 }

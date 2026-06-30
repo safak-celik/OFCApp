@@ -27,10 +27,10 @@ fun SelectableButton(
     onSelected: () -> Unit,
 ) {
     val isDark = isAppInDarkTheme()
-    val selectedColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreen
-    val unselectedBackgroundColor = if (isDark) AppColors.NeutralCharcoal else Color.White
-    val unselectedBorderColor = if (isDark) MaterialTheme.colorScheme.onSurface else Color.LightGray
-    val unselectedTextColor = if (isDark) MaterialTheme.colorScheme.onSurface else Color.Black
+    val selectedColor = if (isDark) AppColors.PrimaryDeepColor else AppColors.PrimaryColor
+    val unselectedBackgroundColor = MaterialTheme.colorScheme.surface
+    val unselectedBorderColor = MaterialTheme.colorScheme.outline
+    val unselectedTextColor = MaterialTheme.colorScheme.onSurface
 
     Box(
         contentAlignment = Alignment.Center,

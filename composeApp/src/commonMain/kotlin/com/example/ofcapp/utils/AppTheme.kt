@@ -8,52 +8,115 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.example.ofcapp.screens.settings.ProfileThemeColorMode
 
-private val LightAppColorScheme: ColorScheme =
-    lightColorScheme(
-        primary = AppColors.PrimaryGreen,
-        onPrimary = Color.White,
-        primaryContainer = AppColors.PrimaryGreenContainer,
-        onPrimaryContainer = Color(0xFF103617),
-        secondary = AppColors.AccentBlue,
-        onSecondary = Color.White,
-        background = Color(0xFFF7F9F8),
-        onBackground = AppColors.NeutralCharcoal,
-        surface = Color.White,
-        onSurface = AppColors.NeutralCharcoal,
-        surfaceVariant = Color(0xFFE9ECEA),
-        onSurfaceVariant = Color(0xFF3E4941),
-        outline = Color(0xFF6F7B72),
-        error = AppColors.ErrorRed,
-        onError = Color.White,
-    )
+private fun buildLightColorScheme(): ColorScheme = lightColorScheme(
+    primary = AppColors.PrimaryColor,
+    onPrimary = Color.White,
+    primaryContainer = AppColors.PrimaryContainerColor,
+    onPrimaryContainer = Color(0xFF103617),
+    secondary = AppColors.AccentColor,
+    onSecondary = Color.White,
+    background = when (currentThemeMode) {
+        ProfileThemeColorMode.GREEN -> Color(0xFFF6FAF7)
+        ProfileThemeColorMode.BLUE -> Color(0xFFF4F8FC)
+        ProfileThemeColorMode.ORANGE -> Color(0xFFFCF7F2)
+        ProfileThemeColorMode.CYBER -> Color(0xFFF6F2FF)
+        ProfileThemeColorMode.STEALTH -> Color(0xFFF4F4F4)
+    },
+    onBackground = AppColors.NeutralCharcoal,
+    surface = when (currentThemeMode) {
+        ProfileThemeColorMode.GREEN -> Color(0xFFFDFEFE)
+        ProfileThemeColorMode.BLUE -> Color(0xFFFDFEFF)
+        ProfileThemeColorMode.ORANGE -> Color(0xFFFEFCFA)
+        ProfileThemeColorMode.CYBER -> Color(0xFFFCF9FF)
+        ProfileThemeColorMode.STEALTH -> Color(0xFFFAFAFA)
+    },
+    onSurface = AppColors.NeutralCharcoal,
+    surfaceVariant = when (currentThemeMode) {
+        ProfileThemeColorMode.GREEN -> Color(0xFFE7ECE8)
+        ProfileThemeColorMode.BLUE -> Color(0xFFE5EEF8)
+        ProfileThemeColorMode.ORANGE -> Color(0xFFF1E5D8)
+        ProfileThemeColorMode.CYBER -> Color(0xFFE9E2F6)
+        ProfileThemeColorMode.STEALTH -> Color(0xFFE6E6E6)
+    },
+    onSurfaceVariant = when (currentThemeMode) {
+        ProfileThemeColorMode.GREEN -> Color(0xFF3E4941)
+        ProfileThemeColorMode.BLUE -> Color(0xFF3A4A5A)
+        ProfileThemeColorMode.ORANGE -> Color(0xFF5A4A3B)
+        ProfileThemeColorMode.CYBER -> Color(0xFF4A4260)
+        ProfileThemeColorMode.STEALTH -> Color(0xFF4A4A4A)
+    },
+    outline = when (currentThemeMode) {
+        ProfileThemeColorMode.GREEN -> Color(0xFF6F7B72)
+        ProfileThemeColorMode.BLUE -> Color(0xFF6D7B88)
+        ProfileThemeColorMode.ORANGE -> Color(0xFF8A7767)
+        ProfileThemeColorMode.CYBER -> Color(0xFF7A6E92)
+        ProfileThemeColorMode.STEALTH -> Color(0xFF7A7A7A)
+    },
+    error = AppColors.ErrorRed,
+    onError = Color.White,
+)
 
-private val DarkAppColorScheme: ColorScheme =
-    darkColorScheme(
-        primary = Color(0xFF7CD67F),
-        onPrimary = Color(0xFF0E2A11),
-        primaryContainer = AppColors.PrimaryGreenContainer,
-        onPrimaryContainer = Color(0xFFC7F5C8),
-        secondary = Color(0xFF81C7FF),
-        onSecondary = Color(0xFF0A2F4A),
-        background = Color(0xFF111414),
-        onBackground = Color(0xFFE2E3E2),
-        surface = Color(0xFF171B1A),
-        onSurface = Color(0xFFE2E3E2),
-        surfaceVariant = Color(0xFF2B322E),
-        onSurfaceVariant = Color(0xFFC0C9C2),
-        outline = Color(0xFF8A948C),
-        error = Color(0xFFFF8A80),
-        onError = Color(0xFF3D0F0A),
-    )
+private fun buildDarkColorScheme(): ColorScheme = darkColorScheme(
+    primary = AppColors.PrimaryColor,
+    onPrimary = Color(0xFF08180B),
+    primaryContainer = AppColors.PrimaryContainerColor,
+    onPrimaryContainer = Color(0xFFE7F7E8),
+    secondary = AppColors.AccentColor,
+    onSecondary = Color(0xFF061A27),
+    background = when (currentThemeMode) {
+        ProfileThemeColorMode.GREEN -> Color(0xFF111614)
+        ProfileThemeColorMode.BLUE -> Color(0xFF10151A)
+        ProfileThemeColorMode.ORANGE -> Color(0xFF17120F)
+        ProfileThemeColorMode.CYBER -> Color(0xFF100C1A)
+        ProfileThemeColorMode.STEALTH -> Color(0xFF0F0F10)
+    },
+    onBackground = Color(0xFFE2E7E3),
+    surface = when (currentThemeMode) {
+        ProfileThemeColorMode.GREEN -> Color(0xFF171C19)
+        ProfileThemeColorMode.BLUE -> Color(0xFF161B20)
+        ProfileThemeColorMode.ORANGE -> Color(0xFF1E1712)
+        ProfileThemeColorMode.CYBER -> Color(0xFF171226)
+        ProfileThemeColorMode.STEALTH -> Color(0xFF151516)
+    },
+    onSurface = Color(0xFFE2E7E3),
+    surfaceVariant = when (currentThemeMode) {
+        ProfileThemeColorMode.GREEN -> Color(0xFF2A332D)
+        ProfileThemeColorMode.BLUE -> Color(0xFF26313A)
+        ProfileThemeColorMode.ORANGE -> Color(0xFF35281F)
+        ProfileThemeColorMode.CYBER -> Color(0xFF2B2340)
+        ProfileThemeColorMode.STEALTH -> Color(0xFF2A2A2C)
+    },
+    onSurfaceVariant = when (currentThemeMode) {
+        ProfileThemeColorMode.GREEN -> Color(0xFFC0C9C2)
+        ProfileThemeColorMode.BLUE -> Color(0xFFBDD0E4)
+        ProfileThemeColorMode.ORANGE -> Color(0xFFF0C6A3)
+        ProfileThemeColorMode.CYBER -> Color(0xFFD7CBF6)
+        ProfileThemeColorMode.STEALTH -> Color(0xFFC9C9CB)
+    },
+    outline = when (currentThemeMode) {
+        ProfileThemeColorMode.GREEN -> Color(0xFF8A948C)
+        ProfileThemeColorMode.BLUE -> Color(0xFF7D90A6)
+        ProfileThemeColorMode.ORANGE -> Color(0xFFA88A72)
+        ProfileThemeColorMode.CYBER -> Color(0xFF8F7FB8)
+        ProfileThemeColorMode.STEALTH -> Color(0xFF8D8D91)
+    },
+    error = Color(0xFFFF8A80),
+    onError = Color(0xFF3D0F0A),
+)
 
 @Composable
 fun AppTheme(
+    themeColorMode: ProfileThemeColorMode,
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
+    AppColors.applyTheme(themeColorMode, darkTheme)
+    currentThemeMode = themeColorMode
+
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkAppColorScheme else LightAppColorScheme,
+        colorScheme = if (darkTheme) buildDarkColorScheme() else buildLightColorScheme(),
         typography = MaterialTheme.typography,
         shapes = MaterialTheme.shapes,
         content = content,
@@ -62,3 +125,5 @@ fun AppTheme(
 
 @Composable
 fun isAppInDarkTheme(): Boolean = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+private var currentThemeMode: ProfileThemeColorMode = ProfileThemeColorMode.GREEN
