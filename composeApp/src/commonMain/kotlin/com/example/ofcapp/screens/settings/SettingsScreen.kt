@@ -3,7 +3,9 @@ package com.example.ofcapp.screens.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -29,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -110,6 +115,7 @@ fun SettingsScreen(
 
         ProfileThemeColorModeItem(
             title = stringResource(Res.string.settings_theme_color_card_title),
+            selectedThemeMode = selectedThemeMode,
             selectedMode = selectedThemeColorMode,
             onModeChanged = onThemeColorModeChanged,
         )
@@ -258,10 +264,16 @@ private fun ProfileThemeModeItem(
 @Composable
 private fun ProfileThemeColorModeItem(
     title: String,
+    selectedThemeMode: ProfileThemeMode,
     selectedMode: ProfileThemeColorMode,
     onModeChanged: (ProfileThemeColorMode) -> Unit,
 ) {
     var showThemeDialog by remember { mutableStateOf(false) }
+    val useDarkPalette = when (selectedThemeMode) {
+        ProfileThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ProfileThemeMode.LIGHT -> false
+        ProfileThemeMode.DARK -> true
+    }
 
     Row(
         modifier = Modifier
@@ -333,6 +345,13 @@ private fun ProfileThemeColorModeItem(
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                Spacer(modifier = Modifier.height(6.dp))
+                                ThemePalettePreviewRow(
+                                    palette = AppColors.previewPalette(
+                                        colorMode = mode,
+                                        darkTheme = useDarkPalette,
+                                    ),
+                                )
                             }
                             if (mode == selectedMode) {
                                 Icon(
@@ -349,6 +368,29 @@ private fun ProfileThemeColorModeItem(
             dismissButton = {},
         )
     }
+}
+
+@Composable
+private fun ThemePalettePreviewRow(palette: AppColors.ThemePalettePreview) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ThemePalettePreviewDot(palette.primary)
+        ThemePalettePreviewDot(palette.primaryDark)
+        ThemePalettePreviewDot(palette.primaryDeep)
+        ThemePalettePreviewDot(palette.primaryLight)
+    }
+}
+
+@Composable
+private fun ThemePalettePreviewDot(color: Color) {
+    Box(
+        modifier = Modifier
+            .size(16.dp)
+            .clip(CircleShape)
+            .background(color),
+    )
 }
 
 private fun ProfileThemeMode.labelRes() = when (this) {

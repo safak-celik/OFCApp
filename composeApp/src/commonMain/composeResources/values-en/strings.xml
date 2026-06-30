@@ -169,9 +169,9 @@
     <string name="settings_theme_color_card_title">Color theme</string>
     <string name="settings_theme_color_card_description">Choose a color direction for buttons, accents and backgrounds.</string>
     <string name="settings_theme_color_dialog_title">Select color theme</string>
-    <string name="settings_theme_color_mode_green">Green</string>
-    <string name="settings_theme_color_mode_blue">Blue</string>
-    <string name="settings_theme_color_mode_orange">Orange</string>
+    <string name="settings_theme_color_mode_green">Default</string>
+    <string name="settings_theme_color_mode_blue">Frost</string>
+    <string name="settings_theme_color_mode_orange">Sunset</string>
     <string name="settings_theme_color_mode_cyber">Cyber</string>
     <string name="settings_theme_color_mode_stealth">Stealth</string>
     <string name="settings_theme_color_mode_green_description">Classic, calm and easy to read.</string>

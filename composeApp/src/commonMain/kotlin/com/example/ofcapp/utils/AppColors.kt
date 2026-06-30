@@ -59,6 +59,27 @@ object AppColors {
     val SoftGreen = PrimaryColor
     val SoftOrange = WarningOrange
     val SoftRed = ErrorRed
+
+    data class ThemePalettePreview(val primary: Color, val primaryDark: Color, val primaryDeep: Color, val primaryLight: Color)
+
+    fun previewPalette(
+        colorMode: ProfileThemeColorMode,
+        darkTheme: Boolean,
+    ): ThemePalettePreview {
+        val tokens = when (colorMode) {
+            ProfileThemeColorMode.GREEN -> if (darkTheme) ThemeTokens.greenDark() else ThemeTokens.greenLight()
+            ProfileThemeColorMode.BLUE -> if (darkTheme) ThemeTokens.blueDark() else ThemeTokens.blueLight()
+            ProfileThemeColorMode.ORANGE -> if (darkTheme) ThemeTokens.orangeDark() else ThemeTokens.orangeLight()
+            ProfileThemeColorMode.CYBER -> if (darkTheme) ThemeTokens.cyberDark() else ThemeTokens.cyberLight()
+            ProfileThemeColorMode.STEALTH -> if (darkTheme) ThemeTokens.stealthDark() else ThemeTokens.stealthLight()
+        }
+        return ThemePalettePreview(
+            primary = tokens.primary,
+            primaryDark = tokens.primaryDark,
+            primaryDeep = tokens.primaryDeep,
+            primaryLight = tokens.primaryLight,
+        )
+    }
 }
 
 private data class ThemeTokens(

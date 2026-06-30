@@ -1,9 +1,7 @@
 package com.example.ofcapp.screens.whatsnew
 
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.v2_1_team_calender_1
-import ofcapp.composeapp.generated.resources.v2_1_team_calender_2
-import ofcapp.composeapp.generated.resources.v2_1_team_calender_3
+import ofcapp.composeapp.generated.resources.v2_1_1_themes
 
 /**
  * Hardcoded Release-Notes pro App-Version.
@@ -26,37 +24,25 @@ object WhatsNewReleaseNotes {
 
     fun getPagesForVersion(version: String): List<NewFeaturePageUiModel>? = when (version) {
         // ----------------------------------------------------------------
-        // Version 2.1.0
+        // Version 2.1.1
         // ----------------------------------------------------------------
-        "2.1.0" ->
+        "2.1.1" ->
             listOf(
                 NewFeaturePageUiModel(
-                    title = "Version 2.1.0 ist da! 🎉",
+                    title = "Version 2.1.1 ist da! 🎉",
                     description = "Wir haben fleißig an deiner App geschraubt und das Erlebnis für dein Team massiv verbessert.",
                 ),
                 NewFeaturePageUiModel(
-                    images = listOf(Res.drawable.v2_1_team_calender_1),
-                    title = "Alles im Blick: Team-Kalender",
-                    description = "Nie wieder den Überblick verlieren! Finde alle Trainings, " +
-                        "Matches und Turniere deines Teams übersichtlich in einem neuen Kalender-Tab.",
-                ),
-                NewFeaturePageUiModel(
-                    images = listOf(Res.drawable.v2_1_team_calender_2),
-                    title = "Events spielend leicht erstellen",
-                    description = "Ob Training oder großes Match: Erstelle neue Team-Events mit nur wenigen Klicks und" +
-                        " warte bis deine Team Kollegen abgestimmt haben.",
-                ),
-                NewFeaturePageUiModel(
-                    images = listOf(Res.drawable.v2_1_team_calender_3),
-                    title = "Mit einem Klick dabei",
-                    description = "Zeige deinem Team sofort, ob du am Start bist! Mit dem neuen Daumen-hoch/Daumen-runter System ist " +
-                        "deine Zu- oder Absage in Sekunden erledigt.",
+                    images = listOf(Res.drawable.v2_1_1_themes),
+                    title = "Gestalte die App nach deinen Wünschen!",
+                    description = "Dein Style, deine App! Wähle in den Einstellungen aus 5 stylischen Farbpaletten und " +
+                        "verpasse der kompletten App im Handumdrehen einen frischen neuen Look.",
                 ),
             )
 
         // ----------------------------------------------------------------
         // Zukünftige Versionen hier ergänzen:
-        // "2.1.0" -> listOf(...)
+        // "2.1.2" -> listOf(...)
         // ----------------------------------------------------------------
 
         else -> null
