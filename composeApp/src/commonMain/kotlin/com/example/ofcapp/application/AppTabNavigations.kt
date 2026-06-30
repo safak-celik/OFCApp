@@ -360,6 +360,7 @@ fun ClubStatsTabNavigation(
 fun TeamCalenderTabNavigation(
     backStack: NavBackStack<NavKey>,
     rootPadding: PaddingValues,
+    teamCalendarViewModel: TeamCalendarScreenViewModel,
 ) {
     val decorators =
         listOf<NavEntryDecorator<NavKey>>(
@@ -369,7 +370,6 @@ fun TeamCalenderTabNavigation(
     val entryProvider =
         entryProvider<NavKey> {
             entry<TeamCalenderScreenRoute> {
-                val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
                 TeamCalendarScreen(viewModel = teamCalendarViewModel)
             }
         }

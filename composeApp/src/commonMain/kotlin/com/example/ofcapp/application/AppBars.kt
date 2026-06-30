@@ -248,7 +248,7 @@ fun AppTopBar(
 @Composable
 fun AppBottomBar(
     selectedTabIndex: Int,
-    hasPendingAvailabilityVote: Boolean,
+    hasPendingEventVote: Boolean,
     backdrop: LayerBackdrop,
     onSelectTab: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -309,14 +309,14 @@ fun AppBottomBar(
         windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         AppTab.entries.forEachIndexed { index, tab ->
-            val isAvailabilityTab = tab == AppTab.TEAM_CALENDER
-            val emphasizeAvailabilityTab = isAvailabilityTab && hasPendingAvailabilityVote
+            val isTeamCalenderTab = tab == AppTab.TEAM_CALENDER
+            val emphasizeAvailabilityTab = isTeamCalenderTab && hasPendingEventVote
 
             NavigationBarItem(
                 selected = selectedTabIndex == index,
                 onClick = { onSelectTab(index) },
                 icon = {
-                    if (isAvailabilityTab) {
+                    if (isTeamCalenderTab) {
                         BadgedBox(
                             badge = {
                                 androidx.compose.animation.AnimatedVisibility(
@@ -327,7 +327,7 @@ fun AppBottomBar(
                                     Box(
                                         modifier = Modifier
                                             .size(12.dp)
-                                            .background(AppColors.AccentColor, CircleShape),
+                                            .background(AppColors.PrimaryColor, CircleShape),
                                     )
                                 }
                             },
