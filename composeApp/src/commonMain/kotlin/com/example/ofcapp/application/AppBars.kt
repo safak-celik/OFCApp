@@ -64,6 +64,7 @@ import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.isAppInDarkTheme
 import com.kashif_e.backdrop.backdrops.LayerBackdrop
 import com.kashif_e.backdrop.drawBackdrop
@@ -259,9 +260,9 @@ fun AppBottomBar(
         Brush.verticalGradient(
             colors =
             if (isDark) {
-                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.09f))
+                listOf(cardContainerColor(), Color.White.copy(alpha = 0.09f))
             } else {
-                listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.32f))
+                listOf(cardContainerColor(), Color.White.copy(alpha = 0.32f))
             },
         )
     val selectedColor = if (isDark) {

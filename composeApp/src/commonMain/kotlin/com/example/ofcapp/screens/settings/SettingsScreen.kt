@@ -102,7 +102,7 @@ fun SettingsScreen(
             onModeChanged = onThemeModeChanged,
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        HorizontalDivider()
 
         ProfileThemeColorModeItem(
             title = stringResource(Res.string.settings_theme_color_card_title),

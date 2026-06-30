@@ -108,7 +108,7 @@ fun PlayerSummaryBar(
                 Text(
                     text = "#$place",
                     style = MaterialTheme.typography.titleMedium,
-                    color = barColor,
+                    color = progressBarColor,
                     fontWeight = FontWeight.Bold,
                 )
                 Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))

@@ -158,18 +158,20 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(
-                shape = CircleShape,
-                modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current - 32.dp),
-                onClick = {
-                    if (isCreateEnabled) {
-                        viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventDialog)
-                    }
-                },
-                containerColor = if (isCreateEnabled) AppColors.PrimaryDeepColor else MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = if (!isAppInDarkTheme() && !isCreateEnabled) Color.Black else Color.White,
-            ) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.event_add))
+            if (isCreateEnabled) {
+                FloatingActionButton(
+                    shape = CircleShape,
+                    modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current - 32.dp),
+                    onClick = {
+                        if (isCreateEnabled) {
+                            viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventDialog)
+                        }
+                    },
+                    containerColor = AppColors.PrimaryColor,
+                    contentColor = if (isAppInDarkTheme()) Color.Black else Color.White,
+                ) {
+                    Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.event_add))
+                }
             }
         },
     ) {
