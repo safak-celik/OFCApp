@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -26,7 +27,7 @@ fun SelectableButton(
     onSelected: () -> Unit,
 ) {
     val isDark = isAppInDarkTheme()
-    val selectedColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreen
+    val selectedColor = if (isDark) AppColors.PrimaryDeepColor else AppColors.PrimaryColor
     val unselectedBackgroundColor = MaterialTheme.colorScheme.surface
     val unselectedBorderColor = MaterialTheme.colorScheme.outline
     val unselectedTextColor = MaterialTheme.colorScheme.onSurface
@@ -54,7 +55,7 @@ fun SelectableButton(
         Text(
             modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXS),
             text = text,
-            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else unselectedTextColor,
+            color = if (isSelected) Color.White else unselectedTextColor,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
         )

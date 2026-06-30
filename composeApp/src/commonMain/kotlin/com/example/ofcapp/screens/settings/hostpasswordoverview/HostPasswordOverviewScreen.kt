@@ -190,7 +190,7 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                                 text = item.password,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (justCopied) AppColors.SoftGreen else AppColors.PrimaryGreenDark,
+                                color = if (justCopied) AppColors.SoftGreen else AppColors.PrimaryDarkColor,
                             )
                             Icon(
                                 imageVector = if (justCopied) Icons.Default.Check else Icons.Default.ContentCopy,

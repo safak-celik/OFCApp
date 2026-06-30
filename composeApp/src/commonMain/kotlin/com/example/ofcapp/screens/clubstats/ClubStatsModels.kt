@@ -576,7 +576,7 @@ fun MatchResult.resultIcon(): ImageVector = when (this) {
 }
 
 fun MatchResult.resultColor(): Color = when (this) {
-    MatchResult.WIN -> AppColors.PrimaryGreen
+    MatchResult.WIN -> AppColors.PrimaryColor
     MatchResult.LOSS -> AppColors.ErrorRed
     MatchResult.DRAW -> AppColors.WarningOrange
     MatchResult.UNKNOWN -> AppColors.NeutralGray

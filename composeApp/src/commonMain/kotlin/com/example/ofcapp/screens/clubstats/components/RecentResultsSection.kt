@@ -32,12 +32,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.clubstats.ProClubMatchType
-import com.example.ofcapp.screens.clubstats.resultColor
 import com.example.ofcapp.screens.clubstats.resultIcon
 import com.example.ofcapp.screens.clubstats.toMatchResult
 import com.example.ofcapp.utils.AppColors
@@ -142,7 +142,7 @@ fun RecentResultsSection(
                     Icon(
                         imageVector = score.toMatchResult().resultIcon(),
                         contentDescription = null,
-                        tint = score.toMatchResult().resultColor(),
+                        tint = score.toMatchResult().defaultResultColor(),
                     )
                 }
                 HorizontalDivider()
@@ -205,4 +205,11 @@ private fun RecentResultsSectionPreview() {
         isLoadingResults = false,
         onMatchTypeChange = {},
     )
+}
+
+private fun com.example.ofcapp.screens.clubstats.MatchResult.defaultResultColor(): Color = when (this) {
+    com.example.ofcapp.screens.clubstats.MatchResult.WIN -> Color(0xFF2E7D32)
+    com.example.ofcapp.screens.clubstats.MatchResult.LOSS -> Color(0xFFEF5350)
+    com.example.ofcapp.screens.clubstats.MatchResult.DRAW -> Color(0xFFFFA726)
+    com.example.ofcapp.screens.clubstats.MatchResult.UNKNOWN -> Color(0xFF9E9E9E)
 }

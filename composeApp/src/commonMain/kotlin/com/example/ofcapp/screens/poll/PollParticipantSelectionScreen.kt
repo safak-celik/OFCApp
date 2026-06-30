@@ -243,10 +243,10 @@ fun ParticipantItemCard(
                 Modifier
                     .size(DimensionsImplementation.spacing.spacingM)
                     .clip(CircleShape)
-                    .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
+                    .background(if (isSelected) AppColors.PrimaryColor else Color.Transparent)
                     .border(
                         width = 1.dp,
-                        color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
+                        color = if (isSelected) AppColors.PrimaryColor else Color.LightGray.copy(alpha = 0.6f),
                         shape = CircleShape,
                     ),
                 contentAlignment = Alignment.Center,

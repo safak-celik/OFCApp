@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -64,12 +65,20 @@ fun PlayerSummaryBar(
 
     LaunchedEffect(summary.playerName) { hasAnimatedOnce = true }
 
-    // Deine neuen sanften Farben nutzen
+    // Theme-abhängige Farben für UI-Text und Rahmen
     val barColor =
         when {
             summary.averageRating < 5.0 -> AppColors.ErrorRed // Sanftes Rot
             summary.averageRating < 7.9 -> AppColors.WarningColor // Sanftes Orange (themendynamisch)
-            else -> AppColors.PrimaryGreen // Sanftes Grün
+            else -> AppColors.PrimaryColor // Sanftes Grün
+        }
+
+    // Ursprüngliche harte Farben für die Progress Bar (nicht gethemed)
+    val progressBarColor =
+        when {
+            summary.averageRating < 5.0 -> Color(0xFFEF5350) // Festes Rot
+            summary.averageRating < 7.9 -> Color(0xFFFFA726) // Festes Orange
+            else -> Color(0xFF2E7D32) // Festes Grün
         }
 
     val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
@@ -116,7 +125,7 @@ fun PlayerSummaryBar(
                         text = "$averageLabel",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Black,
-                        color = barColor,
+                        color = progressBarColor,
                     )
                     Text(
                         text = stringResource(Res.string.summary_votes_label, summary.ratingCount),
@@ -137,7 +146,7 @@ fun PlayerSummaryBar(
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
             ) {
-                // Der eigentliche Fortschritt mit Gradient
+                // Der eigentliche Fortschritt mit Gradient (ursprüngliche harte Farben)
                 Box(
                     modifier =
                     Modifier
@@ -149,8 +158,8 @@ fun PlayerSummaryBar(
                             Brush.linearGradient(
                                 colors =
                                 listOf(
-                                    barColor,
-                                    barColor.copy(alpha = 0.6f),
+                                    progressBarColor,
+                                    progressBarColor.copy(alpha = 0.6f),
                                 ),
                             ),
                         ),

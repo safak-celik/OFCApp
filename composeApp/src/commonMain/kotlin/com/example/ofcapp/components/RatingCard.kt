@@ -63,7 +63,7 @@ fun NumberRatingBar(
     onRatingSelected: (Int) -> Unit,
 ) {
     val isDark = isAppInDarkTheme()
-    val selectedColor = if (isDark) AppColors.PrimaryGreenDeep else AppColors.PrimaryGreen
+    val selectedColor = if (isDark) AppColors.PrimaryDeepColor else AppColors.PrimaryColor
 
     Row(
         modifier = Modifier.fillMaxWidth(),

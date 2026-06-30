@@ -142,7 +142,7 @@ fun PotdParticipantSelectionScreen(
             val backgroundColor by animateColorAsState(
                 targetValue =
                 if (isSelected) {
-                    AppColors.PrimaryGreen.copy(alpha = 0.12f)
+                    AppColors.PrimaryColor.copy(alpha = 0.12f)
                 } else if (isDark) {
                     AppColors.NeutralCharcoal
                 } else {
@@ -154,7 +154,7 @@ fun PotdParticipantSelectionScreen(
             val borderColor by animateColorAsState(
                 targetValue =
                 if (isSelected) {
-                    AppColors.PrimaryGreen
+                    AppColors.PrimaryColor
                 } else if (isDark) {
                     Color.White.copy(alpha = 0.6f)
                 } else {
@@ -191,7 +191,7 @@ fun PotdParticipantSelectionScreen(
                         style = if (isSelected) AppTextStyles.bodyLargeSemiBold() else MaterialTheme.typography.bodyLarge,
                         color =
                         if (isSelected) {
-                            AppColors.PrimaryGreen
+                            AppColors.PrimaryColor
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },
@@ -202,10 +202,10 @@ fun PotdParticipantSelectionScreen(
                         Modifier
                             .size(DimensionsImplementation.spacing.spacingM)
                             .clip(CircleShape)
-                            .background(if (isSelected) AppColors.PrimaryGreen else Color.Transparent)
+                            .background(if (isSelected) AppColors.PrimaryColor else Color.Transparent)
                             .border(
                                 width = 2.dp,
-                                color = if (isSelected) AppColors.PrimaryGreen else Color.LightGray.copy(alpha = 0.6f),
+                                color = if (isSelected) AppColors.PrimaryColor else Color.LightGray.copy(alpha = 0.6f),
                                 shape = CircleShape,
                             ),
                         contentAlignment = Alignment.Center,

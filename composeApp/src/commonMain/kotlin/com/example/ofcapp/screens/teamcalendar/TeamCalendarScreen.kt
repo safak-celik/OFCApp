@@ -166,7 +166,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                         viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventDialog)
                     }
                 },
-                containerColor = if (isCreateEnabled) AppColors.PrimaryGreenDeep else MaterialTheme.colorScheme.surfaceVariant,
+                containerColor = if (isCreateEnabled) AppColors.PrimaryDeepColor else MaterialTheme.colorScheme.surfaceVariant,
                 contentColor = if (!isAppInDarkTheme() && !isCreateEnabled) Color.Black else Color.White,
             ) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.event_add))
@@ -293,11 +293,11 @@ private fun TeamCalendarEventCard(
                     Icon(
                         tint = when (event.type) {
                             CalendarEventType.STREAM -> AppColors.AccentBlue
-                            CalendarEventType.FRIENDLY_MATCH -> AppColors.PrimaryGreenDark
-                            CalendarEventType.TRAINING -> AppColors.PrimaryGreenDark
+                            CalendarEventType.FRIENDLY_MATCH -> AppColors.PrimaryDarkColor
+                            CalendarEventType.TRAINING -> AppColors.PrimaryDarkColor
                             CalendarEventType.LEAGUE_MATCH -> AppColors.AccentAmber
-                            CalendarEventType.PLAY_OFFS -> AppColors.PrimaryGreenDark
-                            CalendarEventType.TOURNAMENT -> AppColors.PrimaryGreenDark
+                            CalendarEventType.PLAY_OFFS -> AppColors.PrimaryDarkColor
+                            CalendarEventType.TOURNAMENT -> AppColors.PrimaryDarkColor
                         },
                         imageVector =
                         when (event.type) {
@@ -412,10 +412,10 @@ private fun TeamCreateEventBottomSheet(
             ) {
                 OutlinedTextField(
                     colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = AppColors.PrimaryGreenDark,
+                        focusedIndicatorColor = AppColors.PrimaryDarkColor,
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedLabelColor = AppColors.PrimaryGreenDark,
+                        focusedLabelColor = AppColors.PrimaryDarkColor,
                     ),
                     value = getEventTypeName(draft.type),
                     onValueChange = {},
@@ -571,8 +571,8 @@ fun TeamCalendarGrid(
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(
                                         when {
-                                            isSelected -> AppColors.PrimaryGreenDeep
-                                            hasEvent -> AppColors.PrimaryGreenContainer.copy(alpha = 0.45f)
+                                            isSelected -> AppColors.PrimaryDeepColor
+                                            hasEvent -> AppColors.PrimaryContainerColor.copy(alpha = 0.45f)
                                             else -> Color.Transparent
                                         },
                                     )

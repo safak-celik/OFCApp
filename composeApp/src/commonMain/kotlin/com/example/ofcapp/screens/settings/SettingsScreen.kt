@@ -222,7 +222,7 @@ private fun ProfileThemeModeItem(
                                     color = if (mode ==
                                         selectedMode
                                     ) {
-                                        AppColors.PrimaryGreen
+                                        AppColors.PrimaryColor
                                     } else {
                                         MaterialTheme.colorScheme.onSurface
                                     },
@@ -238,7 +238,7 @@ private fun ProfileThemeModeItem(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
-                                    tint = AppColors.PrimaryGreen,
+                                    tint = AppColors.PrimaryColor,
                                 )
                             }
                         }
@@ -321,7 +321,7 @@ private fun ProfileThemeColorModeItem(
                                     text = stringResource(mode.labelRes()),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (mode == selectedMode) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (mode == selectedMode) AppColors.PrimaryGreen else MaterialTheme.colorScheme.onSurface,
+                                    color = if (mode == selectedMode) AppColors.PrimaryColor else MaterialTheme.colorScheme.onSurface,
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -334,7 +334,7 @@ private fun ProfileThemeColorModeItem(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
-                                    tint = AppColors.PrimaryGreen,
+                                    tint = AppColors.PrimaryColor,
                                 )
                             }
                         }

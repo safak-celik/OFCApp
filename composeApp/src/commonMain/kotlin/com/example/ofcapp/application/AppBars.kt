@@ -265,9 +265,9 @@ fun AppBottomBar(
             },
         )
     val selectedColor = if (isDark) {
-        AppColors.PrimaryGreenDark
+        AppColors.PrimaryDarkColor
     } else {
-        AppColors.PrimaryGreen
+        AppColors.PrimaryColor
     }
     val unselectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isIosPlatform) 0.65f else 0.6f)
 
@@ -317,19 +317,19 @@ fun AppBottomBar(
                 icon = {
                     if (isAvailabilityTab) {
                         BadgedBox(
-                             badge = {
-                                 androidx.compose.animation.AnimatedVisibility(
-                                     visible = emphasizeAvailabilityTab,
-                                     enter = scaleIn() + fadeIn(),
-                                     exit = scaleOut() + fadeOut(),
-                                 ) {
-                                     Box(
-                                         modifier = Modifier
-                                             .size(12.dp)
-                                             .background(AppColors.AccentColor, CircleShape),
-                                     )
-                                 }
-                             },
+                            badge = {
+                                androidx.compose.animation.AnimatedVisibility(
+                                    visible = emphasizeAvailabilityTab,
+                                    enter = scaleIn() + fadeIn(),
+                                    exit = scaleOut() + fadeOut(),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(12.dp)
+                                            .background(AppColors.AccentColor, CircleShape),
+                                    )
+                                }
+                            },
                         ) {
                             Icon(
                                 imageVector = Icons.Default.CalendarMonth,

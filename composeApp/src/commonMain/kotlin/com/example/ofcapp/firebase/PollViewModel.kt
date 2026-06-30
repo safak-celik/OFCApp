@@ -60,7 +60,7 @@ class PollViewModel(
     internal data class ParticipantItemColorState(val backgroundColor: Color, val borderColor: Color, val textColor: Color, val isBold: Boolean)
 
     internal fun calculateParticipantItemColors(isSelected: Boolean): ParticipantItemColorState {
-        val greenColor = AppColors.PrimaryGreen
+        val greenColor = AppColors.PrimaryColor
         return if (isSelected) {
             ParticipantItemColorState(
                 backgroundColor = greenColor.copy(alpha = 0.12f),

@@ -158,10 +158,10 @@ fun LoginScreen(
                     label = { Text(stringResource(Res.string.login_club_label)) },
                     shape = RoundedCornerShape(12.dp),
                     colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = AppColors.PrimaryGreenDark,
+                        focusedIndicatorColor = AppColors.PrimaryDarkColor,
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedLabelColor = AppColors.PrimaryGreenDark,
+                        focusedLabelColor = AppColors.PrimaryDarkColor,
                     ),
                     trailingIcon = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -213,7 +213,7 @@ fun LoginScreen(
                             text = {
                                 Text(
                                     text = club.displayName,
-                                    color = if (isSelected) AppColors.PrimaryGreenDark else MaterialTheme.colorScheme.onSurface,
+                                    color = if (isSelected) AppColors.PrimaryDarkColor else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
                                 )
@@ -223,7 +223,7 @@ fun LoginScreen(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = null,
-                                        tint = AppColors.PrimaryGreenDark,
+                                        tint = AppColors.PrimaryDarkColor,
                                     )
                                 }
                             },
@@ -287,10 +287,10 @@ fun LoginScreen(
                     },
                     shape = RoundedCornerShape(12.dp),
                     colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = AppColors.PrimaryGreenDark,
+                        focusedIndicatorColor = AppColors.PrimaryDarkColor,
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedLabelColor = AppColors.PrimaryGreenDark,
+                        focusedLabelColor = AppColors.PrimaryDarkColor,
                     ),
                     modifier = Modifier
                         .menuAnchor(
@@ -328,7 +328,7 @@ fun LoginScreen(
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         text = player,
-                                        color = if (isSelected) AppColors.PrimaryGreenDark else MaterialTheme.colorScheme.onSurface,
+                                        color = if (isSelected) AppColors.PrimaryDarkColor else MaterialTheme.colorScheme.onSurface,
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                         fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
                                     )
@@ -339,7 +339,7 @@ fun LoginScreen(
                                     Icon(
                                         imageVector = Icons.Default.Check,
                                         contentDescription = null,
-                                        tint = AppColors.PrimaryGreenDark,
+                                        tint = AppColors.PrimaryDarkColor,
                                     )
                                 }
                             },
@@ -449,10 +449,10 @@ fun LoginScreen(
                 enabled = isClubSelected && !state.isLockedOut && !state.isPlayersLoading,
                 shape = RoundedCornerShape(12.dp),
                 colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = AppColors.PrimaryGreenDark,
+                    focusedIndicatorColor = AppColors.PrimaryDarkColor,
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    focusedLabelColor = AppColors.PrimaryGreenDark,
+                    focusedLabelColor = AppColors.PrimaryDarkColor,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
