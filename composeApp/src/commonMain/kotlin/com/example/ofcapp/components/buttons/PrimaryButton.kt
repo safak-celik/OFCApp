@@ -26,7 +26,7 @@ fun PrimaryButton(
     val buttonColors =
         ButtonColors(
             contentColor = Color.White,
-            backgroundColor = if (isDark) AppColors.PrimaryDeepColor else AppColors.PrimaryColor,
+            backgroundColor = if (isDark) AppColors.PrimaryColor.copy(alpha = 0.5f) else AppColors.PrimaryColor,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             disabledBackgroundColor = MaterialTheme.colorScheme.surfaceVariant,
             pressedBackgroundColor = AppColors.PrimaryDarkColor,

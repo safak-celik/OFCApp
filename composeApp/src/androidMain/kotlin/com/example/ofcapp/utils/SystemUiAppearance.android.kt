@@ -12,13 +12,15 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 
 @Composable
-actual fun SyncSystemBarAppearance(darkTheme: Boolean) {
+actual fun SyncSystemBarAppearance(
+    darkTheme: Boolean,
+    backgroundColor: Color,
+) {
     val view = LocalView.current
     if (view.isInEditMode) return
 
     SideEffect {
         val activity = view.context.findComponentActivity() ?: return@SideEffect
-        val backgroundColor = if (darkTheme) Color(0xFF111414) else Color(0xFFF7F9F8)
         val backgroundColorArgb = backgroundColor.toArgb()
 
         activity.enableEdgeToEdge(

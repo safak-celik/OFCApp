@@ -74,12 +74,15 @@ fun App(openAvailabilitySignal: Int = 0) {
             ProfileThemeMode.DARK -> true
         }
 
-    SyncSystemBarAppearance(darkTheme = resolvedDarkTheme)
-
     AppTheme(
         themeColorMode = profileSettingsState.themeColorMode,
         darkTheme = resolvedDarkTheme,
     ) {
+        SyncSystemBarAppearance(
+            darkTheme = resolvedDarkTheme,
+            backgroundColor = MaterialTheme.colorScheme.background,
+        )
+
         val appConfigViewModel: AppConfigViewModel = rememberKoinGet()
         val appConfigState = appConfigViewModel.state
 
