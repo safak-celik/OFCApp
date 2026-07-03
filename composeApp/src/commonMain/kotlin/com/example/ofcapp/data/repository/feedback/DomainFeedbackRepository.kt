@@ -1,6 +1,7 @@
-package com.example.ofcapp.usecases
+package com.example.ofcapp.data.repository.feedback
 
-import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.domain.model.feedback.AppFeedbackInput
+import com.example.ofcapp.domain.repository.FeedbackRepository
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
@@ -8,13 +9,7 @@ import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.firestore
 import kotlin.time.Clock
 
-data class AppFeedbackInput(val designRating: Int, val functionalityRating: Int, val overallRating: Int, val wishes: String, val installedAtMs: Long)
-
-interface FeedbackRepository {
-    suspend fun submitFeedback(input: AppFeedbackInput): Result<Unit>
-}
-
-class FirestoreFeedbackRepository : FeedbackRepository {
+class DomainFeedbackRepository : FeedbackRepository {
     private val db = Firebase.firestore
     private val auth = Firebase.auth
 
@@ -44,7 +39,7 @@ class FirestoreFeedbackRepository : FeedbackRepository {
                     "submittedAtFormatted" to submittedAtFormatted,
                     "installedAtMs" to input.installedAtMs,
                     "installedAtFormatted" to installedAtFormatted,
-                    "playerName" to LoginSessionStore.currentSession?.playerName,
+                    "playerName" to currentPlayerName(),
                     "clubKey" to ActiveClub.current.key,
                     "uid" to uid,
                 ),
@@ -53,13 +48,15 @@ class FirestoreFeedbackRepository : FeedbackRepository {
 
     private suspend fun ensureUserId(): String {
         auth.currentUser?.uid?.let { return it }
-
         auth.signInAnonymously()
         return auth.currentUser?.uid
             ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
     }
-}
 
-class SubmitAppFeedbackUseCase(private val repository: FeedbackRepository) {
-    suspend operator fun invoke(input: AppFeedbackInput): Result<Unit> = repository.submitFeedback(input)
+    private suspend fun currentPlayerName(): String? {
+        val uid = ensureUserId()
+        val snapshot = db.collection("app_sessions").document(uid).get()
+        if (!snapshot.exists) return null
+        return runCatching { snapshot.get<String>("playerName") }.getOrNull()?.trim()?.ifEmpty { null }
+    }
 }

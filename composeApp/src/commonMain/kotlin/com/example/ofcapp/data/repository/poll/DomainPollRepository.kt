@@ -1,11 +1,12 @@
-package com.example.ofcapp.usecases
+package com.example.ofcapp.data.repository.poll
 
-import com.example.ofcapp.auth.LoginSession
-import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
-import com.example.ofcapp.firebase.PlayerRatingEntry
-import com.example.ofcapp.firebase.PlayerSummary
+import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.model.poll.PlayerSummary
+import com.example.ofcapp.domain.model.poll.PollSession
+import com.example.ofcapp.domain.repository.PollRepository
+import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierPlayerRatingEntry
 import com.example.ofcapp.firebase.RatingOutlierPolicy
 import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
@@ -19,36 +20,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
-import kotlin.collections.map
-import kotlin.collections.plusAssign
 import kotlin.time.Clock
 
-data class PollSession(val isActive: Boolean, val endTimeMs: Long, val pollId: String, val selectedParticipants: List<String>)
-
-interface PollRepository {
-    suspend fun startPollAsHost(
-        durationMs: Long,
-        selectedParticipants: List<String>,
-    ): Result<Long>
-
-    suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit>
-
-    suspend fun endPoll(): Result<Unit>
-
-    suspend fun resetAllRatingsAsHost(): Result<Unit>
-
-    suspend fun hasUserVoted(): Result<Boolean>
-
-    suspend fun isCurrentUserHost(): Result<Boolean>
-
-    suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>>
-
-    suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>>
-
-    fun observePollState(): Flow<Result<PollSession>>
-}
-
-class FirestorePollRepository : PollRepository {
+class DomainPollRepository : PollRepository {
     private val db = Firebase.firestore
     private val auth = Firebase.auth
     private val clubDoc get() = db.collection("clubs").document(ActiveClub.current.firestoreId)
@@ -79,7 +53,6 @@ class FirestorePollRepository : PollRepository {
             val existingPollId = resolvePollId(existingPollSnapshot)
             val existingSummaryExists = summariesCollection.document(existingPollId).get().exists
             if (!existingSummaryExists) {
-                // Vor dem Start einer neuen Runde die bisherige Runde dauerhaft sichern.
                 persistSummaryForPoll(existingPollId)
             }
         }
@@ -93,12 +66,11 @@ class FirestorePollRepository : PollRepository {
                 "isActive" to true,
                 "endTime" to endTimeMs,
                 "pollId" to pollId,
-                "hostUid" to (LoginSessionStore.currentSession?.playerName ?: ensureUserId()),
+                "hostUid" to currentPlayerNameOrUid(),
                 "selectedParticipants" to normalizedSelectedParticipants,
             ),
         )
 
-        // Parent-Dokument anlegen, damit poll_rounds-Collection-Queries diese Runde finden.
         roundsCollection.document(pollId).set(
             mapOf(
                 "createdAt" to nowMs,
@@ -137,7 +109,6 @@ class FirestorePollRepository : PollRepository {
             ),
         )
 
-        // Beendet die Runde automatisch, sobald alle freigeschalteten Teilnehmer abgestimmt haben.
         runCatching {
             autoEndPollIfEveryoneVoted(pollId = pollId)
         }
@@ -162,25 +133,21 @@ class FirestorePollRepository : PollRepository {
             "Nur der Host darf alle Bewertungen löschen."
         }
 
-        // Nur Ratings des aktiven Clubs loeschen.
         val allRatings = loadAllRatingDocumentsForClub()
         allRatings.forEach { ratingDoc ->
             ratingDoc.reference.delete()
         }
 
-        // Danach bekannte Parent-Runden loeschen.
         val rounds = roundsCollection.get()
         rounds.documents.forEach { roundDoc ->
             roundsCollection.document(roundDoc.id).delete()
         }
 
-        // Persistierte Summaries loeschen.
         val summaries = summariesCollection.get()
         summaries.documents.forEach { summaryDoc ->
             summariesCollection.document(summaryDoc.id).delete()
         }
 
-        // Aktive Session deaktivieren, damit sauber neu gestartet werden kann.
         val pollSnapshot = pollDoc.get()
         if (pollSnapshot.exists) {
             pollDoc.updateFields {
@@ -296,8 +263,8 @@ class FirestorePollRepository : PollRepository {
     private fun extractValidEntriesByPlayer(entries: List<PlayerRatingEntry>): Map<String, List<PlayerRatingEntry>> = entries
         .groupBy { it.playerName }
         .mapValues { (_, playerEntries) ->
-            val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries)
-            playerEntries.filter { RatingOutlierPolicy.entryKey(it) !in invalidKeys }
+            val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries.map { it.toOutlierEntry() })
+            playerEntries.filter { RatingOutlierPolicy.entryKey(it.toOutlierEntry()) !in invalidKeys }
         }
 
     private fun aggregatePlayerSummaries(validEntriesByPlayer: Map<String, List<PlayerRatingEntry>>): List<PlayerSummary> = validEntriesByPlayer
@@ -389,7 +356,6 @@ class FirestorePollRepository : PollRepository {
     override fun observePollState(): Flow<Result<PollSession>> = pollDoc.snapshots
         .map { snapshot ->
             if (!snapshot.exists) {
-                // Kein aktiver Poll = normaler, leerer Zustand, kein Fehler
                 Result.success(
                     PollSession(
                         isActive = false,
@@ -438,7 +404,6 @@ class FirestorePollRepository : PollRepository {
 
     private suspend fun loadRatingDocumentsFrom(roundsSource: CollectionReference): List<DocumentSnapshot> = runCatching {
         val rounds = roundsSource.get().documents
-        // Alle Subcollection-Requests PARALLEL ausführen statt sequenziell
         coroutineScope {
             rounds.map { roundDoc ->
                 async {
@@ -462,12 +427,6 @@ class FirestorePollRepository : PollRepository {
     }
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
-        LoginSessionStore.currentSession?.let { session ->
-            if (session.clubKey == ActiveClub.current.key) {
-                return session.isHost
-            }
-        }
-
         val userId = ensureUserId()
         val sessionSnapshot = db.collection("app_sessions").document(userId).get()
         if (!sessionSnapshot.exists) {
@@ -501,14 +460,7 @@ class FirestorePollRepository : PollRepository {
             return false
         }
 
-        val isHost = PlayerDirectory.isHost(playerName, resolvedClubKey)
-        LoginSessionStore.currentSession =
-            LoginSession(
-                playerName = playerName,
-                isHost = isHost,
-                clubKey = resolvedClubKey,
-            )
-        return isHost
+        return PlayerDirectory.isHost(playerName, resolvedClubKey)
     }
 
     private suspend fun ensureUserId(): String {
@@ -519,53 +471,33 @@ class FirestorePollRepository : PollRepository {
             ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
     }
 
-    private fun currentVoterId(): String {
-        val voterId = LoginSessionStore.currentSession?.playerName.orEmpty().trim()
+    private suspend fun currentVoterId(): String {
+        val voterId = currentPlayerNameRequired().trim()
         require(voterId.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
         return voterId
     }
-}
 
-class StartPollAsHostUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(
-        durationMs: Long = DEFAULT_DURATION_MS,
-        selectedParticipants: List<String>,
-    ): Result<Long> = repository.startPollAsHost(durationMs, selectedParticipants)
+    private suspend fun currentPlayerNameRequired(): String {
+        val userId = ensureUserId()
+        val sessionSnapshot = db.collection("app_sessions").document(userId).get()
+        val playerName = runCatching { sessionSnapshot.get<String>("playerName") }.getOrNull()?.trim().orEmpty()
+        require(playerName.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
+        return playerName
+    }
 
-    // TODO Revert this later
-    private companion object {
-        const val DEFAULT_DURATION_MS: Long = 3 * 60 * 1000
+    private suspend fun currentPlayerNameOrUid(): String {
+        val userId = ensureUserId()
+        val sessionSnapshot = db.collection("app_sessions").document(userId).get()
+        val playerName = runCatching { sessionSnapshot.get<String>("playerName") }.getOrNull()?.trim().orEmpty()
+        return playerName.ifEmpty { userId }
     }
 }
 
-class SubmitRatingsUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(ratingsMap: Map<String, Int>): Result<Unit> = repository.submitRatings(ratingsMap)
-}
-
-class EndPollUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(): Result<Unit> = repository.endPoll()
-}
-
-class ResetAllRatingsAsHostUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(): Result<Unit> = repository.resetAllRatingsAsHost()
-}
-
-class HasUserVotedUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(): Result<Boolean> = repository.hasUserVoted()
-}
-
-class IsCurrentUserHostUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(): Result<Boolean> = repository.isCurrentUserHost()
-}
-
-class ObservePollStateUseCase(private val repository: PollRepository) {
-    operator fun invoke(): Flow<Result<PollSession>> = repository.observePollState()
-}
-
-class LoadCurrentPollSummaryUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(): Result<List<PlayerSummary>> = repository.loadCurrentPollSummary()
-}
-
-class LoadPlayerRatingsUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(playerName: String): Result<List<PlayerRatingEntry>> = repository.loadPlayerRatings(playerName)
-}
+private fun PlayerRatingEntry.toOutlierEntry(): OutlierPlayerRatingEntry =
+    OutlierPlayerRatingEntry(
+        playerName = playerName,
+        rating = rating,
+        voterId = voterId,
+        pollId = pollId,
+        createdAtMs = createdAtMs,
+    )

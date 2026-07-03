@@ -33,8 +33,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PlayerSummary
 import com.example.ofcapp.utils.AppColors
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_votes_label

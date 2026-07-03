@@ -1,8 +1,8 @@
 package com.example.ofcapp.screens.summary
 
 import com.example.ofcapp.base.BaseViewState
-import com.example.ofcapp.firebase.PlayerSummary
-import com.example.ofcapp.usecases.PotdWinner
+import com.example.ofcapp.domain.model.poll.PlayerSummary
+import com.example.ofcapp.domain.model.potd.PotdWinner
 
 data class SummaryViewState(
     val summaryEntries: List<PlayerSummary>,

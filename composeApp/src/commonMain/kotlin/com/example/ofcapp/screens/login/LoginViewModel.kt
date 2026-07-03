@@ -1,22 +1,26 @@
 package com.example.ofcapp.screens.login
 
 import androidx.lifecycle.viewModelScope
-import com.example.ofcapp.auth.LoginRepository
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
-import com.example.ofcapp.config.AppConfigService
 import com.example.ofcapp.config.ClubCatalog
-import com.example.ofcapp.screens.clubstats.ClubStatsRepository
+import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase
+import com.example.ofcapp.domain.usecase.login.LoginUseCase
+import com.example.ofcapp.domain.usecase.login.LogoutUseCase
+import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 class LoginViewModel(
-    private val loginRepository: LoginRepository,
+    private val restoreSessionUseCase: RestoreSessionUseCase,
+    private val loginUseCase: LoginUseCase,
+    private val logoutUseCase: LogoutUseCase,
     private val clubStatsRepository: ClubStatsRepository,
-    private val appConfigService: AppConfigService,
+    private val loadDynamicClubConfigUseCase: LoadDynamicClubConfigUseCase,
     initialState: LoginViewState = LoginViewState.empty(),
 ) : BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
     private var lockoutJob: Job? = null
@@ -27,9 +31,9 @@ class LoginViewModel(
 
     private fun loadRuntimeClubConfig() {
         viewModelScope.launch {
-            appConfigService.loadDynamicClubConfig(forceRefresh = true)
+            loadDynamicClubConfigUseCase(forceRefresh = true)
                 .onSuccess { config ->
-                    ClubCatalog.applyRemoteClubs(config.clubs)
+                    ClubCatalog.applyRemoteDomainClubs(config.clubs)
                     PlayerDirectory.applyHostOverrides(config.hostPlayersByClub)
                     PlayerDirectory.applyPasswordOverrides(config.passwordOverridesByClub)
                 }
@@ -89,7 +93,7 @@ class LoginViewModel(
         updateState { copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            loginRepository.restoreSession()
+            restoreSessionUseCase()
                 .onSuccess { session ->
                     if (session == null) {
                         updateState {
@@ -145,7 +149,7 @@ class LoginViewModel(
     private fun performLogout() {
         updateState { copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
-            loginRepository.logout()
+            logoutUseCase()
                 .onSuccess {
                     updateState {
                         copy(
@@ -192,7 +196,7 @@ class LoginViewModel(
         updateState { copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            loginRepository.login(
+            loginUseCase(
                 playerName = state.selectedPlayer,
                 password = state.passwordInput,
             )

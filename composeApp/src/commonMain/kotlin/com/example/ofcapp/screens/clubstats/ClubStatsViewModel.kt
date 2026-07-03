@@ -2,6 +2,7 @@ package com.example.ofcapp.screens.clubstats
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import kotlinx.coroutines.launch
 
 class ClubStatsViewModel(private val repository: ClubStatsRepository, initialState: ClubStatsViewState = ClubStatsViewState.empty()) :

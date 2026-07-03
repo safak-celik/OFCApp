@@ -1,7 +1,11 @@
-package com.example.ofcapp.screens.teamcalendar
+package com.example.ofcapp.data.repository.teamcalendar
 
-import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.domain.model.teamcalendar.CalendarEventType
+import com.example.ofcapp.domain.model.teamcalendar.TeamCalendarEvent
+import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
+import com.example.ofcapp.domain.repository.LoginRepository
+import com.example.ofcapp.domain.repository.TeamCalendarRepository
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
@@ -9,49 +13,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-// ─── Firestore data model ────────────────────────────────────────────────────
-
-data class TeamCalendarEventDocument(
-    val id: String,
-    val type: String,
-    val year: Int,
-    val month: Int,
-    val day: Int,
-    val hour: Int,
-    val minute: Int,
-    val createdByUserId: String,
-    val createdAt: Long,
-    val likes: List<String>,
-    val dislikes: List<String>,
-)
-
-// ─── Repository interface ─────────────────────────────────────────────────────
-
-interface TeamCalendarRepository {
-    fun observeEvents(): Flow<Result<List<TeamCalendarEventDocument>>>
-    suspend fun createEvent(
-        type: CalendarEventType,
-        date: LocalDate,
-        hour: Int,
-        minute: Int,
-    ): Result<Unit>
-
-    suspend fun deleteEvent(eventId: String): Result<Unit>
-    suspend fun toggleReaction(
-        eventId: String,
-        reaction: TeamReactionType,
-    ): Result<Unit>
-}
-
-// ─── Firestore implementation ─────────────────────────────────────────────────
-
-class FirestoreTeamCalendarRepository : TeamCalendarRepository {
+class DomainTeamCalendarRepository(
+    private val loginRepository: LoginRepository,
+) : TeamCalendarRepository {
     private val db = Firebase.firestore
     private val eventsCollection
         get() = db
@@ -59,7 +28,7 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
             .document(ActiveClub.current.firestoreId)
             .collection("team_events")
 
-    override fun observeEvents(): Flow<Result<List<TeamCalendarEventDocument>>> = eventsCollection.snapshots
+    override fun observeEvents(): Flow<Result<List<TeamCalendarEvent>>> = eventsCollection.snapshots
         .map { snapshot ->
             runCatching {
                 val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
@@ -75,16 +44,14 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
                 snapshot.documents
                     .filterNot { it.id in pastEventIdSet }
                     .map { doc ->
-                        TeamCalendarEventDocument(
+                        TeamCalendarEvent(
                             id = doc.id,
-                            type = runCatching { doc.get<String>("type") }.getOrDefault(CalendarEventType.TRAINING.name),
-                            year = readIntField(doc, "year", 1970),
-                            month = readIntField(doc, "month", 1),
-                            day = readIntField(doc, "day", 1),
+                            type = runCatching { doc.get<String>("type") }.getOrDefault(CalendarEventType.TRAINING.name).toDomainType(),
+                            date = extractEventDate(doc) ?: LocalDate(1970, 1, 1),
                             hour = readIntField(doc, "hour", 20),
                             minute = readIntField(doc, "minute", 0),
                             createdByUserId = runCatching { doc.get<String>("createdByUserId") }.getOrDefault(""),
-                            createdAt = readLongField(doc, "createdAt", 0L),
+                            createdAtMs = readLongField(doc, "createdAt", 0L),
                             likes = parseLikes(doc),
                             dislikes = parseDislikes(doc),
                         )
@@ -99,8 +66,9 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
         hour: Int,
         minute: Int,
     ): Result<Unit> = runCatching {
-        require(LoginSessionStore.currentSession?.isHost == true) { "Nur der Host kann Events erstellen." }
-        val playerName = requirePlayerName()
+        val session = requireCurrentSession()
+        require(session.isHost) { "Nur der Host kann Events erstellen." }
+        val playerName = session.playerName
         val nowMs = Clock.System.now().toEpochMilliseconds()
         eventsCollection.add(
             mapOf(
@@ -119,7 +87,8 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
     }
 
     override suspend fun deleteEvent(eventId: String): Result<Unit> = runCatching {
-        require(LoginSessionStore.currentSession?.isHost == true) { "Nur der Host kann Events löschen." }
+        val session = requireCurrentSession()
+        require(session.isHost) { "Nur der Host kann Events löschen." }
         eventsCollection.document(eventId).delete()
     }
 
@@ -127,7 +96,7 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
         eventId: String,
         reaction: TeamReactionType,
     ): Result<Unit> = runCatching {
-        val playerName = requirePlayerName()
+        val playerName = requireCurrentSession().playerName
         val doc = eventsCollection.document(eventId).get()
         require(doc.exists) { "Event nicht gefunden." }
 
@@ -139,7 +108,6 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
                 if (likes.contains(playerName)) likes.remove(playerName) else likes.add(playerName)
                 dislikes.remove(playerName)
             }
-
             TeamReactionType.DISLIKE -> {
                 if (dislikes.contains(playerName)) dislikes.remove(playerName) else dislikes.add(playerName)
                 likes.remove(playerName)
@@ -152,21 +120,17 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
         }
     }
 
-    // ─── Helpers ─────────────────────────────────────────────────────────────
-
-    private fun requirePlayerName(): String {
-        val name = LoginSessionStore.currentPlayerName.ifBlank { null }
-        return requireNotNull(name) { "Kein Spielername vorhanden." }
+    private suspend fun requireCurrentSession(): com.example.ofcapp.domain.model.auth.LoginSession {
+        val session = loginRepository.restoreSession().getOrNull()
+        return requireNotNull(session) { "Keine aktive Session vorhanden." }
     }
 
-    @Suppress("UNCHECKED_CAST")
     private fun parseLikes(doc: DocumentSnapshot): List<String> {
         val listLikes = runCatching { doc.get<List<String>>("likes") }.getOrNull()
         if (listLikes != null) {
             return listLikes.map { it.trim() }.filter { it.isNotBlank() }.distinct()
         }
 
-        // Backward compatibility for older docs where likes were stored as map
         val mapLikes = runCatching { doc.get<Map<String, Any>>("likes") }.getOrNull()
         if (mapLikes != null) {
             return mapLikes.values
@@ -222,7 +186,8 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
 
     private suspend fun deletePastEventsIfHost(pastEventIds: List<String>) {
         if (pastEventIds.isEmpty()) return
-        if (LoginSessionStore.currentSession?.isHost != true) return
+        val session = loginRepository.restoreSession().getOrNull() ?: return
+        if (!session.isHost) return
 
         pastEventIds.forEach { eventId ->
             eventsCollection.document(eventId).delete()
@@ -230,40 +195,5 @@ class FirestoreTeamCalendarRepository : TeamCalendarRepository {
     }
 }
 
-// ─── Use Cases ────────────────────────────────────────────────────────────────
-
-class ObserveTeamCalendarEventsUseCase(private val repository: TeamCalendarRepository) {
-    operator fun invoke(): Flow<Result<List<TeamCalendarEventDocument>>> = repository.observeEvents()
-}
-
-class CreateTeamCalendarEventUseCase(private val repository: TeamCalendarRepository) {
-    suspend operator fun invoke(
-        type: CalendarEventType,
-        date: LocalDate,
-        hour: Int,
-        minute: Int,
-    ): Result<Unit> = repository.createEvent(type, date, hour, minute)
-}
-
-class DeleteTeamCalendarEventUseCase(private val repository: TeamCalendarRepository) {
-    suspend operator fun invoke(eventId: String): Result<Unit> = repository.deleteEvent(eventId)
-}
-
-class ToggleTeamCalendarReactionUseCase(private val repository: TeamCalendarRepository) {
-    suspend operator fun invoke(
-        eventId: String,
-        reaction: TeamReactionType,
-    ): Result<Unit> = repository.toggleReaction(eventId, reaction)
-}
-
-// ─── Mapping helper ───────────────────────────────────────────────────────────
-
-fun TeamCalendarEventDocument.toUiModel(): CalendarEventUiModel = CalendarEventUiModel(
-    id = id,
-    type = CalendarEventType.entries.firstOrNull { it.name == type } ?: CalendarEventType.TRAINING,
-    date = LocalDate(year, month, day),
-    time = LocalTime(hour, minute),
-    createdByUserId = createdByUserId,
-    likes = likes.map { name -> CalendarEventParticipantUiModel(name, name) },
-    dislikes = dislikes.map { name -> CalendarEventParticipantUiModel(name, name) },
-)
+private fun String.toDomainType(): CalendarEventType =
+    CalendarEventType.entries.firstOrNull { it.name == this } ?: CalendarEventType.TRAINING

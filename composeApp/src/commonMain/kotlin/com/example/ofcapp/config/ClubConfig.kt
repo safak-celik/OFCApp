@@ -1,5 +1,7 @@
 package com.example.ofcapp.config
 
+import com.example.ofcapp.domain.model.config.DomainClubDefinition
+
 data class ClubDefinition(val key: String, val eaClubId: String, val platform: String, val displayName: String) {
     val firestoreId: String
         get() = key
@@ -32,6 +34,19 @@ object ClubCatalog {
         builtInClubs.forEach { club -> mergedByKey[club.key.lowercase()] = club }
         remoteClubs.forEach { club -> mergedByKey[club.key.trim().lowercase()] = club }
         runtimeClubs = mergedByKey.values.sortedBy { it.displayName }
+    }
+
+    fun applyRemoteDomainClubs(remoteClubs: List<DomainClubDefinition>) {
+        applyRemoteClubs(
+            remoteClubs.map { club ->
+                ClubDefinition(
+                    key = club.key,
+                    eaClubId = club.eaClubId,
+                    platform = club.platform,
+                    displayName = club.displayName,
+                )
+            },
+        )
     }
 
     fun findByKey(clubKey: String?): ClubDefinition? {

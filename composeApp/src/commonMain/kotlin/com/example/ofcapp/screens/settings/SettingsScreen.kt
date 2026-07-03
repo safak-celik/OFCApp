@@ -39,7 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
-import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.getDisplayAppVersionName
 import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
@@ -79,6 +78,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SettingsScreen(
     isAnalyticsEnabled: Boolean,
+    isCurrentUserHost: Boolean,
     selectedThemeMode: ProfileThemeMode,
     selectedThemeColorMode: ProfileThemeColorMode,
     onAnalyticsChanged: (Boolean) -> Unit,
@@ -120,7 +120,7 @@ fun SettingsScreen(
             onModeChanged = onThemeColorModeChanged,
         )
 
-        if (LoginSessionStore.isCurrentUserHost) {
+        if (isCurrentUserHost) {
             HorizontalDivider()
 
             ProfileHostPasswordOverviewItem(

@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalDate
 data class CreateEventDraft(val type: CalendarEventType, val hour: Int, val minute: Int)
 
 data class TeamCalendarScreenViewState(
+    val currentUserId: String? = null,
     val selectedDate: LocalDate? = null,
     val allEvents: List<CalendarEventUiModel> = emptyList(),
     val selectedDayEvents: List<CalendarEventUiModel> = emptyList(),

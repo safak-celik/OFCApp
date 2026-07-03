@@ -25,7 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.example.ofcapp.analytics.AnalyticsManager
-import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollViewModel
@@ -234,8 +234,9 @@ private fun MainTabs(
     val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
     val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
     val feedbackState = feedbackScreenViewModel.state
+    val loginState = loginViewModel.state
 
-    val currentUserId = LoginSessionStore.currentPlayerName
+    val currentUserId = loginState.selectedPlayer
     val allTeamEvents = teamCalendarViewModel.state.allEvents
     val hasPendingAvailabilityVote = allTeamEvents.isNotEmpty() &&
         allTeamEvents.any { event ->
@@ -278,7 +279,7 @@ private fun MainTabs(
             PotdParticipantSelectionRoute -> stringResource(Res.string.potd_participants_title)
             SummaryScreenRoute -> stringResource(Res.string.summary_title)
             is PlayerRatingsDetailRoute -> currentRoute.playerName
-            ClubStatsRoute -> LoginSessionStore.currentClubDisplayName
+            ClubStatsRoute -> ActiveClub.current.displayName
             is ProClubPlayerDetailRoute -> currentRoute.playerName
             TeamCalenderScreenRoute -> "Team-Calender"
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)

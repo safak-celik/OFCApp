@@ -73,7 +73,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
-import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.screens.teamcalendar.components.ScrollableTimePicker
 import com.example.ofcapp.utils.AppColors
@@ -146,7 +145,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
         mutableStateOf(LocalDate(today.year, today.month, 1))
     }
 
-    val currentUserId = LoginSessionStore.currentPlayerName
+    val currentUserId = state.currentUserId.orEmpty()
     val eventDates = remember(state.allEvents) { state.allEvents.map { it.date }.toSet() }
     val fullyReactedEventDates = remember(state.allEvents, currentUserId) {
         state.allEvents
@@ -207,6 +206,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
             item {
                 TeamCalendarGrid(
                     monthStart = visibleMonthStart,
+                    currentUserId = currentUserId,
                     selectedDate = state.selectedDate,
                     eventDates = eventDates,
                     fullyReactedEventDates = fullyReactedEventDates,
@@ -267,6 +267,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
 @Composable
 private fun TeamCalendarEventCard(
     event: CalendarEventUiModel,
+    currentUserId: String,
     canDelete: Boolean,
     onDeleteClick: () -> Unit,
     onLikeClick: () -> Unit,
@@ -275,7 +276,6 @@ private fun TeamCalendarEventCard(
     onDislikeLongClick: () -> Unit,
 ) {
     val spacing = DimensionsImplementation.spacing
-    val currentUserId = LoginSessionStore.currentPlayerName
     val userHasLiked = event.likes.any { it.userId == currentUserId }
     val userHasDisliked = event.dislikes.any { it.userId == currentUserId }
 
@@ -520,6 +520,7 @@ private fun TeamCalendarMonthHeader(
 @Composable
 fun TeamCalendarGrid(
     monthStart: LocalDate,
+    currentUserId: String,
     selectedDate: LocalDate?,
     eventDates: Set<LocalDate>,
     fullyReactedEventDates: Set<LocalDate>,
@@ -652,6 +653,7 @@ fun TeamCalendarGrid(
                         selectedDayEvents.forEach { event ->
                             TeamCalendarEventCard(
                                 event = event,
+                                currentUserId = currentUserId,
                                 canDelete = isCurrentUserHost,
                                 onDeleteClick = { onDeleteClick(event.id) },
                                 onLikeClick = { onLikeClick(event.id) },

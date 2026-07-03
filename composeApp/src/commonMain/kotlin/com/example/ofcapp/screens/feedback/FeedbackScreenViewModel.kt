@@ -2,8 +2,8 @@ package com.example.ofcapp.screens.feedback
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.usecases.AppFeedbackInput
-import com.example.ofcapp.usecases.SubmitAppFeedbackUseCase
+import com.example.ofcapp.domain.model.feedback.AppFeedbackInput
+import com.example.ofcapp.domain.usecase.feedback.SubmitAppFeedbackUseCase
 import com.russhwolf.settings.Settings
 import kotlinx.coroutines.launch
 import kotlin.time.Clock

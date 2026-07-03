@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
@@ -175,8 +176,13 @@ fun HomeTabNavigation(
                 )
             }
             entry<ProfileRoute> {
+                val isCurrentUserHost =
+                    loginState.selectedPlayer.isNotBlank() &&
+                        loginState.selectedClubKey.isNotBlank() &&
+                        PlayerDirectory.isHost(loginState.selectedPlayer, loginState.selectedClubKey)
                 SettingsScreen(
                     isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
+                    isCurrentUserHost = isCurrentUserHost,
                     selectedThemeMode = profileSettingsState.themeMode,
                     selectedThemeColorMode = profileSettingsState.themeColorMode,
                     onAnalyticsChanged = { enabled ->

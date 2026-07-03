@@ -2,10 +2,10 @@ package com.example.ofcapp.screens.summary.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.firebase.PlayerRatingEntry
+import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
+import com.example.ofcapp.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase
 import com.example.ofcapp.firebase.RatingOutlierPolicy
-import com.example.ofcapp.usecases.LoadPlayerPotdTitlesCountUseCase
-import com.example.ofcapp.usecases.LoadPlayerRatingsUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -233,10 +233,10 @@ class PlayerRatingsDetailViewModel(
     private fun markInvalidOutliers(entries: List<PlayerRatingEntry>): List<RatedEntry> {
         if (entries.isEmpty()) return emptyList()
 
-        val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(entries)
+        val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(entries.map { it.toOutlierEntry() })
 
         return entries.map { entry ->
-            val key = RatingOutlierPolicy.entryKey(entry)
+            val key = RatingOutlierPolicy.entryKey(entry.toOutlierEntry())
             if (key in invalidKeys) {
                 RatedEntry(
                     entry = entry,
@@ -348,4 +348,13 @@ class PlayerRatingsDetailViewModel(
             else -> PlayerTrendDirection.FLAT
         }
     }
+
+    private fun PlayerRatingEntry.toOutlierEntry(): com.example.ofcapp.firebase.PlayerRatingEntry =
+        com.example.ofcapp.firebase.PlayerRatingEntry(
+            playerName = playerName,
+            rating = rating,
+            voterId = voterId,
+            pollId = pollId,
+            createdAtMs = createdAtMs,
+        )
 }

@@ -1,9 +1,10 @@
-package com.example.ofcapp.usecases
+package com.example.ofcapp.data.repository.potd
 
-import com.example.ofcapp.auth.LoginSession
-import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.domain.model.potd.PotdSession
+import com.example.ofcapp.domain.model.potd.PotdWinner
+import com.example.ofcapp.domain.repository.PotdRepository
 import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
@@ -14,32 +15,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
-data class PotdSession(val isActive: Boolean, val endTimeMs: Long, val potdId: String, val selectedParticipants: List<String>)
-
-data class PotdWinner(val playerName: String, val potdId: String, val voteCount: Int, val awardedAtMs: Long)
-
-interface PotdRepository {
-    suspend fun startPotdAsHost(
-        durationMs: Long,
-        selectedParticipants: List<String>,
-    ): Result<Long>
-
-    suspend fun submitVote(selectedPlayerName: String): Result<Unit>
-
-    suspend fun endPotdAsHost(): Result<Unit>
-
-    suspend fun hasUserVoted(): Result<Boolean>
-
-    suspend fun isCurrentUserHost(): Result<Boolean>
-
-    suspend fun loadCurrentWinner(): Result<PotdWinner?>
-
-    suspend fun loadPlayerPotdTitlesCount(playerName: String): Result<Int>
-
-    fun observePotdState(): Flow<Result<PotdSession>>
-}
-
-class FirestorePotdRepository : PotdRepository {
+class DomainPotdRepository : PotdRepository {
     private val db = Firebase.firestore
     private val auth = Firebase.auth
     private val clubDoc get() = db.collection("clubs").document(ActiveClub.current.firestoreId)
@@ -92,7 +68,7 @@ class FirestorePotdRepository : PotdRepository {
     }
 
     override suspend fun submitVote(selectedPlayerName: String): Result<Unit> = runCatching {
-        val voterName = LoginSessionStore.currentSession?.playerName?.trim().orEmpty()
+        val voterName = currentPlayerNameRequired().trim()
         require(voterName.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
         val voterId = voterName
 
@@ -330,12 +306,6 @@ class FirestorePotdRepository : PotdRepository {
         .distinct()
 
     private suspend fun isCurrentUserHostInternal(): Boolean {
-        LoginSessionStore.currentSession?.let { session ->
-            if (session.clubKey == ActiveClub.current.key) {
-                return session.isHost
-            }
-        }
-
         val userId = ensureUserId()
         val sessionSnapshot = db.collection("app_sessions").document(userId).get()
         if (!sessionSnapshot.exists) return false
@@ -364,14 +334,7 @@ class FirestorePotdRepository : PotdRepository {
             return false
         }
 
-        val isHost = PlayerDirectory.isHost(playerName, resolvedClubKey)
-        LoginSessionStore.currentSession =
-            LoginSession(
-                playerName = playerName,
-                isHost = isHost,
-                clubKey = resolvedClubKey,
-            )
-        return isHost
+        return PlayerDirectory.isHost(playerName, resolvedClubKey)
     }
 
     private suspend fun ensureUserId(): String {
@@ -382,51 +345,19 @@ class FirestorePotdRepository : PotdRepository {
             ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
     }
 
-    private fun currentVoterId(): String {
-        val voterId = LoginSessionStore.currentSession?.playerName.orEmpty().trim()
+    private suspend fun currentVoterId(): String {
+        val voterId = currentPlayerNameRequired().trim()
         require(voterId.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
         return voterId
     }
 
-    private data class WinnerCandidate(val playerName: String, val voteCount: Int, val earliestVoteAt: Long, val tieBreakId: String)
-}
-
-class StartPotdAsHostUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(
-        durationMs: Long = DEFAULT_DURATION_MS,
-        selectedParticipants: List<String>,
-    ): Result<Long> = repository.startPotdAsHost(durationMs, selectedParticipants)
-
-    // TODO Revert this later
-    private companion object {
-        const val DEFAULT_DURATION_MS: Long = 3 * 60 * 1000
+    private suspend fun currentPlayerNameRequired(): String {
+        val userId = ensureUserId()
+        val sessionSnapshot = db.collection("app_sessions").document(userId).get()
+        val playerName = runCatching { sessionSnapshot.get<String>("playerName") }.getOrNull()?.trim().orEmpty()
+        require(playerName.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
+        return playerName
     }
-}
 
-class SubmitPotdVoteUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(selectedPlayerName: String): Result<Unit> = repository.submitVote(selectedPlayerName)
-}
-
-class EndPotdAsHostUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(): Result<Unit> = repository.endPotdAsHost()
-}
-
-class HasUserVotedPotdUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(): Result<Boolean> = repository.hasUserVoted()
-}
-
-class IsCurrentUserHostPotdUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(): Result<Boolean> = repository.isCurrentUserHost()
-}
-
-class ObservePotdStateUseCase(private val repository: PotdRepository) {
-    operator fun invoke(): Flow<Result<PotdSession>> = repository.observePotdState()
-}
-
-class LoadCurrentPotdWinnerUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(): Result<PotdWinner?> = repository.loadCurrentWinner()
-}
-
-class LoadPlayerPotdTitlesCountUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(playerName: String): Result<Int> = repository.loadPlayerPotdTitlesCount(playerName)
+    private data class WinnerCandidate(val playerName: String, val voteCount: Int, val earliestVoteAt: Long, val tieBreakId: String)
 }

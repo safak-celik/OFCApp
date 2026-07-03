@@ -1,20 +1,29 @@
 package com.example.ofcapp.screens.teamcalendar
 
 import androidx.lifecycle.viewModelScope
-import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.domain.model.teamcalendar.TeamCalendarEvent as DomainTeamCalendarEvent
+import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType as DomainTeamReactionType
+import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.CreateTeamCalendarEventUseCase as DomainCreateTeamCalendarEventUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.DeleteTeamCalendarEventUseCase as DomainDeleteTeamCalendarEventUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.ObserveTeamCalendarEventsUseCase as DomainObserveTeamCalendarEventsUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.ToggleTeamCalendarReactionUseCase as DomainToggleTeamCalendarReactionUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalTime
 
 class TeamCalendarScreenViewModel(
-    private val observeTeamCalendarEventsUseCase: ObserveTeamCalendarEventsUseCase,
-    private val createTeamCalendarEventUseCase: CreateTeamCalendarEventUseCase,
-    private val deleteTeamCalendarEventUseCase: DeleteTeamCalendarEventUseCase,
-    private val toggleTeamCalendarReactionUseCase: ToggleTeamCalendarReactionUseCase,
+    private val restoreSessionUseCase: RestoreSessionUseCase,
+    private val observeTeamCalendarEventsUseCase: DomainObserveTeamCalendarEventsUseCase,
+    private val createTeamCalendarEventUseCase: DomainCreateTeamCalendarEventUseCase,
+    private val deleteTeamCalendarEventUseCase: DomainDeleteTeamCalendarEventUseCase,
+    private val toggleTeamCalendarReactionUseCase: DomainToggleTeamCalendarReactionUseCase,
 ) : BaseViewModel<TeamCalendarScreenViewState, TeamCalendarScreenEvent>(
     initialState = TeamCalendarScreenViewState(),
 ) {
     private var observeCustomEventsJob: Job? = null
+    private var currentPlayerName: String? = null
 
     init {
         onEvent(TeamCalendarScreenEvent.Initialize)
@@ -118,11 +127,28 @@ class TeamCalendarScreenViewModel(
     // ─── Host status ──────────────────────────────────────────────────────────
 
     private fun resolveHostStatus() {
-        updateState {
-            copy(
-                isCurrentUserHost = LoginSessionStore.currentSession?.isHost == true,
-                isHostStatusResolved = true,
-            )
+        viewModelScope.launch {
+            restoreSessionUseCase()
+                .onSuccess { session ->
+                    currentPlayerName = session?.playerName
+                    updateState {
+                        copy(
+                            currentUserId = session?.playerName,
+                            isCurrentUserHost = session?.isHost == true,
+                            isHostStatusResolved = true,
+                        )
+                    }
+                }
+                .onFailure {
+                    currentPlayerName = null
+                    updateState {
+                        copy(
+                            currentUserId = null,
+                            isCurrentUserHost = false,
+                            isHostStatusResolved = true,
+                        )
+                    }
+                }
         }
     }
 
@@ -137,7 +163,7 @@ class TeamCalendarScreenViewModel(
         val date = state.selectedDate ?: return
         viewModelScope.launch {
             updateState { copy(isCreateDialogOpen = false) }
-            createTeamCalendarEventUseCase(draft.type, date, draft.hour, draft.minute)
+            createTeamCalendarEventUseCase(draft.type.toDomain(), date, draft.hour, draft.minute)
                 .onFailure { error ->
                     updateState { copy(errorMessage = error.message ?: "Event konnte nicht erstellt werden.") }
                 }
@@ -147,7 +173,7 @@ class TeamCalendarScreenViewModel(
     private fun toggleLike(eventId: String) {
         applyLocalReaction(eventId, TeamReactionType.LIKE)
         viewModelScope.launch {
-            toggleTeamCalendarReactionUseCase(eventId, TeamReactionType.LIKE)
+            toggleTeamCalendarReactionUseCase(eventId, DomainTeamReactionType.LIKE)
                 .onFailure { error ->
                     updateState { copy(errorMessage = error.message ?: "Like konnte nicht gespeichert werden.") }
                 }
@@ -157,7 +183,7 @@ class TeamCalendarScreenViewModel(
     private fun toggleDislike(eventId: String) {
         applyLocalReaction(eventId, TeamReactionType.DISLIKE)
         viewModelScope.launch {
-            toggleTeamCalendarReactionUseCase(eventId, TeamReactionType.DISLIKE)
+            toggleTeamCalendarReactionUseCase(eventId, DomainTeamReactionType.DISLIKE)
                 .onFailure { error ->
                     updateState { copy(errorMessage = error.message ?: "Dislike konnte nicht gespeichert werden.") }
                 }
@@ -168,7 +194,7 @@ class TeamCalendarScreenViewModel(
         eventId: String,
         reaction: TeamReactionType,
     ) {
-        val playerName = LoginSessionStore.currentPlayerName.ifBlank { return }
+        val playerName = currentPlayerName?.ifBlank { null } ?: return
         val actor = CalendarEventParticipantUiModel(userId = playerName, userName = playerName)
 
         updateState {
@@ -238,3 +264,17 @@ private fun List<CalendarEventParticipantUiModel>.toggle(actor: CalendarEventPar
 
 private fun List<CalendarEventParticipantUiModel>.remove(actor: CalendarEventParticipantUiModel): List<CalendarEventParticipantUiModel> =
     filterNot { it.userId == actor.userId }
+
+private fun CalendarEventType.toDomain(): com.example.ofcapp.domain.model.teamcalendar.CalendarEventType =
+    com.example.ofcapp.domain.model.teamcalendar.CalendarEventType.entries.firstOrNull { it.name == name }
+        ?: com.example.ofcapp.domain.model.teamcalendar.CalendarEventType.TRAINING
+
+private fun DomainTeamCalendarEvent.toUiModel(): CalendarEventUiModel = CalendarEventUiModel(
+    id = id,
+    type = CalendarEventType.entries.firstOrNull { it.name == type.name } ?: CalendarEventType.TRAINING,
+    date = date,
+    time = LocalTime(hour, minute),
+    createdByUserId = createdByUserId,
+    likes = likes.map { name -> CalendarEventParticipantUiModel(userId = name, userName = name) },
+    dislikes = dislikes.map { name -> CalendarEventParticipantUiModel(userId = name, userName = name) },
+)

@@ -4,8 +4,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.usecases.LoadCurrentPollSummaryUseCase
-import com.example.ofcapp.usecases.LoadCurrentPotdWinnerUseCase
+import com.example.ofcapp.domain.usecase.poll.LoadCurrentPollSummaryUseCase
+import com.example.ofcapp.domain.usecase.potd.LoadCurrentPotdWinnerUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 

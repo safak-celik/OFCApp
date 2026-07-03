@@ -1,14 +1,14 @@
 package com.example.ofcapp.screens.home
 
 import androidx.lifecycle.viewModelScope
-import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.firebase.PlayerRatingEntry
+import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
+import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
+import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.firebase.RatingOutlierPolicy
-import com.example.ofcapp.screens.clubstats.ClubStatsRepository
 import com.example.ofcapp.screens.summary.details.IndividualRatingUi
 import com.example.ofcapp.screens.summary.details.PlayerRatingEntryUi
-import com.example.ofcapp.usecases.LoadPlayerRatingsUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -20,6 +20,7 @@ class HomeViewModel(
     private val playerName: String,
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
     private val clubStatsRepository: ClubStatsRepository,
+    private val restoreSessionUseCase: RestoreSessionUseCase,
     initialState: HomeViewState = HomeViewState.empty(playerName),
 ) : BaseViewModel<HomeViewState, HomeScreenEvent>(initialState = initialState) {
 
@@ -45,9 +46,12 @@ class HomeViewModel(
         viewModelScope.launch {
             val ratingsDeferred = async { loadPlayerRatingsUseCase(playerName) }
             val statsDeferred = async { clubStatsRepository.loadPlayerStats(playerName) }
+            val sessionDeferred = async { restoreSessionUseCase() }
 
             val ratingsResult = ratingsDeferred.await()
             val statsResult = statsDeferred.await()
+            val sessionResult = sessionDeferred.await()
+            val session = sessionResult.getOrNull()
 
             val chartEntries = ratingsResult.getOrNull()?.toChartEntries()?.take(5).orEmpty()
             val playerStats = statsResult.getOrNull()?.let {
@@ -60,12 +64,13 @@ class HomeViewModel(
             val combinedErrorMessage = listOfNotNull(
                 ratingsResult.exceptionOrNull()?.message,
                 statsResult.exceptionOrNull()?.message,
+                sessionResult.exceptionOrNull()?.message,
             ).firstOrNull()
 
             updateState {
                 copy(
-                    playerName = LoginSessionStore.currentPlayerName,
-                    isHostUser = LoginSessionStore.isCurrentUserHost,
+                    playerName = session?.playerName.orEmpty().ifBlank { playerName },
+                    isHostUser = session?.isHost == true,
                     playerStats = playerStats,
                     chartEntries = chartEntries,
                     isLoading = false,
@@ -79,7 +84,8 @@ class HomeViewModel(
 private fun List<PlayerRatingEntry>.toChartEntries(): List<PlayerRatingEntryUi> {
     if (isEmpty()) return emptyList()
 
-    val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(this)
+    val outlierEntries = this.map { it.toOutlierEntry() }
+    val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(outlierEntries)
 
     return this
         .groupBy { entry -> entry.pollId.ifBlank { "fallback-${entry.createdAtMs}" } }
@@ -91,12 +97,12 @@ private fun List<PlayerRatingEntry>.toChartEntries(): List<PlayerRatingEntryUi> 
                 sortedPollEntries.map { entry ->
                     IndividualRatingUi(
                         value = entry.rating,
-                        isValid = RatingOutlierPolicy.entryKey(entry) !in invalidKeys,
+                    isValid = RatingOutlierPolicy.entryKey(entry.toOutlierEntry()) !in invalidKeys,
                     )
                 }
             val validRatings =
                 sortedPollEntries
-                    .filter { entry -> RatingOutlierPolicy.entryKey(entry) !in invalidKeys }
+                .filter { entry -> RatingOutlierPolicy.entryKey(entry.toOutlierEntry()) !in invalidKeys }
                     .map { it.rating }
             val representativeEntry = pollEntries.maxByOrNull { it.createdAtMs } ?: pollEntries.first()
 
@@ -112,6 +118,15 @@ private fun List<PlayerRatingEntry>.toChartEntries(): List<PlayerRatingEntryUi> 
             )
         }
 }
+
+private fun PlayerRatingEntry.toOutlierEntry(): com.example.ofcapp.firebase.PlayerRatingEntry =
+    com.example.ofcapp.firebase.PlayerRatingEntry(
+        playerName = playerName,
+        rating = rating,
+        voterId = voterId,
+        pollId = pollId,
+        createdAtMs = createdAtMs,
+    )
 
 private fun formatEuropeanDateTime(epochMillis: Long): String {
     if (epochMillis <= 0L) return "Unbekannt"
