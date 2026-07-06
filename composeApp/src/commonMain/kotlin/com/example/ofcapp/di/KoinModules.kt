@@ -87,7 +87,7 @@ val appModule: Module =
         single<DataClubStatsRepository> { EaClubStatsRepository() }
         single<DomainClubStatsRepositoryContract> {
             DomainClubStatsRepository(
-                legacyRepository = get<DataClubStatsRepository>(),
+                repository = get<DataClubStatsRepository>(),
             )
         }
         single<DomainTeamCalendarRepositoryContract> {

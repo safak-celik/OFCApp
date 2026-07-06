@@ -5,7 +5,7 @@ import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
-import com.example.ofcapp.screens.clubstats.ClubStatsRepository
+import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay

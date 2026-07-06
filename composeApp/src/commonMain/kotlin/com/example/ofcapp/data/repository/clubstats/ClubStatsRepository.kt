@@ -1,10 +1,10 @@
 package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.config.ActiveClub
-import com.example.ofcapp.screens.clubstats.ClubPlayerStats
-import com.example.ofcapp.screens.clubstats.ClubStats
-import com.example.ofcapp.screens.clubstats.ClubStatsParser
-import com.example.ofcapp.screens.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
+import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
+import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import io.ktor.client.HttpClient
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
@@ -58,7 +58,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         val membersPayload = loadMembersStatsPayload()
         val playerNames = membersPayload?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
         val playerStats = membersPayload?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
-        val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: com.example.ofcapp.screens.clubstats.ClubPlayerCategory.emptyMap()
+        val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
         val recentResults = loadRecentResults(ProClubMatchType.LEAGUE).getOrDefault(emptyList())
 
         baseStats.copy(

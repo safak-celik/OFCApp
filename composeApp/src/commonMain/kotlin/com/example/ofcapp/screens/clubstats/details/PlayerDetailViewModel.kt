@@ -2,7 +2,7 @@ package com.example.ofcapp.screens.clubstats.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.screens.clubstats.ClubStatsRepository
+import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import kotlinx.coroutines.launch
 
 class PlayerDetailViewModel(
