@@ -8,6 +8,5 @@ class CheckAppStatusUseCase(private val repository: AppConfigRepository) {
 }
 
 class LoadDynamicClubConfigUseCase(private val repository: AppConfigRepository) {
-    suspend operator fun invoke(forceRefresh: Boolean = false): Result<DynamicClubConfig> =
-        repository.loadDynamicClubConfig(forceRefresh)
+    suspend operator fun invoke(forceRefresh: Boolean = false): Result<DynamicClubConfig> = repository.loadDynamicClubConfig(forceRefresh)
 }

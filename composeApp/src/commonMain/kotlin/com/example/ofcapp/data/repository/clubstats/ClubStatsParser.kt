@@ -10,6 +10,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
+import kotlin.math.roundToInt
 
 internal object ClubStatsParser {
     fun parse(
@@ -97,12 +98,14 @@ internal object ClubStatsParser {
             ) ?: 0
         val goals = findInt(playerNode, setOf("goals", "goal")) ?: 0
         val assists = findInt(playerNode, setOf("assists", "assist")) ?: 0
+        val passSuccessRate = extractPassSuccessRate(playerNode)
 
         return ClubPlayerStats(
             playerName = playerName,
             matches = matches,
             goals = goals,
             assists = assists,
+            passSuccessRate = passSuccessRate,
         )
     }
 
@@ -150,12 +153,14 @@ internal object ClubStatsParser {
         val matches = numbers.getOrElse(0) { 0 }
         val goals = numbers.getOrElse(1) { 0 }
         val assists = numbers.getOrElse(2) { 0 }
+        val passSuccessRate = numbers.getOrElse(3) { 0 }.coerceIn(0, 100)
 
         return ClubPlayerStats(
             playerName = normalizedPlayerName,
             matches = matches,
             goals = goals,
             assists = assists,
+            passSuccessRate = passSuccessRate,
         )
     }
 
@@ -381,6 +386,7 @@ internal object ClubStatsParser {
                     val matches = findInt(element, MEMBER_MATCH_KEYS) ?: 0
                     val goals = findInt(element, MEMBER_GOAL_KEYS) ?: 0
                     val assists = findInt(element, MEMBER_ASSIST_KEYS) ?: 0
+                    val passSuccessRate = extractPassSuccessRate(element)
                     val normalizedName = memberName.lowercase()
                     val nextEntry =
                         ClubPlayerStats(
@@ -388,6 +394,7 @@ internal object ClubStatsParser {
                             matches = matches,
                             goals = goals,
                             assists = assists,
+                            passSuccessRate = passSuccessRate,
                         )
 
                     val currentEntry = collector[normalizedName]
@@ -481,6 +488,9 @@ internal object ClubStatsParser {
     private val MEMBER_MATCH_KEYS = setOf("gamesplayed", "matchesplayed", "games", "matches", "appearances")
     private val MEMBER_GOAL_KEYS = setOf("goals", "goal")
     private val MEMBER_ASSIST_KEYS = setOf("assists", "assist")
+    private val MEMBER_PASS_SUCCESS_RATE_KEYS = setOf("passsuccessrate", "passsuccess", "passrate", "passaccuracy")
+    private val MEMBER_PASS_COMPLETED_KEYS = setOf("passesmade", "passescompleted", "successfulpasses", "passescomplete")
+    private val MEMBER_PASS_ATTEMPT_KEYS = setOf("passesattempted", "passtotal", "totalpasses", "passattempts")
 
     private val GOALKEEPER_CODES = setOf("GK", "GK1", "TW")
     private val DEFENDER_CODES = setOf("CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB", "SW", "DEF")
@@ -497,4 +507,16 @@ internal object ClubStatsParser {
     private val MATCH_TIME_KEYS = setOf("timestamp", "matchtime", "matchtimestamp", "utctime", "time")
 
     private val IGNORED_NAMES = setOf("otis pro club")
+
+    private fun extractPassSuccessRate(playerNode: JsonElement): Int {
+        val directRate = findInt(playerNode, MEMBER_PASS_SUCCESS_RATE_KEYS)
+        if (directRate != null) return directRate.coerceIn(0, 100)
+
+        val completed = findInt(playerNode, MEMBER_PASS_COMPLETED_KEYS)
+        val attempted = findInt(playerNode, MEMBER_PASS_ATTEMPT_KEYS)
+        if (completed != null && attempted != null && attempted > 0) {
+            return ((completed.toDouble() / attempted.toDouble()) * 100).roundToInt().coerceIn(0, 100)
+        }
+        return 0
+    }
 }

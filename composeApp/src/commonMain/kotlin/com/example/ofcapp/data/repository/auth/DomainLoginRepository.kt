@@ -5,11 +5,8 @@ import com.example.ofcapp.domain.repository.LoginRepository
 import com.example.ofcapp.auth.LoginRepository as LegacyLoginRepository
 import com.example.ofcapp.auth.LoginSession as LegacyLoginSession
 
-class DomainLoginRepository(
-    private val legacyRepository: LegacyLoginRepository,
-) : LoginRepository {
-    override suspend fun restoreSession(): Result<LoginSession?> =
-        legacyRepository.restoreSession().map { session -> session?.toDomain() }
+class DomainLoginRepository(private val legacyRepository: LegacyLoginRepository) : LoginRepository {
+    override suspend fun restoreSession(): Result<LoginSession?> = legacyRepository.restoreSession().map { session -> session?.toDomain() }
 
     override suspend fun login(
         playerName: String,

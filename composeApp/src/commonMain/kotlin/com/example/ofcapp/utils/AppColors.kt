@@ -1,7 +1,7 @@
 package com.example.ofcapp.utils
 
 import androidx.compose.ui.graphics.Color
-import com.example.ofcapp.screens.settings.ProfileThemeColorMode
+import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 
 /**
  * Zentrale Farbpalette der App.

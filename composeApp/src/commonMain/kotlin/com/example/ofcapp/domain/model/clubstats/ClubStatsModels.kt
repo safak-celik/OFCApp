@@ -36,9 +36,4 @@ enum class ClubPlayerCategory {
     }
 }
 
-data class ClubPlayerStats(
-    val playerName: String,
-    val matches: Int,
-    val goals: Int,
-    val assists: Int,
-)
+data class ClubPlayerStats(val playerName: String, val matches: Int, val goals: Int, val assists: Int, val passSuccessRate: Int)

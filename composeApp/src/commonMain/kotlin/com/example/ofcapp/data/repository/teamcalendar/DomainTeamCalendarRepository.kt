@@ -18,9 +18,7 @@ import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
-class DomainTeamCalendarRepository(
-    private val loginRepository: LoginRepository,
-) : TeamCalendarRepository {
+class DomainTeamCalendarRepository(private val loginRepository: LoginRepository) : TeamCalendarRepository {
     private val db = Firebase.firestore
     private val eventsCollection
         get() = db
@@ -195,5 +193,4 @@ class DomainTeamCalendarRepository(
     }
 }
 
-private fun String.toDomainType(): CalendarEventType =
-    CalendarEventType.entries.firstOrNull { it.name == this } ?: CalendarEventType.TRAINING
+private fun String.toDomainType(): CalendarEventType = CalendarEventType.entries.firstOrNull { it.name == this } ?: CalendarEventType.TRAINING

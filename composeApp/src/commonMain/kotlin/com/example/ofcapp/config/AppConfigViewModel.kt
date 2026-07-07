@@ -9,10 +9,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.minutes
 
-class AppConfigViewModel(
-    private val checkAppStatusUseCase: CheckAppStatusUseCase,
-    initialState: AppConfigViewState = AppConfigViewState(),
-) :
+class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCase, initialState: AppConfigViewState = AppConfigViewState()) :
     BaseViewModel<AppConfigViewState, AppConfigEvent>(initialState = initialState) {
     private var monitoringJob: Job? = null
 

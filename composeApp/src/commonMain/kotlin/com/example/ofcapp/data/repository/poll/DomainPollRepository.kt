@@ -6,7 +6,6 @@ import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.domain.model.poll.PollSession
 import com.example.ofcapp.domain.repository.PollRepository
-import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierPlayerRatingEntry
 import com.example.ofcapp.firebase.RatingOutlierPolicy
 import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
@@ -21,6 +20,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
+import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierPlayerRatingEntry
 
 class DomainPollRepository : PollRepository {
     private val db = Firebase.firestore
@@ -493,11 +493,10 @@ class DomainPollRepository : PollRepository {
     }
 }
 
-private fun PlayerRatingEntry.toOutlierEntry(): OutlierPlayerRatingEntry =
-    OutlierPlayerRatingEntry(
-        playerName = playerName,
-        rating = rating,
-        voterId = voterId,
-        pollId = pollId,
-        createdAtMs = createdAtMs,
-    )
+private fun PlayerRatingEntry.toOutlierEntry(): OutlierPlayerRatingEntry = OutlierPlayerRatingEntry(
+    playerName = playerName,
+    rating = rating,
+    voterId = voterId,
+    pollId = pollId,
+    createdAtMs = createdAtMs,
+)

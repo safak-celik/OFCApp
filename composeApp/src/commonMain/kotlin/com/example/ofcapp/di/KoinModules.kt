@@ -5,7 +5,6 @@ import com.example.ofcapp.config.AppConfigService
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.data.repository.auth.DomainLoginRepository
-import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository as DataClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.EaClubStatsRepository
 import com.example.ofcapp.data.repository.config.DomainAppConfigRepository
@@ -15,23 +14,24 @@ import com.example.ofcapp.data.repository.potd.DomainPotdRepository
 import com.example.ofcapp.data.repository.teamcalendar.DomainTeamCalendarRepository
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
-import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
-import com.example.ofcapp.screens.feedback.FeedbackScreenViewModel
-import com.example.ofcapp.screens.home.HomeViewModel
-import com.example.ofcapp.screens.login.LoginViewModel
-import com.example.ofcapp.screens.onboarding.AppTourViewModel
-import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.screens.settings.SettingsScreenViewModel
-import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOverviewViewModel
-import com.example.ofcapp.screens.summary.SummaryViewModel
-import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
-import com.example.ofcapp.screens.survey.SurveyScreenViewModel
-import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreenViewModel
-import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
+import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
+import com.example.ofcapp.presentation.clubstats.details.PlayerDetailViewModel
+import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
+import com.example.ofcapp.presentation.home.HomeViewModel
+import com.example.ofcapp.presentation.login.LoginViewModel
+import com.example.ofcapp.presentation.onboarding.AppTourViewModel
+import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
+import com.example.ofcapp.presentation.settings.hostpasswordoverview.HostPasswordOverviewViewModel
+import com.example.ofcapp.presentation.summary.SummaryViewModel
+import com.example.ofcapp.presentation.summary.details.PlayerRatingsDetailViewModel
+import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
+import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
+import com.example.ofcapp.presentation.whatsnew.NewInTheAppViewModel
 import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository as DataClubStatsRepository
 import com.example.ofcapp.domain.repository.AppConfigRepository as DomainAppConfigRepositoryContract
 import com.example.ofcapp.domain.repository.ClubStatsRepository as DomainClubStatsRepositoryContract
 import com.example.ofcapp.domain.repository.FeedbackRepository as DomainFeedbackRepositoryContract
