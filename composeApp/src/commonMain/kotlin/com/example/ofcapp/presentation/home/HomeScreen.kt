@@ -110,6 +110,7 @@ fun HomeScreen(
                     style = AppTextStyles.bodyLargeBold(),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                 PollAverageLineChart(
                     entries = state.chartEntries,
                     titleAndSelectorsAreVisible = false,
@@ -162,7 +163,7 @@ fun HomeScreen(
             }
         }
         item {
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingL))
             PrimaryButton(
                 text = when {
                     state.isHostUser && !pollState.votingStatus.isVotingActive ->

@@ -38,6 +38,7 @@ import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
@@ -81,7 +82,7 @@ fun PollAverageLineChart(
                 emptyList()
             } else {
                 (0 until points.lastIndex).map { index ->
-                    chartColorForAverage((points[index].average + points[index + 1].average) / 2.0)
+                    AppColors.PrimaryColor
                 }
             }
         }
@@ -217,7 +218,7 @@ fun PollAverageLineChart(
 
                                 val fillBrush =
                                     Brush.verticalGradient(
-                                        colors = listOf(SoftGreen.copy(alpha = 0.20f), Color.Transparent),
+                                        colors = listOf(AppColors.PrimaryColor.copy(alpha = 0.20f), Color.Transparent),
                                         startY = topPadding,
                                         endY = size.height - bottomPadding,
                                     )
@@ -240,7 +241,7 @@ fun PollAverageLineChart(
                                         // Draw a single point as a circle when only one data point exists
                                         val point = pointOffsets.first()
                                         val pointRadius = 4.dp.toPx()
-                                        val pointColor = chartColorForAverage(points.first().average)
+                                        val pointColor = AppColors.PrimaryColor
                                         drawCircle(
                                             color = pointColor,
                                             radius = pointRadius,
@@ -418,11 +419,6 @@ private fun applyChartPointLimit(
     return points.takeLast(effectiveLimit)
 }
 
-private fun chartColorForAverage(average: Double): Color = when {
-    average >= 8.0 -> SoftGreen
-    average >= 5.0 -> SoftOrange
-    else -> SoftRed
-}
 
 // Catmull-Rom Spline Interpolation fuer sanfte Kurven
 private fun catmullRom(

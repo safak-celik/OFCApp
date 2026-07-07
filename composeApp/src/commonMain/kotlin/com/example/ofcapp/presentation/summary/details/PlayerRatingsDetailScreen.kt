@@ -38,6 +38,7 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
 import com.example.ofcapp.presentation.summary.components.PlayerMatchSummaryCard
 import com.example.ofcapp.presentation.summary.components.PollAverageLineChart
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
@@ -104,7 +105,6 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                                 title = stringResource(Res.string.player_ratings_potd),
                                 value = state.statistics.potdTitleCount.toString(),
                                 subtitle = stringResource(Res.string.player_ratings_potd_subtitle),
-                                color = SoftGreen,
                                 modifier = Modifier.weight(1f),
                             )
                         }
@@ -213,7 +213,6 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
 fun StatCard(
     title: String,
     value: String,
-    color: Color = Color.Unspecified,
     subtitle: String? = null,
     modifier: Modifier = Modifier,
 ) {
@@ -249,7 +248,7 @@ fun StatCard(
                 Text(
                     value,
                     style = AppTextStyles.headlineSmallBlack(),
-                    color = color,
+                    color = AppColors.PrimaryColor,
                 )
             }
         }
