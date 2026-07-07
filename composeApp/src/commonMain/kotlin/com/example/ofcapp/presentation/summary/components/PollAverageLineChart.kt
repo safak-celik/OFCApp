@@ -39,9 +39,6 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 import com.example.ofcapp.utils.AppColors
-import com.example.ofcapp.utils.AppColors.SoftGreen
-import com.example.ofcapp.utils.AppColors.SoftOrange
-import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
@@ -81,7 +78,7 @@ fun PollAverageLineChart(
             if (points.size < 2) {
                 emptyList()
             } else {
-                (0 until points.lastIndex).map { index ->
+                (0 until points.lastIndex).map { _ ->
                     AppColors.PrimaryColor
                 }
             }
