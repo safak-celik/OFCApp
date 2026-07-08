@@ -272,8 +272,9 @@ private fun TopPerformerSection(
                 },
                 color = AppColors.PrimaryColor,
                 title = "${index + 1}. ${item.playerName}",
+                percentage = selectedFilter == ClubTopPerformerFilter.PASS,
                 currentValue = item.value,
-                maxValue = cards[0].value,
+                maxValue = if (selectedFilter == ClubTopPerformerFilter.PASS) 100 else cards[0].value,
             )
         }
     }

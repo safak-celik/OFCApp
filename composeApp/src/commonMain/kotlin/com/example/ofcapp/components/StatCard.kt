@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -92,12 +93,14 @@ fun StatsCard(
         shadowElevation = 4.dp,
     ) {
         Column(
-            modifier = Modifier.padding(
-                start = 16.dp,
-                end = 16.dp,
-                top = 16.dp,
-                bottom = 8.dp,
-            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 16.dp,
+                    bottom = 8.dp,
+                ),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -120,60 +123,58 @@ fun StatsCard(
 
             // --- TACHOMETER BEREICH ---
             Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .size(120.dp)
+                    .align(Alignment.CenterHorizontally), // 2. ÄNDERUNG: Zentriert die Box horizontal in der Column
+                contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier.size(130.dp),
+                val trackColor = MaterialTheme.colorScheme.surfaceVariant
+                Canvas(
+                    modifier = Modifier.fillMaxSize(),
                 ) {
-                    val trackColor = MaterialTheme.colorScheme.surfaceVariant
-                    Canvas(
-                        modifier = Modifier.matchParentSize(),
-                    ) {
-                        val strokeWidth = 12.dp.toPx()
-                        val startAngle = 150f
-                        val maxSweepAngle = 240f
+                    val strokeWidth = 12.dp.toPx()
+                    val startAngle = 150f
+                    val maxSweepAngle = 240f
 
-                        // Hintergrund-Bogen
-                        drawArc(
-                            color = trackColor,
-                            startAngle = startAngle,
-                            sweepAngle = maxSweepAngle,
-                            useCenter = false,
-                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
-                        )
-
-                        // Vordergrund-Bogen mit Gradient
-                        drawArc(
-                            brush = Brush.linearGradient(
-                                colors = listOf(
-                                    color,
-                                    color.copy(alpha = 0.6f),
-                                ),
-                            ),
-                            startAngle = startAngle,
-                            sweepAngle = maxSweepAngle * animatedProgress,
-                            useCenter = false,
-                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
-                        )
-                    }
-
-                    // --- CURRENT VALUE IN DER MITTE ---
-                    Text(
-                        text = if (percentage) "$currentValue %" else "$currentValue",
-                        modifier = Modifier.align(Alignment.Center),
-                        style = AppTextStyles.titleLarge(),
+                    // Hintergrund-Bogen
+                    drawArc(
+                        color = trackColor,
+                        startAngle = startAngle,
+                        sweepAngle = maxSweepAngle,
+                        useCenter = false,
+                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
                     )
 
-                    // --- MAX VALUE RECHTS UNTER DEM BALKEN ---
-                    Text(
-                        text = if (percentage) "$actualMaxValue %" else "$actualMaxValue", // Nutzt nun den dynamisch berechneten Wert
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .padding(bottom = 8.dp),
-                        style = AppTextStyles.labelMedium(),
+                    // Vordergrund-Bogen mit Gradient
+                    drawArc(
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                color,
+                                color.copy(alpha = 0.6f),
+                            ),
+                        ),
+                        startAngle = startAngle,
+                        sweepAngle = maxSweepAngle * animatedProgress,
+                        useCenter = false,
+                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
                     )
                 }
+
+                // --- CURRENT VALUE IN DER MITTE ---
+                Text(
+                    text = if (percentage) "$currentValue %" else "$currentValue",
+                    modifier = Modifier.align(Alignment.Center),
+                    style = AppTextStyles.titleLarge(),
+                )
+
+                // --- MAX VALUE RECHTS UNTER DEM BALKEN ---
+                Text(
+                    text = if (percentage) "$actualMaxValue %" else "$actualMaxValue",
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(bottom = 6.dp),
+                    style = AppTextStyles.labelMedium(),
+                )
             }
         }
     }
