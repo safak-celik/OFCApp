@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,20 +49,32 @@ fun StatsCard(
     currentValue: Int,
     maxValue: Int? = null,
     percentage: Boolean = false,
-    color: Color = AppColors.PrimaryColor,
     modifier: Modifier = Modifier,
     icon: @Composable (() -> Unit)? = null,
 ) {
-    val actualMaxValue = maxValue ?: if (currentValue <= 0) {
-        100
-    } else {
-        ((currentValue - 1) / 100 + 1) * 100
+    val stepSize = 100
+
+    // --- BERECHNUNG VON MIN UND MAX ---
+    val actualMinValue = when {
+        percentage -> 0
+        maxValue != null -> 0 // Festes Max -> Start bei 0
+        currentValue <= 0 -> 0
+        else -> ((currentValue - 1) / stepSize) * stepSize
     }
 
-    var animationPlayed by remember { mutableStateOf(false) }
+    val actualMaxValue = when {
+        percentage -> 100
+        maxValue != null -> maxValue
+        currentValue <= 0 -> stepSize
+        else -> ((currentValue - 1) / stepSize + 1) * stepSize
+    }
 
-    val progress = if (actualMaxValue > 0) {
-        (currentValue.toFloat() / actualMaxValue.toFloat()).coerceIn(0f, 1f)
+    var animationPlayed by rememberSaveable { mutableStateOf(false) }
+
+    // --- BERECHNUNG DES FORTSCHRITTS IM AKTUELLEN INTERVALL ---
+    val range = (actualMaxValue - actualMinValue).toFloat()
+    val progress = if (range > 0) {
+        ((currentValue - actualMinValue).toFloat() / range).coerceIn(0f, 1f)
     } else {
         0f
     }
@@ -75,8 +88,7 @@ fun StatsCard(
         label = "TachometerAnimation",
     )
 
-    LaunchedEffect(currentValue) {
-        // Trigger jetzt nur noch durch currentValue
+    LaunchedEffect(Unit) {
         animationPlayed = true
     }
 
@@ -96,11 +108,9 @@ fun StatsCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 16.dp,
-                    bottom = 8.dp,
-                ),
+                    vertical = 16.dp,
+                    horizontal = 32.dp
+                )
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -114,25 +124,24 @@ fun StatsCard(
                 )
 
                 if (icon != null) {
-                    Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingM))
+                    Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacing3XL))
                     icon()
                 }
             }
-
             Spacer(modifier = Modifier.height(16.dp))
 
             // --- TACHOMETER BEREICH ---
             Box(
                 modifier = Modifier
                     .size(120.dp)
-                    .align(Alignment.CenterHorizontally), // 2. ÄNDERUNG: Zentriert die Box horizontal in der Column
+                    .align(Alignment.CenterHorizontally),
                 contentAlignment = Alignment.Center
             ) {
                 val trackColor = MaterialTheme.colorScheme.surfaceVariant
                 Canvas(
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    val strokeWidth = 12.dp.toPx()
+                    val strokeWidth = 10.dp.toPx()
                     val startAngle = 150f
                     val maxSweepAngle = 240f
 
@@ -149,8 +158,8 @@ fun StatsCard(
                     drawArc(
                         brush = Brush.linearGradient(
                             colors = listOf(
-                                color,
-                                color.copy(alpha = 0.6f),
+                                AppColors.PrimaryColor,
+                                AppColors.PrimaryColor.copy(alpha = 0.6f),
                             ),
                         ),
                         startAngle = startAngle,
@@ -171,8 +180,13 @@ fun StatsCard(
                 Text(
                     text = if (percentage) "$actualMaxValue %" else "$actualMaxValue",
                     modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(bottom = 6.dp),
+                        .align(Alignment.BottomEnd),
+                    style = AppTextStyles.labelMedium(),
+                )
+                Text(
+                    text = if (percentage) "0 %" else "$actualMinValue",
+                    modifier = Modifier
+                        .align(Alignment.BottomStart),
                     style = AppTextStyles.labelMedium(),
                 )
             }
@@ -193,7 +207,26 @@ private fun StatsCardPreview() {
                     modifier = Modifier.size(24.dp),
                 )
             },
-            currentValue = 10,
+            currentValue = 164,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun StatsPercentageCardPreview() {
+    Surface {
+        StatsCard(
+            title = "Total Matches",
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.GpsFixed,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                )
+            },
+            percentage = true,
+            currentValue = 15,
         )
     }
 }

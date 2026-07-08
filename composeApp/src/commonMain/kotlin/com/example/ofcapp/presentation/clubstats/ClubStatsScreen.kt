@@ -270,7 +270,6 @@ private fun TopPerformerSection(
                         }
                     }
                 },
-                color = AppColors.PrimaryColor,
                 title = "${index + 1}. ${item.playerName}",
                 percentage = selectedFilter == ClubTopPerformerFilter.PASS,
                 currentValue = item.value,

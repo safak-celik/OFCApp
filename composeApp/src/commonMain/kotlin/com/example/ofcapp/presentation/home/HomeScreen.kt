@@ -100,7 +100,6 @@ fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(top = 16.dp, bottom = 16.dp + floatingBottomBarInset),
-        horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM),
     ) {
         item {
