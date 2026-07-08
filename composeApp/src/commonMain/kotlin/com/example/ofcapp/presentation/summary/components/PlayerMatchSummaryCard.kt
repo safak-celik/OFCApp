@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
@@ -54,7 +55,7 @@ fun PlayerMatchSummaryCard(
 ) {
     val matchColor =
         when {
-            matchAverage >= 8.0 -> SoftGreen
+            matchAverage >= 8.0 -> AppColors.PrimaryColor
             matchAverage >= 5.0 -> SoftOrange
             else -> SoftRed
         }
@@ -122,7 +123,7 @@ fun PlayerMatchSummaryCard(
                 sortedRatings.forEach { rating ->
                     val baseColor =
                         if (rating.value >= 8) {
-                            SoftGreen
+                            AppColors.PrimaryColor
                         } else if (rating.value >= 5) {
                             SoftOrange
                         } else {

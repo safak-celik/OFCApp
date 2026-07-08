@@ -51,6 +51,7 @@ import com.example.ofcapp.presentation.survey.SurveyScreen
 import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreen
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppColors.SoftOrange
 import com.example.ofcapp.utils.AppColors.SoftRed
@@ -286,7 +287,7 @@ fun SummaryTabNavigation(
 
                     val valueColor =
                         when {
-                            detailState.statistics.averageRatingOverall >= 8.0 -> SoftGreen
+                            detailState.statistics.averageRatingOverall >= 8.0 -> AppColors.PrimaryColor
                             detailState.statistics.averageRatingOverall >= 5.0 -> SoftOrange
                             else -> SoftRed
                         }

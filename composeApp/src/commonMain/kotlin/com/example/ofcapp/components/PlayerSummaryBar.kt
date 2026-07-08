@@ -78,7 +78,7 @@ fun PlayerSummaryBar(
         when {
             summary.averageRating < 5.0 -> Color(0xFFEF5350) // Festes Rot
             summary.averageRating < 7.9 -> Color(0xFFFFA726) // Festes Orange
-            else -> Color(0xFF2E7D32) // Festes Grün
+            else -> AppColors.PrimaryColor // Primary Color
         }
 
     val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
