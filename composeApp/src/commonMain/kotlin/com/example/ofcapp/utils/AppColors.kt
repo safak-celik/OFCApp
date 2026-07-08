@@ -41,19 +41,14 @@ object AppColors {
     val WarningColor: Color
         get() = currentThemeTokens.warningColor
 
+    val ErrorColor: Color
+        get() = currentThemeTokens.errorColor
+
     val AccentBlue = Color(0xFF2196F3)
 
     val AccentAmber = Color(0xFFFFC107)
 
-    val WarningOrange = Color(0xFFFFA726)
-
-    val ErrorRed = Color(0xFFEF5350)
-
     val NeutralCharcoal = Color(0xFF292929)
-
-    val SoftGreen = PrimaryColor
-    val SoftOrange = WarningOrange
-    val SoftRed = ErrorRed
 
     data class ThemePalettePreview(val primary: Color, val primaryDark: Color, val primaryDeep: Color, val primaryLight: Color)
 

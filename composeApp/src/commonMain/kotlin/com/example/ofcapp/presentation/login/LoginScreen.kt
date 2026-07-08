@@ -393,12 +393,12 @@ fun LoginScreen(
                     Icon(
                         imageVector = Icons.Outlined.Info,
                         contentDescription = null,
-                        tint = AppColors.SoftRed,
+                        tint = AppColors.ErrorColor,
                     )
                     Text(
                         text = hintText,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = AppColors.SoftRed,
+                        color = AppColors.ErrorColor,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.weight(1f),
                     )

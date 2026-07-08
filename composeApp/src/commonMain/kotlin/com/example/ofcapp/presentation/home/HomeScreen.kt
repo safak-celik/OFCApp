@@ -39,7 +39,7 @@ import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.summary.components.PollAverageLineChart
-import com.example.ofcapp.utils.AppColors.SoftGreen
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.home_join_poll_active
@@ -88,7 +88,7 @@ fun HomeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            CircularProgressIndicator(color = SoftGreen)
+            CircularProgressIndicator(color = AppColors.PrimaryColor)
         }
         return
     }

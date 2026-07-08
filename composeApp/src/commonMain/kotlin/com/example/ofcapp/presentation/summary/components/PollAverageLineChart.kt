@@ -416,7 +416,6 @@ private fun applyChartPointLimit(
     return points.takeLast(effectiveLimit)
 }
 
-
 // Catmull-Rom Spline Interpolation fuer sanfte Kurven
 private fun catmullRom(
     p0: Offset,

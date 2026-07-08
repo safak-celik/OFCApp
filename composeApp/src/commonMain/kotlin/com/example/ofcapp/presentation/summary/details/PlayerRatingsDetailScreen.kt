@@ -38,7 +38,6 @@ import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
 import com.example.ofcapp.presentation.summary.components.PlayerMatchSummaryCard
 import com.example.ofcapp.presentation.summary.components.PollAverageLineChart
 import com.example.ofcapp.utils.AppColors
-import com.example.ofcapp.utils.AppColors.SoftGreen
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_message
@@ -70,7 +69,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
         // Lade- und Leerzustände (vereinfacht dargestellt)
         if (state.isLoading && state.monthGroups.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = SoftGreen)
+                CircularProgressIndicator(color = AppColors.PrimaryColor)
             }
         } else {
             LazyColumn(

@@ -38,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.presentation.clubstats.MatchResult
 import com.example.ofcapp.presentation.clubstats.resultIcon
 import com.example.ofcapp.presentation.clubstats.toMatchResult
 import com.example.ofcapp.utils.AppColors
@@ -169,7 +170,7 @@ private fun EmptyLastResultComponent() {
                 modifier = Modifier.size(width = 64.dp, height = 64.dp),
                 imageVector = Icons.Filled.ErrorOutline,
                 contentDescription = null,
-                tint = AppColors.ErrorRed,
+                tint = AppColors.ErrorColor,
             )
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
             Text(
@@ -207,9 +208,9 @@ private fun RecentResultsSectionPreview() {
     )
 }
 
-private fun com.example.ofcapp.presentation.clubstats.MatchResult.defaultResultColor(): Color = when (this) {
-    com.example.ofcapp.presentation.clubstats.MatchResult.WIN -> Color(0xFF2E7D32)
-    com.example.ofcapp.presentation.clubstats.MatchResult.LOSS -> Color(0xFFEF5350)
-    com.example.ofcapp.presentation.clubstats.MatchResult.DRAW -> Color(0xFFFFA726)
-    com.example.ofcapp.presentation.clubstats.MatchResult.UNKNOWN -> Color(0xFF9E9E9E)
+private fun MatchResult.defaultResultColor(): Color = when (this) {
+    MatchResult.WIN -> AppColors.PrimaryColor
+    MatchResult.LOSS -> AppColors.ErrorColor
+    MatchResult.DRAW -> AppColors.WarningColor
+    MatchResult.UNKNOWN -> AppColors.NeutralCharcoal
 }

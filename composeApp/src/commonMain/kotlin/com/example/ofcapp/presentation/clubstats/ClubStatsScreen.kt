@@ -40,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -242,12 +241,6 @@ private fun TopPerformerSection(
         contentPadding = PaddingValues(horizontal = 2.dp),
     ) {
         items(cards.withIndex().toList(), key = { (_, item) -> item.playerName }) { (index, item) ->
-            val targetColor = when {
-                item.value.toFloat() / cards[0].value.toFloat() < 0.4f -> Color(0xFFEF5350) // Rot
-                item.value.toFloat() / cards[0].value.toFloat() < 0.7f -> Color(0xFFFFA726) // Orange
-                else -> Color(0xFF2E7D32) // Grün
-            }
-
             StatsCard(
                 icon = {
                     when (selectedFilter) {
@@ -277,7 +270,7 @@ private fun TopPerformerSection(
                         }
                     }
                 },
-                color = targetColor,
+                color = AppColors.PrimaryColor,
                 title = "${index + 1}. ${item.playerName}",
                 currentValue = item.value,
                 maxValue = cards[0].value,

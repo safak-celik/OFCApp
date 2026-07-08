@@ -52,9 +52,6 @@ import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreen
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.utils.AppColors
-import com.example.ofcapp.utils.AppColors.SoftGreen
-import com.example.ofcapp.utils.AppColors.SoftOrange
-import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.rememberKoinGet
 
 @Composable
@@ -288,8 +285,8 @@ fun SummaryTabNavigation(
                     val valueColor =
                         when {
                             detailState.statistics.averageRatingOverall >= 8.0 -> AppColors.PrimaryColor
-                            detailState.statistics.averageRatingOverall >= 5.0 -> SoftOrange
-                            else -> SoftRed
+                            detailState.statistics.averageRatingOverall >= 5.0 -> AppColors.WarningColor
+                            else -> AppColors.ErrorColor
                         }
 
                     onPlayerDetailTopBarTrendChanged(

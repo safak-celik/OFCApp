@@ -68,7 +68,7 @@ fun PlayerSummaryBar(
     // Theme-abhängige Farben für UI-Text und Rahmen
     val barColor =
         when {
-            summary.averageRating < 5.0 -> AppColors.ErrorRed // Sanftes Rot
+            summary.averageRating < 5.0 -> AppColors.ErrorColor // Sanftes Rot
             summary.averageRating < 7.9 -> AppColors.WarningColor // Sanftes Orange (themendynamisch)
             else -> AppColors.PrimaryColor // Sanftes Grün
         }

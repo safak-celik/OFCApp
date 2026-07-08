@@ -54,7 +54,7 @@ private fun buildLightColorScheme(): ColorScheme = lightColorScheme(
         ProfileThemeColorMode.CYBER -> Color(0xFF7A6E92)
         ProfileThemeColorMode.STEALTH -> Color(0xFF7A7A7A)
     },
-    error = AppColors.ErrorRed,
+    error = AppColors.ErrorColor,
     onError = Color.White,
 )
 

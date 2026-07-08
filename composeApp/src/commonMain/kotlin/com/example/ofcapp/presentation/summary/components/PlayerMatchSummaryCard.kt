@@ -35,9 +35,6 @@ import androidx.compose.ui.unit.sp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.utils.AppColors
-import com.example.ofcapp.utils.AppColors.SoftGreen
-import com.example.ofcapp.utils.AppColors.SoftOrange
-import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.formatOneDecimal
 import ofcapp.composeapp.generated.resources.Res
@@ -56,8 +53,8 @@ fun PlayerMatchSummaryCard(
     val matchColor =
         when {
             matchAverage >= 8.0 -> AppColors.PrimaryColor
-            matchAverage >= 5.0 -> SoftOrange
-            else -> SoftRed
+            matchAverage >= 5.0 -> AppColors.WarningColor
+            else -> AppColors.ErrorColor
         }
 
     Surface(
@@ -125,9 +122,9 @@ fun PlayerMatchSummaryCard(
                         if (rating.value >= 8) {
                             AppColors.PrimaryColor
                         } else if (rating.value >= 5) {
-                            SoftOrange
+                            AppColors.WarningColor
                         } else {
-                            SoftRed
+                            AppColors.ErrorColor
                         }
                     val chipColor = if (rating.isValid) baseColor else MaterialTheme.colorScheme.onSurfaceVariant
                     val chipAlpha = if (rating.isValid) 1f else 0.45f

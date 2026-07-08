@@ -150,7 +150,7 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                             .fillMaxWidth()
                             .background(
                                 color = if (justCopied) {
-                                    AppColors.SoftGreen.copy(alpha = 0.15f)
+                                    AppColors.PrimaryColor.copy(alpha = 0.15f)
                                 } else {
                                     MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                                 },
@@ -158,7 +158,7 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                             )
                             .border(
                                 width = 1.dp,
-                                color = if (justCopied) AppColors.SoftGreen else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                                color = if (justCopied) AppColors.PrimaryColor else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
                                 shape = RoundedCornerShape(12.dp),
                             )
                             .clickable {
@@ -190,14 +190,14 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                                 text = item.password,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (justCopied) AppColors.SoftGreen else AppColors.PrimaryDarkColor,
+                                color = if (justCopied) AppColors.PrimaryColor else AppColors.PrimaryDarkColor,
                             )
                             Icon(
                                 imageVector = if (justCopied) Icons.Default.Check else Icons.Default.ContentCopy,
                                 contentDescription = stringResource(
                                     if (justCopied) Res.string.host_password_copy_copied else Res.string.host_password_copy_action,
                                 ),
-                                tint = if (justCopied) AppColors.SoftGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+                                tint = if (justCopied) AppColors.PrimaryColor else MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(16.dp),
                             )
                         }
