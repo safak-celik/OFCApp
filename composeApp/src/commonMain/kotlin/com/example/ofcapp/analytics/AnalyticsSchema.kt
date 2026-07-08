@@ -6,7 +6,6 @@ enum class AnalyticsScreen(val value: String) {
     POLL("poll_screen"),
     SURVEY("survey_screen"),
     SUMMARY("summary_screen"),
-    AVAILABILITY("availability_screen"),
     CLUB_STATS("club_stats_screen"),
     CLUB_PLAYER_DETAIL("club_player_detail_screen"),
     FEEDBACK("feedback_screen"),
@@ -29,7 +28,6 @@ enum class AuthAnalyticsEvent(override val value: String) : AnalyticsEventName {
 enum class PollAnalyticsEvent(override val value: String) : AnalyticsEventName {
     START_CTA_CLICKED("poll_start_cta_clicked"),
     JOIN_CTA_CLICKED("poll_join_cta_clicked"),
-    PARTICIPANT_SELECTION_OPENED("poll_participant_selection_opened"),
     SURVEY_SUBMIT_CLICKED("poll_survey_submit_clicked"),
 }
 
