@@ -76,8 +76,8 @@ fun PlayerSummaryBar(
     // Ursprüngliche harte Farben für die Progress Bar (nicht gethemed)
     val progressBarColor =
         when {
-            summary.averageRating < 5.0 -> Color(0xFFEF5350) // Festes Rot
-            summary.averageRating < 7.9 -> Color(0xFFFFA726) // Festes Orange
+            summary.averageRating < 5.0 -> AppColors.ErrorColor // Festes Rot
+            summary.averageRating < 7.9 -> AppColors.WarningColor // Festes Orange
             else -> AppColors.PrimaryColor // Primary Color
         }
 
