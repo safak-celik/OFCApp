@@ -8,7 +8,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +38,7 @@ import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Cancel
+import androidx.compose.material.icons.rounded.People
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -259,19 +259,9 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                         AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DELETED)
                         viewModel.onEvent(TeamCalendarScreenEvent.DeleteEvent(eventId))
                     },
-                    onLikeLongClick = { eventId ->
-                        AnalyticsManager.logEvent(
-                            eventName = TeamCalendarAnalyticsEvent.PARTICIPANTS_DIALOG_OPENED,
-                            params = mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.LIKE),
-                        )
-                        viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId, TeamReactionType.LIKE))
-                    },
-                    onDislikeLongClick = { eventId ->
-                        AnalyticsManager.logEvent(
-                            eventName = TeamCalendarAnalyticsEvent.PARTICIPANTS_DIALOG_OPENED,
-                            params = mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.DISLIKE),
-                        )
-                        viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId, TeamReactionType.DISLIKE))
+                    onParticipantsClick = { eventId ->
+                        AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.PARTICIPANTS_DIALOG_OPENED)
+                        viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId))
                     },
                 )
             }
@@ -297,12 +287,29 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
             onDismissRequest = { viewModel.onEvent(TeamCalendarScreenEvent.DismissParticipantsDialog) },
             title = { Text(text = state.participantsDialogTitle) },
             text = {
-                if (state.participantsDialogNames.isEmpty()) {
-                    Text(stringResource(Res.string.no_entries))
-                } else {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    val agreeNames = state.participantsDialogAgreeNames
+                    val disagreeNames = state.participantsDialogDisagreeNames
+
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        state.participantsDialogNames.forEach { name ->
-                            Text(text = "- $name", style = MaterialTheme.typography.bodyMedium)
+                        Text(text = "Zugesagt (${agreeNames.size})", style = MaterialTheme.typography.titleSmall)
+                        if (agreeNames.isEmpty()) {
+                            Text(stringResource(Res.string.no_entries))
+                        } else {
+                            agreeNames.forEach { name ->
+                                Text(text = "- $name", style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(text = "Abgesagt (${disagreeNames.size})", style = MaterialTheme.typography.titleSmall)
+                        if (disagreeNames.isEmpty()) {
+                            Text(stringResource(Res.string.no_entries))
+                        } else {
+                            disagreeNames.forEach { name ->
+                                Text(text = "- $name", style = MaterialTheme.typography.bodyMedium)
+                            }
                         }
                     }
                 }
@@ -324,8 +331,7 @@ private fun TeamCalendarEventCard(
     onDeleteClick: () -> Unit,
     onLikeClick: () -> Unit,
     onDislikeClick: () -> Unit,
-    onLikeLongClick: () -> Unit,
-    onDislikeLongClick: () -> Unit,
+    onParticipantsClick: () -> Unit,
 ) {
     val spacing = DimensionsImplementation.spacing
     val userHasLiked = event.likes.any { it.userId == currentUserId }
@@ -366,8 +372,7 @@ private fun TeamCalendarEventCard(
                             CalendarEventType.PLAY_OFFS -> AppColors.PrimaryDarkColor
                             CalendarEventType.TOURNAMENT -> AppColors.PrimaryDarkColor
                         },
-                        imageVector =
-                        when (event.type) {
+                        imageVector = when (event.type) {
                             CalendarEventType.STREAM -> Icons.Filled.LiveTv
                             CalendarEventType.FRIENDLY_MATCH -> Icons.Filled.Handshake
                             CalendarEventType.TRAINING -> Icons.Filled.FitnessCenter
@@ -391,51 +396,56 @@ private fun TeamCalendarEventCard(
                 style = AppTextStyles.bodyMedium(),
             )
             Spacer(modifier = Modifier.height(spacing.spacingXS))
-            Row(horizontalArrangement = Arrangement.spacedBy(spacing.spacingM)) {
-                // Like-Button
-                Row(
-                    modifier = Modifier.combinedClickable(
-                        onClick = onLikeClick,
-                        onLongClick = onLikeLongClick,
-                    ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(
-                        imageVector = if (userHasLiked) Icons.Default.ThumbUp else Icons.Outlined.ThumbUp,
-                        contentDescription = stringResource(Res.string.agree),
-                        tint = if (userHasLiked) AppColors.AccentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Text(
-                        text = "${event.likes.size}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (userHasLiked) AppColors.AccentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(spacing.spacingM)) {
+                    // Like-Button
+                    Row(
+                        modifier = Modifier.clickable(onClick = onLikeClick),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (userHasLiked) Icons.Default.ThumbUp else Icons.Outlined.ThumbUp,
+                            contentDescription = stringResource(Res.string.agree),
+                            tint = if (userHasLiked) AppColors.AccentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = "${event.likes.size}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (userHasLiked) AppColors.AccentBlue else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
 
-                // Dislike-Button
-                Row(
-                    modifier = Modifier.combinedClickable(
-                        onClick = onDislikeClick,
-                        onLongClick = onDislikeLongClick,
-                    ),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
+                    // Dislike-Button
+                    Row(
+                        modifier = Modifier.clickable(onClick = onDislikeClick),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Icon(
+                            imageVector = if (userHasDisliked) Icons.Default.ThumbDown else Icons.Outlined.ThumbDown,
+                            contentDescription = stringResource(Res.string.disagree),
+                            tint = if (userHasDisliked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Text(
+                            text = "${event.dislikes.size}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (userHasDisliked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                IconButton(onClick = onParticipantsClick, modifier = Modifier.size(40.dp)) {
                     Icon(
-                        imageVector = if (userHasDisliked) Icons.Default.ThumbDown else Icons.Outlined.ThumbDown,
-                        contentDescription = stringResource(Res.string.disagree),
-                        tint = if (userHasDisliked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        imageVector = Icons.Rounded.People,
+                        contentDescription = null,
                         modifier = Modifier.size(20.dp),
                     )
-                    Text(
-                        text = "${event.dislikes.size}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (userHasDisliked) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
                 }
-                Spacer(modifier = Modifier.height(4.dp))
             }
         }
     }
@@ -584,8 +594,7 @@ fun TeamCalendarGrid(
     onLikeClick: (String) -> Unit,
     onDislikeClick: (String) -> Unit,
     onDeleteClick: (String) -> Unit,
-    onLikeLongClick: (String) -> Unit,
-    onDislikeLongClick: (String) -> Unit,
+    onParticipantsClick: (String) -> Unit,
 ) {
     val spacing = DimensionsImplementation.spacing
     val calendarCells = remember(monthStart) { buildMonthCells(monthStart) }
@@ -689,9 +698,7 @@ fun TeamCalendarGrid(
                     visible = isSelectedWeek && selectedDayEvents.isNotEmpty(),
                     enter = fadeIn(tween(300)),
                     exit = fadeOut(tween(250)),
-
                 ) {
-                    // WICHTIG für sauberes Schließen{
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -710,8 +717,7 @@ fun TeamCalendarGrid(
                                 onDeleteClick = { onDeleteClick(event.id) },
                                 onLikeClick = { onLikeClick(event.id) },
                                 onDislikeClick = { onDislikeClick(event.id) },
-                                onLikeLongClick = { onLikeLongClick(event.id) },
-                                onDislikeLongClick = { onDislikeLongClick(event.id) },
+                                onParticipantsClick = { onParticipantsClick(event.id) },
                             )
                         }
                     }
@@ -808,8 +814,7 @@ private fun TeamCalendarEventCardPreview() {
             onDeleteClick = {},
             onLikeClick = {},
             onDislikeClick = {},
-            onLikeLongClick = {},
-            onDislikeLongClick = {},
+            onParticipantsClick = {},
         )
     }
 }
@@ -835,8 +840,7 @@ private fun TeamCalendarGridPreview() {
             onLikeClick = {},
             onDislikeClick = {},
             onDeleteClick = {},
-            onLikeLongClick = {},
-            onDislikeLongClick = {},
+            onParticipantsClick = {},
         )
     }
 }

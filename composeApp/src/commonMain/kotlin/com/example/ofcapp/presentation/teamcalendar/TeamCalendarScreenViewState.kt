@@ -16,7 +16,8 @@ data class TeamCalendarScreenViewState(
     val isCreateDialogOpen: Boolean = false,
     val createDraft: CreateEventDraft = CreateEventDraft(type = CalendarEventType.TRAINING, hour = 20, minute = 0),
     val participantsDialogTitle: String? = null,
-    val participantsDialogNames: List<String> = emptyList(),
+    val participantsDialogAgreeNames: List<String> = emptyList(),
+    val participantsDialogDisagreeNames: List<String> = emptyList(),
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
 ) : BaseViewState

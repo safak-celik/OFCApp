@@ -86,10 +86,16 @@ class TeamCalendarScreenViewModel(
 
             is TeamCalendarScreenEvent.DeleteEvent -> deleteEvent(event.eventId)
 
-            is TeamCalendarScreenEvent.ShowParticipants -> showParticipants(event.eventId, event.reaction)
+            is TeamCalendarScreenEvent.ShowParticipants -> showParticipants(event.eventId)
 
             TeamCalendarScreenEvent.DismissParticipantsDialog -> {
-                updateState { copy(participantsDialogTitle = null, participantsDialogNames = emptyList()) }
+                updateState {
+                    copy(
+                        participantsDialogTitle = null,
+                        participantsDialogAgreeNames = emptyList(),
+                        participantsDialogDisagreeNames = emptyList(),
+                    )
+                }
             }
 
             TeamCalendarScreenEvent.ConsumeError -> updateState { copy(errorMessage = null) }
@@ -231,23 +237,21 @@ class TeamCalendarScreenViewModel(
         }
     }
 
-    private fun showParticipants(
-        eventId: String,
-        reaction: TeamReactionType,
-    ) {
+    private fun showParticipants(eventId: String) {
         updateState {
             val event = allEvents.firstOrNull { it.id == eventId }
-            val names = when (reaction) {
-                TeamReactionType.LIKE -> event?.likes.orEmpty().map { it.userName }
-                TeamReactionType.DISLIKE -> event?.dislikes.orEmpty().map { it.userName }
-            }
-            val title = when (reaction) {
-                TeamReactionType.LIKE -> "Zusagen"
-                TeamReactionType.DISLIKE -> "Absagen"
-            }
-            copy(participantsDialogTitle = title, participantsDialogNames = names)
+            copy(
+                participantsDialogTitle = "Zu- und Absagen",
+                participantsDialogAgreeNames = event?.likes.orEmpty().map { it.userName },
+                participantsDialogDisagreeNames = event?.dislikes.orEmpty().map { it.userName },
+            )
         }
     }
+}
+
+private enum class TeamReactionType {
+    LIKE,
+    DISLIKE,
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
