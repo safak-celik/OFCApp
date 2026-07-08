@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
@@ -75,4 +76,26 @@ fun PollVoteSubmittedWaitingScreen(
             )
         }
     }
+}
+
+@Preview
+@Composable
+fun PollVoteSubmittedWaitingHostPreview() {
+    PollVoteSubmittedWaitingScreen(
+        isVotingActive = true,
+        isHostUser = true,
+        onCancelVoting = {},
+        onNavigationToSummaryClick = {},
+    )
+}
+
+@Preview
+@Composable
+fun PollVoteSubmittedWaitingPlayerPreview() {
+    PollVoteSubmittedWaitingScreen(
+        isVotingActive = true,
+        isHostUser = false,
+        onCancelVoting = {},
+        onNavigationToSummaryClick = {},
+    )
 }

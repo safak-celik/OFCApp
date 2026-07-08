@@ -56,6 +56,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
@@ -71,6 +72,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsParamKey
@@ -780,3 +782,96 @@ private fun getEventTypeName(type: CalendarEventType): String = stringResource(
 )
 
 private fun Int.to2Digits(): String = toString().padStart(2, '0')
+
+@Preview
+@Composable
+private fun TeamCalendarMonthHeaderPreview() {
+    Surface {
+        TeamCalendarMonthHeader(
+            monthStart = LocalDate(2026, Month.JULY, 1),
+            canGoPrevious = true,
+            canGoNext = true,
+            onPrevious = {},
+            onNext = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun TeamCalendarEventCardPreview() {
+    Surface {
+        TeamCalendarEventCard(
+            event = previewTeamCalendarEvent,
+            currentUserId = "Safak",
+            canDelete = true,
+            onDeleteClick = {},
+            onLikeClick = {},
+            onDislikeClick = {},
+            onLikeLongClick = {},
+            onDislikeLongClick = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun TeamCalendarGridPreview() {
+    val monthStart = LocalDate(2026, Month.JULY, 1)
+    val today = LocalDate(2026, Month.JULY, 10)
+    val selectedDate = LocalDate(2026, Month.JULY, 12)
+    Surface {
+        TeamCalendarGrid(
+            monthStart = monthStart,
+            currentUserId = "Safak",
+            selectedDate = selectedDate,
+            eventDates = setOf(selectedDate),
+            fullyReactedEventDates = setOf(selectedDate),
+            selectedDayEvents = listOf(previewTeamCalendarEvent),
+            isCurrentUserHost = true,
+            today = today,
+            maxSelectableDate = LocalDate(2026, Month.DECEMBER, 31),
+            onDateSelected = {},
+            onLikeClick = {},
+            onDislikeClick = {},
+            onDeleteClick = {},
+            onLikeLongClick = {},
+            onDislikeLongClick = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun TeamCreateEventBottomSheetPreview() {
+    Surface {
+        TeamCreateEventBottomSheet(
+            draft = CreateEventDraft(
+                type = CalendarEventType.TRAINING,
+                hour = 20,
+                minute = 0,
+            ),
+            onTypeChange = {},
+            onHourChange = {},
+            onMinuteChange = {},
+            onDismiss = {},
+            onCreate = {},
+        )
+    }
+}
+
+private val previewTeamCalendarEvent =
+    CalendarEventUiModel(
+        id = "preview-event",
+        type = CalendarEventType.LEAGUE_MATCH,
+        date = LocalDate(2026, Month.JULY, 12),
+        time = kotlinx.datetime.LocalTime(20, 0),
+        createdByUserId = "Host",
+        likes = listOf(
+            CalendarEventParticipantUiModel(userId = "Safak", userName = "Safak"),
+            CalendarEventParticipantUiModel(userId = "Ahmet", userName = "Ahmet"),
+        ),
+        dislikes = listOf(
+            CalendarEventParticipantUiModel(userId = "Mehmet", userName = "Mehmet"),
+        ),
+    )

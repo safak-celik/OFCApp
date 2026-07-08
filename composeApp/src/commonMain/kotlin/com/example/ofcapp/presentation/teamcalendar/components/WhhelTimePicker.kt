@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -178,4 +180,28 @@ fun ScrollableTimePicker(
 private fun Int.roundToNearestFive(): Int {
     val rounded = ((this + 2) / 5) * 5
     return if (rounded == 60) 0 else rounded
+}
+
+@Preview
+@Composable
+private fun WheelNumberPickerPreview() {
+    Surface {
+        WheelNumberPicker(
+            items = (0..23).toList(),
+            initialValue = 12,
+            onValueChanged = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ScrollableTimePickerPreview() {
+    Surface {
+        ScrollableTimePicker(
+            initialHour = 20,
+            initialMinute = 30,
+            onTimeChanged = { _, _ -> },
+        )
+    }
 }

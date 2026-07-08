@@ -23,6 +23,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -523,6 +524,42 @@ private fun ProfileHostPasswordOverviewItem(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun SettingsScreenHostPreview() {
+    Surface {
+        SettingsScreen(
+            isAnalyticsEnabled = true,
+            isCurrentUserHost = true,
+            selectedThemeMode = ProfileThemeMode.SYSTEM,
+            selectedThemeColorMode = ProfileThemeColorMode.GREEN,
+            onAnalyticsChanged = {},
+            onThemeModeChanged = {},
+            onThemeColorModeChanged = {},
+            onNavigateToHostPasswordOverview = {},
+            onLogout = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun SettingsScreenPlayerPreview() {
+    Surface {
+        SettingsScreen(
+            isAnalyticsEnabled = false,
+            isCurrentUserHost = false,
+            selectedThemeMode = ProfileThemeMode.DARK,
+            selectedThemeColorMode = ProfileThemeColorMode.CYBER,
+            onAnalyticsChanged = {},
+            onThemeModeChanged = {},
+            onThemeColorModeChanged = {},
+            onNavigateToHostPasswordOverview = {},
+            onLogout = {},
         )
     }
 }

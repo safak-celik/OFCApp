@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.dimensions.DimensionsImplementation
 
 @Composable
@@ -38,5 +39,23 @@ internal fun NormalButtonText(
             textAlign = TextAlign.Center,
             fontWeight = FontWeight.SemiBold,
         ),
+    )
+}
+
+@Preview
+@Composable
+private fun ButtonTextPreview() {
+    ButtonText(
+        text = "Bestätigen",
+        contentColor = Color.White,
+    )
+}
+
+@Preview
+@Composable
+private fun NormalButtonTextPreview() {
+    NormalButtonText(
+        text = "Abbrechen",
+        contentColor = Color.Black,
     )
 }
