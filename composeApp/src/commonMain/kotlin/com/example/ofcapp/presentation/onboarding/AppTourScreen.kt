@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -316,4 +317,10 @@ fun PagerDotIndicator(
             if (index < pageCount - 1) Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacing3XS))
         }
     }
+}
+
+@Preview
+@Composable
+private fun AppTourScreenPreview() {
+    AppTourScreen(onFinishTour = {})
 }

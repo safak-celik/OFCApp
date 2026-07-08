@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
@@ -150,4 +151,26 @@ private fun NewFeaturePageContent(
             modifier = Modifier.fillMaxWidth().padding(horizontal = DimensionsImplementation.spacing.spacingS),
         )
     }
+}
+
+@Preview
+@Composable
+private fun NewInTheAppScreenContentPreview() {
+    NewInTheAppScreenContent(
+        state = NewInTheAppViewState(
+            shouldShow = true,
+            currentVersion = "2.1.1",
+            pages = listOf(
+                NewFeaturePageUiModel(
+                    title = "Version 2.1.1 ist da! 🎉",
+                    description = "Performance- und UI-Verbesserungen für euer Team.",
+                ),
+                NewFeaturePageUiModel(
+                    title = "Bessere Navigation",
+                    description = "Wichtige Bereiche sind jetzt schneller erreichbar.",
+                ),
+            ),
+        ),
+        onDismiss = {},
+    )
 }

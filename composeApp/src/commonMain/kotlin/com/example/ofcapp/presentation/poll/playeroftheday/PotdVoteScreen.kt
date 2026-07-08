@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.withAdditionalBottomPadding
@@ -233,4 +234,26 @@ private fun PotdVoteCandidateItem(
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun PotdVoteCandidateItemSelectedPreview() {
+    PotdVoteCandidateItem(
+        candidate = "Safak",
+        isSelected = true,
+        isDark = false,
+        onSelect = {},
+    )
+}
+
+@Preview
+@Composable
+private fun PotdVoteCandidateItemUnselectedPreview() {
+    PotdVoteCandidateItem(
+        candidate = "Ahmet",
+        isSelected = false,
+        isDark = false,
+        onSelect = {},
+    )
 }

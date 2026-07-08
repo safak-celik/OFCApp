@@ -16,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
@@ -144,6 +145,26 @@ fun PotdScreen(
                     )
                 }
             }
+
         }
+    }
+}
+
+@Preview
+@Composable
+private fun PotdScreenStatusPreview() {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
+    ) {
+        Text(
+            text = "POTD läuft gerade",
+            textAlign = TextAlign.Center,
+        )
+        PrimaryButton(
+            text = "Jetzt beenden",
+            onClick = {},
+        )
     }
 }

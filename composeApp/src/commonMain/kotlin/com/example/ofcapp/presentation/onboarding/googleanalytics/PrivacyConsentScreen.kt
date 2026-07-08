@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
@@ -156,4 +157,13 @@ fun PrivacyConsentSheet(
             }
         }
     }
+}
+
+@Preview
+@Composable
+private fun PrivacyConsentSheetPreview() {
+    PrivacyConsentSheet(
+        onAccept = {},
+        onDecline = {},
+    )
 }

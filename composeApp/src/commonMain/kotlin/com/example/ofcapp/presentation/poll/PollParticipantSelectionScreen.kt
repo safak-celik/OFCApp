@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.withAdditionalBottomPadding
@@ -166,7 +167,6 @@ fun ParticipantList(
                 playerName = playerName,
                 isSelected = playerName in selectedParticipantsSet,
                 onToggle = { viewModel.onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
-                viewModel = viewModel,
             )
         }
         item {
@@ -193,9 +193,8 @@ fun ParticipantItemCard(
     playerName: String,
     isSelected: Boolean,
     onToggle: () -> Unit,
-    viewModel: PollViewModel,
 ) {
-    val colorState = remember(isSelected) { viewModel.calculateParticipantItemColors(isSelected) }
+    val colorState = remember(isSelected) { participantItemColorState(isSelected) }
     val isDark = isAppInDarkTheme()
 
     val resolvedBackgroundColor = if (!isSelected && isDark) AppColors.NeutralCharcoal else colorState.backgroundColor
@@ -262,4 +261,40 @@ fun ParticipantItemCard(
             }
         }
     }
+}
+
+private data class ParticipantItemColorState(val backgroundColor: Color, val borderColor: Color, val textColor: Color)
+
+private fun participantItemColorState(isSelected: Boolean): ParticipantItemColorState = if (isSelected) {
+    ParticipantItemColorState(
+        backgroundColor = AppColors.PrimaryColor.copy(alpha = 0.12f),
+        borderColor = AppColors.PrimaryColor,
+        textColor = AppColors.PrimaryColor,
+    )
+} else {
+    ParticipantItemColorState(
+        backgroundColor = Color.White,
+        borderColor = Color.LightGray.copy(alpha = 0.4f),
+        textColor = Color.Unspecified,
+    )
+}
+
+@Preview
+@Composable
+private fun ParticipantItemCardSelectedPreview() {
+    ParticipantItemCard(
+        playerName = "Safak",
+        isSelected = true,
+        onToggle = {},
+    )
+}
+
+@Preview
+@Composable
+private fun ParticipantItemCardUnselectedPreview() {
+    ParticipantItemCard(
+        playerName = "Ahmet",
+        isSelected = false,
+        onToggle = {},
+    )
 }
