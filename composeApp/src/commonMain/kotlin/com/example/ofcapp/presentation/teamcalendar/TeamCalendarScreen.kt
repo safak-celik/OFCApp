@@ -72,6 +72,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsParamKey
+import com.example.ofcapp.analytics.AnalyticsParamValue
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TeamCalendarAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.teamcalendar.components.ScrollableTimePicker
@@ -128,6 +134,8 @@ import kotlin.time.Clock
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
+    TrackScreenView(AnalyticsScreen.TEAM_CALENDAR)
+
     val state = viewModel.state
     val isCreateEnabled = state.isCurrentUserHost && state.selectedDate != null
     val spacing = DimensionsImplementation.spacing
@@ -175,6 +183,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                     modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current - 32.dp),
                     onClick = {
                         if (isCreateEnabled) {
+                            AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.CREATE_DIALOG_OPENED)
                             viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventDialog)
                         }
                     },
@@ -198,8 +207,20 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                     monthStart = visibleMonthStart,
                     canGoPrevious = visibleMonthStart > minMonthStart,
                     canGoNext = visibleMonthStart < maxMonthStart,
-                    onPrevious = { visibleMonthStart = shiftMonth(visibleMonthStart, -1) },
-                    onNext = { visibleMonthStart = shiftMonth(visibleMonthStart, 1) },
+                    onPrevious = {
+                        AnalyticsManager.logEvent(
+                            eventName = TeamCalendarAnalyticsEvent.MONTH_NAVIGATED,
+                            params = mapOf(AnalyticsParamKey.DIRECTION to AnalyticsParamValue.PREVIOUS),
+                        )
+                        visibleMonthStart = shiftMonth(visibleMonthStart, -1)
+                    },
+                    onNext = {
+                        AnalyticsManager.logEvent(
+                            eventName = TeamCalendarAnalyticsEvent.MONTH_NAVIGATED,
+                            params = mapOf(AnalyticsParamKey.DIRECTION to AnalyticsParamValue.NEXT),
+                        )
+                        visibleMonthStart = shiftMonth(visibleMonthStart, 1)
+                    },
                 )
             }
 
@@ -214,14 +235,40 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                     isCurrentUserHost = state.isCurrentUserHost,
                     today = today,
                     maxSelectableDate = maxSelectableDate,
-                    onDateSelected = { date -> viewModel.onEvent(TeamCalendarScreenEvent.SelectDate(date)) },
-                    onLikeClick = { eventId -> viewModel.onEvent(TeamCalendarScreenEvent.ToggleLike(eventId)) },
-                    onDislikeClick = { eventId -> viewModel.onEvent(TeamCalendarScreenEvent.ToggleDislike(eventId)) },
-                    onDeleteClick = { eventId -> viewModel.onEvent(TeamCalendarScreenEvent.DeleteEvent(eventId)) },
+                    onDateSelected = { date ->
+                        AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.DATE_SELECTED)
+                        viewModel.onEvent(TeamCalendarScreenEvent.SelectDate(date))
+                    },
+                    onLikeClick = { eventId ->
+                        AnalyticsManager.logEvent(
+                            eventName = TeamCalendarAnalyticsEvent.REACTION_TOGGLED,
+                            params = mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.LIKE),
+                        )
+                        viewModel.onEvent(TeamCalendarScreenEvent.ToggleLike(eventId))
+                    },
+                    onDislikeClick = { eventId ->
+                        AnalyticsManager.logEvent(
+                            eventName = TeamCalendarAnalyticsEvent.REACTION_TOGGLED,
+                            params = mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.DISLIKE),
+                        )
+                        viewModel.onEvent(TeamCalendarScreenEvent.ToggleDislike(eventId))
+                    },
+                    onDeleteClick = { eventId ->
+                        AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DELETED)
+                        viewModel.onEvent(TeamCalendarScreenEvent.DeleteEvent(eventId))
+                    },
                     onLikeLongClick = { eventId ->
+                        AnalyticsManager.logEvent(
+                            eventName = TeamCalendarAnalyticsEvent.PARTICIPANTS_DIALOG_OPENED,
+                            params = mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.LIKE),
+                        )
                         viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId, TeamReactionType.LIKE))
                     },
                     onDislikeLongClick = { eventId ->
+                        AnalyticsManager.logEvent(
+                            eventName = TeamCalendarAnalyticsEvent.PARTICIPANTS_DIALOG_OPENED,
+                            params = mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.DISLIKE),
+                        )
                         viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId, TeamReactionType.DISLIKE))
                     },
                 )
@@ -236,7 +283,10 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
             onHourChange = { hour -> viewModel.onEvent(TeamCalendarScreenEvent.SetDraftHour(hour)) },
             onMinuteChange = { minute -> viewModel.onEvent(TeamCalendarScreenEvent.SetDraftMinute(minute)) },
             onDismiss = { viewModel.onEvent(TeamCalendarScreenEvent.DismissCreateEventDialog) },
-            onCreate = { viewModel.onEvent(TeamCalendarScreenEvent.CreateEventForSelectedDate) },
+            onCreate = {
+                AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_CREATE_CONFIRMED)
+                viewModel.onEvent(TeamCalendarScreenEvent.CreateEventForSelectedDate)
+            },
         )
     }
 

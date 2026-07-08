@@ -38,6 +38,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsParamKey
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.SettingsAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.getDisplayAppVersionName
@@ -87,6 +92,8 @@ fun SettingsScreen(
     onNavigateToHostPasswordOverview: () -> Unit = {},
     onLogout: () -> Unit,
 ) {
+    TrackScreenView(AnalyticsScreen.SETTINGS)
+
     var showAnalyticsConsentSheet by remember { mutableStateOf(false) }
     val appVersionName = remember { getDisplayAppVersionName() }
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
@@ -100,7 +107,10 @@ fun SettingsScreen(
             title = stringResource(Res.string.settings_analytics_title),
             description = stringResource(Res.string.settings_analytics_description),
             checked = isAnalyticsEnabled,
-            onCheckedChange = { showAnalyticsConsentSheet = true },
+            onCheckedChange = {
+                AnalyticsManager.logEvent(SettingsAnalyticsEvent.ANALYTICS_CONSENT_SHEET_OPENED)
+                showAnalyticsConsentSheet = true
+            },
         )
 
         HorizontalDivider()
@@ -108,7 +118,13 @@ fun SettingsScreen(
         ProfileThemeModeItem(
             title = stringResource(Res.string.settings_theme_card_title),
             selectedMode = selectedThemeMode,
-            onModeChanged = onThemeModeChanged,
+            onModeChanged = { mode ->
+                AnalyticsManager.logEvent(
+                    eventName = SettingsAnalyticsEvent.THEME_MODE_CHANGED,
+                    params = mapOf(AnalyticsParamKey.THEME_MODE to mode.name.lowercase()),
+                )
+                onThemeModeChanged(mode)
+            },
         )
 
         HorizontalDivider()
@@ -117,7 +133,13 @@ fun SettingsScreen(
             title = stringResource(Res.string.settings_theme_color_card_title),
             selectedThemeMode = selectedThemeMode,
             selectedMode = selectedThemeColorMode,
-            onModeChanged = onThemeColorModeChanged,
+            onModeChanged = { mode ->
+                AnalyticsManager.logEvent(
+                    eventName = SettingsAnalyticsEvent.THEME_COLOR_MODE_CHANGED,
+                    params = mapOf(AnalyticsParamKey.THEME_COLOR_MODE to mode.name.lowercase()),
+                )
+                onThemeColorModeChanged(mode)
+            },
         )
 
         if (isCurrentUserHost) {
@@ -126,7 +148,10 @@ fun SettingsScreen(
             ProfileHostPasswordOverviewItem(
                 title = stringResource(Res.string.login_host_password_overview),
                 description = stringResource(Res.string.settings_host_password_overview_description),
-                onClick = onNavigateToHostPasswordOverview,
+                onClick = {
+                    AnalyticsManager.logEvent(SettingsAnalyticsEvent.HOST_PASSWORD_OVERVIEW_OPENED)
+                    onNavigateToHostPasswordOverview()
+                },
             )
         }
         HorizontalDivider()
@@ -139,7 +164,10 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.weight(1f))
         SecondaryButton(
             text = stringResource(Res.string.common_logout),
-            onClick = { onLogout() },
+            onClick = {
+                AnalyticsManager.logEvent(SettingsAnalyticsEvent.LOGOUT_CLICKED)
+                onLogout()
+            },
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -147,10 +175,18 @@ fun SettingsScreen(
     if (showAnalyticsConsentSheet) {
         PrivacyConsentSheet(
             onAccept = {
+                AnalyticsManager.logEvent(
+                    eventName = SettingsAnalyticsEvent.ANALYTICS_CONSENT_UPDATED,
+                    params = mapOf(AnalyticsParamKey.ENABLED to true),
+                )
                 showAnalyticsConsentSheet = false
                 onAnalyticsChanged(true)
             },
             onDecline = {
+                AnalyticsManager.logEvent(
+                    eventName = SettingsAnalyticsEvent.ANALYTICS_CONSENT_UPDATED,
+                    params = mapOf(AnalyticsParamKey.ENABLED to false),
+                )
                 showAnalyticsConsentSheet = false
                 onAnalyticsChanged(false)
             },
