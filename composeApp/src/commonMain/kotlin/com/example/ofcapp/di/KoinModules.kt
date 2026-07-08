@@ -1,61 +1,75 @@
 package com.example.ofcapp.di
 
 import com.example.ofcapp.auth.FirebaseLoginRepository
-import com.example.ofcapp.auth.LoginRepository
 import com.example.ofcapp.config.AppConfigService
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.config.FirebaseAppConfigService
+import com.example.ofcapp.data.repository.auth.DomainLoginRepository
+import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
+import com.example.ofcapp.data.repository.clubstats.EaClubStatsRepository
+import com.example.ofcapp.data.repository.config.DomainAppConfigRepository
+import com.example.ofcapp.data.repository.feedback.DomainFeedbackRepository
+import com.example.ofcapp.data.repository.poll.DomainPollRepository
+import com.example.ofcapp.data.repository.potd.DomainPotdRepository
+import com.example.ofcapp.data.repository.teamcalendar.DomainTeamCalendarRepository
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.clubstats.ClubStatsRepository
-import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
-import com.example.ofcapp.screens.clubstats.EaClubStatsRepository
-import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
-import com.example.ofcapp.screens.feedback.FeedbackScreenViewModel
-import com.example.ofcapp.screens.home.HomeViewModel
-import com.example.ofcapp.screens.login.LoginViewModel
-import com.example.ofcapp.screens.onboarding.AppTourViewModel
-import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.screens.settings.SettingsScreenViewModel
-import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOverviewViewModel
-import com.example.ofcapp.screens.summary.SummaryViewModel
-import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
-import com.example.ofcapp.screens.survey.SurveyScreenViewModel
-import com.example.ofcapp.screens.teamcalendar.CreateTeamCalendarEventUseCase
-import com.example.ofcapp.screens.teamcalendar.DeleteTeamCalendarEventUseCase
-import com.example.ofcapp.screens.teamcalendar.FirestoreTeamCalendarRepository
-import com.example.ofcapp.screens.teamcalendar.ObserveTeamCalendarEventsUseCase
-import com.example.ofcapp.screens.teamcalendar.TeamCalendarRepository
-import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreenViewModel
-import com.example.ofcapp.screens.teamcalendar.ToggleTeamCalendarReactionUseCase
-import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
-import com.example.ofcapp.usecases.EndPollUseCase
-import com.example.ofcapp.usecases.EndPotdAsHostUseCase
-import com.example.ofcapp.usecases.FeedbackRepository
-import com.example.ofcapp.usecases.FirestoreFeedbackRepository
-import com.example.ofcapp.usecases.FirestorePollRepository
-import com.example.ofcapp.usecases.FirestorePotdRepository
-import com.example.ofcapp.usecases.HasUserVotedPotdUseCase
-import com.example.ofcapp.usecases.HasUserVotedUseCase
-import com.example.ofcapp.usecases.IsCurrentUserHostPotdUseCase
-import com.example.ofcapp.usecases.IsCurrentUserHostUseCase
-import com.example.ofcapp.usecases.LoadCurrentPollSummaryUseCase
-import com.example.ofcapp.usecases.LoadCurrentPotdWinnerUseCase
-import com.example.ofcapp.usecases.LoadPlayerPotdTitlesCountUseCase
-import com.example.ofcapp.usecases.LoadPlayerRatingsUseCase
-import com.example.ofcapp.usecases.ObservePollStateUseCase
-import com.example.ofcapp.usecases.ObservePotdStateUseCase
-import com.example.ofcapp.usecases.PollRepository
-import com.example.ofcapp.usecases.PotdRepository
-import com.example.ofcapp.usecases.ResetAllRatingsAsHostUseCase
-import com.example.ofcapp.usecases.StartPollAsHostUseCase
-import com.example.ofcapp.usecases.StartPotdAsHostUseCase
-import com.example.ofcapp.usecases.SubmitAppFeedbackUseCase
-import com.example.ofcapp.usecases.SubmitPotdVoteUseCase
-import com.example.ofcapp.usecases.SubmitRatingsUseCase
+import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
+import com.example.ofcapp.presentation.clubstats.details.PlayerDetailViewModel
+import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
+import com.example.ofcapp.presentation.home.HomeViewModel
+import com.example.ofcapp.presentation.login.LoginViewModel
+import com.example.ofcapp.presentation.onboarding.AppTourViewModel
+import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
+import com.example.ofcapp.presentation.settings.hostpasswordoverview.HostPasswordOverviewViewModel
+import com.example.ofcapp.presentation.summary.SummaryViewModel
+import com.example.ofcapp.presentation.summary.details.PlayerRatingsDetailViewModel
+import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
+import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
+import com.example.ofcapp.presentation.whatsnew.NewInTheAppViewModel
 import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository as DataClubStatsRepository
+import com.example.ofcapp.domain.repository.AppConfigRepository as DomainAppConfigRepositoryContract
+import com.example.ofcapp.domain.repository.ClubStatsRepository as DomainClubStatsRepositoryContract
+import com.example.ofcapp.domain.repository.FeedbackRepository as DomainFeedbackRepositoryContract
+import com.example.ofcapp.domain.repository.LoginRepository as DomainLoginRepositoryContract
+import com.example.ofcapp.domain.repository.PollRepository as DomainPollRepositoryContract
+import com.example.ofcapp.domain.repository.PotdRepository as DomainPotdRepositoryContract
+import com.example.ofcapp.domain.repository.TeamCalendarRepository as DomainTeamCalendarRepositoryContract
+import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerNamesUseCase as DomainLoadClubPlayerNamesUseCase
+import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase as DomainLoadClubPlayerStatsUseCase
+import com.example.ofcapp.domain.usecase.clubstats.LoadClubRecentResultsUseCase as DomainLoadClubRecentResultsUseCase
+import com.example.ofcapp.domain.usecase.clubstats.LoadClubStatsUseCase as DomainLoadClubStatsUseCase
+import com.example.ofcapp.domain.usecase.config.CheckAppStatusUseCase as DomainCheckAppStatusUseCase
+import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase as DomainLoadDynamicClubConfigUseCase
+import com.example.ofcapp.domain.usecase.feedback.SubmitAppFeedbackUseCase as DomainSubmitAppFeedbackUseCase
+import com.example.ofcapp.domain.usecase.login.LoginUseCase as DomainLoginUseCase
+import com.example.ofcapp.domain.usecase.login.LogoutUseCase as DomainLogoutUseCase
+import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase as DomainRestoreSessionUseCase
+import com.example.ofcapp.domain.usecase.poll.EndPollUseCase as DomainEndPollUseCase
+import com.example.ofcapp.domain.usecase.poll.HasUserVotedUseCase as DomainHasUserVotedUseCase
+import com.example.ofcapp.domain.usecase.poll.IsCurrentUserHostUseCase as DomainIsCurrentUserHostUseCase
+import com.example.ofcapp.domain.usecase.poll.LoadCurrentPollSummaryUseCase as DomainLoadCurrentPollSummaryUseCase
+import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase as DomainLoadPlayerRatingsUseCase
+import com.example.ofcapp.domain.usecase.poll.ObservePollStateUseCase as DomainObservePollStateUseCase
+import com.example.ofcapp.domain.usecase.poll.ResetAllRatingsAsHostUseCase as DomainResetAllRatingsAsHostUseCase
+import com.example.ofcapp.domain.usecase.poll.StartPollAsHostUseCase as DomainStartPollAsHostUseCase
+import com.example.ofcapp.domain.usecase.poll.SubmitRatingsUseCase as DomainSubmitRatingsUseCase
+import com.example.ofcapp.domain.usecase.potd.EndPotdAsHostUseCase as DomainEndPotdAsHostUseCase
+import com.example.ofcapp.domain.usecase.potd.HasUserVotedPotdUseCase as DomainHasUserVotedPotdUseCase
+import com.example.ofcapp.domain.usecase.potd.IsCurrentUserHostPotdUseCase as DomainIsCurrentUserHostPotdUseCase
+import com.example.ofcapp.domain.usecase.potd.LoadCurrentPotdWinnerUseCase as DomainLoadCurrentPotdWinnerUseCase
+import com.example.ofcapp.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase as DomainLoadPlayerPotdTitlesCountUseCase
+import com.example.ofcapp.domain.usecase.potd.ObservePotdStateUseCase as DomainObservePotdStateUseCase
+import com.example.ofcapp.domain.usecase.potd.StartPotdAsHostUseCase as DomainStartPotdAsHostUseCase
+import com.example.ofcapp.domain.usecase.potd.SubmitPotdVoteUseCase as DomainSubmitPotdVoteUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.CreateTeamCalendarEventUseCase as DomainCreateTeamCalendarEventUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.DeleteTeamCalendarEventUseCase as DomainDeleteTeamCalendarEventUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.ObserveTeamCalendarEventsUseCase as DomainObserveTeamCalendarEventsUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.ToggleTeamCalendarReactionUseCase as DomainToggleTeamCalendarReactionUseCase
 
 val appModule: Module =
     module {
@@ -63,84 +77,100 @@ val appModule: Module =
         single<Settings> { Settings() }
 
         // Repositories
-        single<LoginRepository> { FirebaseLoginRepository() }
+        single<com.example.ofcapp.auth.LoginRepository> { FirebaseLoginRepository() }
+        single<DomainLoginRepositoryContract> { DomainLoginRepository(legacyRepository = get<com.example.ofcapp.auth.LoginRepository>()) }
         single<AppConfigService> { FirebaseAppConfigService() }
-        single<PollRepository> { FirestorePollRepository() }
-        single<PotdRepository> { FirestorePotdRepository() }
-        single<FeedbackRepository> { FirestoreFeedbackRepository() }
-        single<ClubStatsRepository> { EaClubStatsRepository() }
-        single<TeamCalendarRepository> { FirestoreTeamCalendarRepository() }
+        single<DomainAppConfigRepositoryContract> { DomainAppConfigRepository(legacyService = get<AppConfigService>()) }
+        single<DomainPollRepositoryContract> { DomainPollRepository() }
+        single<DomainPotdRepositoryContract> { DomainPotdRepository() }
+        single<DomainFeedbackRepositoryContract> { DomainFeedbackRepository() }
+        single<DataClubStatsRepository> { EaClubStatsRepository() }
+        single<DomainClubStatsRepositoryContract> {
+            DomainClubStatsRepository(
+                repository = get<DataClubStatsRepository>(),
+            )
+        }
+        single<DomainTeamCalendarRepositoryContract> {
+            DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>())
+        }
 
-        // Team Calendar UseCases
-        factory { ObserveTeamCalendarEventsUseCase(get()) }
-        factory { CreateTeamCalendarEventUseCase(get()) }
-        factory { DeleteTeamCalendarEventUseCase(get()) }
-        factory { ToggleTeamCalendarReactionUseCase(get()) }
-
-        // Poll UseCases
-        factory { StartPollAsHostUseCase(get()) }
-        factory { SubmitRatingsUseCase(get()) }
-        factory { ObservePollStateUseCase(get()) }
-        factory { EndPollUseCase(get()) }
-        factory { ResetAllRatingsAsHostUseCase(get()) }
-        factory { HasUserVotedUseCase(get()) }
-        factory { IsCurrentUserHostUseCase(get()) }
-        factory { LoadCurrentPollSummaryUseCase(get()) }
-        factory { LoadPlayerRatingsUseCase(get()) }
-
-        // POTD UseCases
-        factory { StartPotdAsHostUseCase(get()) }
-        factory { SubmitPotdVoteUseCase(get()) }
-        factory { ObservePotdStateUseCase(get()) }
-        factory { EndPotdAsHostUseCase(get()) }
-        factory { HasUserVotedPotdUseCase(get()) }
-        factory { IsCurrentUserHostPotdUseCase(get()) }
-        factory { LoadCurrentPotdWinnerUseCase(get()) }
-        factory { LoadPlayerPotdTitlesCountUseCase(get()) }
-
-        // Feedback UseCases
-        factory { SubmitAppFeedbackUseCase(get()) }
+        // Domain UseCases (new clean architecture path)
+        factory { DomainRestoreSessionUseCase(get()) }
+        factory { DomainLoginUseCase(get()) }
+        factory { DomainLogoutUseCase(get()) }
+        factory { DomainCheckAppStatusUseCase(get()) }
+        factory { DomainLoadDynamicClubConfigUseCase(get()) }
+        factory { DomainStartPollAsHostUseCase(get()) }
+        factory { DomainSubmitRatingsUseCase(get()) }
+        factory { DomainObservePollStateUseCase(get()) }
+        factory { DomainEndPollUseCase(get()) }
+        factory { DomainResetAllRatingsAsHostUseCase(get()) }
+        factory { DomainHasUserVotedUseCase(get()) }
+        factory { DomainIsCurrentUserHostUseCase(get()) }
+        factory { DomainLoadCurrentPollSummaryUseCase(get()) }
+        factory { DomainLoadPlayerRatingsUseCase(get()) }
+        factory { DomainStartPotdAsHostUseCase(get()) }
+        factory { DomainSubmitPotdVoteUseCase(get()) }
+        factory { DomainObservePotdStateUseCase(get()) }
+        factory { DomainEndPotdAsHostUseCase(get()) }
+        factory { DomainHasUserVotedPotdUseCase(get()) }
+        factory { DomainIsCurrentUserHostPotdUseCase(get()) }
+        factory { DomainLoadCurrentPotdWinnerUseCase(get()) }
+        factory { DomainLoadPlayerPotdTitlesCountUseCase(get()) }
+        factory { DomainSubmitAppFeedbackUseCase(get()) }
+        factory { DomainLoadClubStatsUseCase(get()) }
+        factory { DomainLoadClubRecentResultsUseCase(get()) }
+        factory { DomainLoadClubPlayerNamesUseCase(get()) }
+        factory { DomainLoadClubPlayerStatsUseCase(get()) }
+        factory { DomainObserveTeamCalendarEventsUseCase(get()) }
+        factory { DomainCreateTeamCalendarEventUseCase(get()) }
+        factory { DomainDeleteTeamCalendarEventUseCase(get()) }
+        factory { DomainToggleTeamCalendarReactionUseCase(get()) }
 
         // ViewModels
         factory {
             AppConfigViewModel(
-                appConfigService = get(),
+                checkAppStatusUseCase = get<DomainCheckAppStatusUseCase>(),
             )
         }
         factory {
             LoginViewModel(
-                loginRepository = get(),
+                restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
+                loginUseCase = get<DomainLoginUseCase>(),
+                logoutUseCase = get<DomainLogoutUseCase>(),
                 clubStatsRepository = get(),
-                appConfigService = get(),
+                loadDynamicClubConfigUseCase = get<DomainLoadDynamicClubConfigUseCase>(),
             )
         }
         factory {
             TeamCalendarScreenViewModel(
-                observeTeamCalendarEventsUseCase = get(),
-                createTeamCalendarEventUseCase = get(),
-                deleteTeamCalendarEventUseCase = get(),
-                toggleTeamCalendarReactionUseCase = get(),
+                restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
+                observeTeamCalendarEventsUseCase = get<DomainObserveTeamCalendarEventsUseCase>(),
+                createTeamCalendarEventUseCase = get<DomainCreateTeamCalendarEventUseCase>(),
+                deleteTeamCalendarEventUseCase = get<DomainDeleteTeamCalendarEventUseCase>(),
+                toggleTeamCalendarReactionUseCase = get<DomainToggleTeamCalendarReactionUseCase>(),
             )
         }
         factory {
             PollViewModel(
-                startPollAsHostUseCase = get(),
-                submitRatingsUseCase = get(),
-                observePollStateUseCase = get(),
-                endPollUseCase = get(),
-                resetAllRatingsAsHostUseCase = get(),
-                hasUserVotedUseCase = get(),
-                isCurrentUserHostUseCase = get(),
+                restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
+                startPollAsHostUseCase = get<DomainStartPollAsHostUseCase>(),
+                submitRatingsUseCase = get<DomainSubmitRatingsUseCase>(),
+                observePollStateUseCase = get<DomainObservePollStateUseCase>(),
+                endPollUseCase = get<DomainEndPollUseCase>(),
+                resetAllRatingsAsHostUseCase = get<DomainResetAllRatingsAsHostUseCase>(),
+                hasUserVotedUseCase = get<DomainHasUserVotedUseCase>(),
+                isCurrentUserHostUseCase = get<DomainIsCurrentUserHostUseCase>(),
             )
         }
         factory {
             SurveyScreenViewModel(
-                loginRepository = get(),
-                submitRatingsUseCase = get(),
-                observePollStateUseCase = get(),
-                endPollUseCase = get(),
-                hasUserVotedUseCase = get(),
-                isCurrentUserHostUseCase = get(),
+                restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
+                submitRatingsUseCase = get<DomainSubmitRatingsUseCase>(),
+                observePollStateUseCase = get<DomainObservePollStateUseCase>(),
+                endPollUseCase = get<DomainEndPollUseCase>(),
+                hasUserVotedUseCase = get<DomainHasUserVotedUseCase>(),
+                isCurrentUserHostUseCase = get<DomainIsCurrentUserHostUseCase>(),
             )
         }
         factory {
@@ -152,25 +182,27 @@ val appModule: Module =
         factory { params ->
             HomeViewModel(
                 playerName = params.get(),
-                loadPlayerRatingsUseCase = get(),
+                loadPlayerRatingsUseCase = get<DomainLoadPlayerRatingsUseCase>(),
                 clubStatsRepository = get(),
+                restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
             )
         }
         factory { params ->
             PlayerRatingsDetailViewModel(
                 playerName = params.get(),
-                loadPlayerRatingsUseCase = get(),
-                loadPlayerPotdTitlesCountUseCase = get(),
+                loadPlayerRatingsUseCase = get<DomainLoadPlayerRatingsUseCase>(),
+                loadPlayerPotdTitlesCountUseCase = get<DomainLoadPlayerPotdTitlesCountUseCase>(),
             )
         }
         factory {
             PotdViewModel(
-                startPotdAsHostUseCase = get(),
-                submitPotdVoteUseCase = get(),
-                observePotdStateUseCase = get(),
-                endPotdAsHostUseCase = get(),
-                hasUserVotedPotdUseCase = get(),
-                isCurrentUserHostPotdUseCase = get(),
+                restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
+                startPotdAsHostUseCase = get<DomainStartPotdAsHostUseCase>(),
+                submitPotdVoteUseCase = get<DomainSubmitPotdVoteUseCase>(),
+                observePotdStateUseCase = get<DomainObservePotdStateUseCase>(),
+                endPotdAsHostUseCase = get<DomainEndPotdAsHostUseCase>(),
+                hasUserVotedPotdUseCase = get<DomainHasUserVotedPotdUseCase>(),
+                isCurrentUserHostPotdUseCase = get<DomainIsCurrentUserHostPotdUseCase>(),
             )
         }
         factory {

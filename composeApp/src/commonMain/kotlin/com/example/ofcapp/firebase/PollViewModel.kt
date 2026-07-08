@@ -4,13 +4,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.usecases.EndPollUseCase
-import com.example.ofcapp.usecases.HasUserVotedUseCase
-import com.example.ofcapp.usecases.IsCurrentUserHostUseCase
-import com.example.ofcapp.usecases.ObservePollStateUseCase
-import com.example.ofcapp.usecases.ResetAllRatingsAsHostUseCase
-import com.example.ofcapp.usecases.StartPollAsHostUseCase
-import com.example.ofcapp.usecases.SubmitRatingsUseCase
+import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
+import com.example.ofcapp.domain.usecase.poll.EndPollUseCase
+import com.example.ofcapp.domain.usecase.poll.HasUserVotedUseCase
+import com.example.ofcapp.domain.usecase.poll.IsCurrentUserHostUseCase
+import com.example.ofcapp.domain.usecase.poll.ObservePollStateUseCase
+import com.example.ofcapp.domain.usecase.poll.ResetAllRatingsAsHostUseCase
+import com.example.ofcapp.domain.usecase.poll.StartPollAsHostUseCase
+import com.example.ofcapp.domain.usecase.poll.SubmitRatingsUseCase
 import com.example.ofcapp.utils.AppColors
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -19,6 +20,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 class PollViewModel(
+    private val restoreSessionUseCase: RestoreSessionUseCase,
     private val startPollAsHostUseCase: StartPollAsHostUseCase,
     private val submitRatingsUseCase: SubmitRatingsUseCase,
     private val observePollStateUseCase: ObservePollStateUseCase,
@@ -156,11 +158,14 @@ class PollViewModel(
 
     private fun resolveHostStatus() {
         viewModelScope.launch {
-            val result = isCurrentUserHostUseCase()
-            result
+            val sessionResult = restoreSessionUseCase()
+            val hostResult = isCurrentUserHostUseCase()
+            val session = sessionResult.getOrNull()
+            hostResult
                 .onSuccess { isHost ->
                     updateState {
                         copy(
+                            currentPlayerName = session?.playerName.orEmpty(),
                             isCurrentUserHost = isHost,
                             isHostStatusResolved = true,
                         )
@@ -169,6 +174,7 @@ class PollViewModel(
                 .onFailure {
                     updateState {
                         copy(
+                            currentPlayerName = session?.playerName.orEmpty(),
                             isCurrentUserHost = false,
                             isHostStatusResolved = true,
                         )

@@ -1,7 +1,7 @@
 package com.example.ofcapp.utils
 
 import androidx.compose.ui.graphics.Color
-import com.example.ofcapp.screens.settings.ProfileThemeColorMode
+import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 
 /**
  * Zentrale Farbpalette der App.
@@ -32,9 +32,6 @@ object AppColors {
     val PrimaryDeepColor: Color
         get() = currentThemeTokens.primaryDeep
 
-    val PrimaryLightColor: Color
-        get() = currentThemeTokens.primaryLight
-
     val PrimaryContainerColor: Color
         get() = currentThemeTokens.primaryContainer
 
@@ -44,21 +41,14 @@ object AppColors {
     val WarningColor: Color
         get() = currentThemeTokens.warningColor
 
+    val ErrorColor: Color
+        get() = currentThemeTokens.errorColor
+
     val AccentBlue = Color(0xFF2196F3)
 
     val AccentAmber = Color(0xFFFFC107)
 
-    val WarningOrange = Color(0xFFFFA726)
-
-    val ErrorRed = Color(0xFFEF5350)
-    val ErrorRedDark = Color(0xFFD32F2F)
-
-    val NeutralGray = Color(0xFF9E9E9E)
     val NeutralCharcoal = Color(0xFF292929)
-
-    val SoftGreen = PrimaryColor
-    val SoftOrange = WarningOrange
-    val SoftRed = ErrorRed
 
     data class ThemePalettePreview(val primary: Color, val primaryDark: Color, val primaryDeep: Color, val primaryLight: Color)
 
@@ -90,6 +80,7 @@ private data class ThemeTokens(
     val primaryContainer: Color,
     val accentColor: Color,
     val warningColor: Color,
+    val errorColor: Color,
 ) {
     companion object {
 
@@ -104,6 +95,7 @@ private data class ThemeTokens(
             primaryContainer = Color(0xFFC8E6C9),
             accentColor = Color(0xFF00E676), // 🟢 Neon-Grün als Eyecatcher
             warningColor = Color(0xFFF57C00), // 🟠 Deutlicheres Warn-Orange
+            errorColor = Color(0xFFD32F2F), // 🔴 Klassisches, sattes Rot als starker Kontrast zum Grün
         )
 
         fun greenDark() = ThemeTokens(
@@ -114,6 +106,7 @@ private data class ThemeTokens(
             primaryContainer = Color(0xFF1B5E20),
             accentColor = Color(0xFF69F0AE), // 🟢 Helles Neon-Grün
             warningColor = Color(0xFFFFB74D),
+            errorColor = Color(0xFFEF5350), // 🔴 Etwas weicheres, helleres Rot für den Dark Mode
         )
 
         // ==========================================
@@ -127,6 +120,7 @@ private data class ThemeTokens(
             primaryContainer = Color(0xFFBBDEFB),
             accentColor = Color(0xFFFFC107), // 🟡 Gold/Gelber Akzent
             warningColor = Color(0xFFF57C00),
+            errorColor = Color(0xFFC62828), // 🔴 Tiefes, elegantes Rubinrot (passt gut zum königlichen Blau)
         )
 
         fun blueDark() = ThemeTokens(
@@ -137,6 +131,7 @@ private data class ThemeTokens(
             primaryContainer = Color(0xFF0D47A1),
             accentColor = Color(0xFFFFD54F), // 🟡 Helles Gold
             warningColor = Color(0xFFFFB74D),
+            errorColor = Color(0xFFE57373), // 🔴 Pastelliges Rot, das auf dunklem Blau nicht in den Augen beißt
         )
 
         // ==========================================
@@ -149,7 +144,8 @@ private data class ThemeTokens(
             primaryLight = Color(0xFFFFB74D),
             primaryContainer = Color(0xFFFFE0B2),
             accentColor = Color(0xFF29B6F6), // 🔵 Blauer Kontrast
-            warningColor = Color(0xFFD32F2F), // 🔴 Rotes Warning (Wichtig bei Orange!)
+            warningColor = Color(0xFFD32F2F), // 🔴 Rotes Warning
+            errorColor = Color(0xFFB71C1C), // 🩸 Sehr tiefes, dunkles Blutrot (muss sich deutlich vom orangen Theme & Warning abheben!)
         )
 
         fun orangeDark() = ThemeTokens(
@@ -160,6 +156,7 @@ private data class ThemeTokens(
             primaryContainer = Color(0xFFE65100),
             accentColor = Color(0xFF4FC3F7), // 🔵 Heller Blau-Akzent
             warningColor = Color(0xFFEF5350), // 🔴 Helles Rot
+            errorColor = Color(0xFFFF1744), // 🩸 Krasses, intensives Rot, das selbst neben Orange sofort als Fehler ins Auge springt
         )
 
         // ==========================================
@@ -173,6 +170,7 @@ private data class ThemeTokens(
             primaryContainer = Color(0xFFEDE7F6),
             accentColor = Color(0xFF00B8D4), // 🩵 Knalliges Neon-Cyan
             warningColor = Color(0xFFFF1744), // 💖 Neon-Pink/Rot für Warnungen
+            errorColor = Color(0xFFD50000), // 🚨 Pures, grelles Digital-Rot (Alarm-Vibe)
         )
 
         fun cyberDark() = ThemeTokens(
@@ -183,6 +181,7 @@ private data class ThemeTokens(
             primaryContainer = Color(0xFF311B92),
             accentColor = Color(0xFF18FFFF), // 🩵 Grelle Cyan-Highlights
             warningColor = Color(0xFFFF5252),
+            errorColor = Color(0xFFFF003C), // 🚨 Neon-Karmesinrot (Cyberpunk-Fehler-Ästhetik)
         )
 
         // ==========================================
@@ -195,7 +194,8 @@ private data class ThemeTokens(
             primaryLight = Color(0xFF757575),
             primaryContainer = Color(0xFFEEEEEE),
             accentColor = Color(0xFF000000), // 🖤 Hartes Schwarz
-            warningColor = Color(0xFFD32F2F), // 🔴 Nur Warnungen stechen farblich heraus
+            warningColor = Color(0xFFF57C00), // 🟠 Hier auf Orange geändert, damit sich Warning und Error unterscheiden!
+            errorColor = Color(0xFFB00020), // 🔴 Clean, klassisches Material-Design-Rot (minimalistisch)
         )
 
         fun stealthDark() = ThemeTokens(
@@ -205,7 +205,8 @@ private data class ThemeTokens(
             primaryLight = Color(0xFFFFFFFF),
             primaryContainer = Color(0xFF212121),
             accentColor = Color(0xFFFFFFFF), // 🤍 Reines Weiß
-            warningColor = Color(0xFFEF5350),
+            warningColor = Color(0xFFFFB74D), // 🟠 Warning auf Orange geändert für bessere Trennung
+            errorColor = Color(0xFFCF6679), // 🔴 Das typische softe Dark-Mode Rot (blendet auf tiefem Schwarz nicht)
         )
     }
 }

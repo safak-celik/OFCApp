@@ -17,42 +17,41 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.clubstats.ClubStatsViewModel
-import com.example.ofcapp.screens.clubstats.ProClubStatsScreen
-import com.example.ofcapp.screens.clubstats.details.ClubPlayerDetailScreen
-import com.example.ofcapp.screens.clubstats.details.PlayerDetailViewModel
-import com.example.ofcapp.screens.home.HomeScreen
-import com.example.ofcapp.screens.home.HomeViewModel
-import com.example.ofcapp.screens.login.LoginEvent
-import com.example.ofcapp.screens.login.LoginViewModel
-import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent.AcceptAnalytics
-import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent.DeclineAnalytics
-import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.screens.poll.PollParticipantSelectionScreen
-import com.example.ofcapp.screens.poll.PollScreen
-import com.example.ofcapp.screens.poll.PollVoteSubmittedWaitingScreen
-import com.example.ofcapp.screens.poll.playeroftheday.PotdParticipantSelectionScreen
-import com.example.ofcapp.screens.poll.playeroftheday.PotdScreen
-import com.example.ofcapp.screens.poll.playeroftheday.PotdVoteScreen
-import com.example.ofcapp.screens.settings.SettingsScreen
-import com.example.ofcapp.screens.settings.SettingsScreenEvent
-import com.example.ofcapp.screens.settings.SettingsScreenViewModel
-import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOverviewScreen
-import com.example.ofcapp.screens.settings.hostpasswordoverview.HostPasswordOverviewViewModel
-import com.example.ofcapp.screens.summary.SummaryScreen
-import com.example.ofcapp.screens.summary.SummaryViewModel
-import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailScreen
-import com.example.ofcapp.screens.summary.details.PlayerRatingsDetailViewModel
-import com.example.ofcapp.screens.survey.SurveyScreen
-import com.example.ofcapp.screens.survey.SurveyScreenViewModel
-import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreen
-import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreenViewModel
-import com.example.ofcapp.utils.AppColors.SoftGreen
-import com.example.ofcapp.utils.AppColors.SoftOrange
-import com.example.ofcapp.utils.AppColors.SoftRed
+import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
+import com.example.ofcapp.presentation.clubstats.ProClubStatsScreen
+import com.example.ofcapp.presentation.clubstats.details.ClubPlayerDetailScreen
+import com.example.ofcapp.presentation.clubstats.details.PlayerDetailViewModel
+import com.example.ofcapp.presentation.home.HomeScreen
+import com.example.ofcapp.presentation.home.HomeViewModel
+import com.example.ofcapp.presentation.login.LoginEvent
+import com.example.ofcapp.presentation.login.LoginViewModel
+import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent.AcceptAnalytics
+import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent.DeclineAnalytics
+import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.presentation.poll.PollParticipantSelectionScreen
+import com.example.ofcapp.presentation.poll.PollScreen
+import com.example.ofcapp.presentation.poll.PollVoteSubmittedWaitingScreen
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdParticipantSelectionScreen
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdScreen
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdVoteScreen
+import com.example.ofcapp.presentation.settings.SettingsScreen
+import com.example.ofcapp.presentation.settings.SettingsScreenEvent
+import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
+import com.example.ofcapp.presentation.settings.hostpasswordoverview.HostPasswordOverviewScreen
+import com.example.ofcapp.presentation.settings.hostpasswordoverview.HostPasswordOverviewViewModel
+import com.example.ofcapp.presentation.summary.SummaryScreen
+import com.example.ofcapp.presentation.summary.SummaryViewModel
+import com.example.ofcapp.presentation.summary.details.PlayerRatingsDetailScreen
+import com.example.ofcapp.presentation.summary.details.PlayerRatingsDetailViewModel
+import com.example.ofcapp.presentation.survey.SurveyScreen
+import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
+import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreen
+import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
+import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.rememberKoinGet
 
 @Composable
@@ -175,8 +174,13 @@ fun HomeTabNavigation(
                 )
             }
             entry<ProfileRoute> {
+                val isCurrentUserHost =
+                    loginState.selectedPlayer.isNotBlank() &&
+                        loginState.selectedClubKey.isNotBlank() &&
+                        PlayerDirectory.isHost(loginState.selectedPlayer, loginState.selectedClubKey)
                 SettingsScreen(
                     isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
+                    isCurrentUserHost = isCurrentUserHost,
                     selectedThemeMode = profileSettingsState.themeMode,
                     selectedThemeColorMode = profileSettingsState.themeColorMode,
                     onAnalyticsChanged = { enabled ->
@@ -280,9 +284,9 @@ fun SummaryTabNavigation(
 
                     val valueColor =
                         when {
-                            detailState.statistics.averageRatingOverall >= 8.0 -> SoftGreen
-                            detailState.statistics.averageRatingOverall >= 5.0 -> SoftOrange
-                            else -> SoftRed
+                            detailState.statistics.averageRatingOverall >= 8.0 -> AppColors.PrimaryColor
+                            detailState.statistics.averageRatingOverall >= 5.0 -> AppColors.WarningColor
+                            else -> AppColors.ErrorColor
                         }
 
                     onPlayerDetailTopBarTrendChanged(

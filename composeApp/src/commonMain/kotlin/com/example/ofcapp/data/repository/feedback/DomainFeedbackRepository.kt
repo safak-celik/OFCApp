@@ -1,0 +1,62 @@
+package com.example.ofcapp.data.repository.feedback
+
+import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.domain.model.feedback.AppFeedbackInput
+import com.example.ofcapp.domain.repository.FeedbackRepository
+import com.example.ofcapp.utils.formatTimestampForFirebase
+import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.auth.auth
+import dev.gitlive.firebase.firestore.firestore
+import kotlin.time.Clock
+
+class DomainFeedbackRepository : FeedbackRepository {
+    private val db = Firebase.firestore
+    private val auth = Firebase.auth
+
+    override suspend fun submitFeedback(input: AppFeedbackInput): Result<Unit> = runCatching {
+        require(input.designRating in 1..5) { "Design-Bewertung muss zwischen 1 und 5 liegen." }
+        require(input.functionalityRating in 1..5) { "Funktions-Bewertung muss zwischen 1 und 5 liegen." }
+        require(input.overallRating in 1..5) { "Gesamt-Bewertung muss zwischen 1 und 5 liegen." }
+        require(input.wishes.length <= 5000) { "Wunschtext darf maximal 5000 Zeichen lang sein." }
+
+        val uid = ensureUserId()
+        val nowMs = Clock.System.now().toEpochMilliseconds()
+        val submittedAtFormatted = formatTimestampForFirebase(nowMs)
+        val installedAtFormatted = formatTimestampForFirebase(input.installedAtMs)
+
+        db.collection("clubs")
+            .document(ActiveClub.current.firestoreId)
+            .collection("app_feedback")
+            .document("${nowMs}_$uid")
+            .set(
+                mapOf(
+                    "designRating" to input.designRating,
+                    "functionalityRating" to input.functionalityRating,
+                    "overallRating" to input.overallRating,
+                    "wishes" to input.wishes,
+                    "wishesLength" to input.wishes.length,
+                    "submittedAtMs" to nowMs,
+                    "submittedAtFormatted" to submittedAtFormatted,
+                    "installedAtMs" to input.installedAtMs,
+                    "installedAtFormatted" to installedAtFormatted,
+                    "playerName" to currentPlayerName(),
+                    "clubKey" to ActiveClub.current.key,
+                    "uid" to uid,
+                ),
+            )
+    }
+
+    private suspend fun ensureUserId(): String {
+        auth.currentUser?.uid?.let { return it }
+        auth.signInAnonymously()
+        return auth.currentUser?.uid
+            ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
+    }
+
+    private suspend fun currentPlayerName(): String? {
+        val uid = ensureUserId()
+        val snapshot = db.collection("app_sessions").document(uid).get()
+        if (!snapshot.exists) return null
+        return runCatching { snapshot.get<String>("playerName") }.getOrNull()?.trim()?.ifEmpty { null }
+    }
+}

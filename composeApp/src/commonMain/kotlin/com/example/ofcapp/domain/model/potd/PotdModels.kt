@@ -1,0 +1,5 @@
+package com.example.ofcapp.domain.model.potd
+
+data class PotdSession(val isActive: Boolean, val endTimeMs: Long, val potdId: String, val selectedParticipants: List<String>)
+
+data class PotdWinner(val playerName: String, val potdId: String, val voteCount: Int, val awardedAtMs: Long)

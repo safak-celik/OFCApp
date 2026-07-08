@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
@@ -60,4 +61,24 @@ fun SelectableButton(
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
         )
     }
+}
+
+@Preview
+@Composable
+private fun SelectableButtonSelectedPreview() {
+    SelectableButton(
+        isSelected = true,
+        text = "Ausgewählt",
+        onSelected = {},
+    )
+}
+
+@Preview
+@Composable
+private fun SelectableButtonUnselectedPreview() {
+    SelectableButton(
+        isSelected = false,
+        text = "Nicht ausgewählt",
+        onSelected = {},
+    )
 }

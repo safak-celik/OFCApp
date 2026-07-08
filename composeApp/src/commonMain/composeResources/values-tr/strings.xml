@@ -132,6 +132,7 @@
     <string name="player_detail_matches_total">Toplam maç</string>
     <string name="player_detail_goals">Goller</string>
     <string name="player_detail_assists">Asistler</string>
+    <string name="player_detail_pass_success_rate">Pas oranı</string>
     <string name="player_ratings_overview">Genel Bakış</string>
     <string name="player_ratings_matches">Maçlar</string>
     <string name="player_ratings_potd">Günün Oyuncusu</string>
@@ -218,4 +219,3 @@
     <!-- Preview -->
     <string name="preview_primary_button">Birincil Düğme</string>
 </resources>
-

@@ -8,7 +8,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import com.example.ofcapp.screens.settings.ProfileThemeColorMode
+import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 
 private fun buildLightColorScheme(): ColorScheme = lightColorScheme(
     primary = AppColors.PrimaryColor,
@@ -54,7 +54,7 @@ private fun buildLightColorScheme(): ColorScheme = lightColorScheme(
         ProfileThemeColorMode.CYBER -> Color(0xFF7A6E92)
         ProfileThemeColorMode.STEALTH -> Color(0xFF7A7A7A)
     },
-    error = AppColors.ErrorRed,
+    error = AppColors.ErrorColor,
     onError = Color.White,
 )
 

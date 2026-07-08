@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.utils.AppColors
 
 @Composable
@@ -37,4 +38,13 @@ fun SecondaryButton(
             onClick = onClick,
         )
     }
+}
+
+@Preview
+@Composable
+private fun SecondaryButtonPreview() {
+    SecondaryButton(
+        text = "Abbrechen",
+        onClick = {},
+    )
 }

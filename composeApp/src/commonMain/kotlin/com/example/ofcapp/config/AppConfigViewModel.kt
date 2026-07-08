@@ -2,13 +2,14 @@ package com.example.ofcapp.config
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.domain.usecase.config.CheckAppStatusUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.minutes
 
-class AppConfigViewModel(private val appConfigService: AppConfigService, initialState: AppConfigViewState = AppConfigViewState()) :
+class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCase, initialState: AppConfigViewState = AppConfigViewState()) :
     BaseViewModel<AppConfigViewState, AppConfigEvent>(initialState = initialState) {
     private var monitoringJob: Job? = null
 
@@ -42,7 +43,7 @@ class AppConfigViewModel(private val appConfigService: AppConfigService, initial
             updateState { copy(isLoading = true) }
         }
 
-        val result = appConfigService.checkAppStatus(clubKey = ActiveClub.current.key)
+        val result = checkAppStatusUseCase(clubKey = ActiveClub.current.key)
         result
             .onSuccess { isActive ->
                 updateState {

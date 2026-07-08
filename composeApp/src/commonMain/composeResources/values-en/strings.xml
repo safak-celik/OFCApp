@@ -132,6 +132,7 @@
     <string name="player_detail_matches_total">Total matches</string>
     <string name="player_detail_goals">Goals</string>
     <string name="player_detail_assists">Assists</string>
+    <string name="player_detail_pass_success_rate">Pass rate</string>
     <string name="player_ratings_overview">Overview</string>
     <string name="player_ratings_matches">Matches</string>
     <string name="player_ratings_potd">Player of the Day</string>
@@ -261,4 +262,3 @@
      <!-- Wheel Time Picker -->
      <string name="error_items_empty">items must not be empty.</string>
 </resources>
-

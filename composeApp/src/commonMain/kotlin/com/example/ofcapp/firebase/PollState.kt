@@ -1,6 +1,5 @@
 package com.example.ofcapp.firebase
 
-import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewState
 
@@ -42,7 +41,7 @@ data class VotingStatus(val isVotingActive: Boolean, val hasUserVoted: Boolean, 
 }
 
 data class PollViewState(
-    val currentPlayerName: String = LoginSessionStore.currentSession?.playerName.orEmpty(),
+    val currentPlayerName: String = "",
     val availableParticipants: List<String> = PlayerDirectory.players,
     val selectedParticipants: List<String> = PlayerDirectory.players,
     val currentPollId: String? = null,

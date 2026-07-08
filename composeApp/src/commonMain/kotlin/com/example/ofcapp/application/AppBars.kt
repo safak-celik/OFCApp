@@ -57,12 +57,9 @@ import com.example.ofcapp.firebase.PotdActionState.Loading
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.isIos
-import com.example.ofcapp.screens.login.LoginViewModel
-import com.example.ofcapp.screens.summary.details.PlayerTrendDirection
+import com.example.ofcapp.presentation.login.LoginViewModel
+import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
-import com.example.ofcapp.utils.AppColors.SoftGreen
-import com.example.ofcapp.utils.AppColors.SoftOrange
-import com.example.ofcapp.utils.AppColors.SoftRed
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.isAppInDarkTheme
@@ -109,9 +106,9 @@ fun AppTopBar(
                     ) {
                         val iconColor =
                             when (playerDetailTopBarTrendUi?.trend) {
-                                PlayerTrendDirection.UP -> SoftGreen
-                                PlayerTrendDirection.FLAT -> SoftOrange
-                                PlayerTrendDirection.DOWN -> SoftRed
+                                PlayerTrendDirection.UP -> AppColors.PrimaryColor
+                                PlayerTrendDirection.FLAT -> AppColors.WarningColor
+                                PlayerTrendDirection.DOWN -> AppColors.ErrorColor
                                 null -> MaterialTheme.colorScheme.onSurfaceVariant
                             }
 

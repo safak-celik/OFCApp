@@ -1,6 +1,5 @@
 package com.example.ofcapp.firebase
 
-import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewState
 
@@ -22,7 +21,7 @@ sealed interface PotdActionState {
 }
 
 data class PotdViewState(
-    val currentPlayerName: String = LoginSessionStore.currentSession?.playerName.orEmpty(),
+    val currentPlayerName: String = "",
     val availableParticipants: List<String> = PlayerDirectory.players,
     val selectedParticipants: List<String> = PlayerDirectory.players,
     val voteCandidates: List<String> = emptyList(),

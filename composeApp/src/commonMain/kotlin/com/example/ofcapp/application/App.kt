@@ -25,27 +25,27 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.example.ofcapp.analytics.AnalyticsManager
-import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.screens.feedback.FeedbackScreen
-import com.example.ofcapp.screens.feedback.FeedbackScreenViewModel
-import com.example.ofcapp.screens.login.LoginScreen
-import com.example.ofcapp.screens.login.LoginViewModel
-import com.example.ofcapp.screens.onboarding.AppTourEvent
-import com.example.ofcapp.screens.onboarding.AppTourScreen
-import com.example.ofcapp.screens.onboarding.AppTourViewModel
-import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentEvent
-import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentSheet
-import com.example.ofcapp.screens.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.screens.settings.ProfileThemeMode
-import com.example.ofcapp.screens.settings.SettingsScreenViewModel
-import com.example.ofcapp.screens.teamcalendar.TeamCalendarScreenViewModel
-import com.example.ofcapp.screens.whatsnew.NewInTheAppEvent
-import com.example.ofcapp.screens.whatsnew.NewInTheAppScreen
-import com.example.ofcapp.screens.whatsnew.NewInTheAppViewModel
+import com.example.ofcapp.presentation.feedback.FeedbackScreen
+import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
+import com.example.ofcapp.presentation.login.LoginScreen
+import com.example.ofcapp.presentation.login.LoginViewModel
+import com.example.ofcapp.presentation.onboarding.AppTourEvent
+import com.example.ofcapp.presentation.onboarding.AppTourScreen
+import com.example.ofcapp.presentation.onboarding.AppTourViewModel
+import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent
+import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
+import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.presentation.settings.ProfileThemeMode
+import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
+import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
+import com.example.ofcapp.presentation.whatsnew.NewInTheAppEvent
+import com.example.ofcapp.presentation.whatsnew.NewInTheAppScreen
+import com.example.ofcapp.presentation.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.utils.AppTheme
 import com.example.ofcapp.utils.SyncSystemBarAppearance
 import com.example.ofcapp.utils.rememberKoinGet
@@ -234,8 +234,9 @@ private fun MainTabs(
     val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
     val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
     val feedbackState = feedbackScreenViewModel.state
+    val loginState = loginViewModel.state
 
-    val currentUserId = LoginSessionStore.currentPlayerName
+    val currentUserId = loginState.selectedPlayer
     val allTeamEvents = teamCalendarViewModel.state.allEvents
     val hasPendingAvailabilityVote = allTeamEvents.isNotEmpty() &&
         allTeamEvents.any { event ->
@@ -278,7 +279,7 @@ private fun MainTabs(
             PotdParticipantSelectionRoute -> stringResource(Res.string.potd_participants_title)
             SummaryScreenRoute -> stringResource(Res.string.summary_title)
             is PlayerRatingsDetailRoute -> currentRoute.playerName
-            ClubStatsRoute -> LoginSessionStore.currentClubDisplayName
+            ClubStatsRoute -> ActiveClub.current.displayName
             is ProClubPlayerDetailRoute -> currentRoute.playerName
             TeamCalenderScreenRoute -> "Team-Calender"
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)

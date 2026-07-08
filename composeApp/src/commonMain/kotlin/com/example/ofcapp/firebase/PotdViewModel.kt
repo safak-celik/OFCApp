@@ -3,12 +3,13 @@ package com.example.ofcapp.firebase
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.usecases.EndPotdAsHostUseCase
-import com.example.ofcapp.usecases.HasUserVotedPotdUseCase
-import com.example.ofcapp.usecases.IsCurrentUserHostPotdUseCase
-import com.example.ofcapp.usecases.ObservePotdStateUseCase
-import com.example.ofcapp.usecases.StartPotdAsHostUseCase
-import com.example.ofcapp.usecases.SubmitPotdVoteUseCase
+import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
+import com.example.ofcapp.domain.usecase.potd.EndPotdAsHostUseCase
+import com.example.ofcapp.domain.usecase.potd.HasUserVotedPotdUseCase
+import com.example.ofcapp.domain.usecase.potd.IsCurrentUserHostPotdUseCase
+import com.example.ofcapp.domain.usecase.potd.ObservePotdStateUseCase
+import com.example.ofcapp.domain.usecase.potd.StartPotdAsHostUseCase
+import com.example.ofcapp.domain.usecase.potd.SubmitPotdVoteUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -16,6 +17,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 class PotdViewModel(
+    private val restoreSessionUseCase: RestoreSessionUseCase,
     private val startPotdAsHostUseCase: StartPotdAsHostUseCase,
     private val submitPotdVoteUseCase: SubmitPotdVoteUseCase,
     private val observePotdStateUseCase: ObservePotdStateUseCase,
@@ -123,11 +125,14 @@ class PotdViewModel(
 
     private fun resolveHostStatus() {
         viewModelScope.launch {
-            val result = isCurrentUserHostPotdUseCase()
-            result
+            val sessionResult = restoreSessionUseCase()
+            val hostResult = isCurrentUserHostPotdUseCase()
+            val session = sessionResult.getOrNull()
+            hostResult
                 .onSuccess { isHost ->
                     updateState {
                         copy(
+                            currentPlayerName = session?.playerName.orEmpty(),
                             isCurrentUserHost = isHost,
                             isHostStatusResolved = true,
                         )
@@ -136,6 +141,7 @@ class PotdViewModel(
                 .onFailure {
                     updateState {
                         copy(
+                            currentPlayerName = session?.playerName.orEmpty(),
                             isCurrentUserHost = false,
                             isHostStatusResolved = true,
                         )
