@@ -24,9 +24,9 @@ object WhatsNewReleaseNotes {
 
     fun getPagesForVersion(version: String): List<NewFeaturePageUiModel>? = when (version) {
         // ----------------------------------------------------------------
-        // Version 2.1.1
+        // Version 2.1.2
         // ----------------------------------------------------------------
-        "2.1.1" ->
+        "2.1.2" ->
             listOf(
                 NewFeaturePageUiModel(
                     title = "Version 2.1.1 ist da! 🎉",
@@ -47,7 +47,7 @@ object WhatsNewReleaseNotes {
 
         // ----------------------------------------------------------------
         // Zukünftige Versionen hier ergänzen:
-        // "2.1.2" -> listOf(...)
+        // "2.1.3" -> listOf(...)
         // ----------------------------------------------------------------
 
         else -> null
