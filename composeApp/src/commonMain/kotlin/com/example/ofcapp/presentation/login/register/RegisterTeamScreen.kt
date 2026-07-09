@@ -3,6 +3,7 @@ package com.example.ofcapp.presentation.login.register
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -16,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -53,6 +53,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.presentation.poll.ParticipantItemCard
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
@@ -61,12 +62,17 @@ import ofcapp.composeapp.generated.resources.login_club_search_loading
 import ofcapp.composeapp.generated.resources.register_team_already_registered
 import ofcapp.composeapp.generated.resources.register_team_contact_missing
 import ofcapp.composeapp.generated.resources.register_team_continue
+import ofcapp.composeapp.generated.resources.register_team_description
 import ofcapp.composeapp.generated.resources.register_team_email_label
+import ofcapp.composeapp.generated.resources.register_team_hosts_description
 import ofcapp.composeapp.generated.resources.register_team_hosts_title
+import ofcapp.composeapp.generated.resources.register_team_missing_email_body
+import ofcapp.composeapp.generated.resources.register_team_missing_email_subject
 import ofcapp.composeapp.generated.resources.register_team_missing_hint
 import ofcapp.composeapp.generated.resources.register_team_players_loading
 import ofcapp.composeapp.generated.resources.register_team_registration_done
 import ofcapp.composeapp.generated.resources.register_team_search_label
+import ofcapp.composeapp.generated.resources.register_team_to_login
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,6 +80,7 @@ import org.jetbrains.compose.resources.stringResource
 fun RegisterTeamScreen(
     viewModel: RegisterTeamScreenViewModel,
     onTeamRegistered: (String) -> Unit,
+    onLoginClick: () -> Unit,
 ) {
     val state = viewModel.state
     var expanded by remember { mutableStateOf(false) }
@@ -92,13 +99,13 @@ fun RegisterTeamScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = DimensionsImplementation.spacing.spacingM),
+            .padding(horizontal = DimensionsImplementation.spacing.spacingS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
     ) {
         if (!state.players.isNotEmpty()) {
             Text(
-                text = "Hier kannst du nach deinem Team suchen und für die Club Team Rating App registrieren.",
+                text = stringResource(Res.string.register_team_description),
                 style = AppTextStyles.bodyLarge(),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -236,6 +243,12 @@ fun RegisterTeamScreen(
         }
 
         if (state.canContactAboutMissingTeam) {
+            val missingTeamMailSubject = stringResource(Res.string.register_team_missing_email_subject)
+            val missingTeamMailBody = stringResource(
+                Res.string.register_team_missing_email_body,
+                state.teamSearchQuery.trim(),
+            )
+
             Text(
                 text = stringResource(Res.string.register_team_missing_hint),
                 textAlign = TextAlign.Center,
@@ -244,7 +257,12 @@ fun RegisterTeamScreen(
             SecondaryButton(
                 text = stringResource(Res.string.register_team_contact_missing),
                 onClick = {
-                    uriHandler.openUri(buildMissingTeamMailUri(state.teamSearchQuery))
+                    uriHandler.openUri(
+                        buildMissingTeamMailUri(
+                            subject = missingTeamMailSubject,
+                            body = missingTeamMailBody,
+                        ),
+                    )
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -266,9 +284,7 @@ fun RegisterTeamScreen(
                 textAlign = TextAlign.Center,
             )
             Text(
-                text = "Bestimme im nächsten Schritt, welche Spieler die Rolle des Host-Nutzers übernehmen sollen. " +
-                        "Hosts haben besondere Rechte: Sie können Umfragen starten sowie beenden und geben die Zugangsdaten " +
-                        "sicher an alle Teamkollegen weiter.",
+                text = stringResource(Res.string.register_team_hosts_description),
                 style = AppTextStyles.bodyLarge(),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -278,24 +294,17 @@ fun RegisterTeamScreen(
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
             ) {
                 state.players.forEach { playerName ->
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Checkbox(
-                            checked = playerName in state.selectedHostPlayers,
-                            onCheckedChange = { viewModel.onEvent(RegisterTeamScreenEvent.ToggleHostPlayer(playerName)) },
-                        )
-                        Text(
-                            text = playerName,
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    }
+                    ParticipantItemCard(
+                        playerName = playerName,
+                        isSelected = playerName in state.selectedHostPlayers,
+                        onToggle = { viewModel.onEvent(RegisterTeamScreenEvent.ToggleHostPlayer(playerName)) },
+                    )
                 }
             }
 
             OutlinedTextField(
                 value = state.email,
+                enabled = state.selectedHostPlayers.isNotEmpty(),
                 onValueChange = { viewModel.onEvent(RegisterTeamScreenEvent.UpdateEmail(it)) },
                 label = { Text(stringResource(Res.string.register_team_email_label)) },
                 keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Email),
@@ -309,6 +318,13 @@ fun RegisterTeamScreen(
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
+            Spacer(modifier = Modifier.heightIn(DimensionsImplementation.spacing.spacingM))
+            PrimaryButton(
+                text = stringResource(Res.string.register_team_continue),
+                enabled = state.canSubmitRegistration,
+                onClick = { viewModel.onEvent(RegisterTeamScreenEvent.SubmitRegistration) },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
 
         if (state.selectedClubAlreadyRegistered) {
@@ -317,6 +333,11 @@ fun RegisterTeamScreen(
                 color = AppColors.ErrorColor,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
+            )
+            PrimaryButton(
+                text = stringResource(Res.string.register_team_to_login),
+                onClick = onLoginClick,
+                modifier = Modifier.fillMaxWidth(),
             )
         }
 
@@ -327,30 +348,16 @@ fun RegisterTeamScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-
-        PrimaryButton(
-            text = stringResource(Res.string.register_team_continue),
-            enabled = state.canSubmitRegistration,
-            onClick = { viewModel.onEvent(RegisterTeamScreenEvent.SubmitRegistration) },
-            modifier = Modifier.fillMaxWidth(),
-        )
+        Spacer(modifier = Modifier.heightIn(DimensionsImplementation.spacing.spacingS))
     }
 }
 
-private fun buildMissingTeamMailUri(teamSearchQuery: String): String {
-    val subject = "Mannschaft nicht gefunden"
-    val body = listOf(
-        "Hallo,",
-        "",
-        "ich kann meine Mannschaft in der Registrierung nicht finden.",
-        "",
-        "Gesuchte Mannschaft: ${teamSearchQuery.trim()}",
-    ).joinToString("\n")
-
-    return "mailto:$TEAM_REGISTRATION_CONTACT_EMAIL" +
-            "?subject=${subject.encodeMailToQueryValue()}" +
-            "&body=${body.encodeMailToQueryValue()}"
-}
+private fun buildMissingTeamMailUri(
+    subject: String,
+    body: String,
+): String = "mailto:$TEAM_REGISTRATION_CONTACT_EMAIL" +
+    "?subject=${subject.encodeMailToQueryValue()}" +
+    "&body=${body.encodeMailToQueryValue()}"
 
 private fun String.encodeMailToQueryValue(): String = buildString {
     this@encodeMailToQueryValue.forEach { char ->

@@ -20,6 +20,7 @@ import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.login_welcome_description
 import ofcapp.composeapp.generated.resources.login_welcome_existing_team
 import ofcapp.composeapp.generated.resources.login_welcome_register_team
 import ofcapp.composeapp.generated.resources.login_welcome_title
@@ -35,19 +36,19 @@ fun WelcomeScreen(
             .fillMaxSize()
             .padding(DimensionsImplementation.spacing.spacingM),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top)
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
     ) {
         Text(
             text = stringResource(Res.string.login_welcome_title),
             style = AppTextStyles.headlineMediumBold(),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
         Text(
             style = AppTextStyles.bodyLarge(),
             textAlign = TextAlign.Center,
-            text = "Schön, dass du hier bist! Registriere jetzt dein Team, um gemeinsam loszulegen. Falls deine Mannschaft bereits von einem Host erstellt wurde, kannst du dich direkt anmelden."
+            text = stringResource(Res.string.login_welcome_description),
         )
 
         Spacer(modifier = Modifier.weight(1f))
@@ -67,14 +68,14 @@ fun WelcomeScreen(
 
 @Preview
 @Composable
-private fun WelcomeScreenPreview(){
+private fun WelcomeScreenPreview() {
     Surface(
         modifier = Modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.background
+        color = MaterialTheme.colorScheme.background,
     ) {
         WelcomeScreen(
             onRegisterTeamClick = {},
-            onExistingTeamClick = {}
+            onExistingTeamClick = {},
         )
     }
 }

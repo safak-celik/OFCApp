@@ -33,18 +33,24 @@
     <string name="login_host_names_separator">oder</string>
     <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
     <string name="login_welcome_title">Willkommen in der Clubs Team Rating App</string>
+    <string name="login_welcome_description">Schön, dass du hier bist! Registriere jetzt dein Team, um gemeinsam loszulegen. Falls deine Mannschaft bereits von einem Host erstellt wurde, kannst du dich direkt anmelden.</string>
     <string name="login_welcome_register_team">Team registrieren</string>
     <string name="login_welcome_existing_team">Team bereits registriert</string>
     <string name="register_team_title">Team registrieren</string>
+    <string name="register_team_description">Hier kannst du nach deinem Team suchen und für die Club Team Rating App registrieren.</string>
     <string name="register_team_search_label">Mannschaft suchen</string>
     <string name="register_team_players_loading">Lade Spielerliste...</string>
     <string name="register_team_hosts_title">Host-Nutzer auswählen</string>
+    <string name="register_team_hosts_description">Bestimme im nächsten Schritt, welche Spieler die Rolle des Host-Nutzers übernehmen sollen. Hosts haben besondere Rechte: Sie können Umfragen starten sowie beenden und geben die Zugangsdaten sicher an alle Teamkollegen weiter.</string>
     <string name="register_team_email_label">E-Mail für Kennwörter</string>
     <string name="register_team_continue">Registrierung abschließen</string>
+    <string name="register_team_to_login">Zum Login</string>
     <string name="register_team_registration_done">Registrierung abgeschlossen. Die Kennwörter wurden per E-Mail versendet.</string>
     <string name="register_team_already_registered">Diese Mannschaft ist bereits registriert. Bitte nutze den Login.</string>
     <string name="register_team_missing_hint">Mannschaft nicht gefunden? Sende mir eine kurze Nachricht, damit ich die Suche prüfen kann.</string>
     <string name="register_team_contact_missing">Mannschaft per E-Mail melden</string>
+    <string name="register_team_missing_email_subject">Mannschaft nicht gefunden</string>
+    <string name="register_team_missing_email_body">Hallo,\n\nich kann meine Mannschaft in der Registrierung nicht finden.\n\nGesuchte Mannschaft: %1$s</string>
     <string name="register_team_back">Zurück</string>
 
     <!-- Home -->

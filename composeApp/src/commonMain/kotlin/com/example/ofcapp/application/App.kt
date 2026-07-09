@@ -199,6 +199,10 @@ private fun AppMainContent(
                                     loginViewModel.onEvent(LoginEvent.SelectClub(clubKey))
                                     authEntryScreen = AuthEntryScreen.LOGIN
                                 },
+                                onLoginClick = {
+                                    loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
+                                    authEntryScreen = AuthEntryScreen.LOGIN
+                                },
                             )
                         }
                         AuthEntryScreen.LOGIN -> {
