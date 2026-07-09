@@ -3,18 +3,20 @@ package com.example.ofcapp.presentation.login.register
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -31,6 +33,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +45,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -54,6 +58,10 @@ import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.login_club_search_loading
 import ofcapp.composeapp.generated.resources.register_team_back
 import ofcapp.composeapp.generated.resources.register_team_continue
+import ofcapp.composeapp.generated.resources.register_team_email_label
+import ofcapp.composeapp.generated.resources.register_team_hosts_title
+import ofcapp.composeapp.generated.resources.register_team_players_loading
+import ofcapp.composeapp.generated.resources.register_team_registration_done
 import ofcapp.composeapp.generated.resources.register_team_search_label
 import ofcapp.composeapp.generated.resources.register_team_title
 import org.jetbrains.compose.resources.stringResource
@@ -71,21 +79,27 @@ fun RegisterTeamScreen(
     val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
 
+    LaunchedEffect(state.isRegistrationComplete) {
+        if (state.isRegistrationComplete) {
+            state.selectedClub?.let { club -> onTeamRegistered(club.key) }
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(
                 horizontal = DimensionsImplementation.spacing.spacingM,
                 vertical = DimensionsImplementation.spacing.spacing3XL,
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top)
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
     ) {
         Text(
             text = stringResource(Res.string.register_team_title),
-            style = AppTextStyles.headlineMediumBold()
+            style = AppTextStyles.headlineMediumBold(),
         )
-
 
         ExposedDropdownMenuBox(
             expanded = expanded,
@@ -217,12 +231,81 @@ fun RegisterTeamScreen(
             }
         }
 
+        if (state.isPlayersLoading) {
+            CircularProgressIndicator()
+            Text(
+                text = stringResource(Res.string.register_team_players_loading),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (state.players.isNotEmpty()) {
+            Text(
+                text = stringResource(Res.string.register_team_hosts_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+            ) {
+                state.players.forEach { playerName ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Checkbox(
+                            checked = playerName in state.selectedHostPlayers,
+                            onCheckedChange = { viewModel.onEvent(RegisterTeamScreenEvent.ToggleHostPlayer(playerName)) },
+                        )
+                        Text(
+                            text = playerName,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+            }
+
+            OutlinedTextField(
+                value = state.email,
+                onValueChange = { viewModel.onEvent(RegisterTeamScreenEvent.UpdateEmail(it)) },
+                label = { Text(stringResource(Res.string.register_team_email_label)) },
+                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Email),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedLabelColor = AppColors.PrimaryDarkColor,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        state.registrationError?.let { message ->
+            Text(
+                text = message,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            println("Error Nachricht: $message")
+        }
+
+        if (state.isRegistrationComplete) {
+            Text(
+                text = stringResource(Res.string.register_team_registration_done),
+                color = AppColors.PrimaryDarkColor,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
         PrimaryButton(
             text = stringResource(Res.string.register_team_continue),
-            enabled = state.canContinue,
-            onClick = {
-                state.selectedClub?.let { club -> onTeamRegistered(club.key) }
-            },
+            enabled = state.canSubmitRegistration,
+            onClick = { viewModel.onEvent(RegisterTeamScreenEvent.SubmitRegistration) },
             modifier = Modifier.fillMaxWidth(),
         )
         SecondaryButton(

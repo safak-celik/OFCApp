@@ -20,6 +20,7 @@ import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
+import com.example.ofcapp.presentation.login.register.TeamRegistrationRepository
 import com.example.ofcapp.presentation.onboarding.AppTourViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
@@ -87,6 +88,7 @@ val appModule: Module =
         single<DomainPotdRepositoryContract> { DomainPotdRepository() }
         single<DomainFeedbackRepositoryContract> { DomainFeedbackRepository() }
         single<DataClubStatsRepository> { EaClubStatsRepository() }
+        single { TeamRegistrationRepository() }
         single<DomainClubStatsRepositoryContract> {
             DomainClubStatsRepository(
                 repository = get<DataClubStatsRepository>(),
@@ -145,7 +147,12 @@ val appModule: Module =
                 loadDynamicClubConfigUseCase = get<DomainLoadDynamicClubConfigUseCase>(),
             )
         }
-        factory { RegisterTeamScreenViewModel(clubStatsRepository = get()) }
+        factory {
+            RegisterTeamScreenViewModel(
+                clubStatsRepository = get(),
+                teamRegistrationRepository = get(),
+            )
+        }
         factory {
             TeamCalendarScreenViewModel(
                 restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),

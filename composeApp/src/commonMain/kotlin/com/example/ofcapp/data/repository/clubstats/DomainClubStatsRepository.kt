@@ -18,6 +18,8 @@ class DomainClubStatsRepository(private val repository: com.example.ofcapp.data.
 
     override suspend fun loadPlayerNames(): Result<List<String>> = repository.loadPlayerNames()
 
+    override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = repository.loadPlayerNames(club)
+
     override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = repository.loadPlayerStats(playerName)
 }
 

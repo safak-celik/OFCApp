@@ -24,6 +24,8 @@ interface ClubStatsRepository {
 
     suspend fun loadPlayerNames(): Result<List<String>>
 
+    suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>>
+
     suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats>
 }
 
@@ -149,7 +151,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
     }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
-        val membersPayload = loadMembersStatsPayload()
+        val membersPayload = loadMembersStatsPayload(club)
         if (membersPayload == null) {
             emptyList()
         } else {
@@ -159,14 +161,25 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         }
     }
 
-    private suspend fun loadMembersStatsPayload(): String? {
+    override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = runCatching {
+        val membersPayload = loadMembersStatsPayload(club)
+        if (membersPayload == null) {
+            emptyList()
+        } else {
+            ClubStatsParser
+                .parseMemberNames(membersPayload)
+                .distinct()
+        }
+    }
+
+    private suspend fun loadMembersStatsPayload(targetClub: ClubDefinition = club): String? {
         val membersResponse =
             httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
                 url {
-                    parameters.append("platform", club.platform)
-                    parameters.append("clubId", club.eaClubId)
+                    parameters.append("platform", targetClub.platform)
+                    parameters.append("clubId", targetClub.eaClubId)
                 }
-                applyEaHeaders()
+                applyEaHeaders(targetClub)
             }
 
         return if (!membersResponse.status.isSuccess()) {
@@ -225,12 +238,12 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
     }
 
-    private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders() {
+    private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders(targetClub: ClubDefinition = club) {
         accept(ContentType.Application.Json)
         header(HttpHeaders.UserAgent, "Mozilla/5.0 (OFCApp)")
         header(
             HttpHeaders.Referrer,
-            "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${club.eaClubId}&platform=${club.platform}",
+            "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${targetClub.eaClubId}&platform=${targetClub.platform}",
         )
         header(HttpHeaders.Origin, "https://www.ea.com")
         header(HttpHeaders.AcceptLanguage, "de-DE,de;q=0.9,en;q=0.8")

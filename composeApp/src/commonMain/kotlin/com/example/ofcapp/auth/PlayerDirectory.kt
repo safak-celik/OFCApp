@@ -56,6 +56,25 @@ object PlayerDirectory {
         notifyRosterChanged()
     }
 
+    fun registerHostPlayersForClub(
+        clubKey: String,
+        players: List<String>,
+    ) {
+        val normalizedClubKey = clubKey.trim().lowercase()
+        if (normalizedClubKey.isEmpty()) return
+
+        val normalizedPlayers =
+            players
+                .asSequence()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .toSet()
+        if (normalizedPlayers.isEmpty()) return
+
+        runtimeHostPlayersByClub[normalizedClubKey] = normalizedPlayers
+        notifyRosterChanged()
+    }
+
     /**
      * Setzt manuelle Passwort-Overrides aus Firebase: key=clubKey, value=(playerName -> password).
      */

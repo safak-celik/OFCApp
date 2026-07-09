@@ -1,6 +1,8 @@
 const admin = require("firebase-admin");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { onRequest } = require("firebase-functions/v2/https");
 const { logger } = require("firebase-functions");
+const nodemailer = require("nodemailer");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -39,6 +41,9 @@ function shouldSendAvailabilityNotification(beforeData, afterData) {
 }
 
 const AVAILABILITY_TIME_ZONE = "Europe/Berlin";
+const PASSWORD_MODULO = 1000000;
+const CLUBS_PARAM_KEY = "clubs_catalog_json";
+const HOSTS_PARAM_KEY = "club_hosts_json";
 
 function dateLabelInBerlin(epochMillis) {
   const parts = new Intl.DateTimeFormat("de-DE", {
@@ -150,6 +155,198 @@ function normalizeTeamEventType(typeValue) {
       return "Event";
   }
 }
+
+function normalizePlayerName(name) {
+  return String(name || "").trim().toLowerCase().replace(/\s+/g, "");
+}
+
+function generatePasswordFor(playerName) {
+  const normalizedName = normalizePlayerName(playerName);
+  let raw = 7;
+  for (const char of normalizedName) {
+    raw = ((raw * 31) + char.codePointAt(0)) & 0x7fffffff;
+  }
+  return String(raw % PASSWORD_MODULO).padStart(6, "0");
+}
+
+function parseJsonValue(rawValue, fallback) {
+  if (!rawValue || typeof rawValue !== "string") {
+    return fallback;
+  }
+
+  try {
+    return JSON.parse(rawValue);
+  } catch (error) {
+    logger.warn("Remote Config JSON could not be parsed", { error: error.message });
+    return fallback;
+  }
+}
+
+function getRemoteConfigParameterValue(parameter) {
+  const defaultValue = parameter?.defaultValue?.value;
+  return typeof defaultValue === "string" ? defaultValue : "";
+}
+
+function normalizeStringArray(value) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return [...new Set(value.map((item) => String(item || "").trim()).filter(Boolean))];
+}
+
+function validateRegistrationPayload(payload) {
+  const club = payload?.club || {};
+  const normalizedClub = {
+    key: String(club.key || "").trim(),
+    eaClubId: String(club.eaClubId || "").trim(),
+    platform: String(club.platform || "").trim(),
+    displayName: String(club.displayName || "").trim(),
+  };
+  const players = normalizeStringArray(payload?.players);
+  const hostPlayers = normalizeStringArray(payload?.hostPlayers);
+  const email = String(payload?.email || "").trim();
+
+  if (!normalizedClub.key || !normalizedClub.eaClubId || !normalizedClub.platform || !normalizedClub.displayName) {
+    throw new Error("Mannschaftsdaten sind unvollstaendig.");
+  }
+  if (players.length === 0) {
+    throw new Error("Spielerliste darf nicht leer sein.");
+  }
+  if (hostPlayers.length === 0) {
+    throw new Error("Mindestens ein Host-Nutzer muss gewaehlt werden.");
+  }
+  if (!hostPlayers.every((host) => players.includes(host))) {
+    throw new Error("Host-Nutzer muessen Teil der Spielerliste sein.");
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error("Bitte eine gueltige E-Mail-Adresse angeben.");
+  }
+
+  return { club: normalizedClub, players, hostPlayers, email };
+}
+
+async function updateRegistrationRemoteConfig({ club, hostPlayers }) {
+  const remoteConfig = admin.remoteConfig();
+  const template = await remoteConfig.getTemplate();
+  const parameters = template.parameters || {};
+
+  const clubsConfig = parseJsonValue(getRemoteConfigParameterValue(parameters[CLUBS_PARAM_KEY]), { clubs: [] });
+  const hostsConfig = parseJsonValue(getRemoteConfigParameterValue(parameters[HOSTS_PARAM_KEY]), { hosts: {} });
+
+  const clubs = Array.isArray(clubsConfig.clubs) ? clubsConfig.clubs : [];
+  const clubsByKey = new Map();
+  for (const existingClub of clubs) {
+    const key = String(existingClub?.key || "").trim();
+    if (!key) {
+      continue;
+    }
+    clubsByKey.set(key, {
+      key,
+      eaClubId: String(existingClub?.eaClubId || "").trim(),
+      platform: String(existingClub?.platform || "").trim(),
+      displayName: String(existingClub?.displayName || "").trim(),
+    });
+  }
+  clubsByKey.set(club.key, club);
+
+  const hosts = hostsConfig.hosts && typeof hostsConfig.hosts === "object" ? hostsConfig.hosts : {};
+  hosts[club.key] = hostPlayers;
+
+  template.parameters = {
+    ...parameters,
+    [CLUBS_PARAM_KEY]: {
+      ...parameters[CLUBS_PARAM_KEY],
+      defaultValue: {
+        value: JSON.stringify({
+          clubs: [...clubsByKey.values()].sort((a, b) => a.displayName.localeCompare(b.displayName, "de")),
+        }),
+      },
+    },
+    [HOSTS_PARAM_KEY]: {
+      ...parameters[HOSTS_PARAM_KEY],
+      defaultValue: {
+        value: JSON.stringify({ hosts }),
+      },
+    },
+  };
+
+  await remoteConfig.publishTemplate(template);
+}
+
+function createMailTransporter() {
+  const host = process.env.SMTP_HOST;
+  const port = Number(process.env.SMTP_PORT || "587");
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+
+  if (!host || !user || !pass) {
+    throw new Error("SMTP ist nicht konfiguriert. Bitte SMTP_HOST, SMTP_PORT, SMTP_USER und SMTP_PASS setzen.");
+  }
+
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    auth: { user, pass },
+  });
+}
+
+async function sendHostPasswordsEmail({ club, hostPlayers, email }, transporter) {
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
+  const passwordLines = hostPlayers
+    .map((playerName) => `- ${playerName}: ${generatePasswordFor(playerName)}`)
+    .join("\n");
+  const text = [
+    `Dein Team "${club.displayName}" wurde registriert.`,
+    "",
+    "Host-Kennwoerter:",
+    passwordLines,
+    "",
+    "Die Kennwoerter wurden automatisch generiert.",
+  ].join("\n");
+
+  await transporter.sendMail({
+    from,
+    to: email,
+    subject: `Host-Kennwoerter fuer ${club.displayName}`,
+    text,
+  });
+}
+
+exports.registerTeam = onRequest(async (request, response) => {
+  response.set("Access-Control-Allow-Origin", "*");
+  response.set("Access-Control-Allow-Headers", "Content-Type");
+  response.set("Access-Control-Allow-Methods", "POST, OPTIONS");
+
+  if (request.method === "OPTIONS") {
+    response.status(204).send("");
+    return;
+  }
+
+  if (request.method !== "POST") {
+    response.status(405).json({ success: false, message: "Method not allowed." });
+    return;
+  }
+
+  try {
+    const payload = typeof request.body === "string" ? JSON.parse(request.body) : request.body;
+    const registration = validateRegistrationPayload(payload);
+    const mailTransporter = createMailTransporter();
+
+    await updateRegistrationRemoteConfig(registration);
+    await sendHostPasswordsEmail(registration, mailTransporter);
+
+    response.json({ success: true, emailSent: true });
+  } catch (error) {
+    logger.error("Team registration failed", { error: error.message });
+    response.status(400).json({
+      success: false,
+      emailSent: false,
+      message: error.message || "Team-Registrierung fehlgeschlagen.",
+    });
+  }
+});
 
 function buildTeamEventDateLabel(data) {
   const year = Number(data?.year);

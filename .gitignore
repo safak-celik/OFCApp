@@ -30,3 +30,5 @@ local/dev-club-rosters/
 # Local secrets / service account keys
 keys/
 *.service-account.json
+functions/.env
+functions/.env.*

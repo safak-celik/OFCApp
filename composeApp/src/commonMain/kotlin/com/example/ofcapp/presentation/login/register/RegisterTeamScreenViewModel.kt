@@ -1,7 +1,9 @@
 package com.example.ofcapp.presentation.login.register
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import kotlinx.coroutines.Job
@@ -11,6 +13,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class RegisterTeamScreenViewModel(
     private val clubStatsRepository: ClubStatsRepository,
+    private val teamRegistrationRepository: TeamRegistrationRepository,
     initialState: RegisterTeamScreenViewState = RegisterTeamScreenViewState.empty(),
 ) : BaseViewModel<RegisterTeamScreenViewState, RegisterTeamScreenEvent>(initialState = initialState) {
     private var teamSearchJob: Job? = null
@@ -19,6 +22,9 @@ class RegisterTeamScreenViewModel(
         when (event) {
             is RegisterTeamScreenEvent.UpdateTeamSearchQuery -> updateTeamSearchQuery(event.value)
             is RegisterTeamScreenEvent.SelectTeam -> selectTeam(event.clubKey)
+            is RegisterTeamScreenEvent.ToggleHostPlayer -> toggleHostPlayer(event.playerName)
+            is RegisterTeamScreenEvent.UpdateEmail -> updateState { copy(email = event.value, registrationError = null) }
+            RegisterTeamScreenEvent.SubmitRegistration -> submitRegistration()
         }
     }
 
@@ -32,7 +38,10 @@ class RegisterTeamScreenViewModel(
             copy(
                 teamSearchQuery = value,
                 selectedClubKey = if (shouldClearSelection) "" else selectedClubKey,
+                players = if (shouldClearSelection) emptyList() else players,
+                selectedHostPlayers = if (shouldClearSelection) emptySet() else selectedHostPlayers,
                 searchError = null,
+                registrationError = null,
             )
         }
 
@@ -46,9 +55,102 @@ class RegisterTeamScreenViewModel(
             copy(
                 selectedClubKey = selectedClub.key,
                 teamSearchQuery = selectedClub.displayName,
+                players = emptyList(),
+                selectedHostPlayers = emptySet(),
                 isTeamsLoading = false,
+                isPlayersLoading = true,
                 searchError = null,
+                registrationError = null,
             )
+        }
+        loadPlayersForSelectedTeam(selectedClub)
+    }
+
+    private fun loadPlayersForSelectedTeam(club: com.example.ofcapp.config.ClubDefinition) {
+        viewModelScope.launch {
+            clubStatsRepository.loadPlayerNames(club)
+                .onSuccess { loadedPlayers ->
+                    if (state.selectedClubKey != club.key) return@onSuccess
+
+                    PlayerDirectory.syncPlayersFromServer(club.key, loadedPlayers)
+                    updateState {
+                        copy(
+                            players = loadedPlayers.sortedBy { it.trim().lowercase() },
+                            isPlayersLoading = false,
+                            registrationError =
+                            if (loadedPlayers.isEmpty()) {
+                                "Für diese Mannschaft konnte keine Spielerliste geladen werden."
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    if (state.selectedClubKey != club.key) return@onFailure
+
+                    updateState {
+                        copy(
+                            players = emptyList(),
+                            selectedHostPlayers = emptySet(),
+                            isPlayersLoading = false,
+                            registrationError = throwable.message ?: "Spielerliste konnte nicht geladen werden.",
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun toggleHostPlayer(playerName: String) {
+        updateState {
+            val updatedHosts =
+                if (playerName in selectedHostPlayers) {
+                    selectedHostPlayers - playerName
+                } else {
+                    selectedHostPlayers + playerName
+                }
+            copy(selectedHostPlayers = updatedHosts, registrationError = null)
+        }
+    }
+
+    private fun submitRegistration() {
+        val selectedClub = state.selectedClub
+        if (selectedClub == null || !state.canSubmitRegistration) {
+            updateState { copy(registrationError = "Bitte Mannschaft, Host-Nutzer und E-Mail vollständig angeben.") }
+            return
+        }
+
+        updateState { copy(isRegistering = true, registrationError = null) }
+
+        viewModelScope.launch {
+            teamRegistrationRepository.registerTeam(
+                club = selectedClub,
+                players = state.players,
+                hostPlayers = state.selectedHostPlayers,
+                email = state.email,
+            )
+                .onSuccess {
+                    ActiveClub.setCurrent(selectedClub)
+                    PlayerDirectory.registerHostPlayersForClub(
+                        clubKey = selectedClub.key,
+                        players = state.selectedHostPlayers.toList(),
+                    )
+                    updateState {
+                        copy(
+                            isRegistering = false,
+                            isRegistrationComplete = true,
+                            registrationError = null,
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    updateState {
+                        copy(
+                            isRegistering = false,
+                            registrationError = throwable.message ?: "Team-Registrierung fehlgeschlagen.",
+                        )
+                    }
+                }
         }
     }
 
@@ -61,8 +163,12 @@ class RegisterTeamScreenViewModel(
                 copy(
                     clubs = emptyList(),
                     selectedClubKey = "",
+                    players = emptyList(),
+                    selectedHostPlayers = emptySet(),
                     isTeamsLoading = false,
+                    isPlayersLoading = false,
                     searchError = null,
+                    registrationError = null,
                 )
             }
             return
@@ -83,6 +189,7 @@ class RegisterTeamScreenViewModel(
                                 clubs = registeredClubs,
                                 selectedClubKey = selectedClubKey.takeIf { key -> registeredClubs.any { it.key == key } }.orEmpty(),
                                 isTeamsLoading = false,
+                                registrationError = null,
                                 searchError =
                                 if (registeredClubs.isEmpty()) {
                                     "Keine Mannschaft in EA gefunden."
@@ -99,7 +206,10 @@ class RegisterTeamScreenViewModel(
                             copy(
                                 clubs = emptyList(),
                                 selectedClubKey = "",
+                                players = emptyList(),
+                                selectedHostPlayers = emptySet(),
                                 isTeamsLoading = false,
+                                isPlayersLoading = false,
                                 searchError = throwable.message ?: "EA-Mannschaftssuche fehlgeschlagen.",
                             )
                         }

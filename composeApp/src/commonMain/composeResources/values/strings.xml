@@ -37,7 +37,11 @@
     <string name="login_welcome_existing_team">Team bereits registriert</string>
     <string name="register_team_title">Team registrieren</string>
     <string name="register_team_search_label">Mannschaft suchen</string>
-    <string name="register_team_continue">Mit diesem Team fortfahren</string>
+    <string name="register_team_players_loading">Lade Spielerliste...</string>
+    <string name="register_team_hosts_title">Host-Nutzer auswählen</string>
+    <string name="register_team_email_label">E-Mail für Kennwörter</string>
+    <string name="register_team_continue">Registrierung abschließen</string>
+    <string name="register_team_registration_done">Registrierung abgeschlossen. Die Kennwörter wurden per E-Mail versendet.</string>
     <string name="register_team_back">Zurück</string>
 
     <!-- Home -->
