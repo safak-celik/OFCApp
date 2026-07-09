@@ -37,12 +37,16 @@
     <string name="login_welcome_register_team">Team registrieren</string>
     <string name="login_welcome_existing_team">Team bereits registriert</string>
     <string name="register_team_title">Team registrieren</string>
+    <string name="register_team_step_team_title">Mannschaft auswählen</string>
     <string name="register_team_description">Hier kannst du nach deinem Team suchen und für die Club Team Rating App registrieren.</string>
     <string name="register_team_search_label">Mannschaft suchen</string>
     <string name="register_team_players_loading">Lade Spielerliste...</string>
     <string name="register_team_hosts_title">Host-Nutzer auswählen</string>
     <string name="register_team_hosts_description">Bestimme im nächsten Schritt, welche Spieler die Rolle des Host-Nutzers übernehmen sollen. Hosts haben besondere Rechte: Sie können Umfragen starten sowie beenden und geben die Zugangsdaten sicher an alle Teamkollegen weiter.</string>
-    <string name="register_team_email_label">E-Mail für Kennwörter</string>
+    <string name="register_team_step_email_title">E-Mail eingeben</string>
+    <string name="register_team_email_description">Gib deine E-Mail-Adresse an. Du erhältst per E-Mail die Kennwörter für die Host-Nutzer und kannst dich anschließend mit diesen Daten einloggen.</string>
+    <string name="register_team_email_label">Deine E-Mail</string>
+    <string name="register_team_step_label">Schritt %1$d</string>
     <string name="register_team_continue">Registrierung abschließen</string>
     <string name="register_team_to_login">Zum Login</string>
     <string name="register_team_registration_done">Registrierung abgeschlossen. Die Kennwörter wurden per E-Mail versendet.</string>

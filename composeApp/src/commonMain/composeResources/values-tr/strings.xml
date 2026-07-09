@@ -39,7 +39,7 @@
     <string name="register_team_search_label">Takım ara</string>
     <string name="register_team_players_loading">Oyuncu listesi yükleniyor...</string>
     <string name="register_team_hosts_title">Host kullanıcıları seç</string>
-    <string name="register_team_email_label">Şifreler için e-posta</string>
+    <string name="register_team_email_label">Senin e-posta</string>
     <string name="register_team_continue">Kaydı tamamla</string>
     <string name="register_team_registration_done">Kayıt tamamlandı. Şifreler e-posta ile gönderildi.</string>
     <string name="register_team_already_registered">Bu takım zaten kayıtlı. Lütfen giriş ekranını kullan.</string>

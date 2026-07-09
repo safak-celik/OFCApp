@@ -39,7 +39,7 @@
     <string name="register_team_search_label">Search team</string>
     <string name="register_team_players_loading">Loading player list...</string>
     <string name="register_team_hosts_title">Select host users</string>
-    <string name="register_team_email_label">Email for passwords</string>
+    <string name="register_team_email_label">Your Email</string>
     <string name="register_team_continue">Complete registration</string>
     <string name="register_team_registration_done">Registration completed. The passwords were sent by email.</string>
     <string name="register_team_already_registered">This team is already registered. Please use login.</string>

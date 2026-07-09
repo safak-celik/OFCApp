@@ -1,5 +1,9 @@
 package com.example.ofcapp.application
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -179,9 +183,9 @@ private fun AppMainContent(
             AuthEntryScaffold(
                 currentScreen = authEntryScreen,
                 onBackToWelcome = { authEntryScreen = AuthEntryScreen.WELCOME },
-            ) {
+            ) { screen ->
                 AppScreenContainer {
-                    when (authEntryScreen) {
+                    when (screen) {
                         AuthEntryScreen.WELCOME -> {
                             WelcomeScreen(
                                 onRegisterTeamClick = { authEntryScreen = AuthEntryScreen.REGISTER_TEAM },
@@ -256,7 +260,7 @@ private enum class AuthEntryScreen {
 private fun AuthEntryScaffold(
     currentScreen: AuthEntryScreen,
     onBackToWelcome: () -> Unit,
-    content: @Composable () -> Unit,
+    content: @Composable (AuthEntryScreen) -> Unit,
 ) {
     val title =
         when (currentScreen) {
@@ -285,7 +289,20 @@ private fun AuthEntryScaffold(
         },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            content()
+            AnimatedContent(
+                targetState = currentScreen,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    if (targetState.ordinal > initialState.ordinal) {
+                        slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
+                    } else {
+                        slideInHorizontally { -it } togetherWith slideOutHorizontally { it }
+                    }
+                },
+                label = "AuthEntryScreenTransition",
+            ) { targetScreen ->
+                content(targetScreen)
+            }
         }
     }
 }

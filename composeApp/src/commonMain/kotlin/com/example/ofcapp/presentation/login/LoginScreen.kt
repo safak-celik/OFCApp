@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,7 +32,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -100,8 +98,8 @@ fun LoginScreen(
     val isClubSelected = state.selectedClubKey.isNotBlank()
     val selectedPlayerIsHost =
         state.selectedPlayer.isNotBlank() &&
-            state.selectedClubKey.isNotBlank() &&
-            PlayerDirectory.isHost(state.selectedPlayer, state.selectedClubKey)
+                state.selectedClubKey.isNotBlank() &&
+                PlayerDirectory.isHost(state.selectedPlayer, state.selectedClubKey)
     val hostContacts =
         if (state.selectedClubKey.isNotBlank()) {
             PlayerDirectory.hostContactsForClub(state.selectedClubKey)
@@ -110,10 +108,10 @@ fun LoginScreen(
         }
     val shouldShowHostContactHint =
         isClubSelected &&
-            state.selectedPlayer.isNotBlank() &&
-            !state.isPlayersLoading &&
-            !selectedPlayerIsHost &&
-            hostContacts.isNotEmpty()
+                state.selectedPlayer.isNotBlank() &&
+                !state.isPlayersLoading &&
+                !selectedPlayerIsHost &&
+                hostContacts.isNotEmpty()
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { viewModel.onEvent(LoginEvent.ConsumeError) }
@@ -126,319 +124,25 @@ fun LoginScreen(
         }
     }
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Top,
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top,
+    ) {
+        ExposedDropdownMenuBox(
+            expanded = clubExpanded,
+            onExpandedChange = { shouldExpand ->
+                clubExpanded = shouldExpand
+            },
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            ExposedDropdownMenuBox(
-                expanded = clubExpanded,
-                onExpandedChange = { shouldExpand ->
-                    clubExpanded = shouldExpand
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                OutlinedTextField(
-                    value = state.clubSearchQuery,
-                    onValueChange = {
-                        viewModel.onEvent(LoginEvent.UpdateClubSearchQuery(it))
-                        clubExpanded = true
-                    },
-                    label = { Text(stringResource(Res.string.login_club_label)) },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = AppColors.PrimaryDarkColor,
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedLabelColor = AppColors.PrimaryDarkColor,
-                    ),
-                    trailingIcon = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (state.clubSearchQuery.isNotEmpty()) {
-                                IconButton(
-                                    onClick = { viewModel.onEvent(LoginEvent.UpdateClubSearchQuery("")) },
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Close,
-                                        contentDescription = stringResource(Res.string.common_clear_text),
-                                    )
-                                }
-                            }
-                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = clubExpanded)
-                        }
-                    },
-                    modifier = Modifier
-                        .menuAnchor(
-                            type = ExposedDropdownMenuAnchorType.PrimaryEditable,
-                            enabled = true,
-                        )
-                        .onGloballyPositioned { coordinates ->
-                            clubDropdownAnchorWidthPx = coordinates.size.width
-                        }
-                        .fillMaxWidth(),
-                )
-
-                DropdownMenu(
-                    expanded = clubExpanded,
-                    onDismissRequest = { clubExpanded = false },
-                    properties = PopupProperties(focusable = false),
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(12.dp),
-                    tonalElevation = DimensionsImplementation.spacing.spacing3XS,
-                    shadowElevation = DimensionsImplementation.spacing.spacingXXS,
-                    modifier = Modifier
-                        .heightIn(max = 300.dp)
-                        .then(
-                            if (clubDropdownAnchorWidthPx > 0) {
-                                Modifier.width(with(density) { clubDropdownAnchorWidthPx.toDp() })
-                            } else {
-                                Modifier
-                            },
-                        ),
-                ) {
-                    state.filteredClubs.forEachIndexed { index, club ->
-                        val isSelected = club.key == state.selectedClubKey
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = club.displayName,
-                                    color = if (isSelected) AppColors.PrimaryDarkColor else MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
-                                )
-                            },
-                            trailingIcon = {
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Default.Check,
-                                        contentDescription = null,
-                                        tint = AppColors.PrimaryDarkColor,
-                                    )
-                                }
-                            },
-                            colors = MenuDefaults.itemColors(
-                                textColor = MaterialTheme.colorScheme.onSurface,
-                                trailingIconColor = MaterialTheme.colorScheme.primary,
-                            ),
-                            onClick = {
-                                viewModel.onEvent(LoginEvent.SelectClub(club.key))
-                                clubExpanded = false
-                                focusManager.clearFocus()
-                            },
-                        )
-                        if (index < state.filteredClubs.lastIndex) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-
-            if (state.isPlayersLoading) {
-                LoginDataLoadingAnimation(modifier = Modifier.fillMaxWidth())
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-            }
-
-            ExposedDropdownMenuBox(
-                expanded = expanded,
-                onExpandedChange = { shouldExpand ->
-                    if (isClubSelected && !state.isPlayersLoading) {
-                        expanded = shouldExpand
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                OutlinedTextField(
-                    value = state.playerSearchQuery,
-                    onValueChange = {
-                        viewModel.onEvent(LoginEvent.UpdatePlayerSearchQuery(it))
-                        if (isClubSelected && !state.isPlayersLoading) {
-                            expanded = true
-                        }
-                    },
-                    enabled = isClubSelected && !state.isPlayersLoading,
-                    label = { Text(stringResource(Res.string.login_user_label)) },
-                    trailingIcon = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (state.playerSearchQuery.isNotEmpty()) {
-                                IconButton(
-                                    onClick = { viewModel.onEvent(LoginEvent.UpdatePlayerSearchQuery("")) },
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Close,
-                                        contentDescription = stringResource(Res.string.common_clear_text),
-                                    )
-                                }
-                            }
-                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-                        }
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = AppColors.PrimaryDarkColor,
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedLabelColor = AppColors.PrimaryDarkColor,
-                    ),
-                    modifier = Modifier
-                        .menuAnchor(
-                            type = ExposedDropdownMenuAnchorType.PrimaryEditable,
-                            enabled = isClubSelected && !state.isPlayersLoading,
-                        )
-                        .onGloballyPositioned { coordinates ->
-                            dropdownAnchorWidthPx = coordinates.size.width
-                        }
-                        .fillMaxWidth(),
-                )
-
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false },
-                    properties = PopupProperties(focusable = false),
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    shape = RoundedCornerShape(12.dp),
-                    tonalElevation = DimensionsImplementation.spacing.spacing3XS,
-                    shadowElevation = DimensionsImplementation.spacing.spacingXXS,
-                    modifier = Modifier
-                        .heightIn(max = 350.dp)
-                        .then(
-                            if (dropdownAnchorWidthPx > 0) {
-                                Modifier.width(with(density) { dropdownAnchorWidthPx.toDp() })
-                            } else {
-                                Modifier
-                            },
-                        ),
-                ) {
-                    state.filteredPlayers.forEachIndexed { index, player ->
-                        val isSelected = player == state.selectedPlayer
-                        DropdownMenuItem(
-                            text = {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = player,
-                                        color = if (isSelected) AppColors.PrimaryDarkColor else MaterialTheme.colorScheme.onSurface,
-                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                        fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
-                                    )
-                                }
-                            },
-                            trailingIcon = {
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Default.Check,
-                                        contentDescription = null,
-                                        tint = AppColors.PrimaryDarkColor,
-                                    )
-                                }
-                            },
-                            colors = MenuDefaults.itemColors(
-                                textColor = MaterialTheme.colorScheme.onSurface,
-                                trailingIconColor = MaterialTheme.colorScheme.primary,
-                            ),
-                            onClick = {
-                                viewModel.onEvent(LoginEvent.SelectPlayer(player))
-                                expanded = false
-                                focusManager.clearFocus()
-                            },
-                        )
-                        if (index < state.filteredPlayers.lastIndex) {
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                        }
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-
-            if (shouldShowHostContactHint) {
-                val hostSeparator = stringResource(Res.string.login_host_names_separator)
-                val hostNames = hostContacts.joinToString(" $hostSeparator ")
-                val localizedHint = stringResource(Res.string.login_non_host_contact_hint, hostNames)
-                val hostNamesStartIndex = localizedHint.indexOf(hostNames)
-                val hintText =
-                    buildAnnotatedString {
-                        if (hostNamesStartIndex >= 0) {
-                            append(localizedHint.substring(0, hostNamesStartIndex))
-                            withStyle(
-                                SpanStyle(
-                                    textDecoration = TextDecoration.Underline,
-                                    fontWeight = FontWeight.SemiBold,
-                                ),
-                            ) {
-                                append(hostNames)
-                            }
-                            append(localizedHint.substring(hostNamesStartIndex + hostNames.length))
-                        } else {
-                            append(localizedHint)
-                        }
-                    }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = null,
-                        tint = AppColors.ErrorColor,
-                    )
-                    Text(
-                        text = hintText,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = AppColors.ErrorColor,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-            }
-
             OutlinedTextField(
-                value = state.passwordInput,
-                onValueChange = { viewModel.onEvent(LoginEvent.UpdatePassword(it)) },
-                label = { Text(stringResource(Res.string.login_password_label)) },
-                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
-                visualTransformation = if (passwordVisible ||
-                    state.passwordInput.isEmpty()
-                ) {
-                    VisualTransformation.None
-                } else {
-                    PasswordVisualTransformation()
+                value = state.clubSearchQuery,
+                onValueChange = {
+                    viewModel.onEvent(LoginEvent.UpdateClubSearchQuery(it))
+                    clubExpanded = true
                 },
-                trailingIcon = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (state.passwordInput.isNotEmpty()) {
-                            IconButton(
-                                onClick = { viewModel.onEvent(LoginEvent.UpdatePassword("")) },
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(Res.string.common_clear_text),
-                                )
-                            }
-                        }
-                        IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(
-                                imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                contentDescription =
-                                stringResource(
-                                    if (passwordVisible) {
-                                        Res.string.login_password_hide
-                                    } else {
-                                        Res.string.login_password_show
-                                    },
-                                ),
-                            )
-                        }
-                    }
-                },
-                singleLine = true,
-                enabled = isClubSelected && !state.isLockedOut && !state.isPlayersLoading,
+                label = { Text(stringResource(Res.string.login_club_label)) },
                 shape = RoundedCornerShape(12.dp),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = AppColors.PrimaryDarkColor,
@@ -446,34 +150,325 @@ fun LoginScreen(
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                     focusedLabelColor = AppColors.PrimaryDarkColor,
                 ),
-                modifier = Modifier.fillMaxWidth(),
+                trailingIcon = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (state.clubSearchQuery.isNotEmpty()) {
+                            IconButton(
+                                onClick = { viewModel.onEvent(LoginEvent.UpdateClubSearchQuery("")) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(Res.string.common_clear_text),
+                                )
+                            }
+                        }
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = clubExpanded)
+                    }
+                },
+                modifier = Modifier
+                    .menuAnchor(
+                        type = ExposedDropdownMenuAnchorType.PrimaryEditable,
+                        enabled = true,
+                    )
+                    .onGloballyPositioned { coordinates ->
+                        clubDropdownAnchorWidthPx = coordinates.size.width
+                    }
+                    .fillMaxWidth(),
             )
 
-            if (state.isLockedOut) {
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+            DropdownMenu(
+                expanded = clubExpanded,
+                onDismissRequest = { clubExpanded = false },
+                properties = PopupProperties(focusable = false),
+                containerColor = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(12.dp),
+                tonalElevation = DimensionsImplementation.spacing.spacing3XS,
+                shadowElevation = DimensionsImplementation.spacing.spacingXXS,
+                modifier = Modifier
+                    .heightIn(max = 300.dp)
+                    .then(
+                        if (clubDropdownAnchorWidthPx > 0) {
+                            Modifier.width(with(density) { clubDropdownAnchorWidthPx.toDp() })
+                        } else {
+                            Modifier
+                        },
+                    ),
+            ) {
+                state.filteredClubs.forEachIndexed { index, club ->
+                    val isSelected = club.key == state.selectedClubKey
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = club.displayName,
+                                color = if (isSelected) AppColors.PrimaryDarkColor else MaterialTheme.colorScheme.onSurface,
+                                fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
+                            )
+                        },
+                        trailingIcon = {
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = AppColors.PrimaryDarkColor,
+                                )
+                            }
+                        },
+                        colors = MenuDefaults.itemColors(
+                            textColor = MaterialTheme.colorScheme.onSurface,
+                            trailingIconColor = MaterialTheme.colorScheme.primary,
+                        ),
+                        onClick = {
+                            viewModel.onEvent(LoginEvent.SelectClub(club.key))
+                            clubExpanded = false
+                            focusManager.clearFocus()
+                        },
+                    )
+                    if (index < state.filteredClubs.lastIndex) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+
+        if (state.isPlayersLoading) {
+            LoginDataLoadingAnimation(modifier = Modifier.fillMaxWidth())
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+        }
+
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { shouldExpand ->
+                if (isClubSelected && !state.isPlayersLoading) {
+                    expanded = shouldExpand
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            OutlinedTextField(
+                value = state.playerSearchQuery,
+                onValueChange = {
+                    viewModel.onEvent(LoginEvent.UpdatePlayerSearchQuery(it))
+                    if (isClubSelected && !state.isPlayersLoading) {
+                        expanded = true
+                    }
+                },
+                enabled = isClubSelected && !state.isPlayersLoading,
+                label = { Text(stringResource(Res.string.login_user_label)) },
+                trailingIcon = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (state.playerSearchQuery.isNotEmpty()) {
+                            IconButton(
+                                onClick = { viewModel.onEvent(LoginEvent.UpdatePlayerSearchQuery("")) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Close,
+                                    contentDescription = stringResource(Res.string.common_clear_text),
+                                )
+                            }
+                        }
+                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                    }
+                },
+                shape = RoundedCornerShape(12.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedLabelColor = AppColors.PrimaryDarkColor,
+                ),
+                modifier = Modifier
+                    .menuAnchor(
+                        type = ExposedDropdownMenuAnchorType.PrimaryEditable,
+                        enabled = isClubSelected && !state.isPlayersLoading,
+                    )
+                    .onGloballyPositioned { coordinates ->
+                        dropdownAnchorWidthPx = coordinates.size.width
+                    }
+                    .fillMaxWidth(),
+            )
+
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                properties = PopupProperties(focusable = false),
+                containerColor = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(12.dp),
+                tonalElevation = DimensionsImplementation.spacing.spacing3XS,
+                shadowElevation = DimensionsImplementation.spacing.spacingXXS,
+                modifier = Modifier
+                    .heightIn(max = 350.dp)
+                    .then(
+                        if (dropdownAnchorWidthPx > 0) {
+                            Modifier.width(with(density) { dropdownAnchorWidthPx.toDp() })
+                        } else {
+                            Modifier
+                        },
+                    ),
+            ) {
+                state.filteredPlayers.forEachIndexed { index, player ->
+                    val isSelected = player == state.selectedPlayer
+                    DropdownMenuItem(
+                        text = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = player,
+                                    color = if (isSelected) AppColors.PrimaryDarkColor else MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                    fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
+                                )
+                            }
+                        },
+                        trailingIcon = {
+                            if (isSelected) {
+                                Icon(
+                                    imageVector = Icons.Default.Check,
+                                    contentDescription = null,
+                                    tint = AppColors.PrimaryDarkColor,
+                                )
+                            }
+                        },
+                        colors = MenuDefaults.itemColors(
+                            textColor = MaterialTheme.colorScheme.onSurface,
+                            trailingIconColor = MaterialTheme.colorScheme.primary,
+                        ),
+                        onClick = {
+                            viewModel.onEvent(LoginEvent.SelectPlayer(player))
+                            expanded = false
+                            focusManager.clearFocus()
+                        },
+                    )
+                    if (index < state.filteredPlayers.lastIndex) {
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+
+        if (shouldShowHostContactHint) {
+            val hostSeparator = stringResource(Res.string.login_host_names_separator)
+            val hostNames = hostContacts.joinToString(" $hostSeparator ")
+            val localizedHint = stringResource(Res.string.login_non_host_contact_hint, hostNames)
+            val hostNamesStartIndex = localizedHint.indexOf(hostNames)
+            val hintText =
+                buildAnnotatedString {
+                    if (hostNamesStartIndex >= 0) {
+                        append(localizedHint.substring(0, hostNamesStartIndex))
+                        withStyle(
+                            SpanStyle(
+                                textDecoration = TextDecoration.Underline,
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                        ) {
+                            append(hostNames)
+                        }
+                        append(localizedHint.substring(hostNamesStartIndex + hostNames.length))
+                    } else {
+                        append(localizedHint)
+                    }
+                }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Info,
+                    contentDescription = null,
+                    tint = AppColors.ErrorColor,
+                )
                 Text(
-                    text = stringResource(Res.string.login_locked_seconds, state.lockoutSecondsRemaining),
+                    text = hintText,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
+                    color = AppColors.ErrorColor,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.weight(1f),
                 )
             }
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+        }
 
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+        OutlinedTextField(
+            value = state.passwordInput,
+            onValueChange = { viewModel.onEvent(LoginEvent.UpdatePassword(it)) },
+            label = { Text(stringResource(Res.string.login_password_label)) },
+            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
+            visualTransformation = if (passwordVisible ||
+                state.passwordInput.isEmpty()
+            ) {
+                VisualTransformation.None
+            } else {
+                PasswordVisualTransformation()
+            },
+            trailingIcon = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (state.passwordInput.isNotEmpty()) {
+                        IconButton(
+                            onClick = { viewModel.onEvent(LoginEvent.UpdatePassword("")) },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(Res.string.common_clear_text),
+                            )
+                        }
+                    }
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                            contentDescription =
+                                stringResource(
+                                    if (passwordVisible) {
+                                        Res.string.login_password_hide
+                                    } else {
+                                        Res.string.login_password_show
+                                    },
+                                ),
+                        )
+                    }
+                }
+            },
+            singleLine = true,
+            enabled = isClubSelected && !state.isLockedOut && !state.isPlayersLoading,
+            shape = RoundedCornerShape(12.dp),
+            colors = TextFieldDefaults.colors(
+                focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedLabelColor = AppColors.PrimaryDarkColor,
+            ),
+            modifier = Modifier.fillMaxWidth(),
+        )
 
-            if (state.isLoading && !state.isLoggedIn) {
-                CircularProgressIndicator()
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-            }
-
-            PrimaryButton(
-                text = stringResource(Res.string.login_submit),
-                onClick = {
-                    AnalyticsManager.logEvent(AuthAnalyticsEvent.LOGIN_SUBMIT_CLICKED)
-                    viewModel.onEvent(LoginEvent.SubmitLogin)
-                },
-                enabled = state.canSubmit,
-                modifier = Modifier.fillMaxWidth(),
+        if (state.isLockedOut) {
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+            Text(
+                text = stringResource(Res.string.login_locked_seconds, state.lockoutSecondsRemaining),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.error,
             )
         }
+
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+
+        if (state.isLoading && !state.isLoggedIn) {
+            CircularProgressIndicator()
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+        }
+
+        PrimaryButton(
+            text = stringResource(Res.string.login_submit),
+            onClick = {
+                AnalyticsManager.logEvent(AuthAnalyticsEvent.LOGIN_SUBMIT_CLICKED)
+                viewModel.onEvent(LoginEvent.SubmitLogin)
+            },
+            enabled = state.canSubmit,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
+
