@@ -9,7 +9,7 @@ import com.example.ofcapp.domain.usecase.poll.HasUserVotedUseCase
 import com.example.ofcapp.domain.usecase.poll.IsCurrentUserHostUseCase
 import com.example.ofcapp.domain.usecase.poll.ObservePollStateUseCase
 import com.example.ofcapp.domain.usecase.poll.SubmitRatingsUseCase
-import com.example.ofcapp.user.User
+import com.example.ofcapp.domain.model.user.User
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

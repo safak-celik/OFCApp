@@ -1,7 +1,7 @@
 package com.example.ofcapp.presentation.survey
 
 import com.example.ofcapp.base.BaseViewState
-import com.example.ofcapp.user.User
+import com.example.ofcapp.domain.model.user.User
 
 enum class SurveyNavigationTarget {
     SUMMARY_SCREEN,

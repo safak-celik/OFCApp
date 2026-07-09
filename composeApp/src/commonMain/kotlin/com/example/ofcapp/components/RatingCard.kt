@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.user.User
+import com.example.ofcapp.domain.model.user.User
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.isAppInDarkTheme
 
