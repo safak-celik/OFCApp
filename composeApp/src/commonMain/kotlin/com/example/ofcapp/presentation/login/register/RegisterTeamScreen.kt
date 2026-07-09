@@ -103,7 +103,6 @@ fun RegisterTeamScreen(
     val teamStepComplete = state.selectedClub != null && !state.selectedClubAlreadyRegistered
     val hostStepEnabled = teamStepComplete && (state.players.isNotEmpty() || state.isPlayersLoading)
     val hostStepComplete = state.selectedHostPlayers.isNotEmpty()
-    val emailStepEnabled = hostStepComplete
     val emailStepComplete = state.email.trim().contains("@")
 
     LaunchedEffect(state.isRegistrationComplete) {
@@ -333,8 +332,8 @@ fun RegisterTeamScreen(
             title = stringResource(Res.string.register_team_step_email_title),
             description = stringResource(Res.string.register_team_email_description),
             isComplete = emailStepComplete,
-            isActive = emailStepEnabled,
-            isEnabled = emailStepEnabled,
+            isActive = hostStepComplete,
+            isEnabled = hostStepComplete,
         ) {
             OutlinedTextField(
                 value = state.email,
