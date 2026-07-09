@@ -7,11 +7,18 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -23,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.config.ActiveClub
@@ -59,10 +67,14 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.login_host_password_gate_title
+import ofcapp.composeapp.generated.resources.login_title
+import ofcapp.composeapp.generated.resources.login_welcome_title
 import ofcapp.composeapp.generated.resources.poll_participant_selection_title
 import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.potd_participants_title
 import ofcapp.composeapp.generated.resources.potd_title
+import ofcapp.composeapp.generated.resources.register_team_back
+import ofcapp.composeapp.generated.resources.register_team_title
 import ofcapp.composeapp.generated.resources.settings_title
 import ofcapp.composeapp.generated.resources.summary_title
 import org.jetbrains.compose.resources.stringResource
@@ -165,33 +177,37 @@ private fun AppMainContent(
         }
 
         !loginState.isLoggedIn -> {
-            AppScreenContainer {
-                when (authEntryScreen) {
-                    AuthEntryScreen.WELCOME -> {
-                        WelcomeScreen(
-                            onRegisterTeamClick = { authEntryScreen = AuthEntryScreen.REGISTER_TEAM },
-                            onExistingTeamClick = {
-                                loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
-                                authEntryScreen = AuthEntryScreen.LOGIN
-                            },
-                        )
-                    }
-                    AuthEntryScreen.REGISTER_TEAM -> {
-                        RegisterTeamScreen(
-                            viewModel = registerTeamViewModel,
-                            onTeamRegistered = { clubKey ->
-                                loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
-                                loginViewModel.onEvent(LoginEvent.SelectClub(clubKey))
-                                authEntryScreen = AuthEntryScreen.LOGIN
-                            },
-                            onBack = { authEntryScreen = AuthEntryScreen.WELCOME },
-                        )
-                    }
-                    AuthEntryScreen.LOGIN -> {
-                        LoginScreen(
-                            viewModel = loginViewModel,
-                            onLoginSuccess = {},
-                        )
+            AuthEntryScaffold(
+                currentScreen = authEntryScreen,
+                onBackToWelcome = { authEntryScreen = AuthEntryScreen.WELCOME },
+            ) {
+                AppScreenContainer {
+                    when (authEntryScreen) {
+                        AuthEntryScreen.WELCOME -> {
+                            WelcomeScreen(
+                                onRegisterTeamClick = { authEntryScreen = AuthEntryScreen.REGISTER_TEAM },
+                                onExistingTeamClick = {
+                                    loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
+                                    authEntryScreen = AuthEntryScreen.LOGIN
+                                },
+                            )
+                        }
+                        AuthEntryScreen.REGISTER_TEAM -> {
+                            RegisterTeamScreen(
+                                viewModel = registerTeamViewModel,
+                                onTeamRegistered = { clubKey ->
+                                    loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
+                                    loginViewModel.onEvent(LoginEvent.SelectClub(clubKey))
+                                    authEntryScreen = AuthEntryScreen.LOGIN
+                                },
+                            )
+                        }
+                        AuthEntryScreen.LOGIN -> {
+                            LoginScreen(
+                                viewModel = loginViewModel,
+                                onLoginSuccess = {},
+                            )
+                        }
                     }
                 }
             }
@@ -233,6 +249,45 @@ private enum class AuthEntryScreen {
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
+private fun AuthEntryScaffold(
+    currentScreen: AuthEntryScreen,
+    onBackToWelcome: () -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val title =
+        when (currentScreen) {
+            AuthEntryScreen.WELCOME -> "Willkommen"
+            AuthEntryScreen.REGISTER_TEAM -> stringResource(Res.string.register_team_title)
+            AuthEntryScreen.LOGIN -> stringResource(Res.string.login_title)
+        }
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            CenterAlignedTopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                title = { Text(text = title) },
+                navigationIcon = {
+                    if (currentScreen != AuthEntryScreen.WELCOME) {
+                        IconButton(onClick = onBackToWelcome) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = stringResource(Res.string.register_team_back),
+                            )
+                        }
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            content()
+        }
+    }
+}
+
+@Composable
 private fun AppMaintenanceModeOverlay() {
     val interactionSource = remember { MutableInteractionSource() }
 
@@ -252,6 +307,7 @@ private fun AppMaintenanceModeOverlay() {
             text = "Aktuell finden Wartungsarbeiten statt. Bitte versuche es später erneut",
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
         )
     }
 }

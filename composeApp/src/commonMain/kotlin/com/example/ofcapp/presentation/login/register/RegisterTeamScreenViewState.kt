@@ -5,6 +5,7 @@ import com.example.ofcapp.config.ClubDefinition
 
 data class RegisterTeamScreenViewState(
     val clubs: List<ClubDefinition>,
+    val registeredClubKeys: Set<String>,
     val selectedClubKey: String,
     val teamSearchQuery: String,
     val players: List<String>,
@@ -20,12 +21,13 @@ data class RegisterTeamScreenViewState(
     val selectedClub: ClubDefinition?
         get() = clubs.firstOrNull { club -> club.key == selectedClubKey }
 
-    val canContinue: Boolean
-        get() = selectedClub != null && !isTeamsLoading
+    val selectedClubAlreadyRegistered: Boolean
+        get() = selectedClubKey in registeredClubKeys
 
     val canSubmitRegistration: Boolean
         get() =
             selectedClub != null &&
+                !selectedClubAlreadyRegistered &&
                 players.isNotEmpty() &&
                 selectedHostPlayers.isNotEmpty() &&
                 email.trim().contains("@") &&
@@ -40,9 +42,13 @@ data class RegisterTeamScreenViewState(
             return clubs.filter { club -> club.displayName.contains(query, ignoreCase = true) }
         }
 
+    val canContactAboutMissingTeam: Boolean
+        get() = teamSearchQuery.trim().length >= 3 && !isTeamsLoading && clubs.isEmpty() && searchError != null
+
     companion object {
         fun empty(): RegisterTeamScreenViewState = RegisterTeamScreenViewState(
             clubs = emptyList(),
+            registeredClubKeys = emptySet(),
             selectedClubKey = "",
             teamSearchQuery = "",
             players = emptyList(),

@@ -6,6 +6,7 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -51,6 +52,7 @@ class RegisterTeamScreenViewModel(
     private fun selectTeam(clubKey: String) {
         val selectedClub = state.clubs.firstOrNull { club -> club.key == clubKey } ?: return
         teamSearchJob?.cancel()
+        val isAlreadyRegistered = clubKey in state.registeredClubKeys
         updateState {
             copy(
                 selectedClubKey = selectedClub.key,
@@ -58,11 +60,13 @@ class RegisterTeamScreenViewModel(
                 players = emptyList(),
                 selectedHostPlayers = emptySet(),
                 isTeamsLoading = false,
-                isPlayersLoading = true,
+                isPlayersLoading = !isAlreadyRegistered,
                 searchError = null,
                 registrationError = null,
             )
         }
+        if (isAlreadyRegistered) return
+
         loadPlayersForSelectedTeam(selectedClub)
     }
 
@@ -162,6 +166,7 @@ class RegisterTeamScreenViewModel(
             updateState {
                 copy(
                     clubs = emptyList(),
+                    registeredClubKeys = emptySet(),
                     selectedClubKey = "",
                     players = emptyList(),
                     selectedHostPlayers = emptySet(),
@@ -184,9 +189,15 @@ class RegisterTeamScreenViewModel(
                         if (state.teamSearchQuery.trim() != normalizedQuery) return@onSuccess
 
                         val registeredClubs = ClubCatalog.registerEaSearchResults(foundClubs)
+                        val registeredKeys =
+                            registeredClubs
+                                .filter { club -> ClubCatalog.isRegisteredClub(club) }
+                                .map { club -> club.key }
+                                .toSet()
                         updateState {
                             copy(
                                 clubs = registeredClubs,
+                                registeredClubKeys = registeredClubs.filter { club -> club.key in registeredKeys }.map { it.key }.toSet(),
                                 selectedClubKey = selectedClubKey.takeIf { key -> registeredClubs.any { it.key == key } }.orEmpty(),
                                 isTeamsLoading = false,
                                 registrationError = null,
@@ -205,6 +216,7 @@ class RegisterTeamScreenViewModel(
                         updateState {
                             copy(
                                 clubs = emptyList(),
+                                registeredClubKeys = emptySet(),
                                 selectedClubKey = "",
                                 players = emptyList(),
                                 selectedHostPlayers = emptySet(),

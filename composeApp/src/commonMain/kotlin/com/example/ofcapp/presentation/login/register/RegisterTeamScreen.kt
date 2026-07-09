@@ -43,9 +43,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -56,10 +58,12 @@ import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.login_club_search_loading
-import ofcapp.composeapp.generated.resources.register_team_back
+import ofcapp.composeapp.generated.resources.register_team_already_registered
+import ofcapp.composeapp.generated.resources.register_team_contact_missing
 import ofcapp.composeapp.generated.resources.register_team_continue
 import ofcapp.composeapp.generated.resources.register_team_email_label
 import ofcapp.composeapp.generated.resources.register_team_hosts_title
+import ofcapp.composeapp.generated.resources.register_team_missing_hint
 import ofcapp.composeapp.generated.resources.register_team_players_loading
 import ofcapp.composeapp.generated.resources.register_team_registration_done
 import ofcapp.composeapp.generated.resources.register_team_search_label
@@ -71,13 +75,13 @@ import org.jetbrains.compose.resources.stringResource
 fun RegisterTeamScreen(
     viewModel: RegisterTeamScreenViewModel,
     onTeamRegistered: (String) -> Unit,
-    onBack: () -> Unit,
 ) {
     val state = viewModel.state
     var expanded by remember { mutableStateOf(false) }
     var dropdownAnchorWidthPx by remember { mutableStateOf(0) }
     val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
+    val uriHandler = LocalUriHandler.current
 
     LaunchedEffect(state.isRegistrationComplete) {
         if (state.isRegistrationComplete) {
@@ -89,17 +93,18 @@ fun RegisterTeamScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(
-                horizontal = DimensionsImplementation.spacing.spacingM,
-                vertical = DimensionsImplementation.spacing.spacing3XL,
-            ),
+            .padding(horizontal = DimensionsImplementation.spacing.spacingM),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
     ) {
-        Text(
-            text = stringResource(Res.string.register_team_title),
-            style = AppTextStyles.headlineMediumBold(),
-        )
+        if (!state.players.isNotEmpty()) {
+            Text(
+                text = "Hier kannst du nach deinem Team suchen und für die Club Team Rating App registrieren.",
+                style = AppTextStyles.bodyLarge(),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         ExposedDropdownMenuBox(
             expanded = expanded,
@@ -231,6 +236,21 @@ fun RegisterTeamScreen(
             }
         }
 
+        if (state.canContactAboutMissingTeam) {
+            Text(
+                text = stringResource(Res.string.register_team_missing_hint),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            SecondaryButton(
+                text = stringResource(Res.string.register_team_contact_missing),
+                onClick = {
+                    uriHandler.openUri(buildMissingTeamMailUri(state.teamSearchQuery))
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
         if (state.isPlayersLoading) {
             CircularProgressIndicator()
             Text(
@@ -242,14 +262,21 @@ fun RegisterTeamScreen(
         if (state.players.isNotEmpty()) {
             Text(
                 text = stringResource(Res.string.register_team_hosts_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
+                style = AppTextStyles.titleLargeBold(),
+                modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = "Bestimme im nächsten Schritt, welche Spieler die Rolle des Host-Nutzers übernehmen sollen. " +
+                        "Hosts haben besondere Rechte: Sie können Umfragen starten sowie beenden und geben die Zugangsdaten " +
+                        "sicher an alle Teamkollegen weiter.",
+                style = AppTextStyles.bodyLarge(),
+                textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
             ) {
                 state.players.forEach { playerName ->
                     Row(
@@ -285,13 +312,13 @@ fun RegisterTeamScreen(
             )
         }
 
-        state.registrationError?.let { message ->
+        if (state.selectedClubAlreadyRegistered) {
             Text(
-                text = message,
-                color = MaterialTheme.colorScheme.error,
+                text = stringResource(Res.string.register_team_already_registered),
+                color = AppColors.ErrorColor,
                 modifier = Modifier.fillMaxWidth(),
+                textAlign = TextAlign.Center,
             )
-            println("Error Nachricht: $message")
         }
 
         if (state.isRegistrationComplete) {
@@ -308,10 +335,35 @@ fun RegisterTeamScreen(
             onClick = { viewModel.onEvent(RegisterTeamScreenEvent.SubmitRegistration) },
             modifier = Modifier.fillMaxWidth(),
         )
-        SecondaryButton(
-            text = stringResource(Res.string.register_team_back),
-            onClick = onBack,
-            modifier = Modifier.fillMaxWidth(),
-        )
     }
 }
+
+private fun buildMissingTeamMailUri(teamSearchQuery: String): String {
+    val subject = "Mannschaft nicht gefunden"
+    val body = listOf(
+        "Hallo,",
+        "",
+        "ich kann meine Mannschaft in der Registrierung nicht finden.",
+        "",
+        "Gesuchte Mannschaft: ${teamSearchQuery.trim()}",
+    ).joinToString("\n")
+
+    return "mailto:$TEAM_REGISTRATION_CONTACT_EMAIL" +
+            "?subject=${subject.encodeMailToQueryValue()}" +
+            "&body=${body.encodeMailToQueryValue()}"
+}
+
+private fun String.encodeMailToQueryValue(): String = buildString {
+    this@encodeMailToQueryValue.forEach { char ->
+        when {
+            char.isLetterOrDigit() -> append(char)
+            char == ' ' -> append("%20")
+            char == '\n' -> append("%0D%0A")
+            char in "-_.~" -> append(char)
+            char.code <= 0x7F -> append("%").append(char.code.toString(16).uppercase().padStart(2, '0'))
+            else -> append(char)
+        }
+    }
+}
+
+private const val TEAM_REGISTRATION_CONTACT_EMAIL = "safak199244@googlemail.com"

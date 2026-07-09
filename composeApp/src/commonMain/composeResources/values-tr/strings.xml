@@ -32,7 +32,7 @@
     <string name="login_club_search_loading">EA takımları aranıyor...</string>
     <string name="login_host_names_separator">veya</string>
     <string name="login_non_host_contact_hint">Takımının hostu değilsin. Şifreni almak için takım hostuyla iletişime geç: %1$s</string>
-    <string name="login_welcome_title">Hoş geldin</string>
+    <string name="login_welcome_title">Hoş geldin Clubs Team Rating App'e</string>
     <string name="login_welcome_register_team">Takımı kaydet</string>
     <string name="login_welcome_existing_team">Takım zaten kayıtlı</string>
     <string name="register_team_title">Takımı kaydet</string>
@@ -42,6 +42,9 @@
     <string name="register_team_email_label">Şifreler için e-posta</string>
     <string name="register_team_continue">Kaydı tamamla</string>
     <string name="register_team_registration_done">Kayıt tamamlandı. Şifreler e-posta ile gönderildi.</string>
+    <string name="register_team_already_registered">Bu takım zaten kayıtlı. Lütfen giriş ekranını kullan.</string>
+    <string name="register_team_missing_hint">Takım bulunamadı mı? Aramayı kontrol edebilmem için bana kısa bir mesaj gönder.</string>
+    <string name="register_team_contact_missing">Takımı e-posta ile bildir</string>
     <string name="register_team_back">Geri</string>
 
     <!-- Home -->

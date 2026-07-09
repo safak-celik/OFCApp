@@ -135,13 +135,6 @@ fun LoginScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Top,
         ) {
-            Text(
-                text = stringResource(Res.string.login_title),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
             ExposedDropdownMenuBox(
                 expanded = clubExpanded,
                 onExpandedChange = { shouldExpand ->

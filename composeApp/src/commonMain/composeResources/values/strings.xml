@@ -32,7 +32,7 @@
     <string name="login_club_search_loading">Suche Mannschaften bei EA...</string>
     <string name="login_host_names_separator">oder</string>
     <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
-    <string name="login_welcome_title">Willkommen</string>
+    <string name="login_welcome_title">Willkommen in der Clubs Team Rating App</string>
     <string name="login_welcome_register_team">Team registrieren</string>
     <string name="login_welcome_existing_team">Team bereits registriert</string>
     <string name="register_team_title">Team registrieren</string>
@@ -42,6 +42,9 @@
     <string name="register_team_email_label">E-Mail für Kennwörter</string>
     <string name="register_team_continue">Registrierung abschließen</string>
     <string name="register_team_registration_done">Registrierung abgeschlossen. Die Kennwörter wurden per E-Mail versendet.</string>
+    <string name="register_team_already_registered">Diese Mannschaft ist bereits registriert. Bitte nutze den Login.</string>
+    <string name="register_team_missing_hint">Mannschaft nicht gefunden? Sende mir eine kurze Nachricht, damit ich die Suche prüfen kann.</string>
+    <string name="register_team_contact_missing">Mannschaft per E-Mail melden</string>
     <string name="register_team_back">Zurück</string>
 
     <!-- Home -->

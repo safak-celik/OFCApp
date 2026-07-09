@@ -32,7 +32,7 @@
     <string name="login_club_search_loading">Searching EA teams...</string>
     <string name="login_host_names_separator">or</string>
     <string name="login_non_host_contact_hint">You are not the host of your team. Please contact your team's host to receive your password: %1$s</string>
-    <string name="login_welcome_title">Welcome</string>
+    <string name="login_welcome_title">Welcome to the Clubs Team Rating App</string>
     <string name="login_welcome_register_team">Register team</string>
     <string name="login_welcome_existing_team">Team already registered</string>
     <string name="register_team_title">Register team</string>
@@ -42,6 +42,9 @@
     <string name="register_team_email_label">Email for passwords</string>
     <string name="register_team_continue">Complete registration</string>
     <string name="register_team_registration_done">Registration completed. The passwords were sent by email.</string>
+    <string name="register_team_already_registered">This team is already registered. Please use login.</string>
+    <string name="register_team_missing_hint">Team not found? Send me a short message so I can check the search.</string>
+    <string name="register_team_contact_missing">Report team by email</string>
     <string name="register_team_back">Back</string>
 
     <!-- Home -->

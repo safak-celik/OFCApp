@@ -29,6 +29,7 @@ object ClubCatalog {
         )
 
     private var runtimeClubs: List<ClubDefinition> = builtInClubs
+    private var remoteClubs: List<ClubDefinition> = emptyList()
 
     val all: List<ClubDefinition>
         get() = runtimeClubs
@@ -44,6 +45,7 @@ object ClubCatalog {
         val mergedByKey = linkedMapOf<String, ClubDefinition>()
         builtInClubs.forEach { club -> mergedByKey[club.key.lowercase()] = club }
         remoteClubs.forEach { club -> mergedByKey[club.key.trim().lowercase()] = club }
+        this.remoteClubs = remoteClubs
         runtimeClubs = mergedByKey.values.sortedBy { it.displayName }
     }
 
@@ -87,6 +89,14 @@ object ClubCatalog {
         val normalizedKey = clubKey?.trim().orEmpty()
         if (normalizedKey.isEmpty()) return null
         return all.firstOrNull { it.key.equals(normalizedKey, ignoreCase = true) }
+    }
+
+    fun isRegisteredClub(club: ClubDefinition): Boolean = remoteClubs.any { registeredClub ->
+        registeredClub.key.equals(club.key, ignoreCase = true) ||
+            (
+                registeredClub.eaClubId == club.eaClubId &&
+                    registeredClub.platform.equals(club.platform, ignoreCase = true)
+                )
     }
 }
 

@@ -20,7 +20,7 @@ import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
-import com.example.ofcapp.presentation.login.register.TeamRegistrationRepository
+import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository
 import com.example.ofcapp.presentation.onboarding.AppTourViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
