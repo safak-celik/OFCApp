@@ -5,6 +5,17 @@ import com.example.ofcapp.domain.model.config.DomainClubDefinition
 data class ClubDefinition(val key: String, val eaClubId: String, val platform: String, val displayName: String) {
     val firestoreId: String
         get() = key
+
+    companion object {
+        fun eaSearchKey(
+            platform: String,
+            eaClubId: String,
+        ): String {
+            val normalizedPlatform = platform.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "_")
+            val normalizedClubId = eaClubId.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "_")
+            return "ea_${normalizedPlatform}_$normalizedClubId"
+        }
+    }
 }
 
 object ClubCatalog {
@@ -47,6 +58,29 @@ object ClubCatalog {
                 )
             },
         )
+    }
+
+    fun registerEaSearchResults(eaClubs: List<ClubDefinition>): List<ClubDefinition> {
+        if (eaClubs.isEmpty()) return emptyList()
+
+        val mergedByKey = linkedMapOf<String, ClubDefinition>()
+        runtimeClubs.forEach { club -> mergedByKey[club.key.trim().lowercase()] = club }
+
+        val registeredClubs =
+            eaClubs.map { eaClub ->
+                val existingClub =
+                    runtimeClubs.firstOrNull { club ->
+                        club.eaClubId == eaClub.eaClubId &&
+                            club.platform.equals(eaClub.platform, ignoreCase = true)
+                    }
+
+                val clubToRegister = existingClub ?: eaClub
+                mergedByKey[clubToRegister.key.trim().lowercase()] = clubToRegister
+                clubToRegister
+            }
+
+        runtimeClubs = mergedByKey.values.sortedBy { it.displayName }
+        return registeredClubs
     }
 
     fun findByKey(clubKey: String?): ClubDefinition? {

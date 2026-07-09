@@ -1,5 +1,6 @@
 package com.example.ofcapp.data.repository.clubstats
 
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -44,6 +45,20 @@ internal object ClubStatsParser {
         val names = linkedSetOf<String>()
         collectNames(root, names)
         return names.toList()
+    }
+
+    fun parseClubSearchResults(
+        rawJson: String,
+        platform: String,
+    ): List<ClubDefinition> {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
+        val clubsByPlatformAndId = linkedMapOf<String, ClubDefinition>()
+        collectClubSearchResults(
+            element = root,
+            platform = platform,
+            clubsByPlatformAndId = clubsByPlatformAndId,
+        )
+        return clubsByPlatformAndId.values.toList()
     }
 
     fun parsePlayersByCategory(rawJson: String): Map<ClubPlayerCategory, List<String>> {
@@ -215,6 +230,61 @@ internal object ClubStatsParser {
         }
         is JsonArray -> element.firstNotNullOfOrNull { child -> findPlayerNode(child, normalizedPlayerName) }
         else -> null
+    }
+
+    private fun collectClubSearchResults(
+        element: JsonElement,
+        platform: String,
+        clubsByPlatformAndId: MutableMap<String, ClubDefinition>,
+        objectKey: String? = null,
+    ) {
+        when (element) {
+            is JsonObject -> {
+                parseClubSearchResult(element, platform, objectKey)?.let { club ->
+                    clubsByPlatformAndId["${club.platform.lowercase()}_${club.eaClubId}"] = club
+                }
+                element.entries.forEach { (key, value) ->
+                    collectClubSearchResults(
+                        element = value,
+                        platform = platform,
+                        clubsByPlatformAndId = clubsByPlatformAndId,
+                        objectKey = key,
+                    )
+                }
+            }
+            is JsonArray -> {
+                element.forEach { child ->
+                    collectClubSearchResults(
+                        element = child,
+                        platform = platform,
+                        clubsByPlatformAndId = clubsByPlatformAndId,
+                    )
+                }
+            }
+            else -> Unit
+        }
+    }
+
+    private fun parseClubSearchResult(
+        node: JsonObject,
+        platform: String,
+        objectKey: String?,
+    ): ClubDefinition? {
+        val clubId =
+            findDirectString(node, CLUB_ID_KEYS)
+                ?: objectKey
+                    ?.trim()
+                    ?.takeIf { candidate -> candidate.isNotEmpty() && candidate.all { it.isDigit() } }
+                ?: return null
+        val clubName = findDirectString(node, CLUB_NAME_KEYS)?.trim().orEmpty()
+        if (clubName.isEmpty()) return null
+
+        return ClubDefinition(
+            key = ClubDefinition.eaSearchKey(platform = platform, eaClubId = clubId),
+            eaClubId = clubId,
+            platform = platform,
+            displayName = clubName,
+        )
     }
 
     private fun collectRecentResults(
@@ -432,6 +502,17 @@ internal object ClubStatsParser {
         else -> null
     }
 
+    private fun findDirectString(
+        element: JsonObject,
+        keys: Set<String>,
+    ): String? = element.entries.firstNotNullOfOrNull { (key, value) ->
+        if (key in keys || key.lowercase() in keys) {
+            (value as? JsonPrimitive)?.contentOrNull?.trim()
+        } else {
+            null
+        }
+    }
+
     private fun String?.toCategory(): ClubPlayerCategory {
         val normalized = this?.trim().orEmpty().uppercase().replace(Regex("[^A-Z0-9]"), "")
         if (normalized.isEmpty()) return ClubPlayerCategory.UNKNOWN
@@ -461,6 +542,9 @@ internal object ClubStatsParser {
             "proName",
             "playerName",
         )
+
+    private val CLUB_ID_KEYS = setOf("clubid", "clubId", "clubID", "id")
+    private val CLUB_NAME_KEYS = setOf("name", "clubname", "clubName", "displayname", "displayName")
 
     private val MEMBER_POSITION_KEYS =
         setOf(

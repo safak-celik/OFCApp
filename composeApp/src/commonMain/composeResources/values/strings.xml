@@ -29,8 +29,16 @@
     <string name="login_locked_seconds">Passwortfeld gesperrt: noch %1$d Sekunden</string>
     <string name="login_submit">Einloggen</string>
     <string name="login_club_label">Mannschaft</string>
+    <string name="login_club_search_loading">Suche Mannschaften bei EA...</string>
     <string name="login_host_names_separator">oder</string>
     <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
+    <string name="login_welcome_title">Willkommen</string>
+    <string name="login_welcome_register_team">Team registrieren</string>
+    <string name="login_welcome_existing_team">Team bereits registriert</string>
+    <string name="register_team_title">Team registrieren</string>
+    <string name="register_team_search_label">Mannschaft suchen</string>
+    <string name="register_team_continue">Mit diesem Team fortfahren</string>
+    <string name="register_team_back">Zurück</string>
 
     <!-- Home -->
     <!-- Host: Aktionen starten -->

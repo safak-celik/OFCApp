@@ -19,6 +19,7 @@ import com.example.ofcapp.presentation.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.login.LoginViewModel
+import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
 import com.example.ofcapp.presentation.onboarding.AppTourViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
@@ -43,6 +44,7 @@ import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerNamesUseCase as
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase as DomainLoadClubPlayerStatsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubRecentResultsUseCase as DomainLoadClubRecentResultsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubStatsUseCase as DomainLoadClubStatsUseCase
+import com.example.ofcapp.domain.usecase.clubstats.SearchClubsUseCase as DomainSearchClubsUseCase
 import com.example.ofcapp.domain.usecase.config.CheckAppStatusUseCase as DomainCheckAppStatusUseCase
 import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase as DomainLoadDynamicClubConfigUseCase
 import com.example.ofcapp.domain.usecase.feedback.SubmitAppFeedbackUseCase as DomainSubmitAppFeedbackUseCase
@@ -122,6 +124,7 @@ val appModule: Module =
         factory { DomainLoadClubRecentResultsUseCase(get()) }
         factory { DomainLoadClubPlayerNamesUseCase(get()) }
         factory { DomainLoadClubPlayerStatsUseCase(get()) }
+        factory { DomainSearchClubsUseCase(get()) }
         factory { DomainObserveTeamCalendarEventsUseCase(get()) }
         factory { DomainCreateTeamCalendarEventUseCase(get()) }
         factory { DomainDeleteTeamCalendarEventUseCase(get()) }
@@ -142,6 +145,7 @@ val appModule: Module =
                 loadDynamicClubConfigUseCase = get<DomainLoadDynamicClubConfigUseCase>(),
             )
         }
+        factory { RegisterTeamScreenViewModel(clubStatsRepository = get()) }
         factory {
             TeamCalendarScreenViewModel(
                 restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),

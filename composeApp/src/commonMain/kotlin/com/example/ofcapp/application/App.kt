@@ -32,8 +32,12 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreen
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
+import com.example.ofcapp.presentation.login.LoginEvent
 import com.example.ofcapp.presentation.login.LoginScreen
 import com.example.ofcapp.presentation.login.LoginViewModel
+import com.example.ofcapp.presentation.login.register.RegisterTeamScreen
+import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
+import com.example.ofcapp.presentation.login.welcome.WelcomeScreen
 import com.example.ofcapp.presentation.onboarding.AppTourEvent
 import com.example.ofcapp.presentation.onboarding.AppTourScreen
 import com.example.ofcapp.presentation.onboarding.AppTourViewModel
@@ -129,6 +133,8 @@ private fun AppMainContent(
 
     val loginViewModel: LoginViewModel = rememberKoinGet()
     val loginState = loginViewModel.state
+    val registerTeamViewModel: RegisterTeamScreenViewModel = rememberKoinGet()
+    var authEntryScreen by rememberSaveable { mutableStateOf(AuthEntryScreen.WELCOME) }
 
     LaunchedEffect(privacyConsentState.isConsentResolved, privacyConsentState.isAnalyticsEnabled) {
         AnalyticsManager.setTrackingEnabled(privacyConsentState.isConsentResolved && privacyConsentState.isAnalyticsEnabled)
@@ -160,10 +166,34 @@ private fun AppMainContent(
 
         !loginState.isLoggedIn -> {
             AppScreenContainer {
-                LoginScreen(
-                    viewModel = loginViewModel,
-                    onLoginSuccess = {},
-                )
+                when (authEntryScreen) {
+                    AuthEntryScreen.WELCOME -> {
+                        WelcomeScreen(
+                            onRegisterTeamClick = { authEntryScreen = AuthEntryScreen.REGISTER_TEAM },
+                            onExistingTeamClick = {
+                                loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
+                                authEntryScreen = AuthEntryScreen.LOGIN
+                            },
+                        )
+                    }
+                    AuthEntryScreen.REGISTER_TEAM -> {
+                        RegisterTeamScreen(
+                            viewModel = registerTeamViewModel,
+                            onTeamRegistered = { clubKey ->
+                                loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
+                                loginViewModel.onEvent(LoginEvent.SelectClub(clubKey))
+                                authEntryScreen = AuthEntryScreen.LOGIN
+                            },
+                            onBack = { authEntryScreen = AuthEntryScreen.WELCOME },
+                        )
+                    }
+                    AuthEntryScreen.LOGIN -> {
+                        LoginScreen(
+                            viewModel = loginViewModel,
+                            onLoginSuccess = {},
+                        )
+                    }
+                }
             }
         }
 
@@ -194,6 +224,12 @@ private fun AppMainContent(
             onDecline = { privacyConsentViewModel.onEvent(PrivacyConsentEvent.DeclineAnalytics) },
         )
     }
+}
+
+private enum class AuthEntryScreen {
+    WELCOME,
+    REGISTER_TEAM,
+    LOGIN,
 }
 
 @Composable

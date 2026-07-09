@@ -29,8 +29,16 @@
     <string name="login_locked_seconds">Password field locked: %1$d seconds remaining</string>
     <string name="login_submit">Log in</string>
     <string name="login_club_label">Team</string>
+    <string name="login_club_search_loading">Searching EA teams...</string>
     <string name="login_host_names_separator">or</string>
     <string name="login_non_host_contact_hint">You are not the host of your team. Please contact your team's host to receive your password: %1$s</string>
+    <string name="login_welcome_title">Welcome</string>
+    <string name="login_welcome_register_team">Register team</string>
+    <string name="login_welcome_existing_team">Team already registered</string>
+    <string name="register_team_title">Register team</string>
+    <string name="register_team_search_label">Search team</string>
+    <string name="register_team_continue">Continue with this team</string>
+    <string name="register_team_back">Back</string>
 
     <!-- Home -->
     <!-- Host: Start actions -->

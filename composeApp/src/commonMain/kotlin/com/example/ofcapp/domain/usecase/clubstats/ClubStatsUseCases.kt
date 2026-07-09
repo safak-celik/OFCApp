@@ -3,10 +3,15 @@ package com.example.ofcapp.domain.usecase.clubstats
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.model.config.DomainClubDefinition
 import com.example.ofcapp.domain.repository.ClubStatsRepository
 
 class LoadClubStatsUseCase(private val repository: ClubStatsRepository) {
     suspend operator fun invoke(): Result<ClubStats> = repository.loadStats()
+}
+
+class SearchClubsUseCase(private val repository: ClubStatsRepository) {
+    suspend operator fun invoke(query: String): Result<List<DomainClubDefinition>> = repository.searchClubs(query)
 }
 
 class LoadClubRecentResultsUseCase(private val repository: ClubStatsRepository) {
