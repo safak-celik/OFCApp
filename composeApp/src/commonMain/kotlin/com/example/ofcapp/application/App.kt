@@ -68,7 +68,6 @@ import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.login_host_password_gate_title
 import ofcapp.composeapp.generated.resources.login_title
-import ofcapp.composeapp.generated.resources.login_welcome_title
 import ofcapp.composeapp.generated.resources.poll_participant_selection_title
 import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.potd_participants_title

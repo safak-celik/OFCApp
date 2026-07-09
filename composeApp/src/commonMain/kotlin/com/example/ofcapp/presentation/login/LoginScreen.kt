@@ -78,7 +78,6 @@ import ofcapp.composeapp.generated.resources.login_password_hide
 import ofcapp.composeapp.generated.resources.login_password_label
 import ofcapp.composeapp.generated.resources.login_password_show
 import ofcapp.composeapp.generated.resources.login_submit
-import ofcapp.composeapp.generated.resources.login_title
 import ofcapp.composeapp.generated.resources.login_user_label
 import org.jetbrains.compose.resources.stringResource
 

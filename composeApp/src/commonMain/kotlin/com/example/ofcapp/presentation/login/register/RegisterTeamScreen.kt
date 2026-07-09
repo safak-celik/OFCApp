@@ -67,7 +67,6 @@ import ofcapp.composeapp.generated.resources.register_team_missing_hint
 import ofcapp.composeapp.generated.resources.register_team_players_loading
 import ofcapp.composeapp.generated.resources.register_team_registration_done
 import ofcapp.composeapp.generated.resources.register_team_search_label
-import ofcapp.composeapp.generated.resources.register_team_title
 import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
