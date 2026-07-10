@@ -221,6 +221,7 @@ val appModule: Module =
         factory {
             ClubStatsViewModel(
                 repository = get(),
+                loadPlayerRatingsUseCase = get<DomainLoadPlayerRatingsUseCase>(),
             )
         }
         factory { LineupViewModel(repository = get()) }

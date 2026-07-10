@@ -144,6 +144,12 @@
     <string name="lineup_save_formation">Formasyonu kaydet</string>
     <string name="lineup_current_player_nomination_selected">Mevcut kadroya aday gösterildin</string>
     <string name="lineup_current_player_nomination_missing">Maalesef mevcut kadroya aday gösterilmedin</string>
+    <string name="lineup_player_stats_dialog_title">%1$s istatistikleri</string>
+    <string name="lineup_player_stats_current_rating">Güncel puan</string>
+    <string name="lineup_player_stats_no_rating">Henüz puan yok</string>
+    <string name="lineup_player_stats_trend_up">Trend yükseliyor</string>
+    <string name="lineup_player_stats_trend_flat">Trend stabil</string>
+    <string name="lineup_player_stats_trend_down">Trend düşüyor</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_goals">Goller</string>

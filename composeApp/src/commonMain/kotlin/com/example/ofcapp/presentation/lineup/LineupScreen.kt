@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -59,6 +60,7 @@ fun LineupScreen(
     state: LineupState,
     onIntent: (LineupIntent) -> Unit,
     modifier: Modifier = Modifier,
+    onReadOnlyPlayerClick: (LineupPlayer) -> Unit = {},
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -74,16 +76,18 @@ fun LineupScreen(
                 }
             }
         }
-        if (!state.isCurrentPlayerNominated)
+        if (!state.isCurrentPlayerNominated) {
             Text(
                 text = stringResource(Res.string.lineup_current_player_nomination_missing),
                 style = AppTextStyles.bodyLarge(),
                 color = AppColors.WarningColor,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
         FootballField(
             state = state,
             onPositionClick = { onIntent(LineupIntent.PositionClicked(it)) },
+            onReadOnlyPlayerClick = onReadOnlyPlayerClick,
         )
     }
 
@@ -113,18 +117,16 @@ private fun FormationSelector(
                 onClick = { onFormationSelected(formation) },
                 label = { Text(formation.label) },
                 colors = AssistChipDefaults.assistChipColors(
-                    containerColor =
-                        if (formation == selectedFormation) {
-                            MaterialTheme.colorScheme.primaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.surfaceVariant
-                        },
-                    labelColor =
-                        if (formation == selectedFormation) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                    containerColor = if (formation == selectedFormation) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+                    labelColor = if (formation == selectedFormation) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
                 ),
             )
         }
@@ -135,6 +137,7 @@ private fun FormationSelector(
 private fun FootballField(
     state: LineupState,
     onPositionClick: (LineupPositionId) -> Unit,
+    onReadOnlyPlayerClick: (LineupPlayer) -> Unit,
 ) {
     BoxWithConstraints(
         modifier = Modifier
@@ -171,6 +174,9 @@ private fun FootballField(
                     }
                     .size(itemSize),
                 onClick = { onPositionClick(fieldPosition.positionId) },
+                onReadOnlyClick = {
+                    assignedPlayer?.let(onReadOnlyPlayerClick)
+                },
             )
         }
     }
@@ -223,14 +229,23 @@ private fun FieldPositionItem(
     isCurrentPlayerPosition: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    onReadOnlyClick: () -> Unit,
 ) {
     val isAssigned = assignedPlayer != null
+    val isClickable = isEditable || isAssigned
 
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(16.dp))
             .clickable(
-                enabled = isEditable, onClick = onClick
+                enabled = isClickable,
+                onClick = {
+                    if (isEditable) {
+                        onClick()
+                    } else {
+                        onReadOnlyClick()
+                    }
+                },
             )
             .background(
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
@@ -276,7 +291,7 @@ private fun PlayerSelectionDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.wrapContentSize(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.lineup_player_dialog_title, positionId.label)) },
         text = {
@@ -287,7 +302,7 @@ private fun PlayerSelectionDialog(
                 )
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     items(players, key = { it.id }) { player ->
                         PlayerSelectionRow(
@@ -324,12 +339,11 @@ private fun PlayerSelectionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        color =
-            if (isSelected) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                Color.Transparent
-            },
+        color = if (isSelected) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            Color.Transparent
+        },
     ) {
         Row(
             modifier = Modifier.padding(vertical = DimensionsImplementation.spacing.spacingXXS),
@@ -535,6 +549,7 @@ private fun FieldPositionItemPreview() {
             isEditable = true,
             isCurrentPlayerPosition = true,
             onClick = {},
+            onReadOnlyClick = {},
         )
     }
 }

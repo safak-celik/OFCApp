@@ -98,8 +98,8 @@ fun LoginScreen(
     val isClubSelected = state.selectedClubKey.isNotBlank()
     val selectedPlayerIsHost =
         state.selectedPlayer.isNotBlank() &&
-                state.selectedClubKey.isNotBlank() &&
-                PlayerDirectory.isHost(state.selectedPlayer, state.selectedClubKey)
+            state.selectedClubKey.isNotBlank() &&
+            PlayerDirectory.isHost(state.selectedPlayer, state.selectedClubKey)
     val hostContacts =
         if (state.selectedClubKey.isNotBlank()) {
             PlayerDirectory.hostContactsForClub(state.selectedClubKey)
@@ -108,10 +108,10 @@ fun LoginScreen(
         }
     val shouldShowHostContactHint =
         isClubSelected &&
-                state.selectedPlayer.isNotBlank() &&
-                !state.isPlayersLoading &&
-                !selectedPlayerIsHost &&
-                hostContacts.isNotEmpty()
+            state.selectedPlayer.isNotBlank() &&
+            !state.isPlayersLoading &&
+            !selectedPlayerIsHost &&
+            hostContacts.isNotEmpty()
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { viewModel.onEvent(LoginEvent.ConsumeError) }
@@ -421,13 +421,13 @@ fun LoginScreen(
                         Icon(
                             imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                             contentDescription =
-                                stringResource(
-                                    if (passwordVisible) {
-                                        Res.string.login_password_hide
-                                    } else {
-                                        Res.string.login_password_show
-                                    },
-                                ),
+                            stringResource(
+                                if (passwordVisible) {
+                                    Res.string.login_password_hide
+                                } else {
+                                    Res.string.login_password_show
+                                },
+                            ),
                         )
                     }
                 }
@@ -471,4 +471,3 @@ fun LoginScreen(
         )
     }
 }
-

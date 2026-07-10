@@ -107,8 +107,8 @@ fun StatsCard(
                 .fillMaxWidth()
                 .padding(
                     vertical = 16.dp,
-                    horizontal = 32.dp
-                )
+                    horizontal = 32.dp,
+                ),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -133,7 +133,7 @@ fun StatsCard(
                 modifier = Modifier
                     .size(120.dp)
                     .align(Alignment.CenterHorizontally),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 val trackColor = MaterialTheme.colorScheme.surfaceVariant
                 Canvas(

@@ -3,14 +3,21 @@ package com.example.ofcapp.presentation.clubstats
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
-import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
+import com.example.ofcapp.firebase.RatingOutlierPolicy
+import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-class ClubStatsViewModel(private val repository: ClubStatsRepository, initialState: ClubStatsViewState = ClubStatsViewState.empty()) :
-    BaseViewModel<ClubStatsViewState, ClubStatsEvent>(initialState = initialState) {
+class ClubStatsViewModel(
+    private val repository: ClubStatsRepository,
+    private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
+    initialState: ClubStatsViewState = ClubStatsViewState.empty(),
+) : BaseViewModel<ClubStatsViewState, ClubStatsEvent>(initialState = initialState) {
     init {
         loadStats()
     }
@@ -26,6 +33,8 @@ class ClubStatsViewModel(private val repository: ClubStatsRepository, initialSta
             is ClubStatsEvent.ChangeTopPerformerFilter -> {
                 updateState { copy(selectedTopPerformerFilter = event.filter) }
             }
+            is ClubStatsEvent.OpenLineupPlayerStats -> openLineupPlayerStats(event.playerName)
+            ClubStatsEvent.CloseLineupPlayerStats -> updateState { copy(selectedLineupPlayerStats = null) }
         }
     }
 
@@ -33,8 +42,6 @@ class ClubStatsViewModel(private val repository: ClubStatsRepository, initialSta
         stats = state.stats,
         filter = state.selectedTopPerformerFilter,
     )
-
-    fun playerCategorySections(): List<ClubPlayerCategorySectionUi> = buildPlayerCategorySections(state.stats)
 
     private fun loadRecentResults(matchType: ProClubMatchType) {
         updateState { copy(isLoadingResults = true) }
@@ -89,25 +96,6 @@ class ClubStatsViewModel(private val repository: ClubStatsRepository, initialSta
             }
     }
 
-    private fun buildPlayerCategorySections(stats: ClubStats?): List<ClubPlayerCategorySectionUi> {
-        val categories =
-            listOf(
-                ClubPlayerCategory.GOALKEEPER,
-                ClubPlayerCategory.DEFENDER,
-                ClubPlayerCategory.MIDFIELDER,
-                ClubPlayerCategory.STRIKER,
-            )
-
-        return categories.mapNotNull { category ->
-            val players = stats?.playersByCategory?.get(category).orEmpty().sortedBy { it.lowercase() }
-            if (players.isEmpty()) {
-                null
-            } else {
-                ClubPlayerCategorySectionUi(category = category, players = players)
-            }
-        }
-    }
-
     private fun loadStats() {
         updateState { copy(isLoading = true, errorMessage = null) }
 
@@ -133,4 +121,100 @@ class ClubStatsViewModel(private val repository: ClubStatsRepository, initialSta
                 }
         }
     }
+
+    private fun openLineupPlayerStats(playerName: String) {
+        val normalizedPlayerName = playerName.trim()
+        if (normalizedPlayerName.isEmpty()) return
+
+        val playerStats = state.stats?.playerStats?.find { it.playerName.matchesPlayerName(normalizedPlayerName) }
+        updateState {
+            copy(
+                selectedLineupPlayerStats = LineupPlayerStatsDialogUi(
+                    playerName = playerStats?.playerName ?: normalizedPlayerName,
+                    averageRating = null,
+                    trend = null,
+                    goals = playerStats?.goals ?: 0,
+                    assists = playerStats?.assists ?: 0,
+                    passSuccessRate = playerStats?.passSuccessRate ?: 0,
+                    isLoading = true,
+                    errorMessage = null,
+                ),
+            )
+        }
+
+        viewModelScope.launch {
+            loadPlayerRatingsUseCase(normalizedPlayerName)
+                .onSuccess { entries ->
+                    val validEntries = entries.filterValidRatings()
+                    val averageRating =
+                        if (validEntries.isEmpty()) {
+                            null
+                        } else {
+                            validEntries.map { it.rating }.average().roundedToSingleDecimal()
+                        }
+                    val trend = averageRating?.let { calculateTrend(validEntries, it) }
+
+                    updateState {
+                        copy(
+                            selectedLineupPlayerStats = selectedLineupPlayerStats
+                                ?.takeIf { it.playerName.matchesPlayerName(normalizedPlayerName) }
+                                ?.copy(
+                                    averageRating = averageRating,
+                                    trend = trend,
+                                    isLoading = false,
+                                    errorMessage = null,
+                                ),
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    updateState {
+                        copy(
+                            selectedLineupPlayerStats = selectedLineupPlayerStats
+                                ?.takeIf { it.playerName.matchesPlayerName(normalizedPlayerName) }
+                                ?.copy(
+                                    isLoading = false,
+                                    errorMessage = throwable.message ?: "Spielerstatistiken konnten nicht geladen werden.",
+                                ),
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun List<PlayerRatingEntry>.filterValidRatings(): List<PlayerRatingEntry> {
+        if (isEmpty()) return emptyList()
+        val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(map { it.toOutlierEntry() })
+        return filter { entry -> RatingOutlierPolicy.entryKey(entry.toOutlierEntry()) !in invalidKeys }
+    }
+
+    private fun calculateTrend(
+        playerEntries: List<PlayerRatingEntry>,
+        overallAverage: Double,
+    ): PlayerTrendDirection? {
+        if (playerEntries.size < 2) return null
+
+        val last5Average = playerEntries.take(5).map { it.rating }.average()
+        return when {
+            last5Average > overallAverage + 0.1 -> PlayerTrendDirection.UP
+            last5Average < overallAverage - 0.1 -> PlayerTrendDirection.DOWN
+            else -> PlayerTrendDirection.FLAT
+        }
+    }
 }
+
+private fun String.matchesPlayerName(playerName: String): Boolean = normalizedPlayerNameKey() == playerName.normalizedPlayerNameKey()
+
+private fun String.normalizedPlayerNameKey(): String = trim()
+    .lowercase()
+    .replace(Regex("\\s+"), "")
+
+private fun Double.roundedToSingleDecimal(): Double = (this * 10.0).roundToInt() / 10.0
+
+private fun PlayerRatingEntry.toOutlierEntry(): com.example.ofcapp.firebase.PlayerRatingEntry = com.example.ofcapp.firebase.PlayerRatingEntry(
+    playerName = playerName,
+    rating = rating,
+    voterId = voterId,
+    pollId = pollId,
+    createdAtMs = createdAtMs,
+)

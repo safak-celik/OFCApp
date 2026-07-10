@@ -154,6 +154,12 @@
     <string name="lineup_save_formation">Formation speichern</string>
     <string name="lineup_current_player_nomination_selected">Du bist für den aktuellen Kader nominiert</string>
     <string name="lineup_current_player_nomination_missing">Du bist für den aktuellen Kader leider nicht nominiert.</string>
+    <string name="lineup_player_stats_dialog_title">%1$s Statistiken</string>
+    <string name="lineup_player_stats_current_rating">Aktuelle Form</string>
+    <string name="lineup_player_stats_no_rating">Noch keine Bewertung</string>
+    <string name="lineup_player_stats_trend_up">Tendenz steigend</string>
+    <string name="lineup_player_stats_trend_flat">Tendenz stabil</string>
+    <string name="lineup_player_stats_trend_down">Tendenz fallend</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_goals">Tore</string>

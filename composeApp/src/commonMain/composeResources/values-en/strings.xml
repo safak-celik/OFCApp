@@ -144,6 +144,12 @@
     <string name="lineup_save_formation">Save formation</string>
     <string name="lineup_current_player_nomination_selected">You are nominated for the current squad</string>
     <string name="lineup_current_player_nomination_missing">Unfortunately, you are not nominated for the current squad</string>
+    <string name="lineup_player_stats_dialog_title">%1$s stats</string>
+    <string name="lineup_player_stats_current_rating">Current rating</string>
+    <string name="lineup_player_stats_no_rating">No rating yet</string>
+    <string name="lineup_player_stats_trend_up">Trend up</string>
+    <string name="lineup_player_stats_trend_flat">Trend stable</string>
+    <string name="lineup_player_stats_trend_down">Trend down</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_goals">Goals</string>

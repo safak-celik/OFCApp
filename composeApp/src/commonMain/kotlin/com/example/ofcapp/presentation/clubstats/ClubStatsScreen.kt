@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.clubstats
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,13 +13,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import androidx.compose.material.icons.automirrored.filled.TrendingFlat
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Handshake
@@ -26,6 +32,7 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -51,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.application.PlayerDetailTopBarTrendUi
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -62,6 +70,7 @@ import com.example.ofcapp.presentation.lineup.LineupIntent
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupScreen
 import com.example.ofcapp.presentation.lineup.LineupViewModel
+import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
@@ -73,7 +82,13 @@ import ofcapp.composeapp.generated.resources.common_retry
 import ofcapp.composeapp.generated.resources.lineup_builder_title
 import ofcapp.composeapp.generated.resources.lineup_cancel
 import ofcapp.composeapp.generated.resources.lineup_edit_tactic
+import ofcapp.composeapp.generated.resources.lineup_player_stats_current_rating
+import ofcapp.composeapp.generated.resources.lineup_player_stats_dialog_title
+import ofcapp.composeapp.generated.resources.lineup_player_stats_no_rating
 import ofcapp.composeapp.generated.resources.lineup_save_formation
+import ofcapp.composeapp.generated.resources.player_detail_assists
+import ofcapp.composeapp.generated.resources.player_detail_goals
+import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
 import ofcapp.composeapp.generated.resources.player_ratings_no_data
 import org.jetbrains.compose.resources.stringResource
 
@@ -94,6 +109,13 @@ fun ProClubStatsScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        state.selectedLineupPlayerStats?.let { dialogState ->
+            LineupPlayerStatsDialog(
+                state = dialogState,
+                onDismiss = { viewModel.onEvent(ClubStatsEvent.CloseLineupPlayerStats) },
+            )
+        }
+
         when {
             state.isLoading && state.stats == null -> {
                 Column(
@@ -213,9 +235,174 @@ fun ProClubStatsScreen(
                     LineupScreen(
                         state = lineupState,
                         onIntent = lineupViewModel::onEvent,
+                        onReadOnlyPlayerClick = { player ->
+                            viewModel.onEvent(ClubStatsEvent.OpenLineupPlayerStats(player.name))
+                        },
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LineupPlayerStatsDialog(
+    state: LineupPlayerStatsDialogUi,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Text(
+                text = stringResource(Res.string.lineup_player_stats_dialog_title, state.playerName),
+                style = AppTextStyles.bodyLargeBold(),
+            )
+        },
+        text = {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+            ) {
+                if (state.isLoading) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS, Alignment.CenterHorizontally),
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.wrapContentSize(),
+                        )
+                    }
+                } else {
+                    PlayerRatingSummary(state)
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+                    ) {
+                        PlayerDialogStat(
+                            label = stringResource(Res.string.player_detail_goals),
+                            value = state.goals.toString(),
+                            modifier = Modifier.weight(1f),
+                        )
+                        PlayerDialogStat(
+                            label = stringResource(Res.string.player_detail_assists),
+                            value = state.assists.toString(),
+                            modifier = Modifier.weight(1f),
+                        )
+                        PlayerDialogStat(
+                            label = stringResource(Res.string.player_detail_pass_success_rate),
+                            value = "${state.passSuccessRate}%",
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+
+                    state.errorMessage?.let { message ->
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.lineup_cancel))
+            }
+        },
+    )
+}
+
+@Composable
+private fun PlayerRatingSummary(state: LineupPlayerStatsDialogUi) {
+    val ratingText = state.averageRating?.let { "$it" }
+        ?: stringResource(Res.string.lineup_player_stats_no_rating)
+    val trendUi = PlayerDetailTopBarTrendUi(
+        value = ratingText,
+        valueColor = state.averageRating?.let { MaterialTheme.colorScheme.onSurface }
+            ?: MaterialTheme.colorScheme.onSurfaceVariant,
+        trend = state.trend,
+    )
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
+    ) {
+        Text(
+            text = stringResource(Res.string.lineup_player_stats_current_rating),
+            style = AppTextStyles.bodyLargeBold(),
+        )
+        PlayerRatingTrendRow(trendUi)
+    }
+}
+
+@Composable
+private fun PlayerRatingTrendRow(trendUi: PlayerDetailTopBarTrendUi) {
+    val iconColor =
+        when (trendUi.trend) {
+            PlayerTrendDirection.UP -> AppColors.PrimaryColor
+            PlayerTrendDirection.FLAT -> AppColors.WarningColor
+            PlayerTrendDirection.DOWN -> AppColors.ErrorColor
+            null -> MaterialTheme.colorScheme.onSurfaceVariant
+        }
+
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = trendUi.value,
+            style = AppTextStyles.bodyLargeSemiBold(),
+            color = trendUi.valueColor,
+        )
+        Icon(
+            imageVector =
+            when (trendUi.trend) {
+                PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                else -> Icons.AutoMirrored.Filled.TrendingFlat
+            },
+            contentDescription = null,
+            tint = iconColor,
+            modifier = Modifier
+                .size(20.dp)
+                .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                .padding(DimensionsImplementation.spacing.spacing3XS),
+        )
+    }
+}
+
+@Composable
+private fun PlayerDialogStat(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+    ) {
+        Column(
+            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXS),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
+        ) {
+            Text(
+                text = value,
+                style = AppTextStyles.bodyLargeBold(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
         }
     }
 }

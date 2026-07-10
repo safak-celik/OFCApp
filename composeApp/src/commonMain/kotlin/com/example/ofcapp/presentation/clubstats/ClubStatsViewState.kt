@@ -3,6 +3,18 @@ package com.example.ofcapp.presentation.clubstats
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
+
+data class LineupPlayerStatsDialogUi(
+    val playerName: String,
+    val averageRating: Double?,
+    val trend: PlayerTrendDirection?,
+    val goals: Int,
+    val assists: Int,
+    val passSuccessRate: Int,
+    val isLoading: Boolean,
+    val errorMessage: String?,
+)
 
 data class ClubStatsViewState(
     val stats: ClubStats?,
@@ -10,6 +22,7 @@ data class ClubStatsViewState(
     val isLoadingResults: Boolean,
     val selectedMatchType: ProClubMatchType,
     val selectedTopPerformerFilter: ClubTopPerformerFilter,
+    val selectedLineupPlayerStats: LineupPlayerStatsDialogUi?,
     val errorMessage: String?,
 ) : BaseViewState {
     companion object {
@@ -19,6 +32,7 @@ data class ClubStatsViewState(
             isLoadingResults = false,
             selectedMatchType = ProClubMatchType.LEAGUE,
             selectedTopPerformerFilter = ClubTopPerformerFilter.SCORER,
+            selectedLineupPlayerStats = null,
             errorMessage = null,
         )
     }
