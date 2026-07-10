@@ -366,11 +366,11 @@ private fun TeamCalendarEventCard(
                     Icon(
                         tint = when (event.type) {
                             CalendarEventType.STREAM -> AppColors.AccentBlue
-                            CalendarEventType.FRIENDLY_MATCH -> AppColors.PrimaryDarkColor
-                            CalendarEventType.TRAINING -> AppColors.PrimaryDarkColor
+                            CalendarEventType.FRIENDLY_MATCH -> AppColors.PrimaryColor
+                            CalendarEventType.TRAINING -> AppColors.PrimaryColor
                             CalendarEventType.LEAGUE_MATCH -> AppColors.AccentAmber
-                            CalendarEventType.PLAY_OFFS -> AppColors.PrimaryDarkColor
-                            CalendarEventType.TOURNAMENT -> AppColors.PrimaryDarkColor
+                            CalendarEventType.PLAY_OFFS -> AppColors.PrimaryColor
+                            CalendarEventType.TOURNAMENT -> AppColors.PrimaryColor
                         },
                         imageVector = when (event.type) {
                             CalendarEventType.STREAM -> Icons.Filled.LiveTv
@@ -650,14 +650,14 @@ fun TeamCalendarGrid(
                                     .clip(RoundedCornerShape(8.dp))
                                     .background(
                                         when {
-                                            isSelected -> AppColors.PrimaryDeepColor
+                                            isSelected -> AppColors.PrimaryColor
                                             hasEvent -> AppColors.PrimaryContainerColor.copy(alpha = 0.45f)
                                             else -> Color.Transparent
                                         },
                                     )
                                     .border(
-                                        width = if (isToday) 2.dp else 1.dp,
-                                        color = if (isToday) AppColors.AccentBlue else Color.Transparent,
+                                        width = 1.dp,
+                                        color = if (isToday) AppColors.PrimaryColor else Color.Transparent,
                                         shape = RoundedCornerShape(8.dp),
                                     )
                                     .clickable(enabled = !isOutOfRange) { onDateSelected(date) },
