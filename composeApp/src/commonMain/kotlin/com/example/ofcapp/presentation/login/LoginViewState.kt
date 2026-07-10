@@ -20,12 +20,22 @@ data class LoginViewState(
     val errorMessage: String?,
     val clubSearchQuery: String,
     val playerSearchQuery: String,
+    val blockedClubKeys: Set<String>,
 ) : BaseViewState {
     val isLockedOut: Boolean
         get() = lockoutSecondsRemaining > 0
 
+    val isSelectedClubBlocked: Boolean
+        get() = selectedClubKey.trim().lowercase() in blockedClubKeys
+
     val canSubmit: Boolean
-        get() = !isLoading && !isPlayersLoading && !isLockedOut && selectedPlayer.isNotBlank() && passwordInput.length == 6
+        get() =
+            !isLoading &&
+                !isPlayersLoading &&
+                !isLockedOut &&
+                !isSelectedClubBlocked &&
+                selectedPlayer.isNotBlank() &&
+                passwordInput.length == 6
 
     val filteredClubs: List<ClubDefinition>
         get() {
@@ -59,6 +69,7 @@ data class LoginViewState(
             errorMessage = null,
             clubSearchQuery = "",
             playerSearchQuery = "",
+            blockedClubKeys = emptySet(),
         )
     }
 }

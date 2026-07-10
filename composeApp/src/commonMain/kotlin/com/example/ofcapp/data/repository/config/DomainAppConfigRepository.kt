@@ -7,7 +7,7 @@ import com.example.ofcapp.config.AppConfigService as LegacyAppConfigService
 import com.example.ofcapp.config.DynamicClubConfig as LegacyDynamicClubConfig
 
 class DomainAppConfigRepository(private val legacyService: LegacyAppConfigService) : AppConfigRepository {
-    override suspend fun checkAppStatus(clubKey: String): Result<Boolean> = legacyService.checkAppStatus(clubKey)
+    override suspend fun checkAppStatus(): Result<Boolean> = legacyService.checkAppStatus()
 
     override suspend fun loadDynamicClubConfig(forceRefresh: Boolean): Result<DynamicClubConfig> =
         legacyService.loadDynamicClubConfig(forceRefresh).map { it.toDomain() }
@@ -24,4 +24,5 @@ private fun LegacyDynamicClubConfig.toDomain(): DynamicClubConfig = DynamicClubC
     },
     hostPlayersByClub = hostPlayersByClub,
     passwordOverridesByClub = passwordOverridesByClub,
+    blockedClubKeys = blockedClubKeys,
 )

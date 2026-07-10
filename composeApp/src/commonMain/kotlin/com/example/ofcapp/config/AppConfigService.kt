@@ -13,7 +13,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 interface AppConfigService {
-    suspend fun checkAppStatus(clubKey: String): Result<Boolean>
+    suspend fun checkAppStatus(): Result<Boolean>
 
     suspend fun loadDynamicClubConfig(forceRefresh: Boolean = false): Result<DynamicClubConfig>
 }
@@ -22,16 +22,16 @@ data class DynamicClubConfig(
     val clubs: List<ClubDefinition>,
     val hostPlayersByClub: Map<String, List<String>>,
     val passwordOverridesByClub: Map<String, Map<String, String>>,
+    val blockedClubKeys: Set<String>,
 )
 
 class FirebaseAppConfigService : AppConfigService {
-    override suspend fun checkAppStatus(clubKey: String): Result<Boolean> = runCatching {
+    override suspend fun checkAppStatus(): Result<Boolean> = runCatching {
         val remoteConfig = Firebase.remoteConfig
 
-        // Fail-open: Ohne Remote-Values bleibt die App aktiv und keine Mannschaft ist gesperrt.
+        // Fail-open: Ohne Remote-Value bleibt die App aktiv.
         remoteConfig.setDefaults(
             APP_ACTIVE_KEY to true,
-            BLOCKED_CLUBS_JSON_KEY to "{\"blocked\":[]}",
         )
 
         remoteConfig.settings {
@@ -40,18 +40,7 @@ class FirebaseAppConfigService : AppConfigService {
 
         remoteConfig.fetchAndActivate()
 
-        val isGloballyActive = remoteConfig.getValue(APP_ACTIVE_KEY).asBoolean()
-        if (!isGloballyActive) return@runCatching false
-
-        val blockedClubKeys =
-            parseBlockedClubKeys(
-                remoteConfig
-                    .getValue(BLOCKED_CLUBS_JSON_KEY)
-                    .asString(),
-            )
-
-        val normalizedClubKey = clubKey.trim().lowercase()
-        normalizedClubKey !in blockedClubKeys
+        remoteConfig.getValue(APP_ACTIVE_KEY).asBoolean()
     }
 
     override suspend fun loadDynamicClubConfig(forceRefresh: Boolean): Result<DynamicClubConfig> = runCatching {
@@ -60,6 +49,7 @@ class FirebaseAppConfigService : AppConfigService {
             CLUBS_JSON_KEY to "{\"clubs\":[]}",
             CLUB_HOSTS_JSON_KEY to "{\"hosts\":{}}",
             CLUB_PASSWORDS_JSON_KEY to "{\"passwords\":{}}",
+            BLOCKED_CLUBS_JSON_KEY to "{\"blocked\":[]}",
         )
         val fetchInterval = if (forceRefresh) 0.seconds else REMOTE_CONFIG_FETCH_INTERVAL
         remoteConfig.settings {
@@ -70,11 +60,13 @@ class FirebaseAppConfigService : AppConfigService {
         val clubsRaw = remoteConfig.getValue(CLUBS_JSON_KEY).asString()
         val hostsRaw = remoteConfig.getValue(CLUB_HOSTS_JSON_KEY).asString()
         val passwordsRaw = remoteConfig.getValue(CLUB_PASSWORDS_JSON_KEY).asString()
+        val blockedClubsRaw = remoteConfig.getValue(BLOCKED_CLUBS_JSON_KEY).asString()
 
         DynamicClubConfig(
             clubs = parseDynamicClubs(clubsRaw),
             hostPlayersByClub = parseHostOverrides(hostsRaw),
             passwordOverridesByClub = parsePasswordOverrides(passwordsRaw),
+            blockedClubKeys = parseBlockedClubKeys(blockedClubsRaw),
         )
     }
 
@@ -93,7 +85,7 @@ class FirebaseAppConfigService : AppConfigService {
         val normalizedRaw = rawConfig.trim()
         if (normalizedRaw.isEmpty()) return emptySet()
 
-        // Primärformat: {"blocked":["club_a","club_b"]}
+        // Primaerformat: {"blocked":["club_a","club_b"]}
         val fromJson =
             runCatching {
                 configJson
@@ -110,7 +102,7 @@ class FirebaseAppConfigService : AppConfigService {
 
         if (fromJson != null) return fromJson
 
-        // Fallback für Alt-Werte: csv wie "club_a,club_b"
+        // Fallback fuer Alt-Werte: csv wie "club_a,club_b"
         return normalizedRaw
             .split(',')
             .asSequence()

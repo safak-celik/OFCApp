@@ -36,6 +36,7 @@ class LoginViewModel(
                     ClubCatalog.applyRemoteDomainClubs(config.clubs)
                     PlayerDirectory.applyHostOverrides(config.hostPlayersByClub)
                     PlayerDirectory.applyPasswordOverrides(config.passwordOverridesByClub)
+                    updateState { copy(blockedClubKeys = config.blockedClubKeys) }
                 }
 
             updateState {
@@ -71,6 +72,23 @@ class LoginViewModel(
     }
 
     private fun selectClub(clubKey: String) {
+        if (isClubBlocked(clubKey)) {
+            val blockedClub = state.clubs.firstOrNull { it.key.equals(clubKey, ignoreCase = true) }
+            updateState {
+                copy(
+                    selectedClubKey = "",
+                    players = emptyList(),
+                    selectedPlayer = "",
+                    clubSearchQuery = blockedClub?.displayName.orEmpty(),
+                    playerSearchQuery = "",
+                    passwordInput = "",
+                    isPlayersLoading = false,
+                    errorMessage = "Diese Mannschaft ist aktuell gesperrt.",
+                )
+            }
+            return
+        }
+
         if (!ActiveClub.setCurrentByKey(clubKey)) {
             updateState { copy(errorMessage = "Mannschaft konnte nicht ausgewaehlt werden.") }
             return
@@ -117,6 +135,32 @@ class LoginViewModel(
                             )
                         }
                     } else {
+                        if (isClubBlocked(ActiveClub.current.key)) {
+                            val blockedClubDisplayName = ActiveClub.current.displayName
+                            val logoutFailure = logoutUseCase().exceptionOrNull()
+                            updateState {
+                                copy(
+                                    selectedClubKey = "",
+                                    players = emptyList(),
+                                    selectedPlayer = "",
+                                    clubSearchQuery = blockedClubDisplayName,
+                                    playerSearchQuery = "",
+                                    passwordInput = "",
+                                    isLoading = false,
+                                    isSessionResolved = true,
+                                    isLoggedIn = false,
+                                    isPlayersLoading = false,
+                                    errorMessage =
+                                    if (logoutFailure == null) {
+                                        "Diese Mannschaft ist aktuell gesperrt."
+                                    } else {
+                                        "Diese Mannschaft ist aktuell gesperrt. Logout fehlgeschlagen: ${logoutFailure.message.orEmpty()}"
+                                    },
+                                )
+                            }
+                            return@onSuccess
+                        }
+
                         PlayerDirectory.notifyClubContextChanged()
                         val playersForClub = PlayerDirectory.players
                         updateState {
@@ -188,6 +232,11 @@ class LoginViewModel(
             updateState {
                 copy(errorMessage = "Zu viele falsche Versuche. Bitte ${state.lockoutSecondsRemaining} Sekunden warten.")
             }
+            return
+        }
+
+        if (state.isSelectedClubBlocked) {
+            updateState { copy(errorMessage = "Diese Mannschaft ist aktuell gesperrt.") }
             return
         }
 
@@ -291,6 +340,8 @@ class LoginViewModel(
     private fun isWrongPasswordFailure(throwable: Throwable): Boolean = throwable.message
         ?.contains("Falsches Kennwort", ignoreCase = true)
         ?: false
+
+    private fun isClubBlocked(clubKey: String): Boolean = clubKey.trim().lowercase() in state.blockedClubKeys
 
     private fun updateClubSearchQuery(value: String) {
         val selectedClub = state.clubs.firstOrNull { club -> club.key == state.selectedClubKey }
