@@ -48,13 +48,7 @@ class DomainLineupRepository {
             mapOf(
                 "formation" to lineup.formation.name,
                 "assignments" to lineup.assignments.mapKeys { (positionId) -> positionId.name }
-                    .mapValues { (_, player) ->
-                        mapOf(
-                            "id" to player.id,
-                            "name" to player.name,
-                            "position" to player.position,
-                        )
-                    },
+                    .mapValues { (_, player) -> player.toStorageValue() },
                 "updatedAt" to nowMs,
                 "updatedAtFormatted" to formatTimestampForFirebase(nowMs),
                 "updatedBy" to session.playerName,
@@ -69,20 +63,57 @@ private fun DocumentSnapshot.readFormation(): LineupFormation {
 }
 
 private fun DocumentSnapshot.readAssignments(): Map<LineupPositionId, LineupPlayer> {
-    val assignmentMap = runCatching { get<Map<String, Map<String, String>>>("assignments") }.getOrNull()
-        ?: return emptyMap()
+    val stringAssignments = runCatching { get<Map<String, String>>("assignments") }.getOrNull()
+    if (stringAssignments != null) {
+        return stringAssignments.mapAssignments { storageValue -> storageValue.toLineupPlayer() }
+    }
 
-    return assignmentMap.mapNotNull { (positionName, playerMap) ->
+    val mapAssignments = runCatching { get<Map<String, Map<String, String>>>("assignments") }.getOrNull()
+    if (mapAssignments != null) {
+        return mapAssignments.mapAssignments { playerMap -> playerMap.toLineupPlayer() }
+    }
+
+    return emptyMap()
+}
+
+private fun <T> Map<String, T>.mapAssignments(readPlayer: (T) -> LineupPlayer?): Map<LineupPositionId, LineupPlayer> =
+    mapNotNull { (positionName, playerValue) ->
         val positionId = LineupPositionId.entries.firstOrNull { it.name == positionName } ?: return@mapNotNull null
-        val playerId = playerMap["id"].orEmpty().trim()
-        val playerName = playerMap["name"].orEmpty().trim()
+        val player = readPlayer(playerValue) ?: return@mapNotNull null
+        val playerId = player.id.trim()
+        val playerName = player.name.trim()
         if (playerId.isEmpty() || playerName.isEmpty()) {
             return@mapNotNull null
         }
-        positionId to LineupPlayer(
-            id = playerId,
-            name = playerName,
-            position = playerMap["position"].orEmpty(),
-        )
+        positionId to player.copy(id = playerId, name = playerName)
     }.toMap()
+
+private fun LineupPlayer.toStorageValue(): String = listOf(id, name, position).joinToString(separator = PLAYER_VALUE_SEPARATOR)
+
+private fun String.toLineupPlayer(): LineupPlayer? {
+    val parts = split(PLAYER_VALUE_SEPARATOR).takeIf { it.size >= 2 } ?: split(LEGACY_PLAYER_VALUE_SEPARATOR)
+    val id = parts.getOrNull(0).orEmpty()
+    val name = parts.getOrNull(1).orEmpty()
+    if (id.isBlank() || name.isBlank()) return null
+    return LineupPlayer(
+        id = id,
+        name = name,
+        position = parts.getOrNull(2).orEmpty(),
+    )
 }
+
+private fun Map<*, *>.toLineupPlayer(): LineupPlayer? {
+    val id = readString("id")
+    val name = readString("name")
+    if (id.isBlank() || name.isBlank()) return null
+    return LineupPlayer(
+        id = id,
+        name = name,
+        position = readString("position"),
+    )
+}
+
+private fun Map<*, *>.readString(key: String): String = (this[key] as? String).orEmpty()
+
+private const val PLAYER_VALUE_SEPARATOR = "|||"
+private const val LEGACY_PLAYER_VALUE_SEPARATOR = "\u001F"

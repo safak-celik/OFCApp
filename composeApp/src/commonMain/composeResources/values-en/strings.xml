@@ -132,12 +132,18 @@
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Friendly</string>
     <string name="club_stats_history_title">Club History</string>
-    <string name="lineup_builder_title">Lineup Builder</string>
+
+    <!-- LineUp -->
+    <string name="lineup_builder_title">Lineup</string>
     <string name="lineup_player_dialog_title">Select player for %1$s</string>
     <string name="lineup_no_players">No players available.</string>
     <string name="lineup_remove_player">Remove</string>
     <string name="lineup_cancel">Cancel</string>
     <string name="lineup_read_only_hint">Only the host can edit the tactic board. All team members see the saved lineup.</string>
+    <string name="lineup_edit_tactic">Edit tactic</string>
+    <string name="lineup_save_formation">Save formation</string>
+    <string name="lineup_current_player_nomination_selected">You are nominated for the current squad</string>
+    <string name="lineup_current_player_nomination_missing">Unfortunately, you are not nominated for the current squad</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_goals">Goals</string>

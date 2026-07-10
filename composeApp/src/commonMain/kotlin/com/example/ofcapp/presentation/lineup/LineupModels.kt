@@ -49,7 +49,10 @@ data class LineupState(
     val availablePlayers: List<LineupPlayer>,
     val selectedFormation: LineupFormation,
     val fieldPositions: Map<LineupPositionId, LineupPlayer>,
+    val currentPlayerName: String = "",
     val positionAwaitingAssignment: LineupPositionId?,
+    val isHost: Boolean,
+    val isEditing: Boolean,
     val isEditable: Boolean,
     val isLoading: Boolean,
     val isSaving: Boolean,
@@ -58,12 +61,26 @@ data class LineupState(
     val formationPositions: List<LineupFieldPosition>
         get() = selectedFormation.fieldPositions
 
+    val isCurrentPlayerNominated: Boolean
+        get() = fieldPositions.values.any { player -> isCurrentPlayer(player) }
+
+    fun isCurrentPlayer(player: LineupPlayer?): Boolean {
+        val normalizedCurrentPlayer = currentPlayerName.normalizedLineupPlayerKey()
+        if (normalizedCurrentPlayer.isBlank() || player == null) return false
+
+        return player.id.normalizedLineupPlayerKey() == normalizedCurrentPlayer ||
+            player.name.normalizedLineupPlayerKey() == normalizedCurrentPlayer
+    }
+
     companion object {
         fun empty(): LineupState = LineupState(
             availablePlayers = emptyList(),
             selectedFormation = LineupFormation.F_4_2_3_1,
             fieldPositions = emptyMap(),
+            currentPlayerName = "",
             positionAwaitingAssignment = null,
+            isHost = false,
+            isEditing = false,
             isEditable = false,
             isLoading = true,
             isSaving = false,
@@ -72,11 +89,18 @@ data class LineupState(
     }
 }
 
+private fun String.normalizedLineupPlayerKey(): String = trim()
+    .lowercase()
+    .replace(Regex("\\s+"), "")
+
 sealed interface LineupIntent : BaseEvent {
     data class ChangeFormation(val formation: LineupFormation) : LineupIntent
     data class PositionClicked(val positionId: LineupPositionId) : LineupIntent
     data class PlayerSelected(val player: LineupPlayer) : LineupIntent
     data class RemovePlayerFromPosition(val positionId: LineupPositionId) : LineupIntent
+    data object StartEditing : LineupIntent
+    data object CancelEditing : LineupIntent
+    data object SaveFormation : LineupIntent
     data object DismissPlayerSelection : LineupIntent
 }
 

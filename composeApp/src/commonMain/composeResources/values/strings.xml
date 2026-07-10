@@ -142,12 +142,18 @@
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Freundschaft</string>
     <string name="club_stats_history_title">Mannschaft Historie</string>
-    <string name="lineup_builder_title">Taktiktafel</string>
+
+    <!-- LineUp -->
+    <string name="lineup_builder_title">Kader</string>
     <string name="lineup_player_dialog_title">Spieler für %1$s auswählen</string>
     <string name="lineup_no_players">Keine Spieler verfügbar.</string>
     <string name="lineup_remove_player">Entfernen</string>
     <string name="lineup_cancel">Abbrechen</string>
     <string name="lineup_read_only_hint">Nur der Host kann die Taktiktafel bearbeiten. Alle Teammitglieder sehen die gespeicherte Aufstellung.</string>
+    <string name="lineup_edit_tactic">Taktik Bearbeiten</string>
+    <string name="lineup_save_formation">Formation speichern</string>
+    <string name="lineup_current_player_nomination_selected">Du bist für den aktuellen Kader nominiert</string>
+    <string name="lineup_current_player_nomination_missing">Du bist für den aktuellen Kader leider nicht nominiert.</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_goals">Tore</string>

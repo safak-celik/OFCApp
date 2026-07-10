@@ -2,6 +2,7 @@ package com.example.ofcapp.presentation.lineup
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -32,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -46,9 +47,9 @@ import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.lineup_cancel
+import ofcapp.composeapp.generated.resources.lineup_current_player_nomination_missing
 import ofcapp.composeapp.generated.resources.lineup_no_players
 import ofcapp.composeapp.generated.resources.lineup_player_dialog_title
-import ofcapp.composeapp.generated.resources.lineup_read_only_hint
 import ofcapp.composeapp.generated.resources.lineup_remove_player
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -63,22 +64,23 @@ fun LineupScreen(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
-        LazyRow {
-            item {
-                FormationSelector(
-                    selectedFormation = state.selectedFormation,
-                    isEditable = state.isEditable,
-                    onFormationSelected = { onIntent(LineupIntent.ChangeFormation(it)) },
-                )
+        if (state.isEditing) {
+            LazyRow {
+                item {
+                    FormationSelector(
+                        selectedFormation = state.selectedFormation,
+                        onFormationSelected = { onIntent(LineupIntent.ChangeFormation(it)) },
+                    )
+                }
             }
         }
-        if (!state.isEditable) {
+        if (!state.isCurrentPlayerNominated)
             Text(
-                text = stringResource(Res.string.lineup_read_only_hint),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = stringResource(Res.string.lineup_current_player_nomination_missing),
+                style = AppTextStyles.bodyLarge(),
+                color = AppColors.WarningColor,
+                modifier = Modifier.fillMaxWidth(),
             )
-        }
         FootballField(
             state = state,
             onPositionClick = { onIntent(LineupIntent.PositionClicked(it)) },
@@ -100,7 +102,6 @@ fun LineupScreen(
 @Composable
 private fun FormationSelector(
     selectedFormation: LineupFormation,
-    isEditable: Boolean,
     onFormationSelected: (LineupFormation) -> Unit,
 ) {
     Row(
@@ -110,21 +111,20 @@ private fun FormationSelector(
         LineupFormation.entries.forEach { formation ->
             AssistChip(
                 onClick = { onFormationSelected(formation) },
-                enabled = isEditable,
                 label = { Text(formation.label) },
                 colors = AssistChipDefaults.assistChipColors(
                     containerColor =
-                    if (formation == selectedFormation) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant
-                    },
+                        if (formation == selectedFormation) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        },
                     labelColor =
-                    if (formation == selectedFormation) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
+                        if (formation == selectedFormation) {
+                            MaterialTheme.colorScheme.onPrimaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                 ),
             )
         }
@@ -145,6 +145,15 @@ private fun FootballField(
     ) {
         FieldLines(modifier = Modifier.fillMaxSize())
 
+        Text(
+            text = state.selectedFormation.label,
+            style = AppTextStyles.bodyLargeSemiBold(),
+            color = AppColors.PrimaryDarkColor,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(DimensionsImplementation.spacing.spacingXS),
+        )
+
         val itemSize = 72.dp
         state.formationPositions.forEach { fieldPosition ->
             val assignedPlayer = state.fieldPositions[fieldPosition.positionId]
@@ -152,6 +161,7 @@ private fun FootballField(
                 positionId = fieldPosition.positionId,
                 assignedPlayer = assignedPlayer,
                 isEditable = state.isEditable,
+                isCurrentPlayerPosition = state.isCurrentPlayer(assignedPlayer),
                 modifier = Modifier
                     .offset {
                         IntOffset(
@@ -210,26 +220,40 @@ private fun FieldPositionItem(
     positionId: LineupPositionId,
     assignedPlayer: LineupPlayer?,
     isEditable: Boolean,
+    isCurrentPlayerPosition: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val isAssigned = assignedPlayer != null
+
     Column(
         modifier = modifier
-            .clickable(enabled = isEditable, onClick = onClick)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(
+                enabled = isEditable, onClick = onClick
+            )
             .background(
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
                 shape = RoundedCornerShape(16.dp),
             )
-            .padding(DimensionsImplementation.spacing.spacing4XS),
+            .border(
+                width = 2.dp,
+                shape = RoundedCornerShape(16.dp),
+                color = if (isCurrentPlayerPosition) {
+                    AppColors.PrimaryColor
+                } else {
+                    Color.Transparent
+                },
+            )
+            .padding(DimensionsImplementation.spacing.spacing3XS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             imageVector = Icons.Default.Person,
             contentDescription = null,
-            tint = if (isAssigned) MaterialTheme.colorScheme.primary else Color.Gray,
-            modifier = Modifier.size(28.dp),
+            tint = if (isAssigned) AppColors.PrimaryDarkColor else Color.Gray,
+            modifier = if (isAssigned) Modifier.size(30.dp) else Modifier.size(26.dp),
         )
         Text(
             text = assignedPlayer?.name ?: positionId.label,
@@ -252,6 +276,7 @@ private fun PlayerSelectionDialog(
     onDismiss: () -> Unit,
 ) {
     AlertDialog(
+        modifier = Modifier.fillMaxSize(),
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.lineup_player_dialog_title, positionId.label)) },
         text = {
@@ -262,9 +287,7 @@ private fun PlayerSelectionDialog(
                 )
             } else {
                 LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(360.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
                     items(players, key = { it.id }) { player ->
                         PlayerSelectionRow(
@@ -302,11 +325,11 @@ private fun PlayerSelectionRow(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         color =
-        if (isSelected) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            Color.Transparent
-        },
+            if (isSelected) {
+                MaterialTheme.colorScheme.primaryContainer
+            } else {
+                Color.Transparent
+            },
     ) {
         Row(
             modifier = Modifier.padding(vertical = DimensionsImplementation.spacing.spacingXXS),
@@ -342,6 +365,8 @@ private fun LineupScreenPreviewF_4_2_3_1() {
         selectedFormation = LineupFormation.F_4_2_3_1,
         fieldPositions = emptyMap(),
         positionAwaitingAssignment = null,
+        isHost = true,
+        isEditing = true,
         isEditable = true,
         isLoading = false,
         isSaving = false,
@@ -361,6 +386,8 @@ private fun LineupScreenPreviewF_4_5_1() {
         selectedFormation = LineupFormation.F_4_5_1,
         fieldPositions = emptyMap(),
         positionAwaitingAssignment = null,
+        isHost = true,
+        isEditing = true,
         isEditable = true,
         isLoading = false,
         isSaving = false,
@@ -380,6 +407,8 @@ private fun LineupScreenPreviewF_4_3_3() {
         selectedFormation = LineupFormation.F_4_3_3,
         fieldPositions = emptyMap(),
         positionAwaitingAssignment = null,
+        isHost = true,
+        isEditing = true,
         isEditable = true,
         isLoading = false,
         isSaving = false,
@@ -399,6 +428,8 @@ private fun LineupScreenPreviewF_4_3_3_WIDE_AM() {
         selectedFormation = LineupFormation.F_4_3_3_WIDE_AM,
         fieldPositions = emptyMap(),
         positionAwaitingAssignment = null,
+        isHost = true,
+        isEditing = true,
         isEditable = true,
         isLoading = false,
         isSaving = false,
@@ -418,6 +449,8 @@ private fun LineupScreenPreviewF_4_3_3_WIDE_DM() {
         selectedFormation = LineupFormation.F_4_3_3_WIDE_DM,
         fieldPositions = emptyMap(),
         positionAwaitingAssignment = null,
+        isHost = true,
+        isEditing = true,
         isEditable = true,
         isLoading = false,
         isSaving = false,
@@ -437,6 +470,8 @@ private fun LineupScreenPreviewF_4_2_2_2() {
         selectedFormation = LineupFormation.F_4_2_2_2,
         fieldPositions = emptyMap(),
         positionAwaitingAssignment = null,
+        isHost = true,
+        isEditing = true,
         isEditable = true,
         isLoading = false,
         isSaving = false,
@@ -456,6 +491,8 @@ private fun LineupScreenPreviewF_3_4_1_2() {
         selectedFormation = LineupFormation.F_3_4_1_2,
         fieldPositions = emptyMap(),
         positionAwaitingAssignment = null,
+        isHost = true,
+        isEditing = true,
         isEditable = true,
         isLoading = false,
         isSaving = false,
@@ -475,6 +512,8 @@ private fun LineupScreenPreviewF_3_5_2() {
         selectedFormation = LineupFormation.F_3_5_2,
         fieldPositions = emptyMap(),
         positionAwaitingAssignment = null,
+        isHost = true,
+        isEditing = true,
         isEditable = true,
         isLoading = false,
         isSaving = false,
@@ -486,4 +525,16 @@ private fun LineupScreenPreviewF_3_5_2() {
     )
 }
 
-
+@Preview
+@Composable
+private fun FieldPositionItemPreview() {
+    Surface {
+        FieldPositionItem(
+            positionId = LineupPositionId.GK,
+            assignedPlayer = LineupPlayer(id = "1", name = "John  asda dasdasda sd Doe", position = "CF"),
+            isEditable = true,
+            isCurrentPlayerPosition = true,
+            onClick = {},
+        )
+    }
+}

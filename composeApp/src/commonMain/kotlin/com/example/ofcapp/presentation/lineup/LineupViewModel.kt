@@ -14,6 +14,7 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
     private val _effect = mutableStateOf<LineupEffect?>(null)
     val effect: LineupEffect? get() = _effect.value
     private var observeJob: Job? = null
+    private var editingSnapshot: SavedLineup? = null
 
     init {
         updateHostState()
@@ -29,6 +30,9 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
             }
             is LineupIntent.PlayerSelected -> assignPlayerToAwaitingPosition(event.player)
             is LineupIntent.RemovePlayerFromPosition -> removePlayerFromPosition(event.positionId)
+            LineupIntent.StartEditing -> startEditing()
+            LineupIntent.CancelEditing -> cancelEditing()
+            LineupIntent.SaveFormation -> saveFormation()
             LineupIntent.DismissPlayerSelection -> updateState { copy(positionAwaitingAssignment = null) }
         }
     }
@@ -41,7 +45,9 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                 fieldPositions = fieldPositions.filterValues { assignedPlayer ->
                     normalizedPlayers.any { it.id == assignedPlayer.id }
                 },
-                isEditable = LoginSessionStore.isCurrentUserHost,
+                currentPlayerName = LoginSessionStore.currentPlayerName,
+                isHost = LoginSessionStore.isCurrentUserHost,
+                isEditable = LoginSessionStore.isCurrentUserHost && isEditing,
             )
         }
     }
@@ -61,6 +67,10 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                 errorMessage = null,
             )
         }
+    }
+
+    private fun saveFormation() {
+        if (!ensureEditable()) return
         saveCurrentLineup()
     }
 
@@ -81,7 +91,6 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                 errorMessage = null,
             )
         }
-        saveCurrentLineup()
     }
 
     private fun removePlayerFromPosition(positionId: LineupPositionId) {
@@ -93,11 +102,18 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                 errorMessage = null,
             )
         }
-        saveCurrentLineup()
     }
 
     private fun updateHostState() {
-        updateState { copy(isEditable = LoginSessionStore.isCurrentUserHost) }
+        val isHost = LoginSessionStore.isCurrentUserHost
+        updateState {
+            copy(
+                isHost = isHost,
+                currentPlayerName = LoginSessionStore.currentPlayerName,
+                isEditing = isEditing && isHost,
+                isEditable = isHost && isEditing,
+            )
+        }
     }
 
     private fun observeLineup() {
@@ -107,11 +123,24 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                 result
                     .onSuccess { savedLineup ->
                         updateState {
+                            val isHost = LoginSessionStore.isCurrentUserHost
+                            if (isEditing && isHost) {
+                                return@updateState copy(
+                                    isHost = true,
+                                    currentPlayerName = LoginSessionStore.currentPlayerName,
+                                    isEditable = true,
+                                    isLoading = false,
+                                    errorMessage = null,
+                                )
+                            }
                             copy(
                                 selectedFormation = savedLineup?.formation ?: selectedFormation,
                                 fieldPositions = savedLineup?.assignments.orEmpty(),
+                                currentPlayerName = LoginSessionStore.currentPlayerName,
                                 positionAwaitingAssignment = null,
-                                isEditable = LoginSessionStore.isCurrentUserHost,
+                                isHost = isHost,
+                                isEditing = false,
+                                isEditable = false,
                                 isLoading = false,
                                 errorMessage = null,
                             )
@@ -119,8 +148,11 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                     }
                     .onFailure { throwable ->
                         updateState {
+                            val isHost = LoginSessionStore.isCurrentUserHost
                             copy(
-                                isEditable = LoginSessionStore.isCurrentUserHost,
+                                isHost = isHost,
+                                currentPlayerName = LoginSessionStore.currentPlayerName,
+                                isEditable = isHost && isEditing,
                                 isLoading = false,
                                 errorMessage = throwable.message,
                             )
@@ -132,21 +164,90 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
     }
 
     private fun saveCurrentLineup() {
+        val isHost = LoginSessionStore.isCurrentUserHost
         val lineup = SavedLineup(
             formation = state.selectedFormation,
             assignments = state.fieldPositions,
         )
         viewModelScope.launch {
-            updateState { copy(isSaving = true, errorMessage = null) }
+            updateState {
+                copy(
+                    isHost = isHost,
+                    currentPlayerName = LoginSessionStore.currentPlayerName,
+                    isSaving = true,
+                    isEditing = false,
+                    isEditable = false,
+                    positionAwaitingAssignment = null,
+                    errorMessage = null,
+                )
+            }
             repository.saveLineup(lineup)
                 .onSuccess {
-                    updateState { copy(isSaving = false) }
+                    editingSnapshot = null
+                    updateState {
+                        copy(
+                            isSaving = false,
+                            currentPlayerName = LoginSessionStore.currentPlayerName,
+                            isEditing = false,
+                            isEditable = false,
+                            positionAwaitingAssignment = null,
+                        )
+                    }
                     _effect.value = LineupEffect.LineupSavedSuccessfully
                 }
                 .onFailure { throwable ->
-                    updateState { copy(isSaving = false, errorMessage = throwable.message) }
+                    val hostStillActive = LoginSessionStore.isCurrentUserHost
+                    updateState {
+                        copy(
+                            isHost = hostStillActive,
+                            currentPlayerName = LoginSessionStore.currentPlayerName,
+                            isSaving = false,
+                            isEditing = hostStillActive,
+                            isEditable = hostStillActive,
+                            errorMessage = throwable.message,
+                        )
+                    }
                     _effect.value = LineupEffect.ShowError(throwable.message ?: "Taktiktafel konnte nicht gespeichert werden.")
                 }
+        }
+    }
+
+    private fun startEditing() {
+        updateHostState()
+        if (!state.isHost) {
+            showHostOnlyError()
+            return
+        }
+        editingSnapshot = SavedLineup(
+            formation = state.selectedFormation,
+            assignments = state.fieldPositions,
+        )
+        updateState {
+            copy(
+                isEditing = true,
+                isEditable = true,
+                errorMessage = null,
+            )
+        }
+    }
+
+    private fun cancelEditing() {
+        updateHostState()
+        if (!state.isHost) {
+            showHostOnlyError()
+            return
+        }
+        val snapshot = editingSnapshot
+        editingSnapshot = null
+        updateState {
+            copy(
+                selectedFormation = snapshot?.formation ?: selectedFormation,
+                fieldPositions = snapshot?.assignments ?: fieldPositions,
+                positionAwaitingAssignment = null,
+                isEditing = false,
+                isEditable = false,
+                errorMessage = null,
+            )
         }
     }
 
@@ -154,6 +255,11 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
         updateHostState()
         if (state.isEditable) return true
 
+        showHostOnlyError()
+        return false
+    }
+
+    private fun showHostOnlyError() {
         val message = "Nur der Host kann die Taktiktafel bearbeiten."
         updateState {
             copy(
@@ -162,6 +268,5 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
             )
         }
         _effect.value = LineupEffect.ShowError(message)
-        return false
     }
 }

@@ -23,10 +23,14 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,6 +58,7 @@ import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
 import com.example.ofcapp.presentation.clubstats.components.WinDrawLossPieChart
+import com.example.ofcapp.presentation.lineup.LineupIntent
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupScreen
 import com.example.ofcapp.presentation.lineup.LineupViewModel
@@ -66,6 +71,9 @@ import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
 import ofcapp.composeapp.generated.resources.lineup_builder_title
+import ofcapp.composeapp.generated.resources.lineup_cancel
+import ofcapp.composeapp.generated.resources.lineup_edit_tactic
+import ofcapp.composeapp.generated.resources.lineup_save_formation
 import ofcapp.composeapp.generated.resources.player_ratings_no_data
 import org.jetbrains.compose.resources.stringResource
 
@@ -75,8 +83,8 @@ fun ProClubStatsScreen(
     lineupViewModel: LineupViewModel,
 ) {
     TrackScreenView(AnalyticsScreen.CLUB_STATS)
-
     val state = viewModel.state
+    val lineupState = lineupViewModel.state
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     LaunchedEffect(state.errorMessage) {
@@ -143,12 +151,67 @@ fun ProClubStatsScreen(
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
-                    Text(
-                        text = stringResource(Res.string.lineup_builder_title),
-                        style = AppTextStyles.headlineSmall(),
-                    )
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.lineup_builder_title),
+                            style = AppTextStyles.headlineSmall(),
+                        )
+                        if (lineupState.isHost) {
+                            Row {
+                                if (lineupState.isEditing) {
+                                    IconButton(
+                                        enabled = !lineupState.isSaving,
+                                        onClick = {
+                                            lineupViewModel.onEvent(LineupIntent.CancelEditing)
+                                        },
+                                        content = {
+                                            Icon(
+                                                tint = MaterialTheme.colorScheme.error,
+                                                imageVector = Icons.Rounded.Close,
+                                                contentDescription = stringResource(Res.string.lineup_cancel),
+                                            )
+                                        },
+                                    )
+                                }
+                                IconButton(
+                                    enabled = !lineupState.isSaving,
+                                    onClick = {
+                                        lineupViewModel.onEvent(
+                                            if (lineupState.isEditing) {
+                                                LineupIntent.SaveFormation
+                                            } else {
+                                                LineupIntent.StartEditing
+                                            },
+                                        )
+                                    },
+                                    content = {
+                                        Icon(
+                                            tint = AppColors.PrimaryColor,
+                                            imageVector =
+                                            if (lineupState.isEditing) {
+                                                Icons.Rounded.Check
+                                            } else {
+                                                Icons.Rounded.Edit
+                                            },
+                                            contentDescription = stringResource(
+                                                if (lineupState.isEditing) {
+                                                    Res.string.lineup_save_formation
+                                                } else {
+                                                    Res.string.lineup_edit_tactic
+                                                },
+                                            ),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
                     LineupScreen(
-                        state = lineupViewModel.state,
+                        state = lineupState,
                         onIntent = lineupViewModel::onEvent,
                     )
                 }
