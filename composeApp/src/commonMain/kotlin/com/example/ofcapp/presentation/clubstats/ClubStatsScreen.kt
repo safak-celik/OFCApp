@@ -51,29 +51,28 @@ import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
-import com.example.ofcapp.presentation.clubstats.components.ClubPlayersSection
+import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
 import com.example.ofcapp.presentation.clubstats.components.WinDrawLossPieChart
+import com.example.ofcapp.presentation.lineup.LineupPlayer
+import com.example.ofcapp.presentation.lineup.LineupScreen
+import com.example.ofcapp.presentation.lineup.LineupViewModel
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.club_stats_category_defender
-import ofcapp.composeapp.generated.resources.club_stats_category_goalkeeper
-import ofcapp.composeapp.generated.resources.club_stats_category_midfielder
-import ofcapp.composeapp.generated.resources.club_stats_category_striker
 import ofcapp.composeapp.generated.resources.club_stats_history_title
-import ofcapp.composeapp.generated.resources.club_stats_lineup_title
 import ofcapp.composeapp.generated.resources.club_stats_loading
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
+import ofcapp.composeapp.generated.resources.lineup_builder_title
 import ofcapp.composeapp.generated.resources.player_ratings_no_data
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ProClubStatsScreen(
-    onNavigateToPlayerDetails: (String) -> Unit,
     viewModel: ClubStatsViewModel,
+    lineupViewModel: LineupViewModel,
 ) {
     TrackScreenView(AnalyticsScreen.CLUB_STATS)
 
@@ -108,6 +107,10 @@ fun ProClubStatsScreen(
 
             else -> {
                 val stats = state.stats
+                LaunchedEffect(stats.playersByCategory) {
+                    lineupViewModel.setAvailablePlayers(stats.toLineupPlayers())
+                }
+
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -141,29 +144,51 @@ fun ProClubStatsScreen(
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
                     Text(
-                        text = stringResource(Res.string.club_stats_lineup_title),
+                        text = stringResource(Res.string.lineup_builder_title),
                         style = AppTextStyles.headlineSmall(),
                     )
-
-                    viewModel.playerCategorySections().forEach { section ->
-                        PlayerCategorySection(
-                            title = when (section.category) {
-                                ClubPlayerCategory.GOALKEEPER -> stringResource(Res.string.club_stats_category_goalkeeper)
-                                ClubPlayerCategory.DEFENDER -> stringResource(Res.string.club_stats_category_defender)
-                                ClubPlayerCategory.MIDFIELDER -> stringResource(Res.string.club_stats_category_midfielder)
-                                ClubPlayerCategory.STRIKER -> stringResource(Res.string.club_stats_category_striker)
-                                ClubPlayerCategory.UNKNOWN -> section.category.name
-                            },
-                            players = section.players,
-                            onNavigateToPlayerDetails = onNavigateToPlayerDetails,
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+                    LineupScreen(
+                        state = lineupViewModel.state,
+                        onIntent = lineupViewModel::onEvent,
+                    )
                 }
             }
         }
     }
 }
+
+private fun ClubStats.toLineupPlayers(): List<LineupPlayer> {
+    val categorizedPlayers =
+        playersByCategory.flatMap { (category, names) ->
+            names.map { name ->
+                LineupPlayer(
+                    id = name.trim().lowercase(),
+                    name = name,
+                    position = category.lineupLabel,
+                )
+            }
+        }
+
+    return categorizedPlayers.ifEmpty {
+        players.map { name ->
+            LineupPlayer(
+                id = name.trim().lowercase(),
+                name = name,
+                position = ClubPlayerCategory.UNKNOWN.lineupLabel,
+            )
+        }
+    }
+}
+
+private val ClubPlayerCategory.lineupLabel: String
+    get() =
+        when (this) {
+            ClubPlayerCategory.GOALKEEPER -> "TW"
+            ClubPlayerCategory.DEFENDER -> "DEF"
+            ClubPlayerCategory.MIDFIELDER -> "MID"
+            ClubPlayerCategory.STRIKER -> "ST"
+            ClubPlayerCategory.UNKNOWN -> "-"
+        }
 
 @Composable
 private fun TopPerformerSection(
@@ -277,26 +302,6 @@ private fun TopPerformerSection(
             )
         }
     }
-}
-
-@Composable
-private fun PlayerCategorySection(
-    title: String,
-    players: List<String>,
-    onNavigateToPlayerDetails: (String) -> Unit,
-) {
-    Spacer(modifier = Modifier.height(2.dp))
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.fillMaxWidth(),
-        textAlign = TextAlign.Start,
-    )
-    ClubPlayersSection(
-        players = players,
-        onPlayerSelected = onNavigateToPlayerDetails,
-        showSectionTitle = false,
-    )
 }
 
 @Composable

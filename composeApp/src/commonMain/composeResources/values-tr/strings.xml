@@ -104,7 +104,6 @@
     <string name="potd_participants_desc">Bu turda Günün Oyuncusunu kimin seçebileceğini belirle.</string>
     <string name="potd_start_loading">Başlatılıyor…</string>
     <string name="potd_start_button">POTD turunu başlat</string>
-    <string name="potd_vote_instruction">Günün en iyi oyuncusunu seç (kendini seçemezsin).</string>
     <string name="potd_vote_submit_loading">Kaydediliyor…</string>
     <string name="potd_vote_submit_button">Oyu gönder</string>
 
@@ -128,23 +127,19 @@
     <string name="club_stats_stat_losses">Mağlubiyetler</string>
     <string name="club_stats_recent_results_title">Son maç sonuçlar</string>
     <string name="club_stats_recent_results_empty">Son sonuçlar şu an mevcut değil.</string>
-    <string name="club_stats_players_title">Oyuncu listesi</string>
-    <string name="club_stats_players_empty">Oyuncu adları şu an mevcut değil.</string>
     <string name="club_stats_chart_empty">Pasta grafik için henüz yeterli veri yok.</string>
-    <string name="club_stats_category_goalkeeper">Kaleci</string>
-    <string name="club_stats_category_defender">Defans</string>
-    <string name="club_stats_category_midfielder">Orta Saha</string>
-    <string name="club_stats_category_striker">Forvet</string>
     <string name="club_stats_match_type_league">Lig</string>
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Hazırlık</string>
     <string name="club_stats_history_title">Kulup Gecmisi</string>
-    <string name="club_stats_lineup_title">Kadro</string>
+    <string name="lineup_builder_title">Taktik tahtasi</string>
+    <string name="lineup_player_dialog_title">%1$s icin oyuncu sec</string>
+    <string name="lineup_no_players">Kullanilabilir oyuncu yok.</string>
+    <string name="lineup_remove_player">Kaldir</string>
+    <string name="lineup_cancel">Iptal</string>
+    <string name="lineup_read_only_hint">Taktik tahtasini yalnizca host duzenleyebilir. Tum takim uyeleri kaydedilen kadroyu gorur.</string>
 
     <!-- Player Details / Ratings -->
-    <string name="player_detail_subtitle">FC 26 Pro Clubs oyuncu istatistikleri</string>
-    <string name="player_detail_no_stats">%1$s için istatistik verisi mevcut değil.</string>
-    <string name="player_detail_matches_total">Toplam maç</string>
     <string name="player_detail_goals">Goller</string>
     <string name="player_detail_assists">Asistler</string>
     <string name="player_detail_pass_success_rate">Pas oranı</string>

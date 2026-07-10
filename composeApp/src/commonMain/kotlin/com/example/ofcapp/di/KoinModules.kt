@@ -9,18 +9,19 @@ import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.EaClubStatsRepository
 import com.example.ofcapp.data.repository.config.DomainAppConfigRepository
 import com.example.ofcapp.data.repository.feedback.DomainFeedbackRepository
+import com.example.ofcapp.data.repository.lineup.DomainLineupRepository
 import com.example.ofcapp.data.repository.poll.DomainPollRepository
 import com.example.ofcapp.data.repository.potd.DomainPotdRepository
+import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository
 import com.example.ofcapp.data.repository.teamcalendar.DomainTeamCalendarRepository
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
-import com.example.ofcapp.presentation.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeViewModel
+import com.example.ofcapp.presentation.lineup.LineupViewModel
 import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
-import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository
 import com.example.ofcapp.presentation.onboarding.AppTourViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
@@ -97,6 +98,7 @@ val appModule: Module =
         single<DomainTeamCalendarRepositoryContract> {
             DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>())
         }
+        single { DomainLineupRepository() }
 
         // Domain UseCases (new clean architecture path)
         factory { DomainRestoreSessionUseCase(get()) }
@@ -221,6 +223,7 @@ val appModule: Module =
                 repository = get(),
             )
         }
+        factory { LineupViewModel(repository = get()) }
         factory { params ->
             HostPasswordOverviewViewModel(
                 selectedClubKey = params[0] as String,
@@ -233,12 +236,6 @@ val appModule: Module =
             FeedbackScreenViewModel(
                 settings = get(),
                 submitAppFeedbackUseCase = get(),
-            )
-        }
-        factory { params ->
-            PlayerDetailViewModel(
-                playerName = params.get(),
-                repository = get(),
             )
         }
         // Onboarding

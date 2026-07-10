@@ -114,7 +114,6 @@
     <string name="potd_participants_desc">Wähle aus, wer in dieser Runde den 'Player of the Day' wählen darf.</string>
     <string name="potd_start_loading">Starte...</string>
     <string name="potd_start_button">POTD-Runde starten</string>
-    <string name="potd_vote_instruction">Wähle den besten Spieler des Tages.</string>
     <string name="potd_vote_submit_loading">Speichere...</string>
     <string name="potd_vote_submit_button">Stimme abgeben</string>
 
@@ -138,23 +137,19 @@
     <string name="club_stats_stat_losses">Niederlagen</string>
     <string name="club_stats_recent_results_title">Letzten Spielergebnisse</string>
     <string name="club_stats_recent_results_empty">Die letzten Ergebnisse sind aktuell nicht verfuegbar.</string>
-    <string name="club_stats_players_title">Spielerliste</string>
-    <string name="club_stats_players_empty">Spielernamen sind aktuell nicht verfügbar.</string>
     <string name="club_stats_chart_empty">Noch keine ausreichenden Daten für das Kreisdiagramm.</string>
-    <string name="club_stats_category_goalkeeper">Torwart</string>
-    <string name="club_stats_category_defender">Verteidiger</string>
-    <string name="club_stats_category_midfielder">Mittelfeld</string>
-    <string name="club_stats_category_striker">Stürmer</string>
     <string name="club_stats_match_type_league">Liga</string>
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Freundschaft</string>
     <string name="club_stats_history_title">Mannschaft Historie</string>
-    <string name="club_stats_lineup_title">Aufstellung</string>
+    <string name="lineup_builder_title">Taktiktafel</string>
+    <string name="lineup_player_dialog_title">Spieler für %1$s auswählen</string>
+    <string name="lineup_no_players">Keine Spieler verfügbar.</string>
+    <string name="lineup_remove_player">Entfernen</string>
+    <string name="lineup_cancel">Abbrechen</string>
+    <string name="lineup_read_only_hint">Nur der Host kann die Taktiktafel bearbeiten. Alle Teammitglieder sehen die gespeicherte Aufstellung.</string>
 
     <!-- Player Details / Ratings -->
-    <string name="player_detail_subtitle">Spielerstatistiken aus FC 26 Pro Clubs</string>
-    <string name="player_detail_no_stats">Keine Statistikdaten für %1$s verfügbar.</string>
-    <string name="player_detail_matches_total">Spiele gesamt</string>
     <string name="player_detail_goals">Tore</string>
     <string name="player_detail_assists">Assists</string>
     <string name="player_detail_pass_success_rate">Passquote</string>

@@ -392,7 +392,6 @@ private fun MainTabs(
             SummaryScreenRoute -> stringResource(Res.string.summary_title)
             is PlayerRatingsDetailRoute -> currentRoute.playerName
             ClubStatsRoute -> ActiveClub.current.displayName
-            is ProClubPlayerDetailRoute -> currentRoute.playerName
             TeamCalenderScreenRoute -> "Team-Calender"
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
             ProfileRoute -> stringResource(Res.string.settings_title)

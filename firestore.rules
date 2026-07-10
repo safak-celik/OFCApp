@@ -155,6 +155,19 @@ service cloud.firestore {
                 allow delete: if false;
             }
 
+            // Teamweite Taktiktafel
+            match /lineup/current {
+                allow read: if isClubMember(clubId);
+                allow create, update: if isHostUserForClub(clubId)
+                    && request.resource.data.keys().hasOnly(['formation', 'assignments', 'updatedAt', 'updatedAtFormatted', 'updatedBy'])
+                    && request.resource.data.formation is string
+                    && request.resource.data.assignments is map
+                    && request.resource.data.updatedAt is int
+                    && request.resource.data.updatedAtFormatted is string
+                    && request.resource.data.updatedBy == currentPlayerName();
+                allow delete: if isHostUserForClub(clubId);
+            }
+
             // Verfuegbarkeits-Runden und Votes
             match /availability_rounds/{roundId} {
                 allow read: if isClubMember(clubId);

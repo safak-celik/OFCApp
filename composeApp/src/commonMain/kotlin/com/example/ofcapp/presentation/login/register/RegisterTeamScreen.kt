@@ -534,13 +534,12 @@ fun RegistrationStepCardIsEnabledPreview() {
     }
 }
 
-
 private fun buildMissingTeamMailUri(
     subject: String,
     body: String,
 ): String = "mailto:$TEAM_REGISTRATION_CONTACT_EMAIL" +
-        "?subject=${subject.encodeMailToQueryValue()}" +
-        "&body=${body.encodeMailToQueryValue()}"
+    "?subject=${subject.encodeMailToQueryValue()}" +
+    "&body=${body.encodeMailToQueryValue()}"
 
 private fun String.encodeMailToQueryValue(): String = buildString {
     this@encodeMailToQueryValue.forEach { char ->

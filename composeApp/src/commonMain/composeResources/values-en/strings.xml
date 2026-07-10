@@ -104,7 +104,6 @@
     <string name="potd_participants_desc">Choose who is allowed to vote for the Player of the Day in this round.</string>
     <string name="potd_start_loading">Starting…</string>
     <string name="potd_start_button">Start POTD round</string>
-    <string name="potd_vote_instruction">Select the best player of the day (not yourself).</string>
     <string name="potd_vote_submit_loading">Saving…</string>
     <string name="potd_vote_submit_button">Submit vote</string>
 
@@ -128,23 +127,19 @@
     <string name="club_stats_stat_losses">Losses</string>
     <string name="club_stats_recent_results_title">Last match results</string>
     <string name="club_stats_recent_results_empty">The latest results are currently unavailable.</string>
-    <string name="club_stats_players_title">Player list</string>
-    <string name="club_stats_players_empty">Player names are currently unavailable.</string>
     <string name="club_stats_chart_empty">Not enough data for the pie chart yet.</string>
-    <string name="club_stats_category_goalkeeper">Goalkeeper</string>
-    <string name="club_stats_category_defender">Defender</string>
-    <string name="club_stats_category_midfielder">Midfielder</string>
-    <string name="club_stats_category_striker">Striker</string>
     <string name="club_stats_match_type_league">League</string>
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Friendly</string>
     <string name="club_stats_history_title">Club History</string>
-    <string name="club_stats_lineup_title">Lineup</string>
+    <string name="lineup_builder_title">Lineup Builder</string>
+    <string name="lineup_player_dialog_title">Select player for %1$s</string>
+    <string name="lineup_no_players">No players available.</string>
+    <string name="lineup_remove_player">Remove</string>
+    <string name="lineup_cancel">Cancel</string>
+    <string name="lineup_read_only_hint">Only the host can edit the tactic board. All team members see the saved lineup.</string>
 
     <!-- Player Details / Ratings -->
-    <string name="player_detail_subtitle">Player statistics from FC 26 Pro Clubs</string>
-    <string name="player_detail_no_stats">No statistics available for %1$s.</string>
-    <string name="player_detail_matches_total">Total matches</string>
     <string name="player_detail_goals">Goals</string>
     <string name="player_detail_assists">Assists</string>
     <string name="player_detail_pass_success_rate">Pass rate</string>
