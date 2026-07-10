@@ -43,7 +43,7 @@ class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCas
             updateState { copy(isLoading = true) }
         }
 
-        val result = checkAppStatusUseCase(clubKey = ActiveClub.current.key)
+        val result = checkAppStatusUseCase()
         result
             .onSuccess { isActive ->
                 updateState {

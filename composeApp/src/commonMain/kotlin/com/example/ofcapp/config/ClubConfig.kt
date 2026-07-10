@@ -5,6 +5,17 @@ import com.example.ofcapp.domain.model.config.DomainClubDefinition
 data class ClubDefinition(val key: String, val eaClubId: String, val platform: String, val displayName: String) {
     val firestoreId: String
         get() = key
+
+    companion object {
+        fun eaSearchKey(
+            platform: String,
+            eaClubId: String,
+        ): String {
+            val normalizedPlatform = platform.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "_")
+            val normalizedClubId = eaClubId.trim().lowercase().replace(Regex("[^a-z0-9_-]"), "_")
+            return "ea_${normalizedPlatform}_$normalizedClubId"
+        }
+    }
 }
 
 object ClubCatalog {
@@ -18,6 +29,7 @@ object ClubCatalog {
         )
 
     private var runtimeClubs: List<ClubDefinition> = builtInClubs
+    private var remoteClubs: List<ClubDefinition> = emptyList()
 
     val all: List<ClubDefinition>
         get() = runtimeClubs
@@ -33,6 +45,7 @@ object ClubCatalog {
         val mergedByKey = linkedMapOf<String, ClubDefinition>()
         builtInClubs.forEach { club -> mergedByKey[club.key.lowercase()] = club }
         remoteClubs.forEach { club -> mergedByKey[club.key.trim().lowercase()] = club }
+        this.remoteClubs = remoteClubs
         runtimeClubs = mergedByKey.values.sortedBy { it.displayName }
     }
 
@@ -49,10 +62,41 @@ object ClubCatalog {
         )
     }
 
+    fun registerEaSearchResults(eaClubs: List<ClubDefinition>): List<ClubDefinition> {
+        if (eaClubs.isEmpty()) return emptyList()
+
+        val mergedByKey = linkedMapOf<String, ClubDefinition>()
+        runtimeClubs.forEach { club -> mergedByKey[club.key.trim().lowercase()] = club }
+
+        val registeredClubs =
+            eaClubs.map { eaClub ->
+                val existingClub =
+                    runtimeClubs.firstOrNull { club ->
+                        club.eaClubId == eaClub.eaClubId &&
+                            club.platform.equals(eaClub.platform, ignoreCase = true)
+                    }
+
+                val clubToRegister = existingClub ?: eaClub
+                mergedByKey[clubToRegister.key.trim().lowercase()] = clubToRegister
+                clubToRegister
+            }
+
+        runtimeClubs = mergedByKey.values.sortedBy { it.displayName }
+        return registeredClubs
+    }
+
     fun findByKey(clubKey: String?): ClubDefinition? {
         val normalizedKey = clubKey?.trim().orEmpty()
         if (normalizedKey.isEmpty()) return null
         return all.firstOrNull { it.key.equals(normalizedKey, ignoreCase = true) }
+    }
+
+    fun isRegisteredClub(club: ClubDefinition): Boolean = remoteClubs.any { registeredClub ->
+        registeredClub.key.equals(club.key, ignoreCase = true) ||
+            (
+                registeredClub.eaClubId == club.eaClubId &&
+                    registeredClub.platform.equals(club.platform, ignoreCase = true)
+                )
     }
 }
 

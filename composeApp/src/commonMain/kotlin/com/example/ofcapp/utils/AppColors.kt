@@ -103,7 +103,7 @@ private data class ThemeTokens(
             primaryDark = Color(0xFF4CAF50),
             primaryDeep = Color(0xFF0E2A11),
             primaryLight = Color(0xFFA5D6A7),
-            primaryContainer = Color(0xFF1B5E20),
+            primaryContainer = Color(0xFF1B5E20).copy(alpha = 0.55f),
             accentColor = Color(0xFF69F0AE), // 🟢 Helles Neon-Grün
             warningColor = Color(0xFFFFB74D),
             errorColor = Color(0xFFEF5350), // 🔴 Etwas weicheres, helleres Rot für den Dark Mode
@@ -128,7 +128,7 @@ private data class ThemeTokens(
             primaryDark = Color(0xFF42A5F5),
             primaryDeep = Color(0xFF0A2F4A),
             primaryLight = Color(0xFFB3E5FC),
-            primaryContainer = Color(0xFF0D47A1),
+            primaryContainer = Color(0xFF0D47A1).copy(alpha = 0.55f),
             accentColor = Color(0xFFFFD54F), // 🟡 Helles Gold
             warningColor = Color(0xFFFFB74D),
             errorColor = Color(0xFFE57373), // 🔴 Pastelliges Rot, das auf dunklem Blau nicht in den Augen beißt
@@ -153,7 +153,7 @@ private data class ThemeTokens(
             primaryDark = Color(0xFFFF9800),
             primaryDeep = Color(0xFF3D220C),
             primaryLight = Color(0xFFFFCC80),
-            primaryContainer = Color(0xFFE65100),
+            primaryContainer = Color(0xFFE65100).copy(alpha = 0.55f),
             accentColor = Color(0xFF4FC3F7), // 🔵 Heller Blau-Akzent
             warningColor = Color(0xFFEF5350), // 🔴 Helles Rot
             errorColor = Color(0xFFFF1744), // 🩸 Krasses, intensives Rot, das selbst neben Orange sofort als Fehler ins Auge springt
@@ -178,7 +178,7 @@ private data class ThemeTokens(
             primaryDark = Color(0xFF7C4DFF),
             primaryDeep = Color(0xFF0F0524),
             primaryLight = Color(0xFFD1B2FF),
-            primaryContainer = Color(0xFF311B92),
+            primaryContainer = Color(0xFF311B92).copy(alpha = 0.55f),
             accentColor = Color(0xFF18FFFF), // 🩵 Grelle Cyan-Highlights
             warningColor = Color(0xFFFF5252),
             errorColor = Color(0xFFFF003C), // 🚨 Neon-Karmesinrot (Cyberpunk-Fehler-Ästhetik)

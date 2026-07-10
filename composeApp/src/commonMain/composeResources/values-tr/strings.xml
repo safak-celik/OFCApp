@@ -29,8 +29,23 @@
     <string name="login_locked_seconds">Şifre alanı kilitli: %1$d saniye kaldı</string>
     <string name="login_submit">Giriş yap</string>
     <string name="login_club_label">Takım</string>
+    <string name="login_club_search_loading">EA takımları aranıyor...</string>
     <string name="login_host_names_separator">veya</string>
     <string name="login_non_host_contact_hint">Takımının hostu değilsin. Şifreni almak için takım hostuyla iletişime geç: %1$s</string>
+    <string name="login_welcome_title">Hoş geldin Clubs Team Rating App'e</string>
+    <string name="login_welcome_register_team">Takımı kaydet</string>
+    <string name="login_welcome_existing_team">Takım zaten kayıtlı</string>
+    <string name="register_team_title">Takımı kaydet</string>
+    <string name="register_team_search_label">Takım ara</string>
+    <string name="register_team_players_loading">Oyuncu listesi yükleniyor...</string>
+    <string name="register_team_hosts_title">Host kullanıcıları seç</string>
+    <string name="register_team_email_label">Senin e-posta</string>
+    <string name="register_team_continue">Kaydı tamamla</string>
+    <string name="register_team_registration_done">Kayıt tamamlandı. Şifreler e-posta ile gönderildi.</string>
+    <string name="register_team_already_registered">Bu takım zaten kayıtlı. Lütfen giriş ekranını kullan.</string>
+    <string name="register_team_missing_hint">Takım bulunamadı mı? Aramayı kontrol edebilmem için bana kısa bir mesaj gönder.</string>
+    <string name="register_team_contact_missing">Takımı e-posta ile bildir</string>
+    <string name="register_team_back">Geri</string>
 
     <!-- Home -->
     <!-- Host: Başlat -->
@@ -89,7 +104,6 @@
     <string name="potd_participants_desc">Bu turda Günün Oyuncusunu kimin seçebileceğini belirle.</string>
     <string name="potd_start_loading">Başlatılıyor…</string>
     <string name="potd_start_button">POTD turunu başlat</string>
-    <string name="potd_vote_instruction">Günün en iyi oyuncusunu seç (kendini seçemezsin).</string>
     <string name="potd_vote_submit_loading">Kaydediliyor…</string>
     <string name="potd_vote_submit_button">Oyu gönder</string>
 
@@ -113,23 +127,31 @@
     <string name="club_stats_stat_losses">Mağlubiyetler</string>
     <string name="club_stats_recent_results_title">Son maç sonuçlar</string>
     <string name="club_stats_recent_results_empty">Son sonuçlar şu an mevcut değil.</string>
-    <string name="club_stats_players_title">Oyuncu listesi</string>
-    <string name="club_stats_players_empty">Oyuncu adları şu an mevcut değil.</string>
     <string name="club_stats_chart_empty">Pasta grafik için henüz yeterli veri yok.</string>
-    <string name="club_stats_category_goalkeeper">Kaleci</string>
-    <string name="club_stats_category_defender">Defans</string>
-    <string name="club_stats_category_midfielder">Orta Saha</string>
-    <string name="club_stats_category_striker">Forvet</string>
     <string name="club_stats_match_type_league">Lig</string>
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Hazırlık</string>
     <string name="club_stats_history_title">Kulup Gecmisi</string>
-    <string name="club_stats_lineup_title">Kadro</string>
+
+    <!-- LineUp -->
+    <string name="lineup_builder_title">Kadro</string>
+    <string name="lineup_player_dialog_title">%1$s icin oyuncu sec</string>
+    <string name="lineup_no_players">Kullanilabilir oyuncu yok.</string>
+    <string name="lineup_remove_player">Kaldir</string>
+    <string name="lineup_cancel">Iptal</string>
+    <string name="lineup_read_only_hint">Taktik tahtasini yalnizca host duzenleyebilir. Tum takim uyeleri kaydedilen kadroyu gorur.</string>
+    <string name="lineup_edit_tactic">Taktigi duzenle</string>
+    <string name="lineup_save_formation">Formasyonu kaydet</string>
+    <string name="lineup_current_player_nomination_selected">Mevcut kadroya aday gösterildin</string>
+    <string name="lineup_current_player_nomination_missing">Maalesef mevcut kadroya aday gösterilmedin</string>
+    <string name="lineup_player_stats_dialog_title">%1$s istatistikleri</string>
+    <string name="lineup_player_stats_current_rating">Güncel puan</string>
+    <string name="lineup_player_stats_no_rating">Henüz puan yok</string>
+    <string name="lineup_player_stats_trend_up">Trend yükseliyor</string>
+    <string name="lineup_player_stats_trend_flat">Trend stabil</string>
+    <string name="lineup_player_stats_trend_down">Trend düşüyor</string>
 
     <!-- Player Details / Ratings -->
-    <string name="player_detail_subtitle">FC 26 Pro Clubs oyuncu istatistikleri</string>
-    <string name="player_detail_no_stats">%1$s için istatistik verisi mevcut değil.</string>
-    <string name="player_detail_matches_total">Toplam maç</string>
     <string name="player_detail_goals">Goller</string>
     <string name="player_detail_assists">Asistler</string>
     <string name="player_detail_pass_success_rate">Pas oranı</string>

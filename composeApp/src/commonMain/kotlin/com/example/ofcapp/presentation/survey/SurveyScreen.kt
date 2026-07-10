@@ -30,7 +30,7 @@ import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.user.User
+import com.example.ofcapp.domain.model.user.User
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.poll_not_eligible_desc

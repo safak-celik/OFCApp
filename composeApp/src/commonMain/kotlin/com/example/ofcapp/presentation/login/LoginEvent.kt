@@ -13,6 +13,8 @@ sealed interface LoginEvent : BaseEvent {
 
     data class UpdatePassword(val value: String) : LoginEvent
 
+    data object RefreshRegisteredClubs : LoginEvent
+
     data object SubmitLogin : LoginEvent
 
     data object ConsumeError : LoginEvent

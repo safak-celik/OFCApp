@@ -65,9 +65,6 @@ data class PlayerRatingsDetailRoute(val playerName: String) : AppRoute
 data object ClubStatsRoute : AppRoute
 
 @Serializable
-data class ProClubPlayerDetailRoute(val playerName: String) : AppRoute
-
-@Serializable
 data object ProfileRoute : AppRoute
 
 val appNav3Config =
@@ -87,7 +84,6 @@ val appNav3Config =
                     subclass(HostPasswordOverviewRoute::class, HostPasswordOverviewRoute.serializer())
                     subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
                     subclass(ClubStatsRoute::class, ClubStatsRoute.serializer())
-                    subclass(ProClubPlayerDetailRoute::class, ProClubPlayerDetailRoute.serializer())
                     subclass(ProfileRoute::class, ProfileRoute.serializer())
                 }
             }

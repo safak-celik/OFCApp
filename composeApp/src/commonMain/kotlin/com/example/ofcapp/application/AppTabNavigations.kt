@@ -23,10 +23,9 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
 import com.example.ofcapp.presentation.clubstats.ProClubStatsScreen
-import com.example.ofcapp.presentation.clubstats.details.ClubPlayerDetailScreen
-import com.example.ofcapp.presentation.clubstats.details.PlayerDetailViewModel
 import com.example.ofcapp.presentation.home.HomeScreen
 import com.example.ofcapp.presentation.home.HomeViewModel
+import com.example.ofcapp.presentation.lineup.LineupViewModel
 import com.example.ofcapp.presentation.login.LoginEvent
 import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent.AcceptAnalytics
@@ -331,18 +330,10 @@ fun ClubStatsTabNavigation(
         entryProvider<NavKey> {
             entry<ClubStatsRoute> {
                 val clubStatsViewModel: ClubStatsViewModel = rememberKoinGet()
+                val lineupViewModel: LineupViewModel = rememberKoinGet()
                 ProClubStatsScreen(
-                    onNavigateToPlayerDetails = { playerName ->
-                        backStack.add(ProClubPlayerDetailRoute(playerName))
-                    },
                     viewModel = clubStatsViewModel,
-                )
-            }
-
-            entry<ProClubPlayerDetailRoute> { route ->
-                val detailViewModel: PlayerDetailViewModel = rememberKoinGet(route.playerName)
-                ClubPlayerDetailScreen(
-                    viewModel = detailViewModel,
+                    lineupViewModel = lineupViewModel,
                 )
             }
         }

@@ -19,14 +19,7 @@ fun AppScreenContainer(
         modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.TopCenter,
     ) {
-        Box(
-            modifier =
-            Modifier.fillMaxSize().padding(
-                start = DimensionsImplementation.spacing.spacingS,
-                end = DimensionsImplementation.spacing.spacingS,
-                top = DimensionsImplementation.spacing.spacingS,
-            ),
-        ) {
+        Box(modifier = Modifier.fillMaxSize().padding(DimensionsImplementation.spacing.spacingS)) {
             content()
         }
     }

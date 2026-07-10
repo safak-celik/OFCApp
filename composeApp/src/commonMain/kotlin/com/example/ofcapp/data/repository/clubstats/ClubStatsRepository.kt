@@ -1,6 +1,7 @@
 package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -17,15 +18,70 @@ import io.ktor.http.isSuccess
 interface ClubStatsRepository {
     suspend fun loadStats(): Result<ClubStats>
 
+    suspend fun searchClubs(query: String): Result<List<ClubDefinition>>
+
     suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<String>>
 
     suspend fun loadPlayerNames(): Result<List<String>>
+
+    suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>>
 
     suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats>
 }
 
 class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) : ClubStatsRepository {
     private val club get() = ActiveClub.current
+
+    override suspend fun searchClubs(query: String): Result<List<ClubDefinition>> = runCatching {
+        val normalizedQuery = query.trim()
+        require(normalizedQuery.length >= MIN_CLUB_SEARCH_LENGTH) {
+            "Bitte mindestens $MIN_CLUB_SEARCH_LENGTH Zeichen eingeben."
+        }
+
+        val failures = mutableListOf<Throwable>()
+        val foundClubs =
+            SEARCH_PLATFORMS.flatMap { platform ->
+                CLUB_SEARCH_ENDPOINTS.flatMap { endpoint ->
+                    runCatching {
+                        val response =
+                            httpClient.get(endpoint) {
+                                url {
+                                    parameters.append("platform", platform)
+                                    parameters.append("clubName", normalizedQuery)
+                                }
+                                applyEaHeaders()
+                            }
+
+                        if (!response.status.isSuccess()) {
+                            throw IllegalStateException(
+                                if (response.status.value == 403) {
+                                    "EA blockiert den direkten Suchabruf aktuell. Bitte spaeter erneut versuchen."
+                                } else {
+                                    "EA-Mannschaftssuche fehlgeschlagen (HTTP ${response.status.value})."
+                                },
+                            )
+                        }
+
+                        ClubStatsParser.parseClubSearchResults(
+                            rawJson = response.bodyAsText(),
+                            platform = platform,
+                        )
+                    }.getOrElse { throwable ->
+                        failures += throwable
+                        emptyList()
+                    }
+                }
+            }
+
+        if (foundClubs.isEmpty() && failures.isNotEmpty()) {
+            throw failures.first()
+        }
+
+        foundClubs
+            .distinctBy { club -> "${club.platform.lowercase()}_${club.eaClubId}" }
+            .sortedBy { club -> club.displayName.lowercase() }
+            .take(MAX_CLUB_SEARCH_RESULTS)
+    }
 
     override suspend fun loadStats(): Result<ClubStats> = runCatching {
         val response =
@@ -95,7 +151,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
     }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
-        val membersPayload = loadMembersStatsPayload()
+        val membersPayload = loadMembersStatsPayload(club)
         if (membersPayload == null) {
             emptyList()
         } else {
@@ -105,14 +161,25 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         }
     }
 
-    private suspend fun loadMembersStatsPayload(): String? {
+    override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = runCatching {
+        val membersPayload = loadMembersStatsPayload(club)
+        if (membersPayload == null) {
+            emptyList()
+        } else {
+            ClubStatsParser
+                .parseMemberNames(membersPayload)
+                .distinct()
+        }
+    }
+
+    private suspend fun loadMembersStatsPayload(targetClub: ClubDefinition = club): String? {
         val membersResponse =
             httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
                 url {
-                    parameters.append("platform", club.platform)
-                    parameters.append("clubId", club.eaClubId)
+                    parameters.append("platform", targetClub.platform)
+                    parameters.append("clubId", targetClub.eaClubId)
                 }
-                applyEaHeaders()
+                applyEaHeaders(targetClub)
             }
 
         return if (!membersResponse.status.isSuccess()) {
@@ -171,14 +238,26 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
     }
 
-    private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders() {
+    private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders(targetClub: ClubDefinition = club) {
         accept(ContentType.Application.Json)
         header(HttpHeaders.UserAgent, "Mozilla/5.0 (OFCApp)")
         header(
             HttpHeaders.Referrer,
-            "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${club.eaClubId}&platform=${club.platform}",
+            "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${targetClub.eaClubId}&platform=${targetClub.platform}",
         )
         header(HttpHeaders.Origin, "https://www.ea.com")
         header(HttpHeaders.AcceptLanguage, "de-DE,de;q=0.9,en;q=0.8")
+    }
+
+    private companion object {
+        const val MIN_CLUB_SEARCH_LENGTH = 3
+        const val MAX_CLUB_SEARCH_RESULTS = 50
+
+        val SEARCH_PLATFORMS = listOf("common-gen5", "common-gen4", "nx")
+        val CLUB_SEARCH_ENDPOINTS =
+            listOf(
+                "https://proclubs.ea.com/api/fc/currentSeasonLeaderboard/search",
+                "https://proclubs.ea.com/api/fc/allTimeLeaderboard/search",
+            )
     }
 }

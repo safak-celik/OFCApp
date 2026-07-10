@@ -29,8 +29,33 @@
     <string name="login_locked_seconds">Passwortfeld gesperrt: noch %1$d Sekunden</string>
     <string name="login_submit">Einloggen</string>
     <string name="login_club_label">Mannschaft</string>
+    <string name="login_club_search_loading">Suche Mannschaften bei EA...</string>
     <string name="login_host_names_separator">oder</string>
     <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
+    <string name="login_welcome_title">Willkommen in der Clubs Team Rating App</string>
+    <string name="login_welcome_description">Schön, dass du hier bist! Registriere jetzt dein Team, um gemeinsam loszulegen. Falls deine Mannschaft bereits von einem Host erstellt wurde, kannst du dich direkt anmelden.</string>
+    <string name="login_welcome_register_team">Team registrieren</string>
+    <string name="login_welcome_existing_team">Team bereits registriert</string>
+    <string name="register_team_title">Team registrieren</string>
+    <string name="register_team_step_team_title">Mannschaft auswählen</string>
+    <string name="register_team_description">Hier kannst du nach deinem Team suchen und für die Club Team Rating App registrieren.</string>
+    <string name="register_team_search_label">Mannschaft suchen</string>
+    <string name="register_team_players_loading">Lade Spielerliste...</string>
+    <string name="register_team_hosts_title">Host-Nutzer auswählen</string>
+    <string name="register_team_hosts_description">Bestimme im nächsten Schritt, welche Spieler die Rolle des Host-Nutzers übernehmen sollen. Hosts haben besondere Rechte: Sie können Umfragen starten sowie beenden und geben die Zugangsdaten sicher an alle Teamkollegen weiter.</string>
+    <string name="register_team_step_email_title">E-Mail eingeben</string>
+    <string name="register_team_email_description">Gib deine E-Mail-Adresse an. Du erhältst per E-Mail die Kennwörter für die Host-Nutzer und kannst dich anschließend mit diesen Daten einloggen.</string>
+    <string name="register_team_email_label">Deine E-Mail</string>
+    <string name="register_team_step_label">Schritt %1$d</string>
+    <string name="register_team_continue">Registrierung abschließen</string>
+    <string name="register_team_to_login">Zum Login</string>
+    <string name="register_team_registration_done">Registrierung abgeschlossen. Die Kennwörter wurden per E-Mail versendet.</string>
+    <string name="register_team_already_registered">Diese Mannschaft ist bereits registriert. Bitte nutze den Login.</string>
+    <string name="register_team_missing_hint">Mannschaft nicht gefunden? Sende mir eine kurze Nachricht, damit ich die Suche prüfen kann.</string>
+    <string name="register_team_contact_missing">Mannschaft per E-Mail melden</string>
+    <string name="register_team_missing_email_subject">Mannschaft nicht gefunden</string>
+    <string name="register_team_missing_email_body">Hallo,\n\nich kann meine Mannschaft in der Registrierung nicht finden.\n\nGesuchte Mannschaft: %1$s</string>
+    <string name="register_team_back">Zurück</string>
 
     <!-- Home -->
     <!-- Host: Aktionen starten -->
@@ -89,7 +114,6 @@
     <string name="potd_participants_desc">Wähle aus, wer in dieser Runde den 'Player of the Day' wählen darf.</string>
     <string name="potd_start_loading">Starte...</string>
     <string name="potd_start_button">POTD-Runde starten</string>
-    <string name="potd_vote_instruction">Wähle den besten Spieler des Tages.</string>
     <string name="potd_vote_submit_loading">Speichere...</string>
     <string name="potd_vote_submit_button">Stimme abgeben</string>
 
@@ -113,23 +137,31 @@
     <string name="club_stats_stat_losses">Niederlagen</string>
     <string name="club_stats_recent_results_title">Letzten Spielergebnisse</string>
     <string name="club_stats_recent_results_empty">Die letzten Ergebnisse sind aktuell nicht verfuegbar.</string>
-    <string name="club_stats_players_title">Spielerliste</string>
-    <string name="club_stats_players_empty">Spielernamen sind aktuell nicht verfügbar.</string>
     <string name="club_stats_chart_empty">Noch keine ausreichenden Daten für das Kreisdiagramm.</string>
-    <string name="club_stats_category_goalkeeper">Torwart</string>
-    <string name="club_stats_category_defender">Verteidiger</string>
-    <string name="club_stats_category_midfielder">Mittelfeld</string>
-    <string name="club_stats_category_striker">Stürmer</string>
     <string name="club_stats_match_type_league">Liga</string>
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Freundschaft</string>
     <string name="club_stats_history_title">Mannschaft Historie</string>
-    <string name="club_stats_lineup_title">Aufstellung</string>
+
+    <!-- LineUp -->
+    <string name="lineup_builder_title">Kader</string>
+    <string name="lineup_player_dialog_title">Spieler für %1$s auswählen</string>
+    <string name="lineup_no_players">Keine Spieler verfügbar.</string>
+    <string name="lineup_remove_player">Entfernen</string>
+    <string name="lineup_cancel">Abbrechen</string>
+    <string name="lineup_read_only_hint">Nur der Host kann die Taktiktafel bearbeiten. Alle Teammitglieder sehen die gespeicherte Aufstellung.</string>
+    <string name="lineup_edit_tactic">Taktik Bearbeiten</string>
+    <string name="lineup_save_formation">Formation speichern</string>
+    <string name="lineup_current_player_nomination_selected">Du bist für den aktuellen Kader nominiert</string>
+    <string name="lineup_current_player_nomination_missing">Du bist für den aktuellen Kader leider nicht nominiert.</string>
+    <string name="lineup_player_stats_dialog_title">%1$s Statistiken</string>
+    <string name="lineup_player_stats_current_rating">Aktuelle Form</string>
+    <string name="lineup_player_stats_no_rating">Noch keine Bewertung</string>
+    <string name="lineup_player_stats_trend_up">Tendenz steigend</string>
+    <string name="lineup_player_stats_trend_flat">Tendenz stabil</string>
+    <string name="lineup_player_stats_trend_down">Tendenz fallend</string>
 
     <!-- Player Details / Ratings -->
-    <string name="player_detail_subtitle">Spielerstatistiken aus FC 26 Pro Clubs</string>
-    <string name="player_detail_no_stats">Keine Statistikdaten für %1$s verfügbar.</string>
-    <string name="player_detail_matches_total">Spiele gesamt</string>
     <string name="player_detail_goals">Tore</string>
     <string name="player_detail_assists">Assists</string>
     <string name="player_detail_pass_success_rate">Passquote</string>

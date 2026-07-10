@@ -36,6 +36,7 @@ class LoginViewModel(
                     ClubCatalog.applyRemoteDomainClubs(config.clubs)
                     PlayerDirectory.applyHostOverrides(config.hostPlayersByClub)
                     PlayerDirectory.applyPasswordOverrides(config.passwordOverridesByClub)
+                    updateState { copy(blockedClubKeys = config.blockedClubKeys) }
                 }
 
             updateState {
@@ -53,7 +54,7 @@ class LoginViewModel(
 
     override fun onEvent(event: LoginEvent) {
         when (event) {
-            is LoginEvent.UpdateClubSearchQuery -> updateState { copy(clubSearchQuery = event.value) }
+            is LoginEvent.UpdateClubSearchQuery -> updateClubSearchQuery(event.value)
             is LoginEvent.UpdatePlayerSearchQuery -> updateState { copy(playerSearchQuery = event.value) }
             is LoginEvent.SelectClub -> selectClub(event.clubKey)
             is LoginEvent.SelectPlayer -> {
@@ -63,6 +64,7 @@ class LoginViewModel(
                 if (state.isLockedOut) return
                 updateState { copy(passwordInput = event.value.filter { it.isDigit() }.take(6)) }
             }
+            LoginEvent.RefreshRegisteredClubs -> refreshRegisteredClubs()
             LoginEvent.SubmitLogin -> submitLogin()
             LoginEvent.ConsumeError -> updateState { copy(errorMessage = null) }
             LoginEvent.Logout -> performLogout()
@@ -70,7 +72,28 @@ class LoginViewModel(
     }
 
     private fun selectClub(clubKey: String) {
-        ActiveClub.setCurrentByKey(clubKey)
+        if (isClubBlocked(clubKey)) {
+            val blockedClub = state.clubs.firstOrNull { it.key.equals(clubKey, ignoreCase = true) }
+            updateState {
+                copy(
+                    selectedClubKey = "",
+                    players = emptyList(),
+                    selectedPlayer = "",
+                    clubSearchQuery = blockedClub?.displayName.orEmpty(),
+                    playerSearchQuery = "",
+                    passwordInput = "",
+                    isPlayersLoading = false,
+                    errorMessage = "Diese Mannschaft ist aktuell gesperrt.",
+                )
+            }
+            return
+        }
+
+        if (!ActiveClub.setCurrentByKey(clubKey)) {
+            updateState { copy(errorMessage = "Mannschaft konnte nicht ausgewaehlt werden.") }
+            return
+        }
+
         PlayerDirectory.notifyClubContextChanged()
         val playersForClub = PlayerDirectory.playersForClub(clubKey)
         val selectedClub = state.clubs.firstOrNull { it.key == ActiveClub.current.key }
@@ -112,6 +135,32 @@ class LoginViewModel(
                             )
                         }
                     } else {
+                        if (isClubBlocked(ActiveClub.current.key)) {
+                            val blockedClubDisplayName = ActiveClub.current.displayName
+                            val logoutFailure = logoutUseCase().exceptionOrNull()
+                            updateState {
+                                copy(
+                                    selectedClubKey = "",
+                                    players = emptyList(),
+                                    selectedPlayer = "",
+                                    clubSearchQuery = blockedClubDisplayName,
+                                    playerSearchQuery = "",
+                                    passwordInput = "",
+                                    isLoading = false,
+                                    isSessionResolved = true,
+                                    isLoggedIn = false,
+                                    isPlayersLoading = false,
+                                    errorMessage =
+                                    if (logoutFailure == null) {
+                                        "Diese Mannschaft ist aktuell gesperrt."
+                                    } else {
+                                        "Diese Mannschaft ist aktuell gesperrt. Logout fehlgeschlagen: ${logoutFailure.message.orEmpty()}"
+                                    },
+                                )
+                            }
+                            return@onSuccess
+                        }
+
                         PlayerDirectory.notifyClubContextChanged()
                         val playersForClub = PlayerDirectory.players
                         updateState {
@@ -183,6 +232,11 @@ class LoginViewModel(
             updateState {
                 copy(errorMessage = "Zu viele falsche Versuche. Bitte ${state.lockoutSecondsRemaining} Sekunden warten.")
             }
+            return
+        }
+
+        if (state.isSelectedClubBlocked) {
+            updateState { copy(errorMessage = "Diese Mannschaft ist aktuell gesperrt.") }
             return
         }
 
@@ -286,6 +340,39 @@ class LoginViewModel(
     private fun isWrongPasswordFailure(throwable: Throwable): Boolean = throwable.message
         ?.contains("Falsches Kennwort", ignoreCase = true)
         ?: false
+
+    private fun isClubBlocked(clubKey: String): Boolean = clubKey.trim().lowercase() in state.blockedClubKeys
+
+    private fun updateClubSearchQuery(value: String) {
+        val selectedClub = state.clubs.firstOrNull { club -> club.key == state.selectedClubKey }
+        val shouldClearSelection =
+            selectedClub != null &&
+                !selectedClub.displayName.equals(value.trim(), ignoreCase = false)
+
+        updateState {
+            copy(
+                clubSearchQuery = value,
+                selectedClubKey = if (shouldClearSelection) "" else selectedClubKey,
+                players = if (shouldClearSelection) emptyList() else players,
+                selectedPlayer = if (shouldClearSelection) "" else selectedPlayer,
+                playerSearchQuery = if (shouldClearSelection) "" else playerSearchQuery,
+                passwordInput = if (shouldClearSelection) "" else passwordInput,
+                isPlayersLoading = if (shouldClearSelection) false else isPlayersLoading,
+                errorMessage = null,
+            )
+        }
+    }
+
+    private fun refreshRegisteredClubs() {
+        updateState {
+            val selectedClub = ClubCatalog.findByKey(selectedClubKey)
+            copy(
+                clubs = ClubCatalog.all,
+                selectedClubKey = selectedClub?.key.orEmpty(),
+                clubSearchQuery = selectedClub?.displayName.orEmpty(),
+            )
+        }
+    }
 
     private fun refreshPlayersFromServer(clubKey: String) {
         viewModelScope.launch {
