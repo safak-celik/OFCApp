@@ -16,13 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
 import com.example.ofcapp.presentation.onboarding.TourPageImages
+import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.rememberKoinGet
 import kotlinx.coroutines.launch
 
@@ -130,16 +130,14 @@ private fun NewFeaturePageContent(
         // Titel
         Text(
             text = page.title,
-            style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold,
+            style = AppTextStyles.headlineSmallBold(),
             textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onBackground,
         )
 
         // Beschreibung
         Text(
             text = page.description,
-            style = MaterialTheme.typography.bodyMedium,
+            style = AppTextStyles.bodyMedium(),
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
         )

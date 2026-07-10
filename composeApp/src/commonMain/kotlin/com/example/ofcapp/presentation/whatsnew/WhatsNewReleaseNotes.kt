@@ -1,7 +1,7 @@
 package com.example.ofcapp.presentation.whatsnew
 
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.v2_1_1_themes
+import ofcapp.composeapp.generated.resources.v2_2_0_lineup
 
 /**
  * Hardcoded Release-Notes pro App-Version.
@@ -24,24 +24,20 @@ object WhatsNewReleaseNotes {
 
     fun getPagesForVersion(version: String): List<NewFeaturePageUiModel>? = when (version) {
         // ----------------------------------------------------------------
-        // Version 2.1.2
+        // Version 2.2.0
         // ----------------------------------------------------------------
-        "2.1.2" ->
+        "2.2.0" ->
             listOf(
                 NewFeaturePageUiModel(
-                    title = "Version 2.1.1 ist da! 🎉",
+                    title = "Version 2.2.0 ist da! 🎉",
                     description = "Wir haben fleißig an deiner App geschraubt und das Erlebnis für dein Team massiv verbessert.",
                 ),
                 NewFeaturePageUiModel(
-                    title = "Nichts mehr verpassen",
-                    description = "Sei immer als Erstes informiert. " +
-                        "Mit unseren Benachrichtigungen bleibst du stets auf dem aktuellen Stand, sobald neue Events für euch geplant werden.",
-                ),
-                NewFeaturePageUiModel(
-                    images = listOf(Res.drawable.v2_1_1_themes),
-                    title = "Gestalte die App nach deinen Wünschen!",
-                    description = "Dein Style, deine App! Wähle in den Einstellungen aus 5 stylischen Farbpaletten und " +
-                        "verpasse der kompletten App im Handumdrehen einen frischen neuen Look.",
+                    images = listOf(Res.drawable.v2_2_0_lineup),
+                    title = "Deine Startelf. Dein Matchplan. ⚽",
+                    description = "Das neue Kader-Feature unter ClubStats ist live. Ab sofort orchestriert euer Host den perfekten Kader direkt in der App: " +
+                            "Positionen clever besetzen, Spieler nahtlos einteilen und schon vor dem Anpfiff den absoluten Überblick genießen. " +
+                            "So smart sieht moderne Spielvorbereitung aus.",
                 ),
             )
 
