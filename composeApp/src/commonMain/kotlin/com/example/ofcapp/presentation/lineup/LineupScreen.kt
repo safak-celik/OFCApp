@@ -355,6 +355,25 @@ private fun LineupScreenPreviewF_4_2_3_1() {
 
 @Preview
 @Composable
+private fun LineupScreenPreviewF_4_5_1() {
+    val sampleState = LineupState(
+        availablePlayers = emptyList(),
+        selectedFormation = LineupFormation.F_4_5_1,
+        fieldPositions = emptyMap(),
+        positionAwaitingAssignment = null,
+        isEditable = true,
+        isLoading = false,
+        isSaving = false,
+        errorMessage = null,
+    )
+    LineupScreen(
+        state = sampleState,
+        onIntent = {},
+    )
+}
+
+@Preview
+@Composable
 private fun LineupScreenPreviewF_4_3_3() {
     val sampleState = LineupState(
         availablePlayers = emptyList(),
@@ -428,3 +447,43 @@ private fun LineupScreenPreviewF_4_2_2_2() {
         onIntent = {},
     )
 }
+
+@Preview
+@Composable
+private fun LineupScreenPreviewF_3_4_1_2() {
+    val sampleState = LineupState(
+        availablePlayers = emptyList(),
+        selectedFormation = LineupFormation.F_3_4_1_2,
+        fieldPositions = emptyMap(),
+        positionAwaitingAssignment = null,
+        isEditable = true,
+        isLoading = false,
+        isSaving = false,
+        errorMessage = null,
+    )
+    LineupScreen(
+        state = sampleState,
+        onIntent = {},
+    )
+}
+
+@Preview
+@Composable
+private fun LineupScreenPreviewF_3_5_2() {
+    val sampleState = LineupState(
+        availablePlayers = emptyList(),
+        selectedFormation = LineupFormation.F_3_5_2,
+        fieldPositions = emptyMap(),
+        positionAwaitingAssignment = null,
+        isEditable = true,
+        isLoading = false,
+        isSaving = false,
+        errorMessage = null,
+    )
+    LineupScreen(
+        state = sampleState,
+        onIntent = {},
+    )
+}
+
+
