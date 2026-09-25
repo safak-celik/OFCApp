@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App -->
-    <string name="app_name">CTR App</string>
-    <string name="app_name_full">Clubs Team Rating</string>
+    <string name="app_name">Clubs Rating</string>
+    <string name="app_name_full">Clubs Rating App</string>
     <string name="app_session_loading">Oturum yükleniyor...</string>
 
     <!-- Navigation -->

@@ -26,7 +26,7 @@ fun main() {
     application {
         Window(
             onCloseRequest = ::exitApplication,
-            title = "Clubs Team Rating",
+            title = "Clubs Rating",
         ) {
             App()
         }

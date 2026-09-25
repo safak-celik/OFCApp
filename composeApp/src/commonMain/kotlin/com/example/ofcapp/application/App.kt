@@ -264,7 +264,7 @@ private fun AuthEntryScaffold(
 ) {
     val title =
         when (currentScreen) {
-            AuthEntryScreen.WELCOME -> "Willkommen"
+            AuthEntryScreen.WELCOME -> ""
             AuthEntryScreen.REGISTER_TEAM -> stringResource(Res.string.register_team_title)
             AuthEntryScreen.LOGIN -> stringResource(Res.string.login_title)
         }

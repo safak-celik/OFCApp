@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App -->
-    <string name="app_name">CTR App</string>
-    <string name="app_name_full">Clubs Team Rating</string>
+    <string name="app_name">Clubs Rating</string>
+    <string name="app_name_full">Clubs Rating App</string>
     <string name="app_session_loading">Session wird geladen...</string>
 
     <!-- Navigation -->
@@ -15,7 +15,7 @@
     <string name="common_all">Alle</string>
     <string name="common_none">Keine</string>
     <string name="common_retry">Erneut versuchen</string>
-    <string name="common_clear_text">Eingabe loeschen</string>
+    <string name="common_clear_text">Eingabe löschen</string>
     <string name="common_logout">Abmelden</string>
     <string name="common_loading_check_host">Prüfe Host-Berechtigung...</string>
     <string name="common_loading_check_vote_status">Prüfe deinen Abstimmungsstatus...</string>
@@ -32,7 +32,7 @@
     <string name="login_club_search_loading">Suche Mannschaften bei EA...</string>
     <string name="login_host_names_separator">oder</string>
     <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
-    <string name="login_welcome_title">Willkommen in der Clubs Team Rating App</string>
+    <string name="login_welcome_title">Willkommen in der Clubs Rating App</string>
     <string name="login_welcome_description">Schön, dass du hier bist! Registriere jetzt dein Team, um gemeinsam loszulegen. Falls deine Mannschaft bereits von einem Host erstellt wurde, kannst du dich direkt anmelden.</string>
     <string name="login_welcome_register_team">Team registrieren</string>
     <string name="login_welcome_existing_team">Team bereits registriert</string>
@@ -220,7 +220,7 @@
     <string name="a11y_home">Home</string>
     <string name="a11y_summary">Summary</string>
     <string name="a11y_ofc">OFC</string>
-    <string name="a11y_availability">Verfuegbarkeit</string>
+    <string name="a11y_availability">Verfügbarkeit</string>
     <string name="a11y_selected">Ausgewählt</string>
 
     <!-- Onboarding / App Tour -->

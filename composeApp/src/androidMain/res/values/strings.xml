@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">CTR App</string>
+    <string name="app_name">Clubs Rating</string>
 
     <!-- TeamCalendarScreen -->
     <string name="event_add">Event hinzufügen</string>

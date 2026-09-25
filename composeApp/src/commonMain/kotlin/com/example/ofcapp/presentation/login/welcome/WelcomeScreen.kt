@@ -53,7 +53,7 @@ fun WelcomeScreen(
 
         // TODO Button is disabled for now
         PrimaryButton(
-            enabled = false,
+            enabled = true,
             text = stringResource(Res.string.login_welcome_register_team),
             onClick = onRegisterTeamClick,
             modifier = Modifier.fillMaxWidth(),
