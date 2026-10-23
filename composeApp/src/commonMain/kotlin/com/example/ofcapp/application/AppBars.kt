@@ -56,13 +56,11 @@ import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState.Loading
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.isIos
 import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.cardContainerColor
-import com.example.ofcapp.utils.isAppInDarkTheme
 import com.kashif_e.backdrop.backdrops.LayerBackdrop
 import com.kashif_e.backdrop.drawBackdrop
 import com.kashif_e.backdrop.effects.blur
@@ -112,7 +110,7 @@ fun AppTopBar(
                                 null -> MaterialTheme.colorScheme.onSurfaceVariant
                             }
 
-                        Text(text = title, textAlign = TextAlign.Center)
+                        Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
                         Row(
                             modifier = Modifier.wrapContentWidth(),
                             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS, Alignment.CenterHorizontally),
@@ -149,10 +147,10 @@ fun AppTopBar(
                         modifier = Modifier.wrapContentWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(text = title, textAlign = TextAlign.Center)
+                        Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
                         Text(
                             text = currentPlayerName,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
@@ -163,7 +161,7 @@ fun AppTopBar(
                         modifier = Modifier.wrapContentWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(text = title, textAlign = TextAlign.Center)
+                        Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
                     }
                 }
 
@@ -175,12 +173,13 @@ fun AppTopBar(
                         Text(
                             text = title,
                             textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.titleLarge,
                         )
                     }
                 }
 
                 else -> {
-                    Text(text = title, textAlign = TextAlign.Center)
+                    Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
                 }
             }
         },
@@ -250,24 +249,17 @@ fun AppBottomBar(
     onSelectTab: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val isIosPlatform = isIos()
-    val isDark = isAppInDarkTheme()
     val barShape = RoundedCornerShape(28.dp)
     val navBarContainerBrush =
         Brush.verticalGradient(
-            colors =
-            if (isDark) {
-                listOf(cardContainerColor(), Color.White.copy(alpha = 0.09f))
-            } else {
-                listOf(cardContainerColor(), Color.White.copy(alpha = 0.32f))
-            },
+            colors = listOf(
+                cardContainerColor().copy(alpha = 0.97f),
+                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
+            ),
         )
-    val selectedColor = if (isDark) {
-        AppColors.PrimaryDarkColor
-    } else {
-        AppColors.PrimaryColor
-    }
-    val unselectedColor = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isIosPlatform) 0.65f else 0.6f)
+    val selectedColor = MaterialTheme.colorScheme.primary
+    val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val borderColor = MaterialTheme.colorScheme.outlineVariant
 
     NavigationBar(
         modifier = modifier
@@ -288,15 +280,7 @@ fun AppBottomBar(
                         cornerRadius = cornerRadiusPx,
                     )
                     drawRoundRect(
-                        color = if (isDark) {
-                            if (isIosPlatform) {
-                                Color.White.copy(alpha = 0.12f)
-                            } else {
-                                Color.White.copy(alpha = 0.20f)
-                            }
-                        } else {
-                            Color.Black.copy(alpha = 0.25f)
-                        },
+                        color = borderColor,
                         style = Stroke(width = 1.dp.toPx()),
                         cornerRadius = cornerRadiusPx,
                     )
@@ -340,7 +324,7 @@ fun AppBottomBar(
                     }
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = Color.Transparent,
+                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
                     selectedIconColor = selectedColor,
                     unselectedIconColor = unselectedColor,
                     selectedTextColor = selectedColor,
@@ -349,7 +333,8 @@ fun AppBottomBar(
                 label = {
                     Text(
                         text = stringResource(tab.labelRes),
-                        fontWeight = FontWeight.Medium,
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium,
                     )
                 },
             )

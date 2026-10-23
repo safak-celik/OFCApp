@@ -8,6 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import com.example.ofcapp.dimensions.DimensionsImplementation
 
 @Composable
@@ -16,7 +17,11 @@ fun AppScreenContainer(
     content: @Composable () -> Unit,
 ) {
     Box(
-        modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
+        modifier = modifier.fillMaxSize().background(
+            Brush.verticalGradient(
+                listOf(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.background),
+            ),
+        ),
         contentAlignment = Alignment.TopCenter,
     ) {
         Box(modifier = Modifier.fillMaxSize().padding(DimensionsImplementation.spacing.spacingS)) {

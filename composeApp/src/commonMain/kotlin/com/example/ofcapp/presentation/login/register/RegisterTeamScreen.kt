@@ -1,5 +1,7 @@
 package com.example.ofcapp.presentation.login.register
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -379,19 +381,18 @@ private fun RegistrationStepCard(
     isEnabled: Boolean,
     content: @Composable () -> Unit,
 ) {
-    val cardColor =
-        when {
-            isActive -> AppColors.PrimaryContainerColor.copy(alpha = 0.75f)
-            isComplete -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.36f)
-            else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.36f)
-        }
+    val cardColor by animateColorAsState(
+        if (isActive) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerLow,
+        label = "RegistrationStepBackground",
+    )
     val contentAlpha = if (isEnabled) 1f else 0.58f
 
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .alpha(contentAlpha),
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(containerColor = cardColor),
     ) {
         Column(
@@ -449,7 +450,7 @@ private fun RegistrationStepIndicator(
 ) {
     val backgroundColor =
         when {
-            isComplete -> AppColors.PrimaryDarkColor
+            isComplete -> MaterialTheme.colorScheme.primary
             isActive -> MaterialTheme.colorScheme.primary
             else -> MaterialTheme.colorScheme.outlineVariant
         }

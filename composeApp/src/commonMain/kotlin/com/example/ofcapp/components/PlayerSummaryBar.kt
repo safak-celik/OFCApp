@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.cardContainerColor
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_votes_label
 import org.jetbrains.compose.resources.stringResource
@@ -87,13 +87,12 @@ fun PlayerSummaryBar(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = DimensionsImplementation.spacing.spacing3XS),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
+        shape = MaterialTheme.shapes.large,
+        color = if (isHighlighted) MaterialTheme.colorScheme.surfaceContainerHigh else cardContainerColor(),
         border = if (isHighlighted) {
-            BorderStroke(2.dp, barColor)
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
         } else {
-            BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f))
+            BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
         },
     ) {
         Column(
@@ -109,6 +108,10 @@ fun PlayerSummaryBar(
                     style = MaterialTheme.typography.titleMedium,
                     color = progressBarColor,
                     fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .background(barColor.copy(alpha = 0.1f))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
                 Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                 Text(

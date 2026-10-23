@@ -40,8 +40,6 @@ import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.People
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -81,11 +79,11 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TeamCalendarAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.teamcalendar.components.ScrollableTimePicker
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
-import com.example.ofcapp.utils.isAppInDarkTheme
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -177,6 +175,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     }
 
     Scaffold(
+        containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (isCreateEnabled) {
@@ -190,7 +189,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                         }
                     },
                     containerColor = AppColors.PrimaryColor,
-                    contentColor = if (isAppInDarkTheme()) Color.Black else Color.White,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 ) {
                     Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.event_add))
                 }
@@ -337,8 +336,7 @@ private fun TeamCalendarEventCard(
     val userHasLiked = event.likes.any { it.userId == currentUserId }
     val userHasDisliked = event.dislikes.any { it.userId == currentUserId }
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+    AppCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -489,10 +487,10 @@ private fun TeamCreateEventBottomSheet(
             ) {
                 OutlinedTextField(
                     colors = TextFieldDefaults.colors(
-                        focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedLabelColor = AppColors.PrimaryDarkColor,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
                     ),
                     value = getEventTypeName(draft.type),
                     onValueChange = {},
@@ -668,7 +666,7 @@ fun TeamCalendarGrid(
                                         text = date.day.toString(),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = when {
-                                            isSelected -> Color.White
+                                            isSelected -> MaterialTheme.colorScheme.onPrimary
                                             isOutOfRange -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
                                             else -> MaterialTheme.colorScheme.onSurface
                                         },

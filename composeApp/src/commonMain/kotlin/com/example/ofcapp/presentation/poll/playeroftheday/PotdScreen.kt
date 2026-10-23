@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdAction
@@ -121,14 +124,10 @@ fun PotdScreen(
                 }
 
                 !state.isVotingActive -> {
-                    Text(
-                        text = stringResource(Res.string.potd_wait_host),
-                        textAlign = TextAlign.Center,
-                    )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Text(
-                        stringResource(Res.string.potd_wait_desc),
-                        textAlign = TextAlign.Center,
+                    AppStateHeader(
+                        title = stringResource(Res.string.potd_wait_host),
+                        description = stringResource(Res.string.potd_wait_desc),
+                        icon = Icons.Rounded.EmojiEvents,
                     )
                 }
 

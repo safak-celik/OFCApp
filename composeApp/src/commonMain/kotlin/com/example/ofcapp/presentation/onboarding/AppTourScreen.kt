@@ -1,5 +1,7 @@
 package com.example.ofcapp.presentation.onboarding
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +24,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -301,18 +304,18 @@ fun PagerDotIndicator(
     ) {
         repeat(pageCount) { index ->
             val isSelected = pagerState.currentPage == index
+            val width by animateDpAsState(if (isSelected) 28.dp else 8.dp, label = "PagerIndicatorWidth")
+            val color by animateColorAsState(
+                if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                label = "PagerIndicatorColor",
+            )
             Box(
                 modifier = Modifier
                     .padding(horizontal = DimensionsImplementation.spacing.spacing3XS)
-                    .size(if (isSelected) 10.dp else 7.dp)
+                    .width(width)
+                    .height(8.dp)
                     .clip(CircleShape)
-                    .background(
-                        if (isSelected) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f)
-                        },
-                    ),
+                    .background(color),
             )
             if (index < pageCount - 1) Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacing3XS))
         }

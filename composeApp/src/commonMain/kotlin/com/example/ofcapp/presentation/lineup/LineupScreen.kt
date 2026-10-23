@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
@@ -143,7 +144,13 @@ private fun FootballField(
         modifier = Modifier
             .fillMaxWidth()
             .height(520.dp)
-            .background(AppColors.PrimaryContainerColor, RoundedCornerShape(22.dp))
+            .clip(MaterialTheme.shapes.large)
+            .background(
+                Brush.verticalGradient(
+                    listOf(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.surfaceContainerLow),
+                ),
+            )
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
             .padding(DimensionsImplementation.spacing.spacingXXS),
     ) {
         FieldLines(modifier = Modifier.fillMaxSize())
@@ -151,7 +158,7 @@ private fun FootballField(
         Text(
             text = state.selectedFormation.label,
             style = AppTextStyles.bodyLargeSemiBold(),
-            color = AppColors.PrimaryDarkColor,
+            color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(DimensionsImplementation.spacing.spacingXS),
@@ -184,9 +191,9 @@ private fun FootballField(
 
 @Composable
 private fun FieldLines(modifier: Modifier = Modifier) {
-    val lineColor = Color.White.copy(alpha = 0.72f)
+    val lineColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
     Canvas(modifier = modifier) {
-        val stroke = 3.dp.toPx()
+        val stroke = 2.dp.toPx()
         val penaltyBoxDepth = size.height * 0.15f
         drawRect(
             color = lineColor,
@@ -267,7 +274,7 @@ private fun FieldPositionItem(
         Icon(
             imageVector = Icons.Default.Person,
             contentDescription = null,
-            tint = if (isAssigned) AppColors.PrimaryDarkColor else Color.Gray,
+            tint = if (isAssigned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = if (isAssigned) Modifier.size(30.dp) else Modifier.size(26.dp),
         )
         Text(

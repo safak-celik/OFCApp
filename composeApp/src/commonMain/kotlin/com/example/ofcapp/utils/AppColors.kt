@@ -14,13 +14,18 @@ object AppColors {
         colorMode: ProfileThemeColorMode,
         darkTheme: Boolean,
     ) {
-        currentThemeTokens = when (colorMode) {
-            ProfileThemeColorMode.GREEN -> if (darkTheme) ThemeTokens.greenDark() else ThemeTokens.greenLight()
-            ProfileThemeColorMode.BLUE -> if (darkTheme) ThemeTokens.blueDark() else ThemeTokens.blueLight()
-            ProfileThemeColorMode.ORANGE -> if (darkTheme) ThemeTokens.orangeDark() else ThemeTokens.orangeLight()
-            ProfileThemeColorMode.CYBER -> if (darkTheme) ThemeTokens.cyberDark() else ThemeTokens.cyberLight()
-            ProfileThemeColorMode.STEALTH -> if (darkTheme) ThemeTokens.stealthDark() else ThemeTokens.stealthLight()
-        }
+        currentThemeTokens = palette(colorMode, darkTheme)
+    }
+
+    internal fun palette(
+        colorMode: ProfileThemeColorMode,
+        darkTheme: Boolean,
+    ): ThemeTokens = when (colorMode) {
+        ProfileThemeColorMode.GREEN -> if (darkTheme) ThemeTokens.greenDark() else ThemeTokens.greenLight()
+        ProfileThemeColorMode.BLUE -> if (darkTheme) ThemeTokens.blueDark() else ThemeTokens.blueLight()
+        ProfileThemeColorMode.ORANGE -> if (darkTheme) ThemeTokens.orangeDark() else ThemeTokens.orangeLight()
+        ProfileThemeColorMode.CYBER -> if (darkTheme) ThemeTokens.cyberDark() else ThemeTokens.cyberLight()
+        ProfileThemeColorMode.STEALTH -> if (darkTheme) ThemeTokens.stealthDark() else ThemeTokens.stealthLight()
     }
 
     val PrimaryColor: Color
@@ -56,13 +61,7 @@ object AppColors {
         colorMode: ProfileThemeColorMode,
         darkTheme: Boolean,
     ): ThemePalettePreview {
-        val tokens = when (colorMode) {
-            ProfileThemeColorMode.GREEN -> if (darkTheme) ThemeTokens.greenDark() else ThemeTokens.greenLight()
-            ProfileThemeColorMode.BLUE -> if (darkTheme) ThemeTokens.blueDark() else ThemeTokens.blueLight()
-            ProfileThemeColorMode.ORANGE -> if (darkTheme) ThemeTokens.orangeDark() else ThemeTokens.orangeLight()
-            ProfileThemeColorMode.CYBER -> if (darkTheme) ThemeTokens.cyberDark() else ThemeTokens.cyberLight()
-            ProfileThemeColorMode.STEALTH -> if (darkTheme) ThemeTokens.stealthDark() else ThemeTokens.stealthLight()
-        }
+        val tokens = palette(colorMode, darkTheme)
         return ThemePalettePreview(
             primary = tokens.primary,
             primaryDark = tokens.primaryDark,
@@ -72,7 +71,7 @@ object AppColors {
     }
 }
 
-private data class ThemeTokens(
+internal data class ThemeTokens(
     val primary: Color,
     val primaryDark: Color,
     val primaryDeep: Color,
@@ -138,7 +137,7 @@ private data class ThemeTokens(
         // 3. ORANGE (Aggressiv / Sportlich)
         // ==========================================
         fun orangeLight() = ThemeTokens(
-            primary = Color(0xFFE65100),
+            primary = Color(0xFFB84400),
             primaryDark = Color(0xFFBF360C),
             primaryDeep = Color(0xFF4A1A05),
             primaryLight = Color(0xFFFFB74D),

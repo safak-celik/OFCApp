@@ -2,11 +2,11 @@ package com.example.ofcapp.presentation.summary.components
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,13 +32,14 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
-import com.example.ofcapp.utils.isAppInDarkTheme
+import com.example.ofcapp.utils.cardContainerColor
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_chart_title
 import ofcapp.composeapp.generated.resources.player_ratings_no_poll_values
@@ -54,9 +53,8 @@ fun PollAverageLineChart(
     titleAndSelectorsAreVisible: Boolean = true,
     entries: List<PlayerRatingEntryUi>,
 ) {
-    val isDark = isAppInDarkTheme()
-    val chartPlotBackgroundColor = MaterialTheme.colorScheme.surface
-    val chartGridColor = if (isDark) MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f) else Color.LightGray.copy(alpha = 0.35f)
+    val chartPlotBackgroundColor = cardContainerColor()
+    val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val chartLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val allAvailablePoints = remember(entries) { buildPollAveragePoints(entries) }
     var selectedPointLimit by remember(allAvailablePoints) { mutableStateOf<Int?>(null) }
@@ -73,13 +71,14 @@ fun PollAverageLineChart(
                 selectedLimit = selectedPointLimit,
             )
         }
+    val primaryColor = MaterialTheme.colorScheme.primary
     val segmentColors =
-        remember(points) {
+        remember(points, primaryColor) {
             if (points.size < 2) {
                 emptyList()
             } else {
                 (0 until points.lastIndex).map { _ ->
-                    AppColors.PrimaryColor
+                    primaryColor
                 }
             }
         }
@@ -93,7 +92,7 @@ fun PollAverageLineChart(
         Text(
             text = stringResource(Res.string.player_ratings_no_poll_values),
             style = MaterialTheme.typography.bodySmall,
-            color = Color.Gray,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         return
     }
@@ -109,9 +108,10 @@ fun PollAverageLineChart(
             )
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 visibleFilterOptions.forEach { pointLimit ->
                     SelectableButton(
@@ -126,12 +126,8 @@ fun PollAverageLineChart(
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
         }
 
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
-            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-            shadowElevation = DimensionsImplementation.spacing.spacing4XS,
+        AppCard(
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Column {
                 Box(

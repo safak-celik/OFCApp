@@ -1,8 +1,5 @@
 package com.example.ofcapp.application
 
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -51,6 +48,7 @@ import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreen
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.appScreenTransition
 import com.example.ofcapp.utils.rememberKoinGet
 
 @Composable
@@ -222,8 +220,8 @@ fun HomeTabNavigation(
             onBack = {
                 backStack.removeLastOrNull()
             },
-            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
-            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
+            transitionSpec = { appScreenTransition() },
+            popTransitionSpec = { appScreenTransition(forward = false) },
         )
     }
 }
@@ -310,8 +308,8 @@ fun SummaryTabNavigation(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
             onBack = { backStack.removeLastOrNull() },
-            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
-            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
+            transitionSpec = { appScreenTransition() },
+            popTransitionSpec = { appScreenTransition(forward = false) },
         )
     }
 }
@@ -345,8 +343,8 @@ fun ClubStatsTabNavigation(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
             onBack = { backStack.removeLastOrNull() },
-            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
-            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
+            transitionSpec = { appScreenTransition() },
+            popTransitionSpec = { appScreenTransition(forward = false) },
         )
     }
 }
@@ -378,8 +376,8 @@ fun TeamCalenderTabNavigation(
             onBack = {
                 if (backStack.size > 1) backStack.removeLastOrNull()
             },
-            transitionSpec = { slideInHorizontally { it } togetherWith slideOutHorizontally { -it } },
-            popTransitionSpec = { slideInHorizontally { -it } togetherWith slideOutHorizontally { it } },
+            transitionSpec = { appScreenTransition() },
+            popTransitionSpec = { appScreenTransition(forward = false) },
         )
     }
 }

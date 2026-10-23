@@ -16,7 +16,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 
 interface ClubStatsRepository {
-    suspend fun loadStats(): Result<ClubStats>
+    suspend fun loadStats(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats>
 
     suspend fun searchClubs(query: String): Result<List<ClubDefinition>>
 
@@ -83,7 +83,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             .take(MAX_CLUB_SEARCH_RESULTS)
     }
 
-    override suspend fun loadStats(): Result<ClubStats> = runCatching {
+    override suspend fun loadStats(matchType: ProClubMatchType): Result<ClubStats> = runCatching {
         val response =
             httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
                 url {
@@ -115,7 +115,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         val playerNames = membersPayload?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
         val playerStats = membersPayload?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
         val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
-        val recentResults = loadRecentResults(ProClubMatchType.LEAGUE).getOrDefault(emptyList())
+        val recentResults = loadRecentResults(matchType).getOrDefault(emptyList())
 
         baseStats.copy(
             players = playerNames,

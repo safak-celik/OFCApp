@@ -1,0 +1,73 @@
+package com.example.ofcapp.components
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.example.ofcapp.utils.cardContainerColor
+
+@Composable
+fun PlayerSelectionCard(
+    playerName: String,
+    isSelected: Boolean,
+    onClick: () -> Unit,
+    singleSelection: Boolean = false,
+) {
+    val background by animateColorAsState(
+        if (isSelected) MaterialTheme.colorScheme.surfaceContainerHighest else cardContainerColor(),
+        label = "PlayerSelectionBackground",
+    )
+    val border by animateColorAsState(
+        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        label = "PlayerSelectionBorder",
+    )
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = background,
+        border = BorderStroke(1.dp, border),
+    ) {
+        Row(
+            modifier = Modifier
+                .then(
+                    if (singleSelection) {
+                        Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+                    } else {
+                        Modifier.toggleable(value = isSelected, role = Role.Checkbox, onValueChange = { onClick() })
+                    },
+                )
+                .defaultMinSize(minHeight = 64.dp)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = playerName,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (singleSelection) {
+                RadioButton(selected = isSelected, onClick = null)
+            } else {
+                Checkbox(checked = isSelected, onCheckedChange = null)
+            }
+        }
+    }
+}

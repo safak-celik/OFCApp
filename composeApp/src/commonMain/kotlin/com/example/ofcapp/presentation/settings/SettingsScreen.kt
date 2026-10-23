@@ -1,7 +1,6 @@
 package com.example.ofcapp.presentation.settings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -14,13 +13,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -45,6 +45,7 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.SettingsAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.appCardSurface
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.getDisplayAppVersionName
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
@@ -100,7 +101,9 @@ fun SettingsScreen(
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(top = 16.dp, bottom = 16.dp + floatingBottomBarInset),
+        modifier = Modifier.fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(top = 16.dp, bottom = 16.dp + floatingBottomBarInset),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -114,8 +117,6 @@ fun SettingsScreen(
             },
         )
 
-        HorizontalDivider()
-
         ProfileThemeModeItem(
             title = stringResource(Res.string.settings_theme_card_title),
             selectedMode = selectedThemeMode,
@@ -127,8 +128,6 @@ fun SettingsScreen(
                 onThemeModeChanged(mode)
             },
         )
-
-        HorizontalDivider()
 
         ProfileThemeColorModeItem(
             title = stringResource(Res.string.settings_theme_color_card_title),
@@ -144,8 +143,6 @@ fun SettingsScreen(
         )
 
         if (isCurrentUserHost) {
-            HorizontalDivider()
-
             ProfileHostPasswordOverviewItem(
                 title = stringResource(Res.string.login_host_password_overview),
                 description = stringResource(Res.string.settings_host_password_overview_description),
@@ -155,14 +152,13 @@ fun SettingsScreen(
                 },
             )
         }
-        HorizontalDivider()
         Text(
             style = AppTextStyles.bodySmall(),
             text = stringResource(Res.string.settings_app_version, appVersionName),
             textAlign = TextAlign.Center,
         )
 
-        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.height(8.dp))
         SecondaryButton(
             text = stringResource(Res.string.common_logout),
             onClick = {
@@ -206,11 +202,9 @@ private fun ProfileThemeModeItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp))
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(12.dp))
+            .appCardSurface()
             .clickable { showThemeDialog = true }
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -315,11 +309,9 @@ private fun ProfileThemeColorModeItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp))
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(12.dp))
+            .appCardSurface()
             .clickable { showThemeDialog = true }
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -337,11 +329,17 @@ private fun ProfileThemeColorModeItem(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        Column(
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ThemePalettePreviewRow(AppColors.previewPalette(selectedMode, useDarkPalette))
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 
     if (showThemeDialog) {
@@ -355,7 +353,10 @@ private fun ProfileThemeColorModeItem(
                 )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     ProfileThemeColorMode.entries.forEach { mode ->
                         Row(
                             modifier = Modifier
@@ -466,7 +467,7 @@ private fun ProfileToggleItem(
     onCheckedChange: (Boolean) -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().appCardSurface().padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -498,11 +499,9 @@ private fun ProfileHostPasswordOverviewItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
-            .clip(RoundedCornerShape(12.dp))
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(12.dp))
+            .appCardSurface()
             .clickable { onClick() }
-            .padding(horizontal = 12.dp, vertical = 12.dp),
+            .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {

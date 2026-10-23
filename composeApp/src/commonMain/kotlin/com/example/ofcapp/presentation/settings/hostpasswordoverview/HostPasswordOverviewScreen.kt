@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -34,6 +33,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -148,18 +148,19 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
                             .background(
                                 color = if (justCopied) {
                                     AppColors.PrimaryColor.copy(alpha = 0.15f)
                                 } else {
-                                    MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                    MaterialTheme.colorScheme.surfaceContainerLow
                                 },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = MaterialTheme.shapes.medium,
                             )
                             .border(
                                 width = 1.dp,
                                 color = if (justCopied) AppColors.PrimaryColor else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = MaterialTheme.shapes.medium,
                             )
                             .clickable {
                                 clipboardManager.setText(AnnotatedString(item.password))
@@ -190,7 +191,7 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                                 text = item.password,
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = if (justCopied) AppColors.PrimaryColor else AppColors.PrimaryDarkColor,
+                                color = MaterialTheme.colorScheme.primary,
                             )
                             Icon(
                                 imageVector = if (justCopied) Icons.Default.Check else Icons.Default.ContentCopy,

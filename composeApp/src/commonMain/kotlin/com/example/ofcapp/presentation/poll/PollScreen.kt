@@ -6,18 +6,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
@@ -81,14 +82,10 @@ fun PollScreen(
                 }
 
                 !state.votingStatus.isVotingActive -> {
-                    Text(
-                        stringResource(Res.string.poll_wait_host_title),
-                        style = MaterialTheme.typography.headlineLarge,
-                    )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Text(
-                        stringResource(Res.string.poll_wait_host_desc),
-                        textAlign = TextAlign.Center,
+                    AppStateHeader(
+                        title = stringResource(Res.string.poll_wait_host_title),
+                        description = stringResource(Res.string.poll_wait_host_desc),
+                        icon = Icons.Rounded.HowToVote,
                     )
                 }
 
@@ -99,12 +96,11 @@ fun PollScreen(
                 }
 
                 !state.isCurrentUserSelectedParticipant -> {
-                    Text(
-                        stringResource(Res.string.poll_not_eligible_title),
-                        style = MaterialTheme.typography.headlineSmall,
+                    AppStateHeader(
+                        title = stringResource(Res.string.poll_not_eligible_title),
+                        description = stringResource(Res.string.poll_not_eligible_desc),
+                        icon = Icons.Rounded.HowToVote,
                     )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Text(stringResource(Res.string.poll_not_eligible_desc))
                 }
             }
         }

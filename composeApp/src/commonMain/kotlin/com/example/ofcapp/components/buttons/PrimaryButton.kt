@@ -6,10 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.ofcapp.utils.AppColors
-import com.example.ofcapp.utils.isAppInDarkTheme
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.preview_primary_button
 import org.jetbrains.compose.resources.stringResource
@@ -21,15 +19,13 @@ fun PrimaryButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val isDark = isAppInDarkTheme()
-
     val buttonColors =
         ButtonColors(
-            contentColor = Color.White,
-            backgroundColor = if (isDark) AppColors.PrimaryColor.copy(alpha = 0.5f) else AppColors.PrimaryColor,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            backgroundColor = MaterialTheme.colorScheme.primary,
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             disabledBackgroundColor = MaterialTheme.colorScheme.surfaceVariant,
-            pressedBackgroundColor = AppColors.PrimaryDarkColor,
+            pressedBackgroundColor = lerp(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, 0.08f),
         )
 
     Box(

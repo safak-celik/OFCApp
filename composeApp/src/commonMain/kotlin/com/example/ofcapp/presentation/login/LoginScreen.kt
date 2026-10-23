@@ -10,9 +10,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -62,6 +66,7 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.components.appCardSurface
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.login.component.LoginDataLoadingAnimation
@@ -125,7 +130,11 @@ fun LoginScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize()
+            .imePadding()
+            .verticalScroll(rememberScrollState())
+            .appCardSurface()
+            .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
@@ -145,10 +154,10 @@ fun LoginScreen(
                 label = { Text(stringResource(Res.string.login_club_label)) },
                 shape = RoundedCornerShape(12.dp),
                 colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    focusedLabelColor = AppColors.PrimaryDarkColor,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
                 ),
                 trailingIcon = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -200,7 +209,7 @@ fun LoginScreen(
                         text = {
                             Text(
                                 text = club.displayName,
-                                color = if (isSelected) AppColors.PrimaryDarkColor else MaterialTheme.colorScheme.onSurface,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                 fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
                             )
@@ -210,7 +219,7 @@ fun LoginScreen(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
-                                    tint = AppColors.PrimaryDarkColor,
+                                    tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
                         },
@@ -274,10 +283,10 @@ fun LoginScreen(
                 },
                 shape = RoundedCornerShape(12.dp),
                 colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    focusedLabelColor = AppColors.PrimaryDarkColor,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
                 ),
                 modifier = Modifier
                     .menuAnchor(
@@ -315,7 +324,7 @@ fun LoginScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = player,
-                                    color = if (isSelected) AppColors.PrimaryDarkColor else MaterialTheme.colorScheme.onSurface,
+                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                                     fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
                                 )
@@ -326,7 +335,7 @@ fun LoginScreen(
                                 Icon(
                                     imageVector = Icons.Default.Check,
                                     contentDescription = null,
-                                    tint = AppColors.PrimaryDarkColor,
+                                    tint = MaterialTheme.colorScheme.primary,
                                 )
                             }
                         },
@@ -436,10 +445,10 @@ fun LoginScreen(
             enabled = isClubSelected && !state.isLockedOut && !state.isPlayersLoading,
             shape = RoundedCornerShape(12.dp),
             colors = TextFieldDefaults.colors(
-                focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                focusedLabelColor = AppColors.PrimaryDarkColor,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
             ),
             modifier = Modifier.fillMaxWidth(),
         )

@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.ofcapp.utils.AppColors
 
 @Composable
 fun SecondaryButton(
@@ -17,12 +16,12 @@ fun SecondaryButton(
     onClick: () -> Unit,
 ) {
     val buttonColors = ButtonColors(
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        backgroundColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.primary,
+        backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
         disabledBackgroundColor = MaterialTheme.colorScheme.surface,
-        pressedBackgroundColor = AppColors.PrimaryColor.copy(alpha = 0.12f),
-        borderColor = AppColors.PrimaryColor,
+        pressedBackgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        borderColor = MaterialTheme.colorScheme.outlineVariant,
         disabledBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
     )
 

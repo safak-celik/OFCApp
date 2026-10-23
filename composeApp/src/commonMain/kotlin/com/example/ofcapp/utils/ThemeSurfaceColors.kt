@@ -7,6 +7,6 @@ import androidx.compose.ui.graphics.compositeOver
 
 @Composable
 fun cardContainerColor(baseColor: Color = MaterialTheme.colorScheme.surface): Color {
-    val subtlePrimaryTint = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+    val subtlePrimaryTint = MaterialTheme.colorScheme.primary.copy(alpha = if (isAppInDarkTheme()) 0.045f else 0.018f)
     return subtlePrimaryTint.compositeOver(baseColor)
 }

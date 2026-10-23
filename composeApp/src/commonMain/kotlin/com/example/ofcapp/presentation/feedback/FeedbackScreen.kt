@@ -1,6 +1,5 @@
 package com.example.ofcapp.presentation.feedback
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -34,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.feedback_design_question
@@ -133,18 +131,11 @@ private fun FeedbackDialogContent(
             onRatingSelected = { onEvent(FeedbackScreenEvent.OnOverallRatingChanged(it)) },
         )
 
-        Surface(
-            modifier = Modifier.fillMaxWidth().border(
-                0.75.dp,
-                MaterialTheme.colorScheme.outline,
-                RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-            ),
-            shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = DimensionsImplementation.spacing.spacing4XS,
+        AppCard(
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
-                modifier = Modifier.fillMaxWidth().padding(10.dp),
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
             ) {
                 OutlinedTextField(
                     value = state.wishes,
@@ -181,18 +172,11 @@ private fun FeedbackRatingQuestion(
     selectedRating: Int,
     onRatingSelected: (Int) -> Unit,
 ) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().border(
-            0.75.dp,
-            MaterialTheme.colorScheme.outline,
-            RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-        ),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(10.dp),
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
         ) {
             Text(
                 modifier = Modifier.padding(
@@ -212,7 +196,7 @@ private fun FeedbackRatingQuestion(
                         Icon(
                             imageVector = if (selected) Icons.Filled.Star else Icons.Outlined.StarOutline,
                             contentDescription = null,
-                            tint = if (selected) AppColors.AccentColor else MaterialTheme.colorScheme.outline,
+                            tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                         )
                     }
                 }

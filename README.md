@@ -30,6 +30,25 @@ in your IDE’s toolbar or build it directly from the terminal:
 To build and run the development version of the iOS app, use the run configuration from the run widget
 in your IDE’s toolbar or open the [/iosApp](./iosApp) directory in Xcode and run it from there.
 
+### UI and themes
+
+The shared design system lives in `utils/AppTheme.kt`: typography, shapes and all Material 3 color
+roles are resolved for Green, Blue, Orange, Cyber and Stealth in light/dark mode. System mode still
+follows the device setting. Use `MaterialTheme.colorScheme` and its matching `on...` roles for text
+and icons instead of hardcoded white/black or cached palette values.
+
+Use `AppCard` for content surfaces, `PlayerSelectionCard` for player selection and `AppStateHeader`
+for welcome/empty/status content. Shared buttons, rating controls and pager indicators animate their
+interaction states; `appScreenTransition` supplies short navigation transitions. These use Compose's
+animation APIs and respect the platform-provided animation duration scale.
+
+Pull down in ClubStats to reload club/player statistics and recent results for the selected match type.
+Existing data stays visible during refresh; failed requests are reported in a snackbar.
+
+Theme contrast and compact-layout rendering coverage can be run with `./gradlew :composeApp:desktopTest`.
+To export the ten light/dark theme renders, set `UI_SCREENSHOTS_DIR` to a directory outside the repository
+and add `--rerun-tasks` when running the rendering test again.
+
 ---
 
 ## 🔄 Firestore Daten-Migration (Otis Pro Clubs)

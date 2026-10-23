@@ -49,14 +49,19 @@ class ClubStatsViewModel(
             repository.loadRecentResults(matchType)
                 .onSuccess { results ->
                     updateState {
-                        copy(
+                        if (selectedMatchType != matchType) this else copy(
                             stats = stats?.copy(recentResults = results),
                             isLoadingResults = false,
                         )
                     }
                 }
-                .onFailure {
-                    updateState { copy(isLoadingResults = false) }
+                .onFailure { throwable ->
+                    updateState {
+                        if (selectedMatchType != matchType) this else copy(
+                            isLoadingResults = false,
+                            errorMessage = throwable.message ?: "Match-History konnte nicht geladen werden.",
+                        )
+                    }
                 }
         }
     }
@@ -97,14 +102,20 @@ class ClubStatsViewModel(
     }
 
     private fun loadStats() {
+        if (state.isLoading) return
+        val matchType = state.selectedMatchType
         updateState { copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            repository.loadStats()
-                .onSuccess { stats ->
+            repository.loadStats(matchType)
+                .onSuccess { refreshedStats ->
                     updateState {
                         copy(
-                            stats = stats,
+                            stats = if (selectedMatchType == matchType) {
+                                refreshedStats
+                            } else {
+                                refreshedStats.copy(recentResults = stats?.recentResults.orEmpty())
+                            },
                             isLoading = false,
                             errorMessage = null,
                         )
@@ -113,7 +124,6 @@ class ClubStatsViewModel(
                 .onFailure { throwable ->
                     updateState {
                         copy(
-                            stats = null,
                             isLoading = false,
                             errorMessage = throwable.message ?: "Otis-Pro-Club-Statistiken konnten nicht geladen werden.",
                         )

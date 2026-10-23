@@ -4,7 +4,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material3.Icon
@@ -90,24 +88,15 @@ fun StatsCard(
         animationPlayed = true
     }
 
-    Surface(
-        modifier = modifier
-            .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
-                shape = RoundedCornerShape(16.dp),
-            ),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 4.dp,
+    AppCard(
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
                     vertical = 16.dp,
-                    horizontal = 32.dp,
+                    horizontal = 24.dp,
                 ),
         ) {
             Row(
@@ -118,7 +107,8 @@ fun StatsCard(
                 Text(
                     text = title,
                     textAlign = TextAlign.Start,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
 
                 if (icon != null) {
@@ -171,7 +161,7 @@ fun StatsCard(
                 Text(
                     text = if (percentage) "$currentValue %" else "$currentValue",
                     modifier = Modifier.align(Alignment.Center),
-                    style = AppTextStyles.titleLarge(),
+                    style = AppTextStyles.headlineSmallBold(),
                 )
 
                 // --- MAX VALUE RECHTS UNTER DEM BALKEN ---

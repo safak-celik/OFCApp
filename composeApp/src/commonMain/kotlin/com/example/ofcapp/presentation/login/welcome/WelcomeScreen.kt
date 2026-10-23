@@ -1,23 +1,24 @@
 package com.example.ofcapp.presentation.login.welcome
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_welcome_description
 import ofcapp.composeapp.generated.resources.login_welcome_existing_team
@@ -36,22 +37,17 @@ fun WelcomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
     ) {
-        Text(
-            text = stringResource(Res.string.login_welcome_title),
-            style = AppTextStyles.headlineMediumBold(),
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+        Box(
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.Center,
+        ) {
+            AppStateHeader(
+                title = stringResource(Res.string.login_welcome_title),
+                description = stringResource(Res.string.login_welcome_description),
+                icon = Icons.Rounded.Groups,
+            )
+        }
 
-        Text(
-            style = AppTextStyles.bodyLarge(),
-            textAlign = TextAlign.Center,
-            text = stringResource(Res.string.login_welcome_description),
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
-
-        // TODO Button is disabled for now
         PrimaryButton(
             enabled = true,
             text = stringResource(Res.string.login_welcome_register_team),

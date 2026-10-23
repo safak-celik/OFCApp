@@ -1,9 +1,6 @@
 package com.example.ofcapp.application
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -64,6 +61,7 @@ import com.example.ofcapp.presentation.whatsnew.NewInTheAppScreen
 import com.example.ofcapp.presentation.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.utils.AppTheme
 import com.example.ofcapp.utils.SyncSystemBarAppearance
+import com.example.ofcapp.utils.appScreenTransition
 import com.example.ofcapp.utils.rememberKoinGet
 import com.kashif_e.backdrop.backdrops.layerBackdrop
 import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
@@ -293,11 +291,7 @@ private fun AuthEntryScaffold(
                 targetState = currentScreen,
                 modifier = Modifier.fillMaxSize(),
                 transitionSpec = {
-                    if (targetState.ordinal > initialState.ordinal) {
-                        slideInHorizontally { it } togetherWith slideOutHorizontally { -it }
-                    } else {
-                        slideInHorizontally { -it } togetherWith slideOutHorizontally { it }
-                    }
+                    appScreenTransition(forward = targetState.ordinal > initialState.ordinal)
                 },
                 label = "AuthEntryScreenTransition",
             ) { targetScreen ->
