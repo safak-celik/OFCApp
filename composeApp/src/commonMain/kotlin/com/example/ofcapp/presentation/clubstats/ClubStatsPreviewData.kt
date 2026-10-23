@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.clubstats
 
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -19,6 +20,7 @@ internal object ClubStatsPreviewData {
         wins = 15,
         draws = 4,
         losses = 5,
+        currentDivision = ClubDivision.DIVISION_1,
         players = listOf("Alex", "Sam", "Jordan"),
         playerStats = listOf(
             ClubPlayerStats("Alex", 24, 18, 8, 87),

@@ -14,7 +14,24 @@ data class ClubStats(
     val recentResults: List<ClubMatchResult> = emptyList(),
     val recentResultsError: String? = null,
     val playerStatsUnavailable: Boolean = false,
+    val currentDivision: ClubDivision? = null,
+    val currentDivisionError: String? = null,
 )
+
+// EA uses 1 for Elite and 2..6 for Divisions 1..5.
+enum class ClubDivision(val eaId: Int, val number: Int?) {
+    ELITE(1, null),
+    DIVISION_1(2, 1),
+    DIVISION_2(3, 2),
+    DIVISION_3(4, 3),
+    DIVISION_4(5, 4),
+    DIVISION_5(6, 5),
+    ;
+
+    companion object {
+        fun fromEaId(id: Int): ClubDivision? = entries.firstOrNull { it.eaId == id }
+    }
+}
 
 data class ClubMatchResult(
     val matchId: String?,

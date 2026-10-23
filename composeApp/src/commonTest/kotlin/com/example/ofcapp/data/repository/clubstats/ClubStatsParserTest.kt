@@ -1,5 +1,6 @@
 package com.example.ofcapp.data.repository.clubstats
 
+import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -13,6 +14,45 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class ClubStatsParserTest {
+    @Test
+    fun readsCurrentDivisionForTheExactClubInsteadOfTheFirstSearchResultOrBestDivision() {
+        val json = """
+            [
+              {"clubId":"999","wins":20,"currentDivision":"1"},
+              {"clubId":100,"currentDivision":"4","bestDivision":"1"}
+            ]
+        """.trimIndent()
+        assertEquals(ClubDivision.DIVISION_3, ClubStatsParser.parseCurrentDivision(json, "100"))
+        assertNull(ClubStatsParser.parseCurrentDivision(json, "200"))
+    }
+
+    @Test
+    fun mapsEaDivisionIdsToEliteAndDivisionsOneThroughFive() {
+        val divisions = listOf(
+            ClubDivision.ELITE,
+            ClubDivision.DIVISION_1,
+            ClubDivision.DIVISION_2,
+            ClubDivision.DIVISION_3,
+            ClubDivision.DIVISION_4,
+            ClubDivision.DIVISION_5,
+        )
+        divisions.forEachIndexed { index, expected ->
+            val id = index + 1
+            assertEquals(expected, ClubStatsParser.parseCurrentDivision("""[{"clubId":"100","currentDivision":"$id"}]""", "100"))
+            assertEquals(expected, ClubStatsParser.parseCurrentDivision("""{"100":{"currentDivision":$id}}""", "100"))
+            assertEquals(if (index == 0) null else index, expected.number)
+        }
+    }
+
+    @Test
+    fun missingUnknownAndInvalidCurrentDivisionsStayUnavailable() {
+        listOf("null", "0", "-1", "7", "\"invalid\"", "2.5").forEach { value ->
+            assertNull(ClubStatsParser.parseCurrentDivision("""[{"clubId":"100","currentDivision":$value,"bestDivision":1}]""", "100"))
+        }
+        assertNull(ClubStatsParser.parseCurrentDivision("""[{"clubId":"100","bestDivision":1}]""", "100"))
+        assertNull(ClubStatsParser.parseCurrentDivision("""[{"clubId":"100","clubInfo":{"currentDivision":1}}]""", "100"))
+    }
+
     @Test
     fun readsOpponentAndTimeWithScoresFromOurClubsPerspective() {
         listOf(true, false).forEach { ownClubFirst ->

@@ -2,6 +2,7 @@ package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
@@ -133,6 +134,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         val playerStats = membersPayload?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
         val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
         val recentResults = loadRecentResults(club, matchType)
+        val currentDivision = loadCurrentDivision(club)
 
         baseStats.copy(
             players = playerNames,
@@ -141,7 +143,24 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             recentResults = recentResults.getOrDefault(emptyList()),
             recentResultsError = recentResults.exceptionOrNull()?.let { it.message.orEmpty() },
             playerStatsUnavailable = membersPayload == null,
+            currentDivision = currentDivision.getOrNull(),
+            currentDivisionError = currentDivision.exceptionOrNull()?.message,
         )
+    }.onFailure { if (it is CancellationException) throw it }
+
+    private suspend fun loadCurrentDivision(club: ClubDefinition): Result<ClubDivision> = runCatching {
+        val response = httpClient.get(CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT) {
+            url {
+                parameters.append("platform", club.platform)
+                parameters.append("clubName", club.displayName)
+            }
+            applyEaHeaders(club)
+        }
+        check(response.status.isSuccess()) {
+            "Die aktuelle Liga konnte nicht geladen werden (HTTP ${response.status.value})."
+        }
+        ClubStatsParser.parseCurrentDivision(response.bodyAsText(), club.eaClubId)
+            ?: throw IllegalStateException("EA liefert keine aktuelle Liga für diese Mannschaft.")
     }.onFailure { if (it is CancellationException) throw it }
 
     override suspend fun loadRecentResults(
@@ -275,12 +294,14 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
     private companion object {
         const val MIN_CLUB_SEARCH_LENGTH = 3
         const val MAX_CLUB_SEARCH_RESULTS = 50
+        const val CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT = "https://proclubs.ea.com/api/fc/currentSeasonLeaderboard/search"
+        const val ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT = "https://proclubs.ea.com/api/fc/allTimeLeaderboard/search"
 
         val SEARCH_PLATFORMS = listOf("common-gen5", "common-gen4", "nx")
         val CLUB_SEARCH_ENDPOINTS =
             listOf(
-                "https://proclubs.ea.com/api/fc/currentSeasonLeaderboard/search",
-                "https://proclubs.ea.com/api/fc/allTimeLeaderboard/search",
+                CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT,
+                ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT,
             )
     }
 }

@@ -1,6 +1,7 @@
 package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
@@ -16,6 +17,29 @@ import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 internal object ClubStatsParser {
+    fun parseCurrentDivision(
+        rawJson: String,
+        clubId: String,
+    ): ClubDivision? {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
+        val club = findClubById(root, clubId) ?: return null
+        val id = (club["currentDivision"] as? JsonPrimitive)?.intOrNull ?: return null
+        return ClubDivision.fromEaId(id)
+    }
+
+    private fun findClubById(
+        element: JsonElement,
+        clubId: String,
+    ): JsonObject? = when (element) {
+        is JsonObject -> when {
+            (element["clubId"] as? JsonPrimitive)?.contentOrNull == clubId -> element
+            element[clubId] is JsonObject -> element[clubId] as JsonObject
+            else -> element.values.firstNotNullOfOrNull { findClubById(it, clubId) }
+        }
+        is JsonArray -> element.firstNotNullOfOrNull { findClubById(it, clubId) }
+        else -> null
+    }
+
     fun parse(
         rawJson: String,
         clubId: String,

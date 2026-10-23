@@ -46,6 +46,20 @@ Pull down in ClubStats to reload club/player statistics and recent results for t
 Both own-club and searched-team statistics share a compact header with club/platform information,
 a public-statistics badge, matches/wins/win-rate metrics and a small win/draw/loss ring beside its legend.
 Win rate uses the API's total match count; clubs without played matches show a dash instead of a percentage.
+The header shows EA's original current-division crest at the top right, without a permanent text label.
+The league name is available through a tooltip (long press/hover) and accessibility. Statistics
+loads and pull-to-refresh also query `currentSeasonLeaderboard/search` using the selected club's name and
+platform, then match the exact club ID and read only `currentDivision` (never `bestDivision`).
+The all-time leaderboard remains part of team search but is never a fallback for the current league:
+its `currentDivision` can differ from the current-season value.
+EA's IDs map `1` to Elite and `2..6` to Divisions `1..5`. If EA blocks the request, the club cannot be
+found by name, or the value is missing/unknown, EA's neutral placeholder is shown with an explanatory
+tooltip; other statistics remain usable. The six crests and placeholder are bundled for offline
+rendering and previews, without a separate image-loading dependency.
+Their source is EA's [Clubs website](https://www.ea.com/games/ea-sports-fc/clubs/overview):
+`https://media.contentapi.ea.com/content/dam/eacom/fc/pro-clubs/divisioncrest{1..6}.png`.
+The placeholder comes from the same directory as `default-division.png`.
+The original artwork belongs to Electronic Arts and is not recolored by the app's themes.
 Match types and top-performer metrics use always-visible, themed filter chips that wrap on narrow screens.
 Existing data stays visible during refresh; failed requests are reported in a snackbar.
 Initial statistics/search loads use subtly pulsing skeleton cards. Empty searches and request failures

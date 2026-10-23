@@ -132,6 +132,10 @@
     <string name="club_stats_unavailable_title">Live-Statistiken aktuell nicht verfügbar.</string>
     <string name="club_stats_unavailable_desc">Die EA-Daten konnten nicht geladen werden. Prüfe deine Verbindung oder versuche es gleich noch einmal.</string>
     <string name="club_stats_stat_matches">Spiele</string>
+    <string name="club_stats_current_division">Aktuelle Liga</string>
+    <string name="club_stats_division_elite">Elite</string>
+    <string name="club_stats_division_number">Division %1$d</string>
+    <string name="club_stats_division_unavailable">Nicht verfügbar</string>
     <string name="club_stats_stat_win_rate">Siegquote</string>
     <string name="club_stats_stat_unavailable">—</string>
     <string name="club_stats_stat_wins">Siege</string>
