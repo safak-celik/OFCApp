@@ -29,11 +29,10 @@ import ofcapp.composeapp.generated.resources.club_details_read_only
 import ofcapp.composeapp.generated.resources.club_platform_gen4
 import ofcapp.composeapp.generated.resources.club_platform_gen5
 import ofcapp.composeapp.generated.resources.club_platform_switch
-import ofcapp.composeapp.generated.resources.club_search_platform
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
-import ofcapp.composeapp.generated.resources.club_stats_stat_wins
-import ofcapp.composeapp.generated.resources.club_stats_stat_win_rate
 import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
+import ofcapp.composeapp.generated.resources.club_stats_stat_win_rate
+import ofcapp.composeapp.generated.resources.club_stats_stat_wins
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

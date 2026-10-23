@@ -279,12 +279,18 @@ class ClubBrowsingViewModelTest {
             return search(query)
         }
 
-        override suspend fun loadStats(club: ClubDefinition, matchType: ProClubMatchType): Result<ClubStats> {
+        override suspend fun loadStats(
+            club: ClubDefinition,
+            matchType: ProClubMatchType,
+        ): Result<ClubStats> {
             statsRequests += club to matchType
             return stats(club, matchType)
         }
 
-        override suspend fun loadRecentResults(club: ClubDefinition, matchType: ProClubMatchType): Result<List<ClubMatchResult>> {
+        override suspend fun loadRecentResults(
+            club: ClubDefinition,
+            matchType: ProClubMatchType,
+        ): Result<List<ClubMatchResult>> {
             resultsRequests += club to matchType
             return results(club, matchType)
         }

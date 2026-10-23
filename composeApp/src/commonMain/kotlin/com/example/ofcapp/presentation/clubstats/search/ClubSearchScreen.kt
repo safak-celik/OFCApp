@@ -18,12 +18,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.SearchOff
-import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,31 +42,30 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.runtime.remember
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.presentation.clubstats.components.clubPlatformLabel
 import com.example.ofcapp.presentation.clubstats.components.ClubListSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
+import com.example.ofcapp.presentation.clubstats.components.clubPlatformLabel
 import com.example.ofcapp.utils.cardContainerColor
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.club_search_title
-import ofcapp.composeapp.generated.resources.club_search_hint
 import ofcapp.composeapp.generated.resources.club_search_empty
-import ofcapp.composeapp.generated.resources.club_search_error
-import ofcapp.composeapp.generated.resources.club_search_loading
-import ofcapp.composeapp.generated.resources.club_search_platform
-import ofcapp.composeapp.generated.resources.club_search_recent_title
-import ofcapp.composeapp.generated.resources.club_search_recent_clear
-import ofcapp.composeapp.generated.resources.club_search_intro_title
-import ofcapp.composeapp.generated.resources.club_search_intro_desc
 import ofcapp.composeapp.generated.resources.club_search_empty_desc
-import ofcapp.composeapp.generated.resources.club_search_new_query
+import ofcapp.composeapp.generated.resources.club_search_error
 import ofcapp.composeapp.generated.resources.club_search_error_desc
+import ofcapp.composeapp.generated.resources.club_search_hint
 import ofcapp.composeapp.generated.resources.club_search_history_error
 import ofcapp.composeapp.generated.resources.club_search_history_error_desc
+import ofcapp.composeapp.generated.resources.club_search_intro_desc
+import ofcapp.composeapp.generated.resources.club_search_intro_title
+import ofcapp.composeapp.generated.resources.club_search_loading
+import ofcapp.composeapp.generated.resources.club_search_new_query
+import ofcapp.composeapp.generated.resources.club_search_platform
+import ofcapp.composeapp.generated.resources.club_search_recent_clear
+import ofcapp.composeapp.generated.resources.club_search_recent_title
+import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.common_retry
 import org.jetbrains.compose.resources.stringResource
@@ -210,8 +210,8 @@ fun ClubSearchScreen(
                 }
                 items(state.clubs, key = { "${it.platform}:${it.eaClubId}" }) { club ->
                     ClubSearchResultCard(club) {
-                            focusManager.clearFocus()
-                            onClubSelected(club)
+                        focusManager.clearFocus()
+                        onClubSelected(club)
                     }
                 }
             }
@@ -220,7 +220,10 @@ fun ClubSearchScreen(
 }
 
 @Composable
-private fun ClubSearchResultCard(club: ClubDefinition, onClick: () -> Unit) {
+private fun ClubSearchResultCard(
+    club: ClubDefinition,
+    onClick: () -> Unit,
+) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),

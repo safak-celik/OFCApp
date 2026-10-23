@@ -2,7 +2,6 @@ package com.example.ofcapp.presentation.clubstats
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,7 +25,6 @@ import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Handshake
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -58,18 +56,17 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.PlayerDetailTopBarTrendUi
 import com.example.ofcapp.components.StatsCard
-import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
-import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
+import com.example.ofcapp.presentation.clubstats.components.ClubStatsFilterChips
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
-import com.example.ofcapp.presentation.clubstats.components.ClubStatsFilterChips
-import com.example.ofcapp.config.ActiveClub
-import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
 import com.example.ofcapp.presentation.lineup.LineupIntent
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupScreen
@@ -78,10 +75,9 @@ import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.club_stats_loading
 import ofcapp.composeapp.generated.resources.club_stats_filter_assists
-import ofcapp.composeapp.generated.resources.club_stats_top_performers
 import ofcapp.composeapp.generated.resources.club_stats_players_unavailable
+import ofcapp.composeapp.generated.resources.club_stats_top_performers
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
@@ -579,7 +575,10 @@ private fun TopPerformerSection(
 }
 
 @Composable
-fun EmptyClubStatsScreenComponent(onRetryClick: () -> Unit, errorMessage: String? = null) {
+fun EmptyClubStatsScreenComponent(
+    onRetryClick: () -> Unit,
+    errorMessage: String? = null,
+) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(bottom = LocalFloatingBottomBarInset.current),

@@ -113,8 +113,7 @@ class ClubStatsParserTest {
         assertTrue(parse(foreignMatch, incompleteMatch).isEmpty())
     }
 
-    private fun parse(vararg matches: JsonObject) =
-        ClubStatsParser.parseRecentResults(JsonArray(matches.toList()).toString(), clubId = "100")
+    private fun parse(vararg matches: JsonObject) = ClubStatsParser.parseRecentResults(JsonArray(matches.toList()).toString(), clubId = "100")
 
     private fun match(
         id: String? = "match-1",

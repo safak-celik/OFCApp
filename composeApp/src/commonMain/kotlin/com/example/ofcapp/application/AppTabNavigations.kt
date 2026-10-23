@@ -22,11 +22,11 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
 import com.example.ofcapp.presentation.clubstats.ProClubStatsScreen
-import com.example.ofcapp.presentation.clubstats.search.ClubSearchScreen
-import com.example.ofcapp.presentation.clubstats.search.ClubSearchEvent
-import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewModel
 import com.example.ofcapp.presentation.clubstats.search.ClubDetailsScreen
 import com.example.ofcapp.presentation.clubstats.search.ClubDetailsViewModel
+import com.example.ofcapp.presentation.clubstats.search.ClubSearchEvent
+import com.example.ofcapp.presentation.clubstats.search.ClubSearchScreen
+import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewModel
 import com.example.ofcapp.presentation.home.HomeScreen
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.lineup.LineupViewModel

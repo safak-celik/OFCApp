@@ -66,9 +66,9 @@ import com.example.ofcapp.utils.rememberKoinGet
 import com.kashif_e.backdrop.backdrops.layerBackdrop
 import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
+import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.login_host_password_gate_title
 import ofcapp.composeapp.generated.resources.login_title
 import ofcapp.composeapp.generated.resources.poll_participant_selection_title

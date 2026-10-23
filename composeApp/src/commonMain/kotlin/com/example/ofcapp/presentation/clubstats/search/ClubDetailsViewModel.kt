@@ -29,10 +29,8 @@ sealed interface ClubDetailsEvent : BaseEvent {
     data class ChangeFilter(val filter: ClubTopPerformerFilter) : ClubDetailsEvent
 }
 
-class ClubDetailsViewModel(
-    val club: ClubDefinition,
-    private val repository: ClubStatsRepository,
-) : BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(ClubDetailsViewState()) {
+class ClubDetailsViewModel(val club: ClubDefinition, private val repository: ClubStatsRepository) :
+    BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(ClubDetailsViewState()) {
     private var statsJob: Job? = null
     private var resultsJob: Job? = null
     private var resultsVersion = 0

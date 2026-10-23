@@ -11,8 +11,10 @@ import com.example.ofcapp.domain.repository.ClubStatsRepository
 class LoadClubStatsUseCase(private val repository: ClubStatsRepository) {
     suspend operator fun invoke(): Result<ClubStats> = repository.loadStats()
 
-    suspend operator fun invoke(club: ClubDefinition, matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats> =
-        repository.loadStats(club, matchType)
+    suspend operator fun invoke(
+        club: ClubDefinition,
+        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+    ): Result<ClubStats> = repository.loadStats(club, matchType)
 }
 
 class SearchClubsUseCase(private val repository: ClubStatsRepository) {
@@ -23,8 +25,10 @@ class LoadClubRecentResultsUseCase(private val repository: ClubStatsRepository) 
     suspend operator fun invoke(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>> =
         repository.loadRecentResults(matchType)
 
-    suspend operator fun invoke(club: ClubDefinition, matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>> =
-        repository.loadRecentResults(club, matchType)
+    suspend operator fun invoke(
+        club: ClubDefinition,
+        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+    ): Result<List<ClubMatchResult>> = repository.loadRecentResults(club, matchType)
 }
 
 class LoadClubPlayerNamesUseCase(private val repository: ClubStatsRepository) {

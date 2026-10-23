@@ -97,6 +97,9 @@ private fun SkeletonClubCard(color: Color) {
 }
 
 @Composable
-private fun SkeletonLine(color: Color, modifier: Modifier) {
+private fun SkeletonLine(
+    color: Color,
+    modifier: Modifier,
+) {
     Box(modifier.background(color, MaterialTheme.shapes.small))
 }

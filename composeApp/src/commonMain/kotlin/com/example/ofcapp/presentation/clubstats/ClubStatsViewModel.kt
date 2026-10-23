@@ -42,22 +42,30 @@ class ClubStatsViewModel(
             repository.loadRecentResults(matchType)
                 .onSuccess { results ->
                     updateState {
-                        if (selectedMatchType != matchType) this else copy(
-                            stats = stats?.copy(recentResults = results, recentResultsError = null),
-                            isLoadingResults = false,
-                        )
+                        if (selectedMatchType != matchType) {
+                            this
+                        } else {
+                            copy(
+                                stats = stats?.copy(recentResults = results, recentResultsError = null),
+                                isLoadingResults = false,
+                            )
+                        }
                     }
                 }
                 .onFailure { throwable ->
                     updateState {
-                        if (selectedMatchType != matchType) this else copy(
-                            stats = stats?.copy(
-                                recentResults = emptyList(),
-                                recentResultsError = throwable.message ?: "Match-History konnte nicht geladen werden.",
-                            ),
-                            isLoadingResults = false,
-                            errorMessage = throwable.message ?: "Match-History konnte nicht geladen werden.",
-                        )
+                        if (selectedMatchType != matchType) {
+                            this
+                        } else {
+                            copy(
+                                stats = stats?.copy(
+                                    recentResults = emptyList(),
+                                    recentResultsError = throwable.message ?: "Match-History konnte nicht geladen werden.",
+                                ),
+                                isLoadingResults = false,
+                                errorMessage = throwable.message ?: "Match-History konnte nicht geladen werden.",
+                            )
+                        }
                     }
                 }
         }

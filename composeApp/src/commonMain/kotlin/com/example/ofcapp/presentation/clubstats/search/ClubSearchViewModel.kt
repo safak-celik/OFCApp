@@ -32,8 +32,7 @@ sealed interface ClubSearchEvent : BaseEvent {
 class ClubSearchViewModel(
     private val repository: ClubStatsRepository,
     private val recentClubsRepository: RecentClubsRepository = RecentClubsRepository(),
-) :
-    BaseViewModel<ClubSearchViewState, ClubSearchEvent>(ClubSearchViewState()) {
+) : BaseViewModel<ClubSearchViewState, ClubSearchEvent>(ClubSearchViewState()) {
     private var searchJob: Job? = null
     private var pendingHistoryClub: ClubDefinition? = null
 
@@ -58,7 +57,10 @@ class ClubSearchViewModel(
         }
     }
 
-    private fun search(query: String, immediately: Boolean = false) {
+    private fun search(
+        query: String,
+        immediately: Boolean = false,
+    ) {
         searchJob?.cancel()
         val normalizedQuery = query.trim()
         updateState {

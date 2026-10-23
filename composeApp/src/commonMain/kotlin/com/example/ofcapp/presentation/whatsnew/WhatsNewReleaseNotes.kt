@@ -35,9 +35,10 @@ object WhatsNewReleaseNotes {
                 NewFeaturePageUiModel(
                     images = listOf(Res.drawable.v2_2_0_lineup),
                     title = "Deine Startelf. Dein Matchplan. ⚽",
-                    description = "Das neue Kader-Feature unter ClubStats ist live. Ab sofort orchestriert euer Host den perfekten Kader direkt in der App: " +
-                            "Positionen clever besetzen, Spieler nahtlos einteilen und schon vor dem Anpfiff den absoluten Überblick genießen. " +
-                            "So smart sieht moderne Spielvorbereitung aus.",
+                    description =
+                    "Das neue Kader-Feature unter ClubStats ist live. Ab sofort orchestriert euer Host den perfekten Kader direkt in der App: " +
+                        "Positionen clever besetzen, Spieler nahtlos einteilen und schon vor dem Anpfiff den absoluten Überblick genießen. " +
+                        "So smart sieht moderne Spielvorbereitung aus.",
                 ),
             )
 

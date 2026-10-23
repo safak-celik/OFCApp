@@ -48,8 +48,14 @@ class ClubBrowsingRenderingTest {
         )
         val repository = object : ClubStatsRepository {
             override suspend fun searchClubs(query: String) = Result.success(listOf(club))
-            override suspend fun loadStats(club: ClubDefinition, matchType: ProClubMatchType) = Result.success(stats)
-            override suspend fun loadRecentResults(club: ClubDefinition, matchType: ProClubMatchType) = Result.success(stats.recentResults)
+            override suspend fun loadStats(
+                club: ClubDefinition,
+                matchType: ProClubMatchType,
+            ) = Result.success(stats)
+            override suspend fun loadRecentResults(
+                club: ClubDefinition,
+                matchType: ProClubMatchType,
+            ) = Result.success(stats.recentResults)
             override suspend fun loadPlayerNames(): Result<List<String>> = error("Not used while browsing")
             override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = error("Not used while browsing")
             override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = error("Not used while browsing")

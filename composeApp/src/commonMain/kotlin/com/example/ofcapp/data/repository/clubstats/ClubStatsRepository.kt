@@ -18,17 +18,22 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 
 interface ClubStatsRepository {
-    suspend fun loadStats(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats> =
-        loadStats(ActiveClub.current, matchType)
+    suspend fun loadStats(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats> = loadStats(ActiveClub.current, matchType)
 
-    suspend fun loadStats(club: ClubDefinition, matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats>
+    suspend fun loadStats(
+        club: ClubDefinition,
+        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+    ): Result<ClubStats>
 
     suspend fun searchClubs(query: String): Result<List<ClubDefinition>>
 
     suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>> =
         loadRecentResults(ActiveClub.current, matchType)
 
-    suspend fun loadRecentResults(club: ClubDefinition, matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>>
+    suspend fun loadRecentResults(
+        club: ClubDefinition,
+        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+    ): Result<List<ClubMatchResult>>
 
     suspend fun loadPlayerNames(): Result<List<String>>
 
@@ -92,7 +97,10 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             .take(MAX_CLUB_SEARCH_RESULTS)
     }.onFailure { if (it is CancellationException) throw it }
 
-    override suspend fun loadStats(club: ClubDefinition, matchType: ProClubMatchType): Result<ClubStats> = runCatching {
+    override suspend fun loadStats(
+        club: ClubDefinition,
+        matchType: ProClubMatchType,
+    ): Result<ClubStats> = runCatching {
         val response =
             httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
                 url {
@@ -136,7 +144,10 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         )
     }.onFailure { if (it is CancellationException) throw it }
 
-    override suspend fun loadRecentResults(club: ClubDefinition, matchType: ProClubMatchType): Result<List<ClubMatchResult>> = runCatching {
+    override suspend fun loadRecentResults(
+        club: ClubDefinition,
+        matchType: ProClubMatchType,
+    ): Result<List<ClubMatchResult>> = runCatching {
         val response =
             httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
                 url {

@@ -10,13 +10,19 @@ import com.example.ofcapp.domain.model.config.DomainClubDefinition
 interface ClubStatsRepository {
     suspend fun loadStats(): Result<ClubStats>
 
-    suspend fun loadStats(club: ClubDefinition, matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats>
+    suspend fun loadStats(
+        club: ClubDefinition,
+        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+    ): Result<ClubStats>
 
     suspend fun searchClubs(query: String): Result<List<DomainClubDefinition>>
 
     suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>>
 
-    suspend fun loadRecentResults(club: ClubDefinition, matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>>
+    suspend fun loadRecentResults(
+        club: ClubDefinition,
+        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+    ): Result<List<ClubMatchResult>>
 
     suspend fun loadPlayerNames(): Result<List<String>>
 

@@ -134,10 +134,12 @@ class EaClubStatsRepositoryTest {
     @Test
     fun cancellationStopsSearchInsteadOfContinuingAcrossOtherPlatforms() = runTest {
         var requests = 0
-        val client = HttpClient(MockEngine {
-            requests++
-            throw CancellationException("Cancelled")
-        })
+        val client = HttpClient(
+            MockEngine {
+                requests++
+                throw CancellationException("Cancelled")
+            },
+        )
         try {
             assertFailsWith<CancellationException> { EaClubStatsRepository(client).searchClubs("External") }
             assertEquals(1, requests)
@@ -148,13 +150,15 @@ class EaClubStatsRepositoryTest {
 
     @Test
     fun fullStatsCancellationIsPropagatedRatherThanReportedAsPartialData() = runTest {
-        val client = HttpClient(MockEngine { request ->
-            if (request.url.encodedPath.endsWith("/overallStats")) {
-                respond("""{"900":{"wins":4}}""")
-            } else {
-                throw CancellationException("Cancelled")
-            }
-        })
+        val client = HttpClient(
+            MockEngine { request ->
+                if (request.url.encodedPath.endsWith("/overallStats")) {
+                    respond("""{"900":{"wins":4}}""")
+                } else {
+                    throw CancellationException("Cancelled")
+                }
+            },
+        )
         try {
             assertFailsWith<CancellationException> { EaClubStatsRepository(client).loadStats(external) }
         } finally {
@@ -164,13 +168,15 @@ class EaClubStatsRepositoryTest {
 
     @Test
     fun blockedSecondaryEndpointsAreExplicitlyMarkedWhileKeepingAvailableStats() = runTest {
-        val client = HttpClient(MockEngine { request ->
-            if (request.url.encodedPath.endsWith("/overallStats")) {
-                respond("""{"900":{"wins":4,"ties":1,"losses":2}}""")
-            } else {
-                respond("Blocked", HttpStatusCode.Forbidden)
-            }
-        })
+        val client = HttpClient(
+            MockEngine { request ->
+                if (request.url.encodedPath.endsWith("/overallStats")) {
+                    respond("""{"900":{"wins":4,"ties":1,"losses":2}}""")
+                } else {
+                    respond("Blocked", HttpStatusCode.Forbidden)
+                }
+            },
+        )
         try {
             val result = EaClubStatsRepository(client).loadStats(external).getOrThrow()
             assertEquals(4, result.wins)
