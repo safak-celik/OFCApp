@@ -23,15 +23,19 @@ fun AppStateHeader(
     description: String,
     icon: ImageVector,
     modifier: Modifier = Modifier,
+    compact: Boolean = false,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+        modifier = modifier.fillMaxWidth().padding(
+            horizontal = if (compact) 0.dp else 16.dp,
+            vertical = if (compact) 8.dp else 24.dp,
+        ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(80.dp)
+                .size(if (compact) 56.dp else 80.dp)
                 .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.extraLarge),
             contentAlignment = Alignment.Center,
         ) {
@@ -39,17 +43,17 @@ fun AppStateHeader(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(36.dp),
+                modifier = Modifier.size(if (compact) 28.dp else 36.dp),
             )
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineMedium,
+            style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center,
         )
         Text(
             text = description,
-            style = MaterialTheme.typography.bodyLarge,
+            style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )

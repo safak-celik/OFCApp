@@ -6,6 +6,7 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -16,16 +17,25 @@ data class ClubSearchViewState(
     val clubs: List<ClubDefinition> = emptyList(),
     val isLoading: Boolean = false,
     val error: Throwable? = null,
+    val recentClubs: List<ClubDefinition> = emptyList(),
+    val historyError: Throwable? = null,
 ) : BaseViewState
 
 sealed interface ClubSearchEvent : BaseEvent {
     data class UpdateQuery(val query: String) : ClubSearchEvent
     data object Retry : ClubSearchEvent
+    data object LoadHistory : ClubSearchEvent
+    data object ClearHistory : ClubSearchEvent
+    data class ViewClub(val club: ClubDefinition) : ClubSearchEvent
 }
 
-class ClubSearchViewModel(private val repository: ClubStatsRepository) :
+class ClubSearchViewModel(
+    private val repository: ClubStatsRepository,
+    private val recentClubsRepository: RecentClubsRepository = RecentClubsRepository(),
+) :
     BaseViewModel<ClubSearchViewState, ClubSearchEvent>(ClubSearchViewState()) {
     private var searchJob: Job? = null
+    private var pendingHistoryClub: ClubDefinition? = null
 
     override fun onEvent(event: ClubSearchEvent) {
         when (event) {
@@ -37,13 +47,28 @@ class ClubSearchViewModel(private val repository: ClubStatsRepository) :
                 }
             }
             ClubSearchEvent.Retry -> search(state.query, immediately = true)
+            ClubSearchEvent.LoadHistory -> updateHistory(
+                pendingHistoryClub?.let(recentClubsRepository::record) ?: recentClubsRepository.load(),
+            )
+            ClubSearchEvent.ClearHistory -> updateHistory(recentClubsRepository.clear().map { emptyList() })
+            is ClubSearchEvent.ViewClub -> {
+                pendingHistoryClub = event.club
+                updateHistory(recentClubsRepository.record(event.club))
+            }
         }
     }
 
     private fun search(query: String, immediately: Boolean = false) {
         searchJob?.cancel()
         val normalizedQuery = query.trim()
-        updateState { ClubSearchViewState(query = query, isLoading = normalizedQuery.length >= 3) }
+        updateState {
+            copy(
+                query = query,
+                clubs = if (normalizedQuery == this.query.trim()) clubs else emptyList(),
+                isLoading = normalizedQuery.length >= 3,
+                error = null,
+            )
+        }
         if (normalizedQuery.length < 3) return
 
         searchJob = viewModelScope.launch {
@@ -64,5 +89,14 @@ class ClubSearchViewModel(private val repository: ClubStatsRepository) :
 
     fun cancelRequests() {
         searchJob?.cancel()
+    }
+
+    private fun updateHistory(result: Result<List<ClubDefinition>>) {
+        result
+            .onSuccess {
+                pendingHistoryClub = null
+                updateState { copy(recentClubs = it, historyError = null) }
+            }
+            .onFailure { updateState { copy(historyError = it) } }
     }
 }

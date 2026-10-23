@@ -1,6 +1,5 @@
 package com.example.ofcapp.presentation.clubstats
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,22 +24,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,13 +46,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -70,7 +64,12 @@ import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
-import com.example.ofcapp.presentation.clubstats.components.WinDrawLossPieChart
+import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
+import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
+import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
+import com.example.ofcapp.presentation.clubstats.components.ClubStatsFilterChips
+import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.presentation.lineup.LineupIntent
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupScreen
@@ -79,8 +78,9 @@ import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.club_stats_history_title
 import ofcapp.composeapp.generated.resources.club_stats_loading
+import ofcapp.composeapp.generated.resources.club_stats_filter_assists
+import ofcapp.composeapp.generated.resources.club_stats_top_performers
 import ofcapp.composeapp.generated.resources.club_stats_players_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
@@ -109,11 +109,15 @@ fun ProClubStatsScreen(
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val pullToRefreshState = rememberPullToRefreshState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val retryLabel = stringResource(Res.string.common_retry)
 
     LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let {
-            snackbarHostState.showSnackbar(it)
-            viewModel.onEvent(ClubStatsEvent.ConsumeErrorMessage)
+        if (state.stats != null) {
+            state.errorMessage?.let {
+                val result = snackbarHostState.showSnackbar(it, actionLabel = retryLabel, withDismissAction = true)
+                viewModel.onEvent(ClubStatsEvent.ConsumeErrorMessage)
+                if (result == SnackbarResult.ActionPerformed) viewModel.onEvent(ClubStatsEvent.Refresh)
+            }
         }
     }
 
@@ -133,19 +137,16 @@ fun ProClubStatsScreen(
         when {
             state.isLoading && state.stats == null -> {
                 Column(
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = floatingBottomBarInset),
                 ) {
-                    CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-                    Text(stringResource(Res.string.club_stats_loading))
+                    ClubStatsSkeleton()
                 }
             }
 
             state.stats == null -> {
                 EmptyClubStatsScreenComponent(
                     onRetryClick = { viewModel.onEvent(ClubStatsEvent.Refresh) },
+                    errorMessage = state.errorMessage,
                 )
             }
 
@@ -163,12 +164,14 @@ fun ProClubStatsScreen(
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
                 ) {
                     ClubStatsContent(
+                        club = ActiveClub.current,
                         stats = stats,
                         selectedMatchType = state.selectedMatchType,
                         isLoadingResults = state.isLoadingResults,
                         onMatchTypeChange = { viewModel.onEvent(ClubStatsEvent.ChangeMatchType(it)) },
                         selectedFilter = state.selectedTopPerformerFilter,
                         onFilterChange = { viewModel.onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
+                        onRefresh = { viewModel.onEvent(ClubStatsEvent.Refresh) },
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
@@ -251,31 +254,32 @@ fun ProClubStatsScreen(
 
 @Composable
 internal fun ClubStatsContent(
+    club: ClubDefinition,
     stats: ClubStats,
     selectedMatchType: ProClubMatchType,
     isLoadingResults: Boolean,
     onMatchTypeChange: (ProClubMatchType) -> Unit,
     selectedFilter: ClubTopPerformerFilter,
     onFilterChange: (ClubTopPerformerFilter) -> Unit,
+    onRefresh: () -> Unit,
 ) {
-    Text(
-        text = stringResource(Res.string.club_stats_history_title),
-        style = AppTextStyles.headlineSmall(),
-    )
-    WinDrawLossPieChart(wins = stats.wins, draws = stats.draws, losses = stats.losses)
+    ClubStatsHeader(club = club, stats = stats)
     RecentResultsSection(
         results = stats.recentResults,
         selectedMatchType = selectedMatchType,
         isLoadingResults = isLoadingResults,
         onMatchTypeChange = onMatchTypeChange,
         errorMessage = stats.recentResultsError,
+        onRetry = onRefresh,
     )
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
     if (stats.playerStatsUnavailable) {
-        Text(
-            text = stringResource(Res.string.club_stats_players_unavailable),
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
+        ClubStatsStateCard(
+            title = stringResource(Res.string.club_stats_top_performers),
+            description = stringResource(Res.string.club_stats_players_unavailable),
+            icon = Icons.Outlined.CloudOff,
+            actionLabel = stringResource(Res.string.common_retry),
+            onAction = onRefresh,
         )
     } else {
         TopPerformerSection(
@@ -489,12 +493,7 @@ private fun TopPerformerSection(
     onFilterChange: (ClubTopPerformerFilter) -> Unit,
     emptyLabel: String,
 ) {
-    var dropdownExpanded by remember { mutableStateOf(false) }
     val lazyListState = rememberLazyListState()
-    val arrowRotation by animateFloatAsState(
-        targetValue = if (dropdownExpanded) 180f else 0f,
-        label = "topPerformerDropdownArrowRotation",
-    )
 
     LaunchedEffect(selectedFilter) {
         if (cards.isNotEmpty()) {
@@ -502,45 +501,28 @@ private fun TopPerformerSection(
         }
     }
 
-    Row(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Text(
-            text = "Top-Performer",
+            text = stringResource(Res.string.club_stats_top_performers),
             style = AppTextStyles.headlineSmall(),
         )
-        Box {
-            TextButton(onClick = { dropdownExpanded = !dropdownExpanded }) {
-                Text(
-                    text = selectedFilter.label,
-                    style = AppTextStyles.bodyMediumSemiBold(),
+        ClubStatsFilterChips(
+            options = ClubTopPerformerFilter.entries,
+            selected = selectedFilter,
+            label = { filter ->
+                stringResource(
+                    when (filter) {
+                        ClubTopPerformerFilter.SCORER -> Res.string.player_detail_goals
+                        ClubTopPerformerFilter.ASSIST -> Res.string.club_stats_filter_assists
+                        ClubTopPerformerFilter.PASS -> Res.string.player_detail_pass_success_rate
+                    },
                 )
-                Icon(
-                    imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = null,
-                    modifier = Modifier.rotate(arrowRotation),
-                )
-            }
-            DropdownMenu(
-                expanded = dropdownExpanded,
-                onDismissRequest = { dropdownExpanded = false },
-                containerColor = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(12.dp),
-                tonalElevation = DimensionsImplementation.spacing.spacing3XS,
-            ) {
-                ClubTopPerformerFilter.entries.forEach { filter ->
-                    DropdownMenuItem(
-                        text = { Text(filter.label) },
-                        onClick = {
-                            onFilterChange(filter)
-                            dropdownExpanded = false
-                        },
-                    )
-                }
-            }
-        }
+            },
+            onSelected = onFilterChange,
+        )
     }
 
     if (cards.isEmpty()) {
@@ -597,37 +579,18 @@ private fun TopPerformerSection(
 }
 
 @Composable
-fun EmptyClubStatsScreenComponent(onRetryClick: () -> Unit) {
+fun EmptyClubStatsScreenComponent(onRetryClick: () -> Unit, errorMessage: String? = null) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(bottom = LocalFloatingBottomBarInset.current),
     ) {
-        Icon(
-            modifier = Modifier.size(width = 200.dp, height = 200.dp),
-            imageVector = Icons.Outlined.Info,
-            contentDescription = null,
-            tint = AppColors.AccentBlue,
-        )
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
-        Text(
-            text = stringResource(Res.string.club_stats_unavailable_title),
-            style = AppTextStyles.titleMediumSemiBold(),
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-        Text(
-            text = stringResource(Res.string.club_stats_unavailable_desc),
-            style = AppTextStyles.bodyMedium(),
-            textAlign = TextAlign.Center,
-        )
-        Spacer(modifier = Modifier.weight(1f))
-
-        PrimaryButton(
-            text = stringResource(Res.string.common_retry),
-            onClick = { onRetryClick() },
-            modifier = Modifier.fillMaxWidth(),
+        ClubStatsStateCard(
+            title = stringResource(Res.string.club_stats_unavailable_title),
+            description = stringResource(Res.string.club_stats_unavailable_desc),
+            icon = Icons.Outlined.CloudOff,
+            actionLabel = stringResource(Res.string.common_retry),
+            onAction = onRetryClick,
+            details = errorMessage,
         )
     }
 }

@@ -43,7 +43,13 @@ interaction states; `appScreenTransition` supplies short navigation transitions.
 animation APIs and respect the platform-provided animation duration scale.
 
 Pull down in ClubStats to reload club/player statistics and recent results for the selected match type.
+Both own-club and searched-team statistics share a compact header with club/platform information,
+a public-statistics badge, matches/wins/win-rate metrics and a small win/draw/loss ring beside its legend.
+Win rate uses the API's total match count; clubs without played matches show a dash instead of a percentage.
+Match types and top-performer metrics use always-visible, themed filter chips that wrap on narrow screens.
 Existing data stays visible during refresh; failed requests are reported in a snackbar.
+Initial statistics/search loads use subtly pulsing skeleton cards. Empty searches and request failures
+show themed status cards with explanatory text and a direct search/retry action.
 Recent results include the opposing club and the match date/time in the device's local time zone.
 Missing names or timestamps are explicitly marked as unavailable; scores remain visible.
 
@@ -53,6 +59,9 @@ match-type filters, top performers and pull-to-refresh, but no lineup or interna
 Returning to search preserves the query, results and scroll position. Browsing uses explicit club ID
 and platform parameters; it never changes the active club, session or club catalog. EA request failures
 are distinguished from empty results; unavailable match/player sections are reported explicitly.
+Below the search field, short/empty queries show the ten most recently viewed teams, newest first.
+History is stored only on the device, survives app restarts, deduplicates by platform and club ID,
+and can be removed with "Clear history". Opening a team never changes the active club.
 
 Theme contrast and compact-layout rendering coverage can be run with `./gradlew :composeApp:desktopTest`.
 To export the ten light/dark theme renders, set `UI_SCREENSHOTS_DIR` to a directory outside the repository

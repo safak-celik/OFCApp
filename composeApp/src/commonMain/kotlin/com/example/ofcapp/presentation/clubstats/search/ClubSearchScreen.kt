@@ -3,6 +3,7 @@ package com.example.ofcapp.presentation.clubstats.search
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,7 +18,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,11 +37,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.presentation.clubstats.components.clubPlatformLabel
+import com.example.ofcapp.presentation.clubstats.components.ClubListSkeleton
+import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
 import com.example.ofcapp.utils.cardContainerColor
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_search_title
@@ -46,20 +57,18 @@ import ofcapp.composeapp.generated.resources.club_search_empty
 import ofcapp.composeapp.generated.resources.club_search_error
 import ofcapp.composeapp.generated.resources.club_search_loading
 import ofcapp.composeapp.generated.resources.club_search_platform
-import ofcapp.composeapp.generated.resources.club_platform_gen5
-import ofcapp.composeapp.generated.resources.club_platform_gen4
-import ofcapp.composeapp.generated.resources.club_platform_switch
+import ofcapp.composeapp.generated.resources.club_search_recent_title
+import ofcapp.composeapp.generated.resources.club_search_recent_clear
+import ofcapp.composeapp.generated.resources.club_search_intro_title
+import ofcapp.composeapp.generated.resources.club_search_intro_desc
+import ofcapp.composeapp.generated.resources.club_search_empty_desc
+import ofcapp.composeapp.generated.resources.club_search_new_query
+import ofcapp.composeapp.generated.resources.club_search_error_desc
+import ofcapp.composeapp.generated.resources.club_search_history_error
+import ofcapp.composeapp.generated.resources.club_search_history_error_desc
 import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.common_retry
 import org.jetbrains.compose.resources.stringResource
-
-@Composable
-internal fun clubPlatformLabel(platform: String): String = when (platform) {
-    "common-gen5" -> stringResource(Res.string.club_platform_gen5)
-    "common-gen4" -> stringResource(Res.string.club_platform_gen4)
-    "nx" -> stringResource(Res.string.club_platform_switch)
-    else -> platform
-}
 
 @Composable
 fun ClubSearchScreen(
@@ -68,9 +77,12 @@ fun ClubSearchScreen(
 ) {
     val state = viewModel.state
     val focusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
     var savedQuery by rememberSaveable { mutableStateOf(state.query) }
     LaunchedEffect(Unit) {
         if (state.query != savedQuery) viewModel.onEvent(ClubSearchEvent.UpdateQuery(savedQuery))
+        if (state.historyError == null) viewModel.onEvent(ClubSearchEvent.LoadHistory)
     }
 
     Column(
@@ -83,7 +95,7 @@ fun ClubSearchScreen(
                 savedQuery = it
                 viewModel.onEvent(ClubSearchEvent.UpdateQuery(it))
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             label = { Text(stringResource(Res.string.club_search_title)) },
             supportingText = { Text(stringResource(Res.string.club_search_hint)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
@@ -107,57 +119,129 @@ fun ClubSearchScreen(
             contentPadding = PaddingValues(bottom = LocalFloatingBottomBarInset.current + 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            when {
-                state.isLoading -> item {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        CircularProgressIndicator()
-                        Text(stringResource(Res.string.club_search_loading))
-                    }
-                }
-                state.error != null -> item {
-                    Text(stringResource(Res.string.club_search_error), color = MaterialTheme.colorScheme.error)
-                    state.error.message?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
-                    TextButton(onClick = { viewModel.onEvent(ClubSearchEvent.Retry) }) {
-                        Text(stringResource(Res.string.common_retry))
-                    }
-                }
-                state.query.trim().length >= 3 && state.clubs.isEmpty() -> item {
-                    Text(stringResource(Res.string.club_search_empty), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                else -> items(state.clubs, key = { "${it.platform}:${it.eaClubId}" }) { club ->
-                    Surface(
-                        onClick = {
-                            focusManager.clearFocus()
-                            onClubSelected(club)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = MaterialTheme.shapes.large,
-                        color = cardContainerColor(),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(20.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text(club.displayName, style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    stringResource(Res.string.club_search_platform, clubPlatformLabel(club.platform), club.eaClubId),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-
-                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        }
+            if (state.historyError != null) {
+                item {
+                    ClubStatsStateCard(
+                        title = stringResource(Res.string.club_search_history_error),
+                        description = stringResource(Res.string.club_search_history_error_desc),
+                        icon = Icons.Outlined.History,
+                        actionLabel = stringResource(Res.string.common_retry),
+                        onAction = { viewModel.onEvent(ClubSearchEvent.LoadHistory) },
+                        details = state.historyError.message,
+                    )
+                    TextButton(onClick = { viewModel.onEvent(ClubSearchEvent.ClearHistory) }) {
+                        Text(stringResource(Res.string.club_search_recent_clear))
                     }
                 }
             }
+            if (state.query.trim().length < 3) {
+                if (state.recentClubs.isNotEmpty()) {
+                    item {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            itemVerticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(Res.string.club_search_recent_title), style = MaterialTheme.typography.titleMedium)
+                            }
+                            TextButton(onClick = { viewModel.onEvent(ClubSearchEvent.ClearHistory) }) {
+                                Text(stringResource(Res.string.club_search_recent_clear))
+                            }
+                        }
+                    }
+                } else if (state.historyError == null) {
+                    item {
+                        ClubStatsStateCard(
+                            title = stringResource(Res.string.club_search_intro_title),
+                            description = stringResource(Res.string.club_search_intro_desc),
+                            icon = Icons.Default.Search,
+                            actionLabel = stringResource(Res.string.club_search_title),
+                            onAction = {
+                                focusRequester.requestFocus()
+                                keyboard?.show()
+                            },
+                        )
+                    }
+                }
+                items(state.recentClubs, key = { "${it.platform}:${it.eaClubId}" }) { club ->
+                    ClubSearchResultCard(club) {
+                        focusManager.clearFocus()
+                        onClubSelected(club)
+                    }
+                }
+            } else {
+                if (state.isLoading) {
+                    item {
+                        if (state.clubs.isEmpty()) {
+                            ClubListSkeleton(stringResource(Res.string.club_search_loading))
+                        } else {
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+                if (state.error != null) {
+                    item {
+                        ClubStatsStateCard(
+                            title = stringResource(Res.string.club_search_error),
+                            description = stringResource(Res.string.club_search_error_desc),
+                            icon = Icons.Outlined.CloudOff,
+                            actionLabel = stringResource(Res.string.common_retry),
+                            onAction = { viewModel.onEvent(ClubSearchEvent.Retry) },
+                            details = state.error.message,
+                        )
+                    }
+                } else if (!state.isLoading && state.clubs.isEmpty()) {
+                    item {
+                        ClubStatsStateCard(
+                            title = stringResource(Res.string.club_search_empty),
+                            description = stringResource(Res.string.club_search_empty_desc),
+                            icon = Icons.Outlined.SearchOff,
+                            actionLabel = stringResource(Res.string.club_search_new_query),
+                            onAction = {
+                                savedQuery = ""
+                                viewModel.onEvent(ClubSearchEvent.UpdateQuery(""))
+                                focusRequester.requestFocus()
+                                keyboard?.show()
+                            },
+                        )
+                    }
+                }
+                items(state.clubs, key = { "${it.platform}:${it.eaClubId}" }) { club ->
+                    ClubSearchResultCard(club) {
+                            focusManager.clearFocus()
+                            onClubSelected(club)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClubSearchResultCard(club: ClubDefinition, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = cardContainerColor(),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(club.displayName, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(Res.string.club_search_platform, clubPlatformLabel(club.platform), club.eaClubId),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
     }
 }

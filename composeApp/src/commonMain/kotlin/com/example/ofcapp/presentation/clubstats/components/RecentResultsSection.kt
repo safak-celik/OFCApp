@@ -1,40 +1,22 @@
 package com.example.ofcapp.presentation.clubstats.components
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.SportsSoccer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
@@ -48,15 +30,18 @@ import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.formatLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.club_stats_match_type_friendlies
-import ofcapp.composeapp.generated.resources.club_stats_match_opponent
-import ofcapp.composeapp.generated.resources.club_stats_match_unknown_opponent
+import ofcapp.composeapp.generated.resources.club_stats_loading
 import ofcapp.composeapp.generated.resources.club_stats_match_time_unavailable
+import ofcapp.composeapp.generated.resources.club_stats_match_type_friendlies
 import ofcapp.composeapp.generated.resources.club_stats_match_type_league
 import ofcapp.composeapp.generated.resources.club_stats_match_type_playoffs
+import ofcapp.composeapp.generated.resources.club_stats_match_unknown_opponent
 import ofcapp.composeapp.generated.resources.club_stats_recent_results_empty
+import ofcapp.composeapp.generated.resources.club_stats_recent_results_empty_desc
 import ofcapp.composeapp.generated.resources.club_stats_recent_results_title
 import ofcapp.composeapp.generated.resources.club_stats_results_unavailable
+import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
+import ofcapp.composeapp.generated.resources.common_retry
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -67,75 +52,44 @@ fun RecentResultsSection(
     selectedMatchType: ProClubMatchType,
     isLoadingResults: Boolean,
     onMatchTypeChange: (ProClubMatchType) -> Unit,
+    onRetry: () -> Unit,
     errorMessage: String? = null,
 ) {
-    var dropdownExpanded by remember { mutableStateOf(false) }
-    val arrowRotation by animateFloatAsState(
-        targetValue = if (dropdownExpanded) 180f else 0f,
-        label = "recentResultsDropdownArrowRotation",
-    )
-
-    FlowRow(
+    Column(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(Res.string.club_stats_recent_results_title),
             style = AppTextStyles.bodyLargeBold(),
         )
-        Box {
-            TextButton(onClick = { dropdownExpanded = !dropdownExpanded }) {
-                Text(
-                    text = stringResource(selectedMatchType.labelRes()),
-                    style = AppTextStyles.bodyMediumSemiBold(),
-                )
-                Icon(
-                    imageVector = Icons.Default.ArrowDropDown,
-                    contentDescription = null,
-                    modifier = Modifier.rotate(arrowRotation),
-                )
-            }
-            DropdownMenu(
-                expanded = dropdownExpanded,
-                onDismissRequest = { dropdownExpanded = false },
-                containerColor = MaterialTheme.colorScheme.surface,
-                shape = RoundedCornerShape(12.dp),
-                tonalElevation = DimensionsImplementation.spacing.spacing3XS,
-                shadowElevation = DimensionsImplementation.spacing.spacingXXS,
-            ) {
-                ProClubMatchType.entries.forEach { type ->
-                    DropdownMenuItem(
-                        text = { Text(stringResource(type.labelRes())) },
-                        onClick = {
-                            dropdownExpanded = false
-                            if (type != selectedMatchType) onMatchTypeChange(type)
-                        },
-                    )
-                }
-            }
-        }
+        ClubStatsFilterChips(
+            options = ProClubMatchType.entries,
+            selected = selectedMatchType,
+            label = { stringResource(it.labelRes()) },
+            onSelected = onMatchTypeChange,
+        )
     }
 
     if (isLoadingResults) {
-        Box(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-            CircularProgressIndicator(modifier = Modifier.size(24.dp))
-        }
+        ClubListSkeleton(stringResource(Res.string.club_stats_loading))
         return
     }
 
     if (errorMessage != null) {
-        Text(
-            text = errorMessage.ifBlank { stringResource(Res.string.club_stats_results_unavailable) },
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
+        ClubStatsStateCard(
+            title = stringResource(Res.string.club_stats_results_unavailable),
+            description = stringResource(Res.string.club_stats_unavailable_desc),
+            icon = Icons.Outlined.CloudOff,
+            actionLabel = stringResource(Res.string.common_retry),
+            onAction = onRetry,
+            details = errorMessage,
         )
         return
     }
 
     if (results.isEmpty()) {
-        EmptyLastResultComponent()
+        EmptyLastResultComponent(onRetry)
         return
     }
 
@@ -194,35 +148,14 @@ fun RecentResultsSection(
 }
 
 @Composable
-private fun EmptyLastResultComponent() {
-    Surface(
-        modifier = Modifier.fillMaxWidth()
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
-    ) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingM),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-        ) {
-            Icon(
-                modifier = Modifier.size(width = 64.dp, height = 64.dp),
-                imageVector = Icons.Filled.ErrorOutline,
-                contentDescription = null,
-                tint = AppColors.ErrorColor,
-            )
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-            Text(
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center,
-                text = stringResource(Res.string.club_stats_recent_results_empty),
-                style = AppTextStyles.titleMediumSemiBold(),
-            )
-        }
-    }
-    return
+private fun EmptyLastResultComponent(onRetry: () -> Unit) {
+    ClubStatsStateCard(
+        title = stringResource(Res.string.club_stats_recent_results_empty),
+        description = stringResource(Res.string.club_stats_recent_results_empty_desc),
+        icon = Icons.Outlined.SportsSoccer,
+        actionLabel = stringResource(Res.string.common_retry),
+        onAction = onRetry,
+    )
 }
 
 @Composable
@@ -235,7 +168,7 @@ private fun ProClubMatchType.labelRes(): StringResource = when (this) {
 @Preview
 @Composable
 private fun RecentResultsSectionLoadingPreview() {
-    EmptyLastResultComponent()
+    ClubListSkeleton(stringResource(Res.string.club_stats_loading))
 }
 
 @Preview
@@ -250,6 +183,7 @@ private fun RecentResultsSectionPreview() {
         selectedMatchType = ProClubMatchType.LEAGUE,
         isLoadingResults = false,
         onMatchTypeChange = {},
+        onRetry = {},
     )
 }
 

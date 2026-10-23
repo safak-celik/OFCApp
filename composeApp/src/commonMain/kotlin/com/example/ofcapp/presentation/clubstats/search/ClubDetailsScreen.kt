@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -24,11 +26,13 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.presentation.clubstats.ClubStatsContent
+import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
+import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
+import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.club_search_platform
-import ofcapp.composeapp.generated.resources.club_details_read_only
 import ofcapp.composeapp.generated.resources.club_stats_loading
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
+import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.common_retry
 import org.jetbrains.compose.resources.stringResource
 
@@ -38,11 +42,17 @@ fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
     val bottomInset = LocalFloatingBottomBarInset.current
     val snackbarHostState = remember { SnackbarHostState() }
     val unavailableMessage = stringResource(Res.string.club_stats_unavailable_title)
+    val retryLabel = stringResource(Res.string.common_retry)
     LaunchedEffect(state.error) {
         if (state.stats != null) {
             state.error?.let {
-                snackbarHostState.showSnackbar(it.message ?: unavailableMessage)
+                val result = snackbarHostState.showSnackbar(
+                    it.message ?: unavailableMessage,
+                    actionLabel = retryLabel,
+                    withDismissAction = true,
+                )
                 viewModel.onEvent(ClubDetailsEvent.ConsumeError)
+                if (result == SnackbarResult.ActionPerformed) viewModel.onEvent(ClubDetailsEvent.Refresh)
             }
         }
     }
@@ -58,36 +68,27 @@ fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottomInset + 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Text(viewModel.club.displayName, style = MaterialTheme.typography.headlineSmall)
-            Text(
-                text = stringResource(Res.string.club_search_platform, clubPlatformLabel(viewModel.club.platform), viewModel.club.eaClubId),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                stringResource(Res.string.club_details_read_only),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            if (state.stats == null && !state.isLoading) ClubStatsHeader(club = viewModel.club)
             when {
                 state.stats != null -> ClubStatsContent(
+                    club = viewModel.club,
                     stats = state.stats,
                     selectedMatchType = state.selectedMatchType,
                     isLoadingResults = state.isLoadingResults,
                     onMatchTypeChange = { viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(it)) },
                     selectedFilter = state.selectedFilter,
                     onFilterChange = { viewModel.onEvent(ClubDetailsEvent.ChangeFilter(it)) },
+                    onRefresh = { viewModel.onEvent(ClubDetailsEvent.Refresh) },
                 )
-                state.isLoading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-                    Text(stringResource(Res.string.club_stats_loading))
-                }
+                state.isLoading -> ClubStatsSkeleton()
                 else -> {
-                    Text(unavailableMessage, style = MaterialTheme.typography.titleLarge)
-                    state.error?.message?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                    PrimaryButton(
-                        text = stringResource(Res.string.common_retry),
-                        onClick = { viewModel.onEvent(ClubDetailsEvent.Refresh) },
+                    ClubStatsStateCard(
+                        title = unavailableMessage,
+                        description = stringResource(Res.string.club_stats_unavailable_desc),
+                        icon = Icons.Outlined.CloudOff,
+                        actionLabel = stringResource(Res.string.common_retry),
+                        onAction = { viewModel.onEvent(ClubDetailsEvent.Refresh) },
+                        details = state.error?.message,
                     )
                 }
             }

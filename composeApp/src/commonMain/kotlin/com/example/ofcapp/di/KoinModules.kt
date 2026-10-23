@@ -7,6 +7,7 @@ import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.data.repository.auth.DomainLoginRepository
 import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.EaClubStatsRepository
+import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.data.repository.config.DomainAppConfigRepository
 import com.example.ofcapp.data.repository.feedback.DomainFeedbackRepository
 import com.example.ofcapp.data.repository.lineup.DomainLineupRepository
@@ -91,6 +92,7 @@ val appModule: Module =
         single<DomainPotdRepositoryContract> { DomainPotdRepository() }
         single<DomainFeedbackRepositoryContract> { DomainFeedbackRepository() }
         single<DataClubStatsRepository> { EaClubStatsRepository() }
+        single { RecentClubsRepository(settings = get()) }
         single { TeamRegistrationRepository() }
         single<DomainClubStatsRepositoryContract> {
             DomainClubStatsRepository(
@@ -227,7 +229,7 @@ val appModule: Module =
             )
         }
         factory { LineupViewModel(repository = get()) }
-        factory { ClubSearchViewModel(repository = get()) }
+        factory { ClubSearchViewModel(repository = get(), recentClubsRepository = get()) }
         factory { params -> ClubDetailsViewModel(club = params.get(), repository = get()) }
         factory { params ->
             HostPasswordOverviewViewModel(

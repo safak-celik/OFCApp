@@ -1,0 +1,63 @@
+package com.example.ofcapp.presentation.clubstats
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
+import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
+import com.example.ofcapp.utils.AppTheme
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalComposeUiApi::class)
+class ClubStatsHeaderRenderingTest {
+    @Test
+    fun compactHeaderLeavesRoomForResultsWithLongNamesAndLargerTextAcrossAllThemes() {
+        val club = ClubDefinition("external", "900", "common-gen5", "External Football Club With A Long Name")
+        val stats = ClubStats(club.displayName, 10, 6, 1, 3)
+        ProfileThemeColorMode.entries.forEach { mode ->
+            listOf(false, true).forEach { dark ->
+                var headerBounds = Rect.Zero
+                var resultsBounds = Rect.Zero
+                val scene = ImageComposeScene(width = 360, height = 800, density = Density(1f, fontScale = 1.3f)) {
+                    AppTheme(mode, dark) {
+                        Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+                            Column(
+                                modifier = Modifier.fillMaxSize().padding(16.dp).verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                ClubStatsHeader(club, stats, modifier = Modifier.onGloballyPositioned { headerBounds = it.boundsInRoot() })
+                                Text("Recent results", modifier = Modifier.onGloballyPositioned { resultsBounds = it.boundsInRoot() })
+                            }
+                        }
+                    }
+                }
+                try {
+                    scene.render()
+                    scene.render(1_000_000_000L)
+                    assertTrue(headerBounds.height in 1f..360f, "$mode / dark=$dark: header height ${headerBounds.height}")
+                    assertTrue(headerBounds.left >= 16f && headerBounds.right <= 344f, "$mode / dark=$dark: header fits screen width")
+                    assertTrue(resultsBounds.bottom <= 430f, "$mode / dark=$dark: results start in upper screen area")
+                } finally {
+                    scene.close()
+                }
+            }
+        }
+    }
+}

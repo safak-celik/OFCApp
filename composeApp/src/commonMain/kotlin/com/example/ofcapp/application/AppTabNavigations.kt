@@ -23,6 +23,7 @@ import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
 import com.example.ofcapp.presentation.clubstats.ProClubStatsScreen
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchScreen
+import com.example.ofcapp.presentation.clubstats.search.ClubSearchEvent
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewModel
 import com.example.ofcapp.presentation.clubstats.search.ClubDetailsScreen
 import com.example.ofcapp.presentation.clubstats.search.ClubDetailsViewModel
@@ -351,6 +352,7 @@ fun ClubStatsTabNavigation(
                     viewModel = searchViewModel,
                     onClubSelected = { club ->
                         if (backStack.lastOrNull() == ClubSearchRoute) {
+                            searchViewModel.onEvent(ClubSearchEvent.ViewClub(club))
                             backStack.add(ClubDetailsRoute(club.eaClubId, club.platform, club.displayName))
                         }
                     },

@@ -1,0 +1,102 @@
+package com.example.ofcapp.presentation.clubstats.components
+
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppCard
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.club_stats_loading
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+private fun skeletonColor(): Color {
+    val transition = rememberInfiniteTransition(label = "skeleton")
+    val alpha by transition.animateFloat(
+        initialValue = 0.08f,
+        targetValue = 0.16f,
+        animationSpec = infiniteRepeatable(tween(1_100), RepeatMode.Reverse),
+        label = "skeletonPulse",
+    )
+    return MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
+}
+
+@Composable
+internal fun ClubStatsSkeleton() {
+    val label = stringResource(Res.string.club_stats_loading)
+    val color = skeletonColor()
+    Column(
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
+            contentDescription = label
+            liveRegion = LiveRegionMode.Polite
+        },
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        AppCard {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SkeletonLine(color, Modifier.fillMaxWidth(0.7f).height(24.dp))
+                SkeletonLine(color, Modifier.fillMaxWidth(0.9f).height(14.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    repeat(3) { SkeletonLine(color, Modifier.weight(1f).height(64.dp)) }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(80.dp).background(color, CircleShape))
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        repeat(3) { SkeletonLine(color, Modifier.fillMaxWidth().height(16.dp)) }
+                    }
+                }
+            }
+        }
+        repeat(2) { SkeletonClubCard(color) }
+    }
+}
+
+@Composable
+internal fun ClubListSkeleton(label: String) {
+    val color = skeletonColor()
+    Column(
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
+            contentDescription = label
+            liveRegion = LiveRegionMode.Polite
+        },
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        repeat(3) { SkeletonClubCard(color) }
+    }
+}
+
+@Composable
+private fun SkeletonClubCard(color: Color) {
+    AppCard {
+        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            SkeletonLine(color, Modifier.fillMaxWidth(0.7f).height(20.dp))
+            SkeletonLine(color, Modifier.fillMaxWidth(0.9f).height(14.dp))
+        }
+    }
+}
+
+@Composable
+private fun SkeletonLine(color: Color, modifier: Modifier) {
+    Box(modifier.background(color, MaterialTheme.shapes.small))
+}
