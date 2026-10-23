@@ -2,7 +2,7 @@
 # Build tools
 agp = "8.11.2"
 composeMultiplatform = "1.11.1"
-kotlin = "2.4.20"
+kotlin = "2.4.21"
 ktlint = "14.2.0"
 
 # Android SDK
@@ -13,7 +13,7 @@ android-targetSdk = "36"
 # AndroidX
 androidx-activity = "1.13.0"
 androidx-appcompat = "1.8.0"
-androidx-core = "1.19.0"
+androidx-core = "1.19.1"
 androidx-espresso = "3.7.0"
 androidx-lifecycle = "2.10.0"
 
@@ -35,11 +35,11 @@ multiplatform-settings = "1.3.0"
 # Kotlin ecosystem
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
-kotlinx-serialization = "1.11.0"
+kotlinx-serialization = "1.12.0"
 ktor = "3.6.0"
 
 # Firebase
-firebase-bom = "34.19.0"
+firebase-bom = "35.1.0"
 firebase-gitlive = "2.7.0"
 firebase-gitlive-analytics = "2.7.0"
 firebaseMessaging = "24.1.2"
