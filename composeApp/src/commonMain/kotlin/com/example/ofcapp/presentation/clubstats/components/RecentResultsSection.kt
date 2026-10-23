@@ -36,25 +36,32 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.presentation.clubstats.MatchResult
 import com.example.ofcapp.presentation.clubstats.resultIcon
 import com.example.ofcapp.presentation.clubstats.toMatchResult
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.formatLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_match_type_friendlies
+import ofcapp.composeapp.generated.resources.club_stats_match_opponent
+import ofcapp.composeapp.generated.resources.club_stats_match_unknown_opponent
+import ofcapp.composeapp.generated.resources.club_stats_match_time_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_match_type_league
 import ofcapp.composeapp.generated.resources.club_stats_match_type_playoffs
 import ofcapp.composeapp.generated.resources.club_stats_recent_results_empty
 import ofcapp.composeapp.generated.resources.club_stats_recent_results_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 @Composable
 fun RecentResultsSection(
-    results: List<String>,
+    results: List<ClubMatchResult>,
     selectedMatchType: ProClubMatchType,
     isLoadingResults: Boolean,
     onMatchTypeChange: (ProClubMatchType) -> Unit,
@@ -119,34 +126,55 @@ fun RecentResultsSection(
         return
     }
 
-    Surface(
-        modifier = Modifier.fillMaxWidth()
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
-        shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = DimensionsImplementation.spacing.spacing4XS,
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            results.take(5).forEachIndexed { _, score ->
+            val visibleResults = results.take(5)
+            visibleResults.forEachIndexed { index, match ->
                 Row(
                     modifier =
                     Modifier
                         .fillMaxWidth()
                         .padding(all = DimensionsImplementation.spacing.spacingS),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = score,
-                        style = AppTextStyles.bodyMedium(),
-                    )
-                    Icon(
-                        imageVector = score.toMatchResult().resultIcon(),
-                        contentDescription = null,
-                        tint = score.toMatchResult().defaultResultColor(),
-                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = match.opponentName
+                                ?: stringResource(Res.string.club_stats_match_unknown_opponent, match.opponentClubId),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Text(
+                            text = match.playedAt?.let { formatLocalDateTime(it) }
+                                ?: stringResource(Res.string.club_stats_match_time_unavailable),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        Text(
+                            text = match.score,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
+                        Icon(
+                            imageVector = match.score.toMatchResult().resultIcon(),
+                            contentDescription = null,
+                            tint = match.score.toMatchResult().defaultResultColor(),
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
                 }
-                HorizontalDivider()
+                if (index < visibleResults.lastIndex) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
             }
         }
     }
@@ -201,7 +229,11 @@ private fun RecentResultsSectionLoadingPreview() {
 @Composable
 private fun RecentResultsSectionPreview() {
     RecentResultsSection(
-        results = listOf("3:1", "2:2", "0:1", "4:0", "1:1"),
+        results = listOf(
+            ClubMatchResult("1", "100", "Example United", 3, 1, Instant.parse("2026-10-23T19:15:00Z")),
+            ClubMatchResult("2", "200", "FC International All Stars", 2, 2, Instant.parse("2026-10-22T20:30:00Z")),
+            ClubMatchResult("3", "300", null, 0, 1, null),
+        ),
         selectedMatchType = ProClubMatchType.LEAGUE,
         isLoadingResults = false,
         onMatchTypeChange = {},

@@ -1,6 +1,7 @@
 package com.example.ofcapp.domain.usecase.clubstats
 
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
@@ -16,7 +17,8 @@ class SearchClubsUseCase(private val repository: ClubStatsRepository) {
 }
 
 class LoadClubRecentResultsUseCase(private val repository: ClubStatsRepository) {
-    suspend operator fun invoke(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<String>> = repository.loadRecentResults(matchType)
+    suspend operator fun invoke(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>> =
+        repository.loadRecentResults(matchType)
 }
 
 class LoadClubPlayerNamesUseCase(private val repository: ClubStatsRepository) {

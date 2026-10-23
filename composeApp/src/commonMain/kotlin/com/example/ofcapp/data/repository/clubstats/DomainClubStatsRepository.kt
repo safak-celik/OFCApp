@@ -1,6 +1,7 @@
 package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
@@ -14,7 +15,7 @@ class DomainClubStatsRepository(private val repository: com.example.ofcapp.data.
         clubs.map { club -> club.toDomain() }
     }
 
-    override suspend fun loadRecentResults(matchType: ProClubMatchType): Result<List<String>> = repository.loadRecentResults(matchType)
+    override suspend fun loadRecentResults(matchType: ProClubMatchType): Result<List<ClubMatchResult>> = repository.loadRecentResults(matchType)
 
     override suspend fun loadPlayerNames(): Result<List<String>> = repository.loadPlayerNames()
 

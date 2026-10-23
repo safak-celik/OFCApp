@@ -1,6 +1,7 @@
 package com.example.ofcapp.domain.repository
 
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
@@ -11,7 +12,7 @@ interface ClubStatsRepository {
 
     suspend fun searchClubs(query: String): Result<List<DomainClubDefinition>>
 
-    suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<String>>
+    suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>>
 
     suspend fun loadPlayerNames(): Result<List<String>>
 

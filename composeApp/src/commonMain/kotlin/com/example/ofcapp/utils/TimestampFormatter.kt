@@ -5,6 +5,18 @@ import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
+fun formatLocalDateTime(
+    instant: Instant,
+    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+): String {
+    val dateTime = instant.toLocalDateTime(timeZone)
+    val day = dateTime.day.toString().padStart(2, '0')
+    val month = dateTime.month.number.toString().padStart(2, '0')
+    val hour = dateTime.hour.toString().padStart(2, '0')
+    val minute = dateTime.minute.toString().padStart(2, '0')
+    return "$day.$month.${dateTime.year} $hour:$minute"
+}
+
 /**
  * Formatiert einen Unix-Timestamp (in Millisekunden) in deutsches Datumsformat.
  *

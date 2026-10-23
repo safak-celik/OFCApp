@@ -137,6 +137,9 @@
     <string name="club_stats_stat_losses">Niederlagen</string>
     <string name="club_stats_recent_results_title">Letzten Spielergebnisse</string>
     <string name="club_stats_recent_results_empty">Die letzten Ergebnisse sind aktuell nicht verfuegbar.</string>
+    <string name="club_stats_match_opponent">Gegen %1$s</string>
+    <string name="club_stats_match_unknown_opponent">Unbekannter Gegner (Club %1$s)</string>
+    <string name="club_stats_match_time_unavailable">Datum und Uhrzeit nicht verfügbar</string>
     <string name="club_stats_chart_empty">Noch keine ausreichenden Daten für das Kreisdiagramm.</string>
     <string name="club_stats_match_type_league">Liga</string>
     <string name="club_stats_match_type_playoffs">Playoff</string>

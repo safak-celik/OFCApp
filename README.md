@@ -44,6 +44,8 @@ animation APIs and respect the platform-provided animation duration scale.
 
 Pull down in ClubStats to reload club/player statistics and recent results for the selected match type.
 Existing data stays visible during refresh; failed requests are reported in a snackbar.
+Recent results include the opposing club and the match date/time in the device's local time zone.
+Missing names or timestamps are explicitly marked as unavailable; scores remain visible.
 
 Theme contrast and compact-layout rendering coverage can be run with `./gradlew :composeApp:desktopTest`.
 To export the ten light/dark theme renders, set `UI_SCREENSHOTS_DIR` to a directory outside the repository

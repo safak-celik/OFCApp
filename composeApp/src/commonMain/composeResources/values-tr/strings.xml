@@ -127,6 +127,9 @@
     <string name="club_stats_stat_losses">Mağlubiyetler</string>
     <string name="club_stats_recent_results_title">Son maç sonuçlar</string>
     <string name="club_stats_recent_results_empty">Son sonuçlar şu an mevcut değil.</string>
+    <string name="club_stats_match_opponent">Rakip: %1$s</string>
+    <string name="club_stats_match_unknown_opponent">Bilinmeyen rakip (kulüp %1$s)</string>
+    <string name="club_stats_match_time_unavailable">Tarih ve saat mevcut değil</string>
     <string name="club_stats_chart_empty">Pasta grafik için henüz yeterli veri yok.</string>
     <string name="club_stats_match_type_league">Lig</string>
     <string name="club_stats_match_type_playoffs">Playoff</string>

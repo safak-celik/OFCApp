@@ -1,6 +1,7 @@
 package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -12,6 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlin.math.roundToInt
+import kotlin.time.Instant
 
 internal object ClubStatsParser {
     fun parse(
@@ -183,15 +185,15 @@ internal object ClubStatsParser {
         rawJson: String,
         clubId: String,
         maxResults: Int = 5,
-    ): List<String> {
+    ): List<ClubMatchResult> {
         val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
-        val collected = mutableListOf<Pair<Long?, String>>()
+        val collected = mutableListOf<ClubMatchResult>()
         collectRecentResults(root, clubId, collected)
+        val seenMatchIds = mutableSetOf<String>()
 
         return collected
-            .distinctBy { (timestamp, score) -> "${timestamp ?: Long.MIN_VALUE}_$score" }
-            .sortedByDescending { (timestamp, _) -> timestamp ?: Long.MIN_VALUE }
-            .map { (_, score) -> score }
+            .filter { it.matchId == null || seenMatchIds.add(it.matchId) }
+            .sortedByDescending { it.playedAt }
             .take(maxResults)
     }
 
@@ -290,7 +292,7 @@ internal object ClubStatsParser {
     private fun collectRecentResults(
         element: JsonElement,
         clubId: String,
-        collector: MutableList<Pair<Long?, String>>,
+        collector: MutableList<ClubMatchResult>,
     ) {
         when (element) {
             is JsonObject -> {
@@ -305,23 +307,39 @@ internal object ClubStatsParser {
     private fun parseRecentResult(
         node: JsonObject,
         clubId: String,
-    ): Pair<Long?, String>? {
+    ): ClubMatchResult? {
         val clubsNode =
             node.entries.firstNotNullOfOrNull { (key, value) ->
                 if (key.lowercase() in MATCH_CLUB_KEYS) value as? JsonObject else null
             } ?: return null
 
         val ownNode = clubsNode[clubId] as? JsonObject ?: return null
-        val opponentNode =
+        val opponentEntry =
             clubsNode.entries.firstOrNull { (key, value) ->
                 key != clubId && value is JsonObject
-            }?.value as? JsonObject ?: return null
+            } ?: return null
+        val opponentNode = opponentEntry.value as? JsonObject ?: return null
 
         val ourGoals = findInt(ownNode, MATCH_GOAL_KEYS) ?: return null
         val opponentGoals = findInt(opponentNode, MATCH_GOAL_KEYS) ?: return null
-        val timestamp = findLong(node, MATCH_TIME_KEYS)
+        val timestamp = node.entries.firstNotNullOfOrNull { (key, value) ->
+            if (key.lowercase() in MATCH_TIME_KEYS) value.toLongValue() else null
+        }
+            // EA timestamps are seconds; reject invalid dates beyond 9999-12-31 rather than displaying misleading dates.
+            ?.takeIf { it in 1L..253402300799L }
+        val opponentDetails = opponentNode["details"] as? JsonObject
+        val opponentName = (opponentDetails?.get("name") as? JsonPrimitive)?.contentOrNull
+            ?.trim()?.takeIf { it.isNotEmpty() }
+            ?: (opponentNode["name"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
 
-        return timestamp to "$ourGoals:$opponentGoals"
+        return ClubMatchResult(
+            matchId = (node["matchId"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() },
+            opponentClubId = opponentEntry.key,
+            opponentName = opponentName,
+            ourGoals = ourGoals,
+            opponentGoals = opponentGoals,
+            playedAt = timestamp?.let { Instant.fromEpochSeconds(it) },
+        )
     }
 
     private fun looksLikeClubStatsNode(
@@ -349,23 +367,6 @@ internal object ClubStatsParser {
             }
         }
         is JsonArray -> element.firstNotNullOfOrNull { child -> findInt(child, keys) }
-        else -> null
-    }
-
-    private fun findLong(
-        element: JsonElement,
-        keys: Set<String>,
-    ): Long? = when (element) {
-        is JsonObject -> {
-            element.entries.firstNotNullOfOrNull { (key, value) ->
-                if (key in keys || key.lowercase() in keys) {
-                    value.toLongValue()
-                } else {
-                    findLong(value, keys)
-                }
-            }
-        }
-        is JsonArray -> element.firstNotNullOfOrNull { child -> findLong(child, keys) }
         else -> null
     }
 

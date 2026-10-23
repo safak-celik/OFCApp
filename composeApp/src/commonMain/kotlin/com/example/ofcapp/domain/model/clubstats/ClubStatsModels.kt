@@ -1,5 +1,7 @@
 package com.example.ofcapp.domain.model.clubstats
 
+import kotlin.time.Instant
+
 data class ClubStats(
     val clubName: String,
     val totalMatches: Int,
@@ -9,8 +11,19 @@ data class ClubStats(
     val players: List<String> = emptyList(),
     val playerStats: List<ClubPlayerStats> = emptyList(),
     val playersByCategory: Map<ClubPlayerCategory, List<String>> = ClubPlayerCategory.emptyMap(),
-    val recentResults: List<String> = emptyList(),
+    val recentResults: List<ClubMatchResult> = emptyList(),
 )
+
+data class ClubMatchResult(
+    val matchId: String?,
+    val opponentClubId: String,
+    val opponentName: String?,
+    val ourGoals: Int,
+    val opponentGoals: Int,
+    val playedAt: Instant?,
+) {
+    val score: String get() = "$ourGoals:$opponentGoals"
+}
 
 enum class ProClubMatchType(val apiValue: String) {
     LEAGUE("leagueMatch"),

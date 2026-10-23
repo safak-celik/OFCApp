@@ -2,6 +2,7 @@ package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -20,7 +21,7 @@ interface ClubStatsRepository {
 
     suspend fun searchClubs(query: String): Result<List<ClubDefinition>>
 
-    suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<String>>
+    suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>>
 
     suspend fun loadPlayerNames(): Result<List<String>>
 
@@ -125,7 +126,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         )
     }
 
-    override suspend fun loadRecentResults(matchType: ProClubMatchType): Result<List<String>> = runCatching {
+    override suspend fun loadRecentResults(matchType: ProClubMatchType): Result<List<ClubMatchResult>> = runCatching {
         val response =
             httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
                 url {
