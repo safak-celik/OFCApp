@@ -7,6 +7,7 @@ enum class AnalyticsScreen(val value: String) {
     SURVEY("survey_screen"),
     SUMMARY("summary_screen"),
     CLUB_STATS("club_stats_screen"),
+    SEARCH_TEAM("search_team_screen"),
     CLUB_PLAYER_DETAIL("club_player_detail_screen"),
     FEEDBACK("feedback_screen"),
     HOST_PASSWORD_OVERVIEW("host_password_overview_screen"),

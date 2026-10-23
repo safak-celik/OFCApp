@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.presentation.clubstats.ClubStatsContent
@@ -44,6 +46,8 @@ fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
             }
         }
     }
+    TrackScreenView(AnalyticsScreen.SEARCH_TEAM)
+
     PullToRefreshBox(
         state = rememberPullToRefreshState(),
         isRefreshing = state.isLoading && state.stats != null,
