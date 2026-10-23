@@ -6,6 +6,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -154,57 +156,68 @@ private fun SettingsScreenContent(
     var showAnalyticsConsentSheet by remember { mutableStateOf(false) }
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
-    Column(
-        modifier =
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(top = 16.dp, bottom = 16.dp + floatingBottomBarInset),
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            bottom = floatingBottomBarInset,
+        ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        ProfileToggleItem(
-            title = stringResource(Res.string.settings_analytics_title),
-            description = stringResource(Res.string.settings_analytics_description),
-            checked = isAnalyticsEnabled,
-            onCheckedChange = {
-                onConsentSheetOpened()
-                showAnalyticsConsentSheet = true
-            },
-        )
-
-        ProfileThemeModeItem(
-            title = stringResource(Res.string.settings_theme_card_title),
-            selectedMode = selectedThemeMode,
-            onModeChanged = onThemeModeChanged,
-        )
-
-        ProfileThemeColorModeItem(
-            title = stringResource(Res.string.settings_theme_color_card_title),
-            selectedThemeMode = selectedThemeMode,
-            selectedMode = selectedThemeColorMode,
-            onModeChanged = onThemeColorModeChanged,
-        )
-
-        if (isCurrentUserHost) {
-            ProfileHostPasswordOverviewItem(
-                title = stringResource(Res.string.login_host_password_overview),
-                description = stringResource(Res.string.settings_host_password_overview_description),
-                onClick = onNavigateToHostPasswordOverview,
+        item {
+            ProfileToggleItem(
+                title = stringResource(Res.string.settings_analytics_title),
+                description = stringResource(Res.string.settings_analytics_description),
+                checked = isAnalyticsEnabled,
+                onCheckedChange = {
+                    onConsentSheetOpened()
+                    showAnalyticsConsentSheet = true
+                },
             )
         }
-        Text(
-            style = AppTextStyles.bodySmall(),
-            text = stringResource(Res.string.settings_app_version, appVersionName),
-            textAlign = TextAlign.Center,
-        )
 
-        Spacer(modifier = Modifier.height(8.dp))
-        SecondaryButton(
-            text = stringResource(Res.string.common_logout),
-            onClick = onLogout,
-            modifier = Modifier.fillMaxWidth(),
-        )
+        item {
+            ProfileThemeModeItem(
+                title = stringResource(Res.string.settings_theme_card_title),
+                selectedMode = selectedThemeMode,
+                onModeChanged = onThemeModeChanged,
+            )
+        }
+
+        item {
+            ProfileThemeColorModeItem(
+                title = stringResource(Res.string.settings_theme_color_card_title),
+                selectedThemeMode = selectedThemeMode,
+                selectedMode = selectedThemeColorMode,
+                onModeChanged = onThemeColorModeChanged,
+            )
+        }
+
+        item {
+            if (isCurrentUserHost) {
+                ProfileHostPasswordOverviewItem(
+                    title = stringResource(Res.string.login_host_password_overview),
+                    description = stringResource(Res.string.settings_host_password_overview_description),
+                    onClick = onNavigateToHostPasswordOverview,
+                )
+            }
+        }
+        item {
+            Text(
+                style = AppTextStyles.bodySmall(),
+                text = stringResource(Res.string.settings_app_version, appVersionName),
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+            SecondaryButton(
+                text = stringResource(Res.string.common_logout),
+                onClick = onLogout,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 
     if (showAnalyticsConsentSheet) {

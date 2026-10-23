@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -35,6 +36,7 @@ import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.appCardSurface
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
@@ -173,20 +175,28 @@ private fun HomeScreenContent(
         }
         item {
             if (state.playerStats != null) {
+                val titles = listOf(
+                    stringResource(Res.string.player_detail_goals),
+                    stringResource(Res.string.player_detail_assists),
+                    stringResource(Res.string.player_detail_pass_success_rate),
+                )
+                val cardModifier = Modifier.width(statsCardWidth(titles))
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.CenterHorizontally),
                 ) {
                     item {
                         StatsCard(
-                            title = stringResource(Res.string.player_detail_goals),
+                            title = titles[0],
+                            modifier = cardModifier,
                             currentValue = state.playerStats.goals,
                             icon = { Text("⚽", fontSize = 18.sp) },
                         )
                     }
                     item {
                         StatsCard(
-                            title = stringResource(Res.string.player_detail_assists),
+                            title = titles[1],
+                            modifier = cardModifier,
                             currentValue = state.playerStats.assists,
                             icon = {
                                 Icon(
@@ -200,7 +210,8 @@ private fun HomeScreenContent(
                     }
                     item {
                         StatsCard(
-                            title = stringResource(Res.string.player_detail_pass_success_rate),
+                            title = titles[2],
+                            modifier = cardModifier,
                             percentage = true,
                             currentValue = state.playerStats.passSuccessRate,
                             icon = {

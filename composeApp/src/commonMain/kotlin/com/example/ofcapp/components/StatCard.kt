@@ -7,11 +7,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -31,14 +33,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
+
+private val CardHorizontalPadding = 24.dp
+private val CardIconSize = 24.dp
+private val CardIconSpacing = 12.dp
+private val CardGaugeSize = 120.dp
+
+@Composable
+fun statsCardWidth(titles: List<String>): Dp {
+    val textMeasurer = rememberTextMeasurer()
+    val titleStyle = MaterialTheme.typography.labelLarge
+    val titleWidthPx = titles.maxOfOrNull { title ->
+        textMeasurer.measure(title, style = titleStyle, softWrap = false, maxLines = 1).size.width
+    } ?: 0
+    val titleWidth = with(LocalDensity.current) { titleWidthPx.toDp() }
+    return maxOf(CardGaugeSize, titleWidth + CardIconSpacing + CardIconSize) + CardHorizontalPadding * 2
+}
 
 @Composable
 fun StatsCard(
@@ -91,31 +112,37 @@ fun StatsCard(
     }
 
     AppCard(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.width(IntrinsicSize.Max),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
                     vertical = 16.dp,
-                    horizontal = 24.dp,
+                    horizontal = CardHorizontalPadding,
                 ),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = CardIconSize),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = title,
+                    modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Start,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                 )
 
                 if (icon != null) {
-                    Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacing3XL))
-                    icon()
+                    Spacer(modifier = Modifier.width(CardIconSpacing))
+                    Box(modifier = Modifier.size(CardIconSize), contentAlignment = Alignment.Center) {
+                        icon()
+                    }
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -123,7 +150,7 @@ fun StatsCard(
             // --- TACHOMETER BEREICH ---
             Box(
                 modifier = Modifier
-                    .size(120.dp)
+                    .size(CardGaugeSize)
                     .align(Alignment.CenterHorizontally),
                 contentAlignment = Alignment.Center,
             ) {

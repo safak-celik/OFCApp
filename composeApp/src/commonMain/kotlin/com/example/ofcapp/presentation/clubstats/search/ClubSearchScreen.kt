@@ -49,7 +49,6 @@ import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.components.ClubListSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
-import com.example.ofcapp.presentation.clubstats.components.clubPlatformLabel
 import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
@@ -66,7 +65,6 @@ import ofcapp.composeapp.generated.resources.club_search_intro_desc
 import ofcapp.composeapp.generated.resources.club_search_intro_title
 import ofcapp.composeapp.generated.resources.club_search_loading
 import ofcapp.composeapp.generated.resources.club_search_new_query
-import ofcapp.composeapp.generated.resources.club_search_platform
 import ofcapp.composeapp.generated.resources.club_search_recent_clear
 import ofcapp.composeapp.generated.resources.club_search_recent_title
 import ofcapp.composeapp.generated.resources.club_search_title
@@ -255,11 +253,6 @@ private fun ClubSearchResultCard(
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(club.displayName, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(Res.string.club_search_platform, clubPlatformLabel(club.platform), club.eaClubId),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }

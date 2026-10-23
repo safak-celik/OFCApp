@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -55,6 +56,7 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.PlayerDetailTopBarTrendUi
 import com.example.ofcapp.components.StatsCard
+import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -554,6 +556,8 @@ private fun TopPerformerSection(
         return
     }
 
+    val cardTitles = cards.mapIndexed { index, item -> "${index + 1}. ${item.playerName}" }
+    val cardModifier = Modifier.width(statsCardWidth(cardTitles))
     LazyRow(
         state = lazyListState,
         modifier = Modifier.fillMaxWidth(),
@@ -590,7 +594,8 @@ private fun TopPerformerSection(
                         }
                     }
                 },
-                title = "${index + 1}. ${item.playerName}",
+                title = cardTitles[index],
+                modifier = cardModifier,
                 percentage = selectedFilter == ClubTopPerformerFilter.PASS,
                 currentValue = item.value,
                 maxValue = if (selectedFilter == ClubTopPerformerFilter.PASS) 100 else cards[0].value,
