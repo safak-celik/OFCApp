@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,6 +56,7 @@ import ofcapp.composeapp.generated.resources.club_stats_match_type_league
 import ofcapp.composeapp.generated.resources.club_stats_match_type_playoffs
 import ofcapp.composeapp.generated.resources.club_stats_recent_results_empty
 import ofcapp.composeapp.generated.resources.club_stats_recent_results_title
+import ofcapp.composeapp.generated.resources.club_stats_results_unavailable
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -65,6 +67,7 @@ fun RecentResultsSection(
     selectedMatchType: ProClubMatchType,
     isLoadingResults: Boolean,
     onMatchTypeChange: (ProClubMatchType) -> Unit,
+    errorMessage: String? = null,
 ) {
     var dropdownExpanded by remember { mutableStateOf(false) }
     val arrowRotation by animateFloatAsState(
@@ -72,10 +75,11 @@ fun RecentResultsSection(
         label = "recentResultsDropdownArrowRotation",
     )
 
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = stringResource(Res.string.club_stats_recent_results_title),
@@ -118,6 +122,15 @@ fun RecentResultsSection(
         Box(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
             CircularProgressIndicator(modifier = Modifier.size(24.dp))
         }
+        return
+    }
+
+    if (errorMessage != null) {
+        Text(
+            text = errorMessage.ifBlank { stringResource(Res.string.club_stats_results_unavailable) },
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         return
     }
 

@@ -12,6 +12,8 @@ data class ClubStats(
     val playerStats: List<ClubPlayerStats> = emptyList(),
     val playersByCategory: Map<ClubPlayerCategory, List<String>> = ClubPlayerCategory.emptyMap(),
     val recentResults: List<ClubMatchResult> = emptyList(),
+    val recentResultsError: String? = null,
+    val playerStatsUnavailable: Boolean = false,
 )
 
 data class ClubMatchResult(

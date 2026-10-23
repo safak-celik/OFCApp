@@ -135,6 +135,18 @@
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Hazırlık</string>
     <string name="club_stats_history_title">Kulup Gecmisi</string>
+    <string name="club_search_title">Takım ara</string>
+    <string name="club_search_hint">En az 3 karakter girin. Tüm platformlarda arama yapılır.</string>
+    <string name="club_search_loading">Takımlar aranıyor…</string>
+    <string name="club_search_empty">Eşleşen takım bulunamadı.</string>
+    <string name="club_search_error">Takım araması şu anda kullanılamıyor.</string>
+    <string name="club_stats_results_unavailable">Son sonuçlar yüklenemedi. Tekrar denemek için aşağı çekin.</string>
+    <string name="club_search_platform">%1$s · Kulüp ID %2$s</string>
+    <string name="club_platform_gen5">PS5 / Xbox Series / PC</string>
+    <string name="club_platform_gen4">PS4 / Xbox One</string>
+    <string name="club_platform_switch">Nintendo Switch</string>
+    <string name="club_details_read_only">Herkese açık EA istatistikleri</string>
+    <string name="club_stats_players_unavailable">Oyuncu istatistikleri yüklenemedi. Tekrar denemek için aşağı çekin.</string>
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Kadro</string>

@@ -145,6 +145,18 @@
     <string name="club_stats_match_type_playoffs">Playoff</string>
     <string name="club_stats_match_type_friendlies">Freundschaft</string>
     <string name="club_stats_history_title">Mannschaft Historie</string>
+    <string name="club_search_title">Mannschaft suchen</string>
+    <string name="club_search_hint">Mindestens 3 Zeichen eingeben. Die Suche umfasst alle Plattformen.</string>
+    <string name="club_search_loading">Mannschaften werden gesucht…</string>
+    <string name="club_search_empty">Keine passenden Mannschaften gefunden.</string>
+    <string name="club_search_error">Mannschaftssuche aktuell nicht verfügbar.</string>
+    <string name="club_stats_results_unavailable">Letzte Ergebnisse konnten nicht geladen werden. Zum erneuten Laden nach unten ziehen.</string>
+    <string name="club_search_platform">%1$s · Club-ID %2$s</string>
+    <string name="club_platform_gen5">PS5 / Xbox Series / PC</string>
+    <string name="club_platform_gen4">PS4 / Xbox One</string>
+    <string name="club_platform_switch">Nintendo Switch</string>
+    <string name="club_details_read_only">Öffentliche EA-Statistiken</string>
+    <string name="club_stats_players_unavailable">Spielerstatistiken konnten nicht geladen werden. Zum erneuten Laden nach unten ziehen.</string>
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Kader</string>

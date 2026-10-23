@@ -47,6 +47,13 @@ Existing data stays visible during refresh; failed requests are reported in a sn
 Recent results include the opposing club and the match date/time in the device's local time zone.
 Missing names or timestamps are explicitly marked as unavailable; scores remain visible.
 
+The search icon in ClubStats opens a cross-platform team search (at least three characters,
+400 ms debounce). Selecting a team opens its public EA statistics, including history, recent matches,
+match-type filters, top performers and pull-to-refresh, but no lineup or internal player ratings.
+Returning to search preserves the query, results and scroll position. Browsing uses explicit club ID
+and platform parameters; it never changes the active club, session or club catalog. EA request failures
+are distinguished from empty results; unavailable match/player sections are reported explicitly.
+
 Theme contrast and compact-layout rendering coverage can be run with `./gradlew :composeApp:desktopTest`.
 To export the ten light/dark theme renders, set `UI_SCREENSHOTS_DIR` to a directory outside the repository
 and add `--rerun-tasks` when running the rendering test again.

@@ -68,6 +68,7 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
 import com.example.ofcapp.presentation.clubstats.components.WinDrawLossPieChart
 import com.example.ofcapp.presentation.lineup.LineupIntent
@@ -80,6 +81,7 @@ import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_history_title
 import ofcapp.composeapp.generated.resources.club_stats_loading
+import ofcapp.composeapp.generated.resources.club_stats_players_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
@@ -160,28 +162,13 @@ fun ProClubStatsScreen(
                         .padding(bottom = floatingBottomBarInset),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
                 ) {
-                    Text(
-                        text = stringResource(Res.string.club_stats_history_title),
-                        style = AppTextStyles.headlineSmall(),
-                    )
-                    WinDrawLossPieChart(
-                        wins = stats.wins,
-                        draws = stats.draws,
-                        losses = stats.losses,
-                    )
-                    RecentResultsSection(
-                        results = stats.recentResults,
+                    ClubStatsContent(
+                        stats = stats,
                         selectedMatchType = state.selectedMatchType,
                         isLoadingResults = state.isLoadingResults,
                         onMatchTypeChange = { viewModel.onEvent(ClubStatsEvent.ChangeMatchType(it)) },
-                    )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-
-                    TopPerformerSection(
-                        cards = viewModel.topPerformerItems(),
                         selectedFilter = state.selectedTopPerformerFilter,
                         onFilterChange = { viewModel.onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
-                        emptyLabel = stringResource(Res.string.player_ratings_no_data),
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
@@ -258,6 +245,44 @@ fun ProClubStatsScreen(
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = floatingBottomBarInset),
+        )
+    }
+}
+
+@Composable
+internal fun ClubStatsContent(
+    stats: ClubStats,
+    selectedMatchType: ProClubMatchType,
+    isLoadingResults: Boolean,
+    onMatchTypeChange: (ProClubMatchType) -> Unit,
+    selectedFilter: ClubTopPerformerFilter,
+    onFilterChange: (ClubTopPerformerFilter) -> Unit,
+) {
+    Text(
+        text = stringResource(Res.string.club_stats_history_title),
+        style = AppTextStyles.headlineSmall(),
+    )
+    WinDrawLossPieChart(wins = stats.wins, draws = stats.draws, losses = stats.losses)
+    RecentResultsSection(
+        results = stats.recentResults,
+        selectedMatchType = selectedMatchType,
+        isLoadingResults = isLoadingResults,
+        onMatchTypeChange = onMatchTypeChange,
+        errorMessage = stats.recentResultsError,
+    )
+    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+    if (stats.playerStatsUnavailable) {
+        Text(
+            text = stringResource(Res.string.club_stats_players_unavailable),
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    } else {
+        TopPerformerSection(
+            cards = buildTopPerformerItems(stats, selectedFilter),
+            selectedFilter = selectedFilter,
+            onFilterChange = onFilterChange,
+            emptyLabel = stringResource(Res.string.player_ratings_no_data),
         )
     }
 }

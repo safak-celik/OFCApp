@@ -66,6 +66,7 @@ import com.example.ofcapp.utils.rememberKoinGet
 import com.kashif_e.backdrop.backdrops.layerBackdrop
 import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.login_host_password_gate_title
@@ -386,6 +387,8 @@ private fun MainTabs(
             SummaryScreenRoute -> stringResource(Res.string.summary_title)
             is PlayerRatingsDetailRoute -> currentRoute.playerName
             ClubStatsRoute -> ActiveClub.current.displayName
+            ClubSearchRoute -> stringResource(Res.string.club_search_title)
+            is ClubDetailsRoute -> currentRoute.displayName
             TeamCalenderScreenRoute -> "Team-Calender"
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
             ProfileRoute -> stringResource(Res.string.settings_title)
@@ -461,6 +464,11 @@ private fun MainTabs(
                 onNavigateToProfile = {
                     if (homeBackStack.lastOrNull() != ProfileRoute) {
                         homeBackStack.add(ProfileRoute)
+                    }
+                },
+                onNavigateToClubSearch = {
+                    if (clubStatsBackStack.lastOrNull() == ClubStatsRoute) {
+                        clubStatsBackStack.add(ClubSearchRoute)
                     }
                 },
             )

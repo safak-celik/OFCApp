@@ -3,8 +3,6 @@ package com.example.ofcapp.presentation.clubstats
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
-import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
-import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
 import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
@@ -38,11 +36,6 @@ class ClubStatsViewModel(
         }
     }
 
-    fun topPerformerItems(): List<TopPerformerCardUiModel> = buildTopPerformerItems(
-        stats = state.stats,
-        filter = state.selectedTopPerformerFilter,
-    )
-
     private fun loadRecentResults(matchType: ProClubMatchType) {
         updateState { copy(isLoadingResults = true) }
         viewModelScope.launch {
@@ -50,7 +43,7 @@ class ClubStatsViewModel(
                 .onSuccess { results ->
                     updateState {
                         if (selectedMatchType != matchType) this else copy(
-                            stats = stats?.copy(recentResults = results),
+                            stats = stats?.copy(recentResults = results, recentResultsError = null),
                             isLoadingResults = false,
                         )
                     }
@@ -58,47 +51,16 @@ class ClubStatsViewModel(
                 .onFailure { throwable ->
                     updateState {
                         if (selectedMatchType != matchType) this else copy(
+                            stats = stats?.copy(
+                                recentResults = emptyList(),
+                                recentResultsError = throwable.message ?: "Match-History konnte nicht geladen werden.",
+                            ),
                             isLoadingResults = false,
                             errorMessage = throwable.message ?: "Match-History konnte nicht geladen werden.",
                         )
                     }
                 }
         }
-    }
-
-    private fun buildTopPerformerItems(
-        stats: ClubStats?,
-        filter: ClubTopPerformerFilter,
-    ): List<TopPerformerCardUiModel> {
-        val players = stats?.playerStats.orEmpty()
-        return players
-            .sortedWith(
-                compareByDescending<ClubPlayerStats> {
-                    when (filter) {
-                        ClubTopPerformerFilter.SCORER -> it.goals
-                        ClubTopPerformerFilter.ASSIST -> it.assists
-                        ClubTopPerformerFilter.PASS -> it.passSuccessRate
-                    }
-                }.thenBy { it.playerName.lowercase() },
-            )
-            .filter {
-                when (filter) {
-                    ClubTopPerformerFilter.SCORER -> it.goals > 0
-                    ClubTopPerformerFilter.ASSIST -> it.assists > 0
-                    ClubTopPerformerFilter.PASS -> it.passSuccessRate > 0
-                }
-            }
-            .take(5)
-            .map { player ->
-                TopPerformerCardUiModel(
-                    playerName = player.playerName,
-                    value = when (filter) {
-                        ClubTopPerformerFilter.SCORER -> player.goals
-                        ClubTopPerformerFilter.ASSIST -> player.assists
-                        ClubTopPerformerFilter.PASS -> player.passSuccessRate
-                    },
-                )
-            }
     }
 
     private fun loadStats() {
@@ -114,7 +76,10 @@ class ClubStatsViewModel(
                             stats = if (selectedMatchType == matchType) {
                                 refreshedStats
                             } else {
-                                refreshedStats.copy(recentResults = stats?.recentResults.orEmpty())
+                                refreshedStats.copy(
+                                    recentResults = stats?.recentResults.orEmpty(),
+                                    recentResultsError = stats?.recentResultsError,
+                                )
                             },
                             isLoading = false,
                             errorMessage = null,

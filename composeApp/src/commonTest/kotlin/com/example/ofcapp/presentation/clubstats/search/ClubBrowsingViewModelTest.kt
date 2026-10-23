@@ -1,0 +1,301 @@
+package com.example.ofcapp.presentation.clubstats.search
+
+import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
+import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
+import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
+import com.example.ofcapp.presentation.clubstats.buildTopPerformerItems
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ClubBrowsingViewModelTest {
+    private val club = ClubDefinition("external", "900", "common-gen4", "External FC")
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun searchRequiresThreeTrimmedCharactersAndDebouncesFor400Milliseconds() = runTest {
+        val repository = FakeRepository()
+        val viewModel = ClubSearchViewModel(repository)
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery("  ab "))
+        advanceUntilIdle()
+        assertTrue(repository.queries.isEmpty())
+        assertFalse(viewModel.state.isLoading)
+
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery("abc"))
+        advanceTimeBy(200)
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery(" abcd "))
+        advanceTimeBy(399)
+        runCurrent()
+        assertTrue(repository.queries.isEmpty())
+        assertTrue(viewModel.state.isLoading)
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(listOf("abcd"), repository.queries)
+        assertFalse(viewModel.state.isLoading)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun obsoleteResponsesCannotReplaceNewerResultsEvenWhenRepositoryIgnoresCancellation() = runTest {
+        val repository = FakeRepository().apply {
+            search = { query ->
+                if (query == "old") withContext(NonCancellable) { delay(2_000) }
+                Result.success(listOf(club.copy(displayName = query)))
+            }
+        }
+        val viewModel = ClubSearchViewModel(repository)
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery("old"))
+        advanceTimeBy(400)
+        runCurrent()
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery("new"))
+        advanceTimeBy(400)
+        runCurrent()
+        assertEquals("new", viewModel.state.clubs.single().displayName)
+        advanceUntilIdle()
+        assertEquals("new", viewModel.state.clubs.single().displayName)
+        assertNull(viewModel.state.error)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun clearingSearchCancelsPendingWorkAndDoesNotRestoreOldResults() = runTest {
+        val repository = FakeRepository().apply {
+            search = {
+                withContext(NonCancellable) { delay(2_000) }
+                Result.success(listOf(club))
+            }
+        }
+        val viewModel = ClubSearchViewModel(repository)
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery("old"))
+        advanceTimeBy(400)
+        runCurrent()
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery(""))
+        advanceUntilIdle()
+        assertEquals(ClubSearchViewState(), viewModel.state)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun failedSearchIsDistinctFromEmptyResultsAndCanBeRetriedImmediately() = runTest {
+        val repository = FakeRepository().apply { search = { Result.failure(IllegalStateException("EA 403")) } }
+        val viewModel = ClubSearchViewModel(repository)
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery("team"))
+        advanceUntilIdle()
+        assertEquals("EA 403", viewModel.state.error?.message)
+        assertFalse(viewModel.state.isLoading)
+
+        repository.search = { Result.success(emptyList()) }
+        viewModel.onEvent(ClubSearchEvent.Retry)
+        runCurrent()
+        assertEquals(listOf("team", "team"), repository.queries)
+        assertNull(viewModel.state.error)
+        assertTrue(viewModel.state.clubs.isEmpty())
+        assertFalse(viewModel.state.isLoading)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun browsingDetailsKeepsSearchResultsAndNeverSwitchesTheActiveClub() = runTest {
+        val originalClub = ActiveClub.current
+        val repository = FakeRepository().apply { search = { Result.success(listOf(club)) } }
+        val searchViewModel = ClubSearchViewModel(repository)
+        searchViewModel.onEvent(ClubSearchEvent.UpdateQuery("External"))
+        advanceUntilIdle()
+        val searchState = searchViewModel.state
+        val detailsViewModel = ClubDetailsViewModel(searchState.clubs.single(), repository)
+        advanceUntilIdle()
+        assertEquals(listOf(club to ProClubMatchType.LEAGUE), repository.statsRequests)
+        assertEquals(club.displayName, detailsViewModel.state.stats?.clubName)
+        detailsViewModel.cancelRequests()
+        assertEquals(searchState, searchViewModel.state)
+        assertEquals(originalClub, ActiveClub.current)
+        searchViewModel.cancelRequests()
+    }
+
+    @Test
+    fun refreshPreservesFiltersAndExistingDataOnFailure() = runTest {
+        val repository = FakeRepository()
+        val viewModel = ClubDetailsViewModel(club, repository)
+        advanceUntilIdle()
+        viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.FRIENDLIES))
+        viewModel.onEvent(ClubDetailsEvent.ChangeFilter(ClubTopPerformerFilter.ASSIST))
+        advanceUntilIdle()
+        val previousStats = viewModel.state.stats
+        repository.stats = { _, _ ->
+            delay(1_000)
+            Result.failure(IllegalStateException("EA unavailable"))
+        }
+        viewModel.onEvent(ClubDetailsEvent.Refresh)
+        viewModel.onEvent(ClubDetailsEvent.Refresh)
+        runCurrent()
+        assertTrue(viewModel.state.isLoading)
+        assertEquals(previousStats, viewModel.state.stats)
+        advanceUntilIdle()
+        assertEquals(2, repository.statsRequests.size)
+        assertEquals(club to ProClubMatchType.FRIENDLIES, repository.statsRequests.last())
+        assertEquals(previousStats, viewModel.state.stats)
+        assertEquals(ClubTopPerformerFilter.ASSIST, viewModel.state.selectedFilter)
+        assertEquals("EA unavailable", viewModel.state.error?.message)
+        assertFalse(viewModel.state.isLoading)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun olderFullRefreshCannotOverwriteResultsAfterSwitchingAwayAndBack() = runTest {
+        val repository = FakeRepository()
+        val viewModel = ClubDetailsViewModel(club, repository)
+        advanceUntilIdle()
+        repository.stats = { target, _ ->
+            delay(2_000)
+            Result.success(statsFor(target).copy(recentResults = listOf(match("outdated"))))
+        }
+        repository.results = { _, type ->
+            Result.success(listOf(match(type.apiValue)))
+        }
+        viewModel.onEvent(ClubDetailsEvent.Refresh)
+        runCurrent()
+        viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.FRIENDLIES))
+        runCurrent()
+        viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.LEAGUE))
+        runCurrent()
+        advanceUntilIdle()
+        assertEquals("leagueMatch", viewModel.state.stats?.recentResults?.single()?.matchId)
+        assertFalse(viewModel.state.isLoadingResults)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun obsoleteMatchResponsesCannotOverwriteNewFilterResults() = runTest {
+        val repository = FakeRepository().apply {
+            results = { _, type ->
+                if (type == ProClubMatchType.PLAYOFFS) withContext(NonCancellable) { delay(2_000) }
+                Result.success(listOf(match(type.apiValue)))
+            }
+        }
+        val viewModel = ClubDetailsViewModel(club, repository)
+        advanceUntilIdle()
+        viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.PLAYOFFS))
+        runCurrent()
+        viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.FRIENDLIES))
+        advanceUntilIdle()
+        assertEquals(ProClubMatchType.FRIENDLIES, viewModel.state.selectedMatchType)
+        assertEquals("friendlyMatch", viewModel.state.stats?.recentResults?.single()?.matchId)
+        assertTrue(repository.resultsRequests.all { it.first == club })
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun failedMatchFilterDoesNotShowPreviousFilterMatchesAsCurrent() = runTest {
+        val repository = FakeRepository().apply {
+            results = { _, _ -> Result.failure(IllegalStateException("HTTP 403")) }
+        }
+        val viewModel = ClubDetailsViewModel(club, repository)
+        advanceUntilIdle()
+        viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.PLAYOFFS))
+        advanceUntilIdle()
+        assertTrue(assertNotNull(viewModel.state.stats).recentResults.isEmpty())
+        assertEquals("HTTP 403", viewModel.state.stats?.recentResultsError)
+        assertFalse(viewModel.state.isLoadingResults)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun closingDetailsCancelsItsRequest() = runTest {
+        var cancelled = false
+        val repository = FakeRepository().apply {
+            stats = { target, _ ->
+                try {
+                    delay(10_000)
+                    Result.success(statsFor(target))
+                } finally {
+                    cancelled = true
+                }
+            }
+        }
+        val viewModel = ClubDetailsViewModel(club, repository)
+        runCurrent()
+        viewModel.cancelRequests()
+        runCurrent()
+        assertTrue(cancelled)
+        assertNull(viewModel.state.stats)
+    }
+
+    @Test
+    fun sharedTopPerformersAreRankedAndFilteredForEachMetric() {
+        val stats = statsFor(club).copy(
+            playerStats = listOf(
+                ClubPlayerStats("Zed", 10, 2, 5, 90),
+                ClubPlayerStats("Amy", 10, 2, 0, 80),
+                ClubPlayerStats("Ben", 10, 0, 6, 0),
+            ),
+        )
+        assertEquals(listOf("Amy", "Zed"), buildTopPerformerItems(stats, ClubTopPerformerFilter.SCORER).map { it.playerName })
+        assertEquals(listOf("Ben", "Zed"), buildTopPerformerItems(stats, ClubTopPerformerFilter.ASSIST).map { it.playerName })
+        assertEquals(listOf(90, 80), buildTopPerformerItems(stats, ClubTopPerformerFilter.PASS).map { it.value })
+    }
+
+    private class FakeRepository : ClubStatsRepository {
+        val queries = mutableListOf<String>()
+        val statsRequests = mutableListOf<Pair<ClubDefinition, ProClubMatchType>>()
+        val resultsRequests = mutableListOf<Pair<ClubDefinition, ProClubMatchType>>()
+        var search: suspend (String) -> Result<List<ClubDefinition>> = { Result.success(emptyList()) }
+        var stats: suspend (ClubDefinition, ProClubMatchType) -> Result<ClubStats> = { club, _ -> Result.success(statsFor(club)) }
+        var results: suspend (ClubDefinition, ProClubMatchType) -> Result<List<ClubMatchResult>> = { _, _ -> Result.success(emptyList()) }
+
+        override suspend fun searchClubs(query: String): Result<List<ClubDefinition>> {
+            queries += query
+            return search(query)
+        }
+
+        override suspend fun loadStats(club: ClubDefinition, matchType: ProClubMatchType): Result<ClubStats> {
+            statsRequests += club to matchType
+            return stats(club, matchType)
+        }
+
+        override suspend fun loadRecentResults(club: ClubDefinition, matchType: ProClubMatchType): Result<List<ClubMatchResult>> {
+            resultsRequests += club to matchType
+            return results(club, matchType)
+        }
+
+        override suspend fun loadPlayerNames(): Result<List<String>> = error("Browsing must not load the active club's players")
+        override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = error("Unexpected separate player request")
+        override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = error("Browsing must not use active-club player dialogs")
+    }
+
+    companion object {
+        private fun statsFor(club: ClubDefinition) = ClubStats(club.displayName, 10, 6, 1, 3)
+        private fun match(id: String) = ClubMatchResult(id, "100", "Opponent", 2, 1, null)
+    }
+}

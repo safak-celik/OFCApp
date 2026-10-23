@@ -17,6 +17,8 @@ import com.example.ofcapp.data.repository.teamcalendar.DomainTeamCalendarReposit
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
+import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewModel
+import com.example.ofcapp.presentation.clubstats.search.ClubDetailsViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.lineup.LineupViewModel
@@ -225,6 +227,8 @@ val appModule: Module =
             )
         }
         factory { LineupViewModel(repository = get()) }
+        factory { ClubSearchViewModel(repository = get()) }
+        factory { params -> ClubDetailsViewModel(club = params.get(), repository = get()) }
         factory { params ->
             HostPasswordOverviewViewModel(
                 selectedClubKey = params[0] as String,

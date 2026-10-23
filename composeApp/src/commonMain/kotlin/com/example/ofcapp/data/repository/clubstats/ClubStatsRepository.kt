@@ -15,13 +15,20 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
+import kotlinx.coroutines.CancellationException
 
 interface ClubStatsRepository {
-    suspend fun loadStats(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats>
+    suspend fun loadStats(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats> =
+        loadStats(ActiveClub.current, matchType)
+
+    suspend fun loadStats(club: ClubDefinition, matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats>
 
     suspend fun searchClubs(query: String): Result<List<ClubDefinition>>
 
-    suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>>
+    suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>> =
+        loadRecentResults(ActiveClub.current, matchType)
+
+    suspend fun loadRecentResults(club: ClubDefinition, matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>>
 
     suspend fun loadPlayerNames(): Result<List<String>>
 
@@ -50,7 +57,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
                                     parameters.append("platform", platform)
                                     parameters.append("clubName", normalizedQuery)
                                 }
-                                applyEaHeaders()
+                                applyEaHeaders(null)
                             }
 
                         if (!response.status.isSuccess()) {
@@ -68,6 +75,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
                             platform = platform,
                         )
                     }.getOrElse { throwable ->
+                        if (throwable is CancellationException) throw throwable
                         failures += throwable
                         emptyList()
                     }
@@ -82,16 +90,16 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             .distinctBy { club -> "${club.platform.lowercase()}_${club.eaClubId}" }
             .sortedBy { club -> club.displayName.lowercase() }
             .take(MAX_CLUB_SEARCH_RESULTS)
-    }
+    }.onFailure { if (it is CancellationException) throw it }
 
-    override suspend fun loadStats(matchType: ProClubMatchType): Result<ClubStats> = runCatching {
+    override suspend fun loadStats(club: ClubDefinition, matchType: ProClubMatchType): Result<ClubStats> = runCatching {
         val response =
             httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
                 url {
                     parameters.append("platform", club.platform)
                     parameters.append("clubIds", club.eaClubId)
                 }
-                applyEaHeaders()
+                applyEaHeaders(club)
             }
 
         if (!response.status.isSuccess()) {
@@ -112,21 +120,23 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
                 clubName = club.displayName,
             )
 
-        val membersPayload = loadMembersStatsPayload()
+        val membersPayload = loadMembersStatsPayload(club)
         val playerNames = membersPayload?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
         val playerStats = membersPayload?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
         val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
-        val recentResults = loadRecentResults(matchType).getOrDefault(emptyList())
+        val recentResults = loadRecentResults(club, matchType)
 
         baseStats.copy(
             players = playerNames,
             playerStats = playerStats,
             playersByCategory = playersByCategory,
-            recentResults = recentResults,
+            recentResults = recentResults.getOrDefault(emptyList()),
+            recentResultsError = recentResults.exceptionOrNull()?.let { it.message.orEmpty() },
+            playerStatsUnavailable = membersPayload == null,
         )
-    }
+    }.onFailure { if (it is CancellationException) throw it }
 
-    override suspend fun loadRecentResults(matchType: ProClubMatchType): Result<List<ClubMatchResult>> = runCatching {
+    override suspend fun loadRecentResults(club: ClubDefinition, matchType: ProClubMatchType): Result<List<ClubMatchResult>> = runCatching {
         val response =
             httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
                 url {
@@ -134,13 +144,10 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
                     parameters.append("clubIds", club.eaClubId)
                     parameters.append("matchType", matchType.apiValue)
                 }
-                applyEaHeaders()
+                applyEaHeaders(club)
             }
 
         if (!response.status.isSuccess()) {
-            if (response.status.value == 403) {
-                return@runCatching emptyList()
-            }
             throw IllegalStateException("Match-History konnte nicht geladen werden (HTTP ${response.status.value}).")
         }
 
@@ -149,7 +156,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             clubId = club.eaClubId,
             maxResults = 5,
         )
-    }
+    }.onFailure { if (it is CancellationException) throw it }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
         val membersPayload = loadMembersStatsPayload(club)
@@ -239,12 +246,16 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
     }
 
-    private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders(targetClub: ClubDefinition = club) {
+    private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders(targetClub: ClubDefinition? = club) {
         accept(ContentType.Application.Json)
         header(HttpHeaders.UserAgent, "Mozilla/5.0 (OFCApp)")
         header(
             HttpHeaders.Referrer,
-            "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${targetClub.eaClubId}&platform=${targetClub.platform}",
+            if (targetClub == null) {
+                "https://www.ea.com/de-de/games/ea-sports-fc/clubs"
+            } else {
+                "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${targetClub.eaClubId}&platform=${targetClub.platform}"
+            },
         )
         header(HttpHeaders.Origin, "https://www.ea.com")
         header(HttpHeaders.AcceptLanguage, "de-DE,de;q=0.9,en;q=0.8")

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -15,11 +16,16 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
 import com.example.ofcapp.presentation.clubstats.ProClubStatsScreen
+import com.example.ofcapp.presentation.clubstats.search.ClubSearchScreen
+import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewModel
+import com.example.ofcapp.presentation.clubstats.search.ClubDetailsScreen
+import com.example.ofcapp.presentation.clubstats.search.ClubDetailsViewModel
 import com.example.ofcapp.presentation.home.HomeScreen
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.lineup.LineupViewModel
@@ -50,6 +56,8 @@ import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.appScreenTransition
 import com.example.ofcapp.utils.rememberKoinGet
+import org.koin.compose.getKoin
+import org.koin.core.parameter.parametersOf
 
 @Composable
 fun HomeTabNavigation(
@@ -319,6 +327,10 @@ fun ClubStatsTabNavigation(
     backStack: NavBackStack<NavKey>,
     rootPadding: PaddingValues,
 ) {
+    val searchViewModel: ClubSearchViewModel = rememberKoinGet()
+    DisposableEffect(searchViewModel) {
+        onDispose { searchViewModel.cancelRequests() }
+    }
     val decorators =
         listOf<NavEntryDecorator<NavKey>>(
             rememberSaveableStateHolderNavEntryDecorator(),
@@ -333,6 +345,32 @@ fun ClubStatsTabNavigation(
                     viewModel = clubStatsViewModel,
                     lineupViewModel = lineupViewModel,
                 )
+            }
+            entry<ClubSearchRoute> {
+                ClubSearchScreen(
+                    viewModel = searchViewModel,
+                    onClubSelected = { club ->
+                        if (backStack.lastOrNull() == ClubSearchRoute) {
+                            backStack.add(ClubDetailsRoute(club.eaClubId, club.platform, club.displayName))
+                        }
+                    },
+                )
+            }
+            entry<ClubDetailsRoute> { route ->
+                val koin = getKoin()
+                val viewModel = remember(route) {
+                    val club = ClubDefinition(
+                        key = ClubDefinition.eaSearchKey(route.platform, route.clubId),
+                        eaClubId = route.clubId,
+                        platform = route.platform,
+                        displayName = route.displayName,
+                    )
+                    koin.get<ClubDetailsViewModel> { parametersOf(club) }
+                }
+                DisposableEffect(viewModel) {
+                    onDispose { viewModel.cancelRequests() }
+                }
+                ClubDetailsScreen(viewModel)
             }
         }
 

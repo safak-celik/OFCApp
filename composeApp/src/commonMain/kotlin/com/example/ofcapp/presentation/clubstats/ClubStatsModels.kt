@@ -7,6 +7,8 @@ import androidx.compose.material.icons.filled.Remove
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
+import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
+import com.example.ofcapp.domain.model.clubstats.ClubStats
 
 enum class ClubTopPerformerFilter(val label: String) {
     SCORER("Scores"),
@@ -15,6 +17,24 @@ enum class ClubTopPerformerFilter(val label: String) {
 }
 
 data class TopPerformerCardUiModel(val playerName: String, val value: Int)
+
+internal fun buildTopPerformerItems(
+    stats: ClubStats?,
+    filter: ClubTopPerformerFilter,
+): List<TopPerformerCardUiModel> = stats?.playerStats.orEmpty()
+    .sortedWith(
+        compareByDescending<ClubPlayerStats> { it.topPerformerValue(filter) }
+            .thenBy { it.playerName.lowercase() },
+    )
+    .filter { it.topPerformerValue(filter) > 0 }
+    .take(5)
+    .map { TopPerformerCardUiModel(it.playerName, it.topPerformerValue(filter)) }
+
+private fun ClubPlayerStats.topPerformerValue(filter: ClubTopPerformerFilter): Int = when (filter) {
+    ClubTopPerformerFilter.SCORER -> goals
+    ClubTopPerformerFilter.ASSIST -> assists
+    ClubTopPerformerFilter.PASS -> passSuccessRate
+}
 
 data class ClubPlayerCategorySectionUi(val category: ClubPlayerCategory, val players: List<String>)
 

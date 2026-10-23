@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollAction
@@ -65,6 +67,7 @@ import com.kashif_e.backdrop.backdrops.LayerBackdrop
 import com.kashif_e.backdrop.drawBackdrop
 import com.kashif_e.backdrop.effects.blur
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.poll_end_action
 import org.jetbrains.compose.resources.stringResource
 
@@ -90,6 +93,7 @@ fun AppTopBar(
     onNavigateBack: () -> Unit,
     onNavigateToHomeScreen: () -> Unit,
     onNavigateToProfile: () -> Unit,
+    onNavigateToClubSearch: () -> Unit,
 ) {
     if (currentRoute == null) return
 
@@ -179,7 +183,13 @@ fun AppTopBar(
                 }
 
                 else -> {
-                    Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+                    Text(
+                        text = title,
+                        textAlign = TextAlign.Center,
+                        style = MaterialTheme.typography.titleLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         },
@@ -192,6 +202,11 @@ fun AppTopBar(
         },
         actions = {
             when (currentRoute) {
+                ClubStatsRoute -> {
+                    IconButton(onClick = onNavigateToClubSearch) {
+                        Icon(Icons.Default.Search, contentDescription = stringResource(Res.string.club_search_title))
+                    }
+                }
                 SurveyScreenRoute -> {
                     val pollState = pollViewModel.state
                     val isEndLoading =
