@@ -24,10 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.user.User
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 fun RatingCard(
@@ -103,19 +104,23 @@ fun NumberRatingBar(
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 fun RatingCardPreview() {
     val user =
         User(
             hostUser = false,
-            name = "Safak",
+            name = "Alex",
             rating = 8,
         )
 
-    RatingCard(
-        user = user,
-        rating = user.rating,
-        onRatingChange = {},
-    )
+    AppPreview {
+        RatingCard(user = user, rating = user.rating, onRatingChange = {})
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun NumberRatingBarPreview() {
+    AppPreview { NumberRatingBar(selectedRating = 7, onRatingSelected = {}) }
 }

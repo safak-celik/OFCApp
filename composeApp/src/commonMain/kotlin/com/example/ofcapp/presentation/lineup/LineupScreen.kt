@@ -41,12 +41,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.lineup_cancel
 import ofcapp.composeapp.generated.resources.lineup_current_player_nomination_missing
@@ -117,13 +119,16 @@ private fun FormationSelector(
             AssistChip(
                 onClick = { onFormationSelected(formation) },
                 label = { Text(formation.label) },
-                colors = AssistChipDefaults.assistChipColors(
-                    containerColor = if (formation == selectedFormation) {
+                colors =
+                AssistChipDefaults.assistChipColors(
+                    containerColor =
+                    if (formation == selectedFormation) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {
                         MaterialTheme.colorScheme.surfaceVariant
                     },
-                    labelColor = if (formation == selectedFormation) {
+                    labelColor =
+                    if (formation == selectedFormation) {
                         MaterialTheme.colorScheme.onPrimaryContainer
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
@@ -141,7 +146,8 @@ private fun FootballField(
     onReadOnlyPlayerClick: (LineupPlayer) -> Unit,
 ) {
     BoxWithConstraints(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .height(520.dp)
             .clip(MaterialTheme.shapes.large)
@@ -149,8 +155,7 @@ private fun FootballField(
                 Brush.verticalGradient(
                     listOf(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.surfaceContainerLow),
                 ),
-            )
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+            ).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
             .padding(DimensionsImplementation.spacing.spacingXXS),
     ) {
         FieldLines(modifier = Modifier.fillMaxSize())
@@ -159,7 +164,8 @@ private fun FootballField(
             text = state.selectedFormation.label,
             style = AppTextStyles.bodyLargeSemiBold(),
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .align(Alignment.TopStart)
                 .padding(DimensionsImplementation.spacing.spacingXS),
         )
@@ -172,14 +178,14 @@ private fun FootballField(
                 assignedPlayer = assignedPlayer,
                 isEditable = state.isEditable,
                 isCurrentPlayerPosition = state.isCurrentPlayer(assignedPlayer),
-                modifier = Modifier
+                modifier =
+                Modifier
                     .offset {
                         IntOffset(
                             x = (constraints.maxWidth * fieldPosition.x - itemSize.toPx() / 2f).roundToInt(),
                             y = (constraints.maxHeight * fieldPosition.y - itemSize.toPx() / 2f).roundToInt(),
                         )
-                    }
-                    .size(itemSize),
+                    }.size(itemSize),
                 onClick = { onPositionClick(fieldPosition.positionId) },
                 onReadOnlyClick = {
                     assignedPlayer?.let(onReadOnlyPlayerClick)
@@ -242,7 +248,8 @@ private fun FieldPositionItem(
     val isClickable = isEditable || isAssigned
 
     Column(
-        modifier = modifier
+        modifier =
+        modifier
             .clip(RoundedCornerShape(16.dp))
             .clickable(
                 enabled = isClickable,
@@ -253,21 +260,19 @@ private fun FieldPositionItem(
                         onReadOnlyClick()
                     }
                 },
-            )
-            .background(
+            ).background(
                 color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
                 shape = RoundedCornerShape(16.dp),
-            )
-            .border(
+            ).border(
                 width = 2.dp,
                 shape = RoundedCornerShape(16.dp),
-                color = if (isCurrentPlayerPosition) {
+                color =
+                if (isCurrentPlayerPosition) {
                     AppColors.PrimaryColor
                 } else {
                     Color.Transparent
                 },
-            )
-            .padding(DimensionsImplementation.spacing.spacing3XS),
+            ).padding(DimensionsImplementation.spacing.spacing3XS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -343,10 +348,12 @@ private fun PlayerSelectionRow(
     onClick: () -> Unit,
 ) {
     Surface(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        color = if (isSelected) {
+        color =
+        if (isSelected) {
             MaterialTheme.colorScheme.primaryContainer
         } else {
             Color.Transparent
@@ -378,185 +385,226 @@ private fun PlayerSelectionRow(
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_2_3_1() {
-    val sampleState = LineupState(
-        availablePlayers = emptyList(),
-        selectedFormation = LineupFormation.F_4_2_3_1,
-        fieldPositions = emptyMap(),
-        positionAwaitingAssignment = null,
-        isHost = true,
-        isEditing = true,
-        isEditable = true,
-        isLoading = false,
-        isSaving = false,
-        errorMessage = null,
-    )
+private fun LineupScreenPreviewF_4_2_3_1() = AppPreview {
+    val sampleState =
+        LineupState(
+            availablePlayers = emptyList(),
+            selectedFormation = LineupFormation.F_4_2_3_1,
+            fieldPositions = emptyMap(),
+            positionAwaitingAssignment = null,
+            isHost = true,
+            isEditing = true,
+            isEditable = true,
+            isLoading = false,
+            isSaving = false,
+            errorMessage = null,
+        )
     LineupScreen(
         state = sampleState,
         onIntent = {},
     )
 }
 
-@Preview
+@ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_5_1() {
-    val sampleState = LineupState(
-        availablePlayers = emptyList(),
-        selectedFormation = LineupFormation.F_4_5_1,
-        fieldPositions = emptyMap(),
-        positionAwaitingAssignment = null,
-        isHost = true,
-        isEditing = true,
-        isEditable = true,
-        isLoading = false,
-        isSaving = false,
-        errorMessage = null,
-    )
+private fun LineupScreenPreviewF_4_5_1() = AppPreview {
+    val sampleState =
+        LineupState(
+            availablePlayers = emptyList(),
+            selectedFormation = LineupFormation.F_4_5_1,
+            fieldPositions = emptyMap(),
+            positionAwaitingAssignment = null,
+            isHost = true,
+            isEditing = true,
+            isEditable = true,
+            isLoading = false,
+            isSaving = false,
+            errorMessage = null,
+        )
     LineupScreen(
         state = sampleState,
         onIntent = {},
     )
 }
 
-@Preview
+@ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_3_3() {
-    val sampleState = LineupState(
-        availablePlayers = emptyList(),
-        selectedFormation = LineupFormation.F_4_3_3,
-        fieldPositions = emptyMap(),
-        positionAwaitingAssignment = null,
-        isHost = true,
-        isEditing = true,
-        isEditable = true,
-        isLoading = false,
-        isSaving = false,
-        errorMessage = null,
-    )
+private fun LineupScreenPreviewF_4_3_3() = AppPreview {
+    val sampleState =
+        LineupState(
+            availablePlayers = emptyList(),
+            selectedFormation = LineupFormation.F_4_3_3,
+            fieldPositions = emptyMap(),
+            positionAwaitingAssignment = null,
+            isHost = true,
+            isEditing = true,
+            isEditable = true,
+            isLoading = false,
+            isSaving = false,
+            errorMessage = null,
+        )
     LineupScreen(
         state = sampleState,
         onIntent = {},
     )
 }
 
-@Preview
+@ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_3_3_WIDE_AM() {
-    val sampleState = LineupState(
-        availablePlayers = emptyList(),
-        selectedFormation = LineupFormation.F_4_3_3_WIDE_AM,
-        fieldPositions = emptyMap(),
-        positionAwaitingAssignment = null,
-        isHost = true,
-        isEditing = true,
-        isEditable = true,
-        isLoading = false,
-        isSaving = false,
-        errorMessage = null,
-    )
+private fun LineupScreenPreviewF_4_3_3_WIDE_AM() = AppPreview {
+    val sampleState =
+        LineupState(
+            availablePlayers = emptyList(),
+            selectedFormation = LineupFormation.F_4_3_3_WIDE_AM,
+            fieldPositions = emptyMap(),
+            positionAwaitingAssignment = null,
+            isHost = true,
+            isEditing = true,
+            isEditable = true,
+            isLoading = false,
+            isSaving = false,
+            errorMessage = null,
+        )
     LineupScreen(
         state = sampleState,
         onIntent = {},
     )
 }
 
-@Preview
+@ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_3_3_WIDE_DM() {
-    val sampleState = LineupState(
-        availablePlayers = emptyList(),
-        selectedFormation = LineupFormation.F_4_3_3_WIDE_DM,
-        fieldPositions = emptyMap(),
-        positionAwaitingAssignment = null,
-        isHost = true,
-        isEditing = true,
-        isEditable = true,
-        isLoading = false,
-        isSaving = false,
-        errorMessage = null,
-    )
+private fun LineupScreenPreviewF_4_3_3_WIDE_DM() = AppPreview {
+    val sampleState =
+        LineupState(
+            availablePlayers = emptyList(),
+            selectedFormation = LineupFormation.F_4_3_3_WIDE_DM,
+            fieldPositions = emptyMap(),
+            positionAwaitingAssignment = null,
+            isHost = true,
+            isEditing = true,
+            isEditable = true,
+            isLoading = false,
+            isSaving = false,
+            errorMessage = null,
+        )
     LineupScreen(
         state = sampleState,
         onIntent = {},
     )
 }
 
-@Preview
+@ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_2_2_2() {
-    val sampleState = LineupState(
-        availablePlayers = emptyList(),
-        selectedFormation = LineupFormation.F_4_2_2_2,
-        fieldPositions = emptyMap(),
-        positionAwaitingAssignment = null,
-        isHost = true,
-        isEditing = true,
-        isEditable = true,
-        isLoading = false,
-        isSaving = false,
-        errorMessage = null,
-    )
+private fun LineupScreenPreviewF_4_2_2_2() = AppPreview {
+    val sampleState =
+        LineupState(
+            availablePlayers = emptyList(),
+            selectedFormation = LineupFormation.F_4_2_2_2,
+            fieldPositions = emptyMap(),
+            positionAwaitingAssignment = null,
+            isHost = true,
+            isEditing = true,
+            isEditable = true,
+            isLoading = false,
+            isSaving = false,
+            errorMessage = null,
+        )
     LineupScreen(
         state = sampleState,
         onIntent = {},
     )
 }
 
-@Preview
+@ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_3_4_1_2() {
-    val sampleState = LineupState(
-        availablePlayers = emptyList(),
-        selectedFormation = LineupFormation.F_3_4_1_2,
-        fieldPositions = emptyMap(),
-        positionAwaitingAssignment = null,
-        isHost = true,
-        isEditing = true,
-        isEditable = true,
-        isLoading = false,
-        isSaving = false,
-        errorMessage = null,
-    )
+private fun LineupScreenPreviewF_3_4_1_2() = AppPreview {
+    val sampleState =
+        LineupState(
+            availablePlayers = emptyList(),
+            selectedFormation = LineupFormation.F_3_4_1_2,
+            fieldPositions = emptyMap(),
+            positionAwaitingAssignment = null,
+            isHost = true,
+            isEditing = true,
+            isEditable = true,
+            isLoading = false,
+            isSaving = false,
+            errorMessage = null,
+        )
     LineupScreen(
         state = sampleState,
         onIntent = {},
     )
 }
 
-@Preview
+@ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_3_5_2() {
-    val sampleState = LineupState(
-        availablePlayers = emptyList(),
-        selectedFormation = LineupFormation.F_3_5_2,
-        fieldPositions = emptyMap(),
-        positionAwaitingAssignment = null,
-        isHost = true,
-        isEditing = true,
-        isEditable = true,
-        isLoading = false,
-        isSaving = false,
-        errorMessage = null,
-    )
+private fun LineupScreenPreviewF_3_5_2() = AppPreview {
+    val sampleState =
+        LineupState(
+            availablePlayers = emptyList(),
+            selectedFormation = LineupFormation.F_3_5_2,
+            fieldPositions = emptyMap(),
+            positionAwaitingAssignment = null,
+            isHost = true,
+            isEditing = true,
+            isEditable = true,
+            isLoading = false,
+            isSaving = false,
+            errorMessage = null,
+        )
     LineupScreen(
         state = sampleState,
         onIntent = {},
     )
 }
 
-@Preview
+@ComponentPreviews
 @Composable
-private fun FieldPositionItemPreview() {
+private fun FieldPositionItemPreview() = AppPreview {
     Surface {
         FieldPositionItem(
             positionId = LineupPositionId.GK,
-            assignedPlayer = LineupPlayer(id = "1", name = "John  asda dasdasda sd Doe", position = "CF"),
+            assignedPlayer = LineupPlayer(id = "preview", name = "Alex", position = "TW"),
             isEditable = true,
             isCurrentPlayerPosition = true,
             onClick = {},
             onReadOnlyClick = {},
         )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun LineupPopulatedScreenPreview() {
+    AppPreview { LineupScreen(previewLineupState(), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun LineupPlayerScreenPreview() {
+    AppPreview { LineupScreen(previewLineupState().copy(isHost = false, isEditable = false), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun LineupPlayerSelectionDialogPreview() {
+    AppPreview {
+        LineupScreen(
+            previewLineupState().copy(isEditing = true, positionAwaitingAssignment = LineupPositionId.ST),
+            {},
+        )
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun FormationSelectorPreview() {
+    AppPreview {
+        LazyRow {
+            item { FormationSelector(LineupFormation.F_4_2_3_1, {}) }
+        }
     }
 }

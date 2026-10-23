@@ -1,7 +1,6 @@
 package com.example.ofcapp.presentation.summary
 
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.domain.usecase.poll.LoadCurrentPollSummaryUseCase
@@ -47,8 +46,7 @@ class SummaryViewModel(
                             errorMessage = null,
                         )
                     }
-                }
-                .onFailure { throwable ->
+                }.onFailure { throwable ->
                     val winner = potdResult.getOrNull()
                     updateState {
                         copy(
@@ -69,11 +67,7 @@ class SummaryViewModel(
      * - >= 720.dp: 2 Spalten (Tablet)
      * - < 720.dp: 1 Spalte (Mobile)
      */
-    internal fun calculateDesktopColumnCount(availableWidth: Dp): Int = when {
-        availableWidth >= 1080.dp -> 3
-        availableWidth >= 720.dp -> 2
-        else -> 1
-    }
+    internal fun calculateDesktopColumnCount(availableWidth: Dp): Int = summaryColumnCount(availableWidth)
 
     /**
      * Prüft, ob ein Spieler der aktuelle Benutzer ist (Case-Insensitive Vergleich).
@@ -81,5 +75,5 @@ class SummaryViewModel(
     internal fun isCurrentPlayer(
         playerName: String,
         currentPlayerName: String,
-    ): Boolean = playerName.equals(currentPlayerName, ignoreCase = true)
+    ): Boolean = isSummaryCurrentPlayer(playerName, currentPlayerName)
 }

@@ -68,9 +68,12 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.components.appCardSurface
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.login.component.LoginDataLoadingAnimation
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.login_club_label
@@ -93,14 +96,6 @@ fun LoginScreen(
     TrackScreenView(AnalyticsScreen.LOGIN)
 
     val state = viewModel.state
-    var clubExpanded by remember { mutableStateOf(false) }
-    var expanded by remember { mutableStateOf(false) }
-    var passwordVisible by remember { mutableStateOf(false) }
-    var clubDropdownAnchorWidthPx by remember { mutableStateOf(0) }
-    var dropdownAnchorWidthPx by remember { mutableStateOf(0) }
-    val density = LocalDensity.current
-    val focusManager = LocalFocusManager.current
-    val isClubSelected = state.selectedClubKey.isNotBlank()
     val selectedPlayerIsHost =
         state.selectedPlayer.isNotBlank() &&
             state.selectedClubKey.isNotBlank() &&
@@ -111,13 +106,6 @@ fun LoginScreen(
         } else {
             emptyList()
         }
-    val shouldShowHostContactHint =
-        isClubSelected &&
-            state.selectedPlayer.isNotBlank() &&
-            !state.isPlayersLoading &&
-            !selectedPlayerIsHost &&
-            hostContacts.isNotEmpty()
-
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let { viewModel.onEvent(LoginEvent.ConsumeError) }
     }
@@ -129,8 +117,46 @@ fun LoginScreen(
         }
     }
 
+    LoginScreenContent(
+        state = state,
+        selectedPlayerIsHost = selectedPlayerIsHost,
+        hostContacts = hostContacts,
+        onEvent = { event ->
+            if (event == LoginEvent.SubmitLogin) {
+                AnalyticsManager.logEvent(AuthAnalyticsEvent.LOGIN_SUBMIT_CLICKED)
+            }
+            viewModel.onEvent(event)
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LoginScreenContent(
+    state: LoginViewState,
+    selectedPlayerIsHost: Boolean,
+    hostContacts: List<String>,
+    onEvent: (LoginEvent) -> Unit,
+) {
+    var clubExpanded by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(false) }
+    var passwordVisible by remember { mutableStateOf(false) }
+    var clubDropdownAnchorWidthPx by remember { mutableStateOf(0) }
+    var dropdownAnchorWidthPx by remember { mutableStateOf(0) }
+    val density = LocalDensity.current
+    val focusManager = LocalFocusManager.current
+    val isClubSelected = state.selectedClubKey.isNotBlank()
+    val shouldShowHostContactHint =
+        isClubSelected &&
+            state.selectedPlayer.isNotBlank() &&
+            !state.isPlayersLoading &&
+            !selectedPlayerIsHost &&
+            hostContacts.isNotEmpty()
+
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier =
+        Modifier
+            .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
             .appCardSurface()
@@ -148,12 +174,13 @@ fun LoginScreen(
             OutlinedTextField(
                 value = state.clubSearchQuery,
                 onValueChange = {
-                    viewModel.onEvent(LoginEvent.UpdateClubSearchQuery(it))
+                    onEvent(LoginEvent.UpdateClubSearchQuery(it))
                     clubExpanded = true
                 },
                 label = { Text(stringResource(Res.string.login_club_label)) },
                 shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.colors(
+                colors =
+                TextFieldDefaults.colors(
                     focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -163,7 +190,7 @@ fun LoginScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (state.clubSearchQuery.isNotEmpty()) {
                             IconButton(
-                                onClick = { viewModel.onEvent(LoginEvent.UpdateClubSearchQuery("")) },
+                                onClick = { onEvent(LoginEvent.UpdateClubSearchQuery("")) },
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
@@ -174,15 +201,14 @@ fun LoginScreen(
                         ExposedDropdownMenuDefaults.TrailingIcon(expanded = clubExpanded)
                     }
                 },
-                modifier = Modifier
+                modifier =
+                Modifier
                     .menuAnchor(
                         type = ExposedDropdownMenuAnchorType.PrimaryEditable,
                         enabled = true,
-                    )
-                    .onGloballyPositioned { coordinates ->
+                    ).onGloballyPositioned { coordinates ->
                         clubDropdownAnchorWidthPx = coordinates.size.width
-                    }
-                    .fillMaxWidth(),
+                    }.fillMaxWidth(),
             )
 
             DropdownMenu(
@@ -193,7 +219,8 @@ fun LoginScreen(
                 shape = RoundedCornerShape(12.dp),
                 tonalElevation = DimensionsImplementation.spacing.spacing3XS,
                 shadowElevation = DimensionsImplementation.spacing.spacingXXS,
-                modifier = Modifier
+                modifier =
+                Modifier
                     .heightIn(max = 300.dp)
                     .then(
                         if (clubDropdownAnchorWidthPx > 0) {
@@ -223,12 +250,13 @@ fun LoginScreen(
                                 )
                             }
                         },
-                        colors = MenuDefaults.itemColors(
+                        colors =
+                        MenuDefaults.itemColors(
                             textColor = MaterialTheme.colorScheme.onSurface,
                             trailingIconColor = MaterialTheme.colorScheme.primary,
                         ),
                         onClick = {
-                            viewModel.onEvent(LoginEvent.SelectClub(club.key))
+                            onEvent(LoginEvent.SelectClub(club.key))
                             clubExpanded = false
                             focusManager.clearFocus()
                         },
@@ -259,7 +287,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = state.playerSearchQuery,
                 onValueChange = {
-                    viewModel.onEvent(LoginEvent.UpdatePlayerSearchQuery(it))
+                    onEvent(LoginEvent.UpdatePlayerSearchQuery(it))
                     if (isClubSelected && !state.isPlayersLoading) {
                         expanded = true
                     }
@@ -270,7 +298,7 @@ fun LoginScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (state.playerSearchQuery.isNotEmpty()) {
                             IconButton(
-                                onClick = { viewModel.onEvent(LoginEvent.UpdatePlayerSearchQuery("")) },
+                                onClick = { onEvent(LoginEvent.UpdatePlayerSearchQuery("")) },
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Close,
@@ -282,21 +310,21 @@ fun LoginScreen(
                     }
                 },
                 shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.colors(
+                colors =
+                TextFieldDefaults.colors(
                     focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
                     focusedLabelColor = MaterialTheme.colorScheme.primary,
                 ),
-                modifier = Modifier
+                modifier =
+                Modifier
                     .menuAnchor(
                         type = ExposedDropdownMenuAnchorType.PrimaryEditable,
                         enabled = isClubSelected && !state.isPlayersLoading,
-                    )
-                    .onGloballyPositioned { coordinates ->
+                    ).onGloballyPositioned { coordinates ->
                         dropdownAnchorWidthPx = coordinates.size.width
-                    }
-                    .fillMaxWidth(),
+                    }.fillMaxWidth(),
             )
 
             DropdownMenu(
@@ -307,7 +335,8 @@ fun LoginScreen(
                 shape = RoundedCornerShape(12.dp),
                 tonalElevation = DimensionsImplementation.spacing.spacing3XS,
                 shadowElevation = DimensionsImplementation.spacing.spacingXXS,
-                modifier = Modifier
+                modifier =
+                Modifier
                     .heightIn(max = 350.dp)
                     .then(
                         if (dropdownAnchorWidthPx > 0) {
@@ -339,12 +368,13 @@ fun LoginScreen(
                                 )
                             }
                         },
-                        colors = MenuDefaults.itemColors(
+                        colors =
+                        MenuDefaults.itemColors(
                             textColor = MaterialTheme.colorScheme.onSurface,
                             trailingIconColor = MaterialTheme.colorScheme.primary,
                         ),
                         onClick = {
-                            viewModel.onEvent(LoginEvent.SelectPlayer(player))
+                            onEvent(LoginEvent.SelectPlayer(player))
                             expanded = false
                             focusManager.clearFocus()
                         },
@@ -404,10 +434,11 @@ fun LoginScreen(
 
         OutlinedTextField(
             value = state.passwordInput,
-            onValueChange = { viewModel.onEvent(LoginEvent.UpdatePassword(it)) },
+            onValueChange = { onEvent(LoginEvent.UpdatePassword(it)) },
             label = { Text(stringResource(Res.string.login_password_label)) },
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
-            visualTransformation = if (passwordVisible ||
+            visualTransformation =
+            if (passwordVisible ||
                 state.passwordInput.isEmpty()
             ) {
                 VisualTransformation.None
@@ -418,7 +449,7 @@ fun LoginScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (state.passwordInput.isNotEmpty()) {
                         IconButton(
-                            onClick = { viewModel.onEvent(LoginEvent.UpdatePassword("")) },
+                            onClick = { onEvent(LoginEvent.UpdatePassword("")) },
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
@@ -444,7 +475,8 @@ fun LoginScreen(
             singleLine = true,
             enabled = isClubSelected && !state.isLockedOut && !state.isPlayersLoading,
             shape = RoundedCornerShape(12.dp),
-            colors = TextFieldDefaults.colors(
+            colors =
+            TextFieldDefaults.colors(
                 focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                 focusedContainerColor = MaterialTheme.colorScheme.surface,
                 unfocusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -472,11 +504,53 @@ fun LoginScreen(
         PrimaryButton(
             text = stringResource(Res.string.login_submit),
             onClick = {
-                AnalyticsManager.logEvent(AuthAnalyticsEvent.LOGIN_SUBMIT_CLICKED)
-                viewModel.onEvent(LoginEvent.SubmitLogin)
+                onEvent(LoginEvent.SubmitLogin)
             },
             enabled = state.canSubmit,
             modifier = Modifier.fillMaxWidth(),
         )
     }
+}
+
+private fun previewLoginState() = LoginViewState(
+    clubs = listOf(ClubDefinition("preview", "0", "common-gen5", "Example FC")),
+    selectedClubKey = "preview",
+    players = listOf("Alex", "Sam", "Jordan"),
+    selectedPlayer = "Alex",
+    passwordInput = "123456",
+    failedAttempts = 0,
+    lockoutRound = 0,
+    lockoutSecondsRemaining = 0,
+    isLoading = false,
+    isPlayersLoading = false,
+    isSessionResolved = true,
+    isLoggedIn = false,
+    errorMessage = null,
+    clubSearchQuery = "Example FC",
+    playerSearchQuery = "Alex",
+    blockedClubKeys = emptySet(),
+)
+
+@ScreenPreviews
+@Composable
+private fun LoginScreenPreview() {
+    AppPreview { LoginScreenContent(previewLoginState(), false, listOf("Sam"), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun LoginHostScreenPreview() {
+    AppPreview { LoginScreenContent(previewLoginState(), true, listOf("Alex"), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun LoginLoadingScreenPreview() {
+    AppPreview { LoginScreenContent(previewLoginState().copy(isPlayersLoading = true), false, emptyList(), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun LoginLockedScreenPreview() {
+    AppPreview { LoginScreenContent(previewLoginState().copy(lockoutSecondsRemaining = 45), true, emptyList(), {}) }
 }

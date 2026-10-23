@@ -46,6 +46,8 @@ import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.host_password_copy_action
 import ofcapp.composeapp.generated.resources.host_password_copy_copied
@@ -58,7 +60,67 @@ import org.jetbrains.compose.resources.stringResource
 fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
     TrackScreenView(AnalyticsScreen.HOST_PASSWORD_OVERVIEW)
 
-    val state = viewModel.state
+    @Suppress("DEPRECATION")
+    val clipboardManager = LocalClipboardManager.current
+    HostPasswordOverviewScreenContent(
+        state = viewModel.state,
+        onEvent = viewModel::onEvent,
+        onCopyPassword = { item ->
+            clipboardManager.setText(AnnotatedString(item.password))
+            viewModel.onEvent(HostPasswordOverviewEvent.MarkPasswordCopied(item.playerName))
+        },
+    )
+}
+
+@ScreenPreviews
+@Composable
+private fun HostPasswordOverviewScreenPreview() {
+    val players =
+        listOf(
+            HostPasswordOverviewPasswordItem("Alex", "123456", false),
+            HostPasswordOverviewPasswordItem("Sam", "654321", true),
+            HostPasswordOverviewPasswordItem("Jordan", "000000", false),
+        )
+    AppPreview {
+        HostPasswordOverviewScreenContent(
+            HostPasswordOverviewViewState.empty().copy(
+                playerPasswords = players,
+                filteredPlayerPasswords = players,
+                playerCount = players.size,
+                copiedPlayerName = "Sam",
+                lastSyncLabel = "Letzte Aktualisierung: 20.10.2026, 18:00",
+                isLoading = false,
+            ),
+            {},
+            {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun HostPasswordOverviewLoadingPreview() {
+    AppPreview { HostPasswordOverviewScreenContent(HostPasswordOverviewViewState.empty(), {}, {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun HostPasswordOverviewEmptySearchPreview() {
+    AppPreview {
+        HostPasswordOverviewScreenContent(
+            HostPasswordOverviewViewState.empty().copy(isLoading = false, searchQuery = "Taylor", playerCount = 3),
+            {},
+            {},
+        )
+    }
+}
+
+@Composable
+private fun HostPasswordOverviewScreenContent(
+    state: HostPasswordOverviewViewState,
+    onEvent: (HostPasswordOverviewEvent) -> Unit,
+    onCopyPassword: (HostPasswordOverviewPasswordItem) -> Unit,
+) {
     val pullToRefreshState = rememberPullToRefreshState()
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
@@ -76,19 +138,17 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
         return
     }
 
-    @Suppress("DEPRECATION")
-    val clipboardManager = LocalClipboardManager.current
-
     Box(modifier = Modifier.fillMaxSize()) {
         PullToRefreshBox(
             state = pullToRefreshState,
             isRefreshing = isRefreshing,
-            onRefresh = { viewModel.onEvent(HostPasswordOverviewEvent.RefreshData) },
+            onRefresh = { onEvent(HostPasswordOverviewEvent.RefreshData) },
             modifier = Modifier.fillMaxSize(),
         ) {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
-                contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS)
+                contentPadding =
+                PaddingValues(bottom = DimensionsImplementation.spacing.spacingS)
                     .withAdditionalBottomPadding(floatingBottomBarInset),
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -117,12 +177,12 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                 item {
                     OutlinedTextField(
                         value = state.searchQuery,
-                        onValueChange = { viewModel.onEvent(HostPasswordOverviewEvent.SearchQueryChanged(it)) },
+                        onValueChange = { onEvent(HostPasswordOverviewEvent.SearchQueryChanged(it)) },
                         label = { Text(stringResource(Res.string.settings_password_search_user)) },
                         singleLine = true,
                         trailingIcon = {
                             if (state.searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { viewModel.onEvent(HostPasswordOverviewEvent.SearchQueryChanged("")) }) {
+                                IconButton(onClick = { onEvent(HostPasswordOverviewEvent.SearchQueryChanged("")) }) {
                                     Icon(
                                         imageVector = Icons.Default.Close,
                                         contentDescription = null,
@@ -146,27 +206,32 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                 ) { item ->
                     val justCopied = state.copiedPlayerName == item.playerName
                     Row(
-                        modifier = Modifier
+                        modifier =
+                        Modifier
                             .fillMaxWidth()
                             .clip(MaterialTheme.shapes.medium)
                             .background(
-                                color = if (justCopied) {
+                                color =
+                                if (justCopied) {
                                     AppColors.PrimaryColor.copy(alpha = 0.15f)
                                 } else {
                                     MaterialTheme.colorScheme.surfaceContainerLow
                                 },
                                 shape = MaterialTheme.shapes.medium,
-                            )
-                            .border(
+                            ).border(
                                 width = 1.dp,
-                                color = if (justCopied) AppColors.PrimaryColor else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                                color =
+                                if (justCopied) {
+                                    AppColors.PrimaryColor
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant.copy(
+                                        alpha = 0.7f,
+                                    )
+                                },
                                 shape = MaterialTheme.shapes.medium,
-                            )
-                            .clickable {
-                                clipboardManager.setText(AnnotatedString(item.password))
-                                viewModel.onEvent(HostPasswordOverviewEvent.MarkPasswordCopied(item.playerName))
-                            }
-                            .padding(
+                            ).clickable {
+                                onCopyPassword(item)
+                            }.padding(
                                 horizontal = DimensionsImplementation.spacing.spacingS,
                                 vertical = DimensionsImplementation.spacing.spacingS,
                             ),
@@ -195,7 +260,8 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
                             )
                             Icon(
                                 imageVector = if (justCopied) Icons.Default.Check else Icons.Default.ContentCopy,
-                                contentDescription = stringResource(
+                                contentDescription =
+                                stringResource(
                                     if (justCopied) Res.string.host_password_copy_copied else Res.string.host_password_copy_action,
                                 ),
                                 tint = if (justCopied) AppColors.PrimaryColor else MaterialTheme.colorScheme.onSurfaceVariant,

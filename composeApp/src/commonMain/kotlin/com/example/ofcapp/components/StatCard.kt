@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,12 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 fun StatsCard(
@@ -65,7 +66,8 @@ fun StatsCard(
         else -> ((currentValue - 1) / stepSize + 1) * stepSize
     }
 
-    var animationPlayed by rememberSaveable { mutableStateOf(false) }
+    val isPreview = LocalInspectionMode.current
+    var animationPlayed by rememberSaveable { mutableStateOf(isPreview) }
 
     // --- BERECHNUNG DES FORTSCHRITTS IM AKTUELLEN INTERVALL ---
     val range = (actualMaxValue - actualMinValue).toFloat()
@@ -182,10 +184,10 @@ fun StatsCard(
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun StatsCardPreview() {
-    Surface {
+    AppPreview {
         StatsCard(
             title = "Total Matches",
             icon = {
@@ -200,12 +202,12 @@ private fun StatsCardPreview() {
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun StatsPercentageCardPreview() {
-    Surface {
+    AppPreview {
         StatsCard(
-            title = "Total Matches",
+            title = "Passquote",
             icon = {
                 Icon(
                     imageVector = Icons.Rounded.GpsFixed,

@@ -26,6 +26,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_loading
 import org.jetbrains.compose.resources.stringResource
@@ -102,4 +104,16 @@ private fun SkeletonLine(
     modifier: Modifier,
 ) {
     Box(modifier.background(color, MaterialTheme.shapes.small))
+}
+
+@ComponentPreviews
+@Composable
+private fun ClubStatsSkeletonPreview() {
+    AppPreview { ClubStatsSkeleton() }
+}
+
+@ComponentPreviews
+@Composable
+private fun ClubListSkeletonPreview() {
+    AppPreview { ClubListSkeleton("Mannschaften werden geladen") }
 }

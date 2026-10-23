@@ -57,15 +57,18 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.poll.ParticipantItemCard
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.login_club_search_loading
@@ -97,15 +100,7 @@ fun RegisterTeamScreen(
     onLoginClick: () -> Unit,
 ) {
     val state = viewModel.state
-    var expanded by remember { mutableStateOf(false) }
-    var dropdownAnchorWidthPx by remember { mutableStateOf(0) }
-    val density = LocalDensity.current
-    val focusManager = LocalFocusManager.current
     val uriHandler = LocalUriHandler.current
-    val teamStepComplete = state.selectedClub != null && !state.selectedClubAlreadyRegistered
-    val hostStepEnabled = teamStepComplete && (state.players.isNotEmpty() || state.isPlayersLoading)
-    val hostStepComplete = state.selectedHostPlayers.isNotEmpty()
-    val emailStepComplete = state.email.trim().contains("@")
 
     LaunchedEffect(state.isRegistrationComplete) {
         if (state.isRegistrationComplete) {
@@ -113,8 +108,29 @@ fun RegisterTeamScreen(
         }
     }
 
+    RegisterTeamScreenContent(state, viewModel::onEvent, onLoginClick, uriHandler::openUri)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun RegisterTeamScreenContent(
+    state: RegisterTeamScreenViewState,
+    onEvent: (RegisterTeamScreenEvent) -> Unit,
+    onLoginClick: () -> Unit,
+    onOpenUri: (String) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    var dropdownAnchorWidthPx by remember { mutableStateOf(0) }
+    val density = LocalDensity.current
+    val focusManager = LocalFocusManager.current
+    val teamStepComplete = state.selectedClub != null && !state.selectedClubAlreadyRegistered
+    val hostStepEnabled = teamStepComplete && (state.players.isNotEmpty() || state.isPlayersLoading)
+    val hostStepComplete = state.selectedHostPlayers.isNotEmpty()
+    val emailStepComplete = state.email.trim().contains("@")
+
     Column(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -136,12 +152,13 @@ fun RegisterTeamScreen(
                 OutlinedTextField(
                     value = state.teamSearchQuery,
                     onValueChange = {
-                        viewModel.onEvent(RegisterTeamScreenEvent.UpdateTeamSearchQuery(it))
+                        onEvent(RegisterTeamScreenEvent.UpdateTeamSearchQuery(it))
                         expanded = true
                     },
                     label = { Text(stringResource(Res.string.register_team_search_label)) },
                     shape = RoundedCornerShape(12.dp),
-                    colors = TextFieldDefaults.colors(
+                    colors =
+                    TextFieldDefaults.colors(
                         focusedIndicatorColor = AppColors.PrimaryDarkColor,
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -151,7 +168,7 @@ fun RegisterTeamScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             if (state.teamSearchQuery.isNotEmpty()) {
                                 IconButton(
-                                    onClick = { viewModel.onEvent(RegisterTeamScreenEvent.UpdateTeamSearchQuery("")) },
+                                    onClick = { onEvent(RegisterTeamScreenEvent.UpdateTeamSearchQuery("")) },
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Close,
@@ -168,15 +185,14 @@ fun RegisterTeamScreen(
                             ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
                         }
                     },
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .menuAnchor(
                             type = ExposedDropdownMenuAnchorType.PrimaryEditable,
                             enabled = true,
-                        )
-                        .onGloballyPositioned { coordinates ->
+                        ).onGloballyPositioned { coordinates ->
                             dropdownAnchorWidthPx = coordinates.size.width
-                        }
-                        .fillMaxWidth(),
+                        }.fillMaxWidth(),
                 )
 
                 DropdownMenu(
@@ -187,7 +203,8 @@ fun RegisterTeamScreen(
                     shape = RoundedCornerShape(12.dp),
                     tonalElevation = DimensionsImplementation.spacing.spacing3XS,
                     shadowElevation = DimensionsImplementation.spacing.spacingXXS,
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .heightIn(max = 300.dp)
                         .then(
                             if (dropdownAnchorWidthPx > 0) {
@@ -240,12 +257,13 @@ fun RegisterTeamScreen(
                                         )
                                     }
                                 },
-                                colors = MenuDefaults.itemColors(
+                                colors =
+                                MenuDefaults.itemColors(
                                     textColor = MaterialTheme.colorScheme.onSurface,
                                     trailingIconColor = MaterialTheme.colorScheme.primary,
                                 ),
                                 onClick = {
-                                    viewModel.onEvent(RegisterTeamScreenEvent.SelectTeam(club.key))
+                                    onEvent(RegisterTeamScreenEvent.SelectTeam(club.key))
                                     expanded = false
                                     focusManager.clearFocus()
                                 },
@@ -260,10 +278,11 @@ fun RegisterTeamScreen(
 
             if (state.canContactAboutMissingTeam) {
                 val missingTeamMailSubject = stringResource(Res.string.register_team_missing_email_subject)
-                val missingTeamMailBody = stringResource(
-                    Res.string.register_team_missing_email_body,
-                    state.teamSearchQuery.trim(),
-                )
+                val missingTeamMailBody =
+                    stringResource(
+                        Res.string.register_team_missing_email_body,
+                        state.teamSearchQuery.trim(),
+                    )
 
                 Text(
                     text = stringResource(Res.string.register_team_missing_hint),
@@ -273,7 +292,7 @@ fun RegisterTeamScreen(
                 SecondaryButton(
                     text = stringResource(Res.string.register_team_contact_missing),
                     onClick = {
-                        uriHandler.openUri(
+                        onOpenUri(
                             buildMissingTeamMailUri(
                                 subject = missingTeamMailSubject,
                                 body = missingTeamMailBody,
@@ -322,7 +341,7 @@ fun RegisterTeamScreen(
                         ParticipantItemCard(
                             playerName = playerName,
                             isSelected = playerName in state.selectedHostPlayers,
-                            onToggle = { viewModel.onEvent(RegisterTeamScreenEvent.ToggleHostPlayer(playerName)) },
+                            onToggle = { onEvent(RegisterTeamScreenEvent.ToggleHostPlayer(playerName)) },
                         )
                     }
                 }
@@ -339,12 +358,13 @@ fun RegisterTeamScreen(
         ) {
             OutlinedTextField(
                 value = state.email,
-                onValueChange = { viewModel.onEvent(RegisterTeamScreenEvent.UpdateEmail(it)) },
+                onValueChange = { onEvent(RegisterTeamScreenEvent.UpdateEmail(it)) },
                 label = { Text(stringResource(Res.string.register_team_email_label)) },
                 keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Email),
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.colors(
+                colors =
+                TextFieldDefaults.colors(
                     focusedIndicatorColor = AppColors.PrimaryDarkColor,
                     focusedContainerColor = MaterialTheme.colorScheme.surface,
                     unfocusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -355,7 +375,7 @@ fun RegisterTeamScreen(
             PrimaryButton(
                 text = stringResource(Res.string.register_team_continue),
                 enabled = state.canSubmitRegistration,
-                onClick = { viewModel.onEvent(RegisterTeamScreenEvent.SubmitRegistration) },
+                onClick = { onEvent(RegisterTeamScreenEvent.SubmitRegistration) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -388,7 +408,8 @@ private fun RegistrationStepCard(
     val contentAlpha = if (isEnabled) 1f else 0.58f
 
     Card(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .alpha(contentAlpha),
         shape = MaterialTheme.shapes.large,
@@ -396,7 +417,8 @@ private fun RegistrationStepCard(
         colors = CardDefaults.cardColors(containerColor = cardColor),
     ) {
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
                 .padding(DimensionsImplementation.spacing.spacingS),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
@@ -441,6 +463,40 @@ private fun RegistrationStepCard(
     }
 }
 
+@ScreenPreviews
+@Composable
+private fun RegisterTeamScreenPreview() {
+    AppPreview {
+        RegisterTeamScreenContent(
+            state =
+            RegisterTeamScreenViewState.empty().copy(
+                clubs = listOf(ClubDefinition("preview", "0", "common-gen5", "Example FC")),
+                selectedClubKey = "preview",
+                teamSearchQuery = "Example FC",
+                players = listOf("Alex", "Sam", "Jordan"),
+                selectedHostPlayers = setOf("Alex"),
+                email = "alex@example.com",
+            ),
+            onEvent = {},
+            onLoginClick = {},
+            onOpenUri = {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun RegisterTeamSearchPreview() {
+    AppPreview {
+        RegisterTeamScreenContent(
+            RegisterTeamScreenViewState.empty().copy(teamSearchQuery = "Example FC", isTeamsLoading = true),
+            {},
+            {},
+            {},
+        )
+    }
+}
+
 @Composable
 private fun RegistrationStepIndicator(
     stepNumber: Int,
@@ -462,7 +518,8 @@ private fun RegistrationStepIndicator(
         }
 
     Box(
-        modifier = Modifier
+        modifier =
+        Modifier
             .size(32.dp)
             .background(backgroundColor, CircleShape),
         contentAlignment = Alignment.Center,
@@ -484,9 +541,9 @@ private fun RegistrationStepIndicator(
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
-fun RegistrationStepCardIsCompletePreview() {
+fun RegistrationStepCardIsCompletePreview() = AppPreview {
     Surface {
         RegistrationStepCard(
             stepNumber = 1,
@@ -501,9 +558,9 @@ fun RegistrationStepCardIsCompletePreview() {
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
-fun RegistrationStepCardIsActivePreview() {
+fun RegistrationStepCardIsActivePreview() = AppPreview {
     Surface {
         RegistrationStepCard(
             stepNumber = 1,
@@ -518,9 +575,9 @@ fun RegistrationStepCardIsActivePreview() {
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
-fun RegistrationStepCardIsEnabledPreview() {
+fun RegistrationStepCardIsEnabledPreview() = AppPreview {
     Surface {
         RegistrationStepCard(
             stepNumber = 1,
@@ -549,7 +606,13 @@ private fun String.encodeMailToQueryValue(): String = buildString {
             char == ' ' -> append("%20")
             char == '\n' -> append("%0D%0A")
             char in "-_.~" -> append(char)
-            char.code <= 0x7F -> append("%").append(char.code.toString(16).uppercase().padStart(2, '0'))
+            char.code <= 0x7F ->
+                append("%").append(
+                    char.code
+                        .toString(16)
+                        .uppercase()
+                        .padStart(2, '0'),
+                )
             else -> append(char)
         }
     }

@@ -17,9 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 fun SelectableButton(
@@ -57,22 +58,14 @@ fun SelectableButton(
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun SelectableButtonSelectedPreview() {
-    SelectableButton(
-        isSelected = true,
-        text = "Ausgewählt",
-        onSelected = {},
-    )
+    AppPreview { SelectableButton(isSelected = true, text = "Ausgewählt", onSelected = {}) }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun SelectableButtonUnselectedPreview() {
-    SelectableButton(
-        isSelected = false,
-        text = "Nicht ausgewählt",
-        onSelected = {},
-    )
+    AppPreview { SelectableButton(isSelected = false, text = "Nicht ausgewählt", onSelected = {}) }
 }

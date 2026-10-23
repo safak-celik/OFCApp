@@ -23,7 +23,10 @@ import androidx.compose.ui.unit.sp
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.winRatePercent
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_details_read_only
 import ofcapp.composeapp.generated.resources.club_platform_gen4
@@ -125,4 +128,16 @@ private fun HeaderMetric(
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+@ComponentPreviews
+@Composable
+private fun ClubStatsHeaderPreview() {
+    AppPreview { ClubStatsHeader(ClubStatsPreviewData.club, ClubStatsPreviewData.stats) }
+}
+
+@ComponentPreviews
+@Composable
+private fun ClubStatsHeaderEmptyPreview() {
+    AppPreview { ClubStatsHeader(ClubStatsPreviewData.club, ClubStatsPreviewData.stats.copy(totalMatches = 0, wins = 0, draws = 0, losses = 0)) }
 }

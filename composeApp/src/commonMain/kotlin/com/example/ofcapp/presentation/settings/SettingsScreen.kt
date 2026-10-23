@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +36,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsParamKey
@@ -51,6 +49,9 @@ import com.example.ofcapp.config.getDisplayAppVersionName
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.login_host_password_overview
@@ -96,12 +97,67 @@ fun SettingsScreen(
 ) {
     TrackScreenView(AnalyticsScreen.SETTINGS)
 
-    var showAnalyticsConsentSheet by remember { mutableStateOf(false) }
     val appVersionName = remember { getDisplayAppVersionName() }
+    SettingsScreenContent(
+        isAnalyticsEnabled = isAnalyticsEnabled,
+        isCurrentUserHost = isCurrentUserHost,
+        selectedThemeMode = selectedThemeMode,
+        selectedThemeColorMode = selectedThemeColorMode,
+        appVersionName = appVersionName,
+        onConsentSheetOpened = { AnalyticsManager.logEvent(SettingsAnalyticsEvent.ANALYTICS_CONSENT_SHEET_OPENED) },
+        onAnalyticsChanged = { enabled ->
+            AnalyticsManager.logEvent(
+                SettingsAnalyticsEvent.ANALYTICS_CONSENT_UPDATED,
+                mapOf(AnalyticsParamKey.ENABLED to enabled),
+            )
+            onAnalyticsChanged(enabled)
+        },
+        onThemeModeChanged = { mode ->
+            AnalyticsManager.logEvent(
+                SettingsAnalyticsEvent.THEME_MODE_CHANGED,
+                mapOf(AnalyticsParamKey.THEME_MODE to mode.name.lowercase()),
+            )
+            onThemeModeChanged(mode)
+        },
+        onThemeColorModeChanged = { mode ->
+            AnalyticsManager.logEvent(
+                SettingsAnalyticsEvent.THEME_COLOR_MODE_CHANGED,
+                mapOf(AnalyticsParamKey.THEME_COLOR_MODE to mode.name.lowercase()),
+            )
+            onThemeColorModeChanged(mode)
+        },
+        onNavigateToHostPasswordOverview = {
+            AnalyticsManager.logEvent(SettingsAnalyticsEvent.HOST_PASSWORD_OVERVIEW_OPENED)
+            onNavigateToHostPasswordOverview()
+        },
+        onLogout = {
+            AnalyticsManager.logEvent(SettingsAnalyticsEvent.LOGOUT_CLICKED)
+            onLogout()
+        },
+    )
+}
+
+@Composable
+private fun SettingsScreenContent(
+    isAnalyticsEnabled: Boolean,
+    isCurrentUserHost: Boolean,
+    selectedThemeMode: ProfileThemeMode,
+    selectedThemeColorMode: ProfileThemeColorMode,
+    onAnalyticsChanged: (Boolean) -> Unit,
+    onThemeModeChanged: (ProfileThemeMode) -> Unit,
+    onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
+    onNavigateToHostPasswordOverview: () -> Unit,
+    onLogout: () -> Unit,
+    appVersionName: String,
+    onConsentSheetOpened: () -> Unit = {},
+) {
+    var showAnalyticsConsentSheet by remember { mutableStateOf(false) }
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier =
+        Modifier
+            .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(top = 16.dp, bottom = 16.dp + floatingBottomBarInset),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -112,7 +168,7 @@ fun SettingsScreen(
             description = stringResource(Res.string.settings_analytics_description),
             checked = isAnalyticsEnabled,
             onCheckedChange = {
-                AnalyticsManager.logEvent(SettingsAnalyticsEvent.ANALYTICS_CONSENT_SHEET_OPENED)
+                onConsentSheetOpened()
                 showAnalyticsConsentSheet = true
             },
         )
@@ -120,36 +176,21 @@ fun SettingsScreen(
         ProfileThemeModeItem(
             title = stringResource(Res.string.settings_theme_card_title),
             selectedMode = selectedThemeMode,
-            onModeChanged = { mode ->
-                AnalyticsManager.logEvent(
-                    eventName = SettingsAnalyticsEvent.THEME_MODE_CHANGED,
-                    params = mapOf(AnalyticsParamKey.THEME_MODE to mode.name.lowercase()),
-                )
-                onThemeModeChanged(mode)
-            },
+            onModeChanged = onThemeModeChanged,
         )
 
         ProfileThemeColorModeItem(
             title = stringResource(Res.string.settings_theme_color_card_title),
             selectedThemeMode = selectedThemeMode,
             selectedMode = selectedThemeColorMode,
-            onModeChanged = { mode ->
-                AnalyticsManager.logEvent(
-                    eventName = SettingsAnalyticsEvent.THEME_COLOR_MODE_CHANGED,
-                    params = mapOf(AnalyticsParamKey.THEME_COLOR_MODE to mode.name.lowercase()),
-                )
-                onThemeColorModeChanged(mode)
-            },
+            onModeChanged = onThemeColorModeChanged,
         )
 
         if (isCurrentUserHost) {
             ProfileHostPasswordOverviewItem(
                 title = stringResource(Res.string.login_host_password_overview),
                 description = stringResource(Res.string.settings_host_password_overview_description),
-                onClick = {
-                    AnalyticsManager.logEvent(SettingsAnalyticsEvent.HOST_PASSWORD_OVERVIEW_OPENED)
-                    onNavigateToHostPasswordOverview()
-                },
+                onClick = onNavigateToHostPasswordOverview,
             )
         }
         Text(
@@ -161,10 +202,7 @@ fun SettingsScreen(
         Spacer(modifier = Modifier.height(8.dp))
         SecondaryButton(
             text = stringResource(Res.string.common_logout),
-            onClick = {
-                AnalyticsManager.logEvent(SettingsAnalyticsEvent.LOGOUT_CLICKED)
-                onLogout()
-            },
+            onClick = onLogout,
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -172,18 +210,10 @@ fun SettingsScreen(
     if (showAnalyticsConsentSheet) {
         PrivacyConsentSheet(
             onAccept = {
-                AnalyticsManager.logEvent(
-                    eventName = SettingsAnalyticsEvent.ANALYTICS_CONSENT_UPDATED,
-                    params = mapOf(AnalyticsParamKey.ENABLED to true),
-                )
                 showAnalyticsConsentSheet = false
                 onAnalyticsChanged(true)
             },
             onDecline = {
-                AnalyticsManager.logEvent(
-                    eventName = SettingsAnalyticsEvent.ANALYTICS_CONSENT_UPDATED,
-                    params = mapOf(AnalyticsParamKey.ENABLED to false),
-                )
                 showAnalyticsConsentSheet = false
                 onAnalyticsChanged(false)
             },
@@ -196,11 +226,13 @@ private fun ProfileThemeModeItem(
     title: String,
     selectedMode: ProfileThemeMode,
     onModeChanged: (ProfileThemeMode) -> Unit,
+    initialShowDialog: Boolean = false,
 ) {
-    var showThemeDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(initialShowDialog) }
 
     Row(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .appCardSurface()
             .clickable { showThemeDialog = true }
@@ -250,8 +282,7 @@ private fun ProfileThemeModeItem(
                                 .clickable {
                                     showThemeDialog = false
                                     onModeChanged(mode)
-                                }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -260,7 +291,8 @@ private fun ProfileThemeModeItem(
                                     text = stringResource(mode.labelRes()),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (mode == selectedMode) FontWeight.SemiBold else FontWeight.Normal,
-                                    color = if (mode ==
+                                    color =
+                                    if (mode ==
                                         selectedMode
                                     ) {
                                         AppColors.PrimaryColor
@@ -298,16 +330,19 @@ private fun ProfileThemeColorModeItem(
     selectedThemeMode: ProfileThemeMode,
     selectedMode: ProfileThemeColorMode,
     onModeChanged: (ProfileThemeColorMode) -> Unit,
+    initialShowDialog: Boolean = false,
 ) {
-    var showThemeDialog by remember { mutableStateOf(false) }
-    val useDarkPalette = when (selectedThemeMode) {
-        ProfileThemeMode.SYSTEM -> isSystemInDarkTheme()
-        ProfileThemeMode.LIGHT -> false
-        ProfileThemeMode.DARK -> true
-    }
+    var showThemeDialog by remember { mutableStateOf(initialShowDialog) }
+    val useDarkPalette =
+        when (selectedThemeMode) {
+            ProfileThemeMode.SYSTEM -> isSystemInDarkTheme()
+            ProfileThemeMode.LIGHT -> false
+            ProfileThemeMode.DARK -> true
+        }
 
     Row(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .appCardSurface()
             .clickable { showThemeDialog = true }
@@ -359,14 +394,14 @@ private fun ProfileThemeColorModeItem(
                 ) {
                     ProfileThemeColorMode.entries.forEach { mode ->
                         Row(
-                            modifier = Modifier
+                            modifier =
+                            Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
                                 .clickable {
                                     showThemeDialog = false
                                     onModeChanged(mode)
-                                }
-                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                                }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -385,7 +420,8 @@ private fun ProfileThemeColorModeItem(
                                 )
                                 Spacer(modifier = Modifier.height(6.dp))
                                 ThemePalettePreviewRow(
-                                    palette = AppColors.previewPalette(
+                                    palette =
+                                    AppColors.previewPalette(
                                         colorMode = mode,
                                         darkTheme = useDarkPalette,
                                     ),
@@ -424,7 +460,8 @@ private fun ThemePalettePreviewRow(palette: AppColors.ThemePalettePreview) {
 @Composable
 private fun ThemePalettePreviewDot(color: Color) {
     Box(
-        modifier = Modifier
+        modifier =
+        Modifier
             .size(16.dp)
             .clip(CircleShape)
             .background(color),
@@ -497,7 +534,8 @@ private fun ProfileHostPasswordOverviewItem(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .appCardSurface()
             .clickable { onClick() }
@@ -527,11 +565,11 @@ private fun ProfileHostPasswordOverviewItem(
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 private fun SettingsScreenHostPreview() {
-    Surface {
-        SettingsScreen(
+    AppPreview {
+        SettingsScreenContent(
             isAnalyticsEnabled = true,
             isCurrentUserHost = true,
             selectedThemeMode = ProfileThemeMode.SYSTEM,
@@ -541,15 +579,16 @@ private fun SettingsScreenHostPreview() {
             onThemeColorModeChanged = {},
             onNavigateToHostPasswordOverview = {},
             onLogout = {},
+            appVersionName = "1.0.0",
         )
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 private fun SettingsScreenPlayerPreview() {
-    Surface {
-        SettingsScreen(
+    AppPreview {
+        SettingsScreenContent(
             isAnalyticsEnabled = false,
             isCurrentUserHost = false,
             selectedThemeMode = ProfileThemeMode.DARK,
@@ -559,26 +598,65 @@ private fun SettingsScreenPlayerPreview() {
             onThemeColorModeChanged = {},
             onNavigateToHostPasswordOverview = {},
             onLogout = {},
+            appVersionName = "1.0.0",
         )
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 fun ProfileHostPasswordOverviewItemPreview() {
-    ProfileHostPasswordOverviewItem(
-        title = "Passwort-Übersicht",
-        description = "Als Host kannst du die Passwörter deiner Teamkollegen einsehen.",
-        onClick = {},
-    )
+    AppPreview {
+        ProfileHostPasswordOverviewItem(
+            title = "Passwort-Übersicht",
+            description = "Als Host kannst du die Passwörter deiner Teamkollegen einsehen.",
+            onClick = {},
+        )
+    }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 fun ProfileThemeModeItemPreview() {
-    ProfileThemeModeItem(
-        title = "App-Design",
-        selectedMode = ProfileThemeMode.SYSTEM,
-        onModeChanged = {},
-    )
+    AppPreview {
+        ProfileThemeModeItem(
+            title = "App-Design",
+            selectedMode = ProfileThemeMode.SYSTEM,
+            onModeChanged = {},
+        )
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun ProfileThemeColorModeItemPreview() {
+    AppPreview {
+        ProfileThemeColorModeItem("Akzentfarbe", ProfileThemeMode.SYSTEM, ProfileThemeColorMode.GREEN, {})
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun ProfileToggleItemPreview() {
+    AppPreview { ProfileToggleItem("Nutzungsdaten", "Hilf uns, die App zu verbessern.", true, {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun ProfileThemeModeDialogPreview() {
+    AppPreview { ProfileThemeModeItem("App-Design", ProfileThemeMode.SYSTEM, {}, initialShowDialog = true) }
+}
+
+@ScreenPreviews
+@Composable
+private fun ProfileThemeColorDialogPreview() {
+    AppPreview {
+        ProfileThemeColorModeItem(
+            "Akzentfarbe",
+            ProfileThemeMode.SYSTEM,
+            ProfileThemeColorMode.GREEN,
+            {},
+            initialShowDialog = true,
+        )
+    }
 }

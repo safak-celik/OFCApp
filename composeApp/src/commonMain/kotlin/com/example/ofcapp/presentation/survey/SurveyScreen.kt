@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,7 +19,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.PollAnalyticsEvent
@@ -32,6 +30,9 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.user.User
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
 import ofcapp.composeapp.generated.resources.poll_not_eligible_title
@@ -55,6 +56,24 @@ fun SurveyScreen(
         }
     }
 
+    SurveyScreenContent(
+        state = state,
+        onSubmit = {
+            AnalyticsManager.logEvent(PollAnalyticsEvent.SURVEY_SUBMIT_CLICKED)
+            viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+        },
+        onRatingChanged = { playerName, newRating ->
+            viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
+        },
+    )
+}
+
+@Composable
+private fun SurveyScreenContent(
+    state: SurveyScreenViewState,
+    onSubmit: () -> Unit,
+    onRatingChanged: (String, Int) -> Unit,
+) {
     Column(
         modifier = Modifier.fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -64,14 +83,9 @@ fun SurveyScreen(
             NotAllowedToParticipateComponent()
         } else {
             SurveyComponent(
-                state = viewModel.state,
-                onSubmit = {
-                    AnalyticsManager.logEvent(PollAnalyticsEvent.SURVEY_SUBMIT_CLICKED)
-                    viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
-                },
-                onRatingChanged = { playerName, newRating ->
-                    viewModel.onEvent(SurveyScreenEvent.OnRatingChanged(playerName, newRating))
-                },
+                state = state,
+                onSubmit = onSubmit,
+                onRatingChanged = onRatingChanged,
             )
         }
     }
@@ -91,7 +105,8 @@ private fun SurveyComponent(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+            contentPadding =
+            PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
                 .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
@@ -142,25 +157,25 @@ private fun NotAllowedToParticipateComponent() {
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 private fun SurveyComponentPreview() {
-    Surface {
+    AppPreview {
         val state =
             SurveyScreenViewState
                 .empty(
                     users =
                     listOf(
-                        User(hostUser = true, name = "Hawk354", rating = 0),
-                        User(hostUser = false, name = "Devynonfire", rating = 0),
+                        User(hostUser = true, name = "Alex", rating = 0),
+                        User(hostUser = false, name = "Sam", rating = 0),
                     ),
                 ).copy(
-                    currentRatings = mapOf("Hawk354" to 7, "Devynonfire" to 9),
+                    currentRatings = mapOf("Alex" to 7, "Sam" to 9),
                     isVotingActive = true,
                     timeLeftSeconds = 38,
                     isVoteStatusResolved = true,
                 )
-        SurveyComponent(
+        SurveyScreenContent(
             state = state,
             onRatingChanged = { _, _ -> },
             onSubmit = {},
@@ -168,10 +183,10 @@ private fun SurveyComponentPreview() {
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun NotAllowedToParticipateComponentPreview() {
-    Surface {
+    AppPreview {
         NotAllowedToParticipateComponent()
     }
 }

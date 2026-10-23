@@ -7,7 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.preview_primary_button
 import org.jetbrains.compose.resources.stringResource
@@ -42,12 +43,16 @@ fun PrimaryButton(
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun PrimaryButtonPreview() {
-    PrimaryButton(
-        modifier = Modifier.fillMaxWidth(),
-        text = stringResource(Res.string.preview_primary_button),
-        onClick = {},
-    )
+    AppPreview {
+        PrimaryButton(modifier = Modifier.fillMaxWidth(), text = stringResource(Res.string.preview_primary_button), onClick = {})
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun PrimaryButtonDisabledPreview() {
+    AppPreview { PrimaryButton(text = "Weiter", enabled = false, onClick = {}) }
 }

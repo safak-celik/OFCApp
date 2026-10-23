@@ -16,9 +16,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 fun LoginDataLoadingAnimation(modifier: Modifier = Modifier) {
@@ -27,7 +28,8 @@ fun LoginDataLoadingAnimation(modifier: Modifier = Modifier) {
         transition.animateFloat(
             initialValue = 0.35f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(
+            animationSpec =
+            infiniteRepeatable(
                 animation = tween(durationMillis = 850),
                 repeatMode = RepeatMode.Reverse,
             ),
@@ -54,8 +56,8 @@ fun LoginDataLoadingAnimation(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
-private fun LoginDataLoadingAnimationPreview() {
+private fun LoginDataLoadingAnimationPreview() = AppPreview {
     LoginDataLoadingAnimation()
 }

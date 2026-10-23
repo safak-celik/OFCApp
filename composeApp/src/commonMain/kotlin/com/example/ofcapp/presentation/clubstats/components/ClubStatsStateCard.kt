@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,6 +15,8 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 internal fun ClubStatsStateCard(
@@ -31,5 +35,19 @@ internal fun ClubStatsStateCard(
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun ClubStatsStateCardPreview() {
+    AppPreview {
+        ClubStatsStateCard(
+            title = "Statistiken nicht verfuegbar",
+            description = "Pruefe deine Verbindung oder versuche es gleich noch einmal.",
+            icon = Icons.Outlined.CloudOff,
+            actionLabel = "Erneut versuchen",
+            onAction = {},
+        )
     }
 }

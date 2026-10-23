@@ -21,13 +21,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.analytics.AnalyticsScreen
@@ -36,6 +34,9 @@ import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.feedback_design_question
 import ofcapp.composeapp.generated.resources.feedback_functionality_question
@@ -54,15 +55,23 @@ fun FeedbackScreen(
 ) {
     TrackScreenView(AnalyticsScreen.FEEDBACK)
 
-    val state = viewModel.state
+    FeedbackScreenContent(viewModel.state, viewModel::onEvent, modifier)
+}
 
+@Composable
+private fun FeedbackScreenContent(
+    state: FeedbackScreenViewState,
+    onEvent: (FeedbackScreenEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     if (!state.shouldShowPrompt) return
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
     ) { paddingValues ->
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
                 .padding(DimensionsImplementation.spacing.spacingS)
@@ -71,12 +80,12 @@ fun FeedbackScreen(
         ) {
             FeedbackDialogContent(
                 state = state,
-                onEvent = viewModel::onEvent,
+                onEvent = onEvent,
                 modifier = Modifier.weight(1f),
             )
 
             PrimaryButton(
-                onClick = { viewModel.onEvent(FeedbackScreenEvent.SubmitFeedback) },
+                onClick = { onEvent(FeedbackScreenEvent.SubmitFeedback) },
                 enabled = state.canSubmit,
                 text = stringResource(Res.string.feedback_send_action),
                 modifier = Modifier.fillMaxWidth().navigationBarsPadding(),
@@ -92,7 +101,8 @@ private fun FeedbackDialogContent(
     modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
+        modifier =
+        modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -179,7 +189,8 @@ private fun FeedbackRatingQuestion(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
         ) {
             Text(
-                modifier = Modifier.padding(
+                modifier =
+                Modifier.padding(
                     top = DimensionsImplementation.spacing.spacing3XS,
                     start = DimensionsImplementation.spacing.spacingXS,
                 ),
@@ -205,7 +216,7 @@ private fun FeedbackRatingQuestion(
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 private fun FeedbackScreenPreview() {
     val previewState =
@@ -217,23 +228,45 @@ private fun FeedbackScreenPreview() {
             wishes = "Ein Dark-Mode-Toggle und schnellere Ladezeiten waeren super.",
         )
 
-    Surface {
-        Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            FeedbackDialogContent(
-                state = previewState,
-                onEvent = {},
-                modifier = Modifier.weight(1f),
-            )
+    AppPreview { FeedbackScreenContent(previewState, {}) }
+}
 
-            PrimaryButton(
-                onClick = {},
-                enabled = previewState.canSubmit,
-                text = stringResource(Res.string.feedback_send_action),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
+@ComponentPreviews
+@Composable
+private fun FeedbackRatingQuestionPreview() {
+    AppPreview { FeedbackRatingQuestion("Wie gefällt dir das Design?", 4, {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun FeedbackSubmittingScreenPreview() {
+    AppPreview {
+        FeedbackScreenContent(
+            FeedbackScreenViewState.initial().copy(
+                shouldShowPrompt = true,
+                designRating = 4,
+                functionalityRating = 5,
+                overallRating = 4,
+                isSubmitting = true,
+            ),
+            {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun FeedbackErrorScreenPreview() {
+    AppPreview {
+        FeedbackScreenContent(
+            FeedbackScreenViewState.initial().copy(
+                shouldShowPrompt = true,
+                designRating = 4,
+                functionalityRating = 5,
+                overallRating = 4,
+                errorMessage = "Keine Verbindung. Bitte versuche es erneut.",
+            ),
+            {},
+        )
     }
 }

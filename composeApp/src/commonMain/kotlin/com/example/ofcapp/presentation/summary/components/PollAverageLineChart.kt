@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.buttons.SelectableButton
@@ -40,6 +39,8 @@ import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.cardContainerColor
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_chart_title
 import ofcapp.composeapp.generated.resources.player_ratings_no_poll_values
@@ -396,8 +397,7 @@ private fun evenlyDistributedIndices(
     return (0 until desiredCount)
         .map { step ->
             (step.toFloat() * lastIndex / (desiredCount - 1)).roundToInt().coerceIn(0, lastIndex)
-        }
-        .distinct()
+        }.distinct()
 }
 
 private fun applyChartPointLimit(
@@ -468,9 +468,9 @@ private fun buildPollAveragePoints(entries: List<PlayerRatingEntryUi>): List<Pol
 
 private data class PollAveragePointUi(val label: String, val average: Double, val validCount: Int, val totalCount: Int)
 
-@Preview
+@ComponentPreviews
 @Composable
-private fun PreviewPollAverageLineChart() {
+private fun PreviewPollAverageLineChart() = AppPreview {
     PollAverageLineChart(
         entries =
         listOf(
@@ -708,9 +708,9 @@ private fun PreviewPollAverageLineChart() {
     )
 }
 
-@Preview
+@ComponentPreviews
 @Composable
-private fun PreviewPollAverageWithOnePointLineChart() {
+private fun PreviewPollAverageWithOnePointLineChart() = AppPreview {
     PollAverageLineChart(
         entries =
         listOf(

@@ -46,10 +46,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.components.ClubListSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
 import com.example.ofcapp.presentation.clubstats.components.clubPlatformLabel
 import com.example.ofcapp.utils.cardContainerColor
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_search_empty
 import ofcapp.composeapp.generated.resources.club_search_empty_desc
@@ -76,15 +80,31 @@ fun ClubSearchScreen(
     onClubSelected: (ClubDefinition) -> Unit,
 ) {
     val state = viewModel.state
-    val focusManager = LocalFocusManager.current
-    val focusRequester = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
     var savedQuery by rememberSaveable { mutableStateOf(state.query) }
     LaunchedEffect(Unit) {
         if (state.query != savedQuery) viewModel.onEvent(ClubSearchEvent.UpdateQuery(savedQuery))
         if (state.historyError == null) viewModel.onEvent(ClubSearchEvent.LoadHistory)
     }
 
+    ClubSearchScreenContent(
+        state = state,
+        onEvent = {
+            if (it is ClubSearchEvent.UpdateQuery) savedQuery = it.query
+            viewModel.onEvent(it)
+        },
+        onClubSelected = onClubSelected,
+    )
+}
+
+@Composable
+internal fun ClubSearchScreenContent(
+    state: ClubSearchViewState,
+    onEvent: (ClubSearchEvent) -> Unit,
+    onClubSelected: (ClubDefinition) -> Unit,
+) {
+    val focusManager = LocalFocusManager.current
+    val focusRequester = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
     Column(
         modifier = Modifier.fillMaxSize().imePadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -92,8 +112,7 @@ fun ClubSearchScreen(
         OutlinedTextField(
             value = state.query,
             onValueChange = {
-                savedQuery = it
-                viewModel.onEvent(ClubSearchEvent.UpdateQuery(it))
+                onEvent(ClubSearchEvent.UpdateQuery(it))
             },
             modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             label = { Text(stringResource(Res.string.club_search_title)) },
@@ -102,8 +121,7 @@ fun ClubSearchScreen(
             trailingIcon = {
                 if (state.query.isNotEmpty()) {
                     IconButton(onClick = {
-                        savedQuery = ""
-                        viewModel.onEvent(ClubSearchEvent.UpdateQuery(""))
+                        onEvent(ClubSearchEvent.UpdateQuery(""))
                     }) {
                         Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_clear_text))
                     }
@@ -126,10 +144,10 @@ fun ClubSearchScreen(
                         description = stringResource(Res.string.club_search_history_error_desc),
                         icon = Icons.Outlined.History,
                         actionLabel = stringResource(Res.string.common_retry),
-                        onAction = { viewModel.onEvent(ClubSearchEvent.LoadHistory) },
+                        onAction = { onEvent(ClubSearchEvent.LoadHistory) },
                         details = state.historyError.message,
                     )
-                    TextButton(onClick = { viewModel.onEvent(ClubSearchEvent.ClearHistory) }) {
+                    TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
                         Text(stringResource(Res.string.club_search_recent_clear))
                     }
                 }
@@ -146,7 +164,7 @@ fun ClubSearchScreen(
                                 Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                 Text(stringResource(Res.string.club_search_recent_title), style = MaterialTheme.typography.titleMedium)
                             }
-                            TextButton(onClick = { viewModel.onEvent(ClubSearchEvent.ClearHistory) }) {
+                            TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
                                 Text(stringResource(Res.string.club_search_recent_clear))
                             }
                         }
@@ -188,7 +206,7 @@ fun ClubSearchScreen(
                             description = stringResource(Res.string.club_search_error_desc),
                             icon = Icons.Outlined.CloudOff,
                             actionLabel = stringResource(Res.string.common_retry),
-                            onAction = { viewModel.onEvent(ClubSearchEvent.Retry) },
+                            onAction = { onEvent(ClubSearchEvent.Retry) },
                             details = state.error.message,
                         )
                     }
@@ -200,8 +218,7 @@ fun ClubSearchScreen(
                             icon = Icons.Outlined.SearchOff,
                             actionLabel = stringResource(Res.string.club_search_new_query),
                             onAction = {
-                                savedQuery = ""
-                                viewModel.onEvent(ClubSearchEvent.UpdateQuery(""))
+                                onEvent(ClubSearchEvent.UpdateQuery(""))
                                 focusRequester.requestFocus()
                                 keyboard?.show()
                             },
@@ -247,4 +264,46 @@ private fun ClubSearchResultCard(
             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
     }
+}
+
+@ScreenPreviews
+@Composable
+private fun ClubSearchHistoryPreview() {
+    AppPreview { ClubSearchScreenContent(ClubSearchViewState(recentClubs = ClubStatsPreviewData.clubs), {}, {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun ClubSearchResultsPreview() {
+    AppPreview { ClubSearchScreenContent(ClubSearchViewState(query = "United", clubs = ClubStatsPreviewData.clubs), {}, {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun ClubSearchEmptyPreview() {
+    AppPreview { ClubSearchScreenContent(ClubSearchViewState(query = "Unknown"), {}, {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun ClubSearchIntroPreview() {
+    AppPreview { ClubSearchScreenContent(ClubSearchViewState(), {}, {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun ClubSearchLoadingPreview() {
+    AppPreview { ClubSearchScreenContent(ClubSearchViewState(query = "United", isLoading = true), {}, {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun ClubSearchErrorPreview() {
+    AppPreview { ClubSearchScreenContent(ClubSearchViewState(query = "United", error = IllegalStateException("EA HTTP 403")), {}, {}) }
+}
+
+@ComponentPreviews
+@Composable
+private fun ClubSearchResultCardPreview() {
+    AppPreview { ClubSearchResultCard(ClubStatsPreviewData.club, {}) }
 }

@@ -48,7 +48,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.analytics.AnalyticsScreen
@@ -70,10 +69,15 @@ import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
 import com.example.ofcapp.presentation.lineup.LineupIntent
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupScreen
+import com.example.ofcapp.presentation.lineup.LineupState
 import com.example.ofcapp.presentation.lineup.LineupViewModel
+import com.example.ofcapp.presentation.lineup.previewLineupState
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_filter_assists
 import ofcapp.composeapp.generated.resources.club_stats_players_unavailable
@@ -101,9 +105,6 @@ fun ProClubStatsScreen(
 ) {
     TrackScreenView(AnalyticsScreen.CLUB_STATS)
     val state = viewModel.state
-    val lineupState = lineupViewModel.state
-    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
-    val pullToRefreshState = rememberPullToRefreshState()
     val snackbarHostState = remember { SnackbarHostState() }
     val retryLabel = stringResource(Res.string.common_retry)
 
@@ -117,16 +118,44 @@ fun ProClubStatsScreen(
         }
     }
 
+    state.stats?.let { stats ->
+        LaunchedEffect(stats.playersByCategory) {
+            lineupViewModel.setAvailablePlayers(stats.toLineupPlayers())
+        }
+    }
+
+    ProClubStatsScreenContent(
+        club = ActiveClub.current,
+        state = state,
+        lineupState = lineupViewModel.state,
+        onEvent = viewModel::onEvent,
+        onLineupIntent = lineupViewModel::onEvent,
+        snackbarHostState = snackbarHostState,
+    )
+}
+
+@Composable
+internal fun ProClubStatsScreenContent(
+    club: ClubDefinition,
+    state: ClubStatsViewState,
+    lineupState: LineupState,
+    onEvent: (ClubStatsEvent) -> Unit,
+    onLineupIntent: (LineupIntent) -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+) {
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
+    val pullToRefreshState = rememberPullToRefreshState()
+
     PullToRefreshBox(
         state = pullToRefreshState,
         isRefreshing = state.isLoading && state.stats != null,
-        onRefresh = { viewModel.onEvent(ClubStatsEvent.Refresh) },
+        onRefresh = { onEvent(ClubStatsEvent.Refresh) },
         modifier = Modifier.fillMaxSize(),
     ) {
         state.selectedLineupPlayerStats?.let { dialogState ->
             LineupPlayerStatsDialog(
                 state = dialogState,
-                onDismiss = { viewModel.onEvent(ClubStatsEvent.CloseLineupPlayerStats) },
+                onDismiss = { onEvent(ClubStatsEvent.CloseLineupPlayerStats) },
             )
         }
 
@@ -141,17 +170,13 @@ fun ProClubStatsScreen(
 
             state.stats == null -> {
                 EmptyClubStatsScreenComponent(
-                    onRetryClick = { viewModel.onEvent(ClubStatsEvent.Refresh) },
+                    onRetryClick = { onEvent(ClubStatsEvent.Refresh) },
                     errorMessage = state.errorMessage,
                 )
             }
 
             else -> {
                 val stats = state.stats
-                LaunchedEffect(stats.playersByCategory) {
-                    lineupViewModel.setAvailablePlayers(stats.toLineupPlayers())
-                }
-
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -160,14 +185,14 @@ fun ProClubStatsScreen(
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
                 ) {
                     ClubStatsContent(
-                        club = ActiveClub.current,
+                        club = club,
                         stats = stats,
                         selectedMatchType = state.selectedMatchType,
                         isLoadingResults = state.isLoadingResults,
-                        onMatchTypeChange = { viewModel.onEvent(ClubStatsEvent.ChangeMatchType(it)) },
+                        onMatchTypeChange = { onEvent(ClubStatsEvent.ChangeMatchType(it)) },
                         selectedFilter = state.selectedTopPerformerFilter,
-                        onFilterChange = { viewModel.onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
-                        onRefresh = { viewModel.onEvent(ClubStatsEvent.Refresh) },
+                        onFilterChange = { onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
+                        onRefresh = { onEvent(ClubStatsEvent.Refresh) },
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
@@ -186,7 +211,7 @@ fun ProClubStatsScreen(
                                     IconButton(
                                         enabled = !lineupState.isSaving,
                                         onClick = {
-                                            lineupViewModel.onEvent(LineupIntent.CancelEditing)
+                                            onLineupIntent(LineupIntent.CancelEditing)
                                         },
                                         content = {
                                             Icon(
@@ -200,7 +225,7 @@ fun ProClubStatsScreen(
                                 IconButton(
                                     enabled = !lineupState.isSaving,
                                     onClick = {
-                                        lineupViewModel.onEvent(
+                                        onLineupIntent(
                                             if (lineupState.isEditing) {
                                                 LineupIntent.SaveFormation
                                             } else {
@@ -232,9 +257,9 @@ fun ProClubStatsScreen(
                     }
                     LineupScreen(
                         state = lineupState,
-                        onIntent = lineupViewModel::onEvent,
+                        onIntent = onLineupIntent,
                         onReadOnlyPlayerClick = { player ->
-                            viewModel.onEvent(ClubStatsEvent.OpenLineupPlayerStats(player.name))
+                            onEvent(ClubStatsEvent.OpenLineupPlayerStats(player.name))
                         },
                     )
                 }
@@ -594,12 +619,98 @@ fun EmptyClubStatsScreenComponent(
     }
 }
 
+@ScreenPreviews
 @Composable
-@Preview
-fun EmptySummaryScreenComponentPreview() {
-    Surface {
+private fun EmptyClubStatsScreenPreview() {
+    AppPreview {
         EmptyClubStatsScreenComponent(
             onRetryClick = {},
         )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun ProClubStatsScreenPreview() {
+    AppPreview {
+        ProClubStatsScreenContent(
+            club = ClubStatsPreviewData.club,
+            state = ClubStatsViewState.empty().copy(stats = ClubStatsPreviewData.stats),
+            lineupState = previewLineupState(),
+            onEvent = {},
+            onLineupIntent = {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun ProClubStatsLoadingPreview() {
+    AppPreview {
+        ProClubStatsScreenContent(
+            club = ClubStatsPreviewData.club,
+            state = ClubStatsViewState.empty().copy(isLoading = true),
+            lineupState = LineupState.empty(),
+            onEvent = {},
+            onLineupIntent = {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun ProClubStatsErrorPreview() {
+    AppPreview {
+        ProClubStatsScreenContent(
+            club = ClubStatsPreviewData.club,
+            state = ClubStatsViewState.empty().copy(errorMessage = "Die Verbindung zum Server ist momentan nicht verfuegbar."),
+            lineupState = LineupState.empty(),
+            onEvent = {},
+            onLineupIntent = {},
+        )
+    }
+}
+
+private val previewPlayerStats = LineupPlayerStatsDialogUi(
+    playerName = "Alex",
+    averageRating = 8.4,
+    trend = PlayerTrendDirection.UP,
+    goals = 18,
+    assists = 8,
+    passSuccessRate = 87,
+    isLoading = false,
+    errorMessage = null,
+)
+
+@ScreenPreviews
+@Composable
+private fun LineupPlayerStatsDialogPreview() {
+    AppPreview { LineupPlayerStatsDialog(previewPlayerStats, onDismiss = {}) }
+}
+
+@ComponentPreviews
+@Composable
+private fun PlayerRatingSummaryPreview() {
+    AppPreview {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            PlayerRatingSummary(previewPlayerStats)
+            PlayerRatingSummary(previewPlayerStats.copy(averageRating = 6.2, trend = PlayerTrendDirection.DOWN))
+            PlayerRatingSummary(previewPlayerStats.copy(averageRating = null, trend = null))
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun TopPerformerSectionPreview() {
+    AppPreview {
+        Column {
+            TopPerformerSection(
+                cards = buildTopPerformerItems(ClubStatsPreviewData.stats, ClubTopPerformerFilter.SCORER),
+                selectedFilter = ClubTopPerformerFilter.SCORER,
+                onFilterChange = {},
+                emptyLabel = stringResource(Res.string.player_ratings_no_data),
+            )
+        }
     }
 }

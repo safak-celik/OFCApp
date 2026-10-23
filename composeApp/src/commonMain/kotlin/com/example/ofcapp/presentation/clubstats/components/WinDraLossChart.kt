@@ -23,6 +23,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.presentation.clubstats.computePieChartData
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_chart_empty
 import ofcapp.composeapp.generated.resources.club_stats_stat_draws
@@ -101,4 +103,16 @@ private fun StatsLegendItem(
         )
         Text(text = count.toString(), style = MaterialTheme.typography.labelMedium)
     }
+}
+
+@ComponentPreviews
+@Composable
+private fun WinDrawLossChartPreview() {
+    AppPreview { WinDrawLossPieChart(wins = 15, draws = 4, losses = 5) }
+}
+
+@ComponentPreviews
+@Composable
+private fun WinDrawLossChartEmptyPreview() {
+    AppPreview { WinDrawLossPieChart(wins = 0, draws = 0, losses = 0) }
 }

@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppStateHeader
@@ -23,6 +21,10 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
+import com.example.ofcapp.firebase.PollViewState
+import com.example.ofcapp.presentation.previewPollState
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_loading_check_host
 import ofcapp.composeapp.generated.resources.common_loading_check_vote_status
@@ -66,6 +68,11 @@ fun PollScreen(
         }
     }
 
+    PollScreenContent(state)
+}
+
+@Composable
+private fun PollScreenContent(state: PollViewState) {
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
@@ -107,15 +114,28 @@ fun PollScreen(
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
-private fun PollVoteSubmittedWaitingScreenPreView() {
-    Surface {
-        PollVoteSubmittedWaitingScreen(
-            isHostUser = true,
-            isVotingActive = true,
-            onCancelVoting = {},
-            onNavigationToSummaryClick = {},
+private fun PollScreenPreview() {
+    AppPreview { PollScreenContent(previewPollState()) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PollScreenLoadingPreview() {
+    AppPreview { PollScreenContent(previewPollState().copy(isHostStatusResolved = false)) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PollScreenNotEligiblePreview() {
+    val state = previewPollState()
+    AppPreview {
+        PollScreenContent(
+            state.copy(
+                selectedParticipants = listOf("Sam", "Jordan"),
+                votingStatus = state.votingStatus.copy(isVotingActive = true),
+            ),
         )
     }
 }

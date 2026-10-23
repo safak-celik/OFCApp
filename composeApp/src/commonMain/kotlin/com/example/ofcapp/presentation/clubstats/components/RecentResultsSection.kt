@@ -17,18 +17,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.MatchResult
 import com.example.ofcapp.presentation.clubstats.resultIcon
 import com.example.ofcapp.presentation.clubstats.toMatchResult
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.formatLocalDateTime
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_loading
 import ofcapp.composeapp.generated.resources.club_stats_match_time_unavailable
@@ -44,7 +46,6 @@ import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.common_retry
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Instant
 
 @Composable
 fun RecentResultsSection(
@@ -165,26 +166,32 @@ private fun ProClubMatchType.labelRes(): StringResource = when (this) {
     ProClubMatchType.FRIENDLIES -> Res.string.club_stats_match_type_friendlies
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun RecentResultsSectionLoadingPreview() {
-    ClubListSkeleton(stringResource(Res.string.club_stats_loading))
+    AppPreview { ClubListSkeleton(stringResource(Res.string.club_stats_loading)) }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun RecentResultsSectionPreview() {
-    RecentResultsSection(
-        results = listOf(
-            ClubMatchResult("1", "100", "Example United", 3, 1, Instant.parse("2026-10-23T19:15:00Z")),
-            ClubMatchResult("2", "200", "FC International All Stars", 2, 2, Instant.parse("2026-10-22T20:30:00Z")),
-            ClubMatchResult("3", "300", null, 0, 1, null),
-        ),
-        selectedMatchType = ProClubMatchType.LEAGUE,
-        isLoadingResults = false,
-        onMatchTypeChange = {},
-        onRetry = {},
-    )
+    AppPreview {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            RecentResultsSection(
+                results = ClubStatsPreviewData.stats.recentResults,
+                selectedMatchType = ProClubMatchType.LEAGUE,
+                isLoadingResults = false,
+                onMatchTypeChange = {},
+                onRetry = {},
+            )
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun RecentResultsEmptyPreview() {
+    AppPreview { EmptyLastResultComponent(onRetry = {}) }
 }
 
 private fun MatchResult.defaultResultColor(): Color = when (this) {

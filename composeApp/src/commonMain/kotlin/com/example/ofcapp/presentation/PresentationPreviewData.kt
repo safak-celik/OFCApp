@@ -1,0 +1,40 @@
+package com.example.ofcapp.presentation
+
+import com.example.ofcapp.firebase.PollViewState
+import com.example.ofcapp.firebase.PotdViewState
+import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
+import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
+
+internal fun previewPollState() = PollViewState(
+    currentPlayerName = "Alex",
+    availableParticipants = listOf("Alex", "Sam", "Jordan"),
+    selectedParticipants = listOf("Alex", "Sam"),
+    isCurrentUserHost = true,
+    isHostStatusResolved = true,
+)
+
+internal fun previewPotdState() = PotdViewState(
+    currentPlayerName = "Alex",
+    availableParticipants = listOf("Alex", "Sam", "Jordan"),
+    selectedParticipants = listOf("Alex", "Sam", "Jordan"),
+    voteCandidates = listOf("Sam", "Jordan"),
+    selectedCandidate = "Sam",
+    isVotingActive = true,
+    isVoteStatusResolved = true,
+    isHostStatusResolved = true,
+    isCurrentUserHost = true,
+    timeLeftSeconds = 90,
+)
+
+internal fun previewRatingEntries() = listOf(8.0, 7.5, 9.0, 8.5, 8.0).mapIndexed { index, average ->
+    PlayerRatingEntryUi(
+        pollId = "preview-$index",
+        createdAtLabel = "${20 - index * 2}.10.2026",
+        ratingLabel = average.toString(),
+        showDividerBelow = index < 4,
+        ratings = listOf(IndividualRatingUi(8, true), IndividualRatingUi(9, true), IndividualRatingUi(1, false)),
+        average = average,
+        isValid = true,
+        invalidReason = null,
+    )
+}

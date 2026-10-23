@@ -1,0 +1,22 @@
+package com.example.ofcapp.presentation.lineup
+
+internal fun previewLineupState(): LineupState {
+    val formation = LineupFormation.F_4_2_3_1
+    val players =
+        formation.fieldPositions.mapIndexed { index, position ->
+            LineupPlayer(
+                id = "preview-player-$index",
+                name = listOf("Alex", "Sam", "Jordan", "Taylor", "Casey", "Morgan", "Jamie", "Robin", "Charlie", "Drew", "Riley")[index],
+                position = position.positionId.label,
+            )
+        }
+    return LineupState.empty().copy(
+        availablePlayers = players,
+        selectedFormation = formation,
+        fieldPositions = formation.fieldPositions.mapIndexed { index, position -> position.positionId to players[index] }.toMap(),
+        currentPlayerName = "Alex",
+        isLoading = false,
+        isHost = true,
+        isEditable = true,
+    )
+}

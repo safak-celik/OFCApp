@@ -33,8 +33,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -215,22 +216,14 @@ internal fun BasicButton(
     )
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun BasicButtonEnabledPreview() {
-    BasicButton(
-        text = "Weiter",
-        enabled = true,
-        onClick = {},
-    )
+    AppPreview { BasicButton(text = "Weiter", enabled = true, onClick = {}) }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun BasicButtonDisabledPreview() {
-    BasicButton(
-        text = "Weiter",
-        enabled = false,
-        onClick = {},
-    )
+    AppPreview { BasicButton(text = "Weiter", enabled = false, onClick = {}) }
 }

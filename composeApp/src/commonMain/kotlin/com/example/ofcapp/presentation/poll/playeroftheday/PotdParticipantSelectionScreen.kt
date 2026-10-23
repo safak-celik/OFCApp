@@ -29,7 +29,11 @@ import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
+import com.example.ofcapp.firebase.PotdViewState
+import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_all
 import ofcapp.composeapp.generated.resources.common_none
@@ -45,11 +49,6 @@ fun PotdParticipantSelectionScreen(
     viewModel: PotdViewModel,
 ) {
     val state = viewModel.state
-    val sortedAvailableParticipants = remember(state.availableParticipants) { state.availableParticipants.sortedBy { it.lowercase() } }
-    val isStartLoading =
-        state.actionState is PotdActionState.Loading &&
-            state.actionState.action == PotdAction.START_POTD
-    val selectedParticipantsSet = remember(state.selectedParticipants) { state.selectedParticipants.toSet() }
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -70,9 +69,22 @@ fun PotdParticipantSelectionScreen(
         }
     }
 
+    PotdParticipantSelectionScreenContent(state, viewModel::onEvent)
+}
+
+@Composable
+private fun PotdParticipantSelectionScreenContent(
+    state: PotdViewState,
+    onEvent: (PotdEvent) -> Unit,
+) {
+    val sortedAvailableParticipants = remember(state.availableParticipants) { state.availableParticipants.sortedBy { it.lowercase() } }
+    val isStartLoading = state.actionState is PotdActionState.Loading && state.actionState.action == PotdAction.START_POTD
+    val selectedParticipantsSet = remember(state.selectedParticipants) { state.selectedParticipants.toSet() }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+        contentPadding =
+        PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
             .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
@@ -103,13 +115,14 @@ fun PotdParticipantSelectionScreen(
                 ) {
                     SelectableButton(
                         text = stringResource(Res.string.common_all),
-                        isSelected = state.selectedParticipants.size == state.availableParticipants.size && state.availableParticipants.isNotEmpty(),
-                        onSelected = { viewModel.onEvent(PotdEvent.SelectAllParticipants) },
+                        isSelected =
+                        state.selectedParticipants.size == state.availableParticipants.size && state.availableParticipants.isNotEmpty(),
+                        onSelected = { onEvent(PotdEvent.SelectAllParticipants) },
                     )
                     SelectableButton(
                         text = stringResource(Res.string.common_none),
                         isSelected = state.selectedParticipants.isEmpty(),
-                        onSelected = { viewModel.onEvent(PotdEvent.ClearParticipantSelection) },
+                        onSelected = { onEvent(PotdEvent.ClearParticipantSelection) },
                     )
                 }
             }
@@ -122,7 +135,7 @@ fun PotdParticipantSelectionScreen(
             PlayerSelectionCard(
                 playerName = playerName,
                 isSelected = playerName in selectedParticipantsSet,
-                onClick = { viewModel.onEvent(PotdEvent.ToggleParticipantSelection(playerName)) },
+                onClick = { onEvent(PotdEvent.ToggleParticipantSelection(playerName)) },
             )
         }
         item {
@@ -136,10 +149,27 @@ fun PotdParticipantSelectionScreen(
                 } else {
                     stringResource(Res.string.potd_start_button)
                 },
-                onClick = { viewModel.onEvent(PotdEvent.StartPotdAsHost) },
+                onClick = { onEvent(PotdEvent.StartPotdAsHost) },
                 enabled = !isStartLoading && state.selectedParticipants.size >= 2,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun PotdParticipantSelectionScreenPreview() {
+    AppPreview { PotdParticipantSelectionScreenContent(previewPotdState(), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PotdParticipantSelectionLoadingPreview() {
+    AppPreview {
+        PotdParticipantSelectionScreenContent(
+            previewPotdState().copy(actionState = PotdActionState.Loading(PotdAction.START_POTD)),
+            {},
+        )
     }
 }

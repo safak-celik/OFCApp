@@ -32,10 +32,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.onboarding_1_0
@@ -71,7 +73,8 @@ private fun rememberTourPages(): List<TourPageData> = listOf(
     TourPageData(
         title = stringResource(Res.string.onboarding_page1_title),
         description = stringResource(Res.string.onboarding_page1_description),
-        images = listOf(
+        images =
+        listOf(
             Res.drawable.onboarding_1_0,
             Res.drawable.onboarding_1_1,
         ),
@@ -80,7 +83,8 @@ private fun rememberTourPages(): List<TourPageData> = listOf(
     TourPageData(
         title = stringResource(Res.string.onboarding_page2_title),
         description = stringResource(Res.string.onboarding_page2_description),
-        images = listOf(
+        images =
+        listOf(
             Res.drawable.onboarding_2_0,
             Res.drawable.onboarding_2_1,
         ),
@@ -89,7 +93,8 @@ private fun rememberTourPages(): List<TourPageData> = listOf(
     TourPageData(
         title = stringResource(Res.string.onboarding_page3_title),
         description = stringResource(Res.string.onboarding_page3_description),
-        images = listOf(
+        images =
+        listOf(
             Res.drawable.onboarding_3_0,
             Res.drawable.onboarding_3_1,
             Res.drawable.onboarding_3_2,
@@ -116,14 +121,16 @@ fun AppTourScreen(onFinishTour: () -> Unit) {
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
                     .weight(1f),
             ) { pageIndex ->
@@ -190,7 +197,8 @@ private fun TourPageContent(
         // Screenshot-Bereich – nimmt den meisten verfügbaren Platz ein
         TourPageImages(
             images = page.images,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .weight(0.75f)
                 .fillMaxWidth(),
         )
@@ -238,7 +246,8 @@ fun TourPageImages(
                         painter = painterResource(imageRes),
                         contentDescription = null,
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier
+                        modifier =
+                        Modifier
                             .weight(1f)
                             .fillMaxHeight()
                             .padding(DimensionsImplementation.spacing.spacing3XS),
@@ -255,7 +264,8 @@ fun TourPageImages(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Row(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .weight(1f)
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
@@ -266,7 +276,8 @@ fun TourPageImages(
                             painter = painterResource(imageRes),
                             contentDescription = null,
                             contentScale = ContentScale.Fit,
-                            modifier = Modifier
+                            modifier =
+                            Modifier
                                 .weight(1f)
                                 .fillMaxHeight(),
                         )
@@ -277,7 +288,8 @@ fun TourPageImages(
                     painter = painterResource(images[2]),
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .weight(1f)
                         .fillMaxWidth()
                         .padding(horizontal = DimensionsImplementation.spacing.spacingXXS),
@@ -310,7 +322,8 @@ fun PagerDotIndicator(
                 label = "PagerIndicatorColor",
             )
             Box(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .padding(horizontal = DimensionsImplementation.spacing.spacing3XS)
                     .width(width)
                     .height(8.dp)
@@ -322,8 +335,26 @@ fun PagerDotIndicator(
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 private fun AppTourScreenPreview() {
-    AppTourScreen(onFinishTour = {})
+    AppPreview { AppTourScreen(onFinishTour = {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun TourPageContentPreview() {
+    AppPreview { TourPageContent(rememberTourPages().last(), {}) }
+}
+
+@ComponentPreviews
+@Composable
+private fun PagerDotIndicatorPreview() {
+    AppPreview { PagerDotIndicator(rememberPagerState(initialPage = 1) { 4 }, 4) }
+}
+
+@ComponentPreviews
+@Composable
+private fun TourPageImagesPreview() {
+    AppPreview { TourPageImages(rememberTourPages().first().images) }
 }

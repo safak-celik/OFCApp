@@ -9,8 +9,14 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 internal fun <T> ClubStatsFilterChips(
@@ -34,5 +40,14 @@ internal fun <T> ClubStatsFilterChips(
                 ),
             )
         }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun ClubStatsFilterChipsPreview() {
+    AppPreview {
+        var selected by remember { mutableStateOf("Liga") }
+        ClubStatsFilterChips(listOf("Liga", "Playoffs", "Freundschaft"), selected, label = { it }, onSelected = { selected = it })
     }
 }

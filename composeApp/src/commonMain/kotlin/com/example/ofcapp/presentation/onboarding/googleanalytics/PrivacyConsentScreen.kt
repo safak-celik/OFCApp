@@ -23,12 +23,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.privacy_consent_accept
@@ -49,10 +50,11 @@ fun PrivacyConsentSheet(
     onAccept: () -> Unit,
     onDecline: () -> Unit,
 ) {
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
-        confirmValueChange = { it != SheetValue.Hidden },
-    )
+    val sheetState =
+        rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+            confirmValueChange = { it != SheetValue.Hidden },
+        )
     val scope = rememberCoroutineScope()
 
     fun dismissWith(action: () -> Unit) {
@@ -76,7 +78,8 @@ fun PrivacyConsentSheet(
             val maxSheetHeight = maxHeight * 0.8f
 
             Column(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
                     .heightIn(max = maxSheetHeight)
                     .background(sheetBackgroundColor)
@@ -159,11 +162,13 @@ fun PrivacyConsentSheet(
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 private fun PrivacyConsentSheetPreview() {
-    PrivacyConsentSheet(
-        onAccept = {},
-        onDecline = {},
-    )
+    AppPreview {
+        PrivacyConsentSheet(
+            onAccept = {},
+            onDecline = {},
+        )
+    }
 }

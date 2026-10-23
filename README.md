@@ -67,6 +67,20 @@ Theme contrast and compact-layout rendering coverage can be run with `./gradlew 
 To export the ten light/dark theme renders, set `UI_SCREENSHOTS_DIR` to a directory outside the repository
 and add `--rerun-tasks` when running the rendering test again.
 
+### Compose previews
+
+Screen and component previews live beside their composables in `commonMain`. Open the Kotlin file in
+Android Studio and switch to **Split** or **Design**. `@ScreenPreviews` supplies phone-sized light/dark
+variants; `@ComponentPreviews` supplies light/dark component variants. Populated demo states are
+included alongside relevant loading, empty and error states.
+
+All previews use `AppPreview` from `utils/preview/AppPreview.kt`, which applies the real app theme.
+Its `colorMode` parameter accepts Green, Blue, Orange, Cyber and Stealth; `darkTheme` can also be set
+explicitly. Demo data is fictional and deterministic. Stateful screens expose separate `*ScreenContent`
+composables: previews render those directly, without starting Koin, Firebase, network requests or
+local persistence. `ThemePalettePreview` compares all five color modes together in the preview
+panel. Keep analytics and data-loading effects in the runtime screen wrappers.
+
 ---
 
 ## 🔄 Firestore Daten-Migration (Otis Pro Clubs)

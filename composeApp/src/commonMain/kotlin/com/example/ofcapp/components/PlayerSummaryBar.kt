@@ -28,13 +28,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.cardContainerColor
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_votes_label
 import org.jetbrains.compose.resources.stringResource
@@ -49,7 +51,8 @@ fun PlayerSummaryBar(
     isHighlighted: Boolean = false,
     onClick: () -> Unit,
 ) {
-    var hasAnimatedOnce by rememberSaveable(summary.playerName) { mutableStateOf(false) }
+    val isPreview = LocalInspectionMode.current
+    var hasAnimatedOnce by rememberSaveable(summary.playerName) { mutableStateOf(isPreview) }
 
     val normalizedAverage =
         (summary.averageRating / MAX_RATING)
@@ -171,14 +174,14 @@ fun PlayerSummaryBar(
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 fun PlayerSummaryBarPreview() {
     val sampleSummary =
         PlayerSummary(
-            playerName = "Safak",
+            playerName = "Alex",
             averageRating = 7.3,
             ratingCount = 15,
         )
-    PlayerSummaryBar(summary = sampleSummary, isHighlighted = true, onClick = {}, place = 1)
+    AppPreview { PlayerSummaryBar(summary = sampleSummary, isHighlighted = true, onClick = {}, place = 1) }
 }

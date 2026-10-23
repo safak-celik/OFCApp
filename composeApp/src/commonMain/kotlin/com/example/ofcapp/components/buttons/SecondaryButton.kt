@@ -6,7 +6,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 fun SecondaryButton(
@@ -39,11 +40,14 @@ fun SecondaryButton(
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun SecondaryButtonPreview() {
-    SecondaryButton(
-        text = "Abbrechen",
-        onClick = {},
-    )
+    AppPreview { SecondaryButton(text = "Abbrechen", onClick = {}) }
+}
+
+@ComponentPreviews
+@Composable
+private fun SecondaryButtonDisabledPreview() {
+    AppPreview { SecondaryButton(text = "Abbrechen", enabled = false, onClick = {}) }
 }

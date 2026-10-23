@@ -14,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,10 +27,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -73,7 +73,8 @@ fun WheelNumberPicker(
     ) {
         // Optionale Hintergrund-Box für das ausgewählte Element in der Mitte
         Box(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
                 .height(itemHeight)
                 .background(
@@ -98,7 +99,8 @@ fun WheelNumberPicker(
                 }
 
                 Box(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .fillMaxWidth()
                         .height(itemHeight),
                     contentAlignment = Alignment.Center,
@@ -125,9 +127,10 @@ fun ScrollableTimePicker(
     onTimeChanged: (hour: Int, minute: Int) -> Unit,
 ) {
     // Einmalig die aktuelle Uhrzeit beim Mounten holen
-    val currentLocalTime = remember {
-        System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-    }
+    val currentLocalTime =
+        remember {
+            System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        }
 
     val resolvedInitialHour = (initialHour ?: currentLocalTime.hour).coerceIn(0, 23)
     val resolvedInitialMinute = (initialMinute ?: currentLocalTime.minute).coerceIn(0, 59).roundToNearestFive()
@@ -182,10 +185,10 @@ private fun Int.roundToNearestFive(): Int {
     return if (rounded == 60) 0 else rounded
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun WheelNumberPickerPreview() {
-    Surface {
+    AppPreview {
         WheelNumberPicker(
             items = (0..23).toList(),
             initialValue = 12,
@@ -194,10 +197,10 @@ private fun WheelNumberPickerPreview() {
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun ScrollableTimePickerPreview() {
-    Surface {
+    AppPreview {
         ScrollableTimePicker(
             initialHour = 20,
             initialMinute = 30,

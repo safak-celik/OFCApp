@@ -19,12 +19,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.potd.PotdWinner
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_potd_none
 import ofcapp.composeapp.generated.resources.summary_potd_title
@@ -33,8 +34,14 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PotdWinnerBanner(winner: PotdWinner?) {
     Surface(
-        modifier = Modifier.fillMaxWidth()
-            .border(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f), shape = RoundedCornerShape(16.dp)),
+        modifier =
+        Modifier
+            .fillMaxWidth()
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                shape = RoundedCornerShape(16.dp),
+            ),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
         color = AppColors.PrimaryColor.copy(alpha = 0.12f),
     ) {
@@ -72,14 +79,15 @@ fun PotdWinnerBanner(winner: PotdWinner?) {
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
-private fun PotdWinnerBannerPreview() {
-    val winner = PotdWinner(
-        playerName = "Test",
-        potdId = "123456",
-        voteCount = 10,
-        awardedAtMs = 220L,
-    )
+private fun PotdWinnerBannerPreview() = AppPreview {
+    val winner =
+        PotdWinner(
+            playerName = "Alex",
+            potdId = "123456",
+            voteCount = 10,
+            awardedAtMs = 1792454400000L,
+        )
     PotdWinnerBanner(winner = winner)
 }

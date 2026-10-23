@@ -17,12 +17,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
 import com.example.ofcapp.presentation.onboarding.TourPageImages
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import com.example.ofcapp.utils.rememberKoinGet
 import kotlinx.coroutines.launch
 
@@ -151,24 +152,40 @@ private fun NewFeaturePageContent(
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 private fun NewInTheAppScreenContentPreview() {
-    NewInTheAppScreenContent(
-        state = NewInTheAppViewState(
-            shouldShow = true,
-            currentVersion = "2.1.1",
-            pages = listOf(
-                NewFeaturePageUiModel(
-                    title = "Version 2.1.1 ist da! 🎉",
-                    description = "Performance- und UI-Verbesserungen für euer Team.",
-                ),
-                NewFeaturePageUiModel(
-                    title = "Bessere Navigation",
-                    description = "Wichtige Bereiche sind jetzt schneller erreichbar.",
+    AppPreview {
+        NewInTheAppScreenContent(
+            state =
+            NewInTheAppViewState(
+                shouldShow = true,
+                currentVersion = "2.1.1",
+                pages =
+                listOf(
+                    NewFeaturePageUiModel(
+                        title = "Version 2.1.1 ist da! 🎉",
+                        description = "Performance- und UI-Verbesserungen für euer Team.",
+                    ),
+                    NewFeaturePageUiModel(
+                        title = "Bessere Navigation",
+                        description = "Wichtige Bereiche sind jetzt schneller erreichbar.",
+                    ),
                 ),
             ),
-        ),
-        onDismiss = {},
-    )
+            onDismiss = {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun NewFeaturePagePreview() {
+    AppPreview {
+        NewFeaturePageContent(
+            page = NewFeaturePageUiModel("Teamkalender", "Plane gemeinsame Spieltage und sieh, wer dabei ist."),
+            buttonText = "Weiter",
+            onButtonClick = {},
+        )
+    }
 }

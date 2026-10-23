@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.components.AppCard
@@ -36,6 +35,8 @@ import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.formatOneDecimal
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_individual_votes
 import ofcapp.composeapp.generated.resources.player_ratings_match_average
@@ -157,9 +158,9 @@ fun PlayerMatchSummaryCard(
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
-private fun PreviewPlayerMatchSummaryCard() {
+private fun PreviewPlayerMatchSummaryCard() = AppPreview {
     PlayerMatchSummaryCard(
         matchDate = "12.09.2024",
         matchAverage = 7.5555,

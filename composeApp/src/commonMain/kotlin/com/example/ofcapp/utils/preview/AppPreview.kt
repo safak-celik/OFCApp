@@ -1,0 +1,67 @@
+package com.example.ofcapp.utils.preview
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
+import com.example.ofcapp.utils.AppTheme
+
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.ANNOTATION_CLASS)
+@Preview(name = "Light", widthDp = 390, heightDp = 844, uiMode = 0x10)
+@Preview(name = "Dark", widthDp = 390, heightDp = 844, uiMode = 0x20)
+internal annotation class ScreenPreviews
+
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.ANNOTATION_CLASS)
+@Preview(name = "Light", widthDp = 360, uiMode = 0x10)
+@Preview(name = "Dark", widthDp = 360, uiMode = 0x20)
+internal annotation class ComponentPreviews
+
+@Composable
+internal fun AppPreview(
+    modifier: Modifier = Modifier,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+    colorMode: ProfileThemeColorMode = ProfileThemeColorMode.GREEN,
+    content: @Composable () -> Unit,
+) {
+    AppTheme(themeColorMode = colorMode, darkTheme = darkTheme) {
+        CompositionLocalProvider(
+            LocalInspectionMode provides true,
+            LocalFloatingBottomBarInset provides 0.dp,
+        ) {
+            Surface(modifier = modifier, color = MaterialTheme.colorScheme.background) {
+                Box(Modifier.padding(16.dp)) { content() }
+            }
+        }
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun ThemePalettePreview() {
+    Column {
+        ProfileThemeColorMode.entries.forEach { colorMode ->
+            AppPreview(colorMode = colorMode) {
+                AppCard {
+                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(colorMode.name, style = MaterialTheme.typography.titleMedium)
+                        PrimaryButton(text = "Weiter", onClick = {})
+                    }
+                }
+            }
+        }
+    }
+}

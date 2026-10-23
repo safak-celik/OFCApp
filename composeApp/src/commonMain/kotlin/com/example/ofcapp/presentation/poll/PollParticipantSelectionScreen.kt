@@ -22,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.PlayerSelectionCard
@@ -33,7 +32,12 @@ import com.example.ofcapp.firebase.PollAction
 import com.example.ofcapp.firebase.PollActionState
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
+import com.example.ofcapp.firebase.PollViewState
+import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_all
 import ofcapp.composeapp.generated.resources.common_none
@@ -49,9 +53,6 @@ fun PollParticipantSelectionScreen(
     viewModel: PollViewModel,
 ) {
     val state = viewModel.state
-    val isStartLoading =
-        state.actionState is PollActionState.Loading &&
-            state.actionState.action == PollAction.START_POLL
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -71,6 +72,15 @@ fun PollParticipantSelectionScreen(
             else -> Unit
         }
     }
+    PollParticipantSelectionScreenContent(state, viewModel::onEvent)
+}
+
+@Composable
+private fun PollParticipantSelectionScreenContent(
+    state: PollViewState,
+    onEvent: (PollEvent) -> Unit,
+) {
+    val isStartLoading = state.actionState is PollActionState.Loading && state.actionState.action == PollAction.START_POLL
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS),
@@ -78,8 +88,9 @@ fun PollParticipantSelectionScreen(
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
         ) {
             ParticipantList(
-                viewModel = viewModel,
+                state = state,
                 isStartLoading = isStartLoading,
+                onEvent = onEvent,
             )
         }
     }
@@ -90,13 +101,23 @@ fun ParticipantList(
     viewModel: PollViewModel,
     isStartLoading: Boolean,
 ) {
-    val availableParticipants = remember(viewModel.state.availableParticipants) { viewModel.state.availableParticipants.sortedBy { it.lowercase() } }
-    val selectedParticipants = viewModel.state.selectedParticipants
+    ParticipantList(viewModel.state, isStartLoading, viewModel::onEvent)
+}
+
+@Composable
+private fun ParticipantList(
+    state: PollViewState,
+    isStartLoading: Boolean,
+    onEvent: (PollEvent) -> Unit,
+) {
+    val availableParticipants = remember(state.availableParticipants) { state.availableParticipants.sortedBy { it.lowercase() } }
+    val selectedParticipants = state.selectedParticipants
     val selectedParticipantsSet = remember(selectedParticipants) { selectedParticipants.toSet() }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+        contentPadding =
+        PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
             .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
@@ -118,8 +139,8 @@ fun ParticipantList(
                     text =
                     stringResource(
                         Res.string.poll_participant_selection_count,
-                        viewModel.state.selectedParticipants.size,
-                        viewModel.state.availableParticipants.size,
+                        state.selectedParticipants.size,
+                        state.availableParticipants.size,
                     ),
                     style = AppTextStyles.titleMediumSemiBold(),
                 )
@@ -129,14 +150,14 @@ fun ParticipantList(
                     SelectableButton(
                         text = stringResource(Res.string.common_all),
                         isSelected =
-                        viewModel.state.selectedParticipants.size == viewModel.state.availableParticipants.size &&
-                            viewModel.state.availableParticipants.isNotEmpty(),
-                        onSelected = { viewModel.onEvent(PollEvent.SelectAllParticipants) },
+                        state.selectedParticipants.size == state.availableParticipants.size &&
+                            state.availableParticipants.isNotEmpty(),
+                        onSelected = { onEvent(PollEvent.SelectAllParticipants) },
                     )
                     SelectableButton(
                         text = stringResource(Res.string.common_none),
-                        isSelected = viewModel.state.selectedParticipants.isEmpty(),
-                        onSelected = { viewModel.onEvent(PollEvent.ClearParticipantSelection) },
+                        isSelected = state.selectedParticipants.isEmpty(),
+                        onSelected = { onEvent(PollEvent.ClearParticipantSelection) },
                     )
                 }
             }
@@ -150,7 +171,7 @@ fun ParticipantList(
             ParticipantItemCard(
                 playerName = playerName,
                 isSelected = playerName in selectedParticipantsSet,
-                onToggle = { viewModel.onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
+                onToggle = { onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
             )
         }
         item {
@@ -164,8 +185,8 @@ fun ParticipantList(
                 } else {
                     stringResource(Res.string.poll_start_button)
                 },
-                onClick = { viewModel.onEvent(PollEvent.StartPollAsHost) },
-                enabled = !isStartLoading && viewModel.state.selectedParticipants.isNotEmpty(),
+                onClick = { onEvent(PollEvent.StartPollAsHost) },
+                enabled = !isStartLoading && state.selectedParticipants.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -185,22 +206,38 @@ fun ParticipantItemCard(
     )
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun ParticipantItemCardSelectedPreview() {
-    ParticipantItemCard(
-        playerName = "Safak",
-        isSelected = true,
-        onToggle = {},
-    )
+    AppPreview {
+        ParticipantItemCard(
+            playerName = "Alex",
+            isSelected = true,
+            onToggle = {},
+        )
+    }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun ParticipantItemCardUnselectedPreview() {
-    ParticipantItemCard(
-        playerName = "Ahmet",
-        isSelected = false,
-        onToggle = {},
-    )
+    AppPreview {
+        ParticipantItemCard(
+            playerName = "Sam",
+            isSelected = false,
+            onToggle = {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun PollParticipantSelectionScreenPreview() {
+    AppPreview { PollParticipantSelectionScreenContent(previewPollState(), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PollParticipantSelectionEmptyPreview() {
+    AppPreview { PollParticipantSelectionScreenContent(previewPollState().copy(selectedParticipants = emptyList()), {}) }
 }

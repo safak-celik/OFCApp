@@ -16,12 +16,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.poll_submit_success_title
 import ofcapp.composeapp.generated.resources.poll_submit_wait_button_cancel_voting
@@ -47,7 +48,8 @@ fun PollVoteSubmittedWaitingScreen(
     Column(
         modifier =
         Modifier
-            .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
+            .fillMaxSize()
+            .padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
@@ -77,24 +79,28 @@ fun PollVoteSubmittedWaitingScreen(
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 fun PollVoteSubmittedWaitingHostPreview() {
-    PollVoteSubmittedWaitingScreen(
-        isVotingActive = true,
-        isHostUser = true,
-        onCancelVoting = {},
-        onNavigationToSummaryClick = {},
-    )
+    AppPreview {
+        PollVoteSubmittedWaitingScreen(
+            isVotingActive = true,
+            isHostUser = true,
+            onCancelVoting = {},
+            onNavigationToSummaryClick = {},
+        )
+    }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 fun PollVoteSubmittedWaitingPlayerPreview() {
-    PollVoteSubmittedWaitingScreen(
-        isVotingActive = true,
-        isHostUser = false,
-        onCancelVoting = {},
-        onNavigationToSummaryClick = {},
-    )
+    AppPreview {
+        PollVoteSubmittedWaitingScreen(
+            isVotingActive = true,
+            isHostUser = false,
+            onCancelVoting = {},
+            onNavigationToSummaryClick = {},
+        )
+    }
 }

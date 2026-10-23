@@ -3,6 +3,7 @@ package com.example.ofcapp.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.utils.cardContainerColor
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 fun PlayerSelectionCard(
@@ -68,6 +71,18 @@ fun PlayerSelectionCard(
             } else {
                 Checkbox(checked = isSelected, onCheckedChange = null)
             }
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun PlayerSelectionCardPreview() {
+    AppPreview {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            PlayerSelectionCard("Alex", isSelected = true, onClick = {})
+            PlayerSelectionCard("Sam", isSelected = false, onClick = {})
+            PlayerSelectionCard("Jordan", isSelected = true, onClick = {}, singleSelection = true)
         }
     }
 }

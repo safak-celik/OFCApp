@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
@@ -28,7 +27,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
@@ -36,7 +36,11 @@ import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.domain.model.poll.PlayerSummary
+import com.example.ofcapp.domain.model.potd.PotdWinner
 import com.example.ofcapp.presentation.summary.components.PotdWinnerBanner
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_empty_desc
 import ofcapp.composeapp.generated.resources.summary_empty_title
@@ -53,24 +57,44 @@ fun SummaryScreen(
     TrackScreenView(AnalyticsScreen.SUMMARY)
 
     val state = viewModel.state
-    val pullToRefreshState = rememberPullToRefreshState()
-    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
-
-    // Pull-to-Refresh-Spinner nur zeigen, wenn bereits Daten vorhanden sind (Refresh)
-    // Beim initialen Laden (keine Daten) zeigt der Screen-eigene Spinner
-    val isRefreshing = state.isLoading && state.summaryEntries.isNotEmpty()
-
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let {
             viewModel.onEvent(SummaryScreenEvent.ConsumeErrorMessage)
         }
     }
 
+    SummaryScreenContent(state, currentPlayerName, onNavigateToPlayerDetails) {
+        viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen)
+    }
+}
+
+internal fun summaryColumnCount(availableWidth: Dp): Int = when {
+    availableWidth >= 1080.dp -> 3
+    availableWidth >= 720.dp -> 2
+    else -> 1
+}
+
+internal fun isSummaryCurrentPlayer(
+    playerName: String,
+    currentPlayerName: String,
+): Boolean = playerName.equals(currentPlayerName, ignoreCase = true)
+
+@Composable
+private fun SummaryScreenContent(
+    state: SummaryViewState,
+    currentPlayerName: String,
+    onNavigateToPlayerDetails: (String) -> Unit,
+    onRefresh: () -> Unit,
+) {
+    val pullToRefreshState = rememberPullToRefreshState()
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
+    val isRefreshing = state.isLoading && state.summaryEntries.isNotEmpty()
+
     Box(modifier = Modifier.fillMaxSize()) {
         PullToRefreshBox(
             state = pullToRefreshState,
             isRefreshing = isRefreshing,
-            onRefresh = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
+            onRefresh = onRefresh,
             modifier = Modifier.fillMaxSize(),
         ) {
             Column(
@@ -94,12 +118,13 @@ fun SummaryScreen(
 
                     else -> {
                         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                            val desktopColumnCount = viewModel.calculateDesktopColumnCount(maxWidth)
+                            val desktopColumnCount = summaryColumnCount(maxWidth)
 
                             LazyColumn(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
+                                contentPadding =
+                                PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
                                     .withAdditionalBottomPadding(floatingBottomBarInset),
                                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                             ) {
@@ -130,7 +155,7 @@ fun SummaryScreen(
                                                 Box(modifier = Modifier.weight(1f)) {
                                                     PlayerSummaryBar(
                                                         summary = summaryEntry,
-                                                        isHighlighted = viewModel.isCurrentPlayer(summaryEntry.playerName, currentPlayerName),
+                                                        isHighlighted = isSummaryCurrentPlayer(summaryEntry.playerName, currentPlayerName),
                                                         onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) },
                                                         place = absoluteIndex + 1,
                                                     )
@@ -149,7 +174,7 @@ fun SummaryScreen(
                                     ) { index, summaryEntry ->
                                         PlayerSummaryBar(
                                             summary = summaryEntry,
-                                            isHighlighted = viewModel.isCurrentPlayer(summaryEntry.playerName, currentPlayerName),
+                                            isHighlighted = isSummaryCurrentPlayer(summaryEntry.playerName, currentPlayerName),
                                             onClick = { onNavigateToPlayerDetails(summaryEntry.playerName) },
                                             place = index + 1,
                                         )
@@ -179,9 +204,36 @@ fun EmptySummaryScreenComponent() {
 }
 
 @Composable
-@Preview
+@ScreenPreviews
 fun EmptySummaryScreenComponentPreview() {
-    Surface {
+    AppPreview {
         EmptySummaryScreenComponent()
     }
+}
+
+@ScreenPreviews
+@Composable
+private fun SummaryScreenPreview() {
+    AppPreview {
+        SummaryScreenContent(
+            SummaryViewState.empty().copy(
+                summaryEntries =
+                listOf(
+                    PlayerSummary("Alex", ratingCount = 24, averageRating = 8.7),
+                    PlayerSummary("Sam", ratingCount = 18, averageRating = 8.2),
+                    PlayerSummary("Jordan", ratingCount = 21, averageRating = 7.9),
+                ),
+                currentPotdWinner = PotdWinner("Alex", "preview", 5, 1792454400000L),
+            ),
+            "Alex",
+            {},
+            {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun SummaryLoadingPreview() {
+    AppPreview { SummaryScreenContent(SummaryViewState.empty().copy(isLoading = true), "Alex", {}, {}) }
 }

@@ -17,10 +17,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -92,16 +93,13 @@ fun BottomSheet(
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 fun BottomSheetPreview() {
-    BottomSheet(
-        onDismissRequest = {},
-        content = {
-            PrimaryButton(
-                text = "Aktion",
-                onClick = {},
-            )
-        },
-    )
+    AppPreview {
+        BottomSheet(
+            onDismissRequest = {},
+            content = { PrimaryButton(text = "Aktion", onClick = {}) },
+        )
+    }
 }

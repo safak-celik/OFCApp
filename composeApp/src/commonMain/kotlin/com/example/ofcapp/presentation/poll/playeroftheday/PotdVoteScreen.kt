@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.PlayerSelectionCard
@@ -26,6 +25,11 @@ import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
+import com.example.ofcapp.firebase.PotdViewState
+import com.example.ofcapp.presentation.previewPotdState
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.potd_vote_submit_button
 import ofcapp.composeapp.generated.resources.potd_vote_submit_loading
@@ -37,15 +41,6 @@ fun PotdVoteScreen(
     viewModel: PotdViewModel,
 ) {
     val state = viewModel.state
-    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
-    val selectedCandidate = state.selectedCandidate
-
-    val isSubmitLoading =
-        state.actionState is PotdActionState.Loading &&
-            state.actionState.action == PotdAction.SUBMIT_VOTE
-    val isEndLoading =
-        state.actionState is PotdActionState.Loading &&
-            state.actionState.action == PotdAction.END_POTD
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -85,6 +80,19 @@ fun PotdVoteScreen(
         }
     }
 
+    PotdVoteScreenContent(state, viewModel::onEvent)
+}
+
+@Composable
+private fun PotdVoteScreenContent(
+    state: PotdViewState,
+    onEvent: (PotdEvent) -> Unit,
+) {
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
+    val selectedCandidate = state.selectedCandidate
+    val isSubmitLoading = state.actionState is PotdActionState.Loading && state.actionState.action == PotdAction.SUBMIT_VOTE
+    val isEndLoading = state.actionState is PotdActionState.Loading && state.actionState.action == PotdAction.END_POTD
+
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
@@ -96,7 +104,8 @@ fun PotdVoteScreen(
         ) {
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingXXS)
+                contentPadding =
+                PaddingValues(vertical = DimensionsImplementation.spacing.spacingXXS)
                     .withAdditionalBottomPadding(floatingBottomBarInset),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             ) {
@@ -108,7 +117,7 @@ fun PotdVoteScreen(
                     PotdVoteCandidateItem(
                         candidate = candidate,
                         isSelected = selectedCandidate == candidate,
-                        onSelect = { viewModel.onEvent(PotdEvent.SelectCandidate(candidate)) },
+                        onSelect = { onEvent(PotdEvent.SelectCandidate(candidate)) },
                     )
                 }
                 item {
@@ -127,7 +136,7 @@ fun PotdVoteScreen(
                         } else {
                             stringResource(Res.string.potd_vote_submit_button)
                         },
-                        onClick = { viewModel.onEvent(PotdEvent.SubmitVote) },
+                        onClick = { onEvent(PotdEvent.SubmitVote) },
                         enabled = !isSubmitLoading && !isEndLoading && state.canSubmitVote,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -151,22 +160,38 @@ private fun PotdVoteCandidateItem(
     )
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun PotdVoteCandidateItemSelectedPreview() {
-    PotdVoteCandidateItem(
-        candidate = "Safak",
-        isSelected = true,
-        onSelect = {},
-    )
+    AppPreview {
+        PotdVoteCandidateItem(
+            candidate = "Alex",
+            isSelected = true,
+            onSelect = {},
+        )
+    }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun PotdVoteCandidateItemUnselectedPreview() {
-    PotdVoteCandidateItem(
-        candidate = "Ahmet",
-        isSelected = false,
-        onSelect = {},
-    )
+    AppPreview {
+        PotdVoteCandidateItem(
+            candidate = "Sam",
+            isSelected = false,
+            onSelect = {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun PotdVoteScreenPreview() {
+    AppPreview { PotdVoteScreenContent(previewPotdState(), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PotdVoteSubmittingPreview() {
+    AppPreview { PotdVoteScreenContent(previewPotdState().copy(actionState = PotdActionState.Loading(PotdAction.SUBMIT_VOTE)), {}) }
 }

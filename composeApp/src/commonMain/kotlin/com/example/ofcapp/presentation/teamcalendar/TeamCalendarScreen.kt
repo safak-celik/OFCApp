@@ -54,7 +54,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
@@ -70,7 +69,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsParamKey
@@ -84,6 +82,9 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.teamcalendar.components.ScrollableTimePicker
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
@@ -137,16 +138,79 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     TrackScreenView(AnalyticsScreen.TEAM_CALENDAR)
 
     val state = viewModel.state
+    val snackbarHostState = remember { SnackbarHostState() }
+    val today =
+        remember {
+            Clock.System
+                .now()
+                .toLocalDateTime(TimeZone.currentSystemDefault())
+                .date
+        }
+
+    LaunchedEffect(state.errorMessage) {
+        val msg = state.errorMessage ?: return@LaunchedEffect
+        snackbarHostState.showSnackbar(msg)
+        viewModel.onEvent(TeamCalendarScreenEvent.ConsumeError)
+    }
+
+    TeamCalendarScreenContent(
+        state = state,
+        today = today,
+        snackbarHostState = snackbarHostState,
+        onMonthNavigated = { direction ->
+            AnalyticsManager.logEvent(
+                eventName = TeamCalendarAnalyticsEvent.MONTH_NAVIGATED,
+                params = mapOf(AnalyticsParamKey.DIRECTION to direction),
+            )
+        },
+        onEvent = { event ->
+            when (event) {
+                TeamCalendarScreenEvent.OpenCreateEventDialog ->
+                    AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.CREATE_DIALOG_OPENED)
+                is TeamCalendarScreenEvent.SelectDate ->
+                    AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.DATE_SELECTED)
+                is TeamCalendarScreenEvent.ToggleLike ->
+                    AnalyticsManager.logEvent(
+                        TeamCalendarAnalyticsEvent.REACTION_TOGGLED,
+                        mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.LIKE),
+                    )
+                is TeamCalendarScreenEvent.ToggleDislike ->
+                    AnalyticsManager.logEvent(
+                        TeamCalendarAnalyticsEvent.REACTION_TOGGLED,
+                        mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.DISLIKE),
+                    )
+                is TeamCalendarScreenEvent.DeleteEvent ->
+                    AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DELETED)
+                is TeamCalendarScreenEvent.ShowParticipants ->
+                    AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.PARTICIPANTS_DIALOG_OPENED)
+                TeamCalendarScreenEvent.CreateEventForSelectedDate ->
+                    AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_CREATE_CONFIRMED)
+                else -> Unit
+            }
+            viewModel.onEvent(event)
+        },
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TeamCalendarScreenContent(
+    state: TeamCalendarScreenViewState,
+    today: LocalDate,
+    onEvent: (TeamCalendarScreenEvent) -> Unit,
+    onMonthNavigated: (String) -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+) {
     val isCreateEnabled = state.isCurrentUserHost && state.selectedDate != null
     val spacing = DimensionsImplementation.spacing
-    val today = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date }
-    val maxSelectableDate = remember(today) {
-        today
-            .atStartOfDayIn(TimeZone.UTC)
-            .plus(DatePeriod(months = 6), TimeZone.UTC)
-            .toLocalDateTime(TimeZone.UTC)
-            .date
-    }
+    val maxSelectableDate =
+        remember(today) {
+            today
+                .atStartOfDayIn(TimeZone.UTC)
+                .plus(DatePeriod(months = 6), TimeZone.UTC)
+                .toLocalDateTime(TimeZone.UTC)
+                .date
+        }
     val minMonthStart = remember(today) { LocalDate(today.year, today.month, 1) }
     val maxMonthStart = remember(maxSelectableDate) { LocalDate(maxSelectableDate.year, maxSelectableDate.month, 1) }
     var visibleMonthStart by remember {
@@ -155,25 +219,18 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
 
     val currentUserId = state.currentUserId.orEmpty()
     val eventDates = remember(state.allEvents) { state.allEvents.map { it.date }.toSet() }
-    val fullyReactedEventDates = remember(state.allEvents, currentUserId) {
-        state.allEvents
-            .groupBy { it.date }
-            .mapNotNull { (date, eventsOnDate) ->
-                val hasReactedToAllEvents = eventsOnDate.all { event ->
-                    event.likes.any { it.userId == currentUserId } || event.dislikes.any { it.userId == currentUserId }
-                }
-                if (hasReactedToAllEvents) date else null
-            }
-            .toSet()
-    }
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    LaunchedEffect(state.errorMessage) {
-        val msg = state.errorMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(msg)
-        viewModel.onEvent(TeamCalendarScreenEvent.ConsumeError)
-    }
-
+    val fullyReactedEventDates =
+        remember(state.allEvents, currentUserId) {
+            state.allEvents
+                .groupBy { it.date }
+                .mapNotNull { (date, eventsOnDate) ->
+                    val hasReactedToAllEvents =
+                        eventsOnDate.all { event ->
+                            event.likes.any { it.userId == currentUserId } || event.dislikes.any { it.userId == currentUserId }
+                        }
+                    if (hasReactedToAllEvents) date else null
+                }.toSet()
+        }
     Scaffold(
         containerColor = Color.Transparent,
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -181,11 +238,10 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
             if (isCreateEnabled) {
                 FloatingActionButton(
                     shape = CircleShape,
-                    modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current - 32.dp),
+                    modifier = Modifier.padding(bottom = (LocalFloatingBottomBarInset.current - 32.dp).coerceAtLeast(0.dp)),
                     onClick = {
                         if (isCreateEnabled) {
-                            AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.CREATE_DIALOG_OPENED)
-                            viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventDialog)
+                            onEvent(TeamCalendarScreenEvent.OpenCreateEventDialog)
                         }
                     },
                     containerColor = AppColors.PrimaryColor,
@@ -197,7 +253,8 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
         },
     ) {
         LazyColumn(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(bottom = LocalFloatingBottomBarInset.current),
             contentPadding = PaddingValues(spacing.spacingS),
@@ -209,17 +266,11 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                     canGoPrevious = visibleMonthStart > minMonthStart,
                     canGoNext = visibleMonthStart < maxMonthStart,
                     onPrevious = {
-                        AnalyticsManager.logEvent(
-                            eventName = TeamCalendarAnalyticsEvent.MONTH_NAVIGATED,
-                            params = mapOf(AnalyticsParamKey.DIRECTION to AnalyticsParamValue.PREVIOUS),
-                        )
+                        onMonthNavigated(AnalyticsParamValue.PREVIOUS)
                         visibleMonthStart = shiftMonth(visibleMonthStart, -1)
                     },
                     onNext = {
-                        AnalyticsManager.logEvent(
-                            eventName = TeamCalendarAnalyticsEvent.MONTH_NAVIGATED,
-                            params = mapOf(AnalyticsParamKey.DIRECTION to AnalyticsParamValue.NEXT),
-                        )
+                        onMonthNavigated(AnalyticsParamValue.NEXT)
                         visibleMonthStart = shiftMonth(visibleMonthStart, 1)
                     },
                 )
@@ -237,30 +288,19 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                     today = today,
                     maxSelectableDate = maxSelectableDate,
                     onDateSelected = { date ->
-                        AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.DATE_SELECTED)
-                        viewModel.onEvent(TeamCalendarScreenEvent.SelectDate(date))
+                        onEvent(TeamCalendarScreenEvent.SelectDate(date))
                     },
                     onLikeClick = { eventId ->
-                        AnalyticsManager.logEvent(
-                            eventName = TeamCalendarAnalyticsEvent.REACTION_TOGGLED,
-                            params = mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.LIKE),
-                        )
-                        viewModel.onEvent(TeamCalendarScreenEvent.ToggleLike(eventId))
+                        onEvent(TeamCalendarScreenEvent.ToggleLike(eventId))
                     },
                     onDislikeClick = { eventId ->
-                        AnalyticsManager.logEvent(
-                            eventName = TeamCalendarAnalyticsEvent.REACTION_TOGGLED,
-                            params = mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.DISLIKE),
-                        )
-                        viewModel.onEvent(TeamCalendarScreenEvent.ToggleDislike(eventId))
+                        onEvent(TeamCalendarScreenEvent.ToggleDislike(eventId))
                     },
                     onDeleteClick = { eventId ->
-                        AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DELETED)
-                        viewModel.onEvent(TeamCalendarScreenEvent.DeleteEvent(eventId))
+                        onEvent(TeamCalendarScreenEvent.DeleteEvent(eventId))
                     },
                     onParticipantsClick = { eventId ->
-                        AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.PARTICIPANTS_DIALOG_OPENED)
-                        viewModel.onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId))
+                        onEvent(TeamCalendarScreenEvent.ShowParticipants(eventId))
                     },
                 )
             }
@@ -270,20 +310,19 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     if (state.isCreateDialogOpen) {
         TeamCreateEventBottomSheet(
             draft = state.createDraft,
-            onTypeChange = { type -> viewModel.onEvent(TeamCalendarScreenEvent.SetDraftType(type)) },
-            onHourChange = { hour -> viewModel.onEvent(TeamCalendarScreenEvent.SetDraftHour(hour)) },
-            onMinuteChange = { minute -> viewModel.onEvent(TeamCalendarScreenEvent.SetDraftMinute(minute)) },
-            onDismiss = { viewModel.onEvent(TeamCalendarScreenEvent.DismissCreateEventDialog) },
+            onTypeChange = { type -> onEvent(TeamCalendarScreenEvent.SetDraftType(type)) },
+            onHourChange = { hour -> onEvent(TeamCalendarScreenEvent.SetDraftHour(hour)) },
+            onMinuteChange = { minute -> onEvent(TeamCalendarScreenEvent.SetDraftMinute(minute)) },
+            onDismiss = { onEvent(TeamCalendarScreenEvent.DismissCreateEventDialog) },
             onCreate = {
-                AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_CREATE_CONFIRMED)
-                viewModel.onEvent(TeamCalendarScreenEvent.CreateEventForSelectedDate)
+                onEvent(TeamCalendarScreenEvent.CreateEventForSelectedDate)
             },
         )
     }
 
     if (state.participantsDialogTitle != null) {
         AlertDialog(
-            onDismissRequest = { viewModel.onEvent(TeamCalendarScreenEvent.DismissParticipantsDialog) },
+            onDismissRequest = { onEvent(TeamCalendarScreenEvent.DismissParticipantsDialog) },
             title = { Text(text = state.participantsDialogTitle) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -314,7 +353,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                 }
             },
             confirmButton = {
-                TextButton(onClick = { viewModel.onEvent(TeamCalendarScreenEvent.DismissParticipantsDialog) }) {
+                TextButton(onClick = { onEvent(TeamCalendarScreenEvent.DismissParticipantsDialog) }) {
                     Text(stringResource(Res.string.button_close))
                 }
             },
@@ -340,7 +379,8 @@ private fun TeamCalendarEventCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(
+            modifier =
+            Modifier.fillMaxWidth().padding(
                 start = spacing.spacingS,
                 end = spacing.spacingS,
                 top = spacing.spacingXS,
@@ -362,7 +402,8 @@ private fun TeamCalendarEventCard(
                     )
                     Spacer(modifier = Modifier.width(spacing.spacingS))
                     Icon(
-                        tint = when (event.type) {
+                        tint =
+                        when (event.type) {
                             CalendarEventType.STREAM -> AppColors.AccentBlue
                             CalendarEventType.FRIENDLY_MATCH -> AppColors.PrimaryColor
                             CalendarEventType.TRAINING -> AppColors.PrimaryColor
@@ -370,7 +411,8 @@ private fun TeamCalendarEventCard(
                             CalendarEventType.PLAY_OFFS -> AppColors.PrimaryColor
                             CalendarEventType.TOURNAMENT -> AppColors.PrimaryColor
                         },
-                        imageVector = when (event.type) {
+                        imageVector =
+                        when (event.type) {
                             CalendarEventType.STREAM -> Icons.Filled.LiveTv
                             CalendarEventType.FRIENDLY_MATCH -> Icons.Filled.Handshake
                             CalendarEventType.TRAINING -> Icons.Filled.FitnessCenter
@@ -462,9 +504,10 @@ private fun TeamCreateEventBottomSheet(
     val spacing = DimensionsImplementation.spacing
     var isTypeMenuExpanded by remember { mutableStateOf(false) }
 
-    val sheetState = rememberModalBottomSheetState(
-        skipPartiallyExpanded = true,
-    )
+    val sheetState =
+        rememberModalBottomSheetState(
+            skipPartiallyExpanded = true,
+        )
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -486,7 +529,8 @@ private fun TeamCreateEventBottomSheet(
                 onExpandedChange = { isTypeMenuExpanded = it },
             ) {
                 OutlinedTextField(
-                    colors = TextFieldDefaults.colors(
+                    colors =
+                    TextFieldDefaults.colors(
                         focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface,
@@ -497,7 +541,8 @@ private fun TeamCreateEventBottomSheet(
                     readOnly = true,
                     label = { Text(stringResource(Res.string.event_type_label)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = isTypeMenuExpanded) },
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .menuAnchor(type = ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth(),
                 )
@@ -535,7 +580,8 @@ private fun TeamCreateEventBottomSheet(
             )
 
             Row(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
                     .padding(top = spacing.spacingM),
                 horizontalArrangement = Arrangement.End,
@@ -598,7 +644,8 @@ fun TeamCalendarGrid(
     val calendarCells = remember(monthStart) { buildMonthCells(monthStart) }
 
     Column(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
@@ -623,7 +670,8 @@ fun TeamCalendarGrid(
             val isSelectedWeek = week.any { it == selectedDate }
 
             Column(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
                     .animateContentSize(animationSpec = tween(300)),
             ) {
@@ -642,7 +690,8 @@ fun TeamCalendarGrid(
                             val isOutOfRange = date !in today..maxSelectableDate
 
                             Box(
-                                modifier = Modifier
+                                modifier =
+                                Modifier
                                     .weight(1f)
                                     .height(42.dp)
                                     .clip(RoundedCornerShape(8.dp))
@@ -652,20 +701,19 @@ fun TeamCalendarGrid(
                                             hasEvent -> AppColors.PrimaryContainerColor.copy(alpha = 0.45f)
                                             else -> Color.Transparent
                                         },
-                                    )
-                                    .border(
+                                    ).border(
                                         width = 1.dp,
                                         color = if (isToday) AppColors.PrimaryColor else Color.Transparent,
                                         shape = RoundedCornerShape(8.dp),
-                                    )
-                                    .clickable(enabled = !isOutOfRange) { onDateSelected(date) },
+                                    ).clickable(enabled = !isOutOfRange) { onDateSelected(date) },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(
                                         text = date.day.toString(),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = when {
+                                        color =
+                                        when {
                                             isSelected -> MaterialTheme.colorScheme.onPrimary
                                             isOutOfRange -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f)
                                             else -> MaterialTheme.colorScheme.onSurface
@@ -673,7 +721,8 @@ fun TeamCalendarGrid(
                                     )
                                     if (hasEvent) {
                                         Box(
-                                            modifier = Modifier
+                                            modifier =
+                                            Modifier
                                                 .size(6.dp)
                                                 .clip(CircleShape)
                                                 .background(
@@ -698,7 +747,8 @@ fun TeamCalendarGrid(
                     exit = fadeOut(tween(250)),
                 ) {
                     Column(
-                        modifier = Modifier
+                        modifier =
+                        Modifier
                             .fillMaxWidth()
                             .padding(top = spacing.spacingXXS),
                         verticalArrangement = Arrangement.spacedBy(spacing.spacingXS),
@@ -787,10 +837,10 @@ private fun getEventTypeName(type: CalendarEventType): String = stringResource(
 
 private fun Int.to2Digits(): String = toString().padStart(2, '0')
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun TeamCalendarMonthHeaderPreview() {
-    Surface {
+    AppPreview {
         TeamCalendarMonthHeader(
             monthStart = LocalDate(2026, Month.JULY, 1),
             canGoPrevious = true,
@@ -801,13 +851,13 @@ private fun TeamCalendarMonthHeaderPreview() {
     }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun TeamCalendarEventCardPreview() {
-    Surface {
+    AppPreview {
         TeamCalendarEventCard(
             event = previewTeamCalendarEvent,
-            currentUserId = "Safak",
+            currentUserId = "Alex",
             canDelete = true,
             onDeleteClick = {},
             onLikeClick = {},
@@ -817,16 +867,16 @@ private fun TeamCalendarEventCardPreview() {
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 private fun TeamCalendarGridPreview() {
     val monthStart = LocalDate(2026, Month.JULY, 1)
     val today = LocalDate(2026, Month.JULY, 10)
     val selectedDate = LocalDate(2026, Month.JULY, 12)
-    Surface {
+    AppPreview {
         TeamCalendarGrid(
             monthStart = monthStart,
-            currentUserId = "Safak",
+            currentUserId = "Alex",
             selectedDate = selectedDate,
             eventDates = setOf(selectedDate),
             fullyReactedEventDates = setOf(selectedDate),
@@ -843,12 +893,13 @@ private fun TeamCalendarGridPreview() {
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 private fun TeamCreateEventBottomSheetPreview() {
-    Surface {
+    AppPreview {
         TeamCreateEventBottomSheet(
-            draft = CreateEventDraft(
+            draft =
+            CreateEventDraft(
                 type = CalendarEventType.TRAINING,
                 hour = 20,
                 minute = 0,
@@ -868,12 +919,64 @@ private val previewTeamCalendarEvent =
         type = CalendarEventType.LEAGUE_MATCH,
         date = LocalDate(2026, Month.JULY, 12),
         time = kotlinx.datetime.LocalTime(20, 0),
-        createdByUserId = "Host",
-        likes = listOf(
-            CalendarEventParticipantUiModel(userId = "Safak", userName = "Safak"),
-            CalendarEventParticipantUiModel(userId = "Ahmet", userName = "Ahmet"),
+        createdByUserId = "Alex",
+        likes =
+        listOf(
+            CalendarEventParticipantUiModel(userId = "Alex", userName = "Alex"),
+            CalendarEventParticipantUiModel(userId = "Sam", userName = "Sam"),
         ),
-        dislikes = listOf(
-            CalendarEventParticipantUiModel(userId = "Mehmet", userName = "Mehmet"),
+        dislikes =
+        listOf(
+            CalendarEventParticipantUiModel(userId = "Jordan", userName = "Jordan"),
         ),
     )
+
+private fun previewCalendarState() = TeamCalendarScreenViewState(
+    currentUserId = "Alex",
+    selectedDate = previewTeamCalendarEvent.date,
+    allEvents = listOf(previewTeamCalendarEvent),
+    selectedDayEvents = listOf(previewTeamCalendarEvent),
+    isCurrentUserHost = true,
+    isHostStatusResolved = true,
+    isLoading = false,
+)
+
+@ScreenPreviews
+@Composable
+private fun TeamCalendarScreenPreview() {
+    AppPreview { TeamCalendarScreenContent(previewCalendarState(), LocalDate(2026, 7, 10), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun TeamCalendarPlayerScreenPreview() {
+    AppPreview { TeamCalendarScreenContent(previewCalendarState().copy(isCurrentUserHost = false), LocalDate(2026, 7, 10), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun TeamCalendarEmptyScreenPreview() {
+    AppPreview {
+        TeamCalendarScreenContent(
+            TeamCalendarScreenViewState(selectedDate = LocalDate(2026, 7, 10), isLoading = false),
+            LocalDate(2026, 7, 10),
+            {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun TeamCalendarParticipantsDialogPreview() {
+    AppPreview {
+        TeamCalendarScreenContent(
+            previewCalendarState().copy(
+                participantsDialogTitle = "Ligaspiel",
+                participantsDialogAgreeNames = listOf("Alex", "Sam"),
+                participantsDialogDisagreeNames = listOf("Jordan"),
+            ),
+            LocalDate(2026, 7, 10),
+            {},
+        )
+    }
+}

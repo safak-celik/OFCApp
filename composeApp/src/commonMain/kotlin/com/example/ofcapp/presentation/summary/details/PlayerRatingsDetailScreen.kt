@@ -33,10 +33,14 @@ import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
+import com.example.ofcapp.presentation.previewRatingEntries
 import com.example.ofcapp.presentation.summary.components.PlayerMatchSummaryCard
 import com.example.ofcapp.presentation.summary.components.PollAverageLineChart
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_message
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_title
@@ -54,14 +58,24 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
     TrackScreenView(AnalyticsScreen.PLAYER_RATINGS_DETAIL)
 
     val state = viewModel.state
-    val allEntries = state.monthGroups.flatMap { it.entries }
-    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let {
             viewModel.onEvent(PlayerRatingsDetailScreenEvent.ConsumeErrorMessage)
         }
     }
+
+    PlayerRatingsDetailScreenContent(state, viewModel::onEvent)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PlayerRatingsDetailScreenContent(
+    state: PlayerRatingsDetailViewState,
+    onEvent: (PlayerRatingsDetailScreenEvent) -> Unit,
+) {
+    val allEntries = state.monthGroups.flatMap { it.entries }
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     Box(modifier = Modifier.fillMaxSize()) {
         // Lade- und Leerzustände (vereinfacht dargestellt)
@@ -71,7 +85,8 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
             }
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(bottom = DimensionsImplementation.spacing.spacingS)
+                contentPadding =
+                PaddingValues(bottom = DimensionsImplementation.spacing.spacingS)
                     .withAdditionalBottomPadding(floatingBottomBarInset),
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
@@ -87,7 +102,8 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
                         Row(
-                            modifier = Modifier
+                            modifier =
+                            Modifier
                                 .fillMaxWidth()
                                 .height(IntrinsicSize.Min),
                             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
@@ -117,16 +133,17 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                             style = AppTextStyles.bodyLargeBold(),
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
-                        val recentMatches = allEntries
-                            .distinctBy { it.pollId } // Nur einzigartige Umfragen
-                            .take(5)
+                        val recentMatches =
+                            allEntries
+                                .distinctBy { it.pollId } // Nur einzigartige Umfragen
+                                .take(5)
                         if (recentMatches.isEmpty()) {
                             // Fallback wenn keine Matches vorhanden sind
                             PlayerMatchSummaryCard(
                                 matchDate = stringResource(Res.string.player_ratings_no_data),
                                 matchAverage = 0.0,
                                 individualRatings = emptyList(),
-                                onInfoClick = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
+                                onInfoClick = { onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
                             )
                         } else {
                             val pagerState = rememberPagerState { recentMatches.size }
@@ -145,7 +162,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
                                         matchDate = entry.createdAtLabel,
                                         matchAverage = entry.average,
                                         individualRatings = entry.ratings,
-                                        onInfoClick = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
+                                        onInfoClick = { onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
                                     )
                                 }
                                 // Seite Indikator Dots
@@ -169,7 +186,7 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
     }
     if (state.showInfoInvalidBottomSheet) {
         BottomSheet(
-            onDismissRequest = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.OnCloseInvalidRatingBottomSheet) },
+            onDismissRequest = { onEvent(PlayerRatingsDetailScreenEvent.OnCloseInvalidRatingBottomSheet) },
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -205,6 +222,45 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
     }
 }
 
+private fun previewPlayerRatingsState() = PlayerRatingsDetailViewState.empty("Alex").copy(
+    isLoading = false,
+    statistics = RatingsStatistics(24, 22, 2, 5, 2, 8.2, PlayerTrendDirection.UP),
+    monthGroups =
+    listOf(
+        PlayerRatingsMonthGroupUi("2026-10", "Oktober 2026", "8.2", 5, true, previewRatingEntries(), 202610),
+    ),
+)
+
+@ScreenPreviews
+@Composable
+private fun PlayerRatingsDetailScreenPreview() {
+    AppPreview { PlayerRatingsDetailScreenContent(previewPlayerRatingsState(), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PlayerRatingsDetailEmptyPreview() {
+    AppPreview { PlayerRatingsDetailScreenContent(PlayerRatingsDetailViewState.empty("Alex").copy(isLoading = false), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PlayerRatingsDetailLoadingPreview() {
+    AppPreview { PlayerRatingsDetailScreenContent(PlayerRatingsDetailViewState.empty("Alex"), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PlayerRatingsInvalidSheetPreview() {
+    AppPreview { PlayerRatingsDetailScreenContent(previewPlayerRatingsState().copy(showInfoInvalidBottomSheet = true), {}) }
+}
+
+@ComponentPreviews
+@Composable
+private fun StatCardPreview() {
+    AppPreview { StatCard("Spieltage", "24", modifier = Modifier.height(120.dp)) }
+}
+
 @Composable
 fun StatCard(
     title: String,
@@ -213,7 +269,8 @@ fun StatCard(
     modifier: Modifier = Modifier,
 ) {
     AppCard(
-        modifier = modifier
+        modifier =
+        modifier
             .fillMaxWidth()
             .fillMaxHeight(),
     ) {

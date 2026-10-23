@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -16,6 +18,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 fun AppStateHeader(
@@ -58,4 +62,16 @@ fun AppStateHeader(
             textAlign = TextAlign.Center,
         )
     }
+}
+
+@ComponentPreviews
+@Composable
+private fun AppStateHeaderPreview() {
+    AppPreview { AppStateHeader("Dein Team", "Bewertungen, Termine und Statistiken auf einen Blick.", Icons.Outlined.Info) }
+}
+
+@ComponentPreviews
+@Composable
+private fun CompactAppStateHeaderPreview() {
+    AppPreview { AppStateHeader("Noch keine Spiele", "Neue Ergebnisse erscheinen nach dem naechsten Spiel.", Icons.Outlined.Info, compact = true) }
 }

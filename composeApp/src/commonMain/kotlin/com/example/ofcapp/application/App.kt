@@ -62,6 +62,8 @@ import com.example.ofcapp.presentation.whatsnew.NewInTheAppViewModel
 import com.example.ofcapp.utils.AppTheme
 import com.example.ofcapp.utils.SyncSystemBarAppearance
 import com.example.ofcapp.utils.appScreenTransition
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import com.example.ofcapp.utils.rememberKoinGet
 import com.kashif_e.backdrop.backdrops.layerBackdrop
 import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
@@ -324,6 +326,24 @@ private fun AppMaintenanceModeOverlay() {
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun AppMaintenanceModePreview() {
+    AppPreview { AppMaintenanceModeOverlay() }
+}
+
+@ScreenPreviews
+@Composable
+private fun AuthEntryScaffoldPreview() {
+    AppPreview {
+        AuthEntryScaffold(currentScreen = AuthEntryScreen.LOGIN, onBackToWelcome = {}) {
+            AppScreenContainer {
+                Text(text = stringResource(Res.string.login_title), style = MaterialTheme.typography.titleLarge)
+            }
+        }
     }
 }
 

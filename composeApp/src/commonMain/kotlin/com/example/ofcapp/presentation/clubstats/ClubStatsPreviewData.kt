@@ -1,0 +1,34 @@
+package com.example.ofcapp.presentation.clubstats
+
+import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
+import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
+import com.example.ofcapp.domain.model.clubstats.ClubStats
+import kotlin.time.Instant
+
+internal object ClubStatsPreviewData {
+    val club = ClubDefinition("preview_club", "100", "common-gen5", "Example United")
+    val clubs = listOf(
+        club,
+        ClubDefinition("preview_rivals", "200", "common-gen4", "Riverside FC"),
+        ClubDefinition("preview_city", "300", "nx", "City Athletic"),
+    )
+    val stats = ClubStats(
+        clubName = club.displayName,
+        totalMatches = 24,
+        wins = 15,
+        draws = 4,
+        losses = 5,
+        players = listOf("Alex", "Sam", "Jordan"),
+        playerStats = listOf(
+            ClubPlayerStats("Alex", 24, 18, 8, 87),
+            ClubPlayerStats("Sam", 22, 12, 14, 91),
+            ClubPlayerStats("Jordan", 20, 8, 10, 84),
+        ),
+        recentResults = listOf(
+            ClubMatchResult("preview-1", "200", "Riverside FC", 3, 1, Instant.parse("2026-10-23T18:30:00Z")),
+            ClubMatchResult("preview-2", "300", "City Athletic", 2, 2, Instant.parse("2026-10-22T19:15:00Z")),
+            ClubMatchResult("preview-3", "400", "Northside United", 0, 1, Instant.parse("2026-10-21T18:00:00Z")),
+        ),
+    )
+}

@@ -22,10 +22,14 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.presentation.clubstats.ClubStatsContent
+import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
@@ -35,7 +39,6 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
     val state = viewModel.state
-    val bottomInset = LocalFloatingBottomBarInset.current
     val snackbarHostState = remember { SnackbarHostState() }
     val unavailableMessage = stringResource(Res.string.club_stats_unavailable_title)
     val retryLabel = stringResource(Res.string.common_retry)
@@ -54,27 +57,39 @@ fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
     }
     TrackScreenView(AnalyticsScreen.SEARCH_TEAM)
 
+    ClubDetailsScreenContent(viewModel.club, state, viewModel::onEvent, snackbarHostState)
+}
+
+@Composable
+internal fun ClubDetailsScreenContent(
+    club: ClubDefinition,
+    state: ClubDetailsViewState,
+    onEvent: (ClubDetailsEvent) -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+) {
+    val bottomInset = LocalFloatingBottomBarInset.current
+    val unavailableMessage = stringResource(Res.string.club_stats_unavailable_title)
     PullToRefreshBox(
         state = rememberPullToRefreshState(),
         isRefreshing = state.isLoading && state.stats != null,
-        onRefresh = { viewModel.onEvent(ClubDetailsEvent.Refresh) },
+        onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
         modifier = Modifier.fillMaxSize(),
     ) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottomInset + 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (state.stats == null && !state.isLoading) ClubStatsHeader(club = viewModel.club)
+            if (state.stats == null && !state.isLoading) ClubStatsHeader(club = club)
             when {
                 state.stats != null -> ClubStatsContent(
-                    club = viewModel.club,
+                    club = club,
                     stats = state.stats,
                     selectedMatchType = state.selectedMatchType,
                     isLoadingResults = state.isLoadingResults,
-                    onMatchTypeChange = { viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(it)) },
+                    onMatchTypeChange = { onEvent(ClubDetailsEvent.ChangeMatchType(it)) },
                     selectedFilter = state.selectedFilter,
-                    onFilterChange = { viewModel.onEvent(ClubDetailsEvent.ChangeFilter(it)) },
-                    onRefresh = { viewModel.onEvent(ClubDetailsEvent.Refresh) },
+                    onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
+                    onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
                 )
                 state.isLoading -> ClubStatsSkeleton()
                 else -> {
@@ -83,7 +98,7 @@ fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
                         description = stringResource(Res.string.club_stats_unavailable_desc),
                         icon = Icons.Outlined.CloudOff,
                         actionLabel = stringResource(Res.string.common_retry),
-                        onAction = { viewModel.onEvent(ClubDetailsEvent.Refresh) },
+                        onAction = { onEvent(ClubDetailsEvent.Refresh) },
                         details = state.error?.message,
                     )
                 }
@@ -93,5 +108,29 @@ fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset),
         )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun ClubDetailsPreview() {
+    AppPreview {
+        ClubDetailsScreenContent(ClubStatsPreviewData.club, ClubDetailsViewState(stats = ClubStatsPreviewData.stats), {})
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun ClubDetailsLoadingPreview() {
+    AppPreview {
+        ClubDetailsScreenContent(ClubStatsPreviewData.club, ClubDetailsViewState(isLoading = true), {})
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun ClubDetailsErrorPreview() {
+    AppPreview {
+        ClubDetailsScreenContent(ClubStatsPreviewData.club, ClubDetailsViewState(error = IllegalStateException("EA HTTP 403")), {})
     }
 }

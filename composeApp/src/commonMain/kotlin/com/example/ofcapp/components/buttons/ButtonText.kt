@@ -8,7 +8,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 internal fun ButtonText(
@@ -41,20 +42,14 @@ internal fun NormalButtonText(
     )
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun ButtonTextPreview() {
-    ButtonText(
-        text = "Bestätigen",
-        contentColor = Color.White,
-    )
+    AppPreview { ButtonText(text = "Bestätigen", contentColor = MaterialTheme.colorScheme.onSurface) }
 }
 
-@Preview
+@ComponentPreviews
 @Composable
 private fun NormalButtonTextPreview() {
-    NormalButtonText(
-        text = "Abbrechen",
-        contentColor = Color.Black,
-    )
+    AppPreview { NormalButtonText(text = "Abbrechen", contentColor = MaterialTheme.colorScheme.onSurface) }
 }

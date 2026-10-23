@@ -18,7 +18,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
@@ -29,6 +28,10 @@ import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState
 import com.example.ofcapp.firebase.PotdEvent
 import com.example.ofcapp.firebase.PotdViewModel
+import com.example.ofcapp.firebase.PotdViewState
+import com.example.ofcapp.presentation.previewPotdState
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_loading_check_host
 import ofcapp.composeapp.generated.resources.common_loading_check_vote_status
@@ -49,11 +52,6 @@ fun PotdScreen(
     TrackScreenView(AnalyticsScreen.POTD)
 
     val state = viewModel.state
-    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
-
-    val isEndLoading =
-        state.actionState is PotdActionState.Loading &&
-            state.actionState.action == PotdAction.END_POTD
 
     LaunchedEffect(state.actionState) {
         when (state.actionState) {
@@ -80,11 +78,23 @@ fun PotdScreen(
         }
     }
 
+    PotdScreenContent(state, viewModel::onEvent)
+}
+
+@Composable
+private fun PotdScreenContent(
+    state: PotdViewState,
+    onEvent: (PotdEvent) -> Unit,
+) {
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
+    val isEndLoading = state.actionState is PotdActionState.Loading && state.actionState.action == PotdAction.END_POTD
+
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
             Modifier
-                .fillMaxSize().padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
+                .fillMaxSize()
+                .padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
         ) {
@@ -118,7 +128,7 @@ fun PotdScreen(
                         } else {
                             stringResource(Res.string.potd_end_now)
                         },
-                        onClick = { viewModel.onEvent(PotdEvent.EndPotdAsHost) },
+                        onClick = { onEvent(PotdEvent.EndPotdAsHost) },
                         enabled = !isEndLoading,
                     )
                 }
@@ -148,21 +158,20 @@ fun PotdScreen(
     }
 }
 
-@Preview
+@ScreenPreviews
 @Composable
 private fun PotdScreenStatusPreview() {
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
-    ) {
-        Text(
-            text = "POTD läuft gerade",
-            textAlign = TextAlign.Center,
-        )
-        PrimaryButton(
-            text = "Jetzt beenden",
-            onClick = {},
-        )
-    }
+    AppPreview { PotdScreenContent(previewPotdState(), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PotdScreenWaitingPreview() {
+    AppPreview { PotdScreenContent(previewPotdState().copy(isVotingActive = false, isCurrentUserHost = false), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PotdScreenVotedPreview() {
+    AppPreview { PotdScreenContent(previewPotdState().copy(hasUserVoted = true), {}) }
 }

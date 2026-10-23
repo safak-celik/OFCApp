@@ -63,7 +63,11 @@ import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.cardContainerColor
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.kashif_e.backdrop.backdrops.LayerBackdrop
+import com.kashif_e.backdrop.backdrops.layerBackdrop
+import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
 import com.kashif_e.backdrop.drawBackdrop
 import com.kashif_e.backdrop.effects.blur
 import ofcapp.composeapp.generated.resources.Res
@@ -96,7 +100,50 @@ fun AppTopBar(
     onNavigateToClubSearch: () -> Unit,
 ) {
     if (currentRoute == null) return
+    val pollState = pollViewModel.state
+    val potdState = potdViewModel.state
+    AppTopBarContent(
+        currentRoute = currentRoute,
+        title = title,
+        showBackButton = showBackButton,
+        appBackgroundColor = appBackgroundColor,
+        playerDetailTopBarTrendUi = playerDetailTopBarTrendUi,
+        currentPlayerName = loginViewModel.state.selectedPlayer,
+        canEndPoll = pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive,
+        isEndingPoll = pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
+            pollState.actionState.action == PollAction.END_POLL,
+        canEndPotd = potdState.isCurrentUserHost && potdState.isVotingActive,
+        isEndingPotd = potdState.actionState is Loading && potdState.actionState.action == PotdAction.END_POTD,
+        onNavigateBack = onNavigateBack,
+        onNavigateToProfile = onNavigateToProfile,
+        onNavigateToClubSearch = onNavigateToClubSearch,
+        onEndPoll = {
+            pollViewModel.onEvent(PollEvent.EndPollAsHost)
+            onNavigateToHomeScreen()
+        },
+        onEndPotd = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },
+    )
+}
 
+@Composable
+@OptIn(ExperimentalMaterial3Api::class)
+internal fun AppTopBarContent(
+    currentRoute: AppRoute,
+    title: String,
+    showBackButton: Boolean,
+    appBackgroundColor: Color,
+    playerDetailTopBarTrendUi: PlayerDetailTopBarTrendUi? = null,
+    currentPlayerName: String = "",
+    canEndPoll: Boolean = false,
+    isEndingPoll: Boolean = false,
+    canEndPotd: Boolean = false,
+    isEndingPotd: Boolean = false,
+    onNavigateBack: () -> Unit,
+    onNavigateToProfile: () -> Unit,
+    onNavigateToClubSearch: () -> Unit,
+    onEndPoll: () -> Unit,
+    onEndPotd: () -> Unit,
+) {
     CenterAlignedTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = appBackgroundColor),
         title = {
@@ -146,7 +193,6 @@ fun AppTopBar(
                 }
 
                 HomeScreenRoute -> {
-                    val currentPlayerName = loginViewModel.state.selectedPlayer
                     Column(
                         modifier = Modifier.wrapContentWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -208,19 +254,10 @@ fun AppTopBar(
                     }
                 }
                 SurveyScreenRoute -> {
-                    val pollState = pollViewModel.state
-                    val isEndLoading =
-                        pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
-                            pollState.actionState.action == PollAction.END_POLL
-                    if (pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive) {
+                    if (canEndPoll) {
                         TextButton(
-                            onClick = {
-                                pollViewModel.onEvent(
-                                    PollEvent.EndPollAsHost,
-                                )
-                                onNavigateToHomeScreen()
-                            },
-                            enabled = !isEndLoading,
+                            onClick = onEndPoll,
+                            enabled = !isEndingPoll,
                         ) {
                             Text(stringResource(Res.string.poll_end_action))
                         }
@@ -230,14 +267,10 @@ fun AppTopBar(
                 PotdScreenRoute,
                 PotdVoteRoute,
                 -> {
-                    val potdState = potdViewModel.state
-                    val isEndLoading =
-                        potdState.actionState is Loading &&
-                            potdState.actionState.action == PotdAction.END_POTD
-                    if (potdState.isCurrentUserHost && potdState.isVotingActive) {
+                    if (canEndPotd) {
                         TextButton(
-                            onClick = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },
-                            enabled = !isEndLoading,
+                            onClick = onEndPotd,
+                            enabled = !isEndingPotd,
                         ) {
                             Text(stringResource(Res.string.poll_end_action))
                         }
@@ -353,6 +386,55 @@ fun AppBottomBar(
                     )
                 },
             )
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun AppTopBarPreview() {
+    AppPreview {
+        AppTopBarContent(
+            currentRoute = ClubStatsRoute,
+            title = "Example United",
+            showBackButton = false,
+            appBackgroundColor = MaterialTheme.colorScheme.background,
+            onNavigateBack = {},
+            onNavigateToProfile = {},
+            onNavigateToClubSearch = {},
+            onEndPoll = {},
+            onEndPotd = {},
+        )
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun AppPlayerTopBarPreview() {
+    AppPreview {
+        AppTopBarContent(
+            currentRoute = PlayerRatingsDetailRoute("Alex"),
+            title = "Alex",
+            showBackButton = true,
+            appBackgroundColor = MaterialTheme.colorScheme.background,
+            playerDetailTopBarTrendUi = PlayerDetailTopBarTrendUi("8.2", MaterialTheme.colorScheme.primary, PlayerTrendDirection.UP),
+            onNavigateBack = {},
+            onNavigateToProfile = {},
+            onNavigateToClubSearch = {},
+            onEndPoll = {},
+            onEndPotd = {},
+        )
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun AppBottomBarPreview() {
+    AppPreview {
+        val backdrop = rememberLayerBackdrop()
+        Box {
+            Box(Modifier.fillMaxWidth().height(110.dp).background(MaterialTheme.colorScheme.background).layerBackdrop(backdrop))
+            AppBottomBar(selectedTabIndex = 2, hasPendingEventVote = true, backdrop = backdrop, onSelectTab = {})
         }
     }
 }
