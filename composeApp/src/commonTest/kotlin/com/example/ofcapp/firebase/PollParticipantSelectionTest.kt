@@ -1,0 +1,295 @@
+package com.example.ofcapp.firebase
+
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.lifecycle.ViewModelStore
+import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.ClubCatalog
+import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.auth.LoginSession
+import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.model.poll.PlayerSummary
+import com.example.ofcapp.domain.model.poll.PollSession
+import com.example.ofcapp.domain.repository.LoginRepository
+import com.example.ofcapp.domain.repository.PollRepository
+import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
+import com.example.ofcapp.domain.usecase.poll.EndPollUseCase
+import com.example.ofcapp.domain.usecase.poll.HasUserVotedUseCase
+import com.example.ofcapp.domain.usecase.poll.IsCurrentUserHostUseCase
+import com.example.ofcapp.domain.usecase.poll.ObservePollStateUseCase
+import com.example.ofcapp.domain.usecase.poll.ResetAllRatingsAsHostUseCase
+import com.example.ofcapp.domain.usecase.poll.StartPollAsHostUseCase
+import com.example.ofcapp.domain.usecase.poll.SubmitRatingsUseCase
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class PollParticipantSelectionTest {
+    private val club = ClubDefinition("poll_selection_test", "123", "common-gen5", "Example United")
+    private val originalClub = ActiveClub.current
+    private val originalSession = LoginSessionStore.currentSession
+    private val originalHosts = (ClubCatalog.all + club).associate { it.key to PlayerDirectory.hostContactsForClub(it.key) }
+    private val viewModels = ViewModelStore()
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+        ActiveClub.setCurrent(club)
+        LoginSessionStore.currentSession = com.example.ofcapp.auth.LoginSession("Alex", false, club.key)
+        PlayerDirectory.applyHostOverrides(originalHosts + (club.key to emptyList()))
+        PlayerDirectory.syncPlayersFromServer(club.key, listOf("Alex", "Sam"))
+        Snapshot.sendApplyNotifications()
+    }
+
+    @AfterTest
+    fun tearDown() {
+        viewModels.clear()
+        PlayerDirectory.applyHostOverrides(originalHosts)
+        LoginSessionStore.currentSession = originalSession
+        ActiveClub.setCurrent(originalClub)
+        Snapshot.sendApplyNotifications()
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun lateHostDirectoryUpdateUnlocksSelectionEvenWhenPlayerListDoesNotChange() = runTest {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.isHostStatusResolved)
+        assertFalse(viewModel.state.isCurrentUserHost)
+        assertEquals(emptyList(), viewModel.state.selectedParticipants)
+        val playersBefore = viewModel.state.availableParticipants
+
+        PlayerDirectory.registerHostPlayersForClub(club.key, listOf("Alex"))
+        advanceUntilIdle()
+
+        assertEquals(playersBefore, viewModel.state.availableParticipants)
+        assertTrue(viewModel.state.canEditParticipants)
+        viewModel.onEvent(PollEvent.SelectAllParticipants)
+        assertEquals(listOf("Alex", "Sam"), viewModel.state.selectedParticipants)
+        viewModel.onEvent(PollEvent.ToggleParticipantSelection("Sam"))
+        assertEquals(listOf("Alex"), viewModel.state.selectedParticipants)
+        viewModel.onEvent(PollEvent.ClearParticipantSelection)
+        assertTrue(viewModel.state.selectedParticipants.isEmpty())
+    }
+
+    @Test
+    fun refreshedSessionUpdatesHostStatusWithoutRecreatingViewModel() = runTest {
+        val repository = FakePollRepository().apply {
+            hostCheck = { Result.success(LoginSessionStore.isCurrentUserHost) }
+        }
+        val viewModel = createViewModel(repository)
+        advanceUntilIdle()
+        assertFalse(viewModel.state.canEditParticipants)
+
+        LoginSessionStore.currentSession = LoginSessionStore.currentSession?.copy(isHost = true)
+        Snapshot.sendApplyNotifications()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.canEditParticipants)
+    }
+
+    @Test
+    fun switchingTheSessionClubRevalidatesPermission() = runTest {
+        val repository = FakePollRepository().apply {
+            hostCheck = { Result.success(LoginSessionStore.currentClubKey == club.key) }
+        }
+        val viewModel = createViewModel(repository)
+        advanceUntilIdle()
+        assertTrue(viewModel.state.canEditParticipants)
+
+        ActiveClub.setCurrent(club.copy(key = "different_club"))
+        LoginSessionStore.currentSession = LoginSessionStore.currentSession?.copy(clubKey = "different_club")
+        Snapshot.sendApplyNotifications()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.state.canEditParticipants)
+        assertTrue(viewModel.state.isHostStatusResolved)
+    }
+
+    @Test
+    fun failedCheckIsVisibleAndRetryRestoresSelectionWithoutLosingTheDraft() = runTest {
+        val repository = FakePollRepository().apply { hostCheck = { Result.success(true) } }
+        val viewModel = createViewModel(repository)
+        advanceUntilIdle()
+        viewModel.onEvent(PollEvent.ToggleParticipantSelection("Alex"))
+
+        repository.hostCheck = { Result.failure(IllegalStateException("Offline")) }
+        viewModel.onEvent(PollEvent.RefreshHostStatus)
+        assertFalse(viewModel.state.isHostStatusResolved)
+        assertFalse(viewModel.state.canEditParticipants)
+        advanceUntilIdle()
+        assertEquals("Offline", viewModel.state.hostStatusError)
+        viewModel.onEvent(PollEvent.SelectAllParticipants)
+        assertEquals(listOf("Alex"), viewModel.state.selectedParticipants)
+
+        repository.hostCheck = { Result.success(true) }
+        viewModel.onEvent(PollEvent.RefreshHostStatus)
+        advanceUntilIdle()
+        assertTrue(viewModel.state.canEditParticipants)
+        assertNull(viewModel.state.hostStatusError)
+        assertEquals(listOf("Alex"), viewModel.state.selectedParticipants)
+    }
+
+    @Test
+    fun openingSelectionRechecksAnEarlierNegativeHostResult() = runTest {
+        val repository = FakePollRepository().apply { hostCheck = { Result.success(false) } }
+        val viewModel = createViewModel(repository)
+        advanceUntilIdle()
+        repository.hostCheck = { Result.success(true) }
+
+        viewModel.onEvent(PollEvent.RefreshHostStatus)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.canEditParticipants)
+        viewModel.onEvent(PollEvent.SelectAllParticipants)
+        assertEquals(viewModel.state.availableParticipants, viewModel.state.selectedParticipants)
+    }
+
+    @Test
+    fun obsoleteSlowCheckCannotOverrideNewerHostResult() = runTest {
+        val repository = FakePollRepository().apply {
+            hostCheck = {
+                withContext(NonCancellable) { delay(1_000) }
+                Result.success(false)
+            }
+        }
+        val viewModel = createViewModel(repository)
+        runCurrent()
+        assertFalse(viewModel.state.isHostStatusResolved)
+        repository.hostCheck = { Result.success(true) }
+        viewModel.onEvent(PollEvent.RefreshHostStatus)
+        runCurrent()
+        assertTrue(viewModel.state.canEditParticipants)
+        advanceUntilIdle()
+        assertTrue(viewModel.state.canEditParticipants)
+    }
+
+    @Test
+    fun revokedHostRoleDisablesSelectionAndCannotStartAPoll() = runTest {
+        PlayerDirectory.registerHostPlayersForClub(club.key, listOf("Alex"))
+        val repository = FakePollRepository()
+        val viewModel = createViewModel(repository)
+        advanceUntilIdle()
+        viewModel.onEvent(PollEvent.ToggleParticipantSelection("Alex"))
+        PlayerDirectory.applyHostOverrides(originalHosts + (club.key to emptyList()))
+        advanceUntilIdle()
+
+        assertFalse(viewModel.state.canEditParticipants)
+        viewModel.onEvent(PollEvent.SelectAllParticipants)
+        assertEquals(listOf("Alex"), viewModel.state.selectedParticipants)
+        viewModel.onEvent(PollEvent.StartPollAsHost)
+        advanceUntilIdle()
+        assertEquals(0, repository.startCalls)
+    }
+
+    @Test
+    fun activeRoundAndPendingStartDisableParticipantEdits() = runTest {
+        val pendingStart = CompletableDeferred<Result<Long>>()
+        val repository = FakePollRepository().apply {
+            hostCheck = { Result.success(true) }
+            start = { pendingStart.await() }
+        }
+        val viewModel = createViewModel(repository)
+        advanceUntilIdle()
+        viewModel.onEvent(PollEvent.ToggleParticipantSelection("Alex"))
+        viewModel.onEvent(PollEvent.StartPollAsHost)
+        runCurrent()
+        assertFalse(viewModel.state.canEditParticipants)
+        viewModel.onEvent(PollEvent.SelectAllParticipants)
+        assertEquals(listOf("Alex"), viewModel.state.selectedParticipants)
+        pendingStart.complete(Result.failure(IllegalStateException("Start failed")))
+        advanceUntilIdle()
+        assertTrue(viewModel.state.canEditParticipants)
+
+        repository.poll.value = Result.success(PollSession(true, 0L, "active", listOf("Sam")))
+        runCurrent()
+        assertFalse(viewModel.state.canEditParticipants)
+        viewModel.onEvent(PollEvent.ClearParticipantSelection)
+        assertEquals(listOf("Sam"), viewModel.state.selectedParticipants)
+    }
+
+    @Test
+    fun sessionRestoreFailureIsReportedWithoutGrantingHostPermission() = runTest {
+        val repository = FakePollRepository().apply { hostCheck = { Result.success(true) } }
+        val viewModel = createViewModel(repository, FakeLoginRepository().apply { failRestore = true })
+        advanceUntilIdle()
+        assertFalse(viewModel.state.canEditParticipants)
+        assertNotNull(viewModel.state.hostStatusError)
+    }
+
+    private fun createViewModel(
+        repository: FakePollRepository = FakePollRepository(),
+        loginRepository: FakeLoginRepository = FakeLoginRepository(),
+    ): PollViewModel = PollViewModel(
+        RestoreSessionUseCase(loginRepository),
+        StartPollAsHostUseCase(repository),
+        SubmitRatingsUseCase(repository),
+        ObservePollStateUseCase(repository),
+        EndPollUseCase(repository),
+        ResetAllRatingsAsHostUseCase(repository),
+        HasUserVotedUseCase(repository),
+        IsCurrentUserHostUseCase(repository),
+    ).also { viewModels.put("poll", it) }
+
+    private class FakeLoginRepository : LoginRepository {
+        var failRestore = false
+
+        override suspend fun restoreSession(): Result<LoginSession?> = if (failRestore) {
+            Result.failure(IllegalStateException("Session unavailable"))
+        } else {
+            Result.success(LoginSessionStore.currentSession?.let { LoginSession(it.playerName, it.isHost, it.clubKey) })
+        }
+
+        override suspend fun login(
+            playerName: String,
+            password: String,
+        ): Result<LoginSession> = error("Unexpected login")
+        override suspend fun logout(): Result<Unit> = error("Unexpected logout")
+    }
+
+    private class FakePollRepository : PollRepository {
+        val poll = MutableStateFlow(Result.success(PollSession(false, 0L, "", emptyList())))
+        var hostCheck: suspend () -> Result<Boolean> = {
+            Result.success(PlayerDirectory.isHost(LoginSessionStore.currentPlayerName))
+        }
+        var start: suspend () -> Result<Long> = { Result.success(1L) }
+        var startCalls = 0
+
+        override suspend fun isCurrentUserHost(): Result<Boolean> = hostCheck()
+        override fun observePollState() = poll
+        override suspend fun hasUserVoted(): Result<Boolean> = Result.success(false)
+        override suspend fun startPollAsHost(
+            durationMs: Long,
+            selectedParticipants: List<String>,
+        ): Result<Long> {
+            startCalls++
+            return start()
+        }
+        override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> = error("Unexpected submit")
+        override suspend fun endPoll(): Result<Unit> = error("Unexpected end")
+        override suspend fun resetAllRatingsAsHost(): Result<Unit> = error("Unexpected reset")
+        override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = error("Unexpected summary")
+        override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = error("Unexpected ratings")
+    }
+}

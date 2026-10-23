@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -22,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.PlayerSelectionCard
@@ -40,9 +43,14 @@ import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_all
+import ofcapp.composeapp.generated.resources.common_loading_check_host
 import ofcapp.composeapp.generated.resources.common_none
+import ofcapp.composeapp.generated.resources.common_retry
+import ofcapp.composeapp.generated.resources.poll_host_check_failed
 import ofcapp.composeapp.generated.resources.poll_participant_selection_count
 import ofcapp.composeapp.generated.resources.poll_participant_selection_desc
+import ofcapp.composeapp.generated.resources.poll_selection_active
+import ofcapp.composeapp.generated.resources.poll_selection_host_only
 import ofcapp.composeapp.generated.resources.poll_start_button
 import ofcapp.composeapp.generated.resources.poll_start_loading
 import org.jetbrains.compose.resources.stringResource
@@ -53,6 +61,10 @@ fun PollParticipantSelectionScreen(
     viewModel: PollViewModel,
 ) {
     val state = viewModel.state
+
+    LaunchedEffect(viewModel) {
+        viewModel.onEvent(PollEvent.RefreshHostStatus)
+    }
 
     LaunchedEffect(state.actionState) {
         when (val actionState = state.actionState) {
@@ -113,6 +125,7 @@ private fun ParticipantList(
     val availableParticipants = remember(state.availableParticipants) { state.availableParticipants.sortedBy { it.lowercase() } }
     val selectedParticipants = state.selectedParticipants
     val selectedParticipantsSet = remember(selectedParticipants) { selectedParticipants.toSet() }
+    val canEditParticipants = state.canEditParticipants && !isStartLoading
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -127,6 +140,38 @@ private fun ParticipantList(
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
+        }
+
+        if (!state.isHostStatusResolved || state.hostStatusError != null || !state.isCurrentUserHost || state.votingStatus.isVotingActive) {
+            item {
+                when {
+                    !state.isHostStatusResolved -> Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                        Text(stringResource(Res.string.common_loading_check_host))
+                    }
+                    state.hostStatusError != null || !state.isCurrentUserHost -> Column {
+                        Text(
+                            stringResource(
+                                if (state.hostStatusError != null) Res.string.poll_host_check_failed else Res.string.poll_selection_host_only,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        state.hostStatusError?.let {
+                            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                        }
+                        TextButton(onClick = { onEvent(PollEvent.RefreshHostStatus) }) {
+                            Text(stringResource(Res.string.common_retry))
+                        }
+                    }
+                    state.votingStatus.isVotingActive -> Text(
+                        stringResource(Res.string.poll_selection_active),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
         }
 
         item {
@@ -153,11 +198,13 @@ private fun ParticipantList(
                         state.selectedParticipants.size == state.availableParticipants.size &&
                             state.availableParticipants.isNotEmpty(),
                         onSelected = { onEvent(PollEvent.SelectAllParticipants) },
+                        enabled = canEditParticipants,
                     )
                     SelectableButton(
                         text = stringResource(Res.string.common_none),
                         isSelected = state.selectedParticipants.isEmpty(),
                         onSelected = { onEvent(PollEvent.ClearParticipantSelection) },
+                        enabled = canEditParticipants,
                     )
                 }
             }
@@ -172,6 +219,7 @@ private fun ParticipantList(
                 playerName = playerName,
                 isSelected = playerName in selectedParticipantsSet,
                 onToggle = { onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
+                enabled = canEditParticipants,
             )
         }
         item {
@@ -186,7 +234,7 @@ private fun ParticipantList(
                     stringResource(Res.string.poll_start_button)
                 },
                 onClick = { onEvent(PollEvent.StartPollAsHost) },
-                enabled = !isStartLoading && state.selectedParticipants.isNotEmpty(),
+                enabled = canEditParticipants && state.selectedParticipants.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -198,11 +246,13 @@ fun ParticipantItemCard(
     playerName: String,
     isSelected: Boolean,
     onToggle: () -> Unit,
+    enabled: Boolean = true,
 ) {
     PlayerSelectionCard(
         playerName = playerName,
         isSelected = isSelected,
         onClick = onToggle,
+        enabled = enabled,
     )
 }
 
@@ -240,4 +290,21 @@ private fun PollParticipantSelectionScreenPreview() {
 @Composable
 private fun PollParticipantSelectionEmptyPreview() {
     AppPreview { PollParticipantSelectionScreenContent(previewPollState().copy(selectedParticipants = emptyList()), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PollParticipantHostLoadingPreview() {
+    AppPreview { PollParticipantSelectionScreenContent(previewPollState().copy(isHostStatusResolved = false), {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun PollParticipantHostErrorPreview() {
+    AppPreview {
+        PollParticipantSelectionScreenContent(
+            previewPollState().copy(isCurrentUserHost = false, hostStatusError = "Die Verbindung ist unterbrochen."),
+            {},
+        )
+    }
 }

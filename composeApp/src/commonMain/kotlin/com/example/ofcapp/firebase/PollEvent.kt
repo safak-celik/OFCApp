@@ -19,5 +19,7 @@ sealed interface PollEvent : BaseEvent {
 
     data object RefreshVoteStatus : PollEvent
 
+    data object RefreshHostStatus : PollEvent
+
     data object ConsumeActionState : PollEvent
 }

@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -27,6 +28,7 @@ fun SelectableButton(
     isSelected: Boolean,
     text: String,
     onSelected: () -> Unit,
+    enabled: Boolean = true,
 ) {
     val background by animateColorAsState(
         if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
@@ -37,6 +39,7 @@ fun SelectableButton(
         contentAlignment = Alignment.Center,
         modifier =
         Modifier
+            .alpha(if (enabled) 1f else 0.38f)
             .defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(background)
@@ -45,7 +48,7 @@ fun SelectableButton(
                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
                 shape = RoundedCornerShape(12.dp),
             )
-            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onSelected)
+            .selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = onSelected)
             .padding(vertical = 8.dp),
     ) {
         Text(

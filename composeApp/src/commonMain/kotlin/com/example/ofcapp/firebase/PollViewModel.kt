@@ -1,7 +1,9 @@
 package com.example.ofcapp.firebase
 
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
@@ -13,9 +15,13 @@ import com.example.ofcapp.domain.usecase.poll.ResetAllRatingsAsHostUseCase
 import com.example.ofcapp.domain.usecase.poll.StartPollAsHostUseCase
 import com.example.ofcapp.domain.usecase.poll.SubmitRatingsUseCase
 import com.example.ofcapp.utils.AppColors
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlin.coroutines.coroutineContext
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -34,10 +40,11 @@ class PollViewModel(
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
     private var participantsObserverJob: Job? = null
+    private var hostStatusJob: Job? = null
 
     init {
         observeAvailableParticipants()
-        resolveHostStatus()
+        observeHostStatus()
         observePollState()
     }
 
@@ -52,6 +59,7 @@ class PollViewModel(
             PollEvent.ClearParticipantSelection -> clearParticipantSelection()
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
             PollEvent.RefreshVoteStatus -> refreshVoteStatus()
+            PollEvent.RefreshHostStatus -> resolveHostStatus()
             PollEvent.ConsumeActionState -> consumeActionState()
         }
     }
@@ -95,7 +103,7 @@ class PollViewModel(
     }
 
     private fun toggleParticipantSelection(playerName: String) {
-        if (!state.isCurrentUserHost || state.votingStatus.isVotingActive) return
+        if (!state.canEditParticipants) return
 
         val normalizedName = playerName.trim()
         if (normalizedName.isEmpty() || normalizedName !in state.availableParticipants) return
@@ -114,12 +122,12 @@ class PollViewModel(
     }
 
     private fun selectAllParticipants() {
-        if (!state.isCurrentUserHost || state.votingStatus.isVotingActive) return
+        if (!state.canEditParticipants) return
         updateState { copy(selectedParticipants = availableParticipants) }
     }
 
     private fun clearParticipantSelection() {
-        if (!state.isCurrentUserHost || state.votingStatus.isVotingActive) return
+        if (!state.canEditParticipants) return
         updateState { copy(selectedParticipants = emptyList()) }
     }
 
@@ -156,31 +164,52 @@ class PollViewModel(
             }
     }
 
-    private fun resolveHostStatus() {
+    private fun observeHostStatus() {
         viewModelScope.launch {
+            combine(
+                snapshotFlow { LoginSessionStore.currentSession },
+                PlayerDirectory.observeCurrentClubHosts(),
+            ) { sessionContext, hosts -> sessionContext to hosts }
+                .collect { resolveHostStatus() }
+        }
+    }
+
+    private fun resolveHostStatus() {
+        hostStatusJob?.cancel()
+        updateState { copy(isCurrentUserHost = false, isHostStatusResolved = false, hostStatusError = null) }
+        hostStatusJob = viewModelScope.launch {
             val sessionResult = restoreSessionUseCase()
+            coroutineContext.ensureActive()
+            val session = sessionResult.getOrElse {
+                updateHostStatusFailure(it)
+                return@launch
+            }
+            if (session == null) {
+                updateHostStatusFailure(IllegalStateException("Deine Sitzung ist nicht verfügbar. Bitte melde dich erneut an."))
+                return@launch
+            }
             val hostResult = isCurrentUserHostUseCase()
-            val session = sessionResult.getOrNull()
+            coroutineContext.ensureActive()
             hostResult
                 .onSuccess { isHost ->
                     updateState {
                         copy(
-                            currentPlayerName = session?.playerName.orEmpty(),
+                            currentPlayerName = session.playerName,
                             isCurrentUserHost = isHost,
                             isHostStatusResolved = true,
+                            hostStatusError = null,
                         )
                     }
                 }
-                .onFailure {
-                    updateState {
-                        copy(
-                            currentPlayerName = session?.playerName.orEmpty(),
-                            isCurrentUserHost = false,
-                            isHostStatusResolved = true,
-                        )
-                    }
-                }
+                .onFailure { updateHostStatusFailure(it) }
         }
+    }
+
+    private fun updateHostStatusFailure(throwable: Throwable) {
+        if (throwable is CancellationException) throw throwable
+        val message = throwable.message ?: "Host-Berechtigung konnte nicht geprüft werden."
+        println("Fehler bei Host-Prüfung: $message")
+        updateState { copy(isCurrentUserHost = false, isHostStatusResolved = true, hostStatusError = message) }
     }
 
     private fun consumeActionState() {

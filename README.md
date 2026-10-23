@@ -81,6 +81,12 @@ Theme contrast and compact-layout rendering coverage can be run with `./gradlew 
 To export the ten light/dark theme renders, set `UI_SCREENSHOTS_DIR` to a directory outside the repository
 and add `--rerun-tasks` when running the rendering test again.
 
+Poll participant selection rechecks host permission on entry and whenever the login session or host
+directory changes. Pending checks disable selection; failed checks show a retry action
+instead of silently treating the user as a non-host. The same editability state controls individual
+players, All/None and the start button. Active rounds cannot be edited, and the repository still
+checks host permission before starting a poll.
+
 ### Compose previews
 
 Screen and component previews live beside their composables in `commonMain`. Open the Kotlin file in

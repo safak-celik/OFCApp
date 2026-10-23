@@ -147,6 +147,11 @@ object PlayerDirectory {
         .onStart { emit(players) }
         .distinctUntilChanged()
 
+    fun observeCurrentClubHosts(): Flow<List<String>> = rosterRevision
+        .map { hostContactsForClub() }
+        .onStart { emit(hostContactsForClub()) }
+        .distinctUntilChanged()
+
     fun observePlayersForClub(clubKey: String): Flow<List<String>> = rosterRevision
         .map { playersForClub(clubKey) }
         .onStart { emit(playersForClub(clubKey)) }

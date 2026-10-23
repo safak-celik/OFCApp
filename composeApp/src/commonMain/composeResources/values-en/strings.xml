@@ -72,6 +72,9 @@
     <string name="poll_submit_wait_button_cancel_voting">End Poll</string>
     <string name="poll_submit_wait_view_results">View poll results</string>
     <string name="poll_participant_selection_title">Select Participants</string>
+    <string name="poll_host_check_failed">Your host permission could not be verified.</string>
+    <string name="poll_selection_host_only">Only hosts can select participants.</string>
+    <string name="poll_selection_active">Participants cannot be changed while a poll is running.</string>
     <string name="poll_participant_selection_desc">Choose which users are allowed to participate in this poll before starting.</string>
     <string name="poll_participant_selection_count">Selected: %1$d/%2$d</string>
     <string name="poll_start_loading">Starting poll…</string>

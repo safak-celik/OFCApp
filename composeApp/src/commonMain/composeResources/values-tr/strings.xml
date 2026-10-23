@@ -72,6 +72,9 @@
     <string name="poll_submit_wait_button_cancel_voting">Anketi Bitir</string>
     <string name="poll_submit_wait_view_results">Anket sonuçlarını görüntüle</string>
     <string name="poll_participant_selection_title">Katılımcı Seç</string>
+    <string name="poll_host_check_failed">Yönetici yetkiniz doğrulanamadı.</string>
+    <string name="poll_selection_host_only">Katılımcıları yalnızca yöneticiler seçebilir.</string>
+    <string name="poll_selection_active">Anket devam ederken katılımcılar değiştirilemez.</string>
     <string name="poll_participant_selection_desc">Başlamadan önce hangi kullanıcıların ankete katılabileceğini seç.</string>
     <string name="poll_participant_selection_count">Seçili: %1$d/%2$d</string>
     <string name="poll_start_loading">Anket başlatılıyor…</string>

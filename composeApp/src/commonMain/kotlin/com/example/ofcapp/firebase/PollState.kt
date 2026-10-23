@@ -48,9 +48,17 @@ data class PollViewState(
     val votingStatus: VotingStatus = VotingStatus.idle(),
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
+    val hostStatusError: String? = null,
     val actionState: PollActionState = PollActionState.Idle,
     val lastErrorMessage: String? = null,
 ) : BaseViewState {
+    val canEditParticipants: Boolean
+        get() = isHostStatusResolved &&
+            hostStatusError == null &&
+            isCurrentUserHost &&
+            !votingStatus.isVotingActive &&
+            actionState != PollActionState.Loading(PollAction.START_POLL)
+
     val isCurrentUserSelectedParticipant: Boolean
         get() = currentPlayerName.isNotBlank() && currentPlayerName in selectedParticipants
 }

@@ -154,7 +154,7 @@ private fun HomeScreenContent(
         modifier =
         Modifier
             .fillMaxSize()
-            .padding(top = 16.dp, bottom = 16.dp + floatingBottomBarInset),
+            .padding(bottom = 16.dp + floatingBottomBarInset),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM),
     ) {
         item {
@@ -175,7 +175,7 @@ private fun HomeScreenContent(
             if (state.playerStats != null) {
                 LazyRow(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.CenterHorizontally),
                 ) {
                     item {
                         StatsCard(

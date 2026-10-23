@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.utils.cardContainerColor
@@ -31,6 +32,7 @@ fun PlayerSelectionCard(
     isSelected: Boolean,
     onClick: () -> Unit,
     singleSelection: Boolean = false,
+    enabled: Boolean = true,
 ) {
     val background by animateColorAsState(
         if (isSelected) MaterialTheme.colorScheme.surfaceContainerHighest else cardContainerColor(),
@@ -41,7 +43,7 @@ fun PlayerSelectionCard(
         label = "PlayerSelectionBorder",
     )
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.38f),
         shape = MaterialTheme.shapes.medium,
         color = background,
         border = BorderStroke(1.dp, border),
@@ -50,9 +52,9 @@ fun PlayerSelectionCard(
             modifier = Modifier
                 .then(
                     if (singleSelection) {
-                        Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+                        Modifier.selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
                     } else {
-                        Modifier.toggleable(value = isSelected, role = Role.Checkbox, onValueChange = { onClick() })
+                        Modifier.toggleable(value = isSelected, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() })
                     },
                 )
                 .defaultMinSize(minHeight = 64.dp)
@@ -67,9 +69,9 @@ fun PlayerSelectionCard(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             if (singleSelection) {
-                RadioButton(selected = isSelected, onClick = null)
+                RadioButton(selected = isSelected, onClick = null, enabled = enabled)
             } else {
-                Checkbox(checked = isSelected, onCheckedChange = null)
+                Checkbox(checked = isSelected, onCheckedChange = null, enabled = enabled)
             }
         }
     }
