@@ -3,6 +3,7 @@ package com.example.ofcapp.presentation.survey
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.domain.model.isVotingSessionActive
 import com.example.ofcapp.domain.model.user.User
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import com.example.ofcapp.domain.usecase.poll.EndPollUseCase
@@ -139,7 +140,7 @@ class SurveyScreenViewModel(
                 result
                     .onSuccess { pollSession ->
                         val selectedParticipants = pollSession.selectedParticipants
-                        if (pollSession.isActive) {
+                        if (isVotingSessionActive(pollSession.isActive, pollSession.endTimeMs, Clock.System.now().toEpochMilliseconds())) {
                             val isNewRound = state.currentPollId != pollSession.pollId
                             val users = buildSurveyUsers(selectedParticipants, loggedInPlayerName)
                             val validNames = users.mapTo(mutableSetOf()) { it.name }
@@ -162,7 +163,12 @@ class SurveyScreenViewModel(
                                 )
                             }
                             resolveHasUserVoted()
-                            startLocalCountdown(pollSession.endTimeMs)
+                            if (pollSession.endTimeMs > 0) {
+                                startLocalCountdown(pollSession.endTimeMs)
+                            } else {
+                                countdownJob?.cancel()
+                                updateState { copy(timeLeftSeconds = 0) }
+                            }
                         } else {
                             val users = buildSurveyUsers(selectedParticipants, loggedInPlayerName)
                             val validNames = users.mapTo(mutableSetOf()) { it.name }
@@ -239,6 +245,7 @@ class SurveyScreenViewModel(
                         updateState {
                             copy(
                                 timeLeftSeconds = 0,
+                                isVotingActive = false,
                                 isSubmitLoading = false,
                             )
                         }

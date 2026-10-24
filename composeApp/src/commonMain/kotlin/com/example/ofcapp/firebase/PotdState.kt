@@ -2,6 +2,7 @@ package com.example.ofcapp.firebase
 
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewState
+import com.example.ofcapp.domain.model.VotingEndOption
 
 enum class PotdAction {
     START_POTD,
@@ -24,6 +25,7 @@ data class PotdViewState(
     val currentPlayerName: String = "",
     val availableParticipants: List<String> = PlayerDirectory.players,
     val selectedParticipants: List<String> = PlayerDirectory.players,
+    val endOption: VotingEndOption = VotingEndOption.AFTER_FIVE_MINUTES,
     val voteCandidates: List<String> = emptyList(),
     val selectedCandidate: String? = null,
     val isVotingActive: Boolean = false,
@@ -36,6 +38,12 @@ data class PotdViewState(
     val actionState: PotdActionState = PotdActionState.Idle,
     val lastErrorMessage: String? = null,
 ) : BaseViewState {
+    val canEditParticipants: Boolean
+        get() = isHostStatusResolved &&
+            isCurrentUserHost &&
+            !isVotingActive &&
+            actionState != PotdActionState.Loading(PotdAction.START_POTD)
+
     val isCurrentUserSelectedParticipant: Boolean
         get() = currentPlayerName.isNotBlank() && currentPlayerName in selectedParticipants
 

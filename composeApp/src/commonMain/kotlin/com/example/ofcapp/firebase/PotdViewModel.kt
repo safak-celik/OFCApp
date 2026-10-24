@@ -3,6 +3,8 @@ package com.example.ofcapp.firebase
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.domain.model.VotingEndOption
+import com.example.ofcapp.domain.model.isVotingSessionActive
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import com.example.ofcapp.domain.usecase.potd.EndPotdAsHostUseCase
 import com.example.ofcapp.domain.usecase.potd.HasUserVotedPotdUseCase
@@ -82,6 +84,10 @@ class PotdViewModel(
             is PotdEvent.ToggleParticipantSelection -> toggleParticipantSelection(event.playerName)
             PotdEvent.SelectAllParticipants -> selectAllParticipants()
             PotdEvent.ClearParticipantSelection -> clearParticipantSelection()
+            is PotdEvent.SelectEndOption -> {
+                if (state.canEditParticipants) updateState { copy(endOption = event.option) }
+            }
+            PotdEvent.ResetEndOption -> updateState { copy(endOption = VotingEndOption.AFTER_FIVE_MINUTES) }
             is PotdEvent.SelectCandidate -> selectCandidate(event.playerName)
             PotdEvent.SubmitVote -> submitVote()
             PotdEvent.ConsumeActionState -> consumeActionState()
@@ -89,7 +95,7 @@ class PotdViewModel(
     }
 
     private fun toggleParticipantSelection(playerName: String) {
-        if (!state.isCurrentUserHost || state.isVotingActive) return
+        if (!state.canEditParticipants) return
 
         val normalizedName = playerName.trim()
         if (normalizedName.isEmpty() || normalizedName !in state.availableParticipants) return
@@ -108,12 +114,12 @@ class PotdViewModel(
     }
 
     private fun selectAllParticipants() {
-        if (!state.isCurrentUserHost || state.isVotingActive) return
+        if (!state.canEditParticipants) return
         updateState { copy(selectedParticipants = availableParticipants) }
     }
 
     private fun clearParticipantSelection() {
-        if (!state.isCurrentUserHost || state.isVotingActive) return
+        if (!state.canEditParticipants) return
         updateState { copy(selectedParticipants = emptyList()) }
     }
 
@@ -180,7 +186,10 @@ class PotdViewModel(
             }
 
             setLoading(PotdAction.START_POTD)
-            val result = startPotdAsHostUseCase(selectedParticipants = state.selectedParticipants)
+            val result = startPotdAsHostUseCase(
+                durationMs = state.endOption.durationMs,
+                selectedParticipants = state.selectedParticipants,
+            )
             handleResult(PotdAction.START_POTD, result)
         }
     }
@@ -234,7 +243,7 @@ class PotdViewModel(
             observePotdStateUseCase().collect { result ->
                 result
                     .onSuccess { session ->
-                        if (session.isActive) {
+                        if (isVotingSessionActive(session.isActive, session.endTimeMs, Clock.System.now().toEpochMilliseconds())) {
                             val candidates =
                                 session.selectedParticipants
                                     .filterNot { it == state.currentPlayerName }
@@ -253,7 +262,12 @@ class PotdViewModel(
                                 )
                             }
                             resolveHasUserVoted()
-                            startLocalCountdown(session.endTimeMs)
+                            if (session.endTimeMs > 0) {
+                                startLocalCountdown(session.endTimeMs)
+                            } else {
+                                countdownJob?.cancel()
+                                updateState { copy(timeLeftSeconds = 0) }
+                            }
                         } else {
                             updateState {
                                 copy(
@@ -319,7 +333,7 @@ class PotdViewModel(
                         updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
                         delay(1000.milliseconds)
                     } else {
-                        updateState { copy(timeLeftSeconds = 0) }
+                        updateState { copy(timeLeftSeconds = 0, isVotingActive = false) }
                         break
                     }
                 }

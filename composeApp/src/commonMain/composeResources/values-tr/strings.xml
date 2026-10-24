@@ -18,6 +18,9 @@
     <string name="common_logout">Çıkış yap</string>
     <string name="common_loading_check_host">Host yetkisi kontrol ediliyor...</string>
     <string name="common_loading_check_vote_status">Oy durumun kontrol ediliyor...</string>
+    <string name="voting_end_option_title">Otomatik bitir</string>
+    <string name="voting_end_when_all_voted">Herkes oy verince</string>
+    <string name="voting_end_after_five_minutes">5 dakika sonra</string>
 
     <!-- Login -->
     <string name="login_title">Giriş</string>
@@ -104,6 +107,8 @@
     <string name="potd_not_eligible">Bu tura katılma hakkın yok.</string>
     <string name="potd_participants_title">POTD Katılımcıları</string>
     <string name="potd_participants_desc">Bu turda Günün Oyuncusunu kimin seçebileceğini belirle.</string>
+    <string name="potd_selection_host_only">Katılımcıları yalnızca yöneticiler seçebilir.</string>
+    <string name="potd_selection_active">POTD turu devam ederken katılımcılar değiştirilemez.</string>
     <string name="potd_start_loading">Başlatılıyor…</string>
     <string name="potd_start_button">POTD turunu başlat</string>
     <string name="potd_vote_submit_loading">Kaydediliyor…</string>

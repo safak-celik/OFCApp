@@ -2,6 +2,7 @@ package com.example.ofcapp.data.repository.potd
 
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.domain.model.VotingEndOption
 import com.example.ofcapp.domain.model.potd.PotdSession
 import com.example.ofcapp.domain.model.potd.PotdWinner
 import com.example.ofcapp.domain.repository.PotdRepository
@@ -30,6 +31,7 @@ class DomainPotdRepository : PotdRepository {
         durationMs: Long,
         selectedParticipants: List<String>,
     ): Result<Long> = runCatching {
+        require(VotingEndOption.entries.any { it.durationMs == durationMs }) { "Ungültige Umfragedauer." }
         require(isCurrentUserHostInternal()) { "Nur der Host darf 'Player of the Day' starten." }
 
         val normalizedParticipants = normalizeParticipants(selectedParticipants)
@@ -42,12 +44,13 @@ class DomainPotdRepository : PotdRepository {
         }
 
         val nowMs = Clock.System.now().toEpochMilliseconds()
-        val endTimeMs = nowMs + durationMs
+        val endTimeMs = if (durationMs == 0L) 0L else nowMs + durationMs
         val potdId = nowMs.toString()
 
         currentPotdDoc.set(
             mapOf(
                 "isActive" to true,
+                "sessionType" to "potd",
                 "endTime" to endTimeMs,
                 "potdId" to potdId,
                 "selectedParticipants" to normalizedParticipants,

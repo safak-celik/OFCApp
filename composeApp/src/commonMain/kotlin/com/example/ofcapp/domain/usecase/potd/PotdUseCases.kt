@@ -1,5 +1,6 @@
 package com.example.ofcapp.domain.usecase.potd
 
+import com.example.ofcapp.domain.model.VotingEndOption
 import com.example.ofcapp.domain.model.potd.PotdSession
 import com.example.ofcapp.domain.model.potd.PotdWinner
 import com.example.ofcapp.domain.repository.PotdRepository
@@ -7,13 +8,9 @@ import kotlinx.coroutines.flow.Flow
 
 class StartPotdAsHostUseCase(private val repository: PotdRepository) {
     suspend operator fun invoke(
-        durationMs: Long = DEFAULT_DURATION_MS,
+        durationMs: Long = VotingEndOption.AFTER_FIVE_MINUTES.durationMs,
         selectedParticipants: List<String>,
     ): Result<Long> = repository.startPotdAsHost(durationMs, selectedParticipants)
-
-    private companion object {
-        const val DEFAULT_DURATION_MS: Long = 3 * 60 * 1000
-    }
 }
 
 class SubmitPotdVoteUseCase(private val repository: PotdRepository) {

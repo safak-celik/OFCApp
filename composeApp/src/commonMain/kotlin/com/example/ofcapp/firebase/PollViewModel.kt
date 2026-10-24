@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.domain.model.VotingEndOption
+import com.example.ofcapp.domain.model.isVotingSessionActive
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import com.example.ofcapp.domain.usecase.poll.EndPollUseCase
 import com.example.ofcapp.domain.usecase.poll.HasUserVotedUseCase
@@ -55,6 +57,10 @@ class PollViewModel(
             is PollEvent.ToggleParticipantSelection -> toggleParticipantSelection(event.playerName)
             PollEvent.SelectAllParticipants -> selectAllParticipants()
             PollEvent.ClearParticipantSelection -> clearParticipantSelection()
+            is PollEvent.SelectEndOption -> {
+                if (state.canEditParticipants) updateState { copy(endOption = event.option) }
+            }
+            PollEvent.ResetEndOption -> updateState { copy(endOption = VotingEndOption.AFTER_FIVE_MINUTES) }
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
             PollEvent.RefreshVoteStatus -> refreshVoteStatus()
             PollEvent.RefreshHostStatus -> resolveHostStatus()
@@ -224,7 +230,10 @@ class PollViewModel(
                 return@launch
             }
 
-            val result = startPollAsHostUseCase(selectedParticipants = state.selectedParticipants)
+            val result = startPollAsHostUseCase(
+                durationMs = state.endOption.durationMs,
+                selectedParticipants = state.selectedParticipants,
+            )
             handleResult(action = PollAction.START_POLL, result = result) { endTimeMs ->
                 println("Umfrage erfolgreich gestartet bis: $endTimeMs")
             }
@@ -312,7 +321,7 @@ class PollViewModel(
             observePollStateUseCase().collect { result ->
                 result
                     .onSuccess { pollSession ->
-                        if (pollSession.isActive) {
+                        if (isVotingSessionActive(pollSession.isActive, pollSession.endTimeMs, Clock.System.now().toEpochMilliseconds())) {
                             val isNewRound = state.currentPollId != pollSession.pollId
                             // Sofort: Setze isVotingActive, aber resolveHasUserVoted weiterhin async
                             updateState {
@@ -330,7 +339,12 @@ class PollViewModel(
                             }
                             // Parallel: Vote-Status auflösen
                             resolveHasUserVoted()
-                            startLocalCountdown(pollSession.endTimeMs)
+                            if (pollSession.endTimeMs > 0) {
+                                startLocalCountdown(pollSession.endTimeMs)
+                            } else {
+                                countdownJob?.cancel()
+                                updateState { copy(votingStatus = votingStatus.copy(timeLeftSeconds = 0)) }
+                            }
                         } else {
                             updateState {
                                 copy(
@@ -405,6 +419,7 @@ class PollViewModel(
                             copy(
                                 votingStatus = state.votingStatus.copy(
                                     timeLeftSeconds = 0,
+                                    isVotingActive = false,
                                 ),
                             )
                         }

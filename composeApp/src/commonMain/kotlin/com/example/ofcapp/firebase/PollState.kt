@@ -2,6 +2,7 @@ package com.example.ofcapp.firebase
 
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewState
+import com.example.ofcapp.domain.model.VotingEndOption
 
 enum class PollAction {
     START_POLL,
@@ -44,6 +45,7 @@ data class PollViewState(
     val currentPlayerName: String = "",
     val availableParticipants: List<String> = PlayerDirectory.players,
     val selectedParticipants: List<String> = PlayerDirectory.players,
+    val endOption: VotingEndOption = VotingEndOption.AFTER_FIVE_MINUTES,
     val currentPollId: String? = null,
     val votingStatus: VotingStatus = VotingStatus.idle(),
     val isCurrentUserHost: Boolean = false,

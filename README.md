@@ -99,6 +99,15 @@ directory changes. Pending checks disable selection; failed checks show a retry 
 instead of silently treating the user as a non-host. The same editability state controls individual
 players, All/None and the start button. Active rounds cannot be edited, and the repository still
 checks host permission before starting a poll.
+For player ratings and Player of the Day, hosts choose between a five-minute deadline
+(selected by default) and ending when everyone has voted. Timed rounds also end early
+when everyone votes. Timed rounds store their deadline
+in the club session; untimed rounds use `endTime = 0`. Firestore rules reject votes after the
+deadline, and `endExpiredVotingSessions` closes timed rounds on the next minute tick even when
+no app is open. The vote triggers also end rounds early when every selected participant has
+voted; the POTD session-end trigger persists the winner. Deploy the Firestore rules and
+collection-group index before the Cloud Functions and updated clients; timed rounds require
+all three backend changes to be active.
 
 ### Compose previews
 

@@ -41,6 +41,8 @@ service cloud.firestore {
                 && currentPollExists(clubId)
                 && currentPollData(clubId).isActive == true
                 && currentPollData(clubId).pollId == pollId
+                && (currentPollData(clubId).endTime == 0
+                    || currentPollData(clubId).endTime > request.time.toMillis())
                 && currentPlayerName() in currentPollData(clubId).selectedParticipants;
         }
 
@@ -201,6 +203,10 @@ service cloud.firestore {
                     allow create, update: if request.auth != null
                         && voterId == currentPlayerName()
                         && isClubMember(clubId)
+                        && get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_potd).data.isActive == true
+                        && get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_potd).data.potdId == potdId
+                        && (get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_potd).data.endTime == 0
+                            || get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_potd).data.endTime > request.time.toMillis())
                         && request.resource.data.keys().hasOnly(['selectedPlayer', 'createdAt', 'createdAtFormatted'])
                         && request.resource.data.selectedPlayer is string
                         && currentPlayerName() in get(/databases/$(database)/documents/clubs/$(clubId)/potd_rounds/$(potdId)).data.selectedParticipants

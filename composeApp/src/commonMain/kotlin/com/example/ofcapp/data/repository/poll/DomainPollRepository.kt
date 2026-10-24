@@ -2,6 +2,7 @@ package com.example.ofcapp.data.repository.poll
 
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.domain.model.VotingEndOption
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.domain.model.poll.PollSession
@@ -36,6 +37,7 @@ class DomainPollRepository : PollRepository {
         durationMs: Long,
         selectedParticipants: List<String>,
     ): Result<Long> = runCatching {
+        require(VotingEndOption.entries.any { it.durationMs == durationMs }) { "Ungültige Umfragedauer." }
         require(isCurrentUserHostInternal()) {
             "Nur der Host darf eine neue Umfrage starten."
         }
@@ -58,12 +60,13 @@ class DomainPollRepository : PollRepository {
         }
 
         val nowMs = Clock.System.now().toEpochMilliseconds()
-        val endTimeMs = nowMs + durationMs
+        val endTimeMs = if (durationMs == 0L) 0L else nowMs + durationMs
         val pollId = nowMs.toString()
 
         pollDoc.set(
             mapOf(
                 "isActive" to true,
+                "sessionType" to "poll",
                 "endTime" to endTimeMs,
                 "pollId" to pollId,
                 "hostUid" to currentPlayerNameOrUid(),

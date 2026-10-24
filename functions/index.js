@@ -1,5 +1,6 @@
 const admin = require("firebase-admin");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onRequest } = require("firebase-functions/v2/https");
 const { logger } = require("firebase-functions");
 const nodemailer = require("nodemailer");
@@ -19,6 +20,10 @@ function normalizeTopic(clubId) {
 
 function getTrimmedString(data, key) {
   return String(data?.[key] || "").trim();
+}
+
+function compareVotingNames(left, right) {
+  return left < right ? -1 : left > right ? 1 : 0;
 }
 
 function shouldSendAvailabilityNotification(beforeData, afterData) {
@@ -640,19 +645,157 @@ exports.autoEndPollWhenAllParticipantsVoted = onDocumentWritten(
       return;
     }
 
-    await currentPollRef.set(
-      {
-        isActive: false,
-        endTime: 0,
-      },
-      { merge: true },
-    );
+    const ended = await db.runTransaction(async (transaction) => {
+      const latest = await transaction.get(currentPollRef);
+      if (!latest.exists || latest.data().isActive !== true ||
+          getTrimmedString(latest.data(), "pollId") !== pollId) {
+        return false;
+      }
+      transaction.update(currentPollRef, { isActive: false, endTime: 0 });
+      return true;
+    });
 
-    logger.info("Auto-ended poll after all participants voted", {
-      clubId,
-      pollId,
-      expectedVotes,
-      voteCount,
+    if (ended) {
+      logger.info("Auto-ended poll after all participants voted", {
+        clubId,
+        pollId,
+        expectedVotes,
+        voteCount,
+      });
+    }
+  },
+);
+
+exports.autoEndPotdWhenAllParticipantsVoted = onDocumentWritten(
+  "clubs/{clubId}/potd_rounds/{potdId}/user_votes/{voterId}",
+  async (event) => {
+    if (!event.data.after.exists) return;
+
+    const { clubId, potdId } = event.params;
+    const db = admin.firestore();
+    const sessionRef = db.doc(`clubs/${clubId}/sessions/current_potd`);
+    const sessionSnap = await sessionRef.get();
+    if (!sessionSnap.exists || sessionSnap.data().isActive !== true ||
+        getTrimmedString(sessionSnap.data(), "potdId") !== potdId) {
+      return;
+    }
+
+    const selectedParticipants = sessionSnap.data().selectedParticipants;
+    const participants = [...new Set((Array.isArray(selectedParticipants) ? selectedParticipants : [])
+      .map((name) => String(name || "").trim()).filter(Boolean))];
+    if (participants.length === 0) return;
+
+    const votesSnap = await db.collection(
+      `clubs/${clubId}/potd_rounds/${potdId}/user_votes`
+    ).get();
+    if (votesSnap.size < participants.length) return;
+
+    const ended = await db.runTransaction(async (transaction) => {
+      const latest = await transaction.get(sessionRef);
+      if (!latest.exists || latest.data().isActive !== true ||
+          getTrimmedString(latest.data(), "potdId") !== potdId) {
+        return false;
+      }
+      transaction.update(sessionRef, { isActive: false, endTime: 0 });
+      return true;
+    });
+
+    if (ended) logger.info("Auto-ended POTD after all participants voted", { clubId, potdId });
+  },
+);
+
+exports.endExpiredVotingSessions = onSchedule("every 1 minutes", async () => {
+  const db = admin.firestore();
+  const now = Date.now();
+  const expiring = await db.collectionGroup("sessions")
+    .where("sessionType", "in", ["poll", "potd"])
+    .where("isActive", "==", true)
+    .where("endTime", ">", 0)
+    .where("endTime", "<=", now)
+    .limit(100)
+    .get();
+
+  await Promise.all(expiring.docs.map(async (document) => {
+    if (document.id !== "current_poll" && document.id !== "current_potd") return;
+    const idField = document.id === "current_poll" ? "pollId" : "potdId";
+    const roundId = getTrimmedString(document.data(), idField);
+    if (!roundId) return;
+
+    const ended = await db.runTransaction(async (transaction) => {
+      const latest = await transaction.get(document.ref);
+      const data = latest.data();
+      if (!latest.exists || data.isActive !== true ||
+          getTrimmedString(data, idField) !== roundId ||
+          typeof data.endTime !== "number" || data.endTime <= 0 ||
+          data.endTime > Date.now()) {
+        return false;
+      }
+      transaction.update(document.ref, { isActive: false, endTime: 0 });
+      return true;
+    });
+    if (ended) logger.info("Ended expired voting session", { path: document.ref.path, roundId });
+  }));
+});
+
+exports.finalizePotdWinnerWhenSessionEnds = onDocumentWritten(
+  "clubs/{clubId}/sessions/current_potd",
+  async (event) => {
+    if (!event.data.before.exists || !event.data.after.exists) return;
+    const before = event.data.before.data();
+    const after = event.data.after.data();
+    const potdId = getTrimmedString(after, "potdId");
+    if (before.isActive !== true || after.isActive !== false ||
+        !potdId || getTrimmedString(before, "potdId") !== potdId) {
+      return;
+    }
+
+    const { clubId } = event.params;
+    const db = admin.firestore();
+    const winnerRef = db.doc(`clubs/${clubId}/potd_winners/${potdId}`);
+    const savedWinner = await winnerRef.get();
+    let winner = savedWinner.exists ? savedWinner.data() : null;
+    if (!winner) {
+      const votes = await db.collection(
+        `clubs/${clubId}/potd_rounds/${potdId}/user_votes`
+      ).get();
+      const candidates = new Map();
+      for (const vote of votes.docs) {
+        const playerName = getTrimmedString(vote.data(), "selectedPlayer");
+        if (!playerName) continue;
+        const createdAt = Number(vote.data().createdAt) || 0;
+        const current = candidates.get(playerName) || {
+          playerName, voteCount: 0, earliestVoteAt: Infinity, tieBreakId: vote.id,
+        };
+        current.voteCount++;
+        current.earliestVoteAt = Math.min(current.earliestVoteAt, createdAt);
+        if (vote.id < current.tieBreakId) current.tieBreakId = vote.id;
+        candidates.set(playerName, current);
+      }
+      const best = [...candidates.values()].sort((a, b) =>
+        b.voteCount - a.voteCount ||
+        a.earliestVoteAt - b.earliestVoteAt ||
+        compareVotingNames(a.tieBreakId, b.tieBreakId) ||
+        compareVotingNames(a.playerName, b.playerName))[0];
+      if (!best) return;
+      const awardedAt = Date.now();
+      winner = {
+        playerName: best.playerName,
+        potdId,
+        voteCount: best.voteCount,
+        awardedAt,
+        awardedAtFormatted: new Date(awardedAt).toISOString(),
+      };
+      await winnerRef.set(winner);
+    }
+
+    const sessionRef = db.doc(`clubs/${clubId}/sessions/current_potd`);
+    const currentWinnerRef = db.doc(`clubs/${clubId}/potd_state/current_winner`);
+    await db.runTransaction(async (transaction) => {
+      const current = await transaction.get(sessionRef);
+      if (current.exists && current.data().isActive === false &&
+          getTrimmedString(current.data(), "potdId") === potdId) {
+        transaction.set(currentWinnerRef, winner);
+      }
     });
   },
 );

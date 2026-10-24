@@ -18,6 +18,9 @@
     <string name="common_logout">Abmelden</string>
     <string name="common_loading_check_host">Prüfe Host-Berechtigung...</string>
     <string name="common_loading_check_vote_status">Prüfe deinen Abstimmungsstatus...</string>
+    <string name="voting_end_option_title">Automatisch beenden:</string>
+    <string name="voting_end_after_five_minutes">Nach 5 Min.</string>
+    <string name="voting_end_when_all_voted">Alle abgestimmt</string>
 
     <!-- Login -->
     <string name="login_title">Login</string>
@@ -114,6 +117,8 @@
     <string name="potd_not_eligible">Du bist für diese Runde nicht freigeschaltet.</string>
     <string name="potd_participants_title">POTD Teilnehmer</string>
     <string name="potd_participants_desc">Wähle aus, wer in dieser Runde den 'Player of the Day' wählen darf.</string>
+    <string name="potd_selection_host_only">Nur Hosts können die Teilnehmer auswählen.</string>
+    <string name="potd_selection_active">Während einer laufenden POTD-Runde kann die Teilnehmerauswahl nicht geändert werden.</string>
     <string name="potd_start_loading">Starte...</string>
     <string name="potd_start_button">POTD-Runde starten</string>
     <string name="potd_vote_submit_loading">Speichere...</string>

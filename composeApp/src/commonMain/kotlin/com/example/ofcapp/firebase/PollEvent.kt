@@ -1,6 +1,7 @@
 package com.example.ofcapp.firebase
 
 import com.example.ofcapp.base.BaseEvent
+import com.example.ofcapp.domain.model.VotingEndOption
 
 sealed interface PollEvent : BaseEvent {
     data object StartPollAsHost : PollEvent
@@ -14,6 +15,10 @@ sealed interface PollEvent : BaseEvent {
     data object SelectAllParticipants : PollEvent
 
     data object ClearParticipantSelection : PollEvent
+
+    data class SelectEndOption(val option: VotingEndOption) : PollEvent
+
+    data object ResetEndOption : PollEvent
 
     data class SubmitRatings(val ratings: Map<String, Int>) : PollEvent
 

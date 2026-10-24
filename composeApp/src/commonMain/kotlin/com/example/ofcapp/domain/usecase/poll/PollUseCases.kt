@@ -1,5 +1,6 @@
 package com.example.ofcapp.domain.usecase.poll
 
+import com.example.ofcapp.domain.model.VotingEndOption
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.domain.model.poll.PollSession
@@ -8,13 +9,9 @@ import kotlinx.coroutines.flow.Flow
 
 class StartPollAsHostUseCase(private val repository: PollRepository) {
     suspend operator fun invoke(
-        durationMs: Long = DEFAULT_DURATION_MS,
+        durationMs: Long = VotingEndOption.AFTER_FIVE_MINUTES.durationMs,
         selectedParticipants: List<String>,
     ): Result<Long> = repository.startPollAsHost(durationMs, selectedParticipants)
-
-    private companion object {
-        const val DEFAULT_DURATION_MS: Long = 3 * 60 * 1000
-    }
 }
 
 class SubmitRatingsUseCase(private val repository: PollRepository) {

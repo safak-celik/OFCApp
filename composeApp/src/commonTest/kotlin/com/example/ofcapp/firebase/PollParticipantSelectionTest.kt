@@ -7,6 +7,7 @@ import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.VotingEndOption
 import com.example.ofcapp.domain.model.auth.LoginSession
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
 import com.example.ofcapp.domain.model.poll.PlayerSummary
@@ -204,6 +205,41 @@ class PollParticipantSelectionTest {
     }
 
     @Test
+    fun hostSelectedEndOptionDeterminesPollDuration() = runTest {
+        val repository = FakePollRepository().apply { hostCheck = { Result.success(true) } }
+        val viewModel = createViewModel(repository)
+        advanceUntilIdle()
+        viewModel.onEvent(PollEvent.SelectAllParticipants)
+        assertEquals(VotingEndOption.AFTER_FIVE_MINUTES, viewModel.state.endOption)
+
+        for (option in VotingEndOption.entries) {
+            viewModel.onEvent(PollEvent.SelectEndOption(option))
+            viewModel.onEvent(PollEvent.StartPollAsHost)
+            advanceUntilIdle()
+        }
+
+        assertEquals(VotingEndOption.entries.map { it.durationMs }, repository.startDurations)
+        assertEquals(VotingEndOption.WHEN_ALL_VOTED, viewModel.state.endOption)
+        viewModel.onEvent(PollEvent.ResetEndOption)
+        assertEquals(VotingEndOption.AFTER_FIVE_MINUTES, viewModel.state.endOption)
+    }
+
+    @Test
+    fun expiredRoundIsInactiveButUntimedRoundStaysActive() = runTest {
+        val repository = FakePollRepository()
+        val viewModel = createViewModel(repository)
+        advanceUntilIdle()
+
+        repository.poll.value = Result.success(PollSession(true, 1L, "expired", listOf("Alex")))
+        runCurrent()
+        assertFalse(viewModel.state.votingStatus.isVotingActive)
+
+        repository.poll.value = Result.success(PollSession(true, 0L, "untimed", listOf("Alex")))
+        runCurrent()
+        assertTrue(viewModel.state.votingStatus.isVotingActive)
+    }
+
+    @Test
     fun activeRoundAndPendingStartDisableParticipantEdits() = runTest {
         val pendingStart = CompletableDeferred<Result<Long>>()
         val repository = FakePollRepository().apply {
@@ -275,6 +311,7 @@ class PollParticipantSelectionTest {
         }
         var start: suspend () -> Result<Long> = { Result.success(1L) }
         var startCalls = 0
+        val startDurations = mutableListOf<Long>()
 
         override suspend fun isCurrentUserHost(): Result<Boolean> = hostCheck()
         override fun observePollState() = poll
@@ -284,6 +321,7 @@ class PollParticipantSelectionTest {
             selectedParticipants: List<String>,
         ): Result<Long> {
             startCalls++
+            startDurations += durationMs
             return start()
         }
         override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> = error("Unexpected submit")

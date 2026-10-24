@@ -18,6 +18,9 @@
     <string name="common_logout">Log out</string>
     <string name="common_loading_check_host">Checking host permission...</string>
     <string name="common_loading_check_vote_status">Checking your vote status...</string>
+    <string name="voting_end_option_title">End automatically</string>
+    <string name="voting_end_when_all_voted">When everyone has voted</string>
+    <string name="voting_end_after_five_minutes">After 5 minutes</string>
 
     <!-- Login -->
     <string name="login_title">Login</string>
@@ -104,6 +107,8 @@
     <string name="potd_not_eligible">You are not eligible for this round.</string>
     <string name="potd_participants_title">POTD Participants</string>
     <string name="potd_participants_desc">Choose who is allowed to vote for the Player of the Day in this round.</string>
+    <string name="potd_selection_host_only">Only hosts can select participants.</string>
+    <string name="potd_selection_active">Participants cannot be changed while a POTD round is running.</string>
     <string name="potd_start_loading">Starting…</string>
     <string name="potd_start_button">Start POTD round</string>
     <string name="potd_vote_submit_loading">Saving…</string>
