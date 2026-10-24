@@ -113,8 +113,12 @@ internal fun ClubSearchScreenContent(
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
-    val favoriteIds = state.favoriteClubs.map { it.platform.lowercase() to it.eaClubId }.toSet()
-    val visibleRecentClubs = state.recentClubs.filterNot { (it.platform.lowercase() to it.eaClubId) in favoriteIds }
+    val favoriteIds = remember(state.favoriteClubs) {
+        state.favoriteClubs.map { it.platform.lowercase() to it.eaClubId }.toSet()
+    }
+    val visibleRecentClubs = remember(state.recentClubs, favoriteIds) {
+        state.recentClubs.filterNot { (it.platform.lowercase() to it.eaClubId) in favoriteIds }
+    }
     val canAddFavorite = state.favoriteClubs.size < RecentClubsRepository.FAVORITES_LIMIT
     Column(
         modifier = Modifier.fillMaxSize().imePadding(),

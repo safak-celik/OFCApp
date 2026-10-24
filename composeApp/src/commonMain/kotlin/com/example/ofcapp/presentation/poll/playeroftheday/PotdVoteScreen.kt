@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
@@ -90,6 +91,7 @@ private fun PotdVoteScreenContent(
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val selectedCandidate = state.selectedCandidate
+    val sortedCandidates = remember(state.voteCandidates) { state.voteCandidates.sortedBy { it.lowercase() } }
     val isSubmitLoading = state.actionState is PotdActionState.Loading && state.actionState.action == PotdAction.SUBMIT_VOTE
     val isEndLoading = state.actionState is PotdActionState.Loading && state.actionState.action == PotdAction.END_POTD
 
@@ -110,7 +112,7 @@ private fun PotdVoteScreenContent(
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             ) {
                 items(
-                    items = state.voteCandidates.sortedBy { it.lowercase() },
+                    items = sortedCandidates,
                     key = { it },
                     contentType = { "potd_vote_candidate" },
                 ) { candidate ->

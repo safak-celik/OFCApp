@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -122,7 +122,7 @@ fun ProClubStatsScreen(
     }
 
     state.stats?.let { stats ->
-        LaunchedEffect(stats.playersByCategory) {
+        LaunchedEffect(stats.playersByCategory, stats.players) {
             lineupViewModel.setAvailablePlayers(stats.toLineupPlayers())
         }
     }
@@ -312,8 +312,11 @@ internal fun ClubStatsContent(
             onAction = onRefresh,
         )
     } else {
+        val topPerformerCards = remember(stats.playerStats, selectedFilter) {
+            buildTopPerformerItems(stats, selectedFilter)
+        }
         TopPerformerSection(
-            cards = buildTopPerformerItems(stats, selectedFilter),
+            cards = topPerformerCards,
             selectedFilter = selectedFilter,
             onFilterChange = onFilterChange,
             emptyLabel = stringResource(Res.string.player_ratings_no_data),
@@ -563,7 +566,7 @@ private fun TopPerformerSection(
         return
     }
 
-    val cardTitles = cards.mapIndexed { index, item -> "${index + 1}. ${item.playerName}" }
+    val cardTitles = remember(cards) { cards.mapIndexed { index, item -> "${index + 1}. ${item.playerName}" } }
     val cardModifier = Modifier.width(statsCardWidth(cardTitles))
     LazyRow(
         state = lazyListState,
@@ -571,7 +574,7 @@ private fun TopPerformerSection(
         horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         contentPadding = PaddingValues(horizontal = 2.dp),
     ) {
-        items(cards.withIndex().toList(), key = { (_, item) -> item.playerName }) { (index, item) ->
+        itemsIndexed(cards, key = { _, item -> item.playerName }) { index, item ->
             StatsCard(
                 icon = {
                     when (selectedFilter) {

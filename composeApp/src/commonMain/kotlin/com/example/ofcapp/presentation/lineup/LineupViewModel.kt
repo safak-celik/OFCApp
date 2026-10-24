@@ -36,11 +36,12 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
 
     fun setAvailablePlayers(players: List<LineupPlayer>) {
         val normalizedPlayers = players.distinctBy { it.id }.sortedBy { it.name.lowercase() }
+        val availablePlayerIds = normalizedPlayers.map { it.id }.toSet()
         updateState {
             copy(
                 availablePlayers = normalizedPlayers,
                 fieldPositions = fieldPositions.filterValues { assignedPlayer ->
-                    normalizedPlayers.any { it.id == assignedPlayer.id }
+                    assignedPlayer.id in availablePlayerIds
                 },
                 currentPlayerName = LoginSessionStore.currentPlayerName,
                 isHost = LoginSessionStore.isCurrentUserHost,

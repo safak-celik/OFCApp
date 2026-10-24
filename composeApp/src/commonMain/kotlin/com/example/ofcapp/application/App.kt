@@ -365,10 +365,11 @@ private fun MainTabs(
 
     val currentUserId = loginState.selectedPlayer
     val allTeamEvents = teamCalendarViewModel.state.allEvents
-    val hasPendingAvailabilityVote = allTeamEvents.isNotEmpty() &&
+    val hasPendingAvailabilityVote = remember(allTeamEvents, currentUserId) {
         allTeamEvents.any { event ->
             event.likes.none { it.userId == currentUserId } && event.dislikes.none { it.userId == currentUserId }
         }
+    }
 
     val homeBackStack = rememberNavBackStack(appNav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(appNav3Config, SummaryScreenRoute)

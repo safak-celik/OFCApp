@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -74,7 +75,8 @@ private fun PlayerRatingsDetailScreenContent(
     state: PlayerRatingsDetailViewState,
     onEvent: (PlayerRatingsDetailScreenEvent) -> Unit,
 ) {
-    val allEntries = state.monthGroups.flatMap { it.entries }
+    val allEntries = remember(state.monthGroups) { state.monthGroups.flatMap { it.entries } }
+    val recentMatches = remember(allEntries) { allEntries.distinctBy { it.pollId }.take(5) }
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -133,10 +135,6 @@ private fun PlayerRatingsDetailScreenContent(
                             style = AppTextStyles.bodyLargeBold(),
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
-                        val recentMatches =
-                            allEntries
-                                .distinctBy { it.pollId } // Nur einzigartige Umfragen
-                                .take(5)
                         if (recentMatches.isEmpty()) {
                             // Fallback wenn keine Matches vorhanden sind
                             PlayerMatchSummaryCard(

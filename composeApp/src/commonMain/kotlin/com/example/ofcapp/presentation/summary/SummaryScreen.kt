@@ -24,6 +24,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -119,6 +120,9 @@ private fun SummaryScreenContent(
                     else -> {
                         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                             val desktopColumnCount = summaryColumnCount(maxWidth)
+                            val rows = remember(state.summaryEntries, desktopColumnCount) {
+                                if (desktopColumnCount > 1) state.summaryEntries.chunked(desktopColumnCount) else emptyList()
+                            }
 
                             LazyColumn(
                                 modifier = Modifier.fillMaxWidth(),
@@ -141,7 +145,6 @@ private fun SummaryScreenContent(
                                 }
 
                                 if (desktopColumnCount > 1) {
-                                    val rows = state.summaryEntries.chunked(desktopColumnCount)
                                     itemsIndexed(
                                         items = rows,
                                         key = { rowIndex, row -> "$rowIndex-${row.first().playerName}" },

@@ -58,6 +58,8 @@ data class LineupState(
     val isSaving: Boolean,
     val errorMessage: String?,
 ) : BaseViewState {
+    private val normalizedCurrentPlayerKey = currentPlayerName.normalizedLineupPlayerKey()
+
     val formationPositions: List<LineupFieldPosition>
         get() = selectedFormation.fieldPositions
 
@@ -65,11 +67,10 @@ data class LineupState(
         get() = fieldPositions.values.any { player -> isCurrentPlayer(player) }
 
     fun isCurrentPlayer(player: LineupPlayer?): Boolean {
-        val normalizedCurrentPlayer = currentPlayerName.normalizedLineupPlayerKey()
-        if (normalizedCurrentPlayer.isBlank() || player == null) return false
+        if (normalizedCurrentPlayerKey.isBlank() || player == null) return false
 
-        return player.id.normalizedLineupPlayerKey() == normalizedCurrentPlayer ||
-            player.name.normalizedLineupPlayerKey() == normalizedCurrentPlayer
+        return player.id.normalizedLineupPlayerKey() == normalizedCurrentPlayerKey ||
+            player.name.normalizedLineupPlayerKey() == normalizedCurrentPlayerKey
     }
 
     companion object {
@@ -89,9 +90,11 @@ data class LineupState(
     }
 }
 
+private val lineupWhitespace = Regex("\\s+")
+
 private fun String.normalizedLineupPlayerKey(): String = trim()
     .lowercase()
-    .replace(Regex("\\s+"), "")
+    .replace(lineupWhitespace, "")
 
 sealed interface LineupIntent : BaseEvent {
     data class ChangeFormation(val formation: LineupFormation) : LineupIntent
