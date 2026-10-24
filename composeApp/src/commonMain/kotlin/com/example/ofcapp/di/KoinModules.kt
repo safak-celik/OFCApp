@@ -18,7 +18,7 @@ import com.example.ofcapp.data.repository.teamcalendar.DomainTeamCalendarReposit
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
-import com.example.ofcapp.presentation.clubstats.search.ClubDetailsViewModel
+import com.example.ofcapp.presentation.clubstats.details.ClubDetailsViewModel
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeViewModel

@@ -1,0 +1,12 @@
+package com.example.ofcapp.presentation.clubstats.search
+
+import com.example.ofcapp.base.BaseEvent
+import com.example.ofcapp.config.ClubDefinition
+
+sealed interface ClubSearchEvent : BaseEvent {
+    data class UpdateQuery(val query: String) : ClubSearchEvent
+    data object Retry : ClubSearchEvent
+    data object LoadHistory : ClubSearchEvent
+    data object ClearHistory : ClubSearchEvent
+    data class ViewClub(val club: ClubDefinition) : ClubSearchEvent
+}

@@ -1,9 +1,7 @@
 package com.example.ofcapp.presentation.clubstats.search
 
 import androidx.lifecycle.viewModelScope
-import com.example.ofcapp.base.BaseEvent
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
@@ -11,23 +9,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-
-data class ClubSearchViewState(
-    val query: String = "",
-    val clubs: List<ClubDefinition> = emptyList(),
-    val isLoading: Boolean = false,
-    val error: Throwable? = null,
-    val recentClubs: List<ClubDefinition> = emptyList(),
-    val historyError: Throwable? = null,
-) : BaseViewState
-
-sealed interface ClubSearchEvent : BaseEvent {
-    data class UpdateQuery(val query: String) : ClubSearchEvent
-    data object Retry : ClubSearchEvent
-    data object LoadHistory : ClubSearchEvent
-    data object ClearHistory : ClubSearchEvent
-    data class ViewClub(val club: ClubDefinition) : ClubSearchEvent
-}
 
 class ClubSearchViewModel(
     private val repository: ClubStatsRepository,

@@ -22,8 +22,8 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
 import com.example.ofcapp.presentation.clubstats.ProClubStatsScreen
-import com.example.ofcapp.presentation.clubstats.search.ClubDetailsScreen
-import com.example.ofcapp.presentation.clubstats.search.ClubDetailsViewModel
+import com.example.ofcapp.presentation.clubstats.details.ClubDetailsScreen
+import com.example.ofcapp.presentation.clubstats.details.ClubDetailsViewModel
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchEvent
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchScreen
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewModel
@@ -332,6 +332,15 @@ fun ClubStatsTabNavigation(
     DisposableEffect(searchViewModel) {
         onDispose { searchViewModel.cancelRequests() }
     }
+    fun navigateToClub(
+        club: ClubDefinition,
+        from: NavKey,
+    ) {
+        if (backStack.lastOrNull() == from) {
+            searchViewModel.onEvent(ClubSearchEvent.ViewClub(club))
+            backStack.add(ClubDetailsRoute(club.eaClubId, club.platform, club.displayName))
+        }
+    }
     val decorators =
         listOf<NavEntryDecorator<NavKey>>(
             rememberSaveableStateHolderNavEntryDecorator(),
@@ -345,17 +354,13 @@ fun ClubStatsTabNavigation(
                 ProClubStatsScreen(
                     viewModel = clubStatsViewModel,
                     lineupViewModel = lineupViewModel,
+                    onOpponentSelected = { navigateToClub(it, ClubStatsRoute) },
                 )
             }
             entry<ClubSearchRoute> {
                 ClubSearchScreen(
                     viewModel = searchViewModel,
-                    onClubSelected = { club ->
-                        if (backStack.lastOrNull() == ClubSearchRoute) {
-                            searchViewModel.onEvent(ClubSearchEvent.ViewClub(club))
-                            backStack.add(ClubDetailsRoute(club.eaClubId, club.platform, club.displayName))
-                        }
-                    },
+                    onClubSelected = { navigateToClub(it, ClubSearchRoute) },
                 )
             }
             entry<ClubDetailsRoute> { route ->
@@ -372,7 +377,7 @@ fun ClubStatsTabNavigation(
                 DisposableEffect(viewModel) {
                     onDispose { viewModel.cancelRequests() }
                 }
-                ClubDetailsScreen(viewModel)
+                ClubDetailsScreen(viewModel, onOpponentSelected = { navigateToClub(it, route) })
             }
         }
 

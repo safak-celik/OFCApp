@@ -1,5 +1,6 @@
 package com.example.ofcapp.presentation.clubstats.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
@@ -50,9 +52,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun RecentResultsSection(
     results: List<ClubMatchResult>,
+    club: ClubDefinition,
     selectedMatchType: ProClubMatchType,
     isLoadingResults: Boolean,
     onMatchTypeChange: (ProClubMatchType) -> Unit,
+    onOpponentSelected: (ClubDefinition) -> Unit,
     onRetry: () -> Unit,
     errorMessage: String? = null,
 ) {
@@ -100,10 +104,15 @@ fun RecentResultsSection(
         Column(modifier = Modifier.fillMaxWidth()) {
             val visibleResults = results.take(5)
             visibleResults.forEachIndexed { index, match ->
+                val opponentName = match.opponentName
+                    ?: stringResource(Res.string.club_stats_match_unknown_opponent, match.opponentClubId)
                 Row(
                     modifier =
                     Modifier
                         .fillMaxWidth()
+                        .clickable(enabled = match.opponentClubId.isNotBlank()) {
+                            onOpponentSelected(match.toOpponentClub(club.platform, opponentName))
+                        }
                         .padding(all = DimensionsImplementation.spacing.spacingS),
                     horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                     verticalAlignment = Alignment.CenterVertically,
@@ -113,8 +122,7 @@ fun RecentResultsSection(
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
                         Text(
-                            text = match.opponentName
-                                ?: stringResource(Res.string.club_stats_match_unknown_opponent, match.opponentClubId),
+                            text = opponentName,
                             style = MaterialTheme.typography.titleMedium,
                         )
                         Text(
@@ -148,6 +156,16 @@ fun RecentResultsSection(
     }
 }
 
+internal fun ClubMatchResult.toOpponentClub(
+    platform: String,
+    displayName: String,
+): ClubDefinition = ClubDefinition(
+    key = ClubDefinition.eaSearchKey(platform, opponentClubId),
+    eaClubId = opponentClubId,
+    platform = platform,
+    displayName = displayName,
+)
+
 @Composable
 private fun EmptyLastResultComponent(onRetry: () -> Unit) {
     ClubStatsStateCard(
@@ -179,9 +197,11 @@ private fun RecentResultsSectionPreview() {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             RecentResultsSection(
                 results = ClubStatsPreviewData.stats.recentResults,
+                club = ClubStatsPreviewData.club,
                 selectedMatchType = ProClubMatchType.LEAGUE,
                 isLoadingResults = false,
                 onMatchTypeChange = {},
+                onOpponentSelected = {},
                 onRetry = {},
             )
         }

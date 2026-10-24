@@ -1,33 +1,13 @@
-package com.example.ofcapp.presentation.clubstats.search
+package com.example.ofcapp.presentation.clubstats.details
 
 import androidx.lifecycle.viewModelScope
-import com.example.ofcapp.base.BaseEvent
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
-import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
-import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-
-data class ClubDetailsViewState(
-    val stats: ClubStats? = null,
-    val isLoading: Boolean = false,
-    val isLoadingResults: Boolean = false,
-    val selectedMatchType: ProClubMatchType = ProClubMatchType.LEAGUE,
-    val selectedFilter: ClubTopPerformerFilter = ClubTopPerformerFilter.SCORER,
-    val error: Throwable? = null,
-) : BaseViewState
-
-sealed interface ClubDetailsEvent : BaseEvent {
-    data object Refresh : ClubDetailsEvent
-    data object ConsumeError : ClubDetailsEvent
-    data class ChangeMatchType(val type: ProClubMatchType) : ClubDetailsEvent
-    data class ChangeFilter(val filter: ClubTopPerformerFilter) : ClubDetailsEvent
-}
 
 class ClubDetailsViewModel(val club: ClubDefinition, private val repository: ClubStatsRepository) :
     BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(ClubDetailsViewState()) {

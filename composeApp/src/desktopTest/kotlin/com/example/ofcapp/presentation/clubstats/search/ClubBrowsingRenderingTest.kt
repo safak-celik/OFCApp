@@ -17,6 +17,9 @@ import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.presentation.clubstats.details.ClubDetailsEvent
+import com.example.ofcapp.presentation.clubstats.details.ClubDetailsScreen
+import com.example.ofcapp.presentation.clubstats.details.ClubDetailsViewModel
 import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 import com.example.ofcapp.utils.AppTheme
 import kotlinx.coroutines.Dispatchers
@@ -80,7 +83,7 @@ class ClubBrowsingRenderingTest {
                                             if (screen == "search") {
                                                 ClubSearchScreen(searchViewModel, onClubSelected = {})
                                             } else {
-                                                ClubDetailsScreen(detailsViewModel)
+                                                ClubDetailsScreen(detailsViewModel, onOpponentSelected = {})
                                             }
                                         }
                                     }

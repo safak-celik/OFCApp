@@ -9,6 +9,8 @@ import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
 import com.example.ofcapp.presentation.clubstats.buildTopPerformerItems
+import com.example.ofcapp.presentation.clubstats.details.ClubDetailsEvent
+import com.example.ofcapp.presentation.clubstats.details.ClubDetailsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable

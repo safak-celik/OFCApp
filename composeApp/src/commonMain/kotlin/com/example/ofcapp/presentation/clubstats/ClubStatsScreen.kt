@@ -104,6 +104,7 @@ import org.jetbrains.compose.resources.stringResource
 fun ProClubStatsScreen(
     viewModel: ClubStatsViewModel,
     lineupViewModel: LineupViewModel,
+    onOpponentSelected: (ClubDefinition) -> Unit,
 ) {
     TrackScreenView(AnalyticsScreen.CLUB_STATS)
     val state = viewModel.state
@@ -132,6 +133,7 @@ fun ProClubStatsScreen(
         lineupState = lineupViewModel.state,
         onEvent = viewModel::onEvent,
         onLineupIntent = lineupViewModel::onEvent,
+        onOpponentSelected = onOpponentSelected,
         snackbarHostState = snackbarHostState,
     )
 }
@@ -143,6 +145,7 @@ internal fun ProClubStatsScreenContent(
     lineupState: LineupState,
     onEvent: (ClubStatsEvent) -> Unit,
     onLineupIntent: (LineupIntent) -> Unit,
+    onOpponentSelected: (ClubDefinition) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
@@ -195,6 +198,7 @@ internal fun ProClubStatsScreenContent(
                         selectedFilter = state.selectedTopPerformerFilter,
                         onFilterChange = { onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
                         onRefresh = { onEvent(ClubStatsEvent.Refresh) },
+                        onOpponentSelected = onOpponentSelected,
                     )
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
 
@@ -285,13 +289,16 @@ internal fun ClubStatsContent(
     selectedFilter: ClubTopPerformerFilter,
     onFilterChange: (ClubTopPerformerFilter) -> Unit,
     onRefresh: () -> Unit,
+    onOpponentSelected: (ClubDefinition) -> Unit,
 ) {
     ClubStatsHeader(club = club, stats = stats)
     RecentResultsSection(
         results = stats.recentResults,
+        club = club,
         selectedMatchType = selectedMatchType,
         isLoadingResults = isLoadingResults,
         onMatchTypeChange = onMatchTypeChange,
+        onOpponentSelected = onOpponentSelected,
         errorMessage = stats.recentResultsError,
         onRetry = onRefresh,
     )
@@ -644,6 +651,7 @@ private fun ProClubStatsScreenPreview() {
             lineupState = previewLineupState(),
             onEvent = {},
             onLineupIntent = {},
+            onOpponentSelected = {},
         )
     }
 }
@@ -658,6 +666,7 @@ private fun ProClubStatsLoadingPreview() {
             lineupState = LineupState.empty(),
             onEvent = {},
             onLineupIntent = {},
+            onOpponentSelected = {},
         )
     }
 }
@@ -672,6 +681,7 @@ private fun ProClubStatsErrorPreview() {
             lineupState = LineupState.empty(),
             onEvent = {},
             onLineupIntent = {},
+            onOpponentSelected = {},
         )
     }
 }

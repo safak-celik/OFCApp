@@ -1,4 +1,4 @@
-package com.example.ofcapp.presentation.clubstats.search
+package com.example.ofcapp.presentation.clubstats.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -37,7 +37,10 @@ import ofcapp.composeapp.generated.resources.common_retry
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
+fun ClubDetailsScreen(
+    viewModel: ClubDetailsViewModel,
+    onOpponentSelected: (ClubDefinition) -> Unit,
+) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
     val unavailableMessage = stringResource(Res.string.club_stats_unavailable_title)
@@ -57,7 +60,7 @@ fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
     }
     TrackScreenView(AnalyticsScreen.SEARCH_TEAM)
 
-    ClubDetailsScreenContent(viewModel.club, state, viewModel::onEvent, snackbarHostState)
+    ClubDetailsScreenContent(viewModel.club, state, viewModel::onEvent, onOpponentSelected, snackbarHostState)
 }
 
 @Composable
@@ -65,6 +68,7 @@ internal fun ClubDetailsScreenContent(
     club: ClubDefinition,
     state: ClubDetailsViewState,
     onEvent: (ClubDetailsEvent) -> Unit,
+    onOpponentSelected: (ClubDefinition) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val bottomInset = LocalFloatingBottomBarInset.current
@@ -90,6 +94,7 @@ internal fun ClubDetailsScreenContent(
                     selectedFilter = state.selectedFilter,
                     onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
                     onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
+                    onOpponentSelected = onOpponentSelected,
                 )
                 state.isLoading -> ClubStatsSkeleton()
                 else -> {
@@ -115,7 +120,8 @@ internal fun ClubDetailsScreenContent(
 @Composable
 private fun ClubDetailsPreview() {
     AppPreview {
-        ClubDetailsScreenContent(ClubStatsPreviewData.club, ClubDetailsViewState(stats = ClubStatsPreviewData.stats), {})
+        ClubDetailsScreenContent(ClubStatsPreviewData.club,
+            ClubDetailsViewState(stats = ClubStatsPreviewData.stats), {}, {})
     }
 }
 
@@ -123,7 +129,8 @@ private fun ClubDetailsPreview() {
 @Composable
 private fun ClubDetailsLoadingPreview() {
     AppPreview {
-        ClubDetailsScreenContent(ClubStatsPreviewData.club, ClubDetailsViewState(isLoading = true), {})
+        ClubDetailsScreenContent(ClubStatsPreviewData.club,
+            ClubDetailsViewState(isLoading = true), {}, {})
     }
 }
 
@@ -131,6 +138,7 @@ private fun ClubDetailsLoadingPreview() {
 @Composable
 private fun ClubDetailsErrorPreview() {
     AppPreview {
-        ClubDetailsScreenContent(ClubStatsPreviewData.club, ClubDetailsViewState(error = IllegalStateException("EA HTTP 403")), {})
+        ClubDetailsScreenContent(ClubStatsPreviewData.club,
+            ClubDetailsViewState(error = IllegalStateException("EA HTTP 403")), {}, {})
     }
 }
