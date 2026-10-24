@@ -1,6 +1,5 @@
 package com.example.ofcapp.presentation.lineup
 
-import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.base.BaseViewModel
@@ -11,8 +10,6 @@ import kotlinx.coroutines.launch
 
 class LineupViewModel(private val repository: DomainLineupRepository, initialState: LineupState = LineupState.empty()) :
     BaseViewModel<LineupState, LineupIntent>(initialState = initialState) {
-    private val _effect = mutableStateOf<LineupEffect?>(null)
-    val effect: LineupEffect? get() = _effect.value
     private var observeJob: Job? = null
     private var editingSnapshot: SavedLineup? = null
 
@@ -52,10 +49,6 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
         }
     }
 
-    fun consumeEffect() {
-        _effect.value = null
-    }
-
     private fun changeFormation(formation: LineupFormation) {
         if (!ensureEditable()) return
         updateState {
@@ -78,7 +71,7 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
         if (!ensureEditable()) return
         val targetPosition = state.positionAwaitingAssignment
         if (targetPosition == null) {
-            _effect.value = LineupEffect.ShowError("Bitte wähle zuerst eine Position aus.")
+            updateState { copy(errorMessage = "Bitte wähle zuerst eine Position aus.") }
             return
         }
 
@@ -157,7 +150,6 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                                 errorMessage = throwable.message,
                             )
                         }
-                        _effect.value = LineupEffect.ShowError(throwable.message ?: "Taktiktafel konnte nicht geladen werden.")
                     }
             }
         }
@@ -193,7 +185,6 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                             positionAwaitingAssignment = null,
                         )
                     }
-                    _effect.value = LineupEffect.LineupSavedSuccessfully
                 }
                 .onFailure { throwable ->
                     val hostStillActive = LoginSessionStore.isCurrentUserHost
@@ -207,7 +198,6 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                             errorMessage = throwable.message,
                         )
                     }
-                    _effect.value = LineupEffect.ShowError(throwable.message ?: "Taktiktafel konnte nicht gespeichert werden.")
                 }
         }
     }
@@ -267,6 +257,5 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                 errorMessage = message,
             )
         }
-        _effect.value = LineupEffect.ShowError(message)
     }
 }

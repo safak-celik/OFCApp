@@ -1,6 +1,5 @@
 package com.example.ofcapp.presentation.summary
 
-import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.domain.usecase.poll.LoadCurrentPollSummaryUseCase
@@ -58,22 +57,4 @@ class SummaryViewModel(
                 }
         }
     }
-
-    // --- LAYOUT HELPERS ---
-
-    /**
-     * Bestimmt die Anzahl der Spalten für das responsive Layout basierend auf verfügbarer Breite.
-     * - >= 1080.dp: 3 Spalten (Desktop)
-     * - >= 720.dp: 2 Spalten (Tablet)
-     * - < 720.dp: 1 Spalte (Mobile)
-     */
-    internal fun calculateDesktopColumnCount(availableWidth: Dp): Int = summaryColumnCount(availableWidth)
-
-    /**
-     * Prüft, ob ein Spieler der aktuelle Benutzer ist (Case-Insensitive Vergleich).
-     */
-    internal fun isCurrentPlayer(
-        playerName: String,
-        currentPlayerName: String,
-    ): Boolean = isSummaryCurrentPlayer(playerName, currentPlayerName)
 }

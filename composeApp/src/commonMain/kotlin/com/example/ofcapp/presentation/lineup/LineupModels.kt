@@ -104,11 +104,6 @@ sealed interface LineupIntent : BaseEvent {
     data object DismissPlayerSelection : LineupIntent
 }
 
-sealed interface LineupEffect {
-    data class ShowError(val message: String) : LineupEffect
-    data object LineupSavedSuccessfully : LineupEffect
-}
-
 val LineupFormation.fieldPositions: List<LineupFieldPosition>
     get() =
         when (this) {

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- App -->
-    <string name="app_name">Clubs Rating </string>
     <string name="app_name_full">Clubs Rating App</string>
     <string name="app_session_loading">Loading session...</string>
 
@@ -138,7 +137,6 @@
     <string name="club_stats_recent_results_title">Last match results</string>
     <string name="club_stats_recent_results_empty">No matches yet</string>
     <string name="club_stats_recent_results_empty_desc">No matches were found for this match type. Choose another filter or reload the results.</string>
-    <string name="club_stats_match_opponent">%1$s</string>
     <string name="club_stats_match_unknown_opponent">Unknown opponent (club %1$s)</string>
     <string name="club_stats_match_time_unavailable">Date and time unavailable</string>
     <string name="club_match_details">Match statistics</string>
@@ -165,7 +163,6 @@
     <string name="club_stats_filter_assists">Assists</string>
     <string name="club_stats_top_performers">Top performers</string>
     <string name="club_stats_match_type_friendlies">Friendly</string>
-    <string name="club_stats_history_title">Club History</string>
     <string name="club_search_title">Search teams</string>
     <string name="club_search_hint">Enter at least 3 characters. Searches all platforms.</string>
     <string name="club_search_loading">Searching for teams…</string>
@@ -187,11 +184,6 @@
     <string name="club_search_history_error_desc">Local history could not be loaded or saved. Try again or clear the history.</string>
     <string name="club_search_error">Team search is currently unavailable.</string>
     <string name="club_stats_results_unavailable">Results unavailable</string>
-    <string name="club_search_platform">%1$s · Club ID %2$s</string>
-    <string name="club_platform_gen5">PS5 / Xbox Series / PC</string>
-    <string name="club_platform_gen4">PS4 / Xbox One</string>
-    <string name="club_platform_switch">Nintendo Switch</string>
-    <string name="club_details_read_only">Public EA statistics</string>
     <string name="club_stats_players_unavailable">Player statistics could not be loaded. Pull down to retry.</string>
 
     <!-- LineUp -->
@@ -200,17 +192,12 @@
     <string name="lineup_no_players">No players available.</string>
     <string name="lineup_remove_player">Remove</string>
     <string name="lineup_cancel">Cancel</string>
-    <string name="lineup_read_only_hint">Only the host can edit the tactic board. All team members see the saved lineup.</string>
     <string name="lineup_edit_tactic">Edit tactic</string>
     <string name="lineup_save_formation">Save formation</string>
-    <string name="lineup_current_player_nomination_selected">You are nominated for the current squad</string>
     <string name="lineup_current_player_nomination_missing">Unfortunately, you are not nominated for the current squad</string>
     <string name="lineup_player_stats_dialog_title">%1$s stats</string>
     <string name="lineup_player_stats_current_rating">Current rating</string>
     <string name="lineup_player_stats_no_rating">No rating yet</string>
-    <string name="lineup_player_stats_trend_up">Trend up</string>
-    <string name="lineup_player_stats_trend_flat">Trend stable</string>
-    <string name="lineup_player_stats_trend_down">Trend down</string>
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_goals">Goals</string>
@@ -272,7 +259,6 @@
     <string name="a11y_summary">Summary</string>
     <string name="a11y_ofc">OFC</string>
     <string name="a11y_availability">Availability</string>
-    <string name="a11y_selected">Selected</string>
 
     <!-- Onboarding / App Tour -->
     <string name="onboarding_page1_title">Club Team Rating App</string>
@@ -298,9 +284,6 @@
     <string name="privacy_consent_accept">Accept</string>
     <string name="privacy_consent_decline">Decline</string>
 
-     <!-- Preview -->
-     <string name="preview_primary_button">Primary Button</string>
-
      <!-- Team Calendar Screen -->
      <string name="event_add">Add event</string>
      <string name="previous_month">Previous month</string>
@@ -316,8 +299,6 @@
      <string name="delete_entry">Delete entry</string>
      <string name="time_prefix">Time: </string>
      <string name="events_on">Events on </string>
-     <string name="no_events">No events for </string>
-     <string name="add_event_hint">. Add one!</string>
      <string name="no_entries">No entries yet.</string>
 
      <!-- Month names -->
@@ -341,7 +322,4 @@
      <string name="event_type_league_match">League Match</string>
      <string name="event_type_play_offs">Play-Offs</string>
      <string name="event_type_tournament">Tournament</string>
-
-     <!-- Wheel Time Picker -->
-     <string name="error_items_empty">items must not be empty.</string>
 </resources>

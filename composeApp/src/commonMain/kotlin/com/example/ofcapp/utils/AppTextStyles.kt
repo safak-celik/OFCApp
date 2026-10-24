@@ -54,9 +54,6 @@ object AppTextStyles {
     fun titleLargeSemiBold(): TextStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
 
     @Composable
-    fun titleLargeBold(): TextStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-
-    @Composable
     fun titleMedium(): TextStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Normal)
 
     @Composable

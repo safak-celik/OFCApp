@@ -1,7 +1,6 @@
 package com.example.ofcapp.firebase
 
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
@@ -14,7 +13,6 @@ import com.example.ofcapp.domain.usecase.poll.ObservePollStateUseCase
 import com.example.ofcapp.domain.usecase.poll.ResetAllRatingsAsHostUseCase
 import com.example.ofcapp.domain.usecase.poll.StartPollAsHostUseCase
 import com.example.ofcapp.domain.usecase.poll.SubmitRatingsUseCase
-import com.example.ofcapp.utils.AppColors
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -64,29 +62,6 @@ class PollViewModel(
         }
     }
 
-    /**
-     * Color States für das Participant Item Card basierend auf Selection-Status.
-     */
-    internal data class ParticipantItemColorState(val backgroundColor: Color, val borderColor: Color, val textColor: Color, val isBold: Boolean)
-
-    internal fun calculateParticipantItemColors(isSelected: Boolean): ParticipantItemColorState {
-        val greenColor = AppColors.PrimaryColor
-        return if (isSelected) {
-            ParticipantItemColorState(
-                backgroundColor = greenColor.copy(alpha = 0.12f),
-                borderColor = greenColor,
-                textColor = greenColor,
-                isBold = true,
-            )
-        } else {
-            ParticipantItemColorState(
-                backgroundColor = Color.White,
-                borderColor = Color.LightGray.copy(alpha = 0.4f),
-                textColor = Color.Unspecified,
-                isBold = false,
-            )
-        }
-    }
     private fun refreshVoteStatus() {
         if (!state.votingStatus.isVotingActive) {
             updateState {

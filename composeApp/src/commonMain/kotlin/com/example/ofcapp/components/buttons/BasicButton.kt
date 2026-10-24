@@ -8,9 +8,7 @@ import androidx.compose.foundation.Indication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
@@ -18,10 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,11 +31,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.milliseconds
 
 fun Modifier.conditionallyClickable(
     interactionSource: MutableInteractionSource,
@@ -69,26 +59,6 @@ fun Modifier.conditionallyClickable(
             this.role = role
         }
     }
-}
-
-@Composable
-fun InteractionSource.collectPressedAsState(delay: Duration = 150.milliseconds): State<Boolean> {
-    val pressed = remember { mutableStateOf(false) }
-
-    LaunchedEffect(this) {
-        interactions.collectLatest { interaction ->
-            launch {
-                if (interaction is PressInteraction.Press) {
-                    pressed.value = true
-                } else if (interaction is PressInteraction) {
-                    delay(delay.inWholeMilliseconds.milliseconds)
-                    pressed.value = false
-                }
-            }
-        }
-    }
-
-    return pressed
 }
 
 data class ButtonColors(

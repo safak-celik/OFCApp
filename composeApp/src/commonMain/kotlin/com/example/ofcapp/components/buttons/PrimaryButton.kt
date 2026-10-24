@@ -9,9 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
-import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.preview_primary_button
-import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PrimaryButton(
@@ -47,7 +44,7 @@ fun PrimaryButton(
 @Composable
 private fun PrimaryButtonPreview() {
     AppPreview {
-        PrimaryButton(modifier = Modifier.fillMaxWidth(), text = stringResource(Res.string.preview_primary_button), onClick = {})
+        PrimaryButton(modifier = Modifier.fillMaxWidth(), text = "Primary Button", onClick = {})
     }
 }
 
