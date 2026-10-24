@@ -27,14 +27,16 @@ class ClubSearchViewModel(
                 }
             }
             ClubSearchEvent.Retry -> search(state.query, immediately = true)
-            ClubSearchEvent.LoadHistory -> updateHistory(
-                pendingHistoryClub?.let(recentClubsRepository::record) ?: recentClubsRepository.load(),
-            )
+            ClubSearchEvent.LoadHistory -> {
+                updateHistory(pendingHistoryClub?.let(recentClubsRepository::record) ?: recentClubsRepository.load())
+                updateFavorites(recentClubsRepository.loadFavorites())
+            }
             ClubSearchEvent.ClearHistory -> updateHistory(recentClubsRepository.clear().map { emptyList() })
             is ClubSearchEvent.ViewClub -> {
                 pendingHistoryClub = event.club
                 updateHistory(recentClubsRepository.record(event.club))
             }
+            is ClubSearchEvent.ToggleFavorite -> updateFavorites(recentClubsRepository.toggleFavorite(event.club))
         }
     }
 
@@ -81,5 +83,11 @@ class ClubSearchViewModel(
                 updateState { copy(recentClubs = it, historyError = null) }
             }
             .onFailure { updateState { copy(historyError = it) } }
+    }
+
+    private fun updateFavorites(result: Result<List<ClubDefinition>>) {
+        result
+            .onSuccess { updateState { copy(favoriteClubs = it, favoritesError = null) } }
+            .onFailure { updateState { copy(favoritesError = it) } }
     }
 }

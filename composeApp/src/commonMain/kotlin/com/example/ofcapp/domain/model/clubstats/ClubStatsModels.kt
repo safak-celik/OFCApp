@@ -17,6 +17,8 @@ data class ClubStats(
     val playerStatsUnavailable: Boolean = false,
     val currentDivision: ClubDivision? = null,
     val currentDivisionError: String? = null,
+    val bestDivision: ClubDivision? = null,
+    val bestDivisionError: String? = null,
 )
 
 // EA uses 1 for Elite and 2..6 for Divisions 1..5.

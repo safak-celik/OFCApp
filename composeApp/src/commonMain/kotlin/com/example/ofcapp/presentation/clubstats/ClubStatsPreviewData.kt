@@ -21,6 +21,7 @@ internal object ClubStatsPreviewData {
         draws = 4,
         losses = 5,
         currentDivision = ClubDivision.DIVISION_1,
+        bestDivision = ClubDivision.ELITE,
         players = listOf("Alex", "Sam", "Jordan"),
         playerStats = listOf(
             ClubPlayerStats("Alex", 24, 18, 8, 87),

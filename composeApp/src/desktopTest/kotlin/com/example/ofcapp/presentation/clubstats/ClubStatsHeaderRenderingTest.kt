@@ -31,10 +31,53 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalComposeUiApi::class)
 class ClubStatsHeaderRenderingTest {
     @Test
+    fun oneAvailableCrestKeepsTheHeaderCompact() {
+        val club = ClubDefinition("external", "900", "common-gen5", "External FC")
+        fun headerHeight(
+            current: ClubDivision?,
+            best: ClubDivision?,
+        ): Float {
+            var bounds = Rect.Zero
+            val scene = ImageComposeScene(width = 360, height = 600, density = Density(1f)) {
+                AppTheme(ProfileThemeColorMode.GREEN, false) {
+                    ClubStatsHeader(
+                        club,
+                        ClubStats(club.displayName, 10, 6, 1, 3, currentDivision = current, bestDivision = best),
+                        modifier = Modifier.onGloballyPositioned { bounds = it.boundsInRoot() },
+                    )
+                }
+            }
+            return try {
+                scene.render().close()
+                bounds.height
+            } finally {
+                scene.close()
+            }
+        }
+
+        val twoCrests = headerHeight(ClubDivision.DIVISION_3, ClubDivision.ELITE)
+        listOf(
+            ClubDivision.DIVISION_3 to null,
+            null to ClubDivision.ELITE,
+            ClubDivision.ELITE to ClubDivision.ELITE,
+            null to null,
+        ).forEach { (current, best) ->
+            assertTrue(headerHeight(current, best) + 10f <= twoCrests, "A single crest should not reserve space for a second")
+        }
+    }
+
+    @Test
     fun compactHeaderLeavesRoomForResultsWithLongNamesAndLargerTextAcrossAllThemes() {
         val club = ClubDefinition("external", "900", "common-gen5", "External Football Club With A Long Name")
-        (ClubDivision.entries + null).forEach { division ->
-            val stats = ClubStats(club.displayName, 10, 6, 1, 3, currentDivision = division)
+        val combinations = ClubDivision.entries.map { it to ClubDivision.ELITE } +
+            listOf(
+                ClubDivision.DIVISION_2 to ClubDivision.DIVISION_2,
+                ClubDivision.DIVISION_3 to null,
+                null to ClubDivision.ELITE,
+                null to null,
+            )
+        combinations.forEach { (division, best) ->
+            val stats = ClubStats(club.displayName, 10, 6, 1, 3, currentDivision = division, bestDivision = best)
             ProfileThemeColorMode.entries.forEach { mode ->
                 listOf(false, true).forEach { dark ->
                     var headerBounds = Rect.Zero
@@ -57,7 +100,9 @@ class ClubStatsHeaderRenderingTest {
                         scene.render(1_000_000_000L).use { image ->
                             System.getenv("UI_SCREENSHOTS_DIR")?.let { directory ->
                                 val output = File(directory).apply { mkdirs() }
-                                val name = "club-header-${division?.name ?: "unavailable"}-${mode.name}-${if (dark) "dark" else "light"}.png"
+                                val name =
+                                    "club-header-${division?.name ?: "unavailable"}-${best?.name ?: "unavailable"}-" +
+                                        "${mode.name}-${if (dark) "dark" else "light"}.png"
                                 image.encodeToData(EncodedImageFormat.PNG)?.use { data -> File(output, name).writeBytes(data.bytes) }
                             }
                         }

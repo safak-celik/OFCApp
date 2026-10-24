@@ -74,16 +74,25 @@ class ClubBrowsingRenderingTest {
             advanceUntilIdle()
             ProfileThemeColorMode.entries.forEach { mode ->
                 listOf(false, true).forEach { dark ->
-                    listOf("search", "details").forEach { screen ->
+                    listOf("search", "favorites", "details").forEach { screen ->
                         val scene = ImageComposeScene(width = 360, height = 800, density = Density(1f, fontScale = 1.3f)) {
                             AppTheme(mode, dark) {
                                 CompositionLocalProvider(LocalFloatingBottomBarInset provides 124.dp) {
                                     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
                                         Surface(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-                                            if (screen == "search") {
-                                                ClubSearchScreen(searchViewModel, onClubSelected = {})
-                                            } else {
-                                                ClubDetailsScreen(detailsViewModel, onOpponentSelected = {})
+                                            when (screen) {
+                                                "search" -> ClubSearchScreen(searchViewModel, onClubSelected = {})
+                                                "favorites" -> ClubSearchScreenContent(
+                                                    state = ClubSearchViewState(
+                                                        favoriteClubs = List(10) { index ->
+                                                            club.copy(eaClubId = "$index", displayName = "Favorite Team $index")
+                                                        },
+                                                        recentClubs = listOf(club),
+                                                    ),
+                                                    onEvent = {},
+                                                    onClubSelected = {},
+                                                )
+                                                else -> ClubDetailsScreen(detailsViewModel, onOpponentSelected = {})
                                             }
                                         }
                                     }

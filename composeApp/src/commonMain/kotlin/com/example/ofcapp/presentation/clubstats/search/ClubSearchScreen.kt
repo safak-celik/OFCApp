@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.clubstats.search
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -17,8 +18,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.Icon
@@ -46,6 +49,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.components.ClubListSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
@@ -58,6 +62,12 @@ import ofcapp.composeapp.generated.resources.club_search_empty
 import ofcapp.composeapp.generated.resources.club_search_empty_desc
 import ofcapp.composeapp.generated.resources.club_search_error
 import ofcapp.composeapp.generated.resources.club_search_error_desc
+import ofcapp.composeapp.generated.resources.club_search_favorite_add
+import ofcapp.composeapp.generated.resources.club_search_favorite_remove
+import ofcapp.composeapp.generated.resources.club_search_favorites_error
+import ofcapp.composeapp.generated.resources.club_search_favorites_error_desc
+import ofcapp.composeapp.generated.resources.club_search_favorites_limit
+import ofcapp.composeapp.generated.resources.club_search_favorites_title
 import ofcapp.composeapp.generated.resources.club_search_hint
 import ofcapp.composeapp.generated.resources.club_search_history_error
 import ofcapp.composeapp.generated.resources.club_search_history_error_desc
@@ -103,6 +113,9 @@ internal fun ClubSearchScreenContent(
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    val favoriteIds = state.favoriteClubs.map { it.platform.lowercase() to it.eaClubId }.toSet()
+    val visibleRecentClubs = state.recentClubs.filterNot { (it.platform.lowercase() to it.eaClubId) in favoriteIds }
+    val canAddFavorite = state.favoriteClubs.size < RecentClubsRepository.FAVORITES_LIMIT
     Column(
         modifier = Modifier.fillMaxSize().imePadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -150,8 +163,49 @@ internal fun ClubSearchScreenContent(
                     }
                 }
             }
+            if (state.favoritesError != null) {
+                item {
+                    ClubStatsStateCard(
+                        title = stringResource(Res.string.club_search_favorites_error),
+                        description = stringResource(Res.string.club_search_favorites_error_desc),
+                        icon = Icons.Outlined.FavoriteBorder,
+                        actionLabel = stringResource(Res.string.common_retry),
+                        onAction = { onEvent(ClubSearchEvent.LoadHistory) },
+                        details = state.favoritesError.message,
+                    )
+                }
+            }
             if (state.query.trim().length < 3) {
-                if (state.recentClubs.isNotEmpty()) {
+                if (state.favoriteClubs.isNotEmpty()) {
+                    item {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(Icons.Default.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(Res.string.club_search_favorites_title), style = MaterialTheme.typography.titleMedium)
+                        }
+                        if (!canAddFavorite) {
+                            Text(
+                                stringResource(Res.string.club_search_favorites_limit),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    items(state.favoriteClubs, key = { "favorite:${it.platform}:${it.eaClubId}" }) { club ->
+                        ClubSearchResultCard(
+                            club = club,
+                            isFavorite = true,
+                            canAddFavorite = canAddFavorite,
+                            onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                        ) {
+                            focusManager.clearFocus()
+                            onClubSelected(club)
+                        }
+                    }
+                }
+                if (visibleRecentClubs.isNotEmpty()) {
                     item {
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
@@ -167,7 +221,7 @@ internal fun ClubSearchScreenContent(
                             }
                         }
                     }
-                } else if (state.historyError == null) {
+                } else if (state.favoriteClubs.isEmpty() && state.historyError == null && state.favoritesError == null) {
                     item {
                         ClubStatsStateCard(
                             title = stringResource(Res.string.club_search_intro_title),
@@ -181,8 +235,13 @@ internal fun ClubSearchScreenContent(
                         )
                     }
                 }
-                items(state.recentClubs, key = { "${it.platform}:${it.eaClubId}" }) { club ->
-                    ClubSearchResultCard(club) {
+                items(visibleRecentClubs, key = { "recent:${it.platform}:${it.eaClubId}" }) { club ->
+                    ClubSearchResultCard(
+                        club = club,
+                        isFavorite = false,
+                        canAddFavorite = canAddFavorite,
+                        onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                    ) {
                         focusManager.clearFocus()
                         onClubSelected(club)
                     }
@@ -224,7 +283,12 @@ internal fun ClubSearchScreenContent(
                     }
                 }
                 items(state.clubs, key = { "${it.platform}:${it.eaClubId}" }) { club ->
-                    ClubSearchResultCard(club) {
+                    ClubSearchResultCard(
+                        club = club,
+                        isFavorite = (club.platform.lowercase() to club.eaClubId) in favoriteIds,
+                        canAddFavorite = canAddFavorite,
+                        onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                    ) {
                         focusManager.clearFocus()
                         onClubSelected(club)
                     }
@@ -237,6 +301,9 @@ internal fun ClubSearchScreenContent(
 @Composable
 private fun ClubSearchResultCard(
     club: ClubDefinition,
+    isFavorite: Boolean,
+    canAddFavorite: Boolean,
+    onFavoriteToggle: () -> Unit,
     onClick: () -> Unit,
 ) {
     Surface(
@@ -247,14 +314,34 @@ private fun ClubSearchResultCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(club.displayName, style = MaterialTheme.typography.titleMedium)
+            Row(
+                modifier = Modifier.weight(1f).clickable(onClick = onClick).padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(club.displayName, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
-            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            IconButton(
+                onClick = onFavoriteToggle,
+                enabled = isFavorite || canAddFavorite,
+                modifier = Modifier.padding(end = 8.dp),
+            ) {
+                Icon(
+                    if (isFavorite) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
+                    contentDescription = stringResource(
+                        when {
+                            isFavorite -> Res.string.club_search_favorite_remove
+                            !canAddFavorite -> Res.string.club_search_favorites_limit
+                            else -> Res.string.club_search_favorite_add
+                        },
+                    ),
+                    tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }
@@ -262,7 +349,13 @@ private fun ClubSearchResultCard(
 @ScreenPreviews
 @Composable
 private fun ClubSearchHistoryPreview() {
-    AppPreview { ClubSearchScreenContent(ClubSearchViewState(recentClubs = ClubStatsPreviewData.clubs), {}, {}) }
+    AppPreview {
+        ClubSearchScreenContent(
+            ClubSearchViewState(recentClubs = ClubStatsPreviewData.clubs, favoriteClubs = ClubStatsPreviewData.clubs.take(1)),
+            {},
+            {},
+        )
+    }
 }
 
 @ScreenPreviews
@@ -298,5 +391,5 @@ private fun ClubSearchErrorPreview() {
 @ComponentPreviews
 @Composable
 private fun ClubSearchResultCardPreview() {
-    AppPreview { ClubSearchResultCard(ClubStatsPreviewData.club, {}) }
+    AppPreview { ClubSearchResultCard(ClubStatsPreviewData.club, isFavorite = true, canAddFavorite = true, onFavoriteToggle = {}, onClick = {}) }
 }

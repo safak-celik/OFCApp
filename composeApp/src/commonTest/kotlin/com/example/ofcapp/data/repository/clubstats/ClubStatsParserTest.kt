@@ -23,7 +23,9 @@ class ClubStatsParserTest {
             ]
         """.trimIndent()
         assertEquals(ClubDivision.DIVISION_3, ClubStatsParser.parseCurrentDivision(json, "100"))
+        assertEquals(ClubDivision.ELITE, ClubStatsParser.parseBestDivision(json, "100"))
         assertNull(ClubStatsParser.parseCurrentDivision(json, "200"))
+        assertNull(ClubStatsParser.parseBestDivision(json, "200"))
     }
 
     @Test
@@ -40,6 +42,7 @@ class ClubStatsParserTest {
             val id = index + 1
             assertEquals(expected, ClubStatsParser.parseCurrentDivision("""[{"clubId":"100","currentDivision":"$id"}]""", "100"))
             assertEquals(expected, ClubStatsParser.parseCurrentDivision("""{"100":{"currentDivision":$id}}""", "100"))
+            assertEquals(expected, ClubStatsParser.parseBestDivision("""{"100":{"bestDivision":"$id"}}""", "100"))
             assertEquals(if (index == 0) null else index, expected.number)
         }
     }
@@ -51,6 +54,10 @@ class ClubStatsParserTest {
         }
         assertNull(ClubStatsParser.parseCurrentDivision("""[{"clubId":"100","bestDivision":1}]""", "100"))
         assertNull(ClubStatsParser.parseCurrentDivision("""[{"clubId":"100","clubInfo":{"currentDivision":1}}]""", "100"))
+        listOf("null", "0", "-1", "7", "\"invalid\"", "2.5").forEach { value ->
+            assertNull(ClubStatsParser.parseBestDivision("""[{"clubId":"100","bestDivision":$value}]""", "100"))
+        }
+        assertNull(ClubStatsParser.parseBestDivision("""[{"clubId":"100","currentDivision":1}]""", "100"))
     }
 
     @Test

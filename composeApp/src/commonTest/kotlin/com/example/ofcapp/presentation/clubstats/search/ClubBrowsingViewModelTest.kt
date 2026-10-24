@@ -3,6 +3,7 @@ package com.example.ofcapp.presentation.clubstats.search
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -11,6 +12,7 @@ import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
 import com.example.ofcapp.presentation.clubstats.buildTopPerformerItems
 import com.example.ofcapp.presentation.clubstats.details.ClubDetailsEvent
 import com.example.ofcapp.presentation.clubstats.details.ClubDetailsViewModel
+import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
@@ -125,6 +127,28 @@ class ClubBrowsingViewModelTest {
         assertNull(viewModel.state.error)
         assertTrue(viewModel.state.clubs.isEmpty())
         assertFalse(viewModel.state.isLoading)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun favoritingAClubKeepsItAfterHistoryIsClearedAndDoesNotChangeSearchResults() = runTest {
+        val repository = FakeRepository().apply { search = { Result.success(listOf(club)) } }
+        val viewModel = ClubSearchViewModel(repository, RecentClubsRepository(MapSettings()))
+        viewModel.onEvent(ClubSearchEvent.LoadHistory)
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery("External"))
+        advanceUntilIdle()
+        viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
+        viewModel.onEvent(ClubSearchEvent.ViewClub(club))
+        viewModel.onEvent(ClubSearchEvent.ClearHistory)
+
+        assertEquals(listOf(club), viewModel.state.clubs)
+        assertTrue(viewModel.state.recentClubs.isEmpty())
+        assertEquals(listOf(club), viewModel.state.favoriteClubs)
+        assertNull(viewModel.state.favoritesError)
+        viewModel.onEvent(ClubSearchEvent.LoadHistory)
+        assertEquals(listOf(club), viewModel.state.favoriteClubs)
+        viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
+        assertTrue(viewModel.state.favoriteClubs.isEmpty())
         viewModel.cancelRequests()
     }
 

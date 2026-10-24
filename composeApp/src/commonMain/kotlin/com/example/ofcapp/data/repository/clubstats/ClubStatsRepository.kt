@@ -134,7 +134,18 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         val playerStats = membersPayload?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
         val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
         val recentResults = loadRecentResults(club, matchType)
-        val currentDivision = loadCurrentDivision(club)
+        val currentDivision = loadDivision(
+            club,
+            CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT,
+            "aktuelle Liga",
+            ClubStatsParser::parseCurrentDivision,
+        )
+        val bestDivision = loadDivision(
+            club,
+            ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT,
+            "höchste Liga",
+            ClubStatsParser::parseBestDivision,
+        )
 
         baseStats.copy(
             players = playerNames,
@@ -145,11 +156,18 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             playerStatsUnavailable = membersPayload == null,
             currentDivision = currentDivision.getOrNull(),
             currentDivisionError = currentDivision.exceptionOrNull()?.message,
+            bestDivision = bestDivision.getOrNull(),
+            bestDivisionError = bestDivision.exceptionOrNull()?.message,
         )
     }.onFailure { if (it is CancellationException) throw it }
 
-    private suspend fun loadCurrentDivision(club: ClubDefinition): Result<ClubDivision> = runCatching {
-        val response = httpClient.get(CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT) {
+    private suspend fun loadDivision(
+        club: ClubDefinition,
+        endpoint: String,
+        label: String,
+        parse: (String, String) -> ClubDivision?,
+    ): Result<ClubDivision> = runCatching {
+        val response = httpClient.get(endpoint) {
             url {
                 parameters.append("platform", club.platform)
                 parameters.append("clubName", club.displayName)
@@ -157,10 +175,10 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             applyEaHeaders(club)
         }
         check(response.status.isSuccess()) {
-            "Die aktuelle Liga konnte nicht geladen werden (HTTP ${response.status.value})."
+            "Die $label konnte nicht geladen werden (HTTP ${response.status.value})."
         }
-        ClubStatsParser.parseCurrentDivision(response.bodyAsText(), club.eaClubId)
-            ?: throw IllegalStateException("EA liefert keine aktuelle Liga für diese Mannschaft.")
+        parse(response.bodyAsText(), club.eaClubId)
+            ?: throw IllegalStateException("EA liefert keine $label für diese Mannschaft.")
     }.onFailure { if (it is CancellationException) throw it }
 
     override suspend fun loadRecentResults(

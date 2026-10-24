@@ -102,6 +102,7 @@ junit = { module = "junit:junit", version.ref = "junit" }
 
 # Multiplatform Settings (persistente Key-Value-Ablage, no-arg Variante)
 multiplatform-settings-no-arg = { module = "com.russhwolf:multiplatform-settings-no-arg", version.ref = "multiplatform-settings" }
+multiplatform-settings-test = { module = "com.russhwolf:multiplatform-settings-test", version.ref = "multiplatform-settings" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }

@@ -9,5 +9,7 @@ data class ClubSearchViewState(
     val isLoading: Boolean = false,
     val error: Throwable? = null,
     val recentClubs: List<ClubDefinition> = emptyList(),
+    val favoriteClubs: List<ClubDefinition> = emptyList(),
     val historyError: Throwable? = null,
+    val favoritesError: Throwable? = null,
 ) : BaseViewState

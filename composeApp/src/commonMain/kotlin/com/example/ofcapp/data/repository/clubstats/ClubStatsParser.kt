@@ -24,10 +24,21 @@ internal object ClubStatsParser {
     fun parseCurrentDivision(
         rawJson: String,
         clubId: String,
+    ): ClubDivision? = parseDivision(rawJson, clubId, "currentDivision")
+
+    fun parseBestDivision(
+        rawJson: String,
+        clubId: String,
+    ): ClubDivision? = parseDivision(rawJson, clubId, "bestDivision")
+
+    private fun parseDivision(
+        rawJson: String,
+        clubId: String,
+        field: String,
     ): ClubDivision? {
         val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
         val club = findClubById(root, clubId) ?: return null
-        val id = (club["currentDivision"] as? JsonPrimitive)?.intOrNull ?: return null
+        val id = (club[field] as? JsonPrimitive)?.intOrNull ?: return null
         return ClubDivision.fromEaId(id)
     }
 

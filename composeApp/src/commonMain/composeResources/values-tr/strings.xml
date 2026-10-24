@@ -126,6 +126,7 @@
     <string name="club_stats_unavailable_desc">EA verileri yüklenemedi. Bağlantını kontrol et veya biraz sonra tekrar dene.</string>
     <string name="club_stats_stat_matches">Maçlar</string>
     <string name="club_stats_current_division">Mevcut lig</string>
+    <string name="club_stats_best_division">Ulaşılan en yüksek lig</string>
     <string name="club_stats_division_elite">Elit</string>
     <string name="club_stats_division_number">%1$d. Lig</string>
     <string name="club_stats_division_unavailable">Kullanılamıyor</string>
@@ -173,8 +174,14 @@
     <string name="club_search_new_query">Yeni arama</string>
     <string name="club_search_recent_title">Son görüntülenenler</string>
     <string name="club_search_recent_clear">Geçmişi temizle</string>
+    <string name="club_search_favorites_title">Favoriler</string>
+    <string name="club_search_favorite_add">Favorilere ekle</string>
+    <string name="club_search_favorite_remove">Favorilerden çıkar</string>
+    <string name="club_search_favorites_limit">En fazla 10 favori</string>
+    <string name="club_search_favorites_error">Favoriler kullanılamıyor</string>
+    <string name="club_search_favorites_error_desc">Favoriler yüklenemedi veya kaydedilemedi. Tekrar dene.</string>
     <string name="club_search_intro_title">Takımları keşfet</string>
-    <string name="club_search_intro_desc">Bir takım ara ve istatistiklerini keşfet. Son görüntülediğin on takım burada görünecek.</string>
+    <string name="club_search_intro_desc">Bir takım ara ve istatistiklerini keşfet. On takıma kadar favori kaydet veya geçmişinden takımları yeniden aç.</string>
     <string name="club_search_error_desc">EA aramasına şu anda ulaşılamıyor. Bağlantını kontrol et ve tekrar dene.</string>
     <string name="club_search_history_error">Geçmiş kullanılamıyor</string>
     <string name="club_search_history_error_desc">Yerel geçmiş yüklenemedi veya kaydedilemedi. Tekrar dene veya geçmişi temizle.</string>

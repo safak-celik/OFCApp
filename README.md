@@ -43,18 +43,23 @@ interaction states; `appScreenTransition` supplies short navigation transitions.
 animation APIs and respect the platform-provided animation duration scale.
 
 Pull down in ClubStats to reload club/player statistics and recent results for the selected match type.
-Both own-club and searched-team statistics share a compact header with club/platform information,
-a public-statistics badge, matches/wins/win-rate metrics and a small win/draw/loss ring beside its legend.
+Both own-club and searched-team statistics share a compact header with the club name,
+division crests, matches/wins/win-rate metrics and a small win/draw/loss ring beside its legend.
 Win rate uses the API's total match count; clubs without played matches show a dash instead of a percentage.
-The header shows EA's original current-division crest at the top right, without a permanent text label.
-The league name is available through a tooltip (long press/hover) and accessibility. Statistics
-loads and pull-to-refresh also query `currentSeasonLeaderboard/search` using the selected club's name and
-platform, then match the exact club ID and read only `currentDivision` (never `bestDivision`).
-The all-time leaderboard remains part of team search but is never a fallback for the current league:
-its `currentDivision` can differ from the current-season value.
+The header shows the current division crest prominently, with a smaller best-division crest
+and trophy when they differ; matching divisions use a single crest with a trophy. If only one
+rank is available, its crest sits at the top right beside the club name. Full league
+names are available through a tooltip (long press/hover) and accessibility. Statistics loads and
+pull-to-refresh query `currentSeasonLeaderboard/search` for `currentDivision` and
+`allTimeLeaderboard/search` for the historical `bestDivision`, using the selected club's name
+and platform and matching its exact club ID in each response. Neither endpoint substitutes
+for the other: all-time `currentDivision` and seasonal `bestDivision` may differ from the
+respective values shown on EA's club page.
 EA's IDs map `1` to Elite and `2..6` to Divisions `1..5`. If EA blocks the request, the club cannot be
-found by name, or the value is missing/unknown, EA's neutral placeholder is shown with an explanatory
-tooltip; other statistics remain usable. The six crests and placeholder are bundled for offline
+found by name, or the current value is missing/unknown, EA's neutral placeholder is shown unless
+the historical crest is available. A missing best value simply omits the smaller crest.
+The tooltip explains either unavailable rank;
+other statistics remain usable. The six crests and placeholder are bundled for offline
 rendering and previews, without a separate image-loading dependency.
 Their source is EA's [Clubs website](https://www.ea.com/games/ea-sports-fc/clubs/overview):
 `https://media.contentapi.ea.com/content/dam/eacom/fc/pro-clubs/divisioncrest{1..6}.png`.
@@ -78,9 +83,12 @@ match-type filters, top performers and pull-to-refresh, but no lineup or interna
 Returning to search preserves the query, results and scroll position. Browsing uses explicit club ID
 and platform parameters; it never changes the active club, session or club catalog. EA request failures
 are distinguished from empty results; unavailable match/player sections are reported explicitly.
-Below the search field, short/empty queries show the ten most recently viewed teams, newest first.
-History is stored only on the device, survives app restarts, deduplicates by platform and club ID,
-and can be removed with "Clear history". Opening a team never changes the active club.
+Below the search field, short/empty queries show up to ten favorite teams above the ten most
+recently viewed teams. A heart beside search results and saved teams adds or removes a favorite;
+already-favorited teams are not repeated in the recent section. Favorites and history are stored
+separately on the device, survive app restarts and deduplicate by platform and club ID.
+"Clear history" removes only recently viewed teams, never favorites. Opening a team never
+changes the active club.
 
 Theme contrast and compact-layout rendering coverage can be run with `./gradlew :composeApp:desktopTest`.
 To export the ten light/dark theme renders, set `UI_SCREENSHOTS_DIR` to a directory outside the repository
