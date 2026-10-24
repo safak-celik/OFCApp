@@ -10,7 +10,10 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -21,6 +24,31 @@ import kotlin.test.assertTrue
 
 class EaClubStatsRepositoryTest {
     private val external = ClubDefinition("external", "900", "common-gen4", "External FC")
+
+    @Test
+    fun secondaryStatsRequestsRunConcurrentlyAfterOverallStats() = runBlocking {
+        val allSecondaryStarted = CompletableDeferred<Unit>()
+        var secondaryRequests = 0
+        val client = HttpClient(
+            MockEngine { request ->
+                if (request.url.encodedPath.endsWith("/overallStats")) {
+                    respond("""{"900":{"wins":4}}""")
+                } else {
+                    secondaryRequests++
+                    if (secondaryRequests == 4) allSecondaryStarted.complete(Unit)
+                    allSecondaryStarted.await()
+                    respond("[]")
+                }
+            },
+        )
+        try {
+            val stats = withTimeout(5_000) { EaClubStatsRepository(client).loadStats(external).getOrThrow() }
+            assertEquals(4, stats.wins)
+            assertEquals(4, secondaryRequests)
+        } finally {
+            client.close()
+        }
+    }
 
     @Test
     fun everyDetailsRequestUsesTheExplicitClubAndPlatformWithoutMutatingGlobalContext() = runTest {

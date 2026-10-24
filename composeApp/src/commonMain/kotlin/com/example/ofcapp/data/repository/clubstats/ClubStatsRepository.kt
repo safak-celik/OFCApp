@@ -17,6 +17,8 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 interface ClubStatsRepository {
     suspend fun loadStats(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats> = loadStats(ActiveClub.current, matchType)
@@ -129,36 +131,37 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
                 clubName = club.displayName,
             )
 
-        val membersPayload = loadMembersStatsPayload(club)
-        val playerNames = membersPayload?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
-        val playerStats = membersPayload?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
-        val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
-        val recentResults = loadRecentResults(club, matchType)
-        val currentDivision = loadDivision(
-            club,
-            CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT,
-            "aktuelle Liga",
-            ClubStatsParser::parseCurrentDivision,
-        )
-        val bestDivision = loadDivision(
-            club,
-            ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT,
-            "höchste Liga",
-            ClubStatsParser::parseBestDivision,
-        )
+        coroutineScope {
+            val membersDeferred = async { loadMembersStatsPayload(club) }
+            val resultsDeferred = async { loadRecentResults(club, matchType) }
+            val currentDivisionDeferred = async {
+                loadDivision(club, CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT, "aktuelle Liga", ClubStatsParser::parseCurrentDivision)
+            }
+            val bestDivisionDeferred = async {
+                loadDivision(club, ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT, "höchste Liga", ClubStatsParser::parseBestDivision)
+            }
 
-        baseStats.copy(
-            players = playerNames,
-            playerStats = playerStats,
-            playersByCategory = playersByCategory,
-            recentResults = recentResults.getOrDefault(emptyList()),
-            recentResultsError = recentResults.exceptionOrNull()?.let { it.message.orEmpty() },
-            playerStatsUnavailable = membersPayload == null,
-            currentDivision = currentDivision.getOrNull(),
-            currentDivisionError = currentDivision.exceptionOrNull()?.message,
-            bestDivision = bestDivision.getOrNull(),
-            bestDivisionError = bestDivision.exceptionOrNull()?.message,
-        )
+            val membersPayload = membersDeferred.await()
+            val playerNames = membersPayload?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
+            val playerStats = membersPayload?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
+            val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
+            val recentResults = resultsDeferred.await()
+            val currentDivision = currentDivisionDeferred.await()
+            val bestDivision = bestDivisionDeferred.await()
+
+            baseStats.copy(
+                players = playerNames,
+                playerStats = playerStats,
+                playersByCategory = playersByCategory,
+                recentResults = recentResults.getOrDefault(emptyList()),
+                recentResultsError = recentResults.exceptionOrNull()?.let { it.message.orEmpty() },
+                playerStatsUnavailable = membersPayload == null,
+                currentDivision = currentDivision.getOrNull(),
+                currentDivisionError = currentDivision.exceptionOrNull()?.message,
+                bestDivision = bestDivision.getOrNull(),
+                bestDivisionError = bestDivision.exceptionOrNull()?.message,
+            )
+        }
     }.onFailure { if (it is CancellationException) throw it }
 
     private suspend fun loadDivision(
