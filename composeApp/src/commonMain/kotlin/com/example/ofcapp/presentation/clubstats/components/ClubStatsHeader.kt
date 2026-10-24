@@ -61,14 +61,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun clubPlatformLabel(platform: String): String = when (platform) {
-    "common-gen5" -> stringResource(Res.string.club_platform_gen5)
-    "common-gen4" -> stringResource(Res.string.club_platform_gen4)
-    "nx" -> stringResource(Res.string.club_platform_switch)
-    else -> platform
-}
-
-@Composable
 internal fun ClubStatsHeader(
     club: ClubDefinition,
     stats: ClubStats? = null,
@@ -94,17 +86,6 @@ internal fun ClubStatsHeader(
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Surface(
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        shape = MaterialTheme.shapes.small,
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.club_details_read_only),
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
                 }
                 ClubDivisionBadge(stats?.currentDivision, stats?.currentDivisionError)
             }

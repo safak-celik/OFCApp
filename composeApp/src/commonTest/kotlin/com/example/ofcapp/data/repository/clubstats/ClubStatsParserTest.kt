@@ -67,6 +67,111 @@ class ClubStatsParserTest {
     }
 
     @Test
+    fun readsBothTeamsAndPlayersWithoutReplacingMissingValuesWithZero() {
+        val match = buildJsonObject {
+            match().forEach { (key, value) -> put(key, value) }
+            putJsonObject("aggregate") {
+                putJsonObject("100") {
+                    put("shots", "9")
+                    put("passesmade", 105)
+                    put("passattempts", "119")
+                }
+                putJsonObject("200") {
+                    put("shots", 4)
+                    put("passesmade", "invalid")
+                }
+            }
+            putJsonObject("players") {
+                putJsonObject("100") {
+                    putJsonObject("player-2") {
+                        put("playername", "Keeper")
+                        put("rating", "6.3")
+                        put("saves", 3)
+                    }
+                    putJsonObject("player-1") {
+                        put("playername", "Captain")
+                        put("pos", "midfielder")
+                        put("secondsPlayed", "3771")
+                        put("rating", "8.40")
+                        put("goals", "1")
+                        put("mom", "1")
+                        put("passesmade", "23")
+                        put("passattempts", "26")
+                    }
+                }
+                putJsonObject("200") {
+                    putJsonObject("player-3") {
+                        put("playername", "Rival")
+                        put("rating", "7.1")
+                        put("redcards", "1")
+                    }
+                }
+            }
+        }
+
+        val details = ClubStatsParser.parseRecentResults(JsonArray(listOf(match)).toString(), "100").single().details!!
+        assertEquals(9, details.ourTeam?.shots)
+        assertEquals(105, details.ourTeam?.passesMade)
+        assertEquals(4, details.opponentTeam?.shots)
+        assertNull(details.opponentTeam?.passesMade)
+        assertEquals(listOf("Captain", "Keeper"), details.ourPlayers.map { it.name })
+        assertEquals(8.4, details.ourPlayers.first().rating)
+        assertEquals(3771, details.ourPlayers.first().secondsPlayed)
+        assertTrue(details.ourPlayers.first().isManOfTheMatch)
+        assertEquals(23, details.ourPlayers.first().passesMade)
+        assertNull(details.ourPlayers.first().shots)
+        assertEquals(3, details.ourPlayers.last().saves)
+        assertEquals("Rival", details.opponentPlayers.single().name)
+        assertEquals(1, details.opponentPlayers.single().redCards)
+    }
+
+    @Test
+    fun matchWithoutPlayerOrTeamStatsHasNoDetails() {
+        assertNull(parse(match()).single().details)
+    }
+
+    @Test
+    fun oneSidedAggregateDoesNotOfferAnEmptyComparison() {
+        val match = buildJsonObject {
+            match().forEach { (key, value) -> put(key, value) }
+            putJsonObject("aggregate") {
+                putJsonObject("100") { put("shots", 9) }
+            }
+        }
+
+        assertNull(parse(match).single().details)
+    }
+
+    @Test
+    fun successfulPassesAreComparableWithoutAttemptCountsOrShots() {
+        val match = buildJsonObject {
+            match().forEach { (key, value) -> put(key, value) }
+            putJsonObject("aggregate") {
+                putJsonObject("100") { put("passesmade", "105") }
+                putJsonObject("200") { put("passesmade", 80) }
+            }
+        }
+
+        val details = parse(match).single().details
+        assertTrue(details?.hasComparableTeamStats == true)
+        assertEquals(105, details.ourTeam?.passesMade)
+        assertEquals(80, details.opponentTeam?.passesMade)
+    }
+
+    @Test
+    fun tackleOnlyMatchesHaveNoVisibleStats() {
+        val match = buildJsonObject {
+            match().forEach { (key, value) -> put(key, value) }
+            putJsonObject("aggregate") {
+                putJsonObject("100") { put("tacklesmade", 6) }
+                putJsonObject("200") { put("tacklesmade", 8) }
+            }
+        }
+
+        assertNull(parse(match).single().details)
+    }
+
+    @Test
     fun sortsNewestFirstLimitsResultsAndDeduplicatesByMatchIdNotScore() {
         val timestamp = Instant.parse("2026-10-23T19:15:00Z").epochSeconds
         val older = match(id = "older", timestamp = (timestamp - 3600).toString())

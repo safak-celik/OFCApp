@@ -2,7 +2,10 @@ package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
+import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
+import com.example.ofcapp.domain.model.clubstats.ClubMatchPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
+import com.example.ofcapp.domain.model.clubstats.ClubMatchTeamStats
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -12,6 +15,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlin.math.roundToInt
 import kotlin.time.Instant
@@ -363,8 +367,59 @@ internal object ClubStatsParser {
             ourGoals = ourGoals,
             opponentGoals = opponentGoals,
             playedAt = timestamp?.let { Instant.fromEpochSeconds(it) },
+            details = parseMatchDetails(node, clubId, opponentEntry.key),
         )
     }
+
+    private fun parseMatchDetails(
+        node: JsonObject,
+        clubId: String,
+        opponentId: String,
+    ): ClubMatchDetails? {
+        val aggregate = node["aggregate"] as? JsonObject
+        val players = node["players"] as? JsonObject
+        val details = ClubMatchDetails(
+            ourTeam = parseMatchTeamStats(aggregate?.get(clubId) as? JsonObject),
+            opponentTeam = parseMatchTeamStats(aggregate?.get(opponentId) as? JsonObject),
+            ourPlayers = parseMatchPlayers(players?.get(clubId) as? JsonObject),
+            opponentPlayers = parseMatchPlayers(players?.get(opponentId) as? JsonObject),
+        )
+        return details.takeIf {
+            it.hasComparableTeamStats || it.ourPlayers.isNotEmpty() || it.opponentPlayers.isNotEmpty()
+        }
+    }
+
+    private fun parseMatchTeamStats(node: JsonObject?): ClubMatchTeamStats? {
+        if (node == null) return null
+        val stats = ClubMatchTeamStats(
+            shots = node.matchInt("shots"),
+            passesMade = node.matchInt("passesmade"),
+        )
+        return stats.takeIf { it.shots != null || it.passesMade != null }
+    }
+
+    private fun parseMatchPlayers(node: JsonObject?): List<ClubMatchPlayerStats> = node?.values.orEmpty().mapNotNull { value ->
+        val player = value as? JsonObject ?: return@mapNotNull null
+        val name = (player["playername"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() }
+            ?: return@mapNotNull null
+        ClubMatchPlayerStats(
+            name = name,
+            position = (player["pos"] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf { it.isNotEmpty() },
+            secondsPlayed = player.matchInt("secondsPlayed"),
+            rating = (player["rating"] as? JsonPrimitive)?.doubleOrNull?.takeIf { it.isFinite() && it >= 0.0 },
+            goals = player.matchInt("goals"),
+            assists = player.matchInt("assists"),
+            shots = player.matchInt("shots"),
+            passesMade = player.matchInt("passesmade"),
+            passAttempts = player.matchInt("passattempts"),
+            saves = player.matchInt("saves"),
+            redCards = player.matchInt("redcards"),
+            isManOfTheMatch = player.matchInt("mom") == 1,
+        )
+    }.sortedWith(compareByDescending<ClubMatchPlayerStats> { it.rating }.thenBy { it.name.lowercase() })
+
+    private fun JsonObject.matchInt(key: String): Int? =
+        (this[key] as? JsonPrimitive)?.let { it.intOrNull ?: it.contentOrNull?.toIntOrNull() }?.takeIf { it >= 0 }
 
     private fun looksLikeClubStatsNode(
         element: JsonObject,

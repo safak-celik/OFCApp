@@ -14,7 +14,12 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +39,8 @@ import com.example.ofcapp.utils.formatLocalDateTime
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.club_match_details
+import ofcapp.composeapp.generated.resources.club_match_details_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_loading
 import ofcapp.composeapp.generated.resources.club_stats_match_time_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_match_type_friendlies
@@ -60,6 +67,17 @@ fun RecentResultsSection(
     onRetry: () -> Unit,
     errorMessage: String? = null,
 ) {
+    var selectedMatch by remember(results) { mutableStateOf<ClubMatchResult?>(null) }
+    selectedMatch?.let { match ->
+        MatchStatsDialog(
+            match = match,
+            club = club,
+            opponentName = match.opponentName
+                ?: stringResource(Res.string.club_stats_match_unknown_opponent, match.opponentClubId),
+            matchType = selectedMatchType,
+            onDismiss = { selectedMatch = null },
+        )
+    }
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -106,45 +124,54 @@ fun RecentResultsSection(
             visibleResults.forEachIndexed { index, match ->
                 val opponentName = match.opponentName
                     ?: stringResource(Res.string.club_stats_match_unknown_opponent, match.opponentClubId)
-                Row(
-                    modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clickable(enabled = match.opponentClubId.isNotBlank()) {
-                            onOpponentSelected(match.toOpponentClub(club.platform, opponentName))
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .clickable(enabled = match.opponentClubId.isNotBlank()) {
+                                onOpponentSelected(match.toOpponentClub(club.platform, opponentName))
+                            }
+                            .padding(
+                                top = DimensionsImplementation.spacing.spacingS,
+                                start = DimensionsImplementation.spacing.spacingS,
+                                end = DimensionsImplementation.spacing.spacingS,
+                            ),
+                        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            Text(text = opponentName, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                text = match.playedAt?.let { formatLocalDateTime(it) }
+                                    ?: stringResource(Res.string.club_stats_match_time_unavailable),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         }
-                        .padding(all = DimensionsImplementation.spacing.spacingS),
-                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = opponentName,
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            text = match.playedAt?.let { formatLocalDateTime(it) }
-                                ?: stringResource(Res.string.club_stats_match_time_unavailable),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(text = match.score, style = MaterialTheme.typography.titleLarge)
+                            Icon(
+                                imageVector = match.score.toMatchResult().resultIcon(),
+                                contentDescription = null,
+                                tint = match.score.toMatchResult().defaultResultColor(),
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    TextButton(
+                        onClick = { selectedMatch = match },
+                        enabled = match.details != null,
+                        modifier = Modifier.align(Alignment.End),
                     ) {
                         Text(
-                            text = match.score,
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                        Icon(
-                            imageVector = match.score.toMatchResult().resultIcon(),
-                            contentDescription = null,
-                            tint = match.score.toMatchResult().defaultResultColor(),
-                            modifier = Modifier.size(20.dp),
+                            stringResource(
+                                if (match.details == null) Res.string.club_match_details_unavailable else Res.string.club_match_details,
+                            ),
                         )
                     }
                 }
@@ -177,8 +204,7 @@ private fun EmptyLastResultComponent(onRetry: () -> Unit) {
     )
 }
 
-@Composable
-private fun ProClubMatchType.labelRes(): StringResource = when (this) {
+internal fun ProClubMatchType.labelRes(): StringResource = when (this) {
     ProClubMatchType.LEAGUE -> Res.string.club_stats_match_type_league
     ProClubMatchType.PLAYOFFS -> Res.string.club_stats_match_type_playoffs
     ProClubMatchType.FRIENDLIES -> Res.string.club_stats_match_type_friendlies

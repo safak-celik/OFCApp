@@ -1,0 +1,468 @@
+package com.example.ofcapp.presentation.clubstats.components
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
+import com.example.ofcapp.domain.model.clubstats.ClubMatchPlayerStats
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
+import com.example.ofcapp.domain.model.clubstats.ClubMatchTeamStats
+import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
+import com.example.ofcapp.utils.formatLocalDateTime
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.club_match_assists
+import ofcapp.composeapp.generated.resources.club_match_close
+import ofcapp.composeapp.generated.resources.club_match_completed_passes
+import ofcapp.composeapp.generated.resources.club_match_details
+import ofcapp.composeapp.generated.resources.club_match_goals
+import ofcapp.composeapp.generated.resources.club_match_minutes
+import ofcapp.composeapp.generated.resources.club_match_motm
+import ofcapp.composeapp.generated.resources.club_match_opponent_players
+import ofcapp.composeapp.generated.resources.club_match_our_players
+import ofcapp.composeapp.generated.resources.club_match_position_defender
+import ofcapp.composeapp.generated.resources.club_match_position_forward
+import ofcapp.composeapp.generated.resources.club_match_position_goalkeeper
+import ofcapp.composeapp.generated.resources.club_match_position_midfielder
+import ofcapp.composeapp.generated.resources.club_match_rating
+import ofcapp.composeapp.generated.resources.club_match_red_cards
+import ofcapp.composeapp.generated.resources.club_match_shots
+import ofcapp.composeapp.generated.resources.club_match_team_comparison
+import ofcapp.composeapp.generated.resources.club_stats_match_time_unavailable
+import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
+import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun MatchStatsDialog(
+    match: ClubMatchResult,
+    club: ClubDefinition,
+    opponentName: String,
+    matchType: ProClubMatchType,
+    onDismiss: () -> Unit,
+) {
+    if (match.details == null) return
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        MatchStatsContent(match, club, opponentName, matchType, onDismiss)
+    }
+}
+
+@Composable
+internal fun MatchStatsContent(
+    match: ClubMatchResult,
+    club: ClubDefinition,
+    opponentName: String,
+    matchType: ProClubMatchType,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val details = match.details ?: return
+    val title = stringResource(Res.string.club_match_details)
+    BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 520.dp).heightIn(max = maxHeight * 0.88f).then(modifier)
+                .semantics { paneTitle = title },
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.surface,
+            tonalElevation = 6.dp,
+        ) {
+            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                MatchHeader(match, club.displayName, opponentName, matchType, onDismiss)
+                Column(
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                ) {
+                    val ours = details.ourTeam
+                    val theirs = details.opponentTeam
+                    if (ours != null && theirs != null && details.hasComparableTeamStats) {
+                        TeamComparison(ours, theirs)
+                    }
+                    if (details.ourPlayers.isNotEmpty()) {
+                        PlayerSection(stringResource(Res.string.club_match_our_players, club.displayName), details.ourPlayers)
+                    }
+                    if (details.opponentPlayers.isNotEmpty()) {
+                        PlayerSection(stringResource(Res.string.club_match_opponent_players, opponentName), details.opponentPlayers)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MatchHeader(
+    match: ClubMatchResult,
+    clubName: String,
+    opponentName: String,
+    matchType: ProClubMatchType,
+    onDismiss: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(matchType.labelRes()),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.club_match_close))
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Text(
+                    clubName,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    match.score,
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+                Text(
+                    opponentName,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleSmall,
+                    textAlign = TextAlign.End,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(
+                match.playedAt?.let { formatLocalDateTime(it) }
+                    ?: stringResource(Res.string.club_stats_match_time_unavailable),
+                modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TeamComparison(
+    ours: ClubMatchTeamStats,
+    theirs: ClubMatchTeamStats,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionTitle(stringResource(Res.string.club_match_team_comparison))
+        if (ours.shots != null && theirs.shots != null) {
+            ComparisonRow(stringResource(Res.string.club_match_shots), ours.shots.toString(), theirs.shots.toString())
+        }
+        if (ours.passesMade != null && theirs.passesMade != null) {
+            ComparisonRow(
+                stringResource(Res.string.club_match_completed_passes),
+                ours.passesMade.toString(),
+                theirs.passesMade.toString(),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ComparisonRow(
+    label: String,
+    ours: String,
+    theirs: String,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.medium,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(ours, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
+            Text(
+                label,
+                modifier = Modifier.weight(1.5f),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(theirs, modifier = Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(title: String) {
+    Text(
+        title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}
+
+@Composable
+private fun PlayerSection(
+    title: String,
+    players: List<ClubMatchPlayerStats>,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionTitle(title)
+        players.forEach { player -> PlayerStatsRow(player) }
+    }
+}
+
+@Composable
+private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
+    var expanded by remember(player) { mutableStateOf(false) }
+    val hasMore = listOf(
+        player.shots,
+        player.passSuccessRate,
+    ).any { it != null }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        shape = MaterialTheme.shapes.large,
+    ) {
+        Column(
+            modifier = Modifier.clickable(enabled = hasMore) { expanded = !expanded }.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                val ratingLabel = stringResource(
+                    Res.string.club_match_rating,
+                    player.rating?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
+                )
+                Surface(
+                    modifier = Modifier.size(44.dp).clearAndSetSemantics { contentDescription = ratingLabel },
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            player.rating?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                    }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(player.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    val subtitle = listOfNotNull(
+                        player.position?.let { position ->
+                            when (position.lowercase()) {
+                                "goalkeeper" -> stringResource(Res.string.club_match_position_goalkeeper)
+                                "defender" -> stringResource(Res.string.club_match_position_defender)
+                                "midfielder" -> stringResource(Res.string.club_match_position_midfielder)
+                                "forward" -> stringResource(Res.string.club_match_position_forward)
+                                else -> position
+                            }
+                        },
+                        player.secondsPlayed?.let { stringResource(Res.string.club_match_minutes, it / 60 + if (it % 60 > 0) 1 else 0) },
+                    ).joinToString(" · ")
+                    if (subtitle.isNotEmpty()) {
+                        Text(
+                            subtitle,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (hasMore) {
+                    Icon(
+                        if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if ((player.goals ?: 0) > 0 || (player.assists ?: 0) > 0 || (player.redCards ?: 0) > 0 || player.isManOfTheMatch) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    player.goals?.takeIf { it > 0 }?.let {
+                        StatBadge(Icons.Default.SportsSoccer, it.toString(), stringResource(Res.string.club_match_goals, it))
+                    }
+                    player.assists?.takeIf { it > 0 }?.let {
+                        StatBadge(Icons.Default.Handshake, it.toString(), stringResource(Res.string.club_match_assists, it))
+                    }
+                    player.redCards?.takeIf { it > 0 }?.let {
+                        StatBadge(
+                            Icons.Default.Warning,
+                            it.toString(),
+                            stringResource(Res.string.club_match_red_cards, it),
+                            MaterialTheme.colorScheme.error,
+                        )
+                    }
+                    if (player.isManOfTheMatch) {
+                        StatBadge(Icons.Default.EmojiEvents, null, stringResource(Res.string.club_match_motm), MaterialTheme.colorScheme.secondary)
+                    }
+                }
+            }
+            if (expanded) {
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    maxItemsInEachRow = 2,
+                ) {
+                    player.shots?.let {
+                        DetailMetric(Icons.Default.SportsSoccer, stringResource(Res.string.club_match_shots), it.toString(), Modifier.weight(1f))
+                    }
+                    player.passSuccessRate?.let {
+                        DetailMetric(
+                            Icons.Default.CheckCircle,
+                            stringResource(Res.string.player_detail_pass_success_rate),
+                            "$it%",
+                            Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatBadge(
+    icon: ImageVector,
+    value: String?,
+    label: String,
+    tint: Color = MaterialTheme.colorScheme.primary,
+) {
+    Surface(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = label },
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = tint)
+            value?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
+        }
+    }
+}
+
+@Composable
+private fun DetailMetric(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(value, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun MatchStatsPreview() {
+    AppPreview {
+        MatchStatsContent(
+            match = ClubStatsPreviewData.stats.recentResults.first().copy(
+                details = ClubMatchDetails(
+                    ourTeam = ClubMatchTeamStats(9, 105),
+                    opponentTeam = ClubMatchTeamStats(4, 80),
+                    ourPlayers = listOf(
+                        ClubMatchPlayerStats("Alex", "forward", 3771, 8.4, 2, 1, 4, 23, 26, null, 0, true),
+                        ClubMatchPlayerStats("Sam", "midfielder", 3600, 7.2, 1, 0, 2, 41, 49, null, 0, false),
+                    ),
+                    opponentPlayers = listOf(
+                        ClubMatchPlayerStats("Jordan", "goalkeeper", 3600, 6.8, 0, 0, 0, 19, 25, 3, 0, false),
+                    ),
+                ),
+            ),
+            club = ClubStatsPreviewData.club,
+            opponentName = "Riverside FC",
+            matchType = ProClubMatchType.LEAGUE,
+            onDismiss = {},
+        )
+    }
+}

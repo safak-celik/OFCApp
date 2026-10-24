@@ -120,8 +120,12 @@ internal fun ClubDetailsScreenContent(
 @Composable
 private fun ClubDetailsPreview() {
     AppPreview {
-        ClubDetailsScreenContent(ClubStatsPreviewData.club,
-            ClubDetailsViewState(stats = ClubStatsPreviewData.stats), {}, {})
+        ClubDetailsScreenContent(
+            ClubStatsPreviewData.club,
+            ClubDetailsViewState(stats = ClubStatsPreviewData.stats),
+            {},
+            {},
+        )
     }
 }
 
@@ -129,8 +133,12 @@ private fun ClubDetailsPreview() {
 @Composable
 private fun ClubDetailsLoadingPreview() {
     AppPreview {
-        ClubDetailsScreenContent(ClubStatsPreviewData.club,
-            ClubDetailsViewState(isLoading = true), {}, {})
+        ClubDetailsScreenContent(
+            ClubStatsPreviewData.club,
+            ClubDetailsViewState(isLoading = true),
+            {},
+            {},
+        )
     }
 }
 
@@ -138,7 +146,11 @@ private fun ClubDetailsLoadingPreview() {
 @Composable
 private fun ClubDetailsErrorPreview() {
     AppPreview {
-        ClubDetailsScreenContent(ClubStatsPreviewData.club,
-            ClubDetailsViewState(error = IllegalStateException("EA HTTP 403")), {}, {})
+        ClubDetailsScreenContent(
+            ClubStatsPreviewData.club,
+            ClubDetailsViewState(error = IllegalStateException("EA HTTP 403")),
+            {},
+            {},
+        )
     }
 }

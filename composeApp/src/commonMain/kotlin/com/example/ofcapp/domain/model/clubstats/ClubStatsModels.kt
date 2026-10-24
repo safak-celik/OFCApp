@@ -1,5 +1,6 @@
 package com.example.ofcapp.domain.model.clubstats
 
+import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 data class ClubStats(
@@ -40,8 +41,47 @@ data class ClubMatchResult(
     val ourGoals: Int,
     val opponentGoals: Int,
     val playedAt: Instant?,
+    val details: ClubMatchDetails? = null,
 ) {
     val score: String get() = "$ourGoals:$opponentGoals"
+}
+
+data class ClubMatchDetails(
+    val ourTeam: ClubMatchTeamStats?,
+    val opponentTeam: ClubMatchTeamStats?,
+    val ourPlayers: List<ClubMatchPlayerStats>,
+    val opponentPlayers: List<ClubMatchPlayerStats>,
+) {
+    val hasComparableTeamStats: Boolean get() {
+        val ours = ourTeam ?: return false
+        val theirs = opponentTeam ?: return false
+        return (ours.shots != null && theirs.shots != null) ||
+            (ours.passesMade != null && theirs.passesMade != null)
+    }
+}
+
+data class ClubMatchTeamStats(val shots: Int?, val passesMade: Int?)
+
+data class ClubMatchPlayerStats(
+    val name: String,
+    val position: String?,
+    val secondsPlayed: Int?,
+    val rating: Double?,
+    val goals: Int?,
+    val assists: Int?,
+    val shots: Int?,
+    val passesMade: Int?,
+    val passAttempts: Int?,
+    val saves: Int?,
+    val redCards: Int?,
+    val isManOfTheMatch: Boolean,
+) {
+    val passSuccessRate: Int? get() {
+        val completed = passesMade ?: return null
+        val attempted = passAttempts ?: return null
+        if (attempted <= 0 || completed !in 0..attempted) return null
+        return (completed.toDouble() / attempted * 100).roundToInt()
+    }
 }
 
 enum class ProClubMatchType(val apiValue: String) {

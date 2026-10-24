@@ -66,6 +66,11 @@ Initial statistics/search loads use subtly pulsing skeleton cards. Empty searche
 show themed status cards with explanatory text and a direct search/retry action.
 Recent results include the opposing club and the match date/time in the device's local time zone.
 Missing names or timestamps are explicitly marked as unavailable; scores remain visible.
+Tapping a result still opens the opposing club; a separate "Match statistics" action opens
+the players and, when both teams have comparable data, shots and completed passes from the
+already-loaded EA match response. Individual player rows expand to show available match
+metrics. EA fields that are absent are not displayed as zero; matches without these details
+show an unavailable action instead of an empty statistics view.
 
 The search icon in ClubStats opens a cross-platform team search (at least three characters,
 400 ms debounce). Selecting a team opens its public EA statistics, including history, recent matches,
