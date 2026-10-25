@@ -52,6 +52,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -642,10 +643,12 @@ private fun TopPerformerSection(
     emptyLabel: String,
 ) {
     val lazyListState = rememberLazyListState()
+    var lastFilter by rememberSaveable { mutableStateOf(selectedFilter.name) }
 
     LaunchedEffect(selectedFilter) {
-        if (cards.isNotEmpty()) {
-            lazyListState.animateScrollToItem(0)
+        if (lastFilter != selectedFilter.name) {
+            lastFilter = selectedFilter.name
+            if (cards.isNotEmpty()) lazyListState.animateScrollToItem(0)
         }
     }
 

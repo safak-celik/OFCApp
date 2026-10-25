@@ -266,7 +266,8 @@ private fun FieldPositionItem(
         )
         Text(
             text = assignedPlayer?.name ?: positionId.label,
-            style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (isAssigned) FontWeight.SemiBold else FontWeight.Normal),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = if (isAssigned) FontWeight.SemiBold else FontWeight.Normal,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -294,6 +295,9 @@ private fun PlayerSelectionDialog(
         } else {
             players.filter { it.name.contains(search, ignoreCase = true) || it.position.contains(search, ignoreCase = true) }
         }
+    }
+    val positionByPlayerId = remember(assignments) {
+        assignments.entries.associate { (position, player) -> player.id to position }
     }
 
     ModalBottomSheet(
@@ -358,7 +362,7 @@ private fun PlayerSelectionDialog(
                     contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
                 ) {
                     items(filteredPlayers, key = { it.id }) { player ->
-                        val assignedPosition = assignments.entries.firstOrNull { (_, assigned) -> assigned.id == player.id }?.key
+                        val assignedPosition = positionByPlayerId[player.id]
                         val isSelected = player.id == assignedPlayer?.id
                         PlayerSelectionRow(
                             player = player,
