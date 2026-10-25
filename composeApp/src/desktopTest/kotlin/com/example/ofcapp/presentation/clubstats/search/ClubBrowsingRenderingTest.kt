@@ -80,7 +80,7 @@ class ClubBrowsingRenderingTest {
             advanceUntilIdle()
             ProfileThemeColorMode.entries.forEach { mode ->
                 listOf(false, true).forEach { dark ->
-                    listOf("search", "summary", "favorites", "details").forEach { screen ->
+                    listOf("search", "summary", "only-current", "only-best", "favorites", "details").forEach { screen ->
                         val scene = ImageComposeScene(width = 360, height = 800, density = Density(1f, fontScale = 1.3f)) {
                             AppTheme(mode, dark) {
                                 CompositionLocalProvider(LocalFloatingBottomBarInset provides 124.dp) {
@@ -88,11 +88,18 @@ class ClubBrowsingRenderingTest {
                                         Surface(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                                             when (screen) {
                                                 "search" -> ClubSearchScreen(searchViewModel, onClubSelected = {})
-                                                "summary" -> ClubSearchScreenContent(
+                                                "summary", "only-current", "only-best" -> ClubSearchScreenContent(
                                                     state = searchViewModel.state.copy(
                                                         summaries = mapOf(
                                                             (club.platform.lowercase() to club.eaClubId) to
-                                                                Result.success(ClubSearchSummary(stats.currentDivision, stats.bestDivision, 60)),
+                                                                Result.success(
+                                                                    ClubSearchSummary(
+                                                                        currentDivision =
+                                                                        stats.currentDivision.takeIf { screen != "only-best" },
+                                                                        bestDivision = stats.bestDivision.takeIf { screen != "only-current" },
+                                                                        winRatePercent = 60,
+                                                                    ),
+                                                                ),
                                                         ),
                                                     ),
                                                     onEvent = {},

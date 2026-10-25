@@ -5,11 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -54,7 +51,6 @@ import ofcapp.composeapp.generated.resources.club_stats_division_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
 import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_stat_win_rate
-import ofcapp.composeapp.generated.resources.club_stats_stat_wins
 import ofcapp.composeapp.generated.resources.ea_clubs_division_1
 import ofcapp.composeapp.generated.resources.ea_clubs_division_2
 import ofcapp.composeapp.generated.resources.ea_clubs_division_3
@@ -79,8 +75,8 @@ internal fun ClubStatsHeader(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.Top,
+                horizontalArrangement = if (stats == null) Arrangement.Center else Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 ClubDivisionEmblem(
                     current = stats?.currentDivision,
@@ -88,29 +84,25 @@ internal fun ClubStatsHeader(
                     currentError = stats?.currentDivisionError,
                     bestError = stats?.bestDivisionError,
                 )
-            }
-            if (stats != null) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    HeaderMetric(
-                        label = stringResource(Res.string.club_stats_stat_matches),
-                        value = stats.totalMatches.toString(),
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
-                    HeaderMetric(
-                        label = stringResource(Res.string.club_stats_stat_wins),
-                        value = stats.wins.toString(),
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
-                    )
+                if (stats != null) {
                     HeaderMetric(
                         label = stringResource(Res.string.club_stats_stat_win_rate),
                         value = stats.winRatePercent()?.let { "$it%" } ?: stringResource(Res.string.club_stats_stat_unavailable),
-                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        modifier = Modifier.weight(1f),
+                    )
+                    HeaderMetric(
+                        label = stringResource(Res.string.club_stats_stat_matches),
+                        value = stats.totalMatches.toString(),
+                        modifier = Modifier.weight(1f),
                     )
                 }
-                WinDrawLossPieChart(wins = stats.wins, draws = stats.draws, losses = stats.losses)
+            }
+            if (stats != null) {
+                HeaderMetricCard(modifier = Modifier.fillMaxWidth()) {
+                    Box(modifier = Modifier.padding(12.dp)) {
+                        WinDrawLossPieChart(wins = stats.wins, draws = stats.draws, losses = stats.losses)
+                    }
+                }
             }
         }
     }
@@ -198,13 +190,9 @@ internal fun HeaderMetric(
     value: String,
     modifier: Modifier,
 ) {
-    Surface(
-        modifier = modifier.semantics(mergeDescendants = true) {},
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-    ) {
+    HeaderMetricCard(modifier = modifier) {
         Column(
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 10.dp),
+            modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             BasicText(
@@ -215,6 +203,20 @@ internal fun HeaderMetric(
             )
             Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+@Composable
+private fun HeaderMetricCard(
+    modifier: Modifier,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        modifier = modifier.semantics(mergeDescendants = true) {},
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        content()
     }
 }
 

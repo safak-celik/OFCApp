@@ -383,17 +383,21 @@ private fun ClubSearchResultCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ClubSearchDivision(
-                        stringResource(Res.string.club_stats_current_division),
-                        summary.currentDivision,
-                        Modifier.weight(1f),
-                    )
-                    ClubSearchDivision(
-                        stringResource(Res.string.club_stats_best_division),
-                        summary.bestDivision,
-                        Modifier.weight(1f),
-                        isBest = true,
-                    )
+                    summary.currentDivision?.let { division ->
+                        ClubSearchDivision(
+                            stringResource(Res.string.club_stats_current_division),
+                            division,
+                            Modifier.weight(1f),
+                        )
+                    }
+                    summary.bestDivision?.let { division ->
+                        ClubSearchDivision(
+                            stringResource(Res.string.club_stats_best_division),
+                            division,
+                            Modifier.weight(1f),
+                            isBest = true,
+                        )
+                    }
                     HeaderMetric(
                         label = stringResource(Res.string.club_stats_stat_win_rate),
                         value = summary.winRatePercent?.let { "$it%" } ?: stringResource(Res.string.club_stats_stat_unavailable),
@@ -423,7 +427,7 @@ private fun ClubSearchResultCard(
 @Composable
 private fun ClubSearchDivision(
     label: String,
-    division: ClubDivision?,
+    division: ClubDivision,
     modifier: Modifier,
     isBest: Boolean = false,
 ) {
@@ -434,7 +438,7 @@ private fun ClubSearchDivision(
     ) {
         Box(modifier = Modifier.size(48.dp)) {
             Image(painter = painterResource(divisionCrest(division)), contentDescription = null, modifier = Modifier.size(48.dp))
-            if (isBest && division != null) {
+            if (isBest) {
                 DivisionTrophyBadge(modifier = Modifier.align(Alignment.TopEnd))
             }
         }
@@ -471,10 +475,10 @@ private fun ClubSearchResultsPreview() {
                         ),
                     ),
                     (clubs[1].platform to clubs[1].eaClubId) to Result.success(
-                        ClubSearchSummary(ClubDivision.DIVISION_3, ClubDivision.DIVISION_2, 42),
+                        ClubSearchSummary(ClubDivision.DIVISION_3, null, 42),
                     ),
                     (clubs[2].platform to clubs[2].eaClubId) to Result.success(
-                        ClubSearchSummary(null, null, null),
+                        ClubSearchSummary(null, ClubDivision.DIVISION_2, 55),
                     ),
                 ),
             ),
