@@ -248,7 +248,9 @@ internal fun AppTopBarContent(
         },
         actions = {
             when (currentRoute) {
-                ClubStatsRoute -> {
+                ClubStatsRoute,
+                is ClubDetailsRoute,
+                -> {
                     IconButton(onClick = onNavigateToClubSearch) {
                         Icon(Icons.Default.Search, contentDescription = stringResource(Res.string.club_search_title))
                     }
@@ -398,6 +400,24 @@ private fun AppTopBarPreview() {
             currentRoute = ClubStatsRoute,
             title = "Example United",
             showBackButton = false,
+            appBackgroundColor = MaterialTheme.colorScheme.background,
+            onNavigateBack = {},
+            onNavigateToProfile = {},
+            onNavigateToClubSearch = {},
+            onEndPoll = {},
+            onEndPotd = {},
+        )
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun AppClubDetailsTopBarPreview() {
+    AppPreview {
+        AppTopBarContent(
+            currentRoute = ClubDetailsRoute("100", "common-gen5", "Example United"),
+            title = "Example United",
+            showBackButton = true,
             appBackgroundColor = MaterialTheme.colorScheme.background,
             onNavigateBack = {},
             onNavigateToProfile = {},

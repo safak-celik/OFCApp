@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.config.ActiveClub
@@ -487,11 +488,7 @@ private fun MainTabs(
                         homeBackStack.add(ProfileRoute)
                     }
                 },
-                onNavigateToClubSearch = {
-                    if (clubStatsBackStack.lastOrNull() == ClubStatsRoute) {
-                        clubStatsBackStack.add(ClubSearchRoute)
-                    }
-                },
+                onNavigateToClubSearch = { openClubSearch(clubStatsBackStack) },
             )
         },
     ) { rootPadding ->
@@ -545,5 +542,20 @@ private fun MainTabs(
                 )
             }
         }
+    }
+}
+
+internal fun openClubSearch(backStack: MutableList<NavKey>) {
+    when (backStack.lastOrNull()) {
+        ClubStatsRoute -> backStack.add(ClubSearchRoute)
+        is ClubDetailsRoute -> {
+            val existingSearchIndex = backStack.indexOf(ClubSearchRoute)
+            if (existingSearchIndex < 0) {
+                backStack.add(ClubSearchRoute)
+            } else {
+                while (backStack.lastIndex > existingSearchIndex) backStack.removeAt(backStack.lastIndex)
+            }
+        }
+        else -> Unit
     }
 }
