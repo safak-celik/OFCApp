@@ -71,7 +71,6 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
     )
 }
 
-
 @Composable
 private fun HostPasswordOverviewScreenContent(
     state: HostPasswordOverviewViewState,

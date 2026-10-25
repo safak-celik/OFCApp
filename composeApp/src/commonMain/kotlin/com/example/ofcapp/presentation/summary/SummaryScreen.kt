@@ -27,7 +27,6 @@ import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
-import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -171,11 +170,11 @@ private fun SummaryScreenPreview() {
         SummaryScreenContent(
             SummaryViewState.empty().copy(
                 summaryEntries =
-                    listOf(
-                        PlayerSummary("Alex", ratingCount = 24, averageRating = 8.7),
-                        PlayerSummary("Sam", ratingCount = 18, averageRating = 8.2),
-                        PlayerSummary("Jordan", ratingCount = 21, averageRating = 7.9),
-                    ),
+                listOf(
+                    PlayerSummary("Alex", ratingCount = 24, averageRating = 8.7),
+                    PlayerSummary("Sam", ratingCount = 18, averageRating = 8.2),
+                    PlayerSummary("Jordan", ratingCount = 21, averageRating = 7.9),
+                ),
                 currentPotdWinner = PotdWinner("Alex", "preview", 5, 1792454400000L),
             ),
             "Alex",
