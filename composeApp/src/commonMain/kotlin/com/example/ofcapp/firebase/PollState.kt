@@ -1,5 +1,6 @@
 package com.example.ofcapp.firebase
 
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.domain.model.VotingEndOption
@@ -43,10 +44,11 @@ data class VotingStatus(val isVotingActive: Boolean, val hasUserVoted: Boolean, 
 
 data class PollViewState(
     val currentPlayerName: String = "",
-    val availableParticipants: List<String> = PlayerDirectory.players,
-    val selectedParticipants: List<String> = PlayerDirectory.players,
+    val availableParticipants: List<String> = PlayerDirectory.playersForClub(LoginSessionStore.currentClubKey),
+    val selectedParticipants: List<String> = PlayerDirectory.playersForClub(LoginSessionStore.currentClubKey),
     val endOption: VotingEndOption = VotingEndOption.AFTER_FIVE_MINUTES,
     val currentPollId: String? = null,
+    val pollEndTimeMs: Long = 0L,
     val votingStatus: VotingStatus = VotingStatus.idle(),
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,

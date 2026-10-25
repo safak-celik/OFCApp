@@ -24,7 +24,6 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.PollAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
-import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -98,6 +97,7 @@ private fun SurveyComponent(
     onSubmit: () -> Unit,
 ) {
     val sortedUsers = remember(state.users) { state.users.sortedBy { it.name.lowercase() } }
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     Column(
         Modifier.fillMaxWidth(),
@@ -105,9 +105,9 @@ private fun SurveyComponent(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding =
-            PaddingValues(vertical = DimensionsImplementation.spacing.spacingS)
-                .withAdditionalBottomPadding(LocalFloatingBottomBarInset.current),
+            contentPadding = PaddingValues(
+                bottom = floatingBottomBarInset,
+            ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             items(sortedUsers, key = { it.name }) { user ->

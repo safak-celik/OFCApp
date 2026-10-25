@@ -1,10 +1,12 @@
 package com.example.ofcapp.auth
 
+import androidx.compose.runtime.snapshotFlow
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -142,14 +144,16 @@ object PlayerDirectory {
         return merged.toList()
     }
 
-    fun observeCurrentClubPlayers(): Flow<List<String>> = rosterRevision
-        .map { players }
-        .onStart { emit(players) }
+    fun observeCurrentClubPlayers(): Flow<List<String>> = combine(
+        snapshotFlow { LoginSessionStore.currentClubKey },
+        rosterRevision,
+    ) { clubKey, _ -> if (clubKey.isBlank()) emptyList() else playersForClub(clubKey) }
         .distinctUntilChanged()
 
-    fun observeCurrentClubHosts(): Flow<List<String>> = rosterRevision
-        .map { hostContactsForClub() }
-        .onStart { emit(hostContactsForClub()) }
+    fun observeCurrentClubHosts(): Flow<List<String>> = combine(
+        snapshotFlow { LoginSessionStore.currentClubKey },
+        rosterRevision,
+    ) { clubKey, _ -> if (clubKey.isBlank()) emptyList() else hostContactsForClub(clubKey) }
         .distinctUntilChanged()
 
     fun observePlayersForClub(clubKey: String): Flow<List<String>> = rosterRevision

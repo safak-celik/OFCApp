@@ -1,14 +1,22 @@
 package com.example.ofcapp.application
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -24,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.example.ofcapp.analytics.AnalyticsManager
@@ -363,6 +373,8 @@ private fun MainTabs(
     val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
     val feedbackState = feedbackScreenViewModel.state
     val loginState = loginViewModel.state
+    var dismissedPollId by rememberSaveable { mutableStateOf<String?>(null) }
+    var dismissedPotdId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val currentUserId = loginState.selectedPlayer
     val allTeamEvents = teamCalendarViewModel.state.allEvents
@@ -457,6 +469,7 @@ private fun MainTabs(
 
     val appBackgroundColor = MaterialTheme.colorScheme.background
     val bottomBarBackdrop = rememberLayerBackdrop()
+    val invitations = activeVotingInvitations(pollViewModel.state, potdViewModel.state, loginState.selectedPlayer)
 
     if (feedbackState.shouldShowPrompt) {
         FeedbackScreen(
@@ -465,83 +478,147 @@ private fun MainTabs(
         return
     }
 
-    Scaffold(
-        containerColor = appBackgroundColor,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            AppTopBar(
-                currentRoute = currentRoute,
-                title = title,
-                showBackButton = showBackButton,
-                appBackgroundColor = appBackgroundColor,
-                playerDetailTopBarTrendUi = playerDetailTopBarTrendUiState.value,
-                loginViewModel = loginViewModel,
-                pollViewModel = pollViewModel,
-                potdViewModel = potdViewModel,
-                onNavigateBack = { selectedBackStack.removeLastOrNull() },
-                onNavigateToHomeScreen = {
-                    homeBackStack.clear()
-                    homeBackStack.add(HomeScreenRoute)
-                },
-                onNavigateToProfile = {
-                    if (homeBackStack.lastOrNull() != ProfileRoute) {
-                        homeBackStack.add(ProfileRoute)
-                    }
-                },
-                onNavigateToClubSearch = { openClubSearch(clubStatsBackStack) },
-            )
-        },
-    ) { rootPadding ->
-        CompositionLocalProvider(LocalFloatingBottomBarInset provides FloatingBottomBarReservedSpace) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                Box(modifier = Modifier.fillMaxSize().layerBackdrop(bottomBarBackdrop)) {
-                    when (selectedTabIndex) {
-                        0 ->
-                            HomeTabNavigation(
-                                backStack = homeBackStack,
-                                loginViewModel = loginViewModel,
-                                pollViewModel = pollViewModel,
-                                potdViewModel = potdViewModel,
-                                rootPadding = rootPadding,
-                                onNavigateToSummary = { selectedTabIndex = 1 },
-                                settingsScreenViewModel = settingsScreenViewModel,
-                                privacyConsentViewModel = privacyConsentViewModel,
-                            )
-
-                        1 ->
-                            SummaryTabNavigation(
-                                backStack = summaryBackStack,
-                                loginViewModel = loginViewModel,
-                                rootPadding = rootPadding,
-                                onPlayerDetailTopBarTrendChanged = { trendUi ->
-                                    playerDetailTopBarTrendUiState.value = trendUi
-                                },
-                            )
-
-                        2 ->
-                            TeamCalenderTabNavigation(
-                                backStack = teamCalenderBackStack,
-                                rootPadding = rootPadding,
-                                teamCalendarViewModel = teamCalendarViewModel,
-                            )
-
-                        3 ->
-                            ClubStatsTabNavigation(
-                                backStack = clubStatsBackStack,
-                                rootPadding = rootPadding,
-                            )
-                    }
-                }
-
-                AppBottomBar(
-                    selectedTabIndex = selectedTabIndex,
-                    hasPendingEventVote = hasPendingAvailabilityVote,
-                    backdrop = bottomBarBackdrop,
-                    onSelectTab = { navigateToTabRoot(it) },
-                    modifier = Modifier.align(Alignment.BottomCenter),
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            containerColor = appBackgroundColor,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            topBar = {
+                AppTopBar(
+                    currentRoute = currentRoute,
+                    title = title,
+                    showBackButton = showBackButton,
+                    appBackgroundColor = appBackgroundColor,
+                    playerDetailTopBarTrendUi = playerDetailTopBarTrendUiState.value,
+                    loginViewModel = loginViewModel,
+                    pollViewModel = pollViewModel,
+                    potdViewModel = potdViewModel,
+                    onNavigateBack = { selectedBackStack.removeLastOrNull() },
+                    onNavigateToHomeScreen = {
+                        homeBackStack.clear()
+                        homeBackStack.add(HomeScreenRoute)
+                    },
+                    onNavigateToProfile = {
+                        if (homeBackStack.lastOrNull() != ProfileRoute) {
+                            homeBackStack.add(ProfileRoute)
+                        }
+                    },
+                    onNavigateToClubSearch = { openClubSearch(clubStatsBackStack) },
                 )
+            },
+        ) { rootPadding ->
+            CompositionLocalProvider(LocalFloatingBottomBarInset provides FloatingBottomBarReservedSpace) {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.fillMaxSize().layerBackdrop(bottomBarBackdrop)) {
+                        when (selectedTabIndex) {
+                            0 ->
+                                HomeTabNavigation(
+                                    backStack = homeBackStack,
+                                    loginViewModel = loginViewModel,
+                                    pollViewModel = pollViewModel,
+                                    potdViewModel = potdViewModel,
+                                    rootPadding = rootPadding,
+                                    onNavigateToSummary = { selectedTabIndex = 1 },
+                                    settingsScreenViewModel = settingsScreenViewModel,
+                                    privacyConsentViewModel = privacyConsentViewModel,
+                                )
+
+                            1 ->
+                                SummaryTabNavigation(
+                                    backStack = summaryBackStack,
+                                    loginViewModel = loginViewModel,
+                                    rootPadding = rootPadding,
+                                    onPlayerDetailTopBarTrendChanged = { trendUi ->
+                                        playerDetailTopBarTrendUiState.value = trendUi
+                                    },
+                                )
+
+                            2 ->
+                                TeamCalenderTabNavigation(
+                                    backStack = teamCalenderBackStack,
+                                    rootPadding = rootPadding,
+                                    teamCalendarViewModel = teamCalendarViewModel,
+                                )
+
+                            3 ->
+                                ClubStatsTabNavigation(
+                                    backStack = clubStatsBackStack,
+                                    rootPadding = rootPadding,
+                                )
+                        }
+                    }
+
+                    AppBottomBar(
+                        selectedTabIndex = selectedTabIndex,
+                        hasPendingEventVote = hasPendingAvailabilityVote,
+                        backdrop = bottomBarBackdrop,
+                        onSelectTab = { navigateToTabRoot(it) },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    )
+                }
             }
         }
+        Column(
+            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding(),
+        ) {
+            invitations.forEach { invitation ->
+                key(ActiveClub.current.key, invitation.type, invitation.roundId) {
+                    val dismissalId = "${ActiveClub.current.key}:${invitation.roundId}"
+                    val dismissed = when (invitation.type) {
+                        VotingInvitationType.POLL -> dismissedPollId == dismissalId
+                        VotingInvitationType.POTD -> dismissedPotdId == dismissalId
+                    }
+                    val alreadyVoting = selectedTabIndex == 0 &&
+                        when (invitation.type) {
+                            VotingInvitationType.POLL -> currentRoute == SurveyScreenRoute
+                            VotingInvitationType.POTD -> currentRoute == PotdVoteRoute
+                        }
+                    AnimatedVisibility(
+                        visible = !dismissed && !alreadyVoting,
+                        enter = slideInVertically(animationSpec = tween(350), initialOffsetY = { -it }) +
+                            expandVertically(animationSpec = tween(350), expandFrom = Alignment.Top),
+                        exit = slideOutVertically(animationSpec = tween(250), targetOffsetY = { -it }) +
+                            shrinkVertically(animationSpec = tween(250), shrinkTowards = Alignment.Top),
+                    ) {
+                        Box(modifier = Modifier.padding(bottom = 8.dp)) {
+                            VotingInvitationBanner(
+                                invitation = invitation,
+                                onDismiss = {
+                                    when (invitation.type) {
+                                        VotingInvitationType.POLL -> dismissedPollId = dismissalId
+                                        VotingInvitationType.POTD -> dismissedPotdId = dismissalId
+                                    }
+                                },
+                                onJoin = {
+                                    when (invitation.type) {
+                                        VotingInvitationType.POLL -> {
+                                            dismissedPollId = dismissalId
+                                            navigateToVote(homeBackStack, SurveyScreenRoute)
+                                        }
+                                        VotingInvitationType.POTD -> {
+                                            dismissedPotdId = dismissalId
+                                            navigateToVote(homeBackStack, PotdVoteRoute)
+                                        }
+                                    }
+                                    selectedTabIndex = 0
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+internal fun navigateToVote(
+    backStack: MutableList<NavKey>,
+    route: NavKey,
+) {
+    val existingIndex = backStack.indexOf(route)
+    if (existingIndex < 0) {
+        backStack.add(route)
+    } else {
+        while (backStack.lastIndex > existingIndex) backStack.removeAt(backStack.lastIndex)
     }
 }
 

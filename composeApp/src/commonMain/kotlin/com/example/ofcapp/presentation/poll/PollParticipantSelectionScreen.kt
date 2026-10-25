@@ -95,14 +95,6 @@ private fun PollParticipantSelectionScreenContent(
 }
 
 @Composable
-fun ParticipantList(
-    viewModel: PollViewModel,
-    isStartLoading: Boolean,
-) {
-    ParticipantList(viewModel.state, isStartLoading, viewModel::onEvent)
-}
-
-@Composable
 private fun ParticipantList(
     state: PollViewState,
     isStartLoading: Boolean,

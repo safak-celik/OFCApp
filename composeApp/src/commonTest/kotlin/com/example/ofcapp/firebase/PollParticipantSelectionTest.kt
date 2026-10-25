@@ -111,6 +111,21 @@ class PollParticipantSelectionTest {
     }
 
     @Test
+    fun participantListStaysInLoggedInClubWhenActiveClubChanges() = runTest {
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+        val expectedPlayers = viewModel.state.availableParticipants
+        val otherClub = club.copy(key = "another_poll_club")
+
+        ActiveClub.setCurrent(otherClub)
+        PlayerDirectory.syncPlayersFromServer(otherClub.key, listOf("Other Player"))
+        advanceUntilIdle()
+
+        assertEquals(expectedPlayers, viewModel.state.availableParticipants)
+        assertEquals(listOf("Alex", "Sam"), expectedPlayers)
+    }
+
+    @Test
     fun switchingTheSessionClubRevalidatesPermission() = runTest {
         val repository = FakePollRepository().apply {
             hostCheck = { Result.success(LoginSessionStore.currentClubKey == club.key) }
@@ -119,6 +134,7 @@ class PollParticipantSelectionTest {
         advanceUntilIdle()
         assertTrue(viewModel.state.canEditParticipants)
 
+        PlayerDirectory.syncPlayersFromServer("different_club", listOf("Other Player"))
         ActiveClub.setCurrent(club.copy(key = "different_club"))
         LoginSessionStore.currentSession = LoginSessionStore.currentSession?.copy(clubKey = "different_club")
         Snapshot.sendApplyNotifications()
@@ -126,6 +142,7 @@ class PollParticipantSelectionTest {
 
         assertFalse(viewModel.state.canEditParticipants)
         assertTrue(viewModel.state.isHostStatusResolved)
+        assertEquals(listOf("Other Player"), viewModel.state.availableParticipants)
     }
 
     @Test
@@ -230,13 +247,20 @@ class PollParticipantSelectionTest {
         val viewModel = createViewModel(repository)
         advanceUntilIdle()
 
+        val deadline = kotlin.time.Clock.System.now().toEpochMilliseconds() + 60_000L
+        repository.poll.value = Result.success(PollSession(true, deadline, "timed", listOf("Alex")))
+        runCurrent()
+        assertEquals(deadline, viewModel.state.pollEndTimeMs)
+
         repository.poll.value = Result.success(PollSession(true, 1L, "expired", listOf("Alex")))
         runCurrent()
         assertFalse(viewModel.state.votingStatus.isVotingActive)
+        assertEquals(0L, viewModel.state.pollEndTimeMs)
 
         repository.poll.value = Result.success(PollSession(true, 0L, "untimed", listOf("Alex")))
         runCurrent()
         assertTrue(viewModel.state.votingStatus.isVotingActive)
+        assertEquals(0L, viewModel.state.pollEndTimeMs)
     }
 
     @Test

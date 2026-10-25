@@ -1,5 +1,6 @@
 package com.example.ofcapp.firebase
 
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.domain.model.VotingEndOption
@@ -23,13 +24,14 @@ sealed interface PotdActionState {
 
 data class PotdViewState(
     val currentPlayerName: String = "",
-    val availableParticipants: List<String> = PlayerDirectory.players,
-    val selectedParticipants: List<String> = PlayerDirectory.players,
+    val availableParticipants: List<String> = PlayerDirectory.playersForClub(LoginSessionStore.currentClubKey),
+    val selectedParticipants: List<String> = PlayerDirectory.playersForClub(LoginSessionStore.currentClubKey),
     val endOption: VotingEndOption = VotingEndOption.AFTER_FIVE_MINUTES,
     val voteCandidates: List<String> = emptyList(),
     val selectedCandidate: String? = null,
     val isVotingActive: Boolean = false,
     val currentPotdId: String? = null,
+    val potdEndTimeMs: Long = 0L,
     val timeLeftSeconds: Int = 0,
     val hasUserVoted: Boolean = false,
     val isVoteStatusResolved: Boolean = false,

@@ -64,6 +64,11 @@
 
     <!-- Poll -->
     <string name="poll_title">Anket</string>
+    <string name="voting_invitation_poll">Şu anda bir değerlendirme anketi devam ediyor. Katılmak ister misin?</string>
+    <string name="voting_invitation_poll_timed">Şu anda bir değerlendirme anketi devam ediyor. Katılmak için %1$s süren kaldı. Katılmak ister misin?</string>
+    <string name="voting_invitation_potd">Şu anda Günün Oyuncusu anketi devam ediyor. Katılmak ister misin?</string>
+    <string name="voting_invitation_potd_timed">Şu anda Günün Oyuncusu anketi devam ediyor. Katılmak için %1$s süren kaldı. Katılmak ister misin?</string>
+    <string name="voting_invitation_join">Şimdi katıl</string>
     <string name="poll_end_action">Bitir</string>
     <string name="poll_wait_host_title">Host bekleniyor…</string>
     <string name="poll_wait_host_desc">Anket henüz başlamadı veya zaten sona erdi.</string>

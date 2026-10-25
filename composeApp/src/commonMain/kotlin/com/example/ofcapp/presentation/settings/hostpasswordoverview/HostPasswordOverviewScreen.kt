@@ -42,7 +42,6 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
-import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -72,48 +71,6 @@ fun HostPasswordOverviewScreen(viewModel: HostPasswordOverviewViewModel) {
     )
 }
 
-@ScreenPreviews
-@Composable
-private fun HostPasswordOverviewScreenPreview() {
-    val players =
-        listOf(
-            HostPasswordOverviewPasswordItem("Alex", "123456", false),
-            HostPasswordOverviewPasswordItem("Sam", "654321", true),
-            HostPasswordOverviewPasswordItem("Jordan", "000000", false),
-        )
-    AppPreview {
-        HostPasswordOverviewScreenContent(
-            HostPasswordOverviewViewState.empty().copy(
-                playerPasswords = players,
-                filteredPlayerPasswords = players,
-                playerCount = players.size,
-                copiedPlayerName = "Sam",
-                lastSyncLabel = "Letzte Aktualisierung: 20.10.2026, 18:00",
-                isLoading = false,
-            ),
-            {},
-            {},
-        )
-    }
-}
-
-@ScreenPreviews
-@Composable
-private fun HostPasswordOverviewLoadingPreview() {
-    AppPreview { HostPasswordOverviewScreenContent(HostPasswordOverviewViewState.empty(), {}, {}) }
-}
-
-@ScreenPreviews
-@Composable
-private fun HostPasswordOverviewEmptySearchPreview() {
-    AppPreview {
-        HostPasswordOverviewScreenContent(
-            HostPasswordOverviewViewState.empty().copy(isLoading = false, searchQuery = "Taylor", playerCount = 3),
-            {},
-            {},
-        )
-    }
-}
 
 @Composable
 private fun HostPasswordOverviewScreenContent(
@@ -147,9 +104,9 @@ private fun HostPasswordOverviewScreenContent(
         ) {
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
-                contentPadding =
-                PaddingValues(bottom = DimensionsImplementation.spacing.spacingS)
-                    .withAdditionalBottomPadding(floatingBottomBarInset),
+                contentPadding = PaddingValues(
+                    bottom = floatingBottomBarInset,
+                ),
                 modifier = Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -166,6 +123,11 @@ private fun HostPasswordOverviewScreenContent(
                         textAlign = TextAlign.Center,
                         style = AppTextStyles.bodySmall(),
                     )
+                }
+                state.refreshError?.let { error ->
+                    item {
+                        Text(error, color = MaterialTheme.colorScheme.error)
+                    }
                 }
                 item {
                     Text(
@@ -272,5 +234,48 @@ private fun HostPasswordOverviewScreenContent(
                 }
             }
         }
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun HostPasswordOverviewScreenPreview() {
+    val players =
+        listOf(
+            HostPasswordOverviewPasswordItem("Alex", "123456", false),
+            HostPasswordOverviewPasswordItem("Sam", "654321", true),
+            HostPasswordOverviewPasswordItem("Jordan", "000000", false),
+        )
+    AppPreview {
+        HostPasswordOverviewScreenContent(
+            HostPasswordOverviewViewState.empty().copy(
+                playerPasswords = players,
+                filteredPlayerPasswords = players,
+                playerCount = players.size,
+                copiedPlayerName = "Sam",
+                lastSyncLabel = "Letzte Aktualisierung: 20.10.2026, 18:00",
+                isLoading = false,
+            ),
+            {},
+            {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun HostPasswordOverviewLoadingPreview() {
+    AppPreview { HostPasswordOverviewScreenContent(HostPasswordOverviewViewState.empty(), {}, {}) }
+}
+
+@ScreenPreviews
+@Composable
+private fun HostPasswordOverviewEmptySearchPreview() {
+    AppPreview {
+        HostPasswordOverviewScreenContent(
+            HostPasswordOverviewViewState.empty().copy(isLoading = false, searchQuery = "Taylor", playerCount = 3),
+            {},
+            {},
+        )
     }
 }

@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
-import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -106,9 +105,7 @@ private fun PotdVoteScreenContent(
         ) {
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding =
-                PaddingValues(vertical = DimensionsImplementation.spacing.spacingXXS)
-                    .withAdditionalBottomPadding(floatingBottomBarInset),
+                contentPadding = PaddingValues(bottom = floatingBottomBarInset),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             ) {
                 items(

@@ -74,6 +74,11 @@
 
     <!-- Poll -->
     <string name="poll_title">Umfrage</string>
+    <string name="voting_invitation_poll">Aktuell läuft eine Bewertungsumfrage. Möchtest du an der Umfrage teilnehmen?</string>
+    <string name="voting_invitation_poll_timed">Aktuell läuft eine Bewertungsumfrage. Du hast noch %1$s Zeit um an der Umfrage teilzunehmen. Möchtest du an der Umfrage teilnehmen?</string>
+    <string name="voting_invitation_potd">Aktuell läuft eine Player-of-the-Day-Umfrage. Möchtest du an der Umfrage teilnehmen?</string>
+    <string name="voting_invitation_potd_timed">Aktuell läuft eine Player-of-the-Day-Umfrage. Du hast noch %1$s Zeit, um an der Umfrage teilzunehmen. Möchtest du an der Umfrage teilnehmen?</string>
+    <string name="voting_invitation_join">Jetzt teilnehmen</string>
     <string name="poll_end_action">Beenden</string>
     <string name="poll_wait_host_title">Warte auf den Host...</string>
     <string name="poll_wait_host_desc">Die Umfrage hat noch nicht begonnen oder ist bereits beendet.</string>

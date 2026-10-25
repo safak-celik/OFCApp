@@ -13,6 +13,7 @@ data class HostPasswordOverviewViewState(
     val playerCount: Int,
     val isLoading: Boolean,
     val isRefreshing: Boolean,
+    val refreshError: String? = null,
 ) : BaseViewState {
     companion object {
         fun empty(): HostPasswordOverviewViewState = HostPasswordOverviewViewState(

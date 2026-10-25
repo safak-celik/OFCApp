@@ -2,6 +2,7 @@ package com.example.ofcapp.presentation.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -153,10 +154,10 @@ private fun HomeScreenContent(
 
     LazyColumn(
         state = lazyListState,
-        modifier =
-        Modifier
-            .fillMaxSize()
-            .padding(bottom = 16.dp + floatingBottomBarInset),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            bottom = floatingBottomBarInset,
+        ),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM),
     ) {
         item {

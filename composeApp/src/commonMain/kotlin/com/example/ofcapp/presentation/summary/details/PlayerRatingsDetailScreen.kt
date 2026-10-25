@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
-import com.example.ofcapp.application.withAdditionalBottomPadding
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -87,9 +86,7 @@ private fun PlayerRatingsDetailScreenContent(
             }
         } else {
             LazyColumn(
-                contentPadding =
-                PaddingValues(bottom = DimensionsImplementation.spacing.spacingS)
-                    .withAdditionalBottomPadding(floatingBottomBarInset),
+                contentPadding = PaddingValues(bottom = floatingBottomBarInset),
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {

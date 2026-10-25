@@ -15,6 +15,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus
@@ -210,9 +211,7 @@ fun HomeTabNavigation(
             }
             entry<HostPasswordOverviewRoute> {
                 val hostPasswordOverviewViewModel: HostPasswordOverviewViewModel = rememberKoinGet(
-                    loginState.selectedClubKey,
-                    loginState.players,
-                    loginState.selectedPlayer,
+                    LoginSessionStore.currentClubKey,
                 )
                 HostPasswordOverviewScreen(
                     viewModel = hostPasswordOverviewViewModel,

@@ -92,12 +92,51 @@ class PotdVotingEndOptionTest {
         viewModel.onEvent(PotdEvent.ResetEndOption)
         assertEquals(VotingEndOption.AFTER_FIVE_MINUTES, viewModel.state.endOption)
 
+        val deadline = kotlin.time.Clock.System.now().toEpochMilliseconds() + 60_000L
+        repository.session.value = Result.success(PotdSession(true, deadline, "timed", listOf("Alex", "Sam")))
+        runCurrent()
+        assertEquals(deadline, viewModel.state.potdEndTimeMs)
+
         repository.session.value = Result.success(PotdSession(true, 1L, "expired", listOf("Alex", "Sam")))
         runCurrent()
         assertFalse(viewModel.state.isVotingActive)
+        assertEquals(0L, viewModel.state.potdEndTimeMs)
         repository.session.value = Result.success(PotdSession(true, 0L, "untimed", listOf("Alex", "Sam")))
         runCurrent()
         assertTrue(viewModel.state.isVotingActive)
+        assertEquals(0L, viewModel.state.potdEndTimeMs)
+    }
+
+    @Test
+    fun participantListStaysInLoggedInClubWhenActiveClubChanges() = runTest {
+        val repository = FakePotdRepository()
+        val loginRepository = object : LoginRepository {
+            override suspend fun restoreSession(): Result<LoginSession?> = Result.success(LoginSession("Alex", true, club.key))
+            override suspend fun login(
+                playerName: String,
+                password: String,
+            ): Result<LoginSession> = error("Unexpected login")
+            override suspend fun logout(): Result<Unit> = error("Unexpected logout")
+        }
+        val viewModel = PotdViewModel(
+            RestoreSessionUseCase(loginRepository),
+            StartPotdAsHostUseCase(repository),
+            SubmitPotdVoteUseCase(repository),
+            ObservePotdStateUseCase(repository),
+            EndPotdAsHostUseCase(repository),
+            HasUserVotedPotdUseCase(repository),
+            IsCurrentUserHostPotdUseCase(repository),
+        ).also { viewModels.put("potd-roster", it) }
+        advanceUntilIdle()
+        val expectedPlayers = viewModel.state.availableParticipants
+
+        val otherClub = club.copy(key = "another_potd_club")
+        ActiveClub.setCurrent(otherClub)
+        PlayerDirectory.syncPlayersFromServer(otherClub.key, listOf("Other Player"))
+        advanceUntilIdle()
+
+        assertEquals(expectedPlayers, viewModel.state.availableParticipants)
+        assertEquals(listOf("Alex", "Sam"), expectedPlayers)
     }
 
     private class FakePotdRepository : PotdRepository {
