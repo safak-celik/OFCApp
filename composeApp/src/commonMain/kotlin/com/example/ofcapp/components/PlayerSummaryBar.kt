@@ -87,9 +87,7 @@ fun PlayerSummaryBar(
 
     Surface(
         onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = DimensionsImplementation.spacing.spacing3XS),
+        modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = if (isHighlighted) MaterialTheme.colorScheme.surfaceContainerHigh else cardContainerColor(),
         border = if (isHighlighted) {

@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -52,7 +51,6 @@ import ofcapp.composeapp.generated.resources.player_ratings_potd
 import ofcapp.composeapp.generated.resources.player_ratings_potd_subtitle
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
     TrackScreenView(AnalyticsScreen.PLAYER_RATINGS_DETAIL)
@@ -68,7 +66,6 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
     PlayerRatingsDetailScreenContent(state, viewModel::onEvent)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlayerRatingsDetailScreenContent(
     state: PlayerRatingsDetailViewState,
@@ -148,7 +145,6 @@ private fun PlayerRatingsDetailScreenContent(
                             ) {
                                 HorizontalPager(
                                     pageSpacing = DimensionsImplementation.spacing.spacingL,
-                                    contentPadding = PaddingValues(horizontal = DimensionsImplementation.spacing.spacing3XS),
                                     state = pagerState,
                                     modifier = Modifier.fillMaxWidth(),
                                 ) { pageIndex ->
