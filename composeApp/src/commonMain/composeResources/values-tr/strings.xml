@@ -199,6 +199,9 @@
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Kadro</string>
+    <string name="lineup_share">Kadroyu resim olarak paylaş</string>
+    <string name="lineup_share_button">Paylaş</string>
+    <string name="lineup_share_failed">Kadro paylaşılamadı.</string>
     <string name="lineup_public_toggle">Kadroyu diğer takımlara göster</string>
     <string name="lineup_public_hint">Diğer takımlar takımını bulduklarında kayıtlı kadronu görebilir.</string>
     <string name="lineup_public_notice">Bu kadro herkese açık olarak görüntülenebilir.</string>

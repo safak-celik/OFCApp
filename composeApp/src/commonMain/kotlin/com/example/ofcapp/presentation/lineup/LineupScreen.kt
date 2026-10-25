@@ -6,10 +6,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -28,8 +31,10 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -42,18 +47,27 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,6 +80,9 @@ import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.lineup_cancel
@@ -77,6 +94,9 @@ import ofcapp.composeapp.generated.resources.lineup_player_search_empty
 import ofcapp.composeapp.generated.resources.lineup_player_selected
 import ofcapp.composeapp.generated.resources.lineup_position_empty
 import ofcapp.composeapp.generated.resources.lineup_remove_player
+import ofcapp.composeapp.generated.resources.lineup_share
+import ofcapp.composeapp.generated.resources.lineup_share_button
+import ofcapp.composeapp.generated.resources.lineup_share_failed
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -87,6 +107,27 @@ fun LineupScreen(
     modifier: Modifier = Modifier,
     onReadOnlyPlayerClick: (LineupPlayer) -> Unit = {},
 ) {
+    LineupScreenContent(state, onIntent, rememberLineupImageSharer(), modifier, onReadOnlyPlayerClick)
+}
+
+@Composable
+internal fun LineupScreenContent(
+    state: LineupState,
+    onIntent: (LineupIntent) -> Unit,
+    shareImage: suspend (ImageBitmap) -> Unit,
+    modifier: Modifier = Modifier,
+    onReadOnlyPlayerClick: (LineupPlayer) -> Unit = {},
+) {
+    val graphicsLayer = if (state.isHost) rememberGraphicsLayer() else null
+    val scope = rememberCoroutineScope()
+    var captureRequest by remember { mutableStateOf<CompletableDeferred<Unit>?>(null) }
+    var shareError by remember { mutableStateOf<String?>(null) }
+    val shareFailedMessage = stringResource(Res.string.lineup_share_failed)
+    val shareDescription = stringResource(Res.string.lineup_share)
+    DisposableEffect(state.isHost) {
+        onDispose { captureRequest?.cancel() }
+    }
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
@@ -100,11 +141,62 @@ fun LineupScreen(
             )
         }
 
-        FootballField(
-            state = state,
-            onPositionClick = { onIntent(LineupIntent.PositionClicked(it)) },
-            onReadOnlyPlayerClick = onReadOnlyPlayerClick,
-        )
+        Box(modifier = Modifier.fillMaxWidth()) {
+            FootballField(
+                state = state,
+                onPositionClick = { onIntent(LineupIntent.PositionClicked(it)) },
+                onReadOnlyPlayerClick = onReadOnlyPlayerClick,
+                modifier = if (graphicsLayer != null) {
+                    Modifier.drawWithContent {
+                        val request = captureRequest
+                        if (request == null) {
+                            drawContent()
+                        } else {
+                            graphicsLayer.record { this@drawWithContent.drawContent() }
+                            drawLayer(graphicsLayer)
+                            request.complete(Unit)
+                        }
+                    }
+                } else {
+                    Modifier
+                },
+            )
+            if (graphicsLayer != null) {
+                FilledTonalButton(
+                    enabled = captureRequest == null,
+                    onClick = {
+                        val request = CompletableDeferred<Unit>()
+                        captureRequest = request
+                        scope.launch {
+                            try {
+                                request.await()
+                                withFrameNanos { }
+                                shareImage(graphicsLayer.toImageBitmap())
+                                shareError = null
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                shareError = error.message ?: shareFailedMessage
+                            } finally {
+                                captureRequest = null
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(DimensionsImplementation.spacing.spacingXS)
+                        .semantics { contentDescription = shareDescription }
+                ) {
+                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
+                    Text(stringResource(Res.string.lineup_share_button))
+                }
+            }
+        }
+        shareError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 
     state.positionAwaitingAssignment?.let { positionId ->
@@ -125,10 +217,11 @@ private fun FootballField(
     state: LineupState,
     onPositionClick: (LineupPositionId) -> Unit,
     onReadOnlyPlayerClick: (LineupPlayer) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(
         modifier =
-        Modifier
+        modifier
             .fillMaxWidth()
             .height(520.dp)
             .clip(MaterialTheme.shapes.large)

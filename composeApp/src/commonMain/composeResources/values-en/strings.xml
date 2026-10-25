@@ -199,6 +199,9 @@
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Lineup</string>
+    <string name="lineup_share">Share lineup as an image</string>
+    <string name="lineup_share_button">Share</string>
+    <string name="lineup_share_failed">Could not share the lineup.</string>
     <string name="lineup_public_toggle">Show lineup to other teams</string>
     <string name="lineup_public_hint">Other teams can see your saved lineup when they find your team.</string>
     <string name="lineup_public_notice">This lineup is publicly visible.</string>

@@ -208,7 +208,10 @@
     <string name="club_stats_players_unavailable">Spielerstatistiken konnten nicht geladen werden. Zum erneuten Laden nach unten ziehen.</string>
 
     <!-- LineUp -->
-    <string name="lineup_builder_title">Kader</string>
+    <string name="lineup_builder_title">Aufstellung</string>
+    <string name="lineup_share">Aufstellung als Bild teilen</string>
+    <string name="lineup_share_button">Teilen</string>
+    <string name="lineup_share_failed">Aufstellung konnte nicht geteilt werden.</string>
     <string name="lineup_public_toggle">Aufstellung für andere Teams sichtbar</string>
     <string name="lineup_public_hint">Andere Teams können deine gespeicherte Aufstellung bei der Teamsuche sehen.</string>
     <string name="lineup_public_notice">Diese Aufstellung ist öffentlich einsehbar.</string>
