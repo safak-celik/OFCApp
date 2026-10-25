@@ -1,5 +1,11 @@
 package com.example.ofcapp.presentation.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -7,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -35,7 +40,6 @@ import com.example.ofcapp.analytics.PotdAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.StatsCard
-import com.example.ofcapp.components.appCardSurface
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -53,9 +57,7 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.home_join_poll_active
-import ofcapp.composeapp.generated.resources.home_join_poll_waiting
 import ofcapp.composeapp.generated.resources.home_join_potd_active
-import ofcapp.composeapp.generated.resources.home_join_potd_waiting
 import ofcapp.composeapp.generated.resources.home_last_performance
 import ofcapp.composeapp.generated.resources.home_start_poll_host
 import ofcapp.composeapp.generated.resources.home_start_potd_host
@@ -230,39 +232,40 @@ private fun HomeScreenContent(
         }
         item {
             Column(
-                modifier = Modifier.fillMaxWidth().appCardSurface().padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
-                PrimaryButton(
-                    text =
-                    when {
-                        state.isHostUser && !pollState.votingStatus.isVotingActive ->
+                AnimatedVisibility(
+                    visible = state.isHostUser || pollState.votingStatus.isVotingActive,
+                    enter = fadeIn(tween(300)) + expandVertically(tween(300)),
+                    exit = fadeOut(tween(300)) + shrinkVertically(tween(300)),
+                ) {
+                    PrimaryButton(
+                        text =
+                        if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
                             stringResource(Res.string.home_start_poll_host)
-
-                        pollState.votingStatus.isVotingActive ->
+                        } else {
                             stringResource(Res.string.home_join_poll_active)
-
-                        else ->
-                            stringResource(Res.string.home_join_poll_waiting)
-                    },
-                    onClick = onPollClick,
-                    enabled = state.isHostUser || pollState.votingStatus.isVotingActive,
-                )
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-                PrimaryButton(
-                    text =
-                    when {
-                        state.isHostUser && !potdState.isVotingActive ->
+                        },
+                        onClick = onPollClick,
+                        enabled = state.isHostUser || pollState.votingStatus.isVotingActive,
+                    )
+                }
+                AnimatedVisibility(
+                    visible = state.isHostUser || potdState.isVotingActive,
+                    enter = fadeIn(tween(300)) + expandVertically(tween(300)),
+                    exit = fadeOut(tween(300)) + shrinkVertically(tween(300)),
+                ) {
+                    PrimaryButton(
+                        text =
+                        if (state.isHostUser && !potdState.isVotingActive) {
                             stringResource(Res.string.home_start_potd_host)
-
-                        potdState.isVotingActive ->
+                        } else {
                             stringResource(Res.string.home_join_potd_active)
-
-                        else ->
-                            stringResource(Res.string.home_join_potd_waiting)
-                    },
-                    onClick = onPotdClick,
-                    enabled = state.isHostUser || potdState.isVotingActive,
-                )
+                        },
+                        onClick = onPotdClick,
+                        enabled = state.isHostUser || potdState.isVotingActive,
+                    )
+                }
             }
         }
     }

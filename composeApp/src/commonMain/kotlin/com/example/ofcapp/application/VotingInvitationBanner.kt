@@ -101,7 +101,7 @@ internal fun VotingInvitationBanner(
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         shadowElevation = 8.dp,
     ) {
-        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.Top) {
                 Text(message, modifier = Modifier.weight(1f).padding(end = 4.dp), style = MaterialTheme.typography.bodyMedium)
                 IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
