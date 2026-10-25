@@ -296,14 +296,18 @@
     <string name="a11y_availability">Verfügbarkeit</string>
 
     <!-- Onboarding / App Tour -->
-    <string name="onboarding_page1_title">Club-Team-Rating App</string>
-    <string name="onboarding_page1_description">Nimm an der Bewertungsrunde deines Teams teil. Sobald das Rating aktiv ist, könnt ihr gemeinsam die Leistungen jedes einzelnen Spielers bewerten.</string>
-    <string name="onboarding_page2_title">Analysiere jede Leistung</string>
-    <string name="onboarding_page2_description">Behalte den Überblick über den Team-Schnitt, checke deine erhaltenen Einzelstimmen und verfolge die Entwicklung in der detaillierten Formkurve.</string>
-    <string name="onboarding_page3_title">Verfügbarkeit &amp; Planung</string>
-    <string name="onboarding_page3_description">Plane eure nächsten Sessions ohne langes Hin und Her im Chat. Starte einfach eine Umfrage, um abzuchecken, wer wann verfügbar ist, und koordiniere den nächsten Spieltag perfekt mit deinem Squad.</string>
-    <string name="onboarding_page4_title">Euer Team</string>
-    <string name="onboarding_page4_description">Behaltet eure Club Statistiken immer im Blick.</string>
+    <string name="onboarding_page1_title">Gemeinsam bewerten</string>
+    <string name="onboarding_page1_description">Wenn der Host eine Bewertungsrunde startet, gibst du den Spielern Noten. Ihr könnt auch euren Player of the Day wählen.</string>
+    <string name="onboarding_page2_title">Ergebnisse im Blick</string>
+    <string name="onboarding_page2_description">Sieh die Bewertungen und den Player of the Day. Tippe auf einen Spieler für seine Einzelstimmen und Formkurve.</string>
+    <string name="onboarding_page3_title">Spieltag planen</string>
+    <string name="onboarding_page3_description">Der Host erstellt Termine im Teamkalender. Sag für Training und Spiele zu oder ab und sieh, wer dabei ist.</string>
+    <string name="onboarding_page4_title">Clubstats entdecken</string>
+    <string name="onboarding_page4_description">Verfolge die EA-Clubs-Statistiken deines Teams: Ergebnisse, Siegquote und Top-Performer.</string>
+    <string name="onboarding_page5_title">Aufstellung teilen</string>
+    <string name="onboarding_page5_description">Als Host stellst du die Formation zusammen. Du kannst sie für andere Teams freigeben oder das ganze Spielfeld als Bild teilen.</string>
+    <string name="onboarding_page6_title">Andere Clubs finden</string>
+    <string name="onboarding_page6_description">Suche Clubs, speichere Favoriten und entdecke die Aufstellungen anderer Teams, wenn sie diese freigegeben haben.</string>
     <string name="onboarding_button_next">Weiter</string>
     <string name="onboarding_button_to_login">Zum Login</string>
 

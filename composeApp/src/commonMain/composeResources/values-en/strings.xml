@@ -286,14 +286,18 @@
     <string name="a11y_availability">Availability</string>
 
     <!-- Onboarding / App Tour -->
-    <string name="onboarding_page1_title">Club Team Rating App</string>
-    <string name="onboarding_page1_description">Join your team\'s rating round. Once the rating is active, you can collectively rate every player\'s performance together.</string>
-    <string name="onboarding_page2_title">Analyse Every Performance</string>
-    <string name="onboarding_page2_description">Keep track of the team average, check your individual received votes and follow your development in the detailed form chart.</string>
-    <string name="onboarding_page3_title">Availability &amp; Planning</string>
-    <string name="onboarding_page3_description">Plan your next sessions without lengthy back-and-forth in the chat. Simply start a poll to check who is available when, and coordinate the next match day perfectly with your squad.</string>
-    <string name="onboarding_page4_title">Your Team</string>
-    <string name="onboarding_page4_description">Always keep your club statistics in view.</string>
+    <string name="onboarding_page1_title">Rate players together</string>
+    <string name="onboarding_page1_description">When the host starts a rating round, give the players a score. You can also vote for Player of the Day.</string>
+    <string name="onboarding_page2_title">See the results</string>
+    <string name="onboarding_page2_description">See player ratings and Player of the Day. Tap a player to explore their individual votes and form chart.</string>
+    <string name="onboarding_page3_title">Plan match days</string>
+    <string name="onboarding_page3_description">The host creates events in the team calendar. Respond to training and match invites and see who\'s coming.</string>
+    <string name="onboarding_page4_title">Explore club stats</string>
+    <string name="onboarding_page4_description">Follow your team\'s EA Clubs stats: match results, win rate and top performers.</string>
+    <string name="onboarding_page5_title">Share your lineup</string>
+    <string name="onboarding_page5_description">As host, set your formation. Make it visible to other teams or share the full pitch as an image.</string>
+    <string name="onboarding_page6_title">Find other clubs</string>
+    <string name="onboarding_page6_description">Search for clubs, save favorites and view other teams\' lineups when they make them public.</string>
     <string name="onboarding_button_next">Next</string>
     <string name="onboarding_button_to_login">Go to Login</string>
 

@@ -68,7 +68,7 @@ fun SurveyScreen(
 }
 
 @Composable
-private fun SurveyScreenContent(
+internal fun SurveyScreenContent(
     state: SurveyScreenViewState,
     onSubmit: () -> Unit,
     onRatingChanged: (String, Int) -> Unit,

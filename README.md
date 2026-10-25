@@ -97,6 +97,12 @@ Theme contrast and compact-layout rendering coverage can be run with `./gradlew 
 To export the ten light/dark theme renders, set `UI_SCREENSHOTS_DIR` to a directory outside the repository
 and add `--rerun-tasks` when running the rendering test again.
 
+The six App Tour images in `composeApp/src/commonMain/composeResources/drawable/tour_*.png`
+are rendered from current Compose screens using sample data. To refresh them after UI changes,
+run `UI_SCREENSHOTS_DIR=/tmp/ofcapp-tour ./gradlew :composeApp:desktopTest --tests '*AppTourScreenshotsTest' --rerun-tasks`
+and copy the generated `tour_*.png` files into that drawable directory. The tour texts are
+localized in `values`, `values-en` and `values-tr`; the sample screenshots use German UI text.
+
 Poll participant selection rechecks host permission on entry and whenever the login session or host
 directory changes. Pending checks disable selection; failed checks show a retry action
 instead of silently treating the user as a non-host. The same editability state controls individual

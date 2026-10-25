@@ -287,14 +287,18 @@
     <string name="a11y_availability">Müsaitlik</string>
 
     <!-- Onboarding / App Tour -->
-    <string name="onboarding_page1_title">Kulüp Takım Puanlama Uygulaması</string>
-    <string name="onboarding_page1_description">Takımının değerlendirme turuna katıl. Puanlama aktif olduğunda her oyuncunun performansını birlikte değerlendirebilirsiniz.</string>
-    <string name="onboarding_page2_title">Her Performansı Analiz Et</string>
-    <string name="onboarding_page2_description">Takım ortalamasını takip et, aldığın bireysel oyları gör ve ayrıntılı form grafiğinde gelişimini izle.</string>
-    <string name="onboarding_page3_title">Müsaitlik &amp; Planlama</string>
-    <string name="onboarding_page3_description">Bir sonraki oturumları sohbette uzun uzadıya tartışmadan planla. Kimin ne zaman müsait olduğunu öğrenmek için hızlıca bir anket başlat ve takımınla bir sonraki maç gününü kolayca organize et.</string>
-    <string name="onboarding_page4_title">Takımınız</string>
-    <string name="onboarding_page4_description">Kulüp istatistiklerinizi her zaman takip edin.</string>
+    <string name="onboarding_page1_title">Birlikte puan verin</string>
+    <string name="onboarding_page1_description">Ev sahibi puanlama turunu başlattığında oyunculara not ver. Günün oyuncusu için de oy kullanabilirsiniz.</string>
+    <string name="onboarding_page2_title">Sonuçları incele</string>
+    <string name="onboarding_page2_description">Oyuncu puanlarını ve günün oyuncusunu gör. Bireysel oylar ve form grafiği için oyuncuya dokun.</string>
+    <string name="onboarding_page3_title">Maç gününü planla</string>
+    <string name="onboarding_page3_description">Ev sahibi takım takvimine etkinlik ekler. Antrenman ve maçlara katılıp katılmayacağını bildir, kimlerin geleceğini gör.</string>
+    <string name="onboarding_page4_title">Kulüp istatistikleri</string>
+    <string name="onboarding_page4_description">Takımının EA Clubs istatistiklerini takip et: maç sonuçları, galibiyet oranı ve en iyi oyuncular.</string>
+    <string name="onboarding_page5_title">Kadroyu paylaş</string>
+    <string name="onboarding_page5_description">Ev sahibi olarak dizilişi belirle. Diğer takımlara aç veya tüm sahayı resim olarak paylaş.</string>
+    <string name="onboarding_page6_title">Diğer kulüpleri keşfet</string>
+    <string name="onboarding_page6_description">Kulüpleri ara, favorilere ekle ve herkese açılmış diğer takım kadrolarını görüntüle.</string>
     <string name="onboarding_button_next">İleri</string>
     <string name="onboarding_button_to_login">Girişe Git</string>
 

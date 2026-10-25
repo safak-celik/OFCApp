@@ -68,7 +68,7 @@ internal fun isSummaryCurrentPlayer(
 ): Boolean = playerName.equals(currentPlayerName, ignoreCase = true)
 
 @Composable
-private fun SummaryScreenContent(
+internal fun SummaryScreenContent(
     state: SummaryViewState,
     currentPlayerName: String,
     onNavigateToPlayerDetails: (String) -> Unit,

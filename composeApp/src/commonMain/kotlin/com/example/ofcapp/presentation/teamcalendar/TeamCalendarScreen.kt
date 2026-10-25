@@ -194,7 +194,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TeamCalendarScreenContent(
+internal fun TeamCalendarScreenContent(
     state: TeamCalendarScreenViewState,
     today: LocalDate,
     onEvent: (TeamCalendarScreenEvent) -> Unit,

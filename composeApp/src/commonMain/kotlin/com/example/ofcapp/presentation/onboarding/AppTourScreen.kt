@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
@@ -40,14 +39,6 @@ import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.onboarding_1_0
-import ofcapp.composeapp.generated.resources.onboarding_1_1
-import ofcapp.composeapp.generated.resources.onboarding_2_0
-import ofcapp.composeapp.generated.resources.onboarding_2_1
-import ofcapp.composeapp.generated.resources.onboarding_3_0
-import ofcapp.composeapp.generated.resources.onboarding_3_1
-import ofcapp.composeapp.generated.resources.onboarding_3_2
-import ofcapp.composeapp.generated.resources.onboarding_4_0
 import ofcapp.composeapp.generated.resources.onboarding_button_next
 import ofcapp.composeapp.generated.resources.onboarding_button_to_login
 import ofcapp.composeapp.generated.resources.onboarding_page1_description
@@ -58,6 +49,16 @@ import ofcapp.composeapp.generated.resources.onboarding_page3_description
 import ofcapp.composeapp.generated.resources.onboarding_page3_title
 import ofcapp.composeapp.generated.resources.onboarding_page4_description
 import ofcapp.composeapp.generated.resources.onboarding_page4_title
+import ofcapp.composeapp.generated.resources.onboarding_page5_description
+import ofcapp.composeapp.generated.resources.onboarding_page5_title
+import ofcapp.composeapp.generated.resources.onboarding_page6_description
+import ofcapp.composeapp.generated.resources.onboarding_page6_title
+import ofcapp.composeapp.generated.resources.tour_calendar
+import ofcapp.composeapp.generated.resources.tour_club_stats
+import ofcapp.composeapp.generated.resources.tour_lineup
+import ofcapp.composeapp.generated.resources.tour_rating
+import ofcapp.composeapp.generated.resources.tour_search
+import ofcapp.composeapp.generated.resources.tour_summary
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -66,45 +67,44 @@ import org.jetbrains.compose.resources.stringResource
 // Datenmodell für eine Tour-Seite
 // ---------------------------------------------------------------------------
 
-private data class TourPageData(val title: String, val description: String, val images: List<DrawableResource>, val buttonText: String)
+private data class TourPageData(val title: String, val description: String, val image: DrawableResource, val buttonText: String)
 
 @Composable
 private fun rememberTourPages(): List<TourPageData> = listOf(
     TourPageData(
         title = stringResource(Res.string.onboarding_page1_title),
         description = stringResource(Res.string.onboarding_page1_description),
-        images =
-        listOf(
-            Res.drawable.onboarding_1_0,
-            Res.drawable.onboarding_1_1,
-        ),
+        image = Res.drawable.tour_rating,
         buttonText = stringResource(Res.string.onboarding_button_next),
     ),
     TourPageData(
         title = stringResource(Res.string.onboarding_page2_title),
         description = stringResource(Res.string.onboarding_page2_description),
-        images =
-        listOf(
-            Res.drawable.onboarding_2_0,
-            Res.drawable.onboarding_2_1,
-        ),
+        image = Res.drawable.tour_summary,
         buttonText = stringResource(Res.string.onboarding_button_next),
     ),
     TourPageData(
         title = stringResource(Res.string.onboarding_page3_title),
         description = stringResource(Res.string.onboarding_page3_description),
-        images =
-        listOf(
-            Res.drawable.onboarding_3_0,
-            Res.drawable.onboarding_3_1,
-            Res.drawable.onboarding_3_2,
-        ),
+        image = Res.drawable.tour_calendar,
         buttonText = stringResource(Res.string.onboarding_button_next),
     ),
     TourPageData(
         title = stringResource(Res.string.onboarding_page4_title),
         description = stringResource(Res.string.onboarding_page4_description),
-        images = listOf(Res.drawable.onboarding_4_0),
+        image = Res.drawable.tour_club_stats,
+        buttonText = stringResource(Res.string.onboarding_button_next),
+    ),
+    TourPageData(
+        title = stringResource(Res.string.onboarding_page5_title),
+        description = stringResource(Res.string.onboarding_page5_description),
+        image = Res.drawable.tour_lineup,
+        buttonText = stringResource(Res.string.onboarding_button_next),
+    ),
+    TourPageData(
+        title = stringResource(Res.string.onboarding_page6_title),
+        description = stringResource(Res.string.onboarding_page6_description),
+        image = Res.drawable.tour_search,
         buttonText = stringResource(Res.string.onboarding_button_to_login),
     ),
 )
@@ -195,8 +195,8 @@ private fun TourPageContent(
         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
         // Screenshot-Bereich – nimmt den meisten verfügbaren Platz ein
-        TourPageImages(
-            images = page.images,
+        TourPageImage(
+            image = page.image,
             modifier =
             Modifier
                 .weight(0.75f)
@@ -215,8 +215,21 @@ private fun TourPageContent(
 }
 
 // ---------------------------------------------------------------------------
-// Screenshot-Layout (1 / 2 / 3 Bilder)
+// Screenshot
 // ---------------------------------------------------------------------------
+
+@Composable
+fun TourPageImage(
+    image: DrawableResource,
+    modifier: Modifier = Modifier,
+) {
+    Image(
+        painter = painterResource(image),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXXS),
+    )
+}
 
 @Composable
 fun TourPageImages(
@@ -224,24 +237,39 @@ fun TourPageImages(
     modifier: Modifier = Modifier,
 ) {
     when (images.size) {
-        1 -> {
-            // Einzelnes Bild – zentriert, volle Breite
-            Image(
-                painter = painterResource(images[0]),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXXS),
-            )
+        1 -> TourPageImage(images[0], modifier)
+        2 -> Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            images.forEach { imageRes ->
+                Image(
+                    painter = painterResource(imageRes),
+                    contentDescription = null,
+                    contentScale = ContentScale.Fit,
+                    modifier =
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .padding(DimensionsImplementation.spacing.spacing3XS),
+                )
+            }
         }
-
-        2 -> {
-            // Zwei Bilder nebeneinander
+        3 -> Column(
+            modifier = modifier,
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Row(
-                modifier = modifier,
+                modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                images.forEach { imageRes ->
+                images.take(2).forEach { imageRes ->
                     Image(
                         painter = painterResource(imageRes),
                         contentDescription = null,
@@ -249,52 +277,21 @@ fun TourPageImages(
                         modifier =
                         Modifier
                             .weight(1f)
-                            .fillMaxHeight()
-                            .padding(DimensionsImplementation.spacing.spacing3XS),
+                            .fillMaxHeight(),
                     )
                 }
             }
-        }
 
-        3 -> {
-            // Erstes Bild oben (volle Breite), zwei weitere unten nebeneinander
-            Column(
-                modifier = modifier,
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Row(
-                    modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    images.take(2).forEach { imageRes ->
-                        Image(
-                            painter = painterResource(imageRes),
-                            contentDescription = null,
-                            contentScale = ContentScale.Fit,
-                            modifier =
-                            Modifier
-                                .weight(1f)
-                                .fillMaxHeight(),
-                        )
-                    }
-                }
-
-                Image(
-                    painter = painterResource(images[2]),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier =
-                    Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .padding(horizontal = DimensionsImplementation.spacing.spacingXXS),
-                )
-            }
+            Image(
+                painter = painterResource(images[2]),
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = DimensionsImplementation.spacing.spacingXXS),
+            )
         }
     }
 }
@@ -355,6 +352,6 @@ private fun PagerDotIndicatorPreview() {
 
 @ComponentPreviews
 @Composable
-private fun TourPageImagesPreview() {
-    AppPreview { TourPageImages(rememberTourPages().first().images) }
+private fun TourPageImagePreview() {
+    AppPreview { TourPageImage(rememberTourPages().first().image) }
 }
