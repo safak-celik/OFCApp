@@ -28,7 +28,7 @@ class LineupImageShareRenderingTest {
                     item {
                         LineupScreenContent(
                             state = previewLineupState().copy(isEditable = false),
-                            onIntent = {},
+                            onEvent = {},
                             shareImage = { sharedImage = it },
                         )
                     }

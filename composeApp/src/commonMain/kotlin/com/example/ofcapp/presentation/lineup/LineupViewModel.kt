@@ -8,8 +8,8 @@ import com.example.ofcapp.data.repository.lineup.SavedLineup
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-class LineupViewModel(private val repository: DomainLineupRepository, initialState: LineupState = LineupState.empty()) :
-    BaseViewModel<LineupState, LineupIntent>(initialState = initialState) {
+class LineupViewModel(private val repository: DomainLineupRepository, initialState: LineupViewState = LineupViewState.empty()) :
+    BaseViewModel<LineupViewState, LineupEvent>(initialState = initialState) {
     private var observeJob: Job? = null
     private var editingSnapshot: SavedLineup? = null
 
@@ -19,20 +19,20 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
         observeVisibility()
     }
 
-    override fun onEvent(event: LineupIntent) {
+    override fun onEvent(event: LineupEvent) {
         when (event) {
-            is LineupIntent.ChangeFormation -> changeFormation(event.formation)
-            is LineupIntent.PositionClicked -> {
+            is LineupEvent.ChangeFormation -> changeFormation(event.formation)
+            is LineupEvent.PositionClicked -> {
                 if (!ensureEditable()) return
                 updateState { copy(positionAwaitingAssignment = event.positionId, errorMessage = null) }
             }
-            is LineupIntent.PlayerSelected -> assignPlayerToAwaitingPosition(event.player)
-            is LineupIntent.RemovePlayerFromPosition -> removePlayerFromPosition(event.positionId)
-            LineupIntent.StartEditing -> startEditing()
-            LineupIntent.CancelEditing -> cancelEditing()
-            LineupIntent.SaveFormation -> saveFormation()
-            is LineupIntent.SetVisibility -> setVisibility(event.isPublic)
-            LineupIntent.DismissPlayerSelection -> updateState { copy(positionAwaitingAssignment = null) }
+            is LineupEvent.PlayerSelected -> assignPlayerToAwaitingPosition(event.player)
+            is LineupEvent.RemovePlayerFromPosition -> removePlayerFromPosition(event.positionId)
+            LineupEvent.StartEditing -> startEditing()
+            LineupEvent.CancelEditing -> cancelEditing()
+            LineupEvent.SaveFormation -> saveFormation()
+            is LineupEvent.SetVisibility -> setVisibility(event.isPublic)
+            LineupEvent.DismissPlayerSelection -> updateState { copy(positionAwaitingAssignment = null) }
         }
     }
 

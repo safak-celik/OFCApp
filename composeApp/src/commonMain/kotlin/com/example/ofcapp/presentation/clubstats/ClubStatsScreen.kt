@@ -76,11 +76,11 @@ import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
 import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
-import com.example.ofcapp.presentation.lineup.LineupIntent
+import com.example.ofcapp.presentation.lineup.LineupEvent
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupScreen
-import com.example.ofcapp.presentation.lineup.LineupState
 import com.example.ofcapp.presentation.lineup.LineupViewModel
+import com.example.ofcapp.presentation.lineup.LineupViewState
 import com.example.ofcapp.presentation.lineup.previewLineupState
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
@@ -147,7 +147,7 @@ fun ProClubStatsScreen(
         state = state,
         lineupState = lineupViewModel.state,
         onEvent = viewModel::onEvent,
-        onLineupIntent = lineupViewModel::onEvent,
+        onLineupEvent = lineupViewModel::onEvent,
         onOpponentSelected = onOpponentSelected,
         snackbarHostState = snackbarHostState,
     )
@@ -157,9 +157,9 @@ fun ProClubStatsScreen(
 internal fun ProClubStatsScreenContent(
     club: ClubDefinition,
     state: ClubStatsViewState,
-    lineupState: LineupState,
+    lineupState: LineupViewState,
     onEvent: (ClubStatsEvent) -> Unit,
-    onLineupIntent: (LineupIntent) -> Unit,
+    onLineupEvent: (LineupEvent) -> Unit,
     onOpponentSelected: (ClubDefinition) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
@@ -245,7 +245,7 @@ internal fun ProClubStatsScreenContent(
                                             IconButton(
                                                 enabled = !lineupState.isSaving,
                                                 onClick = {
-                                                    onLineupIntent(LineupIntent.CancelEditing)
+                                                    onLineupEvent(LineupEvent.CancelEditing)
                                                 },
                                                 content = {
                                                     Icon(
@@ -259,11 +259,11 @@ internal fun ProClubStatsScreenContent(
                                         IconButton(
                                             enabled = !lineupState.isSaving,
                                             onClick = {
-                                                onLineupIntent(
+                                                onLineupEvent(
                                                     if (lineupState.isEditing) {
-                                                        LineupIntent.SaveFormation
+                                                        LineupEvent.SaveFormation
                                                     } else {
-                                                        LineupIntent.StartEditing
+                                                        LineupEvent.StartEditing
                                                     },
                                                 )
                                             },
@@ -304,7 +304,7 @@ internal fun ProClubStatsScreenContent(
                                     }
                                     Switch(
                                         checked = lineupState.isPublic,
-                                        onCheckedChange = { onLineupIntent(LineupIntent.SetVisibility(it)) },
+                                        onCheckedChange = { onLineupEvent(LineupEvent.SetVisibility(it)) },
                                         enabled = !lineupState.isUpdatingVisibility && !lineupState.isSaving,
                                     )
                                 }
@@ -336,7 +336,7 @@ internal fun ProClubStatsScreenContent(
                             }
                             LineupScreen(
                                 state = lineupState,
-                                onIntent = onLineupIntent,
+                                onEvent = onLineupEvent,
                                 onReadOnlyPlayerClick = { player ->
                                     onEvent(ClubStatsEvent.OpenLineupPlayerStats(player.name))
                                 },
@@ -771,7 +771,7 @@ private fun ProClubStatsScreenPreview() {
             state = ClubStatsViewState.empty().copy(stats = ClubStatsPreviewData.stats),
             lineupState = previewLineupState(),
             onEvent = {},
-            onLineupIntent = {},
+            onLineupEvent = {},
             onOpponentSelected = {},
         )
     }
@@ -784,9 +784,9 @@ private fun ProClubStatsLoadingPreview() {
         ProClubStatsScreenContent(
             club = ClubStatsPreviewData.club,
             state = ClubStatsViewState.empty().copy(isLoading = true),
-            lineupState = LineupState.empty(),
+            lineupState = LineupViewState.empty(),
             onEvent = {},
-            onLineupIntent = {},
+            onLineupEvent = {},
             onOpponentSelected = {},
         )
     }
@@ -799,9 +799,9 @@ private fun ProClubStatsErrorPreview() {
         ProClubStatsScreenContent(
             club = ClubStatsPreviewData.club,
             state = ClubStatsViewState.empty().copy(errorMessage = "Die Verbindung zum Server ist momentan nicht verfuegbar."),
-            lineupState = LineupState.empty(),
+            lineupState = LineupViewState.empty(),
             onEvent = {},
-            onLineupIntent = {},
+            onLineupEvent = {},
             onOpponentSelected = {},
         )
     }

@@ -31,7 +31,7 @@ import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
 import com.example.ofcapp.presentation.lineup.LineupScreen
-import com.example.ofcapp.presentation.lineup.LineupState
+import com.example.ofcapp.presentation.lineup.LineupViewState
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
@@ -119,12 +119,12 @@ internal fun ClubDetailsScreenContent(
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 LineupScreen(
-                    state = LineupState.empty().copy(
+                    state = LineupViewState.empty().copy(
                         selectedFormation = lineup.formation,
                         fieldPositions = lineup.assignments,
                         isLoading = false,
                     ),
-                    onIntent = {},
+                    onEvent = {},
                 )
             }
             state.lineupError?.let { message ->

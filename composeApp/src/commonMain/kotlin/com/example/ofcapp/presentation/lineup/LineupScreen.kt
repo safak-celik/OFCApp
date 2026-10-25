@@ -102,18 +102,18 @@ import kotlin.math.roundToInt
 
 @Composable
 fun LineupScreen(
-    state: LineupState,
-    onIntent: (LineupIntent) -> Unit,
+    state: LineupViewState,
+    onEvent: (LineupEvent) -> Unit,
     modifier: Modifier = Modifier,
     onReadOnlyPlayerClick: (LineupPlayer) -> Unit = {},
 ) {
-    LineupScreenContent(state, onIntent, rememberLineupImageSharer(), modifier, onReadOnlyPlayerClick)
+    LineupScreenContent(state, onEvent, rememberLineupImageSharer(), modifier, onReadOnlyPlayerClick)
 }
 
 @Composable
 internal fun LineupScreenContent(
-    state: LineupState,
-    onIntent: (LineupIntent) -> Unit,
+    state: LineupViewState,
+    onEvent: (LineupEvent) -> Unit,
     shareImage: suspend (ImageBitmap) -> Unit,
     modifier: Modifier = Modifier,
     onReadOnlyPlayerClick: (LineupPlayer) -> Unit = {},
@@ -137,14 +137,14 @@ internal fun LineupScreenContent(
                 options = LineupFormation.entries,
                 selected = state.selectedFormation,
                 label = { it.label },
-                onSelected = { onIntent(LineupIntent.ChangeFormation(it)) },
+                onSelected = { onEvent(LineupEvent.ChangeFormation(it)) },
             )
         }
 
         Box(modifier = Modifier.fillMaxWidth()) {
             FootballField(
                 state = state,
-                onPositionClick = { onIntent(LineupIntent.PositionClicked(it)) },
+                onPositionClick = { onEvent(LineupEvent.PositionClicked(it)) },
                 onReadOnlyPlayerClick = onReadOnlyPlayerClick,
                 modifier = if (graphicsLayer != null) {
                     Modifier.drawWithContent {
@@ -188,7 +188,7 @@ internal fun LineupScreenContent(
                     ),
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.align(Alignment.TopEnd).padding(DimensionsImplementation.spacing.spacingXS)
-                        .semantics { contentDescription = shareDescription }
+                        .semantics { contentDescription = shareDescription },
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
@@ -205,16 +205,16 @@ internal fun LineupScreenContent(
             assignedPlayer = state.fieldPositions[positionId],
             assignments = state.fieldPositions,
             players = state.availablePlayers,
-            onPlayerSelected = { onIntent(LineupIntent.PlayerSelected(it)) },
-            onRemovePlayer = { onIntent(LineupIntent.RemovePlayerFromPosition(positionId)) },
-            onDismiss = { onIntent(LineupIntent.DismissPlayerSelection) },
+            onPlayerSelected = { onEvent(LineupEvent.PlayerSelected(it)) },
+            onRemovePlayer = { onEvent(LineupEvent.RemovePlayerFromPosition(positionId)) },
+            onDismiss = { onEvent(LineupEvent.DismissPlayerSelection) },
         )
     }
 }
 
 @Composable
 private fun FootballField(
-    state: LineupState,
+    state: LineupViewState,
     onPositionClick: (LineupPositionId) -> Unit,
     onReadOnlyPlayerClick: (LineupPlayer) -> Unit,
     modifier: Modifier = Modifier,
@@ -560,7 +560,7 @@ private fun PlayerSelectionRow(
 @Composable
 private fun LineupScreenPreviewF_4_2_3_1() = AppPreview {
     val sampleState =
-        LineupState(
+        LineupViewState(
             availablePlayers = emptyList(),
             selectedFormation = LineupFormation.F_4_2_3_1,
             fieldPositions = emptyMap(),
@@ -574,7 +574,7 @@ private fun LineupScreenPreviewF_4_2_3_1() = AppPreview {
         )
     LineupScreen(
         state = sampleState,
-        onIntent = {},
+        onEvent = {},
     )
 }
 
@@ -582,7 +582,7 @@ private fun LineupScreenPreviewF_4_2_3_1() = AppPreview {
 @Composable
 private fun LineupScreenPreviewF_4_5_1() = AppPreview {
     val sampleState =
-        LineupState(
+        LineupViewState(
             availablePlayers = emptyList(),
             selectedFormation = LineupFormation.F_4_5_1,
             fieldPositions = emptyMap(),
@@ -596,7 +596,7 @@ private fun LineupScreenPreviewF_4_5_1() = AppPreview {
         )
     LineupScreen(
         state = sampleState,
-        onIntent = {},
+        onEvent = {},
     )
 }
 
@@ -604,7 +604,7 @@ private fun LineupScreenPreviewF_4_5_1() = AppPreview {
 @Composable
 private fun LineupScreenPreviewF_4_3_3() = AppPreview {
     val sampleState =
-        LineupState(
+        LineupViewState(
             availablePlayers = emptyList(),
             selectedFormation = LineupFormation.F_4_3_3,
             fieldPositions = emptyMap(),
@@ -618,7 +618,7 @@ private fun LineupScreenPreviewF_4_3_3() = AppPreview {
         )
     LineupScreen(
         state = sampleState,
-        onIntent = {},
+        onEvent = {},
     )
 }
 
@@ -626,7 +626,7 @@ private fun LineupScreenPreviewF_4_3_3() = AppPreview {
 @Composable
 private fun LineupScreenPreviewF_4_3_3_WIDE_AM() = AppPreview {
     val sampleState =
-        LineupState(
+        LineupViewState(
             availablePlayers = emptyList(),
             selectedFormation = LineupFormation.F_4_3_3_WIDE_AM,
             fieldPositions = emptyMap(),
@@ -640,7 +640,7 @@ private fun LineupScreenPreviewF_4_3_3_WIDE_AM() = AppPreview {
         )
     LineupScreen(
         state = sampleState,
-        onIntent = {},
+        onEvent = {},
     )
 }
 
@@ -648,7 +648,7 @@ private fun LineupScreenPreviewF_4_3_3_WIDE_AM() = AppPreview {
 @Composable
 private fun LineupScreenPreviewF_4_3_3_WIDE_DM() = AppPreview {
     val sampleState =
-        LineupState(
+        LineupViewState(
             availablePlayers = emptyList(),
             selectedFormation = LineupFormation.F_4_3_3_WIDE_DM,
             fieldPositions = emptyMap(),
@@ -662,7 +662,7 @@ private fun LineupScreenPreviewF_4_3_3_WIDE_DM() = AppPreview {
         )
     LineupScreen(
         state = sampleState,
-        onIntent = {},
+        onEvent = {},
     )
 }
 
@@ -670,7 +670,7 @@ private fun LineupScreenPreviewF_4_3_3_WIDE_DM() = AppPreview {
 @Composable
 private fun LineupScreenPreviewF_4_2_2_2() = AppPreview {
     val sampleState =
-        LineupState(
+        LineupViewState(
             availablePlayers = emptyList(),
             selectedFormation = LineupFormation.F_4_2_2_2,
             fieldPositions = emptyMap(),
@@ -684,7 +684,7 @@ private fun LineupScreenPreviewF_4_2_2_2() = AppPreview {
         )
     LineupScreen(
         state = sampleState,
-        onIntent = {},
+        onEvent = {},
     )
 }
 
@@ -692,7 +692,7 @@ private fun LineupScreenPreviewF_4_2_2_2() = AppPreview {
 @Composable
 private fun LineupScreenPreviewF_3_4_1_2() = AppPreview {
     val sampleState =
-        LineupState(
+        LineupViewState(
             availablePlayers = emptyList(),
             selectedFormation = LineupFormation.F_3_4_1_2,
             fieldPositions = emptyMap(),
@@ -706,7 +706,7 @@ private fun LineupScreenPreviewF_3_4_1_2() = AppPreview {
         )
     LineupScreen(
         state = sampleState,
-        onIntent = {},
+        onEvent = {},
     )
 }
 
@@ -714,7 +714,7 @@ private fun LineupScreenPreviewF_3_4_1_2() = AppPreview {
 @Composable
 private fun LineupScreenPreviewF_3_5_2() = AppPreview {
     val sampleState =
-        LineupState(
+        LineupViewState(
             availablePlayers = emptyList(),
             selectedFormation = LineupFormation.F_3_5_2,
             fieldPositions = emptyMap(),
@@ -728,7 +728,7 @@ private fun LineupScreenPreviewF_3_5_2() = AppPreview {
         )
     LineupScreen(
         state = sampleState,
-        onIntent = {},
+        onEvent = {},
     )
 }
 
