@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -27,12 +26,12 @@ import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -425,74 +424,89 @@ internal fun ClubStatsContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LineupPlayerStatsDialog(
     state: LineupPlayerStatsDialogUi,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = stringResource(Res.string.lineup_player_stats_dialog_title, state.playerName),
-                style = AppTextStyles.bodyLargeBold(),
-            )
-        },
-        text = {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             ) {
-                if (state.isLoading) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS, Alignment.CenterHorizontally),
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.wrapContentSize(),
-                        )
-                    }
-                } else {
-                    PlayerRatingSummary(state)
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
-                    ) {
-                        PlayerDialogStat(
-                            label = stringResource(Res.string.player_detail_goals),
-                            value = state.goals.toString(),
-                            modifier = Modifier.weight(1f),
-                        )
-                        PlayerDialogStat(
-                            label = stringResource(Res.string.player_detail_assists),
-                            value = state.assists.toString(),
-                            modifier = Modifier.weight(1f),
-                        )
-                        PlayerDialogStat(
-                            label = stringResource(Res.string.player_detail_pass_success_rate),
-                            value = "${state.passSuccessRate}%",
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-
-                    state.errorMessage?.let { message ->
-                        Text(
-                            text = message,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.error,
-                        )
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Icon(
+                        imageVector = Icons.Default.Person,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXXS).size(28.dp),
+                    )
+                }
+                Text(
+                    text = stringResource(Res.string.lineup_player_stats_dialog_title, state.playerName),
+                    style = AppTextStyles.headlineSmall(),
+                )
+            }
+            if (state.isLoading) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingM),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
+            } else {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                ) {
+                    Column(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
+                        PlayerRatingSummary(state)
                     }
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+                ) {
+                    PlayerDialogStat(
+                        label = stringResource(Res.string.player_detail_goals),
+                        value = state.goals.toString(),
+                        modifier = Modifier.weight(1f),
+                    )
+                    PlayerDialogStat(
+                        label = stringResource(Res.string.player_detail_assists),
+                        value = state.assists.toString(),
+                        modifier = Modifier.weight(1f),
+                    )
+                    PlayerDialogStat(
+                        label = stringResource(Res.string.player_detail_pass_success_rate),
+                        value = "${state.passSuccessRate}%",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                state.errorMessage?.let { message ->
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(Res.string.lineup_cancel))
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(stringResource(Res.string.button_close))
             }
-        },
-    )
+        }
+    }
 }
 
 @Composable

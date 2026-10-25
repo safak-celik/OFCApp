@@ -206,6 +206,11 @@
     <string name="lineup_public_info_description">Diğer takımlardaki oturum açmış kullanıcılar, takımını aradıklarında kayıtlı dizilişini ve yerleştirdiğin oyuncuları görebilir. Kadro değişiklikleri yalnızca kaydettikten sonra görünür. Düzenleme modunda paylaşımı kapatırsan diğer takımlar kadronu artık göremez. Paylaşım yalnızca bu kadroyu kapsar.</string>
     <string name="lineup_public_info_action">Herkese açık kadro hakkında bilgi al</string>
     <string name="lineup_player_dialog_title">%1$s icin oyuncu sec</string>
+    <string name="lineup_player_search">Oyuncu ara</string>
+    <string name="lineup_player_search_empty">Eşleşen oyuncu bulunamadı.</string>
+    <string name="lineup_player_selected">Şu anda bu pozisyonda: %1$s</string>
+    <string name="lineup_player_assigned_elsewhere">Zaten %1$s pozisyonunda</string>
+    <string name="lineup_position_empty">Boş pozisyon</string>
     <string name="lineup_no_players">Kullanilabilir oyuncu yok.</string>
     <string name="lineup_remove_player">Kaldir</string>
     <string name="lineup_cancel">Iptal</string>

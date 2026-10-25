@@ -1,5 +1,6 @@
 package com.example.ofcapp.presentation.lineup
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -7,36 +8,53 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -49,9 +67,15 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.lineup_cancel
 import ofcapp.composeapp.generated.resources.lineup_no_players
+import ofcapp.composeapp.generated.resources.lineup_player_assigned_elsewhere
 import ofcapp.composeapp.generated.resources.lineup_player_dialog_title
+import ofcapp.composeapp.generated.resources.lineup_player_search
+import ofcapp.composeapp.generated.resources.lineup_player_search_empty
+import ofcapp.composeapp.generated.resources.lineup_player_selected
+import ofcapp.composeapp.generated.resources.lineup_position_empty
 import ofcapp.composeapp.generated.resources.lineup_remove_player
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -87,6 +111,7 @@ fun LineupScreen(
         PlayerSelectionDialog(
             positionId = positionId,
             assignedPlayer = state.fieldPositions[positionId],
+            assignments = state.fieldPositions,
             players = state.availablePlayers,
             onPlayerSelected = { onIntent(LineupIntent.PlayerSelected(it)) },
             onRemovePlayer = { onIntent(LineupIntent.RemovePlayerFromPosition(positionId)) },
@@ -109,7 +134,7 @@ private fun FootballField(
             .clip(MaterialTheme.shapes.large)
             .background(
                 Brush.verticalGradient(
-                    listOf(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.colorScheme.surfaceContainerLow),
+                    listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), MaterialTheme.colorScheme.surfaceContainerLow),
                 ),
             ).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
             .padding(DimensionsImplementation.spacing.spacingXXS),
@@ -154,7 +179,7 @@ private fun FootballField(
 
 @Composable
 private fun FieldLines(modifier: Modifier = Modifier) {
-    val lineColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+    val lineColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.32f)
     Canvas(modifier = modifier) {
         val stroke = 2.dp.toPx()
         val penaltyBoxDepth = size.height * 0.15f
@@ -207,7 +232,7 @@ private fun FieldPositionItem(
     Column(
         modifier =
         modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(18.dp))
             .clickable(
                 enabled = isClickable,
                 onClick = {
@@ -218,30 +243,30 @@ private fun FieldPositionItem(
                     }
                 },
             ).background(
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-                shape = RoundedCornerShape(16.dp),
+                color = if (isAssigned) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                shape = RoundedCornerShape(18.dp),
             ).border(
-                width = 2.dp,
-                shape = RoundedCornerShape(16.dp),
+                width = if (isCurrentPlayerPosition) 2.dp else 1.dp,
+                shape = RoundedCornerShape(18.dp),
                 color =
                 if (isCurrentPlayerPosition) {
                     AppColors.PrimaryColor
                 } else {
-                    Color.Transparent
+                    MaterialTheme.colorScheme.outlineVariant
                 },
             ).padding(DimensionsImplementation.spacing.spacing3XS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(
-            imageVector = Icons.Default.Person,
+            imageVector = if (isEditable && !isAssigned) Icons.Rounded.Add else Icons.Default.Person,
             contentDescription = null,
-            tint = if (isAssigned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = if (isAssigned) Modifier.size(30.dp) else Modifier.size(26.dp),
+            tint = if (isAssigned || isEditable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
         )
         Text(
             text = assignedPlayer?.name ?: positionId.label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (isAssigned) FontWeight.SemiBold else FontWeight.Normal),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -250,43 +275,110 @@ private fun FieldPositionItem(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlayerSelectionDialog(
     positionId: LineupPositionId,
     assignedPlayer: LineupPlayer?,
+    assignments: Map<LineupPositionId, LineupPlayer>,
     players: List<LineupPlayer>,
     onPlayerSelected: (LineupPlayer) -> Unit,
     onRemovePlayer: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
-        modifier = Modifier.wrapContentSize(),
+    var query by remember(positionId) { mutableStateOf("") }
+    val filteredPlayers = remember(players, query) {
+        val search = query.trim()
+        if (search.isEmpty()) {
+            players
+        } else {
+            players.filter { it.name.contains(search, ignoreCase = true) || it.position.contains(search, ignoreCase = true) }
+        }
+    }
+
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.lineup_player_dialog_title, positionId.label)) },
-        text = {
-            if (players.isEmpty()) {
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().imePadding().padding(
+                DimensionsImplementation.spacing.spacingS,
+            ),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+        ) {
+            Text(
+                text = stringResource(Res.string.lineup_player_dialog_title, positionId.label),
+                style = AppTextStyles.headlineSmall(),
+            )
+            if (assignedPlayer != null) {
                 Text(
-                    text = stringResource(Res.string.lineup_no_players),
+                    text = stringResource(Res.string.lineup_player_selected, assignedPlayer.name),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Text(
+                    text = stringResource(Res.string.lineup_position_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (players.isNotEmpty()) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.medium,
+                    label = { Text(stringResource(Res.string.lineup_player_search)) },
+                    leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
+                    trailingIcon = if (query.isNotEmpty()) {
+                        {
+                            IconButton(onClick = { query = "" }) {
+                                Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.common_clear_text))
+                            }
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
+            if (filteredPlayers.isEmpty()) {
+                Text(
+                    text = stringResource(
+                        if (players.isEmpty()) Res.string.lineup_no_players else Res.string.lineup_player_search_empty,
+                    ),
                     style = AppTextStyles.bodyMedium(),
+                    modifier = Modifier.padding(vertical = DimensionsImplementation.spacing.spacingM),
                 )
             } else {
                 LazyColumn(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                    contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingS),
                 ) {
-                    items(players, key = { it.id }) { player ->
+                    items(filteredPlayers, key = { it.id }) { player ->
+                        val assignedPosition = assignments.entries.firstOrNull { (_, assigned) -> assigned.id == player.id }?.key
+                        val isSelected = player.id == assignedPlayer?.id
                         PlayerSelectionRow(
                             player = player,
-                            isSelected = player.id == assignedPlayer?.id,
+                            isSelected = isSelected,
+                            assignedElsewhere = assignedPosition?.takeIf { !isSelected && it != positionId },
                             onClick = { onPlayerSelected(player) },
                         )
                     }
                 }
             }
-        },
-        confirmButton = {
-            Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(bottom = DimensionsImplementation.spacing.spacingS),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.End),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 if (assignedPlayer != null) {
-                    TextButton(onClick = onRemovePlayer) {
+                    OutlinedButton(
+                        onClick = onRemovePlayer,
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    ) {
                         Text(stringResource(Res.string.lineup_remove_player))
                     }
                 }
@@ -294,51 +386,76 @@ private fun PlayerSelectionDialog(
                     Text(stringResource(Res.string.lineup_cancel))
                 }
             }
-        },
-    )
+        }
+    }
 }
 
 @Composable
 private fun PlayerSelectionRow(
     player: LineupPlayer,
     isSelected: Boolean,
+    assignedElsewhere: LineupPositionId?,
     onClick: () -> Unit,
 ) {
     Surface(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        color =
-        if (isSelected) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            Color.Transparent
+        modifier = Modifier.fillMaxWidth().selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
+        shape = MaterialTheme.shapes.medium,
+        color = when {
+            isSelected -> MaterialTheme.colorScheme.primaryContainer
+            assignedElsewhere != null -> MaterialTheme.colorScheme.secondaryContainer
+            else -> MaterialTheme.colorScheme.surfaceContainerLow
         },
+        border = BorderStroke(
+            1.dp,
+            when {
+                isSelected -> MaterialTheme.colorScheme.primary
+                assignedElsewhere != null -> MaterialTheme.colorScheme.secondary
+                else -> MaterialTheme.colorScheme.outlineVariant
+            },
+        ),
     ) {
         Row(
-            modifier = Modifier.padding(vertical = DimensionsImplementation.spacing.spacingXXS),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingXS,
+                vertical = DimensionsImplementation.spacing.spacingXXS,
+            ),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
-            Icon(
-                imageVector = Icons.Default.Person,
-                contentDescription = null,
-                tint = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray,
-            )
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surface) {
+                Icon(
+                    imageVector = Icons.Default.Person,
+                    contentDescription = null,
+                    tint = if (assignedElsewhere != null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXXS).size(20.dp),
+                )
+            }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = player.name,
                     style = AppTextStyles.bodyLargeSemiBold(),
+                    color = if (assignedElsewhere != null) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
                 )
-                Text(
-                    text = player.position,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                if (assignedElsewhere != null) {
+                    Text(
+                        text = stringResource(Res.string.lineup_player_assigned_elsewhere, assignedElsewhere.label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    )
+                } else if (player.position.isNotBlank()) {
+                    Text(
+                        text = player.position,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
+            RadioButton(selected = isSelected, onClick = null)
         }
-        HorizontalDivider()
     }
 }
 
