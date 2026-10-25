@@ -209,6 +209,12 @@
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Kader</string>
+    <string name="lineup_public_toggle">Aufstellung für andere Teams sichtbar</string>
+    <string name="lineup_public_hint">Andere Teams können deine gespeicherte Aufstellung bei der Teamsuche sehen.</string>
+    <string name="lineup_public_notice">Diese Aufstellung ist öffentlich einsehbar.</string>
+    <string name="lineup_public_info_title">Öffentliche Aufstellung</string>
+    <string name="lineup_public_info_description">Angemeldete Nutzer anderer Teams können deine gespeicherte Formation und die zugewiesenen Spieler auf deiner Teamseite in der Suche sehen. Änderungen an der Aufstellung werden erst nach dem Speichern sichtbar. Wenn du die Freigabe im Bearbeitungsmodus deaktivierst, können andere Teams sie nicht mehr sehen. Die Freigabe betrifft nur diese Aufstellung.</string>
+    <string name="lineup_public_info_action">Mehr über die öffentliche Aufstellung erfahren</string>
     <string name="lineup_player_dialog_title">Spieler für %1$s auswählen</string>
     <string name="lineup_no_players">Keine Spieler verfügbar.</string>
     <string name="lineup_remove_player">Entfernen</string>

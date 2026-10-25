@@ -8,9 +8,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -28,12 +30,15 @@ import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
+import com.example.ofcapp.presentation.lineup.LineupScreen
+import com.example.ofcapp.presentation.lineup.LineupState
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
+import ofcapp.composeapp.generated.resources.lineup_builder_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -107,6 +112,23 @@ internal fun ClubDetailsScreenContent(
                         details = state.error?.message,
                     )
                 }
+            }
+            state.publicLineup?.let { lineup ->
+                Text(
+                    text = stringResource(Res.string.lineup_builder_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                LineupScreen(
+                    state = LineupState.empty().copy(
+                        selectedFormation = lineup.formation,
+                        fieldPositions = lineup.assignments,
+                        isLoading = false,
+                    ),
+                    onIntent = {},
+                )
+            }
+            state.lineupError?.let { message ->
+                Text(message, color = MaterialTheme.colorScheme.error)
             }
         }
         SnackbarHost(

@@ -17,6 +17,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus
 import com.example.ofcapp.firebase.PollViewModel
@@ -365,12 +366,15 @@ fun ClubStatsTabNavigation(
             entry<ClubDetailsRoute> { route ->
                 val koin = getKoin()
                 val viewModel = remember(route) {
-                    val club = ClubDefinition(
+                    val searchedClub = ClubDefinition(
                         key = ClubDefinition.eaSearchKey(route.platform, route.clubId),
                         eaClubId = route.clubId,
                         platform = route.platform,
                         displayName = route.displayName,
                     )
+                    val club = ClubCatalog.all.firstOrNull {
+                        it.eaClubId == route.clubId && it.platform.equals(route.platform, ignoreCase = true)
+                    } ?: searchedClub
                     koin.get<ClubDetailsViewModel> { parametersOf(club) }
                 }
                 DisposableEffect(viewModel) {

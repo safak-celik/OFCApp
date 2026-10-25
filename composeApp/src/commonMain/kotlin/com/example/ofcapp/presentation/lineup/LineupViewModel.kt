@@ -16,6 +16,7 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
     init {
         updateHostState()
         observeLineup()
+        observeVisibility()
     }
 
     override fun onEvent(event: LineupIntent) {
@@ -30,6 +31,7 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
             LineupIntent.StartEditing -> startEditing()
             LineupIntent.CancelEditing -> cancelEditing()
             LineupIntent.SaveFormation -> saveFormation()
+            is LineupIntent.SetVisibility -> setVisibility(event.isPublic)
             LineupIntent.DismissPlayerSelection -> updateState { copy(positionAwaitingAssignment = null) }
         }
     }
@@ -127,6 +129,7 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                                     errorMessage = null,
                                 )
                             }
+
                             copy(
                                 selectedFormation = savedLineup?.formation ?: selectedFormation,
                                 fieldPositions = savedLineup?.assignments.orEmpty(),
@@ -153,6 +156,39 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
                         }
                     }
             }
+        }
+    }
+
+    private fun observeVisibility() {
+        viewModelScope.launch {
+            repository.observeVisibility().collect { result ->
+                result.onSuccess { isPublic ->
+                    updateState { copy(isPublic = isPublic, visibilityError = null) }
+                }.onFailure { error ->
+                    updateState { copy(visibilityError = error.message ?: "Freigabe konnte nicht geladen werden.") }
+                }
+            }
+        }
+    }
+
+    private fun setVisibility(isPublic: Boolean) {
+        updateHostState()
+        if (!state.isHost || state.isUpdatingVisibility) {
+            if (!state.isHost) showHostOnlyError()
+            return
+        }
+        updateState { copy(isUpdatingVisibility = true, visibilityError = null) }
+        viewModelScope.launch {
+            repository.setVisibility(isPublic)
+                .onSuccess { updateState { copy(isPublic = isPublic, isUpdatingVisibility = false, visibilityError = null) } }
+                .onFailure { error ->
+                    updateState {
+                        copy(
+                            isUpdatingVisibility = false,
+                            visibilityError = error.message ?: "Freigabe konnte nicht geändert werden.",
+                        )
+                    }
+                }
         }
     }
 

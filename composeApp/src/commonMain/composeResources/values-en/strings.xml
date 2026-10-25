@@ -199,6 +199,12 @@
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Lineup</string>
+    <string name="lineup_public_toggle">Show lineup to other teams</string>
+    <string name="lineup_public_hint">Other teams can see your saved lineup when they find your team.</string>
+    <string name="lineup_public_notice">This lineup is publicly visible.</string>
+    <string name="lineup_public_info_title">Public lineup</string>
+    <string name="lineup_public_info_description">Signed-in users from other teams can see your saved formation and assigned players on your team page in search. Lineup changes only become visible after you save them. Turn off sharing in edit mode to hide the lineup from other teams. Sharing applies only to this lineup.</string>
+    <string name="lineup_public_info_action">Learn more about the public lineup</string>
     <string name="lineup_player_dialog_title">Select player for %1$s</string>
     <string name="lineup_no_players">No players available.</string>
     <string name="lineup_remove_player">Remove</string>

@@ -16,14 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.AssistChip
-import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -44,6 +41,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -52,7 +50,6 @@ import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.lineup_cancel
-import ofcapp.composeapp.generated.resources.lineup_current_player_nomination_missing
 import ofcapp.composeapp.generated.resources.lineup_no_players
 import ofcapp.composeapp.generated.resources.lineup_player_dialog_title
 import ofcapp.composeapp.generated.resources.lineup_remove_player
@@ -71,23 +68,14 @@ fun LineupScreen(
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
         if (state.isEditing) {
-            LazyRow {
-                item {
-                    FormationSelector(
-                        selectedFormation = state.selectedFormation,
-                        onFormationSelected = { onIntent(LineupIntent.ChangeFormation(it)) },
-                    )
-                }
-            }
-        }
-        if (!state.isCurrentPlayerNominated) {
-            Text(
-                text = stringResource(Res.string.lineup_current_player_nomination_missing),
-                style = AppTextStyles.bodyLarge(),
-                color = AppColors.WarningColor,
-                modifier = Modifier.fillMaxWidth(),
+            FilterButton(
+                options = LineupFormation.entries,
+                selected = state.selectedFormation,
+                label = { it.label },
+                onSelected = { onIntent(LineupIntent.ChangeFormation(it)) },
             )
         }
+
         FootballField(
             state = state,
             onPositionClick = { onIntent(LineupIntent.PositionClicked(it)) },
@@ -104,39 +92,6 @@ fun LineupScreen(
             onRemovePlayer = { onIntent(LineupIntent.RemovePlayerFromPosition(positionId)) },
             onDismiss = { onIntent(LineupIntent.DismissPlayerSelection) },
         )
-    }
-}
-
-@Composable
-private fun FormationSelector(
-    selectedFormation: LineupFormation,
-    onFormationSelected: (LineupFormation) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-    ) {
-        LineupFormation.entries.forEach { formation ->
-            AssistChip(
-                onClick = { onFormationSelected(formation) },
-                label = { Text(formation.label) },
-                colors =
-                AssistChipDefaults.assistChipColors(
-                    containerColor =
-                    if (formation == selectedFormation) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant
-                    },
-                    labelColor =
-                    if (formation == selectedFormation) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                ),
-            )
-        }
     }
 }
 
@@ -603,10 +558,13 @@ private fun LineupPlayerSelectionDialogPreview() {
 
 @ComponentPreviews
 @Composable
-private fun FormationSelectorPreview() {
+private fun FormationFilterPreview() {
     AppPreview {
-        LazyRow {
-            item { FormationSelector(LineupFormation.F_4_2_3_1, {}) }
-        }
+        FilterButton(
+            options = LineupFormation.entries,
+            selected = LineupFormation.F_4_2_3_1,
+            label = { it.label },
+            onSelected = {},
+        )
     }
 }

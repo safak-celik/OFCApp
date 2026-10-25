@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.clubstats.details
 
 import com.example.ofcapp.base.BaseViewState
+import com.example.ofcapp.data.repository.lineup.SavedLineup
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
@@ -12,4 +13,6 @@ data class ClubDetailsViewState(
     val selectedMatchType: ProClubMatchType = ProClubMatchType.LEAGUE,
     val selectedFilter: ClubTopPerformerFilter = ClubTopPerformerFilter.SCORER,
     val error: Throwable? = null,
+    val publicLineup: SavedLineup? = null,
+    val lineupError: String? = null,
 ) : BaseViewState

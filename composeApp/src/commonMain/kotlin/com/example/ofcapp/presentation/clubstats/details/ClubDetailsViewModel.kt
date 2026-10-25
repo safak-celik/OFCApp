@@ -4,19 +4,37 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.data.repository.lineup.DomainLineupRepository
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
-class ClubDetailsViewModel(val club: ClubDefinition, private val repository: ClubStatsRepository) :
-    BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(ClubDetailsViewState()) {
+class ClubDetailsViewModel(
+    val club: ClubDefinition,
+    private val repository: ClubStatsRepository,
+    private val lineupRepository: DomainLineupRepository? = null,
+) : BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(ClubDetailsViewState()) {
     private var statsJob: Job? = null
     private var resultsJob: Job? = null
+    private var lineupJob: Job? = null
     private var resultsVersion = 0
 
     init {
         refresh()
+        lineupRepository?.let { lineup ->
+            lineupJob = viewModelScope.launch {
+                lineup.observePublicLineup(club).collect { result ->
+                    result.onSuccess { saved ->
+                        updateState { copy(publicLineup = saved, lineupError = null) }
+                    }.onFailure { error ->
+                        updateState {
+                            copy(publicLineup = null, lineupError = error.message ?: "Aufstellung konnte nicht geladen werden.")
+                        }
+                    }
+                }
+            }
+        }
     }
 
     override fun onEvent(event: ClubDetailsEvent) {
@@ -94,5 +112,6 @@ class ClubDetailsViewModel(val club: ClubDefinition, private val repository: Clu
     fun cancelRequests() {
         statsJob?.cancel()
         resultsJob?.cancel()
+        lineupJob?.cancel()
     }
 }

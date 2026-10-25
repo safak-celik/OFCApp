@@ -158,8 +158,20 @@ service cloud.firestore {
             }
 
             // Teamweite Taktiktafel
+            match /lineup_visibility/current {
+                allow read: if request.auth != null;
+                allow create, update: if isHostUserForClub(clubId)
+                    && request.resource.data.keys().hasOnly(['isPublic'])
+                    && request.resource.data.isPublic is bool
+                    && (request.resource.data.isPublic == false
+                        || exists(/databases/$(database)/documents/clubs/$(clubId)/lineup/current));
+                allow delete: if false;
+            }
+
             match /lineup/current {
-                allow read: if isClubMember(clubId);
+                allow read: if isClubMember(clubId)
+                    || (request.auth != null
+                        && get(/databases/$(database)/documents/clubs/$(clubId)/lineup_visibility/current).data.isPublic == true);
                 allow create, update: if isHostUserForClub(clubId)
                     && request.resource.data.keys().hasOnly(['formation', 'assignments', 'updatedAt', 'updatedAtFormatted', 'updatedBy'])
                     && request.resource.data.formation is string

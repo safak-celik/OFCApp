@@ -230,7 +230,7 @@ val appModule: Module =
         }
         factory { LineupViewModel(repository = get()) }
         factory { ClubSearchViewModel(repository = get(), recentClubsRepository = get()) }
-        factory { params -> ClubDetailsViewModel(club = params.get(), repository = get()) }
+        factory { params -> ClubDetailsViewModel(club = params.get(), repository = get(), lineupRepository = get()) }
         factory { params ->
             HostPasswordOverviewViewModel(
                 selectedClubKey = params[0] as String,

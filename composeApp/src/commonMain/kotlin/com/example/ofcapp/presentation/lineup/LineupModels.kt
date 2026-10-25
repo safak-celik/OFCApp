@@ -57,6 +57,9 @@ data class LineupState(
     val isLoading: Boolean,
     val isSaving: Boolean,
     val errorMessage: String?,
+    val isPublic: Boolean = false,
+    val isUpdatingVisibility: Boolean = false,
+    val visibilityError: String? = null,
 ) : BaseViewState {
     private val normalizedCurrentPlayerKey = currentPlayerName.normalizedLineupPlayerKey()
 
@@ -104,6 +107,7 @@ sealed interface LineupIntent : BaseEvent {
     data object StartEditing : LineupIntent
     data object CancelEditing : LineupIntent
     data object SaveFormation : LineupIntent
+    data class SetVisibility(val isPublic: Boolean) : LineupIntent
     data object DismissPlayerSelection : LineupIntent
 }
 

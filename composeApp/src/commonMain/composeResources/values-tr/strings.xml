@@ -199,6 +199,12 @@
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Kadro</string>
+    <string name="lineup_public_toggle">Kadroyu diğer takımlara göster</string>
+    <string name="lineup_public_hint">Diğer takımlar takımını bulduklarında kayıtlı kadronu görebilir.</string>
+    <string name="lineup_public_notice">Bu kadro herkese açık olarak görüntülenebilir.</string>
+    <string name="lineup_public_info_title">Herkese açık kadro</string>
+    <string name="lineup_public_info_description">Diğer takımlardaki oturum açmış kullanıcılar, takımını aradıklarında kayıtlı dizilişini ve yerleştirdiğin oyuncuları görebilir. Kadro değişiklikleri yalnızca kaydettikten sonra görünür. Düzenleme modunda paylaşımı kapatırsan diğer takımlar kadronu artık göremez. Paylaşım yalnızca bu kadroyu kapsar.</string>
+    <string name="lineup_public_info_action">Herkese açık kadro hakkında bilgi al</string>
     <string name="lineup_player_dialog_title">%1$s icin oyuncu sec</string>
     <string name="lineup_no_players">Kullanilabilir oyuncu yok.</string>
     <string name="lineup_remove_player">Kaldir</string>

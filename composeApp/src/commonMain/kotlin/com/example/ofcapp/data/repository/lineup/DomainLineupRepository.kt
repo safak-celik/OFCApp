@@ -2,6 +2,7 @@ package com.example.ofcapp.data.repository.lineup
 
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.presentation.lineup.LineupFormation
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupPositionId
@@ -11,6 +12,8 @@ import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
@@ -19,13 +22,45 @@ data class SavedLineup(val formation: LineupFormation, val assignments: Map<Line
 class DomainLineupRepository {
     private val db = Firebase.firestore
     private val lineupDoc
-        get() = db
-            .collection("clubs")
-            .document(ActiveClub.current.firestoreId)
-            .collection("lineup")
-            .document("current")
+        get() = lineupDoc(ActiveClub.current.firestoreId)
 
-    fun observeLineup(): Flow<Result<SavedLineup?>> = lineupDoc.snapshots
+    private fun lineupDoc(clubId: String) = db
+        .collection("clubs")
+        .document(clubId)
+        .collection("lineup")
+        .document("current")
+
+    private fun visibilityDoc(clubId: String) = db
+        .collection("clubs")
+        .document(clubId)
+        .collection("lineup_visibility")
+        .document("current")
+
+    fun observeVisibility(): Flow<Result<Boolean>> = visibilityDoc(ActiveClub.current.firestoreId).snapshots
+        .map { snapshot -> runCatching { snapshot.exists && snapshot.get<Boolean>("isPublic") } }
+        .catch { emit(Result.failure(it)) }
+
+    fun observePublicLineup(club: ClubDefinition): Flow<Result<SavedLineup?>> =
+        visibilityDoc(club.firestoreId).snapshots.flatMapLatest { visibility ->
+            if (!visibility.exists || visibility.get<Boolean>("isPublic") != true) {
+                flowOf(Result.success(null))
+            } else {
+                observeLineup(club.firestoreId)
+            }
+        }.catch { emit(Result.failure(it)) }
+
+    suspend fun setVisibility(isPublic: Boolean): Result<Unit> = runCatching {
+        val session = LoginSessionStore.currentSession
+        require(session?.isHost == true && session.clubKey == ActiveClub.current.firestoreId) {
+            "Nur der Host kann die Aufstellung veröffentlichen."
+        }
+        if (isPublic) require(lineupDoc.get().exists) { "Speichere zuerst eine Aufstellung." }
+        visibilityDoc(ActiveClub.current.firestoreId).set(mapOf("isPublic" to isPublic))
+    }
+
+    fun observeLineup(): Flow<Result<SavedLineup?>> = observeLineup(ActiveClub.current.firestoreId)
+
+    private fun observeLineup(clubId: String): Flow<Result<SavedLineup?>> = lineupDoc(clubId).snapshots
         .map { snapshot ->
             runCatching {
                 if (!snapshot.exists) {
@@ -42,7 +77,9 @@ class DomainLineupRepository {
 
     suspend fun saveLineup(lineup: SavedLineup): Result<Unit> = runCatching {
         val session = LoginSessionStore.currentSession
-        require(session?.isHost == true) { "Nur der Host kann die Taktiktafel bearbeiten." }
+        require(session?.isHost == true && session.clubKey == ActiveClub.current.firestoreId) {
+            "Nur der Host kann die Taktiktafel bearbeiten."
+        }
         val nowMs = Clock.System.now().toEpochMilliseconds()
         lineupDoc.set(
             mapOf(

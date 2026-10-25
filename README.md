@@ -79,7 +79,10 @@ show an unavailable action instead of an empty statistics view.
 
 The search icon in ClubStats opens a cross-platform team search (at least three characters,
 400 ms debounce). Selecting a team opens its public EA statistics, including history, recent matches,
-match-type filters, top performers and pull-to-refresh, but no lineup or internal player ratings.
+match-type filters, top performers and pull-to-refresh. A host can publish the saved lineup from
+their own ClubStats screen; signed-in users of other teams then see that live lineup on the
+searched team's details page. The lineup is private by default, and switching publication off
+immediately hides it from other teams. Internal player ratings remain private.
 Returning to search preserves the query, results and scroll position. Browsing uses explicit club ID
 and platform parameters; it never changes the active club, session or club catalog. EA request failures
 are distinguished from empty results; unavailable match/player sections are reported explicitly.
