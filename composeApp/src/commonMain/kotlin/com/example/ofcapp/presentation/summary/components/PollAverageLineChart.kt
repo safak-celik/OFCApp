@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -32,7 +31,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
-import com.example.ofcapp.components.buttons.SelectableButton
+import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
@@ -109,21 +108,12 @@ fun PollAverageLineChart(
             )
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                visibleFilterOptions.forEach { pointLimit ->
-                    SelectableButton(
-                        text = pointLimit?.toString() ?: "Alle",
-                        onSelected = {
-                            selectedPointLimit = pointLimit
-                        },
-                        isSelected = selectedPointLimit == pointLimit,
-                    )
-                }
-            }
+            FilterButton(
+                options = visibleFilterOptions,
+                selected = selectedPointLimit,
+                label = { it?.toString() ?: "Alle" },
+                onSelected = { selectedPointLimit = it },
+            )
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
         }
 

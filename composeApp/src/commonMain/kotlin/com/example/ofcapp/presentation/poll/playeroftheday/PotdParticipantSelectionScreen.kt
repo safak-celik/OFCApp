@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,11 +21,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.PlayerSelectionCard
+import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.components.buttons.PrimaryButton
-import com.example.ofcapp.components.buttons.SelectableButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PotdAction
 import com.example.ofcapp.firebase.PotdActionState
@@ -94,21 +96,16 @@ private fun PotdParticipantSelectionScreenContent(
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(vertical = DimensionsImplementation.spacing.spacingXS),
+            contentPadding = PaddingValues(bottom = LocalFloatingBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             item {
-                Surface(
-                    shape = MaterialTheme.shapes.large,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                ) {
-                    Text(
-                        text = stringResource(Res.string.potd_participants_desc),
-                        modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Text(
+                    text = stringResource(Res.string.potd_participants_desc),
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
 
             if (!state.isHostStatusResolved || !state.isCurrentUserHost || state.isVotingActive) {
@@ -166,22 +163,22 @@ private fun PotdParticipantSelectionScreenContent(
                         ),
                         style = AppTextStyles.titleMediumSemiBold(),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
-                        SelectableButton(
-                            text = stringResource(Res.string.common_all),
-                            isSelected =
-                            state.selectedParticipants.size == state.availableParticipants.size &&
-                                state.availableParticipants.isNotEmpty(),
-                            onSelected = { onEvent(PotdEvent.SelectAllParticipants) },
-                            enabled = canEditParticipants,
-                        )
-                        SelectableButton(
-                            text = stringResource(Res.string.common_none),
-                            isSelected = state.selectedParticipants.isEmpty(),
-                            onSelected = { onEvent(PotdEvent.ClearParticipantSelection) },
-                            enabled = canEditParticipants,
-                        )
-                    }
+                    FilterButton(
+                        options = listOf(true, false),
+                        selected = when {
+                            state.availableParticipants.isNotEmpty() &&
+                                state.selectedParticipants.size == state.availableParticipants.size -> true
+
+                            state.selectedParticipants.isEmpty() -> false
+                            else -> null
+                        },
+                        label = { if (it) stringResource(Res.string.common_all) else stringResource(Res.string.common_none) },
+                        onSelected = {
+                            onEvent(if (it) PotdEvent.SelectAllParticipants else PotdEvent.ClearParticipantSelection)
+                        },
+                        modifier = Modifier,
+                        enabled = canEditParticipants,
+                    )
                 }
             }
 
@@ -197,25 +194,19 @@ private fun PotdParticipantSelectionScreenContent(
                     enabled = canEditParticipants,
                 )
             }
-        }
-
-        Surface(
-            modifier = Modifier.fillMaxWidth().padding(bottom = LocalFloatingBottomBarInset.current),
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            shadowElevation = 4.dp,
-        ) {
-            PrimaryButton(
-                text =
-                if (isStartLoading) {
-                    stringResource(Res.string.potd_start_loading)
-                } else {
-                    stringResource(Res.string.potd_start_button)
-                },
-                onClick = { onEvent(PotdEvent.StartPotdAsHost) },
-                enabled = canEditParticipants && state.selectedParticipants.size >= 2,
-                modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingXS),
-            )
+            item {
+                Spacer(modifier = Modifier.size(DimensionsImplementation.spacing.spacingS))
+                PrimaryButton(
+                    text =
+                    if (isStartLoading) {
+                        stringResource(Res.string.potd_start_loading)
+                    } else {
+                        stringResource(Res.string.potd_start_button)
+                    },
+                    onClick = { onEvent(PotdEvent.StartPotdAsHost) },
+                    enabled = canEditParticipants && state.selectedParticipants.size >= 2,
+                )
+            }
         }
     }
 }

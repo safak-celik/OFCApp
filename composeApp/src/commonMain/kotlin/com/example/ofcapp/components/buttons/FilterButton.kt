@@ -1,4 +1,4 @@
-package com.example.ofcapp.presentation.clubstats.components
+package com.example.ofcapp.components.buttons
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
@@ -19,20 +19,24 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
-internal fun <T> ClubStatsFilterChips(
+fun <T> FilterButton(
     options: List<T>,
-    selected: T,
+    selected: T?,
     label: @Composable (T) -> String,
     onSelected: (T) -> Unit,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    enabled: Boolean = true,
 ) {
     FlowRow(
-        modifier = Modifier.fillMaxWidth().selectableGroup(),
+        modifier = modifier.selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         options.forEach { option ->
             FilterChip(
                 selected = option == selected,
                 onClick = { if (option != selected) onSelected(option) },
+                enabled = enabled,
                 label = { Text(label(option)) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -45,9 +49,9 @@ internal fun <T> ClubStatsFilterChips(
 
 @ComponentPreviews
 @Composable
-private fun ClubStatsFilterChipsPreview() {
+private fun FilterButtonPreview() {
     AppPreview {
         var selected by remember { mutableStateOf("Liga") }
-        ClubStatsFilterChips(listOf("Liga", "Playoffs", "Freundschaft"), selected, label = { it }, onSelected = { selected = it })
+        FilterButton(listOf("Liga", "Playoffs", "Freundschaft"), selected, label = { it }, onSelected = { selected = it })
     }
 }

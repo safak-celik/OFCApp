@@ -56,6 +56,7 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.PlayerDetailTopBarTrendUi
 import com.example.ofcapp.components.StatsCard
+import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
@@ -63,7 +64,6 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
-import com.example.ofcapp.presentation.clubstats.components.ClubStatsFilterChips
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
@@ -542,7 +542,7 @@ private fun TopPerformerSection(
             text = stringResource(Res.string.club_stats_top_performers),
             style = AppTextStyles.headlineSmall(),
         )
-        ClubStatsFilterChips(
+        FilterButton(
             options = ClubTopPerformerFilter.entries,
             selected = selectedFilter,
             label = { filter ->

@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
@@ -86,7 +87,7 @@ fun RecentResultsSection(
             text = stringResource(Res.string.club_stats_recent_results_title),
             style = AppTextStyles.bodyLargeBold(),
         )
-        ClubStatsFilterChips(
+        FilterButton(
             options = ProClubMatchType.entries,
             selected = selectedMatchType,
             label = { stringResource(it.labelRes()) },
