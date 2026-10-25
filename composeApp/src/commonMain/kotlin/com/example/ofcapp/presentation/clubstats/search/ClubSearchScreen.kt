@@ -1,16 +1,21 @@
 package com.example.ofcapp.presentation.clubstats.search
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
@@ -45,14 +50,24 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
+import com.example.ofcapp.domain.model.clubstats.ClubDivision
+import com.example.ofcapp.domain.model.clubstats.winRatePercent
 import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.components.ClubListSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
+import com.example.ofcapp.presentation.clubstats.components.DivisionTrophyBadge
+import com.example.ofcapp.presentation.clubstats.components.HeaderMetric
+import com.example.ofcapp.presentation.clubstats.components.divisionCrest
+import com.example.ofcapp.presentation.clubstats.components.divisionName
 import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
@@ -77,9 +92,15 @@ import ofcapp.composeapp.generated.resources.club_search_loading
 import ofcapp.composeapp.generated.resources.club_search_new_query
 import ofcapp.composeapp.generated.resources.club_search_recent_clear
 import ofcapp.composeapp.generated.resources.club_search_recent_title
+import ofcapp.composeapp.generated.resources.club_search_stats_error
 import ofcapp.composeapp.generated.resources.club_search_title
+import ofcapp.composeapp.generated.resources.club_stats_best_division
+import ofcapp.composeapp.generated.resources.club_stats_current_division
+import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
+import ofcapp.composeapp.generated.resources.club_stats_stat_win_rate
 import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.common_retry
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -203,6 +224,8 @@ internal fun ClubSearchScreenContent(
                             isFavorite = true,
                             canAddFavorite = canAddFavorite,
                             onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                            summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
+                            onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
                         ) {
                             focusManager.clearFocus()
                             onClubSelected(club)
@@ -245,6 +268,8 @@ internal fun ClubSearchScreenContent(
                         isFavorite = false,
                         canAddFavorite = canAddFavorite,
                         onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                        summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
+                        onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
                     ) {
                         focusManager.clearFocus()
                         onClubSelected(club)
@@ -292,6 +317,8 @@ internal fun ClubSearchScreenContent(
                         isFavorite = (club.platform.lowercase() to club.eaClubId) in favoriteIds,
                         canAddFavorite = canAddFavorite,
                         onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                        summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
+                        onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
                     ) {
                         focusManager.clearFocus()
                         onClubSelected(club)
@@ -308,8 +335,13 @@ private fun ClubSearchResultCard(
     isFavorite: Boolean,
     canAddFavorite: Boolean,
     onFavoriteToggle: () -> Unit,
+    summaryResult: Result<ClubSearchSummary>?,
+    onSummaryLoad: (Boolean) -> Unit,
     onClick: () -> Unit,
 ) {
+    LaunchedEffect(club.platform, club.eaClubId) { onSummaryLoad(false) }
+    val summary = summaryResult?.getOrNull()
+    val summaryError = summaryResult?.exceptionOrNull()?.message ?: summary?.errors?.joinToString("\n")?.takeIf { it.isNotEmpty() }
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -317,34 +349,93 @@ private fun ClubSearchResultCard(
         color = cardContainerColor(),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Row(
-                modifier = Modifier.weight(1f).clickable(onClick = onClick).padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(club.displayName, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 2)
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.weight(1f).clickable(onClick = onClick).padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(club.displayName, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                }
+                IconButton(
+                    onClick = onFavoriteToggle,
+                    enabled = isFavorite || canAddFavorite,
+                    modifier = Modifier.padding(end = 8.dp),
+                ) {
+                    Icon(
+                        if (isFavorite) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
+                        contentDescription = stringResource(
+                            when {
+                                isFavorite -> Res.string.club_search_favorite_remove
+                                !canAddFavorite -> Res.string.club_search_favorites_limit
+                                else -> Res.string.club_search_favorite_add
+                            },
+                        ),
+                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
-            IconButton(
-                onClick = onFavoriteToggle,
-                enabled = isFavorite || canAddFavorite,
-                modifier = Modifier.padding(end = 8.dp),
-            ) {
-                Icon(
-                    if (isFavorite) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
-                    contentDescription = stringResource(
-                        when {
-                            isFavorite -> Res.string.club_search_favorite_remove
-                            !canAddFavorite -> Res.string.club_search_favorites_limit
-                            else -> Res.string.club_search_favorite_add
-                        },
-                    ),
-                    tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            if (summary != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(start = 20.dp, end = 16.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    ClubSearchDivision(
+                        stringResource(Res.string.club_stats_current_division),
+                        summary.currentDivision,
+                        Modifier.weight(1f),
+                    )
+                    ClubSearchDivision(
+                        stringResource(Res.string.club_stats_best_division),
+                        summary.bestDivision,
+                        Modifier.weight(1f),
+                        isBest = true,
+                    )
+                    HeaderMetric(
+                        label = stringResource(Res.string.club_stats_stat_win_rate),
+                        value = summary.winRatePercent?.let { "$it%" } ?: stringResource(Res.string.club_stats_stat_unavailable),
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            } else if (summaryResult == null) {
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
+            }
+            if (summaryError != null) {
+                Text(
+                    stringResource(Res.string.club_search_stats_error, summaryError),
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                TextButton(onClick = { onSummaryLoad(true) }, modifier = Modifier.padding(start = 12.dp)) {
+                    Text(stringResource(Res.string.common_retry))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClubSearchDivision(
+    label: String,
+    division: ClubDivision?,
+    modifier: Modifier,
+    isBest: Boolean = false,
+) {
+    val description = "$label: ${divisionName(division)}"
+    Box(
+        modifier = modifier.clearAndSetSemantics { contentDescription = description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(modifier = Modifier.size(48.dp)) {
+            Image(painter = painterResource(divisionCrest(division)), contentDescription = null, modifier = Modifier.size(48.dp))
+            if (isBest && division != null) {
+                DivisionTrophyBadge(modifier = Modifier.align(Alignment.TopEnd))
             }
         }
     }
@@ -365,7 +456,32 @@ private fun ClubSearchHistoryPreview() {
 @ScreenPreviews
 @Composable
 private fun ClubSearchResultsPreview() {
-    AppPreview { ClubSearchScreenContent(ClubSearchViewState(query = "United", clubs = ClubStatsPreviewData.clubs), {}, {}) }
+    val clubs = ClubStatsPreviewData.clubs
+    AppPreview {
+        ClubSearchScreenContent(
+            state = ClubSearchViewState(
+                query = "United",
+                clubs = clubs,
+                summaries = mapOf(
+                    (clubs[0].platform to clubs[0].eaClubId) to Result.success(
+                        ClubSearchSummary(
+                            ClubStatsPreviewData.stats.currentDivision,
+                            ClubStatsPreviewData.stats.bestDivision,
+                            ClubStatsPreviewData.stats.winRatePercent(),
+                        ),
+                    ),
+                    (clubs[1].platform to clubs[1].eaClubId) to Result.success(
+                        ClubSearchSummary(ClubDivision.DIVISION_3, ClubDivision.DIVISION_2, 42),
+                    ),
+                    (clubs[2].platform to clubs[2].eaClubId) to Result.success(
+                        ClubSearchSummary(null, null, null),
+                    ),
+                ),
+            ),
+            onEvent = {},
+            onClubSelected = {},
+        )
+    }
 }
 
 @ScreenPreviews
@@ -395,5 +511,21 @@ private fun ClubSearchErrorPreview() {
 @ComponentPreviews
 @Composable
 private fun ClubSearchResultCardPreview() {
-    AppPreview { ClubSearchResultCard(ClubStatsPreviewData.club, isFavorite = true, canAddFavorite = true, onFavoriteToggle = {}, onClick = {}) }
+    AppPreview {
+        ClubSearchResultCard(
+            ClubStatsPreviewData.club,
+            isFavorite = true,
+            canAddFavorite = true,
+            onFavoriteToggle = {},
+            summaryResult = Result.success(
+                ClubSearchSummary(
+                    ClubStatsPreviewData.stats.currentDivision,
+                    ClubStatsPreviewData.stats.bestDivision,
+                    ClubStatsPreviewData.stats.winRatePercent(),
+                ),
+            ),
+            onSummaryLoad = {},
+            onClick = {},
+        )
+    }
 }

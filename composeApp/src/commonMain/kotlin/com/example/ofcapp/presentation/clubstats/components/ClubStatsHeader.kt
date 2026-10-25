@@ -35,15 +35,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.domain.model.clubstats.winRatePercent
 import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
-import com.example.ofcapp.presentation.clubstats.winRatePercent
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
@@ -80,20 +79,9 @@ internal fun ClubStatsHeader(
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.Top,
             ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        club.displayName,
-                        style = MaterialTheme.typography.titleLarge,
-                        maxLines = 3,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
                 ClubDivisionEmblem(
                     current = stats?.currentDivision,
                     best = stats?.bestDivision,
@@ -167,34 +155,34 @@ private fun ClubDivisionEmblem(
                 modifier = Modifier.size(64.dp).align(if (showBoth) Alignment.BottomStart else Alignment.TopEnd),
             )
             if (best != null) {
-                Surface(
-                    modifier = Modifier.size(20.dp).align(Alignment.TopEnd)
-                        .offset(y = if (showBoth) 28.dp else 0.dp),
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.tertiaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.Default.EmojiEvents,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
-                }
+                DivisionTrophyBadge(modifier = Modifier.align(Alignment.TopEnd).offset(y = if (showBoth) 28.dp else 0.dp))
             }
         }
     }
 }
 
 @Composable
-private fun divisionName(division: ClubDivision?): String = when (division) {
+internal fun DivisionTrophyBadge(modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.size(20.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(Icons.Default.EmojiEvents, contentDescription = null, modifier = Modifier.size(14.dp))
+        }
+    }
+}
+
+@Composable
+internal fun divisionName(division: ClubDivision?): String = when (division) {
     null -> stringResource(Res.string.club_stats_division_unavailable)
     ClubDivision.ELITE -> stringResource(Res.string.club_stats_division_elite)
     else -> stringResource(Res.string.club_stats_division_number, requireNotNull(division.number))
 }
 
-private fun divisionCrest(division: ClubDivision?): DrawableResource = when (division) {
+internal fun divisionCrest(division: ClubDivision?): DrawableResource = when (division) {
     ClubDivision.ELITE -> Res.drawable.ea_clubs_division_elite
     ClubDivision.DIVISION_1 -> Res.drawable.ea_clubs_division_1
     ClubDivision.DIVISION_2 -> Res.drawable.ea_clubs_division_2
@@ -205,7 +193,7 @@ private fun divisionCrest(division: ClubDivision?): DrawableResource = when (div
 }
 
 @Composable
-private fun HeaderMetric(
+internal fun HeaderMetric(
     label: String,
     value: String,
     modifier: Modifier,

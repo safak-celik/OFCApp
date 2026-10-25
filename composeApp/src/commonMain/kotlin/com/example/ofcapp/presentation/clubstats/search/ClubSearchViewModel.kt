@@ -9,12 +9,17 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlin.coroutines.coroutineContext
 
 class ClubSearchViewModel(
     private val repository: ClubStatsRepository,
     private val recentClubsRepository: RecentClubsRepository = RecentClubsRepository(),
 ) : BaseViewModel<ClubSearchViewState, ClubSearchEvent>(ClubSearchViewState()) {
     private var searchJob: Job? = null
+    private val summaryJobs = mutableMapOf<Pair<String, String>, Job>()
+    private val summarySlots = Semaphore(3)
     private var pendingHistoryClub: ClubDefinition? = null
 
     override fun onEvent(event: ClubSearchEvent) {
@@ -37,6 +42,28 @@ class ClubSearchViewModel(
                 updateHistory(recentClubsRepository.record(event.club))
             }
             is ClubSearchEvent.ToggleFavorite -> updateFavorites(recentClubsRepository.toggleFavorite(event.club))
+            is ClubSearchEvent.LoadClubSummary -> loadClubSummary(event.club, event.retry)
+        }
+    }
+
+    private fun loadClubSummary(
+        club: ClubDefinition,
+        retry: Boolean,
+    ) {
+        val key = club.platform.lowercase() to club.eaClubId
+        if (key in state.loadingSummaryKeys || (!retry && key in state.summaries)) return
+        updateState { copy(loadingSummaryKeys = loadingSummaryKeys + key, summaries = summaries - key) }
+        summaryJobs[key] = viewModelScope.launch {
+            try {
+                val result = summarySlots.withPermit { repository.loadClubSummary(club) }
+                ensureActive()
+                updateState { copy(summaries = summaries + (key to result)) }
+            } finally {
+                if (summaryJobs[key] == coroutineContext[Job]) {
+                    summaryJobs.remove(key)
+                    updateState { copy(loadingSummaryKeys = loadingSummaryKeys - key) }
+                }
+            }
         }
     }
 
@@ -74,6 +101,9 @@ class ClubSearchViewModel(
 
     fun cancelRequests() {
         searchJob?.cancel()
+        summaryJobs.values.forEach { it.cancel() }
+        summaryJobs.clear()
+        updateState { copy(loadingSummaryKeys = emptySet()) }
     }
 
     private fun updateHistory(result: Result<List<ClubDefinition>>) {

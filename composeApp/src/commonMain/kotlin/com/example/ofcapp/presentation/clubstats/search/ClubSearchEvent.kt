@@ -10,4 +10,5 @@ sealed interface ClubSearchEvent : BaseEvent {
     data object ClearHistory : ClubSearchEvent
     data class ViewClub(val club: ClubDefinition) : ClubSearchEvent
     data class ToggleFavorite(val club: ClubDefinition) : ClubSearchEvent
+    data class LoadClubSummary(val club: ClubDefinition, val retry: Boolean = false) : ClubSearchEvent
 }

@@ -21,6 +21,12 @@ data class ClubStats(
     val bestDivisionError: String? = null,
 )
 
+fun ClubStats.winRatePercent(): Int? = if (totalMatches > 0) {
+    (wins.toDouble() / totalMatches * 100).roundToInt()
+} else {
+    null
+}
+
 // EA uses 1 for Elite and 2..6 for Divisions 1..5.
 enum class ClubDivision(val eaId: Int, val number: Int?) {
     ELITE(1, null),

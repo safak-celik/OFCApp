@@ -8,6 +8,7 @@ import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.model.clubstats.winRatePercent
 import io.ktor.client.HttpClient
 import io.ktor.client.request.accept
 import io.ktor.client.request.get
@@ -20,6 +21,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
+data class ClubSearchSummary(
+    val currentDivision: ClubDivision?,
+    val bestDivision: ClubDivision?,
+    val winRatePercent: Int?,
+    val errors: List<String> = emptyList(),
+)
+
 interface ClubStatsRepository {
     suspend fun loadStats(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats> = loadStats(ActiveClub.current, matchType)
 
@@ -29,6 +37,8 @@ interface ClubStatsRepository {
     ): Result<ClubStats>
 
     suspend fun searchClubs(query: String): Result<List<ClubDefinition>>
+
+    suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary>
 
     suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>> =
         loadRecentResults(ActiveClub.current, matchType)
@@ -104,32 +114,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         club: ClubDefinition,
         matchType: ProClubMatchType,
     ): Result<ClubStats> = runCatching {
-        val response =
-            httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
-                url {
-                    parameters.append("platform", club.platform)
-                    parameters.append("clubIds", club.eaClubId)
-                }
-                applyEaHeaders(club)
-            }
-
-        if (!response.status.isSuccess()) {
-            throw IllegalStateException(
-                if (response.status.value == 403) {
-                    "EA blockiert den direkten Abruf aktuell. Für stabile Live-Daten brauchst du wahrscheinlich einen kleinen Proxy/Backend-Service."
-                } else {
-                    "EA-Statistiken konnten nicht geladen werden (HTTP ${response.status.value})."
-                },
-            )
-        }
-
-        val payload = response.bodyAsText()
-        val baseStats =
-            ClubStatsParser.parse(
-                rawJson = payload,
-                clubId = club.eaClubId,
-                clubName = club.displayName,
-            )
+        val baseStats = loadOverallStats(club)
 
         coroutineScope {
             val membersDeferred = async { loadMembersStatsPayload(club) }
@@ -163,6 +148,50 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             )
         }
     }.onFailure { if (it is CancellationException) throw it }
+
+    override suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary> = runCatching {
+        coroutineScope {
+            val overall = async { runCatching { loadOverallStats(club) }.onFailure { if (it is CancellationException) throw it } }
+            val current = async {
+                loadDivision(club, CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT, "aktuelle Liga", ClubStatsParser::parseCurrentDivision)
+            }
+            val best = async {
+                loadDivision(club, ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT, "höchste Liga", ClubStatsParser::parseBestDivision)
+            }
+            val overallResult = overall.await()
+            val currentResult = current.await()
+            val bestResult = best.await()
+            val results = listOf(overallResult, currentResult, bestResult)
+            val errors = results.mapNotNull { it.exceptionOrNull()?.let { error -> error.message ?: error.toString() } }
+            if (errors.size == results.size) throw IllegalStateException(errors.joinToString("\n"))
+            ClubSearchSummary(
+                currentDivision = currentResult.getOrNull(),
+                bestDivision = bestResult.getOrNull(),
+                winRatePercent = overallResult.getOrNull()?.winRatePercent(),
+                errors = errors,
+            )
+        }
+    }.onFailure { if (it is CancellationException) throw it }
+
+    private suspend fun loadOverallStats(club: ClubDefinition): ClubStats {
+        val response = httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
+            url {
+                parameters.append("platform", club.platform)
+                parameters.append("clubIds", club.eaClubId)
+            }
+            applyEaHeaders(club)
+        }
+        if (!response.status.isSuccess()) {
+            throw IllegalStateException(
+                if (response.status.value == 403) {
+                    "EA blockiert den direkten Abruf aktuell. Für stabile Live-Daten brauchst du wahrscheinlich einen kleinen Proxy/Backend-Service."
+                } else {
+                    "EA-Statistiken konnten nicht geladen werden (HTTP ${response.status.value})."
+                },
+            )
+        }
+        return ClubStatsParser.parse(response.bodyAsText(), club.eaClubId, club.displayName)
+    }
 
     private suspend fun loadDivision(
         club: ClubDefinition,

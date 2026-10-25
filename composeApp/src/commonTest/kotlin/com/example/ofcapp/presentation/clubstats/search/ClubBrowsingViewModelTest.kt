@@ -2,8 +2,10 @@ package com.example.ofcapp.presentation.clubstats.search
 
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
+import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -127,6 +129,56 @@ class ClubBrowsingViewModelTest {
         assertNull(viewModel.state.error)
         assertTrue(viewModel.state.clubs.isEmpty())
         assertFalse(viewModel.state.isLoading)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun visibleClubSummaryIsCachedByPlatformAndIdAndCanBeRetried() = runTest {
+        val repository = FakeRepository()
+        val viewModel = ClubSearchViewModel(repository)
+        val otherPlatform = club.copy(platform = "common-gen5")
+        repository.summary = { target ->
+            if (target == club && repository.summaryRequests.count { it == club } == 1) {
+                Result.failure(IllegalStateException("EA 403"))
+            } else {
+                Result.success(ClubSearchSummary(ClubDivision.DIVISION_2, ClubDivision.ELITE, 60))
+            }
+        }
+        viewModel.onEvent(ClubSearchEvent.LoadClubSummary(club))
+        viewModel.onEvent(ClubSearchEvent.LoadClubSummary(club))
+        advanceUntilIdle()
+        assertEquals(listOf(club), repository.summaryRequests)
+        assertEquals("EA 403", viewModel.state.summaries[club.platform to club.eaClubId]?.exceptionOrNull()?.message)
+
+        viewModel.onEvent(ClubSearchEvent.LoadClubSummary(club, retry = true))
+        viewModel.onEvent(ClubSearchEvent.LoadClubSummary(otherPlatform))
+        advanceUntilIdle()
+        assertEquals(listOf(club, club, otherPlatform), repository.summaryRequests)
+        assertEquals(60, viewModel.state.summaries[club.platform to club.eaClubId]?.getOrNull()?.winRatePercent)
+        assertEquals(ClubDivision.ELITE, viewModel.state.summaries[otherPlatform.platform to otherPlatform.eaClubId]?.getOrNull()?.bestDivision)
+        assertTrue(repository.statsRequests.isEmpty())
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun changingQueryReusesInFlightSummaryForTheSameClub() = runTest {
+        val repository = FakeRepository().apply {
+            summary = {
+                withContext(NonCancellable) { delay(2_000) }
+                Result.success(ClubSearchSummary(ClubDivision.ELITE, ClubDivision.ELITE, 50))
+            }
+        }
+        val viewModel = ClubSearchViewModel(repository)
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery("old"))
+        viewModel.onEvent(ClubSearchEvent.LoadClubSummary(club))
+        runCurrent()
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery("new"))
+        advanceUntilIdle()
+        assertTrue(viewModel.state.loadingSummaryKeys.isEmpty())
+        assertEquals(50, viewModel.state.summaries[club.platform to club.eaClubId]?.getOrNull()?.winRatePercent)
+        viewModel.onEvent(ClubSearchEvent.LoadClubSummary(club))
+        advanceUntilIdle()
+        assertEquals(listOf(club), repository.summaryRequests)
         viewModel.cancelRequests()
     }
 
@@ -296,13 +348,20 @@ class ClubBrowsingViewModelTest {
         val queries = mutableListOf<String>()
         val statsRequests = mutableListOf<Pair<ClubDefinition, ProClubMatchType>>()
         val resultsRequests = mutableListOf<Pair<ClubDefinition, ProClubMatchType>>()
+        val summaryRequests = mutableListOf<ClubDefinition>()
         var search: suspend (String) -> Result<List<ClubDefinition>> = { Result.success(emptyList()) }
         var stats: suspend (ClubDefinition, ProClubMatchType) -> Result<ClubStats> = { club, _ -> Result.success(statsFor(club)) }
         var results: suspend (ClubDefinition, ProClubMatchType) -> Result<List<ClubMatchResult>> = { _, _ -> Result.success(emptyList()) }
+        var summary: suspend (ClubDefinition) -> Result<ClubSearchSummary> = { Result.success(ClubSearchSummary(null, null, null)) }
 
         override suspend fun searchClubs(query: String): Result<List<ClubDefinition>> {
             queries += query
             return search(query)
+        }
+
+        override suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary> {
+            summaryRequests += club
+            return summary(club)
         }
 
         override suspend fun loadStats(

@@ -12,7 +12,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -46,11 +48,15 @@ class ClubBrowsingRenderingTest {
             wins = 6,
             draws = 1,
             losses = 3,
+            currentDivision = ClubDivision.DIVISION_1,
+            bestDivision = ClubDivision.ELITE,
             playerStats = listOf(ClubPlayerStats("Scorer", 10, 12, 4, 86)),
             recentResults = listOf(ClubMatchResult("match", "100", "Opponent FC", 3, 1, Instant.parse("2026-10-23T19:15:00Z"))),
         )
         val repository = object : ClubStatsRepository {
             override suspend fun searchClubs(query: String) = Result.success(listOf(club))
+            override suspend fun loadClubSummary(club: ClubDefinition) =
+                Result.success(ClubSearchSummary(stats.currentDivision, stats.bestDivision, 60))
             override suspend fun loadStats(
                 club: ClubDefinition,
                 matchType: ProClubMatchType,
@@ -74,7 +80,7 @@ class ClubBrowsingRenderingTest {
             advanceUntilIdle()
             ProfileThemeColorMode.entries.forEach { mode ->
                 listOf(false, true).forEach { dark ->
-                    listOf("search", "favorites", "details").forEach { screen ->
+                    listOf("search", "summary", "favorites", "details").forEach { screen ->
                         val scene = ImageComposeScene(width = 360, height = 800, density = Density(1f, fontScale = 1.3f)) {
                             AppTheme(mode, dark) {
                                 CompositionLocalProvider(LocalFloatingBottomBarInset provides 124.dp) {
@@ -82,6 +88,16 @@ class ClubBrowsingRenderingTest {
                                         Surface(modifier = Modifier.fillMaxSize().padding(16.dp)) {
                                             when (screen) {
                                                 "search" -> ClubSearchScreen(searchViewModel, onClubSelected = {})
+                                                "summary" -> ClubSearchScreenContent(
+                                                    state = searchViewModel.state.copy(
+                                                        summaries = mapOf(
+                                                            (club.platform.lowercase() to club.eaClubId) to
+                                                                Result.success(ClubSearchSummary(stats.currentDivision, stats.bestDivision, 60)),
+                                                        ),
+                                                    ),
+                                                    onEvent = {},
+                                                    onClubSelected = {},
+                                                )
                                                 "favorites" -> ClubSearchScreenContent(
                                                     state = ClubSearchViewState(
                                                         favoriteClubs = List(10) { index ->

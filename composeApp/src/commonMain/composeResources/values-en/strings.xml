@@ -175,6 +175,7 @@
     <string name="club_search_empty_desc">Check the spelling or try a different team name.</string>
     <string name="club_search_new_query">New search</string>
     <string name="club_search_recent_title">Recently viewed</string>
+    <string name="club_search_stats_error">Failed to load statistics: %1$s</string>
     <string name="club_search_recent_clear">Clear history</string>
     <string name="club_search_favorites_title">Favorites</string>
     <string name="club_search_favorite_add">Add to favorites</string>

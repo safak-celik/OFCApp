@@ -185,6 +185,7 @@
     <string name="club_search_empty_desc">Prüfe die Schreibweise oder versuche einen anderen Mannschaftsnamen.</string>
     <string name="club_search_new_query">Neue Suche</string>
     <string name="club_search_recent_title">Zuletzt angesehen</string>
+    <string name="club_search_stats_error">Statistik-Abruf fehlgeschlagen: %1$s</string>
     <string name="club_search_recent_clear">Verlauf löschen</string>
     <string name="club_search_favorites_title">Favoriten</string>
     <string name="club_search_favorite_add">Zu Favoriten hinzufügen</string>

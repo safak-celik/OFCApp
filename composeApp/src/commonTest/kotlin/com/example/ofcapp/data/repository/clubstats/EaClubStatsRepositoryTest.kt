@@ -26,6 +26,78 @@ class EaClubStatsRepositoryTest {
     private val external = ClubDefinition("external", "900", "common-gen4", "External FC")
 
     @Test
+    fun searchSummaryLoadsOnlyOverallStatsAndBothDivisionsForTheSelectedClub() = runTest {
+        val engine = MockEngine { request ->
+            respond(
+                when {
+                    request.url.encodedPath.endsWith("/overallStats") -> """{"900":{"wins":2,"ties":1,"losses":1}}"""
+                    request.url.encodedPath.endsWith("/currentSeasonLeaderboard/search") ->
+                        """[{"clubId":"999","currentDivision":"1"},{"clubId":"900","currentDivision":"3"}]"""
+                    request.url.encodedPath.endsWith("/allTimeLeaderboard/search") ->
+                        """[{"clubId":"900","bestDivision":"1"}]"""
+                    else -> error("Search summary must not fetch ${request.url}")
+                },
+            )
+        }
+        val client = HttpClient(engine)
+        try {
+            val summary = EaClubStatsRepository(client).loadClubSummary(external).getOrThrow()
+            assertEquals(50, summary.winRatePercent)
+            assertEquals(ClubDivision.DIVISION_2, summary.currentDivision)
+            assertEquals(ClubDivision.ELITE, summary.bestDivision)
+            assertTrue(summary.errors.isEmpty())
+            assertEquals(3, engine.requestHistory.size)
+            engine.requestHistory.forEach { request ->
+                assertEquals(external.platform, request.url.parameters["platform"])
+                if (request.url.encodedPath.endsWith("/overallStats")) {
+                    assertEquals(external.eaClubId, request.url.parameters["clubIds"])
+                } else {
+                    assertEquals(external.displayName, request.url.parameters["clubName"])
+                }
+            }
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun searchSummaryRetainsAvailableMetricsAndReportsDivisionFailures() = runTest {
+        val client = HttpClient(
+            MockEngine { request ->
+                when {
+                    request.url.encodedPath.endsWith("/overallStats") -> respond("""{"900":{"wins":0,"ties":0,"losses":0}}""")
+                    request.url.encodedPath.endsWith("/currentSeasonLeaderboard/search") -> respond("Blocked", HttpStatusCode.Forbidden)
+                    request.url.encodedPath.endsWith("/allTimeLeaderboard/search") ->
+                        respond("""[{"clubId":"900","bestDivision":"2"}]""")
+                    else -> error("Unexpected endpoint: ${request.url}")
+                }
+            },
+        )
+        try {
+            val summary = EaClubStatsRepository(client).loadClubSummary(external).getOrThrow()
+            assertNull(summary.winRatePercent)
+            assertNull(summary.currentDivision)
+            assertEquals(ClubDivision.DIVISION_1, summary.bestDivision)
+            assertEquals(1, summary.errors.size)
+            assertTrue(summary.errors.single().contains("403"))
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun searchSummaryReportsFailureWhenNoMetricsCanBeLoaded() = runTest {
+        val client = HttpClient(MockEngine { respond("Blocked", HttpStatusCode.Forbidden) })
+        try {
+            val result = EaClubStatsRepository(client).loadClubSummary(external)
+            assertTrue(result.isFailure)
+            assertTrue(result.exceptionOrNull()?.message.orEmpty().contains("403"))
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun secondaryStatsRequestsRunConcurrentlyAfterOverallStats() = runBlocking {
         val allSecondaryStarted = CompletableDeferred<Unit>()
         var secondaryRequests = 0

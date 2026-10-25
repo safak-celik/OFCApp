@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.clubstats
 
 import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.domain.model.clubstats.winRatePercent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

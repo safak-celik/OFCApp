@@ -9,7 +9,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
-import kotlin.math.roundToInt
 
 enum class ClubTopPerformerFilter {
     SCORER,
@@ -18,12 +17,6 @@ enum class ClubTopPerformerFilter {
 }
 
 data class TopPerformerCardUiModel(val playerName: String, val value: Int)
-
-internal fun ClubStats.winRatePercent(): Int? = if (totalMatches > 0) {
-    (wins.toDouble() / totalMatches * 100).roundToInt()
-} else {
-    null
-}
 
 internal fun buildTopPerformerItems(
     stats: ClubStats?,
