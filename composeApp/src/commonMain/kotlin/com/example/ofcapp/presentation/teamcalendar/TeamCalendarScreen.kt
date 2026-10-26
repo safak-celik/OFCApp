@@ -307,6 +307,14 @@ internal fun TeamCalendarScreenContent(
         }
     }
 
+    TeamCalendarDialogs(state = state, onEvent = onEvent)
+}
+
+@Composable
+private fun TeamCalendarDialogs(
+    state: TeamCalendarScreenViewState,
+    onEvent: (TeamCalendarScreenEvent) -> Unit,
+) {
     if (state.isCreateDialogOpen) {
         TeamCreateEventBottomSheet(
             draft = state.createDraft,
@@ -314,16 +322,15 @@ internal fun TeamCalendarScreenContent(
             onHourChange = { hour -> onEvent(TeamCalendarScreenEvent.SetDraftHour(hour)) },
             onMinuteChange = { minute -> onEvent(TeamCalendarScreenEvent.SetDraftMinute(minute)) },
             onDismiss = { onEvent(TeamCalendarScreenEvent.DismissCreateEventDialog) },
-            onCreate = {
-                onEvent(TeamCalendarScreenEvent.CreateEventForSelectedDate)
-            },
+            onCreate = { onEvent(TeamCalendarScreenEvent.CreateEventForSelectedDate) },
         )
     }
 
-    if (state.participantsDialogTitle != null) {
+    val participantsTitle = state.participantsDialogTitle
+    if (participantsTitle != null) {
         AlertDialog(
             onDismissRequest = { onEvent(TeamCalendarScreenEvent.DismissParticipantsDialog) },
-            title = { Text(text = state.participantsDialogTitle) },
+            title = { Text(text = participantsTitle) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     val agreeNames = state.participantsDialogAgreeNames

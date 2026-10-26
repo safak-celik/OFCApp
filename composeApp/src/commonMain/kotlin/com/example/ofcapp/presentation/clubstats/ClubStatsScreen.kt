@@ -188,169 +188,177 @@ internal fun ProClubStatsScreenContent(
         }
 
         when {
-            state.isLoading && state.stats == null -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = floatingBottomBarInset),
-                ) {
-                    item { ClubStatsSkeleton() }
-                }
-            }
-
-            state.stats == null -> {
+            state.isLoading && state.stats == null ->
+                ClubStatsLoadingList(bottomInset = floatingBottomBarInset)
+            state.stats == null ->
                 EmptyClubStatsScreenComponent(
                     onRetryClick = { onEvent(ClubStatsEvent.Refresh) },
                     errorMessage = state.errorMessage,
                 )
-            }
-
-            else -> {
-                val stats = state.stats
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = floatingBottomBarInset),
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
-                ) {
-                    item(key = "stats") {
-                        Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)) {
-                            ClubStatsContent(
-                                club = club,
-                                stats = stats,
-                                selectedMatchType = state.selectedMatchType,
-                                isLoadingResults = state.isLoadingResults,
-                                onMatchTypeChange = { onEvent(ClubStatsEvent.ChangeMatchType(it)) },
-                                selectedFilter = state.selectedTopPerformerFilter,
-                                onFilterChange = { onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
-                                onRefresh = { onEvent(ClubStatsEvent.Refresh) },
-                                onOpponentSelected = onOpponentSelected,
-                            )
-                        }
-                    }
-                    item(key = "lineup") {
-                        Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-
-                            Row(
-                                Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.lineup_builder_title),
-                                    style = AppTextStyles.headlineSmall(),
-                                )
-                                if (lineupState.isHost) {
-                                    Row {
-                                        if (lineupState.isEditing) {
-                                            IconButton(
-                                                enabled = !lineupState.isSaving,
-                                                onClick = {
-                                                    onLineupEvent(LineupEvent.CancelEditing)
-                                                },
-                                                content = {
-                                                    Icon(
-                                                        tint = MaterialTheme.colorScheme.error,
-                                                        imageVector = Icons.Rounded.Close,
-                                                        contentDescription = stringResource(Res.string.lineup_cancel),
-                                                    )
-                                                },
-                                            )
-                                        }
-                                        IconButton(
-                                            enabled = !lineupState.isSaving,
-                                            onClick = {
-                                                onLineupEvent(
-                                                    if (lineupState.isEditing) {
-                                                        LineupEvent.SaveFormation
-                                                    } else {
-                                                        LineupEvent.StartEditing
-                                                    },
-                                                )
-                                            },
-                                            content = {
-                                                Icon(
-                                                    tint = AppColors.PrimaryColor,
-                                                    imageVector =
-                                                    if (lineupState.isEditing) {
-                                                        Icons.Rounded.Check
-                                                    } else {
-                                                        Icons.Rounded.Edit
-                                                    },
-                                                    contentDescription = stringResource(
-                                                        if (lineupState.isEditing) {
-                                                            Res.string.lineup_save_formation
-                                                        } else {
-                                                            Res.string.lineup_edit_tactic
-                                                        },
-                                                    ),
-                                                )
-                                            },
-                                        )
-                                    }
-                                }
-                            }
-                            if (lineupState.isHost && lineupState.isEditing) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(stringResource(Res.string.lineup_public_toggle))
-                                        Text(
-                                            stringResource(Res.string.lineup_public_hint),
-                                            style = MaterialTheme.typography.bodySmall,
-                                        )
-                                    }
-                                    Switch(
-                                        checked = lineupState.isPublic,
-                                        onCheckedChange = { onLineupEvent(LineupEvent.SetVisibility(it)) },
-                                        enabled = !lineupState.isUpdatingVisibility && !lineupState.isSaving,
-                                    )
-                                }
-                            }
-                            lineupState.errorMessage?.let { message ->
-                                Text(message, color = MaterialTheme.colorScheme.error)
-                            }
-                            lineupState.visibilityError?.let { message ->
-                                Text(message, color = MaterialTheme.colorScheme.error)
-                            }
-                            if (lineupState.isPublic) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        text = stringResource(Res.string.lineup_public_notice),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                    IconButton(onClick = { showLineupInfo = true }) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Info,
-                                            contentDescription = stringResource(Res.string.lineup_public_info_action),
-                                        )
-                                    }
-                                }
-                            }
-                            LineupScreen(
-                                state = lineupState,
-                                onEvent = onLineupEvent,
-                                onReadOnlyPlayerClick = { player ->
-                                    onEvent(ClubStatsEvent.OpenLineupPlayerStats(player.name))
-                                },
-                            )
-                        }
-                    }
-                }
-            }
+            else -> ClubStatsLoadedContent(
+                club = club,
+                stats = requireNotNull(state.stats),
+                state = state,
+                lineupState = lineupState,
+                bottomInset = floatingBottomBarInset,
+                onEvent = onEvent,
+                onLineupEvent = onLineupEvent,
+                onOpponentSelected = onOpponentSelected,
+                onShowLineupInfo = { showLineupInfo = true },
+            )
         }
 
         SnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = floatingBottomBarInset),
         )
+    }
+}
+
+@Composable
+private fun ClubStatsLoadingList(bottomInset: androidx.compose.ui.unit.Dp) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = bottomInset),
+    ) {
+        item { ClubStatsSkeleton() }
+    }
+}
+
+@Composable
+private fun ClubStatsLoadedContent(
+    club: ClubDefinition,
+    stats: ClubStats,
+    state: ClubStatsViewState,
+    lineupState: LineupViewState,
+    bottomInset: androidx.compose.ui.unit.Dp,
+    onEvent: (ClubStatsEvent) -> Unit,
+    onLineupEvent: (LineupEvent) -> Unit,
+    onOpponentSelected: (ClubDefinition) -> Unit,
+    onShowLineupInfo: () -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = bottomInset),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
+    ) {
+        item(key = "stats") {
+            Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)) {
+                ClubStatsContent(
+                    club = club,
+                    stats = stats,
+                    selectedMatchType = state.selectedMatchType,
+                    isLoadingResults = state.isLoadingResults,
+                    onMatchTypeChange = { onEvent(ClubStatsEvent.ChangeMatchType(it)) },
+                    selectedFilter = state.selectedTopPerformerFilter,
+                    onFilterChange = { onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
+                    onRefresh = { onEvent(ClubStatsEvent.Refresh) },
+                    onOpponentSelected = onOpponentSelected,
+                )
+            }
+        }
+        item(key = "lineup") {
+            ClubLineupSection(
+                state = lineupState,
+                onEvent = onLineupEvent,
+                onShowInfo = onShowLineupInfo,
+                onReadOnlyPlayerClick = { player -> onEvent(ClubStatsEvent.OpenLineupPlayerStats(player.name)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ClubLineupSection(
+    state: LineupViewState,
+    onEvent: (LineupEvent) -> Unit,
+    onShowInfo: () -> Unit,
+    onReadOnlyPlayerClick: (LineupPlayer) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
+        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+        ClubLineupHeader(state = state, onEvent = onEvent)
+        if (state.isHost && state.isEditing) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(stringResource(Res.string.lineup_public_toggle))
+                    Text(stringResource(Res.string.lineup_public_hint), style = MaterialTheme.typography.bodySmall)
+                }
+                Switch(
+                    checked = state.isPublic,
+                    onCheckedChange = { onEvent(LineupEvent.SetVisibility(it)) },
+                    enabled = !state.isUpdatingVisibility && !state.isSaving,
+                )
+            }
+        }
+        state.errorMessage?.let { message -> Text(message, color = MaterialTheme.colorScheme.error) }
+        state.visibilityError?.let { message -> Text(message, color = MaterialTheme.colorScheme.error) }
+        if (state.isPublic) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.lineup_public_notice),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                IconButton(onClick = onShowInfo) {
+                    Icon(
+                        imageVector = Icons.Outlined.Info,
+                        contentDescription = stringResource(Res.string.lineup_public_info_action),
+                    )
+                }
+            }
+        }
+        LineupScreen(state = state, onEvent = onEvent, onReadOnlyPlayerClick = onReadOnlyPlayerClick)
+    }
+}
+
+@Composable
+private fun ClubLineupHeader(
+    state: LineupViewState,
+    onEvent: (LineupEvent) -> Unit,
+) {
+    Row(
+        Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(text = stringResource(Res.string.lineup_builder_title), style = AppTextStyles.headlineSmall())
+        if (state.isHost) {
+            Row {
+                if (state.isEditing) {
+                    IconButton(
+                        enabled = !state.isSaving,
+                        onClick = { onEvent(LineupEvent.CancelEditing) },
+                    ) {
+                        Icon(
+                            tint = MaterialTheme.colorScheme.error,
+                            imageVector = Icons.Rounded.Close,
+                            contentDescription = stringResource(Res.string.lineup_cancel),
+                        )
+                    }
+                }
+                IconButton(
+                    enabled = !state.isSaving,
+                    onClick = { onEvent(if (state.isEditing) LineupEvent.SaveFormation else LineupEvent.StartEditing) },
+                ) {
+                    Icon(
+                        tint = AppColors.PrimaryColor,
+                        imageVector = if (state.isEditing) Icons.Rounded.Check else Icons.Rounded.Edit,
+                        contentDescription = stringResource(
+                            if (state.isEditing) Res.string.lineup_save_formation else Res.string.lineup_edit_tactic,
+                        ),
+                    )
+                }
+            }
+        }
     }
 }
 
