@@ -106,6 +106,7 @@
     <string name="feedback_design_question">Wie findest du das Design der App?</string>
     <string name="feedback_functionality_question">Wie bewertest du die Funktionalität der App?</string>
     <string name="feedback_overall_question">Wie ist deine allgemeine Bewertung der App?</string>
+    <string name="feedback_rating_value">%1$d von 5 Sternen</string>
     <string name="feedback_text_label">Wünsche oder Ideen (optional)</string>
     <string name="feedback_text_hint">Bis zu 5000 Zeichen...</string>
     <string name="feedback_send_action">Feedback senden</string>
