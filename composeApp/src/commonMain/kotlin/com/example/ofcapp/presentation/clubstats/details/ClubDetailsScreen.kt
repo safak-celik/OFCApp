@@ -88,20 +88,41 @@ internal fun ClubDetailsScreenContent(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottomInset + 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (state.stats == null && !state.isLoading) ClubStatsHeader(club = club)
+            if (state.stats == null && !state.isLoading && (state.error != null || !state.isLoadingLineup)) {
+                ClubStatsHeader(club = club)
+            }
             when {
-                state.stats != null -> ClubStatsContent(
-                    club = club,
-                    stats = state.stats,
-                    selectedMatchType = state.selectedMatchType,
-                    isLoadingResults = state.isLoadingResults,
-                    onMatchTypeChange = { onEvent(ClubDetailsEvent.ChangeMatchType(it)) },
-                    selectedFilter = state.selectedFilter,
-                    onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
-                    onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
-                    onOpponentSelected = onOpponentSelected,
-                )
-                state.isLoading -> ClubStatsSkeleton()
+                state.stats != null && !state.isLoadingLineup -> {
+                    ClubStatsContent(
+                        club = club,
+                        stats = state.stats,
+                        selectedMatchType = state.selectedMatchType,
+                        isLoadingResults = state.isLoadingResults,
+                        onMatchTypeChange = { onEvent(ClubDetailsEvent.ChangeMatchType(it)) },
+                        selectedFilter = state.selectedFilter,
+                        onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
+                        onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
+                        onOpponentSelected = onOpponentSelected,
+                    )
+                    state.publicLineup?.let { lineup ->
+                        Text(
+                            text = stringResource(Res.string.lineup_builder_title),
+                            style = MaterialTheme.typography.headlineSmall,
+                        )
+                        LineupScreen(
+                            state = LineupViewState.empty().copy(
+                                selectedFormation = lineup.formation,
+                                fieldPositions = lineup.assignments,
+                                isLoading = false,
+                            ),
+                            onEvent = {},
+                        )
+                    }
+                    state.lineupError?.let { message ->
+                        Text(message, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                state.isLoading || (state.isLoadingLineup && state.error == null) -> ClubStatsSkeleton()
                 else -> {
                     ClubStatsStateCard(
                         title = unavailableMessage,
@@ -112,23 +133,6 @@ internal fun ClubDetailsScreenContent(
                         details = state.error?.message,
                     )
                 }
-            }
-            state.publicLineup?.let { lineup ->
-                Text(
-                    text = stringResource(Res.string.lineup_builder_title),
-                    style = MaterialTheme.typography.headlineSmall,
-                )
-                LineupScreen(
-                    state = LineupViewState.empty().copy(
-                        selectedFormation = lineup.formation,
-                        fieldPositions = lineup.assignments,
-                        isLoading = false,
-                    ),
-                    onEvent = {},
-                )
-            }
-            state.lineupError?.let { message ->
-                Text(message, color = MaterialTheme.colorScheme.error)
             }
         }
         SnackbarHost(

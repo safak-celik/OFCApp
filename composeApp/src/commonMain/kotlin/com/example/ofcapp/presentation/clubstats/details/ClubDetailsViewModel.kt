@@ -14,7 +14,9 @@ class ClubDetailsViewModel(
     val club: ClubDefinition,
     private val repository: ClubStatsRepository,
     private val lineupRepository: DomainLineupRepository? = null,
-) : BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(ClubDetailsViewState()) {
+) : BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(
+    ClubDetailsViewState(isLoadingLineup = lineupRepository != null),
+) {
     private var statsJob: Job? = null
     private var resultsJob: Job? = null
     private var lineupJob: Job? = null
@@ -26,10 +28,14 @@ class ClubDetailsViewModel(
             lineupJob = viewModelScope.launch {
                 lineup.observePublicLineup(club).collect { result ->
                     result.onSuccess { saved ->
-                        updateState { copy(publicLineup = saved, lineupError = null) }
+                        updateState { copy(publicLineup = saved, lineupError = null, isLoadingLineup = false) }
                     }.onFailure { error ->
                         updateState {
-                            copy(publicLineup = null, lineupError = error.message ?: "Aufstellung konnte nicht geladen werden.")
+                            copy(
+                                publicLineup = null,
+                                lineupError = error.message ?: "Aufstellung konnte nicht geladen werden.",
+                                isLoadingLineup = false,
+                            )
                         }
                     }
                 }

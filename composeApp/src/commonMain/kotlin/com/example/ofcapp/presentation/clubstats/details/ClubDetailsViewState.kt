@@ -9,6 +9,7 @@ import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
 data class ClubDetailsViewState(
     val stats: ClubStats? = null,
     val isLoading: Boolean = false,
+    val isLoadingLineup: Boolean = false,
     val isLoadingResults: Boolean = false,
     val selectedMatchType: ProClubMatchType = ProClubMatchType.LEAGUE,
     val selectedFilter: ClubTopPerformerFilter = ClubTopPerformerFilter.SCORER,
