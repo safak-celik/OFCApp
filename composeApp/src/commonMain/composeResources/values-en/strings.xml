@@ -141,6 +141,8 @@
     <string name="club_stats_division_number">Division %1$d</string>
     <string name="club_stats_division_unavailable">Unavailable</string>
     <string name="club_stats_stat_win_rate">Win rate</string>
+    <string name="club_stats_stat_goals_scored">Goals scored</string>
+    <string name="club_stats_stat_goals_conceded">Goals conceded</string>
     <string name="club_stats_stat_unavailable">—</string>
     <string name="club_stats_stat_wins">Wins</string>
     <string name="club_stats_stat_draws">Draws</string>

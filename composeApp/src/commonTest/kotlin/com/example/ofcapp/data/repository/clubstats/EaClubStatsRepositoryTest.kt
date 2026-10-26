@@ -129,7 +129,8 @@ class EaClubStatsRepositoryTest {
         val engine = MockEngine { request ->
             respond(
                 when {
-                    request.url.encodedPath.endsWith("/overallStats") -> """{"900":{"wins":4,"ties":1,"losses":2}}"""
+                    request.url.encodedPath.endsWith("/overallStats") ->
+                        """{"900":{"wins":4,"ties":1,"losses":2,"goals":"18","goalsAgainst":"9"}}"""
                     request.url.encodedPath.endsWith("/members/stats") -> """[{"name":"Scorer","goals":7,"assists":3,"gamesPlayed":7}]"""
                     request.url.encodedPath.endsWith("/matches") ->
                         """[{"matchId":"external-match","clubs":{"900":{"goals":3},"100":{"goals":1,"details":{"name":"Opponent"}}}}]"""
@@ -146,6 +147,8 @@ class EaClubStatsRepositoryTest {
             val result = EaClubStatsRepository(client).loadStats(external, ProClubMatchType.FRIENDLIES).getOrThrow()
             assertEquals("External FC", result.clubName)
             assertEquals(4, result.wins)
+            assertEquals(18, result.goalsScored)
+            assertEquals(9, result.goalsConceded)
             assertEquals("Scorer", result.playerStats.single().playerName)
             assertEquals("3:1", result.recentResults.single().score)
             assertEquals("Opponent", result.recentResults.single().opponentName)

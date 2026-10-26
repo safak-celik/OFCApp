@@ -15,6 +15,30 @@ import kotlin.time.Instant
 
 class ClubStatsParserTest {
     @Test
+    fun readsGoalBalanceFromTheSelectedClubsOverallStats() {
+        val stats = ClubStatsParser.parse(
+            """{"999":{"goals":"99","goalsAgainst":"88"},"100":{"wins":"2","goals":"0","goalsAgainst":3}}""",
+            "100",
+            "Our Club",
+        )
+
+        assertEquals(0, stats.goalsScored)
+        assertEquals(3, stats.goalsConceded)
+    }
+
+    @Test
+    fun missingOrInvalidGoalsDoNotBecomeZero() {
+        val stats = ClubStatsParser.parse(
+            """{"100":{"wins":2,"goals":"invalid","goalsAgainst":-1}}""",
+            "100",
+            "Our Club",
+        )
+
+        assertNull(stats.goalsScored)
+        assertNull(stats.goalsConceded)
+    }
+
+    @Test
     fun readsCurrentDivisionForTheExactClubInsteadOfTheFirstSearchResultOrBestDivision() {
         val json = """
             [

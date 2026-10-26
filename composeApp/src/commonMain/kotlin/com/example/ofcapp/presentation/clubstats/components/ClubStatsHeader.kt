@@ -48,6 +48,8 @@ import ofcapp.composeapp.generated.resources.club_stats_current_division
 import ofcapp.composeapp.generated.resources.club_stats_division_elite
 import ofcapp.composeapp.generated.resources.club_stats_division_number
 import ofcapp.composeapp.generated.resources.club_stats_division_unavailable
+import ofcapp.composeapp.generated.resources.club_stats_stat_goals_conceded
+import ofcapp.composeapp.generated.resources.club_stats_stat_goals_scored
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
 import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_stat_win_rate
@@ -102,6 +104,21 @@ internal fun ClubStatsHeader(
                     Box(modifier = Modifier.padding(12.dp)) {
                         WinDrawLossPieChart(wins = stats.wins, draws = stats.draws, losses = stats.losses)
                     }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    HeaderMetric(
+                        label = stringResource(Res.string.club_stats_stat_goals_scored),
+                        value = stats.goalsScored?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
+                        modifier = Modifier.weight(1f),
+                    )
+                    HeaderMetric(
+                        label = stringResource(Res.string.club_stats_stat_goals_conceded),
+                        value = stats.goalsConceded?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }
@@ -232,7 +249,16 @@ private fun ClubStatsHeaderEmptyPreview() {
     AppPreview {
         ClubStatsHeader(
             ClubStatsPreviewData.club,
-            ClubStatsPreviewData.stats.copy(totalMatches = 0, wins = 0, draws = 0, losses = 0, currentDivision = null, bestDivision = null),
+            ClubStatsPreviewData.stats.copy(
+                totalMatches = 0,
+                wins = 0,
+                draws = 0,
+                losses = 0,
+                goalsScored = null,
+                goalsConceded = null,
+                currentDivision = null,
+                bestDivision = null,
+            ),
         )
     }
 }

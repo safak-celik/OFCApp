@@ -141,6 +141,8 @@
     <string name="club_stats_division_number">%1$d. Lig</string>
     <string name="club_stats_division_unavailable">Kullanılamıyor</string>
     <string name="club_stats_stat_win_rate">Galibiyet oranı</string>
+    <string name="club_stats_stat_goals_scored">Atılan gol</string>
+    <string name="club_stats_stat_goals_conceded">Yenilen gol</string>
     <string name="club_stats_stat_unavailable">—</string>
     <string name="club_stats_stat_wins">Galibiyetler</string>
     <string name="club_stats_stat_draws">Beraberlikler</string>

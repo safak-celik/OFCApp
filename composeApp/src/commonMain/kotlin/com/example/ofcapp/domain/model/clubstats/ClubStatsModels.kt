@@ -9,6 +9,8 @@ data class ClubStats(
     val wins: Int,
     val draws: Int,
     val losses: Int,
+    val goalsScored: Int? = null,
+    val goalsConceded: Int? = null,
     val players: List<String> = emptyList(),
     val playerStats: List<ClubPlayerStats> = emptyList(),
     val playersByCategory: Map<ClubPlayerCategory, List<String>> = ClubPlayerCategory.emptyMap(),

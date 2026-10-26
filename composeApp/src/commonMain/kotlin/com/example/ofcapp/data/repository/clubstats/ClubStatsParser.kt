@@ -78,6 +78,8 @@ internal object ClubStatsParser {
             wins = wins,
             draws = draws,
             losses = losses,
+            goalsScored = findInt(candidate, setOf("goals"))?.takeIf { it >= 0 },
+            goalsConceded = findInt(candidate, setOf("goalsAgainst", "goalsagainst"))?.takeIf { it >= 0 },
         )
     }
 

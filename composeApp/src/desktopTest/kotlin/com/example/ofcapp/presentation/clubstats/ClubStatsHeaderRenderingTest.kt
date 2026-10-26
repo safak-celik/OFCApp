@@ -42,7 +42,17 @@ class ClubStatsHeaderRenderingTest {
                 AppTheme(ProfileThemeColorMode.GREEN, false) {
                     ClubStatsHeader(
                         club,
-                        ClubStats(club.displayName, 10, 6, 1, 3, currentDivision = current, bestDivision = best),
+                        ClubStats(
+                            clubName = club.displayName,
+                            totalMatches = 10,
+                            wins = 6,
+                            draws = 1,
+                            losses = 3,
+                            goalsScored = 18,
+                            goalsConceded = 9,
+                            currentDivision = current,
+                            bestDivision = best,
+                        ),
                         modifier = Modifier.onGloballyPositioned { bounds = it.boundsInRoot() },
                     )
                 }
@@ -77,7 +87,17 @@ class ClubStatsHeaderRenderingTest {
                 null to null,
             )
         combinations.forEach { (division, best) ->
-            val stats = ClubStats(club.displayName, 10, 6, 1, 3, currentDivision = division, bestDivision = best)
+            val stats = ClubStats(
+                clubName = club.displayName,
+                totalMatches = 10,
+                wins = 6,
+                draws = 1,
+                losses = 3,
+                goalsScored = 18,
+                goalsConceded = 9,
+                currentDivision = division,
+                bestDivision = best,
+            )
             ProfileThemeColorMode.entries.forEach { mode ->
                 listOf(false, true).forEach { dark ->
                     var headerBounds = Rect.Zero

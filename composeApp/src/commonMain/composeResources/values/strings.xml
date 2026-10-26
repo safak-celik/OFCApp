@@ -151,6 +151,8 @@
     <string name="club_stats_division_number">Division %1$d</string>
     <string name="club_stats_division_unavailable">Nicht verfügbar</string>
     <string name="club_stats_stat_win_rate">Siegquote</string>
+    <string name="club_stats_stat_goals_scored">Tore</string>
+    <string name="club_stats_stat_goals_conceded">Gegentore</string>
     <string name="club_stats_stat_unavailable">—</string>
     <string name="club_stats_stat_wins">Siege</string>
     <string name="club_stats_stat_draws">Remis</string>
