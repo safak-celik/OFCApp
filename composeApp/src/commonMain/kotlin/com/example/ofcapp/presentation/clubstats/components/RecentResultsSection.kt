@@ -85,7 +85,7 @@ fun RecentResultsSection(
     ) {
         Text(
             text = stringResource(Res.string.club_stats_recent_results_title),
-            style = AppTextStyles.bodyLargeBold(),
+            style = AppTextStyles.headlineSmall(),
         )
         FilterButton(
             options = ProClubMatchType.entries,
