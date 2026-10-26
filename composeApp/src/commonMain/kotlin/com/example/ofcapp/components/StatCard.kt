@@ -30,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
@@ -164,7 +163,7 @@ fun StatsCard(
 
                     // Hintergrund-Bogen
                     drawArc(
-                        color = trackColor,
+                        color = AppColors.PrimaryColor.copy(alpha = 0.1f),
                         startAngle = startAngle,
                         sweepAngle = maxSweepAngle,
                         useCenter = false,
@@ -173,12 +172,7 @@ fun StatsCard(
 
                     // Vordergrund-Bogen mit Gradient
                     drawArc(
-                        brush = Brush.linearGradient(
-                            colors = listOf(
-                                AppColors.PrimaryColor,
-                                AppColors.PrimaryColor.copy(alpha = 0.6f),
-                            ),
-                        ),
+                        color = AppColors.PrimaryColor.copy(alpha = 0.85f),
                         startAngle = startAngle,
                         sweepAngle = maxSweepAngle * animatedProgress,
                         useCenter = false,
@@ -224,7 +218,7 @@ private fun StatsCardPreview() {
                     modifier = Modifier.size(24.dp),
                 )
             },
-            currentValue = 164,
+            currentValue = 1999,
         )
     }
 }
