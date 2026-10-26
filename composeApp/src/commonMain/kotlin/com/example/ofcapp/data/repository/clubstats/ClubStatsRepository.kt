@@ -238,29 +238,17 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         )
     }.onFailure { if (it is CancellationException) throw it }
 
-    override suspend fun loadPlayerNames(): Result<List<String>> = runCatching {
-        val membersPayload = loadMembersStatsPayload(club)
-        if (membersPayload == null) {
-            emptyList()
-        } else {
-            ClubStatsParser
-                .parseMemberNames(membersPayload)
-                .distinct()
-        }
-    }
+    override suspend fun loadPlayerNames(): Result<List<String>> = loadPlayerNames(club)
 
     override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = runCatching {
-        val membersPayload = loadMembersStatsPayload(club)
-        if (membersPayload == null) {
-            emptyList()
-        } else {
-            ClubStatsParser
-                .parseMemberNames(membersPayload)
-                .distinct()
-        }
-    }
+        val membersPayload = loadMembersStatsPayload(club, requireSuccess = true)
+        ClubStatsParser.parseMemberNames(checkNotNull(membersPayload)).distinct()
+    }.onFailure { if (it is CancellationException) throw it }
 
-    private suspend fun loadMembersStatsPayload(targetClub: ClubDefinition = club): String? {
+    private suspend fun loadMembersStatsPayload(
+        targetClub: ClubDefinition = club,
+        requireSuccess: Boolean = false,
+    ): String? {
         val membersResponse =
             httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
                 url {
@@ -270,11 +258,13 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
                 applyEaHeaders(targetClub)
             }
 
-        return if (!membersResponse.status.isSuccess()) {
-            null
-        } else {
-            membersResponse.bodyAsText()
+        if (!membersResponse.status.isSuccess()) {
+            if (requireSuccess) {
+                throw IllegalStateException("EA-Spielerliste konnte nicht geladen werden (HTTP ${membersResponse.status.value}).")
+            }
+            return null
         }
+        return membersResponse.bodyAsText()
     }
 
     override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = runCatching {

@@ -114,16 +114,9 @@ object PlayerDirectory {
         clubKey: String,
         playerNames: List<String>,
     ): PlayerSyncResult {
-        val uniqueServerNames =
-            playerNames
-                .asSequence()
-                .map { it.trim() }
-                .filter { it.isNotBlank() }
-                .distinct()
-                .toList()
+        val uniqueServerNames = normalizeServerNames(playerNames)
 
         if (uniqueServerNames.isNotEmpty()) {
-            // Fuer die UI alle geladenen Spieler bereitstellen, auch ohne Passwort.
             serverPlayersByClub[clubKey] = uniqueServerNames
             lastPlayerSyncAtByClub[clubKey] = Clock.System.now().toEpochMilliseconds()
             notifyRosterChanged()
@@ -135,6 +128,24 @@ object PlayerDirectory {
             missingPasswordPlayers = emptyList(),
         )
     }
+
+    fun restoreCachedPlayers(
+        clubKey: String,
+        playerNames: List<String>,
+    ) {
+        val names = normalizeServerNames(playerNames)
+        if (names.isNotEmpty() && serverPlayersByClub[clubKey].isNullOrEmpty()) {
+            serverPlayersByClub[clubKey] = names
+            notifyRosterChanged()
+        }
+    }
+
+    private fun normalizeServerNames(playerNames: List<String>): List<String> = playerNames
+        .asSequence()
+        .map { it.trim() }
+        .filter { it.isNotBlank() }
+        .distinct()
+        .toList()
 
     fun playersForClub(clubKey: String): List<String> {
         val merged = linkedSetOf<String>()

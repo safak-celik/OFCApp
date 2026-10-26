@@ -26,6 +26,28 @@ class EaClubStatsRepositoryTest {
     private val external = ClubDefinition("external", "900", "common-gen4", "External FC")
 
     @Test
+    fun playerNamesUseTheRequestedClubAndReportBlockedRequests() = runTest {
+        val engine = MockEngine { request ->
+            if (request.url.parameters["clubId"] == external.eaClubId) {
+                respond("""{"members":[{"name":"Alex"},{"name":"Sam"}]}""")
+            } else {
+                respond("Blocked", HttpStatusCode.Forbidden)
+            }
+        }
+        val client = HttpClient(engine)
+        try {
+            val repository = EaClubStatsRepository(client)
+            assertEquals(listOf("Alex", "Sam"), repository.loadPlayerNames(external).getOrThrow())
+            assertEquals(external.platform, engine.requestHistory.first().url.parameters["platform"])
+            val blocked = repository.loadPlayerNames(external.copy(eaClubId = "other"))
+            assertTrue(blocked.isFailure)
+            assertTrue(blocked.exceptionOrNull()?.message.orEmpty().contains("403"))
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun searchSummaryLoadsOnlyOverallStatsAndBothDivisionsForTheSelectedClub() = runTest {
         val engine = MockEngine { request ->
             respond(

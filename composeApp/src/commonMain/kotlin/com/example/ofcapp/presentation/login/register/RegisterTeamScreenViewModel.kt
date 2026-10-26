@@ -2,6 +2,7 @@ package com.example.ofcapp.presentation.login.register
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
@@ -15,6 +16,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class RegisterTeamScreenViewModel(
     private val clubStatsRepository: ClubStatsRepository,
     private val teamRegistrationRepository: TeamRegistrationRepository,
+    private val playerRosterCache: PlayerRosterCache,
     initialState: RegisterTeamScreenViewState = RegisterTeamScreenViewState.empty(),
 ) : BaseViewModel<RegisterTeamScreenViewState, RegisterTeamScreenEvent>(initialState = initialState) {
     private var teamSearchJob: Job? = null
@@ -77,6 +79,7 @@ class RegisterTeamScreenViewModel(
                     if (state.selectedClubKey != club.key) return@onSuccess
 
                     PlayerDirectory.syncPlayersFromServer(club.key, loadedPlayers)
+                    val cacheError = if (loadedPlayers.isNotEmpty()) playerRosterCache.save(club, loadedPlayers).exceptionOrNull() else null
                     updateState {
                         copy(
                             players = loadedPlayers.sortedBy { it.trim().lowercase() },
@@ -85,7 +88,7 @@ class RegisterTeamScreenViewModel(
                             if (loadedPlayers.isEmpty()) {
                                 "Für diese Mannschaft konnte keine Spielerliste geladen werden."
                             } else {
-                                null
+                                cacheError?.let { it.message ?: "Spielerliste konnte nicht gespeichert werden." }
                             },
                         )
                     }

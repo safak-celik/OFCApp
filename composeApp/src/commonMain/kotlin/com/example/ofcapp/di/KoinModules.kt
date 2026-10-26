@@ -1,6 +1,7 @@
 package com.example.ofcapp.di
 
 import com.example.ofcapp.auth.FirebaseLoginRepository
+import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.config.AppConfigService
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.config.FirebaseAppConfigService
@@ -82,6 +83,7 @@ val appModule: Module =
     module {
         // Persistenter Key-Value-Speicher (SharedPrefs / NSUserDefaults / Preferences)
         single<Settings> { Settings() }
+        single { PlayerRosterCache(settings = get()) }
 
         // Repositories
         single<com.example.ofcapp.auth.LoginRepository> { FirebaseLoginRepository() }
@@ -151,12 +153,14 @@ val appModule: Module =
                 logoutUseCase = get<DomainLogoutUseCase>(),
                 clubStatsRepository = get(),
                 loadDynamicClubConfigUseCase = get<DomainLoadDynamicClubConfigUseCase>(),
+                playerRosterCache = get(),
             )
         }
         factory {
             RegisterTeamScreenViewModel(
                 clubStatsRepository = get(),
                 teamRegistrationRepository = get(),
+                playerRosterCache = get(),
             )
         }
         factory {

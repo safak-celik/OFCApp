@@ -15,6 +15,8 @@ sealed interface LoginEvent : BaseEvent {
 
     data object RefreshRegisteredClubs : LoginEvent
 
+    data object RetryPlayerNames : LoginEvent
+
     data object SubmitLogin : LoginEvent
 
     data object ConsumeError : LoginEvent

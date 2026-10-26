@@ -2,9 +2,11 @@ package com.example.ofcapp.presentation.login
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase
 import com.example.ofcapp.domain.usecase.login.LoginUseCase
@@ -21,9 +23,12 @@ class LoginViewModel(
     private val logoutUseCase: LogoutUseCase,
     private val clubStatsRepository: ClubStatsRepository,
     private val loadDynamicClubConfigUseCase: LoadDynamicClubConfigUseCase,
+    private val playerRosterCache: PlayerRosterCache,
     initialState: LoginViewState = LoginViewState.empty(),
 ) : BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
     private var lockoutJob: Job? = null
+    private var playerLoadJob: Job? = null
+    private var playerLoadVersion = 0
 
     init {
         loadRuntimeClubConfig()
@@ -55,7 +60,14 @@ class LoginViewModel(
     override fun onEvent(event: LoginEvent) {
         when (event) {
             is LoginEvent.UpdateClubSearchQuery -> updateClubSearchQuery(event.value)
-            is LoginEvent.UpdatePlayerSearchQuery -> updateState { copy(playerSearchQuery = event.value) }
+            is LoginEvent.UpdatePlayerSearchQuery -> updateState {
+                val selectionChanged = event.value != selectedPlayer
+                copy(
+                    playerSearchQuery = event.value,
+                    selectedPlayer = if (selectionChanged) "" else selectedPlayer,
+                    passwordInput = if (selectionChanged) "" else passwordInput,
+                )
+            }
             is LoginEvent.SelectClub -> selectClub(event.clubKey)
             is LoginEvent.SelectPlayer -> {
                 updateState { copy(selectedPlayer = event.playerName, playerSearchQuery = event.playerName) }
@@ -65,6 +77,9 @@ class LoginViewModel(
                 updateState { copy(passwordInput = event.value.filter { it.isDigit() }.take(6)) }
             }
             LoginEvent.RefreshRegisteredClubs -> refreshRegisteredClubs()
+            LoginEvent.RetryPlayerNames -> {
+                ClubCatalog.findByKey(state.selectedClubKey)?.let(::refreshPlayersFromServer)
+            }
             LoginEvent.SubmitLogin -> submitLogin()
             LoginEvent.ConsumeError -> updateState { copy(errorMessage = null) }
             LoginEvent.Logout -> performLogout()
@@ -73,6 +88,7 @@ class LoginViewModel(
 
     private fun selectClub(clubKey: String) {
         if (isClubBlocked(clubKey)) {
+            cancelPlayerLoad()
             val blockedClub = state.clubs.firstOrNull { it.key.equals(clubKey, ignoreCase = true) }
             updateState {
                 copy(
@@ -83,6 +99,7 @@ class LoginViewModel(
                     playerSearchQuery = "",
                     passwordInput = "",
                     isPlayersLoading = false,
+                    playerNamesError = null,
                     errorMessage = "Diese Mannschaft ist aktuell gesperrt.",
                 )
             }
@@ -94,22 +111,26 @@ class LoginViewModel(
             return
         }
 
+        cancelPlayerLoad()
         PlayerDirectory.notifyClubContextChanged()
-        val playersForClub = PlayerDirectory.playersForClub(clubKey)
-        val selectedClub = state.clubs.firstOrNull { it.key == ActiveClub.current.key }
+        val selectedClub = ActiveClub.current
+        val cachedRoster = playerRosterCache.load(selectedClub)
+        cachedRoster.onSuccess { PlayerDirectory.restoreCachedPlayers(selectedClub.key, it) }
+        val playersForClub = PlayerDirectory.playersForClub(selectedClub.key)
         updateState {
             copy(
-                selectedClubKey = ActiveClub.current.key,
+                selectedClubKey = selectedClub.key,
                 players = playersForClub,
                 selectedPlayer = "",
-                clubSearchQuery = selectedClub?.displayName.orEmpty(),
+                clubSearchQuery = selectedClub.displayName,
                 playerSearchQuery = "",
                 passwordInput = "",
                 isPlayersLoading = true,
+                playerNamesError = cachedRoster.exceptionOrNull()?.let { it.message ?: "Gespeicherte Spielerliste konnte nicht gelesen werden." },
                 errorMessage = null,
             )
         }
-        refreshPlayersFromServer(clubKey)
+        refreshPlayersFromServer(selectedClub)
     }
 
     private fun restoreSession() {
@@ -131,6 +152,7 @@ class LoginViewModel(
                                 isSessionResolved = true,
                                 isLoggedIn = false,
                                 isPlayersLoading = false,
+                                playerNamesError = null,
                                 errorMessage = null,
                             )
                         }
@@ -150,6 +172,7 @@ class LoginViewModel(
                                     isSessionResolved = true,
                                     isLoggedIn = false,
                                     isPlayersLoading = false,
+                                    playerNamesError = null,
                                     errorMessage =
                                     if (logoutFailure == null) {
                                         "Diese Mannschaft ist aktuell gesperrt."
@@ -162,6 +185,8 @@ class LoginViewModel(
                         }
 
                         PlayerDirectory.notifyClubContextChanged()
+                        val cachedRoster = playerRosterCache.load(ActiveClub.current)
+                        cachedRoster.onSuccess { PlayerDirectory.restoreCachedPlayers(ActiveClub.current.key, it) }
                         val playersForClub = PlayerDirectory.players
                         updateState {
                             copy(
@@ -175,10 +200,13 @@ class LoginViewModel(
                                 isSessionResolved = true,
                                 isLoggedIn = true,
                                 isPlayersLoading = false,
+                                playerNamesError = cachedRoster.exceptionOrNull()?.let {
+                                    it.message ?: "Gespeicherte Spielerliste konnte nicht gelesen werden."
+                                },
                                 errorMessage = null,
                             )
                         }
-                        refreshPlayersFromServer(ActiveClub.current.key)
+                        refreshPlayersFromServer(ActiveClub.current)
                     }
                 }
                 .onFailure { throwable ->
@@ -186,6 +214,7 @@ class LoginViewModel(
                         copy(
                             isLoading = false,
                             isPlayersLoading = false,
+                            playerNamesError = null,
                             isSessionResolved = true,
                             isLoggedIn = false,
                             errorMessage = throwable.message ?: "Session konnte nicht geladen werden.",
@@ -196,6 +225,7 @@ class LoginViewModel(
     }
 
     private fun performLogout() {
+        cancelPlayerLoad()
         updateState { copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch {
             logoutUseCase()
@@ -211,6 +241,7 @@ class LoginViewModel(
                             playerSearchQuery = "",
                             passwordInput = "",
                             isPlayersLoading = false,
+                            playerNamesError = null,
                             errorMessage = null,
                         )
                     }
@@ -358,78 +389,82 @@ class LoginViewModel(
                 playerSearchQuery = if (shouldClearSelection) "" else playerSearchQuery,
                 passwordInput = if (shouldClearSelection) "" else passwordInput,
                 isPlayersLoading = if (shouldClearSelection) false else isPlayersLoading,
+                playerNamesError = if (shouldClearSelection) null else playerNamesError,
                 errorMessage = null,
             )
         }
+        if (shouldClearSelection) cancelPlayerLoad()
     }
 
     private fun refreshRegisteredClubs() {
+        val club = ClubCatalog.findByKey(state.selectedClubKey)
+        if (club == null && state.selectedClubKey.isNotEmpty()) cancelPlayerLoad()
         updateState {
             val selectedClub = ClubCatalog.findByKey(selectedClubKey)
             copy(
                 clubs = ClubCatalog.all,
                 selectedClubKey = selectedClub?.key.orEmpty(),
                 clubSearchQuery = selectedClub?.displayName.orEmpty(),
+                players = if (selectedClub == null) emptyList() else players,
+                selectedPlayer = if (selectedClub == null) "" else selectedPlayer,
+                playerSearchQuery = if (selectedClub == null) "" else playerSearchQuery,
+                passwordInput = if (selectedClub == null) "" else passwordInput,
+                isPlayersLoading = if (selectedClub == null) false else isPlayersLoading,
+                playerNamesError = if (selectedClub == null) null else playerNamesError,
             )
         }
     }
 
-    private fun refreshPlayersFromServer(clubKey: String) {
-        viewModelScope.launch {
-            updateState { copy(isPlayersLoading = true) }
-            val loadedPlayers = clubStatsRepository.loadPlayerNames().getOrNull().orEmpty()
-            if (loadedPlayers.isEmpty()) {
-                updateState { copy(isPlayersLoading = false) }
-                return@launch
-            }
-
-            // Zwischenzeitlich wurde ggf. der Club gewechselt.
-            if (ActiveClub.current.key != clubKey) {
-                updateState { copy(isPlayersLoading = false) }
-                return@launch
-            }
-
-            val syncResult = PlayerDirectory.syncPlayersFromServer(clubKey, loadedPlayers)
-            val playersForClub = PlayerDirectory.playersForClub(clubKey)
-            if (playersForClub.isEmpty()) {
-                updateState { copy(isPlayersLoading = false) }
-                return@launch
-            }
-
-            val missingPasswordInfo =
-                syncResult.missingPasswordPlayers
-                    .take(MAX_MISSING_PASSWORD_NAMES_IN_ERROR)
-                    .joinToString(separator = ", ")
-
-            val hasMissingPasswords = syncResult.missingPasswordPlayers.isNotEmpty()
-            val missingNamesSuffix =
-                if (syncResult.missingPasswordPlayers.size > MAX_MISSING_PASSWORD_NAMES_IN_ERROR) {
-                    ", ..."
-                } else {
-                    ""
+    private fun refreshPlayersFromServer(club: ClubDefinition) {
+        cancelPlayerLoad()
+        val version = playerLoadVersion
+        updateState { copy(isPlayersLoading = true, playerNamesError = null) }
+        playerLoadJob = viewModelScope.launch {
+            clubStatsRepository.loadPlayerNames(club)
+                .onSuccess { loadedPlayers ->
+                    if (version != playerLoadVersion || state.selectedClubKey != club.key) return@onSuccess
+                    if (loadedPlayers.isEmpty()) {
+                        updateState {
+                            copy(isPlayersLoading = false, playerNamesError = "EA hat keine Spielernamen für diese Mannschaft geliefert.")
+                        }
+                        return@onSuccess
+                    }
+                    PlayerDirectory.syncPlayersFromServer(club.key, loadedPlayers)
+                    val savedRoster = playerRosterCache.save(club, loadedPlayers)
+                    val playersForClub = PlayerDirectory.playersForClub(club.key)
+                    updateState {
+                        val currentSelection = selectedPlayer.takeIf { it in playersForClub }
+                        copy(
+                            players = playersForClub,
+                            selectedPlayer = currentSelection.orEmpty(),
+                            playerSearchQuery = if (selectedPlayer.isNotBlank() && currentSelection == null) "" else playerSearchQuery,
+                            passwordInput = if (selectedPlayer.isNotBlank() && currentSelection == null) "" else passwordInput,
+                            isPlayersLoading = false,
+                            playerNamesError = savedRoster.exceptionOrNull()?.let {
+                                it.message ?: "Spielerliste konnte nicht gespeichert werden."
+                            },
+                        )
+                    }
                 }
-
-            updateState {
-                val currentSelection = selectedPlayer.takeIf { it in playersForClub }
-                copy(
-                    players = playersForClub,
-                    selectedPlayer = currentSelection.orEmpty(),
-                    playerSearchQuery = currentSelection.orEmpty(),
-                    isPlayersLoading = false,
-                    errorMessage =
-                    if (hasMissingPasswords) {
-                        "Fuer folgende Spieler ist noch kein Passwort hinterlegt: $missingPasswordInfo$missingNamesSuffix. Bitte wende dich an den App-Entwickler."
-                    } else {
-                        errorMessage
-                    },
-                )
-            }
+                .onFailure { throwable ->
+                    if (version != playerLoadVersion || state.selectedClubKey != club.key) return@onFailure
+                    updateState {
+                        copy(
+                            isPlayersLoading = false,
+                            playerNamesError = throwable.message ?: "Spielerliste konnte nicht geladen werden.",
+                        )
+                    }
+                }
         }
+    }
+
+    private fun cancelPlayerLoad() {
+        ++playerLoadVersion
+        playerLoadJob?.cancel()
     }
 
     private companion object {
         const val FAILED_ATTEMPTS_LIMIT = 3
         const val LOCKOUT_STEP_SECONDS = 30
-        const val MAX_MISSING_PASSWORD_NAMES_IN_ERROR = 3
     }
 }

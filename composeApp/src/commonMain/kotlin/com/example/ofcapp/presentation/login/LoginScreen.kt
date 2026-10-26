@@ -37,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,6 +77,7 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_clear_text
+import ofcapp.composeapp.generated.resources.common_retry
 import ofcapp.composeapp.generated.resources.login_club_label
 import ofcapp.composeapp.generated.resources.login_host_names_separator
 import ofcapp.composeapp.generated.resources.login_locked_seconds
@@ -146,6 +148,7 @@ private fun LoginScreenContent(
     val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
     val isClubSelected = state.selectedClubKey.isNotBlank()
+    val canSelectPlayer = isClubSelected && (!state.isPlayersLoading || state.players.isNotEmpty())
     val shouldShowHostContactHint =
         isClubSelected &&
             state.selectedPlayer.isNotBlank() &&
@@ -274,11 +277,17 @@ private fun LoginScreenContent(
             LoginDataLoadingAnimation(modifier = Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         }
+        state.playerNamesError?.let { message ->
+            Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+            TextButton(onClick = { onEvent(LoginEvent.RetryPlayerNames) }, enabled = !state.isPlayersLoading) {
+                Text(stringResource(Res.string.common_retry))
+            }
+        }
 
         ExposedDropdownMenuBox(
             expanded = expanded,
             onExpandedChange = { shouldExpand ->
-                if (isClubSelected && !state.isPlayersLoading) {
+                if (canSelectPlayer) {
                     expanded = shouldExpand
                 }
             },
@@ -288,11 +297,11 @@ private fun LoginScreenContent(
                 value = state.playerSearchQuery,
                 onValueChange = {
                     onEvent(LoginEvent.UpdatePlayerSearchQuery(it))
-                    if (isClubSelected && !state.isPlayersLoading) {
+                    if (canSelectPlayer) {
                         expanded = true
                     }
                 },
-                enabled = isClubSelected && !state.isPlayersLoading,
+                enabled = canSelectPlayer,
                 label = { Text(stringResource(Res.string.login_user_label)) },
                 trailingIcon = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -321,7 +330,7 @@ private fun LoginScreenContent(
                 Modifier
                     .menuAnchor(
                         type = ExposedDropdownMenuAnchorType.PrimaryEditable,
-                        enabled = isClubSelected && !state.isPlayersLoading,
+                        enabled = canSelectPlayer,
                     ).onGloballyPositioned { coordinates ->
                         dropdownAnchorWidthPx = coordinates.size.width
                     }.fillMaxWidth(),
@@ -523,6 +532,7 @@ private fun previewLoginState() = LoginViewState(
     lockoutSecondsRemaining = 0,
     isLoading = false,
     isPlayersLoading = false,
+    playerNamesError = null,
     isSessionResolved = true,
     isLoggedIn = false,
     errorMessage = null,

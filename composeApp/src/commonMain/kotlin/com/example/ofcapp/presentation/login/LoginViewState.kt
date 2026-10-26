@@ -15,6 +15,7 @@ data class LoginViewState(
     val lockoutSecondsRemaining: Int,
     val isLoading: Boolean,
     val isPlayersLoading: Boolean,
+    val playerNamesError: String?,
     val isSessionResolved: Boolean,
     val isLoggedIn: Boolean,
     val errorMessage: String?,
@@ -31,10 +32,10 @@ data class LoginViewState(
     val canSubmit: Boolean
         get() =
             !isLoading &&
-                !isPlayersLoading &&
+                (!isPlayersLoading || players.isNotEmpty()) &&
                 !isLockedOut &&
                 !isSelectedClubBlocked &&
-                selectedPlayer.isNotBlank() &&
+                selectedPlayer in players &&
                 passwordInput.length == 6
 
     val filteredClubs: List<ClubDefinition>
@@ -48,7 +49,7 @@ data class LoginViewState(
         get() {
             val sortedPlayers = players.sortedBy { it.trim().lowercase() }
             val query = playerSearchQuery.trim()
-            if (query.isBlank()) return sortedPlayers
+            if (query.isBlank() || query == selectedPlayer) return sortedPlayers
             return sortedPlayers.filter { player -> player.contains(query, ignoreCase = true) }
         }
 
@@ -64,6 +65,7 @@ data class LoginViewState(
             lockoutSecondsRemaining = 0,
             isLoading = false,
             isPlayersLoading = false,
+            playerNamesError = null,
             isSessionResolved = false,
             isLoggedIn = false,
             errorMessage = null,
