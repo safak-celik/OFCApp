@@ -34,9 +34,6 @@ object ClubCatalog {
     val all: List<ClubDefinition>
         get() = runtimeClubs
 
-    val registeredClubs: List<ClubDefinition>
-        get() = remoteClubs
-
     val default: ClubDefinition
         get() = all.firstOrNull() ?: fallbackClub
 

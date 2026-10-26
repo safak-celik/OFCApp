@@ -52,28 +52,6 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun loginDropdownContainsOnlyRegisteredClubsAfterEaSearchResultsAreAdded() = runTest {
-        val originalClub = ActiveClub.current
-        val originalClubs = ClubCatalog.all
-        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
-        try {
-            val model = createViewModel(FakeNamesRepository(), PlayerRosterCache(MapSettings()))
-            advanceUntilIdle()
-
-            val unregisteredClub = ClubDefinition("ea_search_result", "303", "common-gen5", "Unregistered Club")
-            ClubCatalog.registerEaSearchResults(listOf(unregisteredClub))
-            model.onEvent(LoginEvent.RefreshRegisteredClubs)
-
-            assertEquals(listOf(clubA, clubB), model.state.clubs)
-            assertFalse(unregisteredClub in model.state.clubs)
-        } finally {
-            ClubCatalog.applyRemoteClubs(originalClubs)
-            ActiveClub.setCurrent(originalClub)
-            Dispatchers.resetMain()
-        }
-    }
-
-    @Test
     fun selectingAnotherClubNeverDisplaysThePreviousClubsPlayers() = runTest {
         val originalClub = ActiveClub.current
         val originalClubs = ClubCatalog.all

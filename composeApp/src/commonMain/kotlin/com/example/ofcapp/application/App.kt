@@ -56,7 +56,6 @@ import com.example.ofcapp.presentation.login.LoginEvent
 import com.example.ofcapp.presentation.login.LoginScreen
 import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.login.register.RegisterTeamScreen
-import com.example.ofcapp.presentation.login.register.RegisterTeamScreenEvent
 import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
 import com.example.ofcapp.presentation.login.welcome.WelcomeScreen
 import com.example.ofcapp.presentation.onboarding.AppTourEvent
@@ -226,12 +225,6 @@ private fun AppMainContent(
                             LoginScreen(
                                 viewModel = loginViewModel,
                                 onLoginSuccess = {},
-                                onRegisterTeamClick = { searchQuery ->
-                                    registerTeamViewModel.onEvent(
-                                        RegisterTeamScreenEvent.UpdateTeamSearchQuery(searchQuery),
-                                    )
-                                    authEntryScreen = AuthEntryScreen.REGISTER_TEAM
-                                },
                             )
                         }
                     }
@@ -366,6 +359,7 @@ private fun AuthEntryScaffoldPreview() {
 }
 
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 private fun MainTabs(
     loginViewModel: LoginViewModel,
     openAvailabilitySignal: Int = 0,

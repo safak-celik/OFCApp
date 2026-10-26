@@ -32,7 +32,6 @@
     <string name="login_submit">Giriş yap</string>
     <string name="login_club_label">Takım</string>
     <string name="login_club_search_loading">EA takımları aranıyor...</string>
-    <string name="login_register_team_not_found">Takım bulunamadı mı? Şimdi kaydet</string>
     <string name="login_host_names_separator">veya</string>
     <string name="login_non_host_contact_hint">Takımının hostu değilsin. Şifreni almak için takım hostuyla iletişime geç: %1$s</string>
     <string name="login_welcome_title">Hoş geldin Clubs Team Rating App'e</string>

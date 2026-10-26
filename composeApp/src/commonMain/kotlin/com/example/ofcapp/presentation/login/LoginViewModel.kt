@@ -45,10 +45,9 @@ class LoginViewModel(
                 }
 
             updateState {
-                val selectedClub =
-                    ClubCatalog.registeredClubs.firstOrNull { it.key.equals(selectedClubKey, ignoreCase = true) }
+                val selectedClub = ClubCatalog.findByKey(selectedClubKey)
                 copy(
-                    clubs = ClubCatalog.registeredClubs,
+                    clubs = ClubCatalog.all,
                     selectedClubKey = selectedClub?.key.orEmpty(),
                     clubSearchQuery = selectedClub?.displayName.orEmpty(),
                 )
@@ -398,13 +397,12 @@ class LoginViewModel(
     }
 
     private fun refreshRegisteredClubs() {
-        val club = ClubCatalog.registeredClubs.firstOrNull { it.key.equals(state.selectedClubKey, ignoreCase = true) }
+        val club = ClubCatalog.findByKey(state.selectedClubKey)
         if (club == null && state.selectedClubKey.isNotEmpty()) cancelPlayerLoad()
         updateState {
-            val selectedClub =
-                ClubCatalog.registeredClubs.firstOrNull { it.key.equals(selectedClubKey, ignoreCase = true) }
+            val selectedClub = ClubCatalog.findByKey(selectedClubKey)
             copy(
-                clubs = ClubCatalog.registeredClubs,
+                clubs = ClubCatalog.all,
                 selectedClubKey = selectedClub?.key.orEmpty(),
                 clubSearchQuery = selectedClub?.displayName.orEmpty(),
                 players = if (selectedClub == null) emptyList() else players,
