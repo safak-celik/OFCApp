@@ -32,6 +32,7 @@
     <string name="login_submit">Log in</string>
     <string name="login_club_label">Team</string>
     <string name="login_club_search_loading">Searching EA teams...</string>
+    <string name="login_register_team_not_found">Team not found? Register it now</string>
     <string name="login_host_names_separator">or</string>
     <string name="login_non_host_contact_hint">You are not the host of your team. Please contact your team's host to receive your password: %1$s</string>
     <string name="login_welcome_title">Welcome to the Clubs Rating App</string>

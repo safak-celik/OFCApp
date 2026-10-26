@@ -55,7 +55,7 @@ data class LoginViewState(
 
     companion object {
         fun empty(): LoginViewState = LoginViewState(
-            clubs = ClubCatalog.all,
+            clubs = ClubCatalog.registeredClubs,
             selectedClubKey = "",
             players = emptyList(),
             selectedPlayer = "",
