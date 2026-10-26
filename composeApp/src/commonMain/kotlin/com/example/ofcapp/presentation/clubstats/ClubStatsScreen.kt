@@ -401,6 +401,7 @@ internal fun ClubStatsContent(
     onOpponentSelected: (ClubDefinition) -> Unit,
 ) {
     ClubStatsHeader(club = club, stats = stats)
+    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
     RecentResultsSection(
         results = stats.recentResults,
         club = club,
