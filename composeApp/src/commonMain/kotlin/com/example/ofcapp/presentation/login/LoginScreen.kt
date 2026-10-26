@@ -89,7 +89,6 @@ import ofcapp.composeapp.generated.resources.login_submit
 import ofcapp.composeapp.generated.resources.login_user_label
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LoginScreen(
     viewModel: LoginViewModel,
@@ -162,8 +161,7 @@ private fun LoginScreenContent(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .appCardSurface()
-            .padding(20.dp),
+            .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
