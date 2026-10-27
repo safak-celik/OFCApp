@@ -284,7 +284,7 @@ private fun ClubLineupSection(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacingXS)) {
                     Text(stringResource(Res.string.lineup_public_toggle))
                     Text(stringResource(Res.string.lineup_public_hint), style = MaterialTheme.typography.bodySmall)
                 }

@@ -1,8 +1,9 @@
 package com.example.ofcapp.components.buttons
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -27,12 +28,11 @@ fun <T> FilterButton(
     modifier: Modifier = Modifier.fillMaxWidth(),
     enabled: Boolean = true,
 ) {
-    FlowRow(
+    LazyRow(
         modifier = modifier.selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        options.forEach { option ->
+        items(options) { option ->
             FilterChip(
                 selected = option == selected,
                 onClick = { if (option != selected) onSelected(option) },

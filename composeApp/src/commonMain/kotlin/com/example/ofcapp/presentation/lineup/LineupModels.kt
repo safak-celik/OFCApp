@@ -3,12 +3,13 @@ package com.example.ofcapp.presentation.lineup
 data class LineupPlayer(val id: String, val name: String, val position: String)
 
 enum class LineupFormation(val label: String) {
-    F_4_2_3_1("4-2-3-1"),
-    F_4_5_1("4-5-1"),
-    F_4_3_3_WIDE_AM("4-3-3 (1) "),
     F_4_3_3("4-3-3 (2)"),
+    F_4_3_3_WIDE_AM("4-3-3 (1) "),
     F_4_3_3_WIDE_DM("4-3-3 (3)"),
+    F_4_4_2("4-4-2"),
+    F_4_2_3_1("4-2-3-1"),
     F_4_2_2_2("4-2-2-2"),
+    F_4_5_1("4-5-1"),
     F_3_5_2("3-5-2"),
     F_3_4_1_2("3-4-1-2"),
 }
@@ -111,6 +112,20 @@ val LineupFormation.fieldPositions: List<LineupFieldPosition>
                 LineupFieldPosition(LineupPositionId.RDM, x = 0.62f, y = 0.58f),
                 LineupFieldPosition(LineupPositionId.LOM, x = 0.20f, y = 0.38f),
                 LineupFieldPosition(LineupPositionId.ROM, x = 0.80f, y = 0.38f),
+                LineupFieldPosition(LineupPositionId.LST, x = 0.38f, y = 0.16f),
+                LineupFieldPosition(LineupPositionId.RST, x = 0.62f, y = 0.16f),
+            )
+
+            LineupFormation.F_4_4_2 -> listOf(
+                LineupFieldPosition(LineupPositionId.GK, x = 0.50f, y = 0.92f),
+                LineupFieldPosition(LineupPositionId.LB, x = 0.16f, y = 0.74f),
+                LineupFieldPosition(LineupPositionId.LCB, x = 0.38f, y = 0.76f),
+                LineupFieldPosition(LineupPositionId.RCB, x = 0.62f, y = 0.76f),
+                LineupFieldPosition(LineupPositionId.RB, x = 0.84f, y = 0.74f),
+                LineupFieldPosition(LineupPositionId.LM, x = 0.20f, y = 0.48f),
+                LineupFieldPosition(LineupPositionId.CAM, x = 0.50f, y = 0.35f),
+                LineupFieldPosition(LineupPositionId.CDM, x = 0.50f, y = 0.58f),
+                LineupFieldPosition(LineupPositionId.RM, x = 0.8f, y = 0.48f),
                 LineupFieldPosition(LineupPositionId.LST, x = 0.38f, y = 0.16f),
                 LineupFieldPosition(LineupPositionId.RST, x = 0.62f, y = 0.16f),
             )
