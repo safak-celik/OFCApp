@@ -781,6 +781,28 @@ private fun LineupScreenPreviewF_3_5_2() = AppPreview {
     )
 }
 
+@ScreenPreviews
+@Composable
+private fun LineupScreenPreviewF_4_4_2_MID() = AppPreview {
+    val sampleState =
+        LineupViewState(
+            availablePlayers = emptyList(),
+            selectedFormation = LineupFormation.F_4_4_2_MID,
+            fieldPositions = emptyMap(),
+            positionAwaitingAssignment = null,
+            isHost = true,
+            isEditing = true,
+            isEditable = true,
+            isLoading = false,
+            isSaving = false,
+            errorMessage = null,
+        )
+    LineupScreen(
+        state = sampleState,
+        onEvent = {},
+    )
+}
+
 @ComponentPreviews
 @Composable
 private fun FieldPositionItemPreview() = AppPreview {

@@ -6,7 +6,8 @@ enum class LineupFormation(val label: String) {
     F_4_3_3("4-3-3 (2)"),
     F_4_3_3_WIDE_AM("4-3-3 (1) "),
     F_4_3_3_WIDE_DM("4-3-3 (3)"),
-    F_4_4_2("4-4-2"),
+    F_4_4_2("4-4-2 (1)"),
+    F_4_4_2_MID("4-4-2 (2)"),
     F_4_2_3_1("4-2-3-1"),
     F_4_2_2_2("4-2-2-2"),
     F_4_5_1("4-5-1"),
@@ -126,6 +127,20 @@ val LineupFormation.fieldPositions: List<LineupFieldPosition>
                 LineupFieldPosition(LineupPositionId.CAM, x = 0.50f, y = 0.35f),
                 LineupFieldPosition(LineupPositionId.CDM, x = 0.50f, y = 0.58f),
                 LineupFieldPosition(LineupPositionId.RM, x = 0.8f, y = 0.48f),
+                LineupFieldPosition(LineupPositionId.LST, x = 0.38f, y = 0.16f),
+                LineupFieldPosition(LineupPositionId.RST, x = 0.62f, y = 0.16f),
+            )
+
+            LineupFormation.F_4_4_2_MID -> listOf(
+                LineupFieldPosition(LineupPositionId.GK, x = 0.50f, y = 0.92f),
+                LineupFieldPosition(LineupPositionId.LB, x = 0.16f, y = 0.74f),
+                LineupFieldPosition(LineupPositionId.LCB, x = 0.38f, y = 0.76f),
+                LineupFieldPosition(LineupPositionId.RCB, x = 0.62f, y = 0.76f),
+                LineupFieldPosition(LineupPositionId.RB, x = 0.84f, y = 0.74f),
+                LineupFieldPosition(LineupPositionId.LM, x = 0.15f, y = 0.45f),
+                LineupFieldPosition(LineupPositionId.CM, x = 0.62f, y = 0.52f),
+                LineupFieldPosition(LineupPositionId.CM, x = 0.38f, y = 0.52f),
+                LineupFieldPosition(LineupPositionId.RM, x = 0.85f, y = 0.45f),
                 LineupFieldPosition(LineupPositionId.LST, x = 0.38f, y = 0.16f),
                 LineupFieldPosition(LineupPositionId.RST, x = 0.62f, y = 0.16f),
             )
