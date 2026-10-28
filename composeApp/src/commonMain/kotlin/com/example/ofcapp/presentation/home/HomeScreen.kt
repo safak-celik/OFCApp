@@ -11,10 +11,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,19 +29,27 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.GpsFixed
+import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.analytics.AnalyticsInvitation
@@ -53,7 +66,6 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackInvitation
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.StatsCard
-import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollEvent
@@ -77,12 +89,14 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.button_close
 import ofcapp.composeapp.generated.resources.calendar_upcoming_title
 import ofcapp.composeapp.generated.resources.home_join_poll_active
 import ofcapp.composeapp.generated.resources.home_join_potd_active
 import ofcapp.composeapp.generated.resources.home_last_performance
 import ofcapp.composeapp.generated.resources.home_start_poll_host
 import ofcapp.composeapp.generated.resources.home_start_potd_host
+import ofcapp.composeapp.generated.resources.home_voting_actions
 import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
@@ -193,17 +207,13 @@ internal fun HomeScreenContent(
     onUpcomingCalendarEventClick: () -> Unit = {},
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
-    if (state.isLoading && state.chartEntries.isEmpty() && state.playerStats == null) {
-        Column(
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = AppColors.PrimaryColor)
-            }
-        }
-        return
-    }
-
+    val showPollAction = state.isHostUser || pollState.votingStatus.isVotingActive
+    val showPotdAction = state.isHostUser || potdState.isVotingActive
+    val showVotingAction = showPollAction || showPotdAction
+    val bottomInset = floatingBottomBarInset + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val fabBottomPadding = (floatingBottomBarInset - 32.dp).coerceAtLeast(0.dp)
+    val fabSize = 56.dp
+    var votingActionsExpanded by remember(showPollAction, showPotdAction) { mutableStateOf(false) }
     var lastPendingCalendarEventCount by remember { mutableIntStateOf(pendingCalendarEventCount) }
     if (pendingCalendarEventCount > 0) lastPendingCalendarEventCount = pendingCalendarEventCount
     val visibleUpcomingCalendarEvents = remember(upcomingCalendarEvents, today) {
@@ -211,155 +221,253 @@ internal fun HomeScreenContent(
         upcomingCalendarEvents.filter { it.date in today..tomorrow }
     }
 
-    LazyColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            bottom = floatingBottomBarInset,
-        ),
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-    ) {
-        item(key = "calendar-invitation") {
-            AnimatedVisibility(
-                visible = pendingCalendarEventCount > 0,
-                enter = fadeIn(tween(300)) + expandVertically(tween(300), expandFrom = Alignment.Top),
-                exit = slideOutVertically(tween(300)) { -it } + fadeOut(tween(300)) +
-                    shrinkVertically(tween(300), shrinkTowards = Alignment.Top),
-            ) {
-                Column(modifier = Modifier) {
-                    TeamCalendarInvitationBanner(lastPendingCalendarEventCount, onCalendarClick, onDismissCalendarInvitation)
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                }
-            }
-        }
-        if (visibleUpcomingCalendarEvents.isNotEmpty()) {
-            item(key = "home-calendar-upcoming-header") {
-                Text(
-                    text = stringResource(Res.string.calendar_upcoming_title),
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    val pollActionText = stringResource(
+        if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
+            Res.string.home_start_poll_host
+        } else {
+            Res.string.home_join_poll_active
+        },
+    )
+    val potdActionText = stringResource(
+        if (state.isHostUser && !potdState.isVotingActive) {
+            Res.string.home_start_potd_host
+        } else {
+            Res.string.home_join_potd_active
+        },
+    )
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
+        floatingActionButton = {
+            if (showVotingAction) {
+                HomeVotingActions(
+                    modifier = Modifier.padding(bottom = fabBottomPadding),
+                    expanded = votingActionsExpanded,
+                    showPollAction = showPollAction,
+                    showPotdAction = showPotdAction,
+                    pollActionText = pollActionText,
+                    potdActionText = potdActionText,
+                    onToggleExpanded = { votingActionsExpanded = !votingActionsExpanded },
+                    onPollClick = {
+                        votingActionsExpanded = false
+                        onPollClick()
+                    },
+                    onPotdClick = {
+                        votingActionsExpanded = false
+                        onPotdClick()
+                    },
                 )
             }
-            items(
-                items = visibleUpcomingCalendarEvents,
-                key = { "home-calendar-event-${it.id}" },
-            ) { event ->
-                AnsweredTeamCalendarEventCard(
-                    event = event,
-                    response = CalendarResponse.ACCEPTED,
-                    onClick = onUpcomingCalendarEventClick,
-                    today = today,
-                )
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+        },
+    ) { padding ->
+        if (state.isLoading && state.chartEntries.isEmpty() && state.playerStats == null) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = AppColors.PrimaryColor)
             }
-        }
-        item(key = "performance") {
-            if (state.chartEntries.isNotEmpty()) {
-                Text(
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    text = stringResource(Res.string.home_last_performance),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-                PollAverageLineChart(
-                    entries = state.chartEntries,
-                    titleAndSelectorsAreVisible = false,
-                )
-            }
-        }
-        item(key = "player-stats") {
-            if (state.playerStats != null) {
-                val titles = listOf(
-                    stringResource(Res.string.player_detail_goals),
-                    stringResource(Res.string.player_detail_assists),
-                    stringResource(Res.string.player_detail_pass_success_rate),
-                )
-                val cardModifier = Modifier.width(statsCardWidth(titles))
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.CenterHorizontally),
-                ) {
-                    item {
-                        StatsCard(
-                            title = titles[0],
-                            modifier = cardModifier,
-                            currentValue = state.playerStats.goals,
-                            icon = { Text("⚽", fontSize = 18.sp) },
-                        )
-                    }
-                    item(key = "voting-actions") {
-                        StatsCard(
-                            title = titles[1],
-                            modifier = cardModifier,
-                            currentValue = state.playerStats.assists,
-                            icon = {
-                                Icon(
-                                    imageVector = Icons.Default.Handshake, // Dein Vector-Icon
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            },
-                        )
-                    }
-                    item {
-                        StatsCard(
-                            title = titles[2],
-                            modifier = cardModifier,
-                            percentage = true,
-                            currentValue = state.playerStats.passSuccessRate,
-                            icon = {
-                                Icon(
-                                    imageVector = Icons.Rounded.GpsFixed,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
-                                    modifier = Modifier.size(24.dp),
-                                )
-                            },
-                        )
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-        }
-        item {
-            Column(
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    bottom = if (showVotingAction) {
+                        fabBottomPadding + fabSize + 32.dp + padding.calculateBottomPadding()
+                    } else {
+                        bottomInset
+                    },
+                ),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
-                AnimatedVisibility(
-                    visible = state.isHostUser || pollState.votingStatus.isVotingActive,
-                    enter = fadeIn(tween(300)) + expandVertically(tween(300)),
-                    exit = fadeOut(tween(300)) + shrinkVertically(tween(300)),
-                ) {
-                    PrimaryButton(
-                        text =
-                        if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
-                            stringResource(Res.string.home_start_poll_host)
-                        } else {
-                            stringResource(Res.string.home_join_poll_active)
-                        },
-                        onClick = onPollClick,
-                        enabled = state.isHostUser || pollState.votingStatus.isVotingActive,
-                    )
+                item(key = "calendar-invitation") {
+                    AnimatedVisibility(
+                        visible = pendingCalendarEventCount > 0,
+                        enter = fadeIn(tween(300)) + expandVertically(tween(300), expandFrom = Alignment.Top),
+                        exit = slideOutVertically(tween(300)) { -it } + fadeOut(tween(300)) +
+                            shrinkVertically(tween(300), shrinkTowards = Alignment.Top),
+                    ) {
+                        Column {
+                            TeamCalendarInvitationBanner(lastPendingCalendarEventCount, onCalendarClick, onDismissCalendarInvitation)
+                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                        }
+                    }
                 }
-                AnimatedVisibility(
-                    visible = state.isHostUser || potdState.isVotingActive,
-                    enter = fadeIn(tween(300)) + expandVertically(tween(300)),
-                    exit = fadeOut(tween(300)) + shrinkVertically(tween(300)),
-                ) {
-                    PrimaryButton(
-                        text =
-                        if (state.isHostUser && !potdState.isVotingActive) {
-                            stringResource(Res.string.home_start_potd_host)
-                        } else {
-                            stringResource(Res.string.home_join_potd_active)
-                        },
-                        onClick = onPotdClick,
-                        enabled = state.isHostUser || potdState.isVotingActive,
-                    )
+                if (visibleUpcomingCalendarEvents.isNotEmpty()) {
+                    item(key = "home-calendar-upcoming-header") {
+                        Text(
+                            text = stringResource(Res.string.calendar_upcoming_title),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    items(
+                        items = visibleUpcomingCalendarEvents,
+                        key = { "home-calendar-event-${it.id}" },
+                    ) { event ->
+                        AnsweredTeamCalendarEventCard(
+                            event = event,
+                            response = CalendarResponse.ACCEPTED,
+                            onClick = onUpcomingCalendarEventClick,
+                            today = today,
+                        )
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                    }
+                }
+                item(key = "performance") {
+                    if (state.chartEntries.isNotEmpty()) {
+                        Text(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            text = stringResource(Res.string.home_last_performance),
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                        PollAverageLineChart(
+                            entries = state.chartEntries,
+                            titleAndSelectorsAreVisible = false,
+                        )
+                    }
+                }
+                item(key = "player-stats") {
+                    if (state.playerStats != null) {
+                        val titles = listOf(
+                            stringResource(Res.string.player_detail_goals),
+                            stringResource(Res.string.player_detail_assists),
+                            stringResource(Res.string.player_detail_pass_success_rate),
+                        )
+                        val cardModifier = Modifier.width(statsCardWidth(titles))
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.CenterHorizontally),
+                        ) {
+                            item {
+                                StatsCard(
+                                    title = titles[0],
+                                    modifier = cardModifier,
+                                    currentValue = state.playerStats.goals,
+                                    icon = { Text("⚽", fontSize = 18.sp) },
+                                )
+                            }
+                            item(key = "voting-actions") {
+                                StatsCard(
+                                    title = titles[1],
+                                    modifier = cardModifier,
+                                    currentValue = state.playerStats.assists,
+                                    icon = {
+                                        Icon(
+                                            imageVector = Icons.Default.Handshake, // Dein Vector-Icon
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
+                                            modifier = Modifier.size(24.dp),
+                                        )
+                                    },
+                                )
+                            }
+                            item {
+                                StatsCard(
+                                    title = titles[2],
+                                    modifier = cardModifier,
+                                    percentage = true,
+                                    currentValue = state.playerStats.passSuccessRate,
+                                    icon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.GpsFixed,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
+                                            modifier = Modifier.size(24.dp),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HomeVotingActions(
+    modifier: Modifier,
+    expanded: Boolean,
+    showPollAction: Boolean,
+    showPotdAction: Boolean,
+    pollActionText: String,
+    potdActionText: String,
+    onToggleExpanded: () -> Unit,
+    onPollClick: () -> Unit,
+    onPotdClick: () -> Unit,
+) {
+    Column(
+        modifier = modifier,
+        horizontalAlignment = Alignment.End,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+    ) {
+        AnimatedVisibility(
+            visible = expanded && showPollAction && showPotdAction,
+            enter = fadeIn(tween(180)) + expandVertically(tween(180), expandFrom = Alignment.Bottom),
+            exit = fadeOut(tween(140)) + shrinkVertically(tween(140), shrinkTowards = Alignment.Bottom),
+        ) {
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+            ) {
+                HomeVotingActionChip(
+                    icon = Icons.Default.SportsSoccer,
+                    text = potdActionText,
+                    onClick = onPotdClick,
+                )
+                HomeVotingActionChip(
+                    icon = Icons.Rounded.HowToVote,
+                    text = pollActionText,
+                    onClick = onPollClick,
+                )
+            }
+        }
+
+        FloatingActionButton(
+            modifier = Modifier.size(56.dp),
+            onClick = {
+                when {
+                    showPollAction && showPotdAction -> onToggleExpanded()
+                    showPollAction -> onPollClick()
+                    showPotdAction -> onPotdClick()
+                }
+            },
+        ) {
+            Icon(
+                imageVector = if (expanded) Icons.Rounded.Close else Icons.Rounded.HowToVote,
+                contentDescription = stringResource(
+                    if (expanded) Res.string.button_close else Res.string.home_voting_actions,
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeVotingActionChip(
+    icon: ImageVector,
+    text: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        shadowElevation = 4.dp,
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingM,
+                vertical = DimensionsImplementation.spacing.spacingS,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
+            Text(text = text, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

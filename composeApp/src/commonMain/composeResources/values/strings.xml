@@ -63,6 +63,7 @@
     <!-- Home -->
     <!-- Host: Aktionen starten -->
     <string name="home_start_poll_host">Spielerbewertung starten</string>
+    <string name="home_voting_actions">Abstimmen</string>
     <string name="home_start_potd_host">POTD-Wahl starten</string>
     <!-- Teilnehmer: Warten (Ausgegraut) -->
     <string name="home_join_poll_waiting">Warten auf Bewertung...</string>

@@ -53,6 +53,7 @@
     <!-- Home -->
     <!-- Host: Start actions -->
     <string name="home_start_poll_host">Start Player Rating</string>
+    <string name="home_voting_actions">Vote</string>
     <string name="home_start_potd_host">Start POTD Vote</string>
     <!-- Participant: Waiting (greyed out) -->
     <string name="home_join_poll_waiting">Waiting for rating...</string>

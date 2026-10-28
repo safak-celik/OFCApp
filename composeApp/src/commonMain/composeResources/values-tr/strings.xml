@@ -53,6 +53,7 @@
     <!-- Home -->
     <!-- Host: Başlat -->
     <string name="home_start_poll_host">Oyuncu Değerlendirmesi Başlat</string>
+    <string name="home_voting_actions">Oy Ver</string>
     <string name="home_start_potd_host">POTD Oylamasını Başlat</string>
     <!-- Katılımcı: Bekliyor (Gri) -->
     <string name="home_join_poll_waiting">Değerlendirme bekleniyor...</string>

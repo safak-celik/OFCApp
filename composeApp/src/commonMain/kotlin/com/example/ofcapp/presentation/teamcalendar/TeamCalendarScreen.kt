@@ -153,9 +153,6 @@ internal fun TeamCalendarScreenContent(
                 FloatingActionButton(
                     modifier = Modifier.padding(bottom = (bottomInset - 32.dp).coerceAtLeast(0.dp)),
                     onClick = { onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today)) },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary,
-                    shape = MaterialTheme.shapes.large,
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.event_add))
                 }

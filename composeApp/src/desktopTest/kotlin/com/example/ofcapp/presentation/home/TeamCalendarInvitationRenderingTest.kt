@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -12,9 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.firebase.PollViewState
 import com.example.ofcapp.firebase.PotdViewState
 import com.example.ofcapp.presentation.home.components.upcomingAcceptedCalendarEvents
+import com.example.ofcapp.presentation.previewRatingEntries
 import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventParticipantUiModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
@@ -40,6 +44,54 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalComposeUiApi::class)
 class TeamCalendarInvitationRenderingTest {
+    @Test
+    fun votingFabAndMenuShareTheBottomInsetAndContentCanScrollAboveTheFab() = withGermanLocale {
+        listOf(0, 124).forEach { bottomInset ->
+            val listState = LazyListState()
+            var pollClicks = 0
+            val scene = ImageComposeScene(width = 780, height = 1000, density = Density(2f)) {
+                CompositionLocalProvider(LocalFloatingBottomBarInset provides bottomInset.dp) {
+                    AppTheme(ProfileThemeColorMode.GREEN, false) {
+                        HomeScreenContent(
+                            state = HomeViewState.empty("Alex").copy(
+                                isLoading = false,
+                                isHostUser = true,
+                                chartEntries = previewRatingEntries(),
+                                playerStats = HomePlayerStatsUi(24, 18, 86),
+                            ),
+                            pollState = PollViewState(),
+                            potdState = PotdViewState(),
+                            onPollClick = { pollClicks++ },
+                            onPotdClick = {},
+                            listState = listState,
+                        )
+                    }
+                }
+            }
+            try {
+                scene.render(0L).close()
+                scene.render(1_000_000_000L).close()
+                val fabBottomPadding = maxOf(bottomInset - 32, 0) + 16
+                assertEquals((fabBottomPadding + 56 + 16) * 2, listState.layoutInfo.afterContentPadding)
+                runBlocking { listState.scrollToItem(2) }
+                Snapshot.sendApplyNotifications()
+                scene.render(2_000_000_000L).close()
+                val fabTop = 1000f - (fabBottomPadding + 56) * 2
+                val fabCenter = Offset(692f, fabTop + 56f)
+                scene.sendPointerEvent(PointerEventType.Press, fabCenter)
+                scene.sendPointerEvent(PointerEventType.Release, fabCenter)
+                Snapshot.sendApplyNotifications()
+                repeat(20) { scene.render(3_000_000_000L + it * 16_000_000L).close() }
+                val pollAction = Offset(692f, fabTop - 32f - 20f)
+                scene.sendPointerEvent(PointerEventType.Press, pollAction)
+                scene.sendPointerEvent(PointerEventType.Release, pollAction)
+                assertEquals(1, pollClicks, "The expanded action sits directly above the FAB, including with a bottom bar.")
+            } finally {
+                scene.close()
+            }
+        }
+    }
+
     @Test
     fun invitationUsesSingularAndPluralAndTheRequestedLinkLabel() = withGermanLocale {
         runBlocking {
@@ -204,6 +256,7 @@ class TeamCalendarInvitationRenderingTest {
                         isLoading = false,
                         isHostUser = true,
                         playerStats = HomePlayerStatsUi(24, 18, 86),
+                        chartEntries = previewRatingEntries(),
                     ),
                     pollState = PollViewState(),
                     potdState = PotdViewState(),
