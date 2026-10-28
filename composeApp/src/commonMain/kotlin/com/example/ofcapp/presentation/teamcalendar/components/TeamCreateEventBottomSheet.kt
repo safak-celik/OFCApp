@@ -112,7 +112,6 @@ internal fun TeamCreateEventContent(
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val spacing = DimensionsImplementation.spacing
-    var typeMenuExpanded by remember { mutableStateOf(false) }
     Column(modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier.weight(1f, fill = false)
@@ -154,39 +153,7 @@ internal fun TeamCreateEventContent(
                     onMinuteChange(minute)
                 },
             )
-            ExposedDropdownMenuBox(
-                expanded = typeMenuExpanded,
-                onExpandedChange = { if (!isCreating) typeMenuExpanded = it },
-            ) {
-                OutlinedTextField(
-                    value = calendarEventTypeLabel(draft.type),
-                    onValueChange = {},
-                    readOnly = true,
-                    enabled = !isCreating,
-                    label = { Text(stringResource(Res.string.event_type_label)) },
-                    leadingIcon = { Icon(draft.type.icon(), contentDescription = null) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = typeMenuExpanded) },
-                    shape = MaterialTheme.shapes.medium,
-                    modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                )
-                ExposedDropdownMenu(
-                    expanded = typeMenuExpanded,
-                    onDismissRequest = { typeMenuExpanded = false },
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ) {
-                    CalendarEventType.entries.forEach { type ->
-                        DropdownMenuItem(
-                            text = { Text(calendarEventTypeLabel(type)) },
-                            leadingIcon = { Icon(type.icon(), contentDescription = null) },
-                            enabled = !isCreating,
-                            onClick = {
-                                onTypeChange(type)
-                                typeMenuExpanded = false
-                            },
-                        )
-                    }
-                }
-            }
+            EventTypePicker(type = draft.type, enabled = !isCreating, onTypeChange = onTypeChange)
         }
         Column(
             modifier = Modifier.fillMaxWidth().padding(spacing.spacingM),
@@ -213,6 +180,49 @@ internal fun TeamCreateEventContent(
             )
             TextButton(onClick = onDismiss, enabled = !isCreating) {
                 Text(stringResource(Res.string.button_cancel))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun EventTypePicker(
+    type: CalendarEventType,
+    enabled: Boolean,
+    onTypeChange: (CalendarEventType) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { if (enabled) expanded = it },
+    ) {
+        OutlinedTextField(
+            value = calendarEventTypeLabel(type),
+            onValueChange = {},
+            readOnly = true,
+            enabled = enabled,
+            label = { Text(stringResource(Res.string.event_type_label)) },
+            leadingIcon = { Icon(type.icon(), contentDescription = null) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            shape = MaterialTheme.shapes.medium,
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = MaterialTheme.colorScheme.surface,
+        ) {
+            CalendarEventType.entries.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(calendarEventTypeLabel(option)) },
+                    leadingIcon = { Icon(option.icon(), contentDescription = null) },
+                    enabled = enabled,
+                    onClick = {
+                        onTypeChange(option)
+                        expanded = false
+                    },
+                )
             }
         }
     }

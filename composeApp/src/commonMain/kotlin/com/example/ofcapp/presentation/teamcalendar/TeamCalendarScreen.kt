@@ -28,12 +28,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsParamKey
@@ -76,7 +75,8 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     TrackScreenView(AnalyticsScreen.TEAM_CALENDAR)
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
-    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val currentDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    val today = remember(currentDate) { currentDate }
 
     LaunchedEffect(state.errorMessage) {
         val message = state.errorMessage ?: return@LaunchedEffect
@@ -132,18 +132,14 @@ internal fun TeamCalendarScreenContent(
     onMonthNavigated: (Boolean) -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
 ) {
-    val spacing = DimensionsImplementation.spacing
     val bottomInset = LocalFloatingBottomBarInset.current
-    val (pendingEvents, answeredEvents) = remember(state.allEvents, state.currentUserId) {
-        prioritizePendingCalendarEvents(state.allEvents, state.currentUserId)
-            .partition { it.responseFor(state.currentUserId) == CalendarResponse.PENDING }
-    }
-    var detailsEventId by remember { mutableStateOf<String?>(null) }
-
-    fun respond(event: TeamCalendarScreenEvent) {
-        listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
-        detailsEventId = null
-        onEvent(event)
+    val detailsEventId = remember { mutableStateOf<String?>(null) }
+    val respond = remember(listState, onEvent) {
+        { event: TeamCalendarScreenEvent ->
+            listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+            detailsEventId.value = null
+            onEvent(event)
+        }
     }
 
     Scaffold(
@@ -163,90 +159,23 @@ internal fun TeamCalendarScreenContent(
             }
         },
     ) { padding ->
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                bottom = maxOf(bottomInset, padding.calculateBottomPadding()) + 96.dp,
-            ),
-            verticalArrangement = Arrangement.spacedBy(spacing.spacingS),
-        ) {
-            if (state.isLoading) {
-                item(key = "loading") {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(32.dp),
-                        horizontalArrangement = Arrangement.Center,
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-            }
-            if (state.loadErrorMessage != null) {
-                item(key = "error") {
-                    AppCard {
-                        Column(modifier = Modifier.padding(spacing.spacingS)) {
-                            AppStateHeader(
-                                title = stringResource(Res.string.calendar_load_error),
-                                description = state.loadErrorMessage,
-                                icon = Icons.Outlined.CloudOff,
-                                compact = true,
-                            )
-                            TextButton(
-                                onClick = { onEvent(TeamCalendarScreenEvent.Refresh) },
-                                modifier = Modifier.align(Alignment.CenterHorizontally),
-                            ) {
-                                Text(stringResource(Res.string.common_retry))
-                            }
-                        }
-                    }
-                }
-            } else if (!state.isLoading && state.allEvents.isEmpty()) {
-                item(key = "empty") {
-                    AppStateHeader(
-                        title = stringResource(Res.string.calendar_empty_title),
-                        description = stringResource(Res.string.calendar_empty_description),
-                        icon = Icons.Outlined.CalendarMonth,
-                    )
-                }
-            }
-            listOf(false to pendingEvents, true to answeredEvents).forEach { (answered, events) ->
-                if (events.isNotEmpty()) {
-                    item(key = if (answered) "answered-header" else "pending-header") {
-                        Text(
-                            text = stringResource(if (answered) Res.string.calendar_answered_title else Res.string.calendar_pending_title),
-                            modifier = Modifier.animateItem().padding(top = spacing.spacingXS, bottom = 4.dp),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                items(events, key = { "event-${it.id}" }) { event ->
-                    TeamCalendarEventItem(
-                        event = event,
-                        currentUserId = state.currentUserId,
-                        modifier = Modifier.animateItem(
-                            fadeInSpec = null,
-                            fadeOutSpec = null,
-                            placementSpec = tween(400),
-                        ),
-                        isResponding = event.id in state.pendingReactionIds,
-                        onAgree = { respond(TeamCalendarScreenEvent.ToggleLike(event.id)) },
-                        onDecline = { respond(TeamCalendarScreenEvent.ToggleDislike(event.id)) },
-                        onShowParticipants = { onEvent(TeamCalendarScreenEvent.ShowParticipants(event.id)) },
-                        onOpenDetails = { detailsEventId = event.id },
-                        onDelete = if (state.isCurrentUserHost) {
-                            { onEvent(TeamCalendarScreenEvent.DeleteEvent(event.id)) }
-                        } else {
-                            null
-                        },
-                    )
-                }
-            }
-        }
+        TeamCalendarEventList(
+            events = state.allEvents,
+            currentUserId = state.currentUserId,
+            isHost = state.isCurrentUserHost,
+            isLoading = state.isLoading,
+            loadErrorMessage = state.loadErrorMessage,
+            pendingReactionIds = state.pendingReactionIds,
+            listState = listState,
+            bottomPadding = maxOf(bottomInset, padding.calculateBottomPadding()) + 96.dp,
+            onEvent = onEvent,
+            onRespond = respond,
+            onOpenDetails = { detailsEventId.value = it },
+        )
     }
-    val detailsEvent = state.allEvents.firstOrNull { it.id == detailsEventId }
+    val detailsEvent = detailsEventId.value?.let { id -> state.allEvents.firstOrNull { it.id == id } }
     if (detailsEvent != null) {
-        BottomSheet(onDismissRequest = { detailsEventId = null }) {
+        BottomSheet(onDismissRequest = { detailsEventId.value = null }) {
             TeamCalendarEventCard(
                 event = detailsEvent,
                 currentUserId = state.currentUserId,
@@ -254,12 +183,12 @@ internal fun TeamCalendarScreenContent(
                 onAgree = { respond(TeamCalendarScreenEvent.ToggleLike(detailsEvent.id)) },
                 onDecline = { respond(TeamCalendarScreenEvent.ToggleDislike(detailsEvent.id)) },
                 onShowParticipants = {
-                    detailsEventId = null
+                    detailsEventId.value = null
                     onEvent(TeamCalendarScreenEvent.ShowParticipants(detailsEvent.id))
                 },
                 onDelete = if (state.isCurrentUserHost) {
                     {
-                        detailsEventId = null
+                        detailsEventId.value = null
                         onEvent(TeamCalendarScreenEvent.DeleteEvent(detailsEvent.id))
                     }
                 } else {
@@ -287,6 +216,98 @@ internal fun TeamCalendarScreenContent(
 }
 
 @Composable
+private fun TeamCalendarEventList(
+    events: List<CalendarEventUiModel>,
+    currentUserId: String?,
+    isHost: Boolean,
+    isLoading: Boolean,
+    loadErrorMessage: String?,
+    pendingReactionIds: Set<String>,
+    listState: LazyListState,
+    bottomPadding: Dp,
+    onEvent: (TeamCalendarScreenEvent) -> Unit,
+    onRespond: (TeamCalendarScreenEvent) -> Unit,
+    onOpenDetails: (String) -> Unit,
+) {
+    val spacing = DimensionsImplementation.spacing
+    val (pendingEvents, answeredEvents) = remember(events, currentUserId) {
+        prioritizePendingCalendarEvents(events, currentUserId)
+            .partition { it.responseFor(currentUserId) == CalendarResponse.PENDING }
+    }
+    LazyColumn(
+        state = listState,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = bottomPadding),
+        verticalArrangement = Arrangement.spacedBy(spacing.spacingS),
+    ) {
+        if (isLoading) {
+            item(key = "loading") {
+                Row(modifier = Modifier.fillMaxWidth().padding(32.dp), horizontalArrangement = Arrangement.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+        }
+        if (loadErrorMessage != null) {
+            item(key = "error") {
+                AppCard {
+                    Column(modifier = Modifier.padding(spacing.spacingS)) {
+                        AppStateHeader(
+                            title = stringResource(Res.string.calendar_load_error),
+                            description = loadErrorMessage,
+                            icon = Icons.Outlined.CloudOff,
+                            compact = true,
+                        )
+                        TextButton(
+                            onClick = { onEvent(TeamCalendarScreenEvent.Refresh) },
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                        ) {
+                            Text(stringResource(Res.string.common_retry))
+                        }
+                    }
+                }
+            }
+        } else if (!isLoading && events.isEmpty()) {
+            item(key = "empty") {
+                AppStateHeader(
+                    title = stringResource(Res.string.calendar_empty_title),
+                    description = stringResource(Res.string.calendar_empty_description),
+                    icon = Icons.Outlined.CalendarMonth,
+                )
+            }
+        }
+        listOf(false to pendingEvents, true to answeredEvents).forEach { (answered, sectionEvents) ->
+            if (sectionEvents.isNotEmpty()) {
+                item(key = if (answered) "answered-header" else "pending-header") {
+                    Text(
+                        text = stringResource(if (answered) Res.string.calendar_answered_title else Res.string.calendar_pending_title),
+                        modifier = Modifier.animateItem().padding(top = spacing.spacingXS, bottom = 4.dp),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            items(sectionEvents, key = { "event-${it.id}" }) { event ->
+                TeamCalendarEventItem(
+                    event = event,
+                    currentUserId = currentUserId,
+                    modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = tween(400)),
+                    isResponding = event.id in pendingReactionIds,
+                    onAgree = { onRespond(TeamCalendarScreenEvent.ToggleLike(event.id)) },
+                    onDecline = { onRespond(TeamCalendarScreenEvent.ToggleDislike(event.id)) },
+                    onShowParticipants = { onEvent(TeamCalendarScreenEvent.ShowParticipants(event.id)) },
+                    onOpenDetails = { onOpenDetails(event.id) },
+                    onDelete = if (isHost) {
+                        { onEvent(TeamCalendarScreenEvent.DeleteEvent(event.id)) }
+                    } else {
+                        null
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun TeamCalendarDialogs(
     state: TeamCalendarScreenViewState,
     onEvent: (TeamCalendarScreenEvent) -> Unit,
@@ -311,7 +332,7 @@ private fun TeamCalendarDialogs(
             },
         )
     }
-    val participantsEvent = state.allEvents.firstOrNull { it.id == state.participantsEventId }
+    val participantsEvent = state.participantsEventId?.let { id -> state.allEvents.firstOrNull { it.id == id } }
     if (participantsEvent != null) {
         TeamCalendarParticipantsDialog(
             event = participantsEvent,

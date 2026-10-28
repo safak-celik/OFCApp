@@ -91,7 +91,18 @@ class TeamCalendarScreenViewModel(
             observeTeamCalendarEventsUseCase().collect { result ->
                 result.onSuccess { events ->
                     updateState {
-                        copy(allEvents = sortCalendarEvents(events.map { it.toUiModel() }), isLoading = false, loadErrorMessage = null)
+                        val previousEvents = allEvents.associateBy { it.id }
+                        val updatedEvents = sortCalendarEvents(
+                            events.map { event ->
+                                val updated = event.toUiModel()
+                                previousEvents[event.id]?.takeIf { it == updated } ?: updated
+                            },
+                        )
+                        copy(
+                            allEvents = if (updatedEvents == allEvents) allEvents else updatedEvents,
+                            isLoading = false,
+                            loadErrorMessage = null,
+                        )
                     }
                 }.onFailure { error ->
                     val message = error.message ?: getString(Res.string.calendar_load_error)

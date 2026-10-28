@@ -31,6 +31,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -390,17 +391,15 @@ private fun MainTabs(
     var dismissedPotdId by rememberSaveable { mutableStateOf<String?>(null) }
 
     val currentUserId = loginState.selectedPlayer
-    val allTeamEvents = teamCalendarViewModel.state.allEvents
+    val allTeamEvents by remember(teamCalendarViewModel) { derivedStateOf { teamCalendarViewModel.state.allEvents } }
     var dismissedCalendarEventIds by remember(currentUserId, loginState.selectedClubKey) { mutableStateOf(emptySet<String>()) }
-    val calendarNow by produceState(Clock.System.now(), allTeamEvents) {
+    val pendingCalendarIds by produceState(emptySet<String>(), allTeamEvents, currentUserId) {
         while (true) {
-            value = Clock.System.now()
-            if (allTeamEvents.isEmpty()) break
-            delay(60_000L - value.toEpochMilliseconds() % 60_000L)
+            val now = Clock.System.now()
+            value = pendingCalendarEventIds(allTeamEvents, currentUserId, now.toLocalDateTime(TimeZone.currentSystemDefault()))
+            if (value.isEmpty()) break
+            delay(60_000L - now.toEpochMilliseconds() % 60_000L)
         }
-    }
-    val pendingCalendarIds = remember(allTeamEvents, currentUserId, calendarNow) {
-        pendingCalendarEventIds(allTeamEvents, currentUserId, calendarNow.toLocalDateTime(TimeZone.currentSystemDefault()))
     }
     val hasPendingAvailabilityVote = pendingCalendarIds.isNotEmpty()
 

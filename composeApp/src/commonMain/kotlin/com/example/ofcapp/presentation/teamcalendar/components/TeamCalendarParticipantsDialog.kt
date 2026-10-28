@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.paneTitle
@@ -33,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventParticipantUiModel
+import com.example.ofcapp.presentation.teamcalendar.CalendarEventType
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
 import com.example.ofcapp.utils.preview.AppPreview
@@ -74,7 +76,13 @@ internal fun TeamCalendarParticipantsContent(
             tonalElevation = 6.dp,
         ) {
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ParticipantsHeader(event = event, title = title, onDismiss = onDismiss)
+                ParticipantsHeader(
+                    type = event.type,
+                    dateLabel = calendarDateLabel(event.date),
+                    timeLabel = stringResource(Res.string.calendar_time, event.time.toString()),
+                    title = title,
+                    onDismiss = onDismiss,
+                )
                 Column(
                     modifier = Modifier.weight(1f, fill = false).verticalScroll(scrollState)
                         .padding(horizontal = 4.dp, vertical = 4.dp),
@@ -98,7 +106,9 @@ internal fun TeamCalendarParticipantsContent(
 
 @Composable
 private fun ParticipantsHeader(
-    event: CalendarEventUiModel,
+    type: CalendarEventType,
+    dateLabel: String,
+    timeLabel: String,
     title: String,
     onDismiss: () -> Unit,
 ) {
@@ -121,11 +131,11 @@ private fun ParticipantsHeader(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                Icon(event.type.icon(), contentDescription = null, modifier = Modifier.size(24.dp))
-                Text(calendarEventTypeLabel(event.type), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Icon(type.icon(), contentDescription = null, modifier = Modifier.size(24.dp))
+                Text(calendarEventTypeLabel(type), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             }
             Text(
-                "${calendarDateLabel(event.date)} · ${stringResource(Res.string.calendar_time, event.time.toString())}",
+                "$dateLabel · $timeLabel",
                 style = MaterialTheme.typography.bodySmall,
             )
         }
@@ -163,31 +173,46 @@ private fun ParticipantsSection(
             }
         } else {
             participants.forEach { participant ->
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(36.dp),
-                            shape = CircleShape,
-                            color = if (accepted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
-                            contentColor = if (accepted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Outlined.Person, contentDescription = null, modifier = Modifier.size(20.dp))
-                            }
-                        }
-                        Text(participant.userName, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                        Icon(statusIcon, contentDescription = null, tint = statusColor, modifier = Modifier.size(18.dp))
-                    }
+                key(participant.userId) {
+                    ParticipantRow(name = participant.userName, accepted = accepted)
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ParticipantRow(
+    name: String,
+    accepted: Boolean,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Surface(
+                modifier = Modifier.size(36.dp),
+                shape = CircleShape,
+                color = if (accepted) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
+                contentColor = if (accepted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer,
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Person, contentDescription = null, modifier = Modifier.size(20.dp))
+                }
+            }
+            Text(name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Icon(
+                if (accepted) Icons.Rounded.Check else Icons.Rounded.Close,
+                contentDescription = null,
+                tint = if (accepted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(18.dp),
+            )
         }
     }
 }

@@ -61,7 +61,7 @@ internal fun TeamEventDatePicker(
     var month by remember(today) {
         mutableStateOf(selectedDate?.let { LocalDate(it.year, it.month, 1) } ?: minMonth)
     }
-    val cells = remember(month) { calendarMonthCells(month) }
+    val weeks = remember(month) { calendarMonthCells(month).chunked(7) }
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -101,48 +101,65 @@ internal fun TeamEventDatePicker(
                     )
                 }
             }
-            cells.chunked(7).forEach { week ->
+            weeks.forEach { week ->
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     week.forEach { date ->
                         if (date == null) {
                             Box(modifier = Modifier.weight(1f).heightIn(min = 48.dp))
                         } else {
-                            val selected = date == selectedDate
-                            val selectable = enabled && date in today..maxDate
-                            val label = calendarDateLabel(date)
-                            Box(
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                    .clip(MaterialTheme.shapes.small)
-                                    .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
-                                    .border(
-                                        1.dp,
-                                        if (date == today && !selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                        MaterialTheme.shapes.small,
-                                    )
-                                    .semantics { contentDescription = label }
-                                    .selectable(
-                                        selected = selected,
-                                        enabled = selectable,
-                                        role = Role.RadioButton,
-                                        onClick = { onDateSelected(date) },
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    date.day.toString(),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = when {
-                                        selected -> MaterialTheme.colorScheme.onPrimary
-                                        !selectable -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
-                                        else -> MaterialTheme.colorScheme.onSurface
-                                    },
-                                )
-                            }
+                            CalendarDay(
+                                date = date,
+                                selected = date == selectedDate,
+                                isToday = date == today,
+                                enabled = enabled && date in today..maxDate,
+                                onDateSelected = onDateSelected,
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun CalendarDay(
+    date: LocalDate,
+    selected: Boolean,
+    isToday: Boolean,
+    enabled: Boolean,
+    onDateSelected: (LocalDate) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val label = calendarDateLabel(date)
+    Box(
+        modifier = modifier.heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.small)
+            .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent)
+            .border(
+                1.dp,
+                if (isToday && !selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                MaterialTheme.shapes.small,
+            )
+            .semantics { contentDescription = label }
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = { onDateSelected(date) },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            date.day.toString(),
+            style = MaterialTheme.typography.bodyMedium,
+            color = when {
+                selected -> MaterialTheme.colorScheme.onPrimary
+                !enabled -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                else -> MaterialTheme.colorScheme.onSurface
+            },
+        )
     }
 }
 

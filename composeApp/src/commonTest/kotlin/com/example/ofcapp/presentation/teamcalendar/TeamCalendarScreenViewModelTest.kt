@@ -33,6 +33,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 
@@ -172,6 +173,25 @@ class TeamCalendarScreenViewModelTest {
         advanceUntilIdle()
         assertNull(viewModel.state.loadErrorMessage)
         assertTrue(viewModel.state.allEvents.isEmpty())
+    }
+
+    @Test
+    fun liveUpdatesRetainUnchangedEventInstancesAndIgnoreMetadataOnlyChanges() = runTest {
+        val first = domainEvent("first")
+        val second = domainEvent("second", hour = 21)
+        repository.events.value = Result.success(listOf(first, second))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        val initialEvents = viewModel.state.allEvents
+
+        repository.events.value = Result.success(listOf(first.copy(createdAtMs = 1), second))
+        advanceUntilIdle()
+        assertSame(initialEvents, viewModel.state.allEvents)
+
+        repository.events.value = Result.success(listOf(first.copy(likes = listOf("Sam")), second.copy(createdAtMs = 2)))
+        advanceUntilIdle()
+        assertSame(initialEvents[1], viewModel.state.allEvents[1])
+        assertEquals(listOf("Sam"), viewModel.state.allEvents[0].likes.map { it.userId })
     }
 
     @Test
