@@ -21,8 +21,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsFilter
 import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.AnalyticsSource
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.analytics.trackClubFilter
+import com.example.ofcapp.analytics.trackMatchDetails
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.presentation.clubstats.ClubStatsContent
@@ -63,9 +67,27 @@ fun ClubDetailsScreen(
             }
         }
     }
-    TrackScreenView(AnalyticsScreen.SEARCH_TEAM)
+    TrackScreenView(AnalyticsScreen.CLUB_DETAILS)
 
-    ClubDetailsScreenContent(viewModel.club, state, viewModel::onEvent, onOpponentSelected, snackbarHostState)
+    ClubDetailsScreenContent(
+        viewModel.club,
+        state,
+        onEvent = {
+            when (it) {
+                is ClubDetailsEvent.ChangeMatchType -> if (it.type != state.selectedMatchType) {
+                    trackClubFilter(AnalyticsSource.CLUB_DETAILS, AnalyticsFilter.MATCH_TYPE, it.type)
+                }
+                is ClubDetailsEvent.ChangeFilter -> if (it.filter != state.selectedFilter) {
+                    trackClubFilter(AnalyticsSource.CLUB_DETAILS, AnalyticsFilter.TOP_PERFORMER, it.filter)
+                }
+                else -> Unit
+            }
+            viewModel.onEvent(it)
+        },
+        onOpponentSelected = onOpponentSelected,
+        snackbarHostState = snackbarHostState,
+        onMatchDetailsOpened = { trackMatchDetails(AnalyticsSource.CLUB_DETAILS) },
+    )
 }
 
 @Composable
@@ -75,6 +97,7 @@ internal fun ClubDetailsScreenContent(
     onEvent: (ClubDetailsEvent) -> Unit,
     onOpponentSelected: (ClubDefinition) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onMatchDetailsOpened: () -> Unit = {},
 ) {
     val bottomInset = LocalFloatingBottomBarInset.current
     val unavailableMessage = stringResource(Res.string.club_stats_unavailable_title)
@@ -103,6 +126,7 @@ internal fun ClubDetailsScreenContent(
                         onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
                         onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
                         onOpponentSelected = onOpponentSelected,
+                        onMatchDetailsOpened = onMatchDetailsOpened,
                     )
                     state.publicLineup?.let { lineup ->
                         Text(

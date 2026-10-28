@@ -1,6 +1,8 @@
 package com.example.ofcapp.firebase
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.PotdAnalyticsEvent
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.domain.model.VotingEndOption
@@ -358,6 +360,11 @@ class PotdViewModel(
     ) {
         result
             .onSuccess { value ->
+                when (action) {
+                    PotdAction.START_POTD -> AnalyticsManager.logEvent(PotdAnalyticsEvent.ROUND_STARTED)
+                    PotdAction.SUBMIT_VOTE -> AnalyticsManager.logEvent(PotdAnalyticsEvent.VOTE_SUCCEEDED)
+                    else -> Unit
+                }
                 onSuccess(value)
                 updateState {
                     copy(

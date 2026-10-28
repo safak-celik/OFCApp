@@ -1,6 +1,8 @@
 package com.example.ofcapp.firebase
 
 import androidx.lifecycle.ViewModelStore
+import com.example.ofcapp.analytics.AnalyticsRecorder
+import com.example.ofcapp.analytics.PotdAnalyticsEvent
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
@@ -139,8 +141,66 @@ class PotdVotingEndOptionTest {
         assertEquals(listOf("Alex", "Sam"), expectedPlayers)
     }
 
+    @Test
+    fun analyticsTracksConfirmedStartAndVoteNotFailuresOrRemoteSessions() = runTest {
+        val recorder = AnalyticsRecorder()
+        try {
+            val repository = FakePotdRepository()
+            val loginRepository = object : LoginRepository {
+                override suspend fun restoreSession(): Result<LoginSession?> = Result.success(LoginSession("Alex", true, club.key))
+                override suspend fun login(
+                    playerName: String,
+                    password: String,
+                ): Result<LoginSession> = error("Unexpected login")
+                override suspend fun logout(): Result<Unit> = error("Unexpected logout")
+            }
+            val viewModel = PotdViewModel(
+                RestoreSessionUseCase(loginRepository),
+                StartPotdAsHostUseCase(repository),
+                SubmitPotdVoteUseCase(repository),
+                ObservePotdStateUseCase(repository),
+                EndPotdAsHostUseCase(repository),
+                HasUserVotedPotdUseCase(repository),
+                IsCurrentUserHostPotdUseCase(repository),
+            ).also { viewModels.put("potd-analytics", it) }
+            advanceUntilIdle()
+            repository.session.value = Result.success(PotdSession(true, 0L, "remote", listOf("Alex", "Sam")))
+            advanceUntilIdle()
+            assertTrue(recorder.events.isEmpty())
+            viewModel.onEvent(PotdEvent.SelectAllParticipants)
+            repository.startResult = Result.failure(IllegalStateException("private error"))
+            viewModel.onEvent(PotdEvent.StartPotdAsHost)
+            advanceUntilIdle()
+            assertTrue(recorder.events.isEmpty())
+            repository.startResult = Result.success(0L)
+            viewModel.onEvent(PotdEvent.StartPotdAsHost)
+            advanceUntilIdle()
+            assertEquals(listOf(PotdAnalyticsEvent.ROUND_STARTED.value), recorder.events.map { it.first })
+            viewModel.onEvent(PotdEvent.ConsumeActionState)
+            viewModel.onEvent(PotdEvent.SelectCandidate("Sam"))
+            viewModel.onEvent(PotdEvent.SubmitVote)
+            advanceUntilIdle()
+            assertEquals(1, recorder.events.size)
+            repository.voteResult = Result.success(Unit)
+            viewModel.onEvent(PotdEvent.SubmitVote)
+            advanceUntilIdle()
+            assertEquals(listOf(PotdAnalyticsEvent.ROUND_STARTED.value, PotdAnalyticsEvent.VOTE_SUCCEEDED.value), recorder.events.map { it.first })
+            viewModel.onEvent(PotdEvent.ConsumeActionState)
+            viewModel.onEvent(PotdEvent.SubmitVote)
+            advanceUntilIdle()
+            repository.session.value = Result.success(PotdSession(false, 0L, "remote", listOf("Alex", "Sam")))
+            advanceUntilIdle()
+            assertEquals(2, recorder.events.size)
+            assertTrue(recorder.events.all { it.second == null })
+        } finally {
+            recorder.restore()
+        }
+    }
+
     private class FakePotdRepository : PotdRepository {
         val startDurations = mutableListOf<Long>()
+        var startResult: Result<Long>? = null
+        var voteResult: Result<Unit> = Result.failure(IllegalStateException("Vote rejected"))
         val session = MutableStateFlow(Result.success(PotdSession(false, 0L, "", emptyList())))
 
         override fun observePotdState() = session
@@ -150,9 +210,9 @@ class PotdVotingEndOptionTest {
             selectedParticipants: List<String>,
         ): Result<Long> {
             startDurations += durationMs
-            return Result.success(durationMs)
+            return startResult ?: Result.success(durationMs)
         }
-        override suspend fun submitVote(selectedPlayerName: String): Result<Unit> = error("Unexpected vote")
+        override suspend fun submitVote(selectedPlayerName: String): Result<Unit> = voteResult
         override suspend fun endPotdAsHost(): Result<Unit> = error("Unexpected end")
         override suspend fun hasUserVoted(): Result<Boolean> = Result.success(false)
         override suspend fun loadCurrentWinner(): Result<PotdWinner?> = error("Unexpected winner")

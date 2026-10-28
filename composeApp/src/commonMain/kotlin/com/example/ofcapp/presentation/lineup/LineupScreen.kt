@@ -73,6 +73,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
@@ -107,7 +109,17 @@ fun LineupScreen(
     modifier: Modifier = Modifier,
     onReadOnlyPlayerClick: (LineupPlayer) -> Unit = {},
 ) {
-    LineupScreenContent(state, onEvent, rememberLineupImageSharer(), modifier, onReadOnlyPlayerClick)
+    val shareImage = rememberLineupImageSharer()
+    LineupScreenContent(
+        state,
+        onEvent,
+        shareImage = {
+            AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_SHARE_INVOKED)
+            shareImage(it)
+        },
+        modifier = modifier,
+        onReadOnlyPlayerClick = onReadOnlyPlayerClick,
+    )
 }
 
 @Composable

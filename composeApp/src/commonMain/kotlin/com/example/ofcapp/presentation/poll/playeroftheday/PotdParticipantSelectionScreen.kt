@@ -23,6 +23,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.FilterButton
@@ -55,6 +57,7 @@ fun PotdParticipantSelectionScreen(
     onPotdStarted: () -> Unit,
     viewModel: PotdViewModel,
 ) {
+    TrackScreenView(AnalyticsScreen.POTD_PARTICIPANTS)
     val state = viewModel.state
 
     LaunchedEffect(viewModel) {

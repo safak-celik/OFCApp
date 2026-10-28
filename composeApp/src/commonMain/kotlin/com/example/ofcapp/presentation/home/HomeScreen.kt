@@ -39,13 +39,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ofcapp.analytics.AnalyticsInvitation
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsParamKey
 import com.example.ofcapp.analytics.AnalyticsParamValue
 import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.AnalyticsSource
+import com.example.ofcapp.analytics.BannerAnalyticsEvent
 import com.example.ofcapp.analytics.PollAnalyticsEvent
 import com.example.ofcapp.analytics.PotdAnalyticsEvent
+import com.example.ofcapp.analytics.TrackInvitationVisibility
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.analytics.trackInvitation
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -90,10 +95,16 @@ fun HomeScreen(
     onDismissCalendarInvitation: () -> Unit,
 ) {
     TrackScreenView(AnalyticsScreen.HOME)
-
     val pollState = pollViewModel.state
     val potdState = potdViewModel.state
     val state = viewModel.state
+    val isLoadingWithoutContent = state.isLoading && state.chartEntries.isEmpty() && state.playerStats == null
+    TrackInvitationVisibility(
+        pendingCalendarEventCount > 0 && !isLoadingWithoutContent,
+        AnalyticsInvitation.CALENDAR,
+        AnalyticsSource.HOME,
+        pendingCalendarEventCount,
+    )
 
     LaunchedEffect(pollState.currentPollId, pollState.votingStatus.isVotingActive) {
         pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
@@ -110,8 +121,14 @@ fun HomeScreen(
         pollState = pollState,
         potdState = potdState,
         pendingCalendarEventCount = pendingCalendarEventCount,
-        onCalendarClick = onNavigateToTeamCalendar,
-        onDismissCalendarInvitation = onDismissCalendarInvitation,
+        onCalendarClick = {
+            trackInvitation(BannerAnalyticsEvent.JOIN_CLICKED, AnalyticsInvitation.CALENDAR, AnalyticsSource.HOME, pendingCalendarEventCount)
+            onNavigateToTeamCalendar()
+        },
+        onDismissCalendarInvitation = {
+            trackInvitation(BannerAnalyticsEvent.DISMISSED, AnalyticsInvitation.CALENDAR, AnalyticsSource.HOME, pendingCalendarEventCount)
+            onDismissCalendarInvitation()
+        },
         onPollClick = {
             val pollEvent =
                 if (state.isHostUser && !pollState.votingStatus.isVotingActive) {

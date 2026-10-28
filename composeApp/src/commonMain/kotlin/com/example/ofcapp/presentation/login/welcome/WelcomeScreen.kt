@@ -12,6 +12,10 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.AuthAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
@@ -27,6 +31,24 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun WelcomeScreen(
+    onRegisterTeamClick: () -> Unit,
+    onExistingTeamClick: () -> Unit,
+) {
+    TrackScreenView(AnalyticsScreen.WELCOME)
+    WelcomeScreenContent(
+        onRegisterTeamClick = {
+            AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_TEAM_CLICKED)
+            onRegisterTeamClick()
+        },
+        onExistingTeamClick = {
+            AnalyticsManager.logEvent(AuthAnalyticsEvent.EXISTING_TEAM_CLICKED)
+            onExistingTeamClick()
+        },
+    )
+}
+
+@Composable
+private fun WelcomeScreenContent(
     onRegisterTeamClick: () -> Unit,
     onExistingTeamClick: () -> Unit,
 ) {
@@ -66,7 +88,7 @@ fun WelcomeScreen(
 @Composable
 private fun WelcomeScreenPreview() {
     AppPreview {
-        WelcomeScreen(
+        WelcomeScreenContent(
             onRegisterTeamClick = {},
             onExistingTeamClick = {},
         )

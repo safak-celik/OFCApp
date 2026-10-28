@@ -30,7 +30,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
@@ -59,7 +61,14 @@ fun FeedbackScreen(
 ) {
     TrackScreenView(AnalyticsScreen.FEEDBACK)
 
-    FeedbackScreenContent(viewModel.state, viewModel::onEvent, modifier)
+    FeedbackScreenContent(
+        viewModel.state,
+        onEvent = {
+            if (it == FeedbackScreenEvent.SubmitFeedback) AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_SUBMIT_CLICKED)
+            viewModel.onEvent(it)
+        },
+        modifier = modifier,
+    )
 }
 
 @Composable

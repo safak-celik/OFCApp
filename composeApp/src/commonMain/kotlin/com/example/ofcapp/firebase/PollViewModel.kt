@@ -2,6 +2,8 @@ package com.example.ofcapp.firebase
 
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.PollAnalyticsEvent
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
@@ -447,6 +449,7 @@ class PollViewModel(
     ) {
         result
             .onSuccess { value ->
+                if (action == PollAction.START_POLL) AnalyticsManager.logEvent(PollAnalyticsEvent.ROUND_STARTED)
                 onSuccess(value)
                 updateState {
                     copy(

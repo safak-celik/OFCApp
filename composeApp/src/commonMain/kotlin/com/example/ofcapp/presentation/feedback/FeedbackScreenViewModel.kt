@@ -1,6 +1,8 @@
 package com.example.ofcapp.presentation.feedback
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.domain.model.feedback.AppFeedbackInput
 import com.example.ofcapp.domain.usecase.feedback.SubmitAppFeedbackUseCase
@@ -84,6 +86,7 @@ class FeedbackScreenViewModel(
 
             result
                 .onSuccess {
+                    AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_SUCCEEDED)
                     settings.putBoolean(KEY_FEEDBACK_SUBMITTED, true)
                     updateState {
                         copy(

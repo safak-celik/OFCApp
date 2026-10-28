@@ -132,6 +132,53 @@ composables: previews render those directly, without starting Koin, Firebase, ne
 local persistence. `ThemePalettePreview` compares all five color modes together in the preview
 panel. Keep analytics and data-loading effects in the runtime screen wrappers.
 
+### Analytics
+
+`analytics/AnalyticsSchema.kt` is the event/screen contract; new events implement
+`AnalyticsEventName`. Parameter keys and bounded sources, invitation kinds and filter
+categories are defined centrally. Existing event names remain unchanged.
+
+- Screen views cover welcome/registration, actual club search, club details, participant
+  selection, POTD voting, the poll waiting screen and What's New, alongside existing screens.
+  **Attribution change:** older clients incorrectly reported club details as
+  `search_team_screen`. Updated clients use `club_details_screen`; `search_team_screen`
+  now means the actual search screen. Historical data is not rewritten.
+- Registration tracks entry choices, submit, confirmed server success and support-mail
+  invocation. Poll/POTD round-start success is distinct from the existing Home start CTA.
+  POTD voting tracks submit and confirmed success. Waiting-screen finish/results actions
+  are manual clicks only; automatic navigation or round completion does not generate them.
+- Club search tracks executed requests after the 400 ms debounce (including explicit
+  retries), not keystrokes or canceled debounce jobs. Selection sources distinguish
+  `search`, `favorites` and `history`; favorite toggles carry the intended `enabled` value.
+  History clear/toggle events describe user intent, not confirmed persistence.
+- Voting invitations track shown/join/dismiss with `kind=poll|potd`, `source=navigation`.
+  Home calendar invitations use `kind=calendar`, `source=home` and a pending `count`
+  capped at 100. Impressions occur once per visibility episode, not on countdown,
+  count updates or recomposition; leaving/re-entering a screen or hiding/showing an
+  invitation starts a new episode. Existing dismissal animations are preserved.
+- Calendar answered-event detail sheets and match-stat dialogs have open events.
+  Match dialogs and meaningful filter changes distinguish `own_club` from `club_details`;
+  filter values come from the existing fixed match-type/top-performer enums.
+- Embedded lineups do not emit fake screen views. Editing/save clicks, confirmed saves,
+  confirmed visibility changes and native share invocation are tracked. Share invocation
+  does **not** mean successful delivery. Feedback tracks submit and confirmed success,
+  never its content. What's New tracks its screen and final dismissal/completion.
+  Summary-detail navigation relies on the existing destination screen view, not a
+  redundant click event.
+
+All dispatch passes through `AnalyticsManager`'s existing consent gate. Enabling consent
+while a screen is mounted records that current screen once; it never replays previous
+actions or banner impressions. Revocation blocks subsequent events immediately when the
+app's consent state reaches the manager. SDK consent/automatic-collection configuration
+is unchanged. Confirmed-success events are emitted at the local operation's successful
+completion, not from observed Firestore changes, restored state or screen recomposition.
+
+Payloads contain no player names, user-entered club names, passwords, roster, search
+queries, feedback text, raw errors, document IDs or dynamic routes. UI previews use
+content-only composables without analytics. Regression tests cover the consent gate,
+screen re-entry/recomposition, banner episodes, schema/payload bounds, debounce and
+confirmed registration/voting/feedback success versus failure/restoration.
+
 ---
 
 ## 🔄 Firestore Daten-Migration (Otis Pro Clubs)

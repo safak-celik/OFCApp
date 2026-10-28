@@ -17,6 +17,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.PotdAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -40,6 +44,7 @@ fun PotdVoteScreen(
     onNavigateToSummaryScreen: () -> Unit,
     viewModel: PotdViewModel,
 ) {
+    TrackScreenView(AnalyticsScreen.POTD_VOTE)
     val state = viewModel.state
 
     LaunchedEffect(state.actionState) {
@@ -80,7 +85,10 @@ fun PotdVoteScreen(
         }
     }
 
-    PotdVoteScreenContent(state, viewModel::onEvent)
+    PotdVoteScreenContent(state) {
+        if (it == PotdEvent.SubmitVote) AnalyticsManager.logEvent(PotdAnalyticsEvent.VOTE_SUBMIT_CLICKED)
+        viewModel.onEvent(it)
+    }
 }
 
 @Composable

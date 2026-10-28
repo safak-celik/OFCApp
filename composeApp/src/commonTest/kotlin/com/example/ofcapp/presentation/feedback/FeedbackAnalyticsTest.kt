@@ -1,0 +1,63 @@
+package com.example.ofcapp.presentation.feedback
+
+import androidx.lifecycle.ViewModelStore
+import com.example.ofcapp.analytics.AnalyticsRecorder
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
+import com.example.ofcapp.domain.model.feedback.AppFeedbackInput
+import com.example.ofcapp.domain.repository.FeedbackRepository
+import com.example.ofcapp.domain.usecase.feedback.SubmitAppFeedbackUseCase
+import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class FeedbackAnalyticsTest {
+    @Test
+    fun successIsOnlyLoggedForConfirmedSubmissionAndNeverForPersistedState() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val recorder = AnalyticsRecorder()
+        val store = ViewModelStore()
+        try {
+            var result: Result<Unit> = Result.failure(IllegalStateException("private error"))
+            val useCase = SubmitAppFeedbackUseCase(object : FeedbackRepository {
+                override suspend fun submitFeedback(input: AppFeedbackInput): Result<Unit> = result
+            })
+            val settings = MapSettings()
+            val viewModel = FeedbackScreenViewModel(
+                settings,
+                useCase,
+                FeedbackScreenViewState.initial().copy(
+                    designRating = 5,
+                    functionalityRating = 4,
+                    overallRating = 5,
+                    wishes = "private feedback",
+                ),
+            ).also { store.put("feedback", it) }
+            viewModel.onEvent(FeedbackScreenEvent.SubmitFeedback)
+            advanceUntilIdle()
+            assertTrue(recorder.events.isEmpty())
+            result = Result.success(Unit)
+            viewModel.onEvent(FeedbackScreenEvent.SubmitFeedback)
+            advanceUntilIdle()
+            assertEquals(listOf(FeatureAnalyticsEvent.FEEDBACK_SUCCEEDED.value), recorder.events.map { it.first })
+            assertNull(recorder.events.single().second)
+            viewModel.onEvent(FeedbackScreenEvent.ConsumeErrorMessage)
+            FeedbackScreenViewModel(settings, useCase).also { store.put("restored", it) }
+            advanceUntilIdle()
+            assertEquals(1, recorder.events.size)
+        } finally {
+            store.clear()
+            recorder.restore()
+            Dispatchers.resetMain()
+        }
+    }
+}

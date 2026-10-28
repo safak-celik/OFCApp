@@ -16,6 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.PollAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -37,7 +41,7 @@ fun PollVoteSubmittedWaitingScreen(
     onCancelVoting: () -> Unit,
     onNavigationToSummaryClick: () -> Unit,
 ) {
-    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
+    TrackScreenView(AnalyticsScreen.POLL_WAITING)
 
     LaunchedEffect(isVotingActive) {
         if (!isVotingActive) {
@@ -45,6 +49,26 @@ fun PollVoteSubmittedWaitingScreen(
         }
     }
 
+    PollVoteSubmittedWaitingScreenContent(
+        isHostUser = isHostUser,
+        onCancelVoting = {
+            AnalyticsManager.logEvent(PollAnalyticsEvent.FINISH_CLICKED)
+            onCancelVoting()
+        },
+        onNavigationToSummaryClick = {
+            AnalyticsManager.logEvent(PollAnalyticsEvent.SUMMARY_CLICKED)
+            onNavigationToSummaryClick()
+        },
+    )
+}
+
+@Composable
+private fun PollVoteSubmittedWaitingScreenContent(
+    isHostUser: Boolean,
+    onCancelVoting: () -> Unit,
+    onNavigationToSummaryClick: () -> Unit,
+) {
+    val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     Column(
         modifier =
         Modifier
@@ -66,14 +90,14 @@ fun PollVoteSubmittedWaitingScreen(
         PrimaryButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(Res.string.poll_submit_wait_view_results),
-            onClick = { onNavigationToSummaryClick() },
+            onClick = onNavigationToSummaryClick,
         )
         if (isHostUser) {
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
             SecondaryButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.poll_submit_wait_button_cancel_voting),
-                onClick = { onCancelVoting() },
+                onClick = onCancelVoting,
             )
         }
     }
@@ -83,8 +107,7 @@ fun PollVoteSubmittedWaitingScreen(
 @Composable
 fun PollVoteSubmittedWaitingHostPreview() {
     AppPreview {
-        PollVoteSubmittedWaitingScreen(
-            isVotingActive = true,
+        PollVoteSubmittedWaitingScreenContent(
             isHostUser = true,
             onCancelVoting = {},
             onNavigationToSummaryClick = {},
@@ -96,8 +119,7 @@ fun PollVoteSubmittedWaitingHostPreview() {
 @Composable
 fun PollVoteSubmittedWaitingPlayerPreview() {
     AppPreview {
-        PollVoteSubmittedWaitingScreen(
-            isVotingActive = true,
+        PollVoteSubmittedWaitingScreenContent(
             isHostUser = false,
             onCancelVoting = {},
             onNavigationToSummaryClick = {},

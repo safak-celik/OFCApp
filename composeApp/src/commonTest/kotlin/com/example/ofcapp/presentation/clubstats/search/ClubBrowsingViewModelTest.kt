@@ -1,5 +1,7 @@
 package com.example.ofcapp.presentation.clubstats.search
 
+import com.example.ofcapp.analytics.AnalyticsRecorder
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
@@ -52,25 +54,33 @@ class ClubBrowsingViewModelTest {
 
     @Test
     fun searchRequiresThreeTrimmedCharactersAndDebouncesFor400Milliseconds() = runTest {
-        val repository = FakeRepository()
-        val viewModel = ClubSearchViewModel(repository)
-        viewModel.onEvent(ClubSearchEvent.UpdateQuery("  ab "))
-        advanceUntilIdle()
-        assertTrue(repository.queries.isEmpty())
-        assertFalse(viewModel.state.isLoading)
+        val recorder = AnalyticsRecorder()
+        try {
+            val repository = FakeRepository()
+            val viewModel = ClubSearchViewModel(repository)
+            viewModel.onEvent(ClubSearchEvent.UpdateQuery("  ab "))
+            advanceUntilIdle()
+            assertTrue(repository.queries.isEmpty())
+            assertTrue(recorder.events.isEmpty())
+            assertFalse(viewModel.state.isLoading)
 
-        viewModel.onEvent(ClubSearchEvent.UpdateQuery("abc"))
-        advanceTimeBy(200)
-        viewModel.onEvent(ClubSearchEvent.UpdateQuery(" abcd "))
-        advanceTimeBy(399)
-        runCurrent()
-        assertTrue(repository.queries.isEmpty())
-        assertTrue(viewModel.state.isLoading)
-        advanceTimeBy(1)
-        runCurrent()
-        assertEquals(listOf("abcd"), repository.queries)
-        assertFalse(viewModel.state.isLoading)
-        viewModel.cancelRequests()
+            viewModel.onEvent(ClubSearchEvent.UpdateQuery("abc"))
+            advanceTimeBy(200)
+            viewModel.onEvent(ClubSearchEvent.UpdateQuery(" abcd "))
+            advanceTimeBy(399)
+            runCurrent()
+            assertTrue(repository.queries.isEmpty())
+            assertTrue(viewModel.state.isLoading)
+            advanceTimeBy(1)
+            runCurrent()
+            assertEquals(listOf("abcd"), repository.queries)
+            assertEquals(listOf(FeatureAnalyticsEvent.CLUB_SEARCH_EXECUTED.value), recorder.events.map { it.first })
+            assertNull(recorder.events.single().second)
+            assertFalse(viewModel.state.isLoading)
+            viewModel.cancelRequests()
+        } finally {
+            recorder.restore()
+        }
     }
 
     @Test

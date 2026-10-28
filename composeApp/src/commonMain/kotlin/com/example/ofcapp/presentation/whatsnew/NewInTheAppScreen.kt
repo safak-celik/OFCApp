@@ -17,6 +17,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
@@ -33,10 +37,12 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun NewInTheAppScreen(onDismiss: () -> Unit) {
+    TrackScreenView(AnalyticsScreen.WHATS_NEW)
     val viewModel: NewInTheAppViewModel = rememberKoinGet()
     NewInTheAppScreenContent(
         state = viewModel.state,
         onDismiss = {
+            AnalyticsManager.logEvent(FeatureAnalyticsEvent.WHATS_NEW_DISMISSED)
             viewModel.onEvent(NewInTheAppEvent.DismissWhatsNew)
             onDismiss()
         },

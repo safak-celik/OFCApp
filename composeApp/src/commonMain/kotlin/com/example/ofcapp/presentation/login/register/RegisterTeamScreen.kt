@@ -59,6 +59,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.AuthAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.ClubDefinition
@@ -99,6 +103,7 @@ fun RegisterTeamScreen(
     onTeamRegistered: (String) -> Unit,
     onLoginClick: () -> Unit,
 ) {
+    TrackScreenView(AnalyticsScreen.REGISTER_TEAM)
     val state = viewModel.state
     val uriHandler = LocalUriHandler.current
 
@@ -108,7 +113,20 @@ fun RegisterTeamScreen(
         }
     }
 
-    RegisterTeamScreenContent(state, viewModel::onEvent, onLoginClick, uriHandler::openUri)
+    RegisterTeamScreenContent(
+        state,
+        onEvent = {
+            if (it == RegisterTeamScreenEvent.SubmitRegistration) {
+                AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUBMIT_CLICKED)
+            }
+            viewModel.onEvent(it)
+        },
+        onLoginClick = onLoginClick,
+        onOpenUri = {
+            AnalyticsManager.logEvent(AuthAnalyticsEvent.SUPPORT_MAIL_CLICKED)
+            uriHandler.openUri(it)
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

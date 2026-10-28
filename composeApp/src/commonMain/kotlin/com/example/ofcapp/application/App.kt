@@ -46,7 +46,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
+import com.example.ofcapp.analytics.AnalyticsInvitation
 import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsSource
+import com.example.ofcapp.analytics.BannerAnalyticsEvent
+import com.example.ofcapp.analytics.TrackInvitationVisibility
+import com.example.ofcapp.analytics.trackInvitation
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
@@ -594,6 +599,11 @@ private fun MainTabs(
                             VotingInvitationType.POLL -> currentRoute == SurveyScreenRoute
                             VotingInvitationType.POTD -> currentRoute == PotdVoteRoute
                         }
+                    val analyticsKind = when (invitation.type) {
+                        VotingInvitationType.POLL -> AnalyticsInvitation.POLL
+                        VotingInvitationType.POTD -> AnalyticsInvitation.POTD
+                    }
+                    TrackInvitationVisibility(!dismissed && !alreadyVoting, analyticsKind, AnalyticsSource.NAVIGATION)
                     AnimatedVisibility(
                         visible = !dismissed && !alreadyVoting,
                         enter = slideInVertically(animationSpec = tween(350), initialOffsetY = { -it }) +
@@ -605,12 +615,14 @@ private fun MainTabs(
                             VotingInvitationBanner(
                                 invitation = invitation,
                                 onDismiss = {
+                                    trackInvitation(BannerAnalyticsEvent.DISMISSED, analyticsKind, AnalyticsSource.NAVIGATION)
                                     when (invitation.type) {
                                         VotingInvitationType.POLL -> dismissedPollId = dismissalId
                                         VotingInvitationType.POTD -> dismissedPotdId = dismissalId
                                     }
                                 },
                                 onJoin = {
+                                    trackInvitation(BannerAnalyticsEvent.JOIN_CLICKED, analyticsKind, AnalyticsSource.NAVIGATION)
                                     when (invitation.type) {
                                         VotingInvitationType.POLL -> {
                                             dismissedPollId = dismissalId

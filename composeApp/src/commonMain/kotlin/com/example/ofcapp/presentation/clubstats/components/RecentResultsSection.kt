@@ -67,6 +67,7 @@ fun RecentResultsSection(
     onOpponentSelected: (ClubDefinition) -> Unit,
     onRetry: () -> Unit,
     errorMessage: String? = null,
+    onMatchDetailsOpened: () -> Unit = {},
 ) {
     var selectedMatch by remember(results) { mutableStateOf<ClubMatchResult?>(null) }
     selectedMatch?.let { match ->
@@ -167,7 +168,10 @@ fun RecentResultsSection(
                         }
                     }
                     TextButton(
-                        onClick = { selectedMatch = match },
+                        onClick = {
+                            onMatchDetailsOpened()
+                            selectedMatch = match
+                        },
                         enabled = match.details != null,
                         modifier = Modifier.align(Alignment.End),
                     ) {

@@ -1,6 +1,9 @@
 package com.example.ofcapp.presentation.lineup
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsParamKey
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.data.repository.lineup.DomainLineupRepository
@@ -173,14 +176,17 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
 
     private fun setVisibility(isPublic: Boolean) {
         updateHostState()
-        if (!state.isHost || state.isUpdatingVisibility) {
+        if (!state.isHost || state.isUpdatingVisibility || state.isPublic == isPublic) {
             if (!state.isHost) showHostOnlyError()
             return
         }
         updateState { copy(isUpdatingVisibility = true, visibilityError = null) }
         viewModelScope.launch {
             repository.setVisibility(isPublic)
-                .onSuccess { updateState { copy(isPublic = isPublic, isUpdatingVisibility = false, visibilityError = null) } }
+                .onSuccess {
+                    AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_VISIBILITY_CHANGED, mapOf(AnalyticsParamKey.ENABLED to isPublic))
+                    updateState { copy(isPublic = isPublic, isUpdatingVisibility = false, visibilityError = null) }
+                }
                 .onFailure { error ->
                     updateState {
                         copy(
@@ -212,6 +218,7 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
             }
             repository.saveLineup(lineup)
                 .onSuccess {
+                    AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_SAVED)
                     editingSnapshot = null
                     updateState {
                         copy(

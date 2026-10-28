@@ -59,8 +59,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ofcapp.analytics.AnalyticsFilter
+import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.AnalyticsSource
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.analytics.trackClubFilter
+import com.example.ofcapp.analytics.trackMatchDetails
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.PlayerDetailTopBarTrendUi
 import com.example.ofcapp.components.StatsCard
@@ -146,10 +152,29 @@ fun ProClubStatsScreen(
         club = ActiveClub.current,
         state = state,
         lineupState = lineupViewModel.state,
-        onEvent = viewModel::onEvent,
-        onLineupEvent = lineupViewModel::onEvent,
+        onEvent = {
+            when (it) {
+                is ClubStatsEvent.ChangeMatchType -> if (it.matchType != state.selectedMatchType) {
+                    trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.MATCH_TYPE, it.matchType)
+                }
+                is ClubStatsEvent.ChangeTopPerformerFilter -> if (it.filter != state.selectedTopPerformerFilter) {
+                    trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.TOP_PERFORMER, it.filter)
+                }
+                else -> Unit
+            }
+            viewModel.onEvent(it)
+        },
+        onLineupEvent = {
+            when (it) {
+                LineupEvent.StartEditing -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_EDIT_STARTED)
+                LineupEvent.SaveFormation -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_SAVE_CLICKED)
+                else -> Unit
+            }
+            lineupViewModel.onEvent(it)
+        },
         onOpponentSelected = onOpponentSelected,
         snackbarHostState = snackbarHostState,
+        onMatchDetailsOpened = { trackMatchDetails(AnalyticsSource.OWN_CLUB) },
     )
 }
 
@@ -162,6 +187,7 @@ internal fun ProClubStatsScreenContent(
     onLineupEvent: (LineupEvent) -> Unit,
     onOpponentSelected: (ClubDefinition) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    onMatchDetailsOpened: () -> Unit = {},
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val pullToRefreshState = rememberPullToRefreshState()
@@ -205,6 +231,7 @@ internal fun ProClubStatsScreenContent(
                 onLineupEvent = onLineupEvent,
                 onOpponentSelected = onOpponentSelected,
                 onShowLineupInfo = { showLineupInfo = true },
+                onMatchDetailsOpened = onMatchDetailsOpened,
             )
         }
 
@@ -236,6 +263,7 @@ private fun ClubStatsLoadedContent(
     onLineupEvent: (LineupEvent) -> Unit,
     onOpponentSelected: (ClubDefinition) -> Unit,
     onShowLineupInfo: () -> Unit,
+    onMatchDetailsOpened: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -254,6 +282,7 @@ private fun ClubStatsLoadedContent(
                     onFilterChange = { onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
                     onRefresh = { onEvent(ClubStatsEvent.Refresh) },
                     onOpponentSelected = onOpponentSelected,
+                    onMatchDetailsOpened = onMatchDetailsOpened,
                 )
             }
         }
@@ -399,6 +428,7 @@ internal fun ClubStatsContent(
     onFilterChange: (ClubTopPerformerFilter) -> Unit,
     onRefresh: () -> Unit,
     onOpponentSelected: (ClubDefinition) -> Unit,
+    onMatchDetailsOpened: () -> Unit = {},
 ) {
     ClubStatsHeader(club = club, stats = stats)
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
@@ -411,6 +441,7 @@ internal fun ClubStatsContent(
         onOpponentSelected = onOpponentSelected,
         errorMessage = stats.recentResultsError,
         onRetry = onRefresh,
+        onMatchDetailsOpened = onMatchDetailsOpened,
     )
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
     if (stats.playerStatsUnavailable) {

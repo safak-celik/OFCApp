@@ -56,6 +56,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsParamKey
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.AnalyticsSource
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
@@ -108,6 +114,7 @@ fun ClubSearchScreen(
     viewModel: ClubSearchViewModel,
     onClubSelected: (ClubDefinition) -> Unit,
 ) {
+    TrackScreenView(AnalyticsScreen.SEARCH_TEAM)
     val state = viewModel.state
     var savedQuery by rememberSaveable { mutableStateOf(state.query) }
     LaunchedEffect(Unit) {
@@ -119,9 +126,29 @@ fun ClubSearchScreen(
         state = state,
         onEvent = {
             if (it is ClubSearchEvent.UpdateQuery) savedQuery = it.query
+            when (it) {
+                is ClubSearchEvent.ToggleFavorite -> AnalyticsManager.logEvent(
+                    FeatureAnalyticsEvent.FAVORITE_TOGGLED,
+                    mapOf(
+                        AnalyticsParamKey.ENABLED to state.favoriteClubs.none { club ->
+                            club.eaClubId == it.club.eaClubId && club.platform.equals(it.club.platform, ignoreCase = true)
+                        },
+                    ),
+                )
+                ClubSearchEvent.ClearHistory -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.HISTORY_CLEARED)
+                else -> Unit
+            }
             viewModel.onEvent(it)
         },
-        onClubSelected = onClubSelected,
+        onClubSelected = { club ->
+            val source = when {
+                state.query.trim().length >= 3 -> AnalyticsSource.SEARCH
+                club in state.favoriteClubs -> AnalyticsSource.FAVORITES
+                else -> AnalyticsSource.HISTORY
+            }
+            AnalyticsManager.logEvent(FeatureAnalyticsEvent.CLUB_SELECTED, mapOf(AnalyticsParamKey.SOURCE to source.value))
+            onClubSelected(club)
+        },
     )
 }
 

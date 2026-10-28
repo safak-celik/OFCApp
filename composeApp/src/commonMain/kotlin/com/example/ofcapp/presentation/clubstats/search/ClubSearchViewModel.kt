@@ -1,6 +1,8 @@
 package com.example.ofcapp.presentation.clubstats.search
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
@@ -85,6 +87,7 @@ class ClubSearchViewModel(
 
         searchJob = viewModelScope.launch {
             if (!immediately) delay(400)
+            AnalyticsManager.logEvent(FeatureAnalyticsEvent.CLUB_SEARCH_EXECUTED)
             val result = repository.searchClubs(normalizedQuery)
             ensureActive()
             result

@@ -1,6 +1,8 @@
 package com.example.ofcapp.presentation.login.register
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.base.BaseViewModel
@@ -137,6 +139,7 @@ class RegisterTeamScreenViewModel(
                 email = state.email,
             )
                 .onSuccess {
+                    AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUCCEEDED)
                     ActiveClub.setCurrent(selectedClub)
                     PlayerDirectory.registerHostPlayersForClub(
                         clubKey = selectedClub.key,

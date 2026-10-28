@@ -2,6 +2,8 @@ package com.example.ofcapp.firebase
 
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModelStore
+import com.example.ofcapp.analytics.AnalyticsRecorder
+import com.example.ofcapp.analytics.PollAnalyticsEvent
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
@@ -296,6 +298,37 @@ class PollParticipantSelectionTest {
         advanceUntilIdle()
         assertFalse(viewModel.state.canEditParticipants)
         assertNotNull(viewModel.state.hostStatusError)
+    }
+
+    @Test
+    fun analyticsTracksConfirmedLocalStartButNotFailureObservationOrStateConsumption() = runTest {
+        val recorder = AnalyticsRecorder()
+        try {
+            val repository = FakePollRepository().apply {
+                hostCheck = { Result.success(true) }
+                start = { Result.failure(IllegalStateException("private backend error")) }
+            }
+            val viewModel = createViewModel(repository)
+            advanceUntilIdle()
+            viewModel.onEvent(PollEvent.SelectAllParticipants)
+            viewModel.onEvent(PollEvent.StartPollAsHost)
+            advanceUntilIdle()
+            assertTrue(recorder.events.isEmpty())
+            viewModel.onEvent(PollEvent.ConsumeActionState)
+            repository.start = { Result.success(1L) }
+            viewModel.onEvent(PollEvent.StartPollAsHost)
+            advanceUntilIdle()
+            assertEquals(listOf(PollAnalyticsEvent.ROUND_STARTED.value), recorder.events.map { it.first })
+            assertNull(recorder.events.single().second)
+            viewModel.onEvent(PollEvent.ConsumeActionState)
+            repository.poll.value = Result.success(PollSession(true, 0L, "remote-round", listOf("Alex", "Sam")))
+            runCurrent()
+            repository.poll.value = Result.success(PollSession(false, 0L, "remote-round", listOf("Alex", "Sam")))
+            runCurrent()
+            assertEquals(1, recorder.events.size)
+        } finally {
+            recorder.restore()
+        }
     }
 
     private fun createViewModel(

@@ -1,34 +1,38 @@
 package com.example.ofcapp.analytics
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.analytics.analytics
 
 object AnalyticsManager {
     private const val SCREEN_VIEW_EVENT = "screen_view"
     private const val SCREEN_NAME_PARAM = "screen_name"
-    private var isTrackingEnabled: Boolean = false
+    internal var isConsentGranted: Boolean by mutableStateOf(false)
+        private set
+    internal var eventLogger: (String, Map<String, Any>?) -> Unit = { name, params ->
+        Firebase.analytics.logEvent(name = name, parameters = params)
+    }
 
     fun setTrackingEnabled(enabled: Boolean) {
-        isTrackingEnabled = enabled
+        isConsentGranted = enabled
     }
 
     fun logScreen(screenName: String) {
-        if (!isTrackingEnabled) return
+        if (!isConsentGranted) return
 
         val normalizedScreenName = screenName.trim()
         if (normalizedScreenName.isEmpty()) return
 
-        Firebase.analytics.logEvent(
-            name = SCREEN_VIEW_EVENT,
-            parameters = mapOf(SCREEN_NAME_PARAM to normalizedScreenName),
-        )
+        eventLogger(SCREEN_VIEW_EVENT, mapOf(SCREEN_NAME_PARAM to normalizedScreenName))
     }
 
     fun logEvent(
         eventName: String,
         params: Map<String, Any>? = null,
     ) {
-        if (!isTrackingEnabled) return
+        if (!isConsentGranted) return
 
         val normalizedEventName = eventName.trim()
         if (normalizedEventName.isEmpty()) return
@@ -49,10 +53,7 @@ object AnalyticsManager {
                     }
                 }
 
-        Firebase.analytics.logEvent(
-            name = normalizedEventName,
-            parameters = normalizedParams,
-        )
+        eventLogger(normalizedEventName, normalizedParams)
     }
 
     fun logEvent(

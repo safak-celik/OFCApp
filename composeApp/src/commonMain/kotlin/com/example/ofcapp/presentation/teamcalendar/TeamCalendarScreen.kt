@@ -88,6 +88,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
         state = state,
         today = today,
         snackbarHostState = snackbarHostState,
+        onDetailsOpened = { AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DETAILS_OPENED) },
         onMonthNavigated = { forward ->
             AnalyticsManager.logEvent(
                 TeamCalendarAnalyticsEvent.MONTH_NAVIGATED,
@@ -131,6 +132,7 @@ internal fun TeamCalendarScreenContent(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onMonthNavigated: (Boolean) -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
+    onDetailsOpened: () -> Unit = {},
 ) {
     val bottomInset = LocalFloatingBottomBarInset.current
     val detailsEventId = remember { mutableStateOf<String?>(null) }
@@ -170,7 +172,10 @@ internal fun TeamCalendarScreenContent(
             bottomPadding = maxOf(bottomInset, padding.calculateBottomPadding()) + 96.dp,
             onEvent = onEvent,
             onRespond = respond,
-            onOpenDetails = { detailsEventId.value = it },
+            onOpenDetails = {
+                onDetailsOpened()
+                detailsEventId.value = it
+            },
         )
     }
     val detailsEvent = detailsEventId.value?.let { id -> state.allEvents.firstOrNull { it.id == id } }
