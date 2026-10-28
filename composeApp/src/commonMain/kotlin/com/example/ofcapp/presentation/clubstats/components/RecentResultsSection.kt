@@ -125,12 +125,14 @@ fun RecentResultsSection(
             visibleResults.forEachIndexed { index, match ->
                 val opponentName = match.opponentName
                     ?: stringResource(Res.string.club_stats_match_unknown_opponent, match.opponentClubId)
-                Column {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                        .clickable(enabled = match.opponentClubId.isNotBlank()) {
+                            onOpponentSelected(match.toOpponentClub(club.platform, opponentName))
+                        },
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth()
-                            .clickable(enabled = match.opponentClubId.isNotBlank()) {
-                                onOpponentSelected(match.toOpponentClub(club.platform, opponentName))
-                            }
                             .padding(
                                 top = DimensionsImplementation.spacing.spacingS,
                                 start = DimensionsImplementation.spacing.spacingS,
