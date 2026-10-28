@@ -6,16 +6,20 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -27,6 +31,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -48,6 +56,7 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PollViewState
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.firebase.PotdViewState
+import com.example.ofcapp.presentation.home.components.TeamCalendarInvitationBanner
 import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.presentation.previewRatingEntries
@@ -76,6 +85,9 @@ fun HomeScreen(
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
     viewModel: HomeViewModel,
+    pendingCalendarEventCount: Int,
+    onNavigateToTeamCalendar: () -> Unit,
+    onDismissCalendarInvitation: () -> Unit,
 ) {
     TrackScreenView(AnalyticsScreen.HOME)
 
@@ -97,6 +109,9 @@ fun HomeScreen(
         state = state,
         pollState = pollState,
         potdState = potdState,
+        pendingCalendarEventCount = pendingCalendarEventCount,
+        onCalendarClick = onNavigateToTeamCalendar,
+        onDismissCalendarInvitation = onDismissCalendarInvitation,
         onPollClick = {
             val pollEvent =
                 if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
@@ -133,36 +148,51 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeScreenContent(
+internal fun HomeScreenContent(
     state: HomeViewState,
     pollState: PollViewState,
     potdState: PotdViewState,
     onPollClick: () -> Unit,
     onPotdClick: () -> Unit,
+    pendingCalendarEventCount: Int = 0,
+    onCalendarClick: () -> Unit = {},
+    onDismissCalendarInvitation: () -> Unit = {},
+    listState: LazyListState = rememberLazyListState(),
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     if (state.isLoading && state.chartEntries.isEmpty() && state.playerStats == null) {
         Column(
             modifier = Modifier.fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
         ) {
-            CircularProgressIndicator(color = AppColors.PrimaryColor)
+            Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(color = AppColors.PrimaryColor)
+            }
         }
         return
     }
 
-    val lazyListState = rememberLazyListState()
+    var lastPendingCalendarEventCount by remember { mutableIntStateOf(pendingCalendarEventCount) }
+    if (pendingCalendarEventCount > 0) lastPendingCalendarEventCount = pendingCalendarEventCount
 
     LazyColumn(
-        state = lazyListState,
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
             bottom = floatingBottomBarInset,
         ),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM),
     ) {
-        item {
+        item(key = "performance") {
+            AnimatedVisibility(
+                visible = pendingCalendarEventCount > 0,
+                enter = fadeIn(tween(300)) + expandVertically(tween(300), expandFrom = Alignment.Top),
+                exit = slideOutVertically(tween(300)) { -it } + fadeOut(tween(300)) +
+                    shrinkVertically(tween(300), shrinkTowards = Alignment.Top),
+            ) {
+                Column(modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingM)) {
+                    TeamCalendarInvitationBanner(lastPendingCalendarEventCount, onCalendarClick, onDismissCalendarInvitation)
+                }
+            }
             if (state.chartEntries.isNotEmpty()) {
                 Text(
                     text = stringResource(Res.string.home_last_performance),
@@ -176,7 +206,7 @@ private fun HomeScreenContent(
                 )
             }
         }
-        item {
+        item(key = "player-stats") {
             if (state.playerStats != null) {
                 val titles = listOf(
                     stringResource(Res.string.player_detail_goals),
@@ -196,7 +226,7 @@ private fun HomeScreenContent(
                             icon = { Text("⚽", fontSize = 18.sp) },
                         )
                     }
-                    item {
+                    item(key = "voting-actions") {
                         StatsCard(
                             title = titles[1],
                             modifier = cardModifier,
@@ -286,6 +316,7 @@ private fun HomeScreenPreview() {
             previewPotdState(),
             {},
             {},
+            pendingCalendarEventCount = 3,
         )
     }
 }

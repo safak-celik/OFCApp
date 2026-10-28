@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -52,6 +53,8 @@ import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreen
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
+import com.example.ofcapp.presentation.home.components.calendarInvitationCount
+import com.example.ofcapp.presentation.home.components.pendingCalendarEventIds
 import com.example.ofcapp.presentation.login.LoginEvent
 import com.example.ofcapp.presentation.login.LoginScreen
 import com.example.ofcapp.presentation.login.LoginViewModel
@@ -79,6 +82,9 @@ import com.example.ofcapp.utils.preview.ScreenPreviews
 import com.example.ofcapp.utils.rememberKoinGet
 import com.kashif_e.backdrop.backdrops.layerBackdrop
 import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
+import kotlinx.coroutines.delay
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
@@ -94,6 +100,7 @@ import ofcapp.composeapp.generated.resources.register_team_title
 import ofcapp.composeapp.generated.resources.settings_title
 import ofcapp.composeapp.generated.resources.summary_title
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 @Composable
 fun App(openAvailabilitySignal: Int = 0) {
@@ -384,11 +391,18 @@ private fun MainTabs(
 
     val currentUserId = loginState.selectedPlayer
     val allTeamEvents = teamCalendarViewModel.state.allEvents
-    val hasPendingAvailabilityVote = remember(allTeamEvents, currentUserId) {
-        allTeamEvents.any { event ->
-            event.likes.none { it.userId == currentUserId } && event.dislikes.none { it.userId == currentUserId }
+    var dismissedCalendarEventIds by remember(currentUserId, loginState.selectedClubKey) { mutableStateOf(emptySet<String>()) }
+    val calendarNow by produceState(Clock.System.now(), allTeamEvents) {
+        while (true) {
+            value = Clock.System.now()
+            if (allTeamEvents.isEmpty()) break
+            delay(60_000L - value.toEpochMilliseconds() % 60_000L)
         }
     }
+    val pendingCalendarIds = remember(allTeamEvents, currentUserId, calendarNow) {
+        pendingCalendarEventIds(allTeamEvents, currentUserId, calendarNow.toLocalDateTime(TimeZone.currentSystemDefault()))
+    }
+    val hasPendingAvailabilityVote = pendingCalendarIds.isNotEmpty()
 
     val homeBackStack = rememberNavBackStack(appNav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(appNav3Config, SummaryScreenRoute)
@@ -526,6 +540,9 @@ private fun MainTabs(
                                     onNavigateToSummary = { selectedTabIndex = 1 },
                                     settingsScreenViewModel = settingsScreenViewModel,
                                     privacyConsentViewModel = privacyConsentViewModel,
+                                    pendingCalendarEventCount = calendarInvitationCount(pendingCalendarIds, dismissedCalendarEventIds),
+                                    onNavigateToTeamCalendar = { navigateToTabRoot(2) },
+                                    onDismissCalendarInvitation = { dismissedCalendarEventIds = dismissedCalendarEventIds + pendingCalendarIds },
                                 )
 
                             1 ->

@@ -70,6 +70,11 @@
     <string name="voting_invitation_potd">Şu anda Günün Oyuncusu anketi devam ediyor. Katılmak ister misin?</string>
     <string name="voting_invitation_potd_timed">Şu anda Günün Oyuncusu anketi devam ediyor. Katılmak için %1$s süren kaldı. Katılmak ister misin?</string>
     <string name="voting_invitation_join">Şimdi katıl</string>
+    <plurals name="calendar_invitation">
+        <item quantity="one">Yaklaşan bir etkinlik için henüz yanıt vermedin. Şimdi oy verebilirsin.</item>
+        <item quantity="other">Yaklaşan %1$d etkinlik için henüz yanıt vermedin. Şimdi oy verebilirsin.</item>
+    </plurals>
+    <string name="calendar_invitation_join">Oylamaya git</string>
     <string name="poll_end_action">Bitir</string>
     <string name="poll_wait_host_title">Host bekleniyor…</string>
     <string name="poll_wait_host_desc">Anket henüz başlamadı veya zaten sona erdi.</string>

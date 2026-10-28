@@ -70,6 +70,11 @@
     <string name="voting_invitation_potd">A Player of the Day poll is running. Would you like to participate?</string>
     <string name="voting_invitation_potd_timed">A Player of the Day poll is running. You have %1$s left to participate. Would you like to join?</string>
     <string name="voting_invitation_join">Join now</string>
+    <plurals name="calendar_invitation">
+        <item quantity="one">You have not responded to an upcoming event yet. You can vote now.</item>
+        <item quantity="other">You have not responded to %1$d upcoming events yet. You can vote now.</item>
+    </plurals>
+    <string name="calendar_invitation_join">Go to voting</string>
     <string name="poll_end_action">End</string>
     <string name="poll_wait_host_title">Waiting for the host…</string>
     <string name="poll_wait_host_desc">The poll has not started yet or has already ended.</string>

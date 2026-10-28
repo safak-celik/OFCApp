@@ -72,6 +72,9 @@ fun HomeTabNavigation(
     privacyConsentViewModel: PrivacyConsentViewModel,
     onNavigateToSummary: () -> Unit,
     rootPadding: PaddingValues,
+    pendingCalendarEventCount: Int,
+    onNavigateToTeamCalendar: () -> Unit,
+    onDismissCalendarInvitation: () -> Unit,
 ) {
     val loginState = loginViewModel.state
     val profileSettingsState = settingsScreenViewModel.state
@@ -109,6 +112,9 @@ fun HomeTabNavigation(
                     potdViewModel = potdViewModel,
                     viewModel = homeViewModel,
                     onNavigatePollVoteSubmittedWaiting = { backStack.add(PollVoteSubmittedWaitingScreenRoute) },
+                    pendingCalendarEventCount = pendingCalendarEventCount,
+                    onNavigateToTeamCalendar = onNavigateToTeamCalendar,
+                    onDismissCalendarInvitation = onDismissCalendarInvitation,
                 )
             }
             entry<PollVoteSubmittedWaitingScreenRoute> {
