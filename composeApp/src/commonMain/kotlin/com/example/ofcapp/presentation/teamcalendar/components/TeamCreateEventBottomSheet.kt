@@ -18,7 +18,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -33,6 +32,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventType
 import com.example.ofcapp.presentation.teamcalendar.CreateEventDraft
@@ -41,14 +41,11 @@ import com.example.ofcapp.presentation.teamcalendar.isValid
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.button_cancel
 import ofcapp.composeapp.generated.resources.calendar_choose_date
 import ofcapp.composeapp.generated.resources.calendar_create_action
 import ofcapp.composeapp.generated.resources.calendar_creating
-import ofcapp.composeapp.generated.resources.calendar_date_hint
-import ofcapp.composeapp.generated.resources.calendar_time
 import ofcapp.composeapp.generated.resources.choose_time_label
 import ofcapp.composeapp.generated.resources.create_team_event
 import ofcapp.composeapp.generated.resources.event_type_label
@@ -95,7 +92,6 @@ internal fun TeamCreateEventBottomSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun TeamCreateEventContent(
     draft: CreateEventDraft,
@@ -121,28 +117,16 @@ internal fun TeamCreateEventContent(
         ) {
             Text(stringResource(Res.string.create_team_event), style = MaterialTheme.typography.headlineSmall)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(stringResource(Res.string.calendar_choose_date), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    stringResource(Res.string.calendar_date_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Text(stringResource(Res.string.calendar_choose_date), style = MaterialTheme.typography.titleMedium)
             }
-            TeamEventDatePicker(
+            TeamEventDateField(
                 today = today,
                 selectedDate = draft.date,
                 onDateSelected = onDateChange,
                 enabled = !isCreating,
                 onMonthNavigated = onMonthNavigated,
             )
-            draft.date?.let { date ->
-                Text(
-                    calendarDateLabel(date),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-            Text(stringResource(Res.string.choose_time_label), style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(Res.string.choose_time_label), style = MaterialTheme.typography.titleMedium)
             ScrollableTimePicker(
                 modifier = Modifier.fillMaxWidth(),
                 initialHour = draft.hour,
@@ -158,13 +142,8 @@ internal fun TeamCreateEventContent(
         Column(
             modifier = Modifier.fillMaxWidth().padding(spacing.spacingM),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                "${calendarEventTypeLabel(draft.type)} · ${stringResource(Res.string.calendar_time, LocalTime(draft.hour, draft.minute).toString())}",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             if (errorMessage != null) {
                 Text(
                     errorMessage,
@@ -178,9 +157,11 @@ internal fun TeamCreateEventContent(
                 enabled = !isCreating && draft.isValid(today),
                 onClick = onCreate,
             )
-            TextButton(onClick = onDismiss, enabled = !isCreating) {
-                Text(stringResource(Res.string.button_cancel))
-            }
+            SecondaryButton(
+                text = stringResource(Res.string.button_cancel),
+                onClick = onDismiss,
+                enabled = !isCreating,
+            )
         }
     }
 }

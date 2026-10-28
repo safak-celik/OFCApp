@@ -58,7 +58,7 @@ class TeamCalendarRecompositionTest {
     }
 
     @Test
-    fun changingTimeSkipsTheDatePickerAndSelectingADateOnlyRecomposesTheTwoAffectedDays() = tracing { counts ->
+    fun changingTimeSkipsTheDateFieldAndChangingTheDraftDateDoesNotComposeTheClosedPicker() = tracing { counts ->
         val today = TeamCalendarPreviewData.today
         val draft = mutableStateOf(CreateEventDraft(date = today))
         val scene = ImageComposeScene(width = 780, height = 1800, density = Density(2f)) {
@@ -86,13 +86,16 @@ class TeamCalendarRecompositionTest {
             settle(scene, 2_000_000_000L)
             assertEquals(0, counts["TeamEventDatePicker"] ?: 0)
             assertEquals(0, counts["CalendarDay"] ?: 0)
+            assertEquals(0, counts["TeamEventDateField"] ?: 0)
             assertEquals(0, counts["EventTypePicker"] ?: 0)
 
             counts.clear()
             draft.value = draft.value.copy(date = LocalDate(2026, 10, 29))
             Snapshot.sendApplyNotifications()
             settle(scene, 4_000_000_000L)
-            assertEquals(2, counts["CalendarDay"])
+            assertEquals(1, counts["TeamEventDateField"])
+            assertEquals(0, counts["TeamEventDatePicker"] ?: 0)
+            assertEquals(0, counts["CalendarDay"] ?: 0)
             assertEquals(0, counts["WheelNumberPicker"] ?: 0)
             assertEquals(0, counts["EventTypePicker"] ?: 0)
         } finally {

@@ -140,7 +140,7 @@ internal fun SummaryScreenContent(
 fun EmptySummaryScreenComponent() {
     Box(
         modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center,
+        contentAlignment = Alignment.TopCenter,
     ) {
         AppStateHeader(
             title = stringResource(Res.string.summary_empty_title),
