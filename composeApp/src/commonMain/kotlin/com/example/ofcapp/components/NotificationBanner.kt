@@ -31,10 +31,11 @@ internal fun NotificationBanner(
     actionLabel: String,
     onAction: () -> Unit,
     onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
     shadowElevation: Dp = 8.dp,
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,

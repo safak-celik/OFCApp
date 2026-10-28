@@ -1,6 +1,9 @@
 package com.example.ofcapp.application
 
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.NotificationBanner
 import com.example.ofcapp.firebase.PollViewState
 import com.example.ofcapp.firebase.PotdViewState
@@ -77,6 +80,7 @@ internal fun VotingInvitationBanner(
         }
 
     NotificationBanner(
+        modifier = Modifier.padding(16.dp,),
         message = message,
         actionLabel = stringResource(Res.string.voting_invitation_join),
         onAction = onJoin,
