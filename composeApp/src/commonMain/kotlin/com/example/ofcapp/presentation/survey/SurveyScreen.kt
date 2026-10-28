@@ -10,25 +10,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.PollAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.user.User
-import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
@@ -138,23 +139,12 @@ private fun SurveyComponent(
 
 @Composable
 private fun NotAllowedToParticipateComponent() {
-    Column(
-        Modifier.fillMaxWidth(),
-    ) {
-        Text(
-            text = stringResource(Res.string.poll_not_eligible_title),
-            style = AppTextStyles.headlineSmallBold(),
-            textAlign = TextAlign.Center,
-        )
-
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-
-        Text(
-            text = stringResource(Res.string.poll_not_eligible_desc),
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-        )
-    }
+    AppStateHeader(
+        title = stringResource(Res.string.poll_not_eligible_title),
+        description = stringResource(Res.string.poll_not_eligible_desc),
+        icon = Icons.Rounded.HowToVote,
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = LocalFloatingBottomBarInset.current),
+    )
 }
 
 @ScreenPreviews

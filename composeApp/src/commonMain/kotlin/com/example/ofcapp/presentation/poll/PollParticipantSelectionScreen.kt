@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.HowToVote
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -27,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -53,6 +57,7 @@ import ofcapp.composeapp.generated.resources.poll_selection_active
 import ofcapp.composeapp.generated.resources.poll_selection_host_only
 import ofcapp.composeapp.generated.resources.poll_start_button
 import ofcapp.composeapp.generated.resources.poll_start_loading
+import ofcapp.composeapp.generated.resources.poll_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -90,7 +95,7 @@ fun PollParticipantSelectionScreen(
 }
 
 @Composable
-private fun PollParticipantSelectionScreenContent(
+internal fun PollParticipantSelectionScreenContent(
     state: PollViewState,
     onEvent: (PollEvent) -> Unit,
 ) {
@@ -146,15 +151,17 @@ private fun ParticipantList(
                                 }
 
                                 state.hostStatusError != null || !state.isCurrentUserHost -> {
-                                    Text(
-                                        stringResource(
+                                    AppStateHeader(
+                                        title = stringResource(Res.string.poll_title),
+                                        description = stringResource(
                                             if (state.hostStatusError != null) {
                                                 Res.string.poll_host_check_failed
                                             } else {
                                                 Res.string.poll_selection_host_only
                                             },
                                         ),
-                                        style = MaterialTheme.typography.bodyMedium,
+                                        icon = Icons.Rounded.Lock,
+                                        compact = true,
                                     )
                                     state.hostStatusError?.let {
                                         Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -164,9 +171,11 @@ private fun ParticipantList(
                                     }
                                 }
 
-                                state.votingStatus.isVotingActive -> Text(
-                                    stringResource(Res.string.poll_selection_active),
-                                    style = MaterialTheme.typography.bodyMedium,
+                                state.votingStatus.isVotingActive -> AppStateHeader(
+                                    title = stringResource(Res.string.poll_title),
+                                    description = stringResource(Res.string.poll_selection_active),
+                                    icon = Icons.Rounded.HowToVote,
+                                    compact = true,
                                 )
                             }
                         }

@@ -112,7 +112,9 @@
     <string name="potd_title">Günün Oyuncusu</string>
     <string name="potd_participants_selected_count">Seçili katılımcı: %1$d/%2$d</string>
     <string name="potd_thanks_voted">Teşekkürler! Oyun kullanıldı.</string>
+    <string name="potd_thanks_voted_desc">Seçimin kaydedildi ve bu tur için geçerli.</string>
     <string name="potd_running_title">POTD turu devam ediyor</string>
+    <string name="potd_running_desc">Katılımcılar artık günün oyuncusunu seçebilir.</string>
     <string name="potd_end_loading">Sonlandırılıyor…</string>
     <string name="potd_end_now">Turu şimdi bitir</string>
     <string name="potd_wait_host">Host bekleniyor…</string>

@@ -122,7 +122,9 @@
     <string name="potd_title">Player of the Day</string>
     <string name="potd_participants_selected_count">Teilnehmer ausgewählt: %1$d/%2$d</string>
     <string name="potd_thanks_voted">Danke! Deine Stimme wurde abgegeben.</string>
+    <string name="potd_thanks_voted_desc">Deine Auswahl wurde gespeichert und zählt für diese Runde.</string>
     <string name="potd_running_title">POTD-Runde läuft</string>
+    <string name="potd_running_desc">Die Teilnehmer können jetzt ihren Player of the Day wählen.</string>
     <string name="potd_end_loading">Beende...</string>
     <string name="potd_end_now">Runde jetzt beenden</string>
     <string name="potd_wait_host">Warte auf den Host...</string>

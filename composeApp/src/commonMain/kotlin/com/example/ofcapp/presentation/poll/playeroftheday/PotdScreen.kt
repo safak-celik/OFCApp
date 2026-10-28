@@ -7,17 +7,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
@@ -35,11 +35,14 @@ import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_loading_check_host
 import ofcapp.composeapp.generated.resources.common_loading_check_vote_status
+import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
 import ofcapp.composeapp.generated.resources.potd_end_loading
 import ofcapp.composeapp.generated.resources.potd_end_now
 import ofcapp.composeapp.generated.resources.potd_not_eligible
+import ofcapp.composeapp.generated.resources.potd_running_desc
 import ofcapp.composeapp.generated.resources.potd_running_title
 import ofcapp.composeapp.generated.resources.potd_thanks_voted
+import ofcapp.composeapp.generated.resources.potd_thanks_voted_desc
 import ofcapp.composeapp.generated.resources.potd_wait_desc
 import ofcapp.composeapp.generated.resources.potd_wait_host
 import org.jetbrains.compose.resources.stringResource
@@ -82,7 +85,7 @@ fun PotdScreen(
 }
 
 @Composable
-private fun PotdScreenContent(
+internal fun PotdScreenContent(
     state: PotdViewState,
     onEvent: (PotdEvent) -> Unit,
 ) {
@@ -94,6 +97,7 @@ private fun PotdScreenContent(
             modifier =
             Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
@@ -106,21 +110,19 @@ private fun PotdScreenContent(
                 }
 
                 state.hasUserVoted -> {
-                    Text(
-                        text = stringResource(Res.string.potd_thanks_voted),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold,
-                        textAlign = TextAlign.Center,
+                    AppStateHeader(
+                        title = stringResource(Res.string.potd_thanks_voted),
+                        description = stringResource(Res.string.potd_thanks_voted_desc),
+                        icon = Icons.Rounded.CheckCircle,
                     )
                 }
 
                 state.isVotingActive && state.isCurrentUserHost -> {
-                    Text(
-                        text = stringResource(Res.string.potd_running_title),
-                        textAlign = TextAlign.Center,
+                    AppStateHeader(
+                        title = stringResource(Res.string.potd_running_title),
+                        description = stringResource(Res.string.potd_running_desc),
+                        icon = Icons.Rounded.EmojiEvents,
                     )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                     PrimaryButton(
                         text =
                         if (isEndLoading) {
@@ -148,9 +150,10 @@ private fun PotdScreenContent(
                 }
 
                 !state.isCurrentUserSelectedParticipant -> {
-                    Text(
-                        stringResource(Res.string.potd_not_eligible),
-                        textAlign = TextAlign.Center,
+                    AppStateHeader(
+                        title = stringResource(Res.string.potd_not_eligible),
+                        description = stringResource(Res.string.poll_not_eligible_desc),
+                        icon = Icons.Rounded.EmojiEvents,
                     )
                 }
             }

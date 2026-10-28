@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -50,6 +54,7 @@ import ofcapp.composeapp.generated.resources.potd_selection_active
 import ofcapp.composeapp.generated.resources.potd_selection_host_only
 import ofcapp.composeapp.generated.resources.potd_start_button
 import ofcapp.composeapp.generated.resources.potd_start_loading
+import ofcapp.composeapp.generated.resources.potd_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -87,7 +92,7 @@ fun PotdParticipantSelectionScreen(
 }
 
 @Composable
-private fun PotdParticipantSelectionScreenContent(
+internal fun PotdParticipantSelectionScreenContent(
     state: PotdViewState,
     onEvent: (PotdEvent) -> Unit,
 ) {
@@ -127,8 +132,9 @@ private fun PotdParticipantSelectionScreenContent(
                                 Text(stringResource(Res.string.common_loading_check_host))
                             }
                         } else {
-                            Text(
-                                text = stringResource(
+                            AppStateHeader(
+                                title = stringResource(Res.string.potd_title),
+                                description = stringResource(
                                     if (!state.isCurrentUserHost) {
                                         Res.string.potd_selection_host_only
                                     } else {
@@ -136,7 +142,8 @@ private fun PotdParticipantSelectionScreenContent(
                                     },
                                 ),
                                 modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
-                                style = MaterialTheme.typography.bodyMedium,
+                                icon = if (!state.isCurrentUserHost) Icons.Rounded.Lock else Icons.Rounded.EmojiEvents,
+                                compact = true,
                             )
                         }
                     }
