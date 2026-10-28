@@ -152,7 +152,6 @@ internal fun ClubSearchScreenContent(
             },
             modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
             label = { Text(stringResource(Res.string.club_search_title)) },
-            supportingText = { Text(stringResource(Res.string.club_search_hint)) },
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = {
                 if (state.query.isNotEmpty()) {

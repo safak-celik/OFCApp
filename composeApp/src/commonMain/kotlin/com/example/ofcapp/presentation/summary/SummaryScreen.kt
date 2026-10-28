@@ -74,13 +74,12 @@ internal fun SummaryScreenContent(
     onNavigateToPlayerDetails: (String) -> Unit,
     onRefresh: () -> Unit,
 ) {
-    val pullToRefreshState = rememberPullToRefreshState()
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val isRefreshing = state.isLoading && state.summaryEntries.isNotEmpty()
 
     Box(modifier = Modifier.fillMaxSize()) {
         PullToRefreshBox(
-            state = pullToRefreshState,
+            state = rememberPullToRefreshState(),
             isRefreshing = isRefreshing,
             onRefresh = onRefresh,
             modifier = Modifier.fillMaxSize(),
@@ -96,7 +95,6 @@ internal fun SummaryScreenContent(
                         ) {
                             CircularProgressIndicator()
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-                            Text(stringResource(Res.string.summary_loading))
                         }
                     }
 
@@ -144,7 +142,7 @@ internal fun SummaryScreenContent(
 @Composable
 fun EmptySummaryScreenComponent() {
     Box(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center,
     ) {
         AppStateHeader(
