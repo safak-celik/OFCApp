@@ -330,6 +330,7 @@ class PollViewModel(
                                 copy(
                                     selectedParticipants = pollSession.selectedParticipants,
                                     currentPollId = pollSession.pollId,
+                                    creatorPlayerName = pollSession.creatorPlayerName,
                                     pollEndTimeMs = pollSession.endTimeMs,
                                     votingStatus = state.votingStatus.copy(
                                         isVotingActive = true,
@@ -353,6 +354,7 @@ class PollViewModel(
                                 copy(
                                     selectedParticipants = pollSession.selectedParticipants,
                                     currentPollId = pollSession.pollId,
+                                    creatorPlayerName = pollSession.creatorPlayerName,
                                     pollEndTimeMs = 0L,
                                     votingStatus = VotingStatus.idle(),
                                     actionState = PollActionState.Success(PollAction.OBSERVE_POLL),

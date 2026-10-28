@@ -31,6 +31,7 @@ internal fun activeVotingInvitations(
     if (playerName.isBlank()) return@buildList
     val pollStatus = poll.votingStatus
     if (poll.currentPlayerName == playerName &&
+        poll.creatorPlayerName != playerName &&
         poll.isCurrentUserSelectedParticipant &&
         pollStatus.isVotingActive &&
         pollStatus.isVoteStatusResolved &&
@@ -43,6 +44,7 @@ internal fun activeVotingInvitations(
         }
     }
     if (potd.currentPlayerName == playerName &&
+        potd.creatorPlayerName != playerName &&
         potd.isCurrentUserSelectedParticipant &&
         potd.isVotingActive &&
         potd.isVoteStatusResolved &&
@@ -80,7 +82,7 @@ internal fun VotingInvitationBanner(
         }
 
     NotificationBanner(
-        modifier = Modifier.padding(16.dp,),
+        modifier = Modifier.padding(16.dp),
         message = message,
         actionLabel = stringResource(Res.string.voting_invitation_join),
         onAction = onJoin,

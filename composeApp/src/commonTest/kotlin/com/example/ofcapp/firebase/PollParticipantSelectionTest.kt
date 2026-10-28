@@ -24,12 +24,15 @@ import com.example.ofcapp.domain.usecase.poll.ObservePollStateUseCase
 import com.example.ofcapp.domain.usecase.poll.ResetAllRatingsAsHostUseCase
 import com.example.ofcapp.domain.usecase.poll.StartPollAsHostUseCase
 import com.example.ofcapp.domain.usecase.poll.SubmitRatingsUseCase
+import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -72,6 +75,85 @@ class PollParticipantSelectionTest {
         ActiveClub.setCurrent(originalClub)
         Snapshot.sendApplyNotifications()
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun surveyWaitsForRestoredPlayerBeforeResolvingEligibility() = runTest {
+        val restoredSession = CompletableDeferred<Result<LoginSession?>>()
+        val repository = FakePollRepository().apply {
+            poll.value = Result.success(PollSession(true, 0L, "active", listOf("Alex", "Sam")))
+        }
+        val loginRepository = object : LoginRepository {
+            override suspend fun restoreSession(): Result<LoginSession?> = restoredSession.await()
+            override suspend fun login(
+                playerName: String,
+                password: String,
+            ): Result<LoginSession> = error("Unexpected login")
+            override suspend fun logout(): Result<Unit> = error("Unexpected logout")
+        }
+        val viewModel = SurveyScreenViewModel(
+            RestoreSessionUseCase(loginRepository),
+            SubmitRatingsUseCase(repository),
+            ObservePollStateUseCase(repository),
+            EndPollUseCase(repository),
+            HasUserVotedUseCase(repository),
+            IsCurrentUserHostUseCase(repository),
+        ).also { viewModels.put("survey", it) }
+
+        runCurrent()
+        assertTrue(viewModel.state.isVotingActive)
+        assertTrue(viewModel.state.isVoteStatusResolved)
+        assertFalse(viewModel.state.isEligibilityResolved)
+        assertFalse(viewModel.state.canSubmit)
+
+        restoredSession.complete(Result.success(LoginSession("Alex", false, club.key)))
+        runCurrent()
+        assertTrue(viewModel.state.isEligibilityResolved)
+        assertTrue(viewModel.state.isCurrentUserEligibleForCurrentPoll)
+        assertEquals(listOf("Sam"), viewModel.state.users.map { it.name })
+
+        repository.poll.value = Result.success(PollSession(true, 0L, "next", listOf("Sam", "Jordan")))
+        runCurrent()
+        assertTrue(viewModel.state.isEligibilityResolved)
+        assertFalse(viewModel.state.isCurrentUserEligibleForCurrentPoll)
+        assertFalse(viewModel.state.canSubmit)
+    }
+
+    @Test
+    fun surveyWaitsForPollAfterPlayerHasBeenRestored() = runTest {
+        val pollReady = CompletableDeferred<Unit>()
+        val repository = FakePollRepository().apply {
+            observationGate = pollReady
+            poll.value = Result.success(PollSession(true, 0L, "active", listOf("Alex", "Sam")))
+        }
+        val viewModel = SurveyScreenViewModel(
+            RestoreSessionUseCase(FakeLoginRepository()),
+            SubmitRatingsUseCase(repository),
+            ObservePollStateUseCase(repository),
+            EndPollUseCase(repository),
+            HasUserVotedUseCase(repository),
+            IsCurrentUserHostUseCase(repository),
+        ).also { viewModels.put("survey", it) }
+        assertFalse(viewModel.state.isEligibilityResolved)
+        runCurrent()
+        assertFalse(viewModel.state.isEligibilityResolved)
+        pollReady.complete(Unit)
+        runCurrent()
+        assertTrue(viewModel.state.isEligibilityResolved)
+        assertTrue(viewModel.state.isCurrentUserEligibleForCurrentPoll)
+    }
+
+    @Test
+    fun observedRoundKeepsItsCreatorForInvitationFiltering() = runTest {
+        val repository = FakePollRepository().apply {
+            poll.value = Result.success(PollSession(true, 0L, "created-round", listOf("Alex", "Sam"), creatorPlayerName = "Alex"))
+        }
+        val viewModel = createViewModel(repository)
+        runCurrent()
+        assertEquals("Alex", viewModel.state.creatorPlayerName)
+        repository.poll.value = Result.success(PollSession(true, 0L, "other-round", listOf("Alex", "Sam"), creatorPlayerName = "Sam"))
+        runCurrent()
+        assertEquals("Sam", viewModel.state.creatorPlayerName)
     }
 
     @Test
@@ -363,6 +445,7 @@ class PollParticipantSelectionTest {
 
     private class FakePollRepository : PollRepository {
         val poll = MutableStateFlow(Result.success(PollSession(false, 0L, "", emptyList())))
+        var observationGate: CompletableDeferred<Unit>? = null
         var hostCheck: suspend () -> Result<Boolean> = {
             Result.success(PlayerDirectory.isHost(LoginSessionStore.currentPlayerName))
         }
@@ -371,7 +454,14 @@ class PollParticipantSelectionTest {
         val startDurations = mutableListOf<Long>()
 
         override suspend fun isCurrentUserHost(): Result<Boolean> = hostCheck()
-        override fun observePollState() = poll
+        override fun observePollState() = if (observationGate == null) {
+            poll
+        } else {
+            flow {
+                observationGate?.await()
+                emitAll(poll)
+            }
+        }
         override suspend fun hasUserVoted(): Result<Boolean> = Result.success(false)
         override suspend fun startPollAsHost(
             durationMs: Long,

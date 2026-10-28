@@ -78,10 +78,10 @@ internal fun SurveyScreenContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
     ) {
-        if (!state.isCurrentUserEligibleForCurrentPoll) {
-            NotAllowedToParticipateComponent()
-        } else {
-            SurveyComponent(
+        when {
+            !state.isEligibilityResolved -> CircularProgressIndicator()
+            !state.isCurrentUserEligibleForCurrentPoll -> NotAllowedToParticipateComponent()
+            else -> SurveyComponent(
                 state = state,
                 onSubmit = onSubmit,
                 onRatingChanged = onRatingChanged,
@@ -174,6 +174,7 @@ private fun SurveyComponentPreview() {
                     isVotingActive = true,
                     timeLeftSeconds = 38,
                     isVoteStatusResolved = true,
+                    isEligibilityResolved = true,
                 )
         SurveyScreenContent(
             state = state,

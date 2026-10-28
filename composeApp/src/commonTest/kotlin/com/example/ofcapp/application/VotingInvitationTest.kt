@@ -63,6 +63,39 @@ class VotingInvitationTest {
     }
 
     @Test
+    fun creatorsDoNotReceiveInvitationsForTheirOwnRounds() {
+        assertTrue(
+            activeVotingInvitations(
+                poll.copy(creatorPlayerName = "Alex"),
+                potd.copy(creatorPlayerName = "Alex"),
+                "Alex",
+                0L,
+            ).isEmpty(),
+        )
+        assertEquals(
+            listOf(VotingInvitationType.POTD),
+            activeVotingInvitations(poll.copy(creatorPlayerName = "Alex"), potd, "Alex", 0L).map { it.type },
+        )
+        assertEquals(
+            listOf(VotingInvitationType.POLL),
+            activeVotingInvitations(poll, potd.copy(creatorPlayerName = "Alex"), "Alex", 0L).map { it.type },
+        )
+    }
+
+    @Test
+    fun otherHostsStillReceiveInvitationsForRoundsCreatedBySomeoneElse() {
+        assertEquals(
+            listOf(VotingInvitationType.POLL, VotingInvitationType.POTD),
+            activeVotingInvitations(
+                poll.copy(creatorPlayerName = "Sam", isCurrentUserHost = true),
+                potd.copy(creatorPlayerName = "Sam", isCurrentUserHost = true),
+                "Alex",
+                0L,
+            ).map { it.type },
+        )
+    }
+
+    @Test
     fun votingLinkNavigatesDirectlyWithoutStackingDuplicateVoteScreens() {
         val backStack = mutableListOf<NavKey>(HomeScreenRoute, PollScreenRoute)
         navigateToVote(backStack, SurveyScreenRoute)

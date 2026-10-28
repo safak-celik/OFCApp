@@ -29,6 +29,8 @@ class SurveyScreenViewModel(
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
     private var loggedInPlayerName: String? = null
+    private var isPlayerResolved = false
+    private var isPollResolved = false
 
     init {
         restoreLoggedInPlayer()
@@ -61,10 +63,12 @@ class SurveyScreenViewModel(
             restoreSessionUseCase()
                 .onSuccess { session ->
                     loggedInPlayerName = session?.playerName
+                    isPlayerResolved = true
                     syncUsersForAllowedParticipants(state.allowedParticipantNames, state.isVotingActive)
                 }
                 .onFailure {
                     loggedInPlayerName = null
+                    isPlayerResolved = true
                     syncUsersForAllowedParticipants(state.allowedParticipantNames, state.isVotingActive)
                 }
         }
@@ -106,6 +110,7 @@ class SurveyScreenViewModel(
                 users = users,
                 allowedParticipantNames = normalizedParticipants,
                 isCurrentUserEligibleForCurrentPoll = isEligible,
+                isEligibilityResolved = isPlayerResolved && isPollResolved,
                 currentRatings = currentRatings.filterKeys { key -> key in validNames },
             )
         }
@@ -139,6 +144,7 @@ class SurveyScreenViewModel(
             observePollStateUseCase().collect { result ->
                 result
                     .onSuccess { pollSession ->
+                        isPollResolved = true
                         val selectedParticipants = pollSession.selectedParticipants
                         if (isVotingSessionActive(pollSession.isActive, pollSession.endTimeMs, Clock.System.now().toEpochMilliseconds())) {
                             val isNewRound = state.currentPollId != pollSession.pollId
@@ -154,6 +160,7 @@ class SurveyScreenViewModel(
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
                                     isCurrentUserEligibleForCurrentPoll = isEligible,
+                                    isEligibilityResolved = isPlayerResolved,
                                     currentRatings =
                                     if (isNewRound) {
                                         emptyMap()
@@ -181,6 +188,7 @@ class SurveyScreenViewModel(
                                     hasUserVoted = false,
                                     isVoteStatusResolved = true,
                                     isCurrentUserEligibleForCurrentPoll = true,
+                                    isEligibilityResolved = isPlayerResolved,
                                     timeLeftSeconds = 0,
                                     currentRatings = currentRatings.filterKeys { key -> key in validNames },
                                     isSubmitLoading = false,
@@ -256,6 +264,7 @@ class SurveyScreenViewModel(
     }
 
     private fun submitRatings() {
+        if (!state.isEligibilityResolved) return
         if (!state.isVotingActive) {
             updateState {
                 copy(

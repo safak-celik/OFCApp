@@ -39,6 +39,7 @@ data class PotdViewState(
     val isHostStatusResolved: Boolean = false,
     val actionState: PotdActionState = PotdActionState.Idle,
     val lastErrorMessage: String? = null,
+    val creatorPlayerName: String? = null,
 ) : BaseViewState {
     val canEditParticipants: Boolean
         get() = isHostStatusResolved &&

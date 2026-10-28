@@ -55,6 +55,7 @@ data class PollViewState(
     val hostStatusError: String? = null,
     val actionState: PollActionState = PollActionState.Idle,
     val lastErrorMessage: String? = null,
+    val creatorPlayerName: String? = null,
 ) : BaseViewState {
     val canEditParticipants: Boolean
         get() = isHostStatusResolved &&

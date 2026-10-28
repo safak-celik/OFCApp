@@ -103,10 +103,11 @@ class PotdVotingEndOptionTest {
         runCurrent()
         assertFalse(viewModel.state.isVotingActive)
         assertEquals(0L, viewModel.state.potdEndTimeMs)
-        repository.session.value = Result.success(PotdSession(true, 0L, "untimed", listOf("Alex", "Sam")))
+        repository.session.value = Result.success(PotdSession(true, 0L, "untimed", listOf("Alex", "Sam"), creatorPlayerName = "Alex"))
         runCurrent()
         assertTrue(viewModel.state.isVotingActive)
         assertEquals(0L, viewModel.state.potdEndTimeMs)
+        assertEquals("Alex", viewModel.state.creatorPlayerName)
     }
 
     @Test

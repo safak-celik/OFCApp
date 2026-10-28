@@ -22,6 +22,7 @@ data class SurveyScreenViewState(
     val isSubmitLoading: Boolean,
     val isEndLoading: Boolean,
     val navigationTarget: SurveyNavigationTarget?,
+    val isEligibilityResolved: Boolean = false,
 ) : BaseViewState {
     val hasAtLeastOneRating: Boolean
         get() = currentRatings.values.any { it > 0 }
@@ -32,6 +33,7 @@ data class SurveyScreenViewState(
                 !hasUserVoted &&
                 isVoteStatusResolved &&
                 isVotingActive &&
+                isEligibilityResolved &&
                 isCurrentUserEligibleForCurrentPoll &&
                 hasAtLeastOneRating
 

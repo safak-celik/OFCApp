@@ -53,6 +53,7 @@ class DomainPotdRepository : PotdRepository {
                 "sessionType" to "potd",
                 "endTime" to endTimeMs,
                 "potdId" to potdId,
+                "creatorPlayerName" to currentPlayerNameRequired(),
                 "selectedParticipants" to normalizedParticipants,
                 "createdAt" to nowMs,
                 "createdAtFormatted" to formatTimestampForFirebase(nowMs),
@@ -193,6 +194,7 @@ class DomainPotdRepository : PotdRepository {
                         endTimeMs = runCatching { snapshot.get<Long>("endTime") }.getOrDefault(0L),
                         potdId = resolvePotdId(snapshot),
                         selectedParticipants = extractSelectedParticipants(snapshot),
+                        creatorPlayerName = snapshot.get<String?>("creatorPlayerName"),
                     ),
                 )
             }

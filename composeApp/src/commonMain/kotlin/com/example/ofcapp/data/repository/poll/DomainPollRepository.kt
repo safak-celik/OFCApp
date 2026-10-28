@@ -378,6 +378,7 @@ class DomainPollRepository : PollRepository {
                         endTimeMs = endTimeMs,
                         pollId = pollId,
                         selectedParticipants = selectedParticipants,
+                        creatorPlayerName = snapshot.get<String?>("hostUid"),
                     ),
                 )
             }
