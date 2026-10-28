@@ -15,12 +15,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Handshake
@@ -66,10 +66,18 @@ import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.presentation.previewRatingEntries
 import com.example.ofcapp.presentation.summary.components.PollAverageLineChart
+import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
+import com.example.ofcapp.presentation.teamcalendar.CalendarResponse
+import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
+import com.example.ofcapp.presentation.teamcalendar.components.AnsweredTeamCalendarEventCard
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.calendar_upcoming_title
 import ofcapp.composeapp.generated.resources.home_join_poll_active
 import ofcapp.composeapp.generated.resources.home_join_potd_active
 import ofcapp.composeapp.generated.resources.home_last_performance
@@ -91,6 +99,8 @@ fun HomeScreen(
     potdViewModel: PotdViewModel,
     viewModel: HomeViewModel,
     pendingCalendarEventCount: Int,
+    upcomingCalendarEvents: List<CalendarEventUiModel>,
+    today: LocalDate,
     onNavigateToTeamCalendar: () -> Unit,
     onDismissCalendarInvitation: () -> Unit,
 ) {
@@ -121,6 +131,8 @@ fun HomeScreen(
         pollState = pollState,
         potdState = potdState,
         pendingCalendarEventCount = pendingCalendarEventCount,
+        upcomingCalendarEvents = upcomingCalendarEvents,
+        today = today,
         onCalendarClick = {
             trackInvitation(BannerAnalyticsEvent.JOIN_CLICKED, AnalyticsInvitation.CALENDAR, AnalyticsSource.HOME, pendingCalendarEventCount)
             onNavigateToTeamCalendar()
@@ -129,6 +141,7 @@ fun HomeScreen(
             trackInvitation(BannerAnalyticsEvent.DISMISSED, AnalyticsInvitation.CALENDAR, AnalyticsSource.HOME, pendingCalendarEventCount)
             onDismissCalendarInvitation()
         },
+        onUpcomingCalendarEventClick = onNavigateToTeamCalendar,
         onPollClick = {
             val pollEvent =
                 if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
@@ -175,6 +188,9 @@ internal fun HomeScreenContent(
     onCalendarClick: () -> Unit = {},
     onDismissCalendarInvitation: () -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
+    upcomingCalendarEvents: List<CalendarEventUiModel> = emptyList(),
+    today: LocalDate = TeamCalendarPreviewData.today,
+    onUpcomingCalendarEventClick: () -> Unit = {},
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     if (state.isLoading && state.chartEntries.isEmpty() && state.playerStats == null) {
@@ -190,6 +206,10 @@ internal fun HomeScreenContent(
 
     var lastPendingCalendarEventCount by remember { mutableIntStateOf(pendingCalendarEventCount) }
     if (pendingCalendarEventCount > 0) lastPendingCalendarEventCount = pendingCalendarEventCount
+    val visibleUpcomingCalendarEvents = remember(upcomingCalendarEvents, today) {
+        val tomorrow = today.plus(DatePeriod(days = 1))
+        upcomingCalendarEvents.filter { it.date in today..tomorrow }
+    }
 
     LazyColumn(
         state = listState,
@@ -197,21 +217,46 @@ internal fun HomeScreenContent(
         contentPadding = PaddingValues(
             bottom = floatingBottomBarInset,
         ),
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
-        item(key = "performance") {
+        item(key = "calendar-invitation") {
             AnimatedVisibility(
                 visible = pendingCalendarEventCount > 0,
                 enter = fadeIn(tween(300)) + expandVertically(tween(300), expandFrom = Alignment.Top),
                 exit = slideOutVertically(tween(300)) { -it } + fadeOut(tween(300)) +
                     shrinkVertically(tween(300), shrinkTowards = Alignment.Top),
             ) {
-                Column(modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingM)) {
+                Column(modifier = Modifier) {
                     TeamCalendarInvitationBanner(lastPendingCalendarEventCount, onCalendarClick, onDismissCalendarInvitation)
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                 }
             }
+        }
+        if (visibleUpcomingCalendarEvents.isNotEmpty()) {
+            item(key = "home-calendar-upcoming-header") {
+                Text(
+                    text = stringResource(Res.string.calendar_upcoming_title),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            items(
+                items = visibleUpcomingCalendarEvents,
+                key = { "home-calendar-event-${it.id}" },
+            ) { event ->
+                AnsweredTeamCalendarEventCard(
+                    event = event,
+                    response = CalendarResponse.ACCEPTED,
+                    onClick = onUpcomingCalendarEventClick,
+                    today = today,
+                )
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+            }
+        }
+        item(key = "performance") {
             if (state.chartEntries.isNotEmpty()) {
                 Text(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     text = stringResource(Res.string.home_last_performance),
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.fillMaxWidth(),
@@ -276,6 +321,7 @@ internal fun HomeScreenContent(
                     }
                 }
             }
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
         }
         item {
             Column(

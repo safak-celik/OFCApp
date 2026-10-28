@@ -6,6 +6,7 @@ import com.example.ofcapp.components.NotificationBanner
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarResponse
 import com.example.ofcapp.presentation.teamcalendar.responseFor
+import com.example.ofcapp.presentation.teamcalendar.sortCalendarEvents
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import kotlinx.datetime.LocalDateTime
@@ -25,6 +26,20 @@ internal fun pendingCalendarEventIds(
     events.filter { event ->
         LocalDateTime(event.date, event.time) > now && event.responseFor(playerName) == CalendarResponse.PENDING
     }.mapTo(mutableSetOf()) { it.id }
+}
+
+internal fun upcomingAcceptedCalendarEvents(
+    events: List<CalendarEventUiModel>,
+    playerName: String,
+    now: LocalDateTime,
+): List<CalendarEventUiModel> = if (playerName.isBlank()) {
+    emptyList()
+} else {
+    sortCalendarEvents(
+        events.filter { event ->
+            LocalDateTime(event.date, event.time) > now && event.responseFor(playerName) == CalendarResponse.ACCEPTED
+        },
+    )
 }
 
 internal fun calendarInvitationCount(

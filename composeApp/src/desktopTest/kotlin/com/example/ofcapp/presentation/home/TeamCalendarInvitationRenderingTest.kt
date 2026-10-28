@@ -14,9 +14,16 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.unit.Density
 import com.example.ofcapp.firebase.PollViewState
 import com.example.ofcapp.firebase.PotdViewState
+import com.example.ofcapp.presentation.home.components.upcomingAcceptedCalendarEvents
 import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
+import com.example.ofcapp.presentation.teamcalendar.CalendarEventParticipantUiModel
+import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
+import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
 import com.example.ofcapp.utils.AppTheme
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.calendar_invitation
 import ofcapp.composeapp.generated.resources.calendar_invitation_join
@@ -61,6 +68,81 @@ class TeamCalendarInvitationRenderingTest {
                 .contentEquals(loadingImage.getRGB(0, 0, 780, 160, null, 0, 780)),
             "The loading state does not show the home invitation.",
         )
+    }
+
+    @Test
+    fun upcomingAcceptedEventsAreSortedAndExcludePastPendingAndDeclinedEvents() {
+        val now = LocalDateTime(2026, 10, 28, 12, 25)
+        val acceptedLate = TeamCalendarPreviewData.event.copy(
+            id = "accepted-late",
+            date = LocalDate(2026, 10, 29),
+            time = LocalTime(20, 0),
+        )
+        val acceptedEarly = acceptedLate.copy(id = "accepted-early", time = LocalTime(19, 0))
+        val acceptedLaterDate = acceptedLate.copy(id = "accepted-later-date", date = LocalDate(2026, 10, 30))
+        val pending = acceptedEarly.copy(id = "pending", likes = emptyList())
+        val declined = acceptedEarly.copy(
+            id = "declined",
+            likes = emptyList(),
+            dislikes = listOf(CalendarEventParticipantUiModel("Alex", "Alex")),
+        )
+        val past = acceptedEarly.copy(id = "past", date = LocalDate(2026, 10, 28), time = LocalTime(12, 0))
+
+        assertEquals(
+            listOf("accepted-early", "accepted-late", "accepted-later-date"),
+            upcomingAcceptedCalendarEvents(
+                listOf(acceptedLate, pending, acceptedLaterDate, declined, past, acceptedEarly),
+                "Alex",
+                now,
+            ).map { it.id },
+        )
+    }
+
+    @Test
+    fun upcomingEventsAppearBelowTheInvitationOrAtTheTopWhenThereIsNoInvitation() = withGermanLocale {
+        val event = TeamCalendarPreviewData.event.copy(
+            id = "accepted-event",
+            date = LocalDate(2026, 10, 29),
+        )
+        val laterEvent = event.copy(id = "later-event", date = LocalDate(2026, 10, 30))
+
+        fun visibleKeys(
+            pendingCount: Int,
+            events: List<CalendarEventUiModel> = listOf(event),
+        ): List<String> {
+            val listState = LazyListState()
+            val scene = ImageComposeScene(width = 780, height = 1000, density = Density(2f)) {
+                AppTheme(ProfileThemeColorMode.GREEN, false) {
+                    HomeScreenContent(
+                        state = HomeViewState.empty("Alex").copy(isLoading = false),
+                        pollState = PollViewState(),
+                        potdState = PotdViewState(),
+                        onPollClick = {},
+                        onPotdClick = {},
+                        pendingCalendarEventCount = pendingCount,
+                        upcomingCalendarEvents = events,
+                        today = TeamCalendarPreviewData.today,
+                        listState = listState,
+                    )
+                }
+            }
+            return try {
+                scene.render(0L).close()
+                scene.render(1_000_000_000L).close()
+                listState.layoutInfo.visibleItemsInfo
+                    .filter { it.size > 0 }
+                    .map { it.key.toString() }
+            } finally {
+                scene.close()
+            }
+        }
+
+        assertEquals(
+            listOf("calendar-invitation", "home-calendar-upcoming-header", "home-calendar-event-accepted-event"),
+            visibleKeys(pendingCount = 1, events = listOf(event, laterEvent)).take(3),
+        )
+        assertEquals("home-calendar-upcoming-header", visibleKeys(pendingCount = 0).first())
+        assertFalse("home-calendar-event-later-event" in visibleKeys(pendingCount = 0, events = listOf(laterEvent)))
     }
 
     @Test
@@ -135,12 +217,12 @@ class TeamCalendarInvitationRenderingTest {
         try {
             scene.render(0L).close()
             scene.render(1_000_000_000L).close()
-            assertEquals("performance", listState.layoutInfo.visibleItemsInfo.first().key)
+            assertEquals("calendar-invitation", listState.layoutInfo.visibleItemsInfo.first().key)
             assertTrue(listState.layoutInfo.visibleItemsInfo.first().size > 0)
             runBlocking { listState.scrollToItem(2) }
             Snapshot.sendApplyNotifications()
             scene.render(2_000_000_000L).close()
-            assertTrue(listState.layoutInfo.visibleItemsInfo.none { it.key == "performance" })
+            assertTrue(listState.layoutInfo.visibleItemsInfo.none { it.key == "calendar-invitation" })
             assertTrue(listState.firstVisibleItemIndex > 0)
         } finally {
             scene.close()
@@ -172,7 +254,7 @@ class TeamCalendarInvitationRenderingTest {
         try {
             scene.render(0L).close()
             scene.render(1_000_000_000L).close()
-            val initialHeight = listState.layoutInfo.visibleItemsInfo.first { it.key == "performance" }.size
+            val initialHeight = listState.layoutInfo.visibleItemsInfo.first { it.key == "calendar-invitation" }.size
             val initialContentOffset = listState.layoutInfo.visibleItemsInfo.first { it.key == "player-stats" }.offset
             scene.sendPointerEvent(PointerEventType.Press, Offset(724f, 56f))
             scene.sendPointerEvent(PointerEventType.Release, Offset(724f, 56f))
@@ -181,7 +263,7 @@ class TeamCalendarInvitationRenderingTest {
             val offsets = mutableListOf<Int>()
             repeat(40) { frame ->
                 scene.render(2_000_000_000L + frame * 16_000_000L).close()
-                heights += listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "performance" }?.size ?: 0
+                heights += listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == "calendar-invitation" }?.size ?: 0
                 offsets += listState.layoutInfo.visibleItemsInfo.first { it.key == "player-stats" }.offset
             }
             assertEquals(0, pendingCount.intValue)
@@ -197,7 +279,7 @@ class TeamCalendarInvitationRenderingTest {
             pendingCount.intValue = 2
             Snapshot.sendApplyNotifications()
             repeat(40) { scene.render(4_000_000_000L + it * 16_000_000L).close() }
-            assertTrue(listState.layoutInfo.visibleItemsInfo.first { it.key == "performance" }.size > 0)
+            assertTrue(listState.layoutInfo.visibleItemsInfo.first { it.key == "calendar-invitation" }.size > 0)
         } finally {
             scene.close()
         }

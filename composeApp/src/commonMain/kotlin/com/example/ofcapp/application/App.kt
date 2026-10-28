@@ -61,6 +61,7 @@ import com.example.ofcapp.presentation.feedback.FeedbackScreen
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.components.calendarInvitationCount
 import com.example.ofcapp.presentation.home.components.pendingCalendarEventIds
+import com.example.ofcapp.presentation.home.components.upcomingAcceptedCalendarEvents
 import com.example.ofcapp.presentation.login.LoginEvent
 import com.example.ofcapp.presentation.login.LoginScreen
 import com.example.ofcapp.presentation.login.LoginViewModel
@@ -76,6 +77,7 @@ import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsent
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.presentation.settings.ProfileThemeMode
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
+import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.presentation.whatsnew.NewInTheAppEvent
 import com.example.ofcapp.presentation.whatsnew.NewInTheAppScreen
@@ -89,6 +91,7 @@ import com.example.ofcapp.utils.rememberKoinGet
 import com.kashif_e.backdrop.backdrops.layerBackdrop
 import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
 import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
@@ -287,6 +290,12 @@ private enum class AuthEntryScreen {
     LOGIN,
 }
 
+private data class CalendarHomeState(
+    val pendingEventIds: Set<String> = emptySet(),
+    val upcomingAcceptedEvents: List<CalendarEventUiModel> = emptyList(),
+    val today: LocalDate,
+)
+
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
 private fun AuthEntryScaffold(
@@ -398,15 +407,27 @@ private fun MainTabs(
     val currentUserId = loginState.selectedPlayer
     val allTeamEvents by remember(teamCalendarViewModel) { derivedStateOf { teamCalendarViewModel.state.allEvents } }
     var dismissedCalendarEventIds by remember(currentUserId, loginState.selectedClubKey) { mutableStateOf(emptySet<String>()) }
-    val pendingCalendarIds by produceState(emptySet<String>(), allTeamEvents, currentUserId) {
+    val calendarHomeState by produceState(
+        initialValue = CalendarHomeState(
+            today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date,
+        ),
+        allTeamEvents,
+        currentUserId,
+    ) {
         while (true) {
             val now = Clock.System.now()
-            value = pendingCalendarEventIds(allTeamEvents, currentUserId, now.toLocalDateTime(TimeZone.currentSystemDefault()))
-            if (value.isEmpty()) break
+            val localNow = now.toLocalDateTime(TimeZone.currentSystemDefault())
+            val nextState = CalendarHomeState(
+                pendingEventIds = pendingCalendarEventIds(allTeamEvents, currentUserId, localNow),
+                upcomingAcceptedEvents = upcomingAcceptedCalendarEvents(allTeamEvents, currentUserId, localNow),
+                today = localNow.date,
+            )
+            value = nextState
+            if (nextState.pendingEventIds.isEmpty() && nextState.upcomingAcceptedEvents.isEmpty()) break
             delay(60_000L - now.toEpochMilliseconds() % 60_000L)
         }
     }
-    val hasPendingAvailabilityVote = pendingCalendarIds.isNotEmpty()
+    val hasPendingAvailabilityVote = calendarHomeState.pendingEventIds.isNotEmpty()
 
     val homeBackStack = rememberNavBackStack(appNav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(appNav3Config, SummaryScreenRoute)
@@ -544,9 +565,16 @@ private fun MainTabs(
                                     onNavigateToSummary = { selectedTabIndex = 1 },
                                     settingsScreenViewModel = settingsScreenViewModel,
                                     privacyConsentViewModel = privacyConsentViewModel,
-                                    pendingCalendarEventCount = calendarInvitationCount(pendingCalendarIds, dismissedCalendarEventIds),
+                                    pendingCalendarEventCount = calendarInvitationCount(
+                                        calendarHomeState.pendingEventIds,
+                                        dismissedCalendarEventIds,
+                                    ),
+                                    upcomingCalendarEvents = calendarHomeState.upcomingAcceptedEvents,
+                                    today = calendarHomeState.today,
                                     onNavigateToTeamCalendar = { navigateToTabRoot(2) },
-                                    onDismissCalendarInvitation = { dismissedCalendarEventIds = dismissedCalendarEventIds + pendingCalendarIds },
+                                    onDismissCalendarInvitation = {
+                                        dismissedCalendarEventIds = dismissedCalendarEventIds + calendarHomeState.pendingEventIds
+                                    },
                                 )
 
                             1 ->

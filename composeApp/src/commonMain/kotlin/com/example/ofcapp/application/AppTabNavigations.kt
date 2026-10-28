@@ -54,11 +54,13 @@ import com.example.ofcapp.presentation.summary.details.PlayerRatingsDetailScreen
 import com.example.ofcapp.presentation.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.presentation.survey.SurveyScreen
 import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
+import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreen
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.appScreenTransition
 import com.example.ofcapp.utils.rememberKoinGet
+import kotlinx.datetime.LocalDate
 import org.koin.compose.getKoin
 import org.koin.core.parameter.parametersOf
 
@@ -73,6 +75,8 @@ fun HomeTabNavigation(
     onNavigateToSummary: () -> Unit,
     rootPadding: PaddingValues,
     pendingCalendarEventCount: Int,
+    upcomingCalendarEvents: List<CalendarEventUiModel>,
+    today: LocalDate,
     onNavigateToTeamCalendar: () -> Unit,
     onDismissCalendarInvitation: () -> Unit,
 ) {
@@ -113,6 +117,8 @@ fun HomeTabNavigation(
                     viewModel = homeViewModel,
                     onNavigatePollVoteSubmittedWaiting = { backStack.add(PollVoteSubmittedWaitingScreenRoute) },
                     pendingCalendarEventCount = pendingCalendarEventCount,
+                    upcomingCalendarEvents = upcomingCalendarEvents,
+                    today = today,
                     onNavigateToTeamCalendar = onNavigateToTeamCalendar,
                     onDismissCalendarInvitation = onDismissCalendarInvitation,
                 )
