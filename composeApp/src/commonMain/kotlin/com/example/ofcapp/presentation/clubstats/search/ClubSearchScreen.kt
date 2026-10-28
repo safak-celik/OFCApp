@@ -84,7 +84,6 @@ import ofcapp.composeapp.generated.resources.club_search_favorites_error
 import ofcapp.composeapp.generated.resources.club_search_favorites_error_desc
 import ofcapp.composeapp.generated.resources.club_search_favorites_limit
 import ofcapp.composeapp.generated.resources.club_search_favorites_title
-import ofcapp.composeapp.generated.resources.club_search_hint
 import ofcapp.composeapp.generated.resources.club_search_history_error
 import ofcapp.composeapp.generated.resources.club_search_history_error_desc
 import ofcapp.composeapp.generated.resources.club_search_intro_desc

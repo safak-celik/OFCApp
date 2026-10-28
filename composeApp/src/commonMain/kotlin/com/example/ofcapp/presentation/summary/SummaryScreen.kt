@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
@@ -39,7 +37,6 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.summary_empty_desc
 import ofcapp.composeapp.generated.resources.summary_empty_title
 import ofcapp.composeapp.generated.resources.summary_info
-import ofcapp.composeapp.generated.resources.summary_loading
 import org.jetbrains.compose.resources.stringResource
 
 @Composable

@@ -1,0 +1,306 @@
+package com.example.ofcapp.presentation.teamcalendar
+
+import androidx.lifecycle.ViewModelStore
+import com.example.ofcapp.domain.model.auth.LoginSession
+import com.example.ofcapp.domain.model.teamcalendar.CalendarEventType
+import com.example.ofcapp.domain.model.teamcalendar.TeamCalendarEvent
+import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
+import com.example.ofcapp.domain.repository.LoginRepository
+import com.example.ofcapp.domain.repository.TeamCalendarRepository
+import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.CreateTeamCalendarEventUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.DeleteTeamCalendarEventUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.ObserveTeamCalendarEventsUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.ToggleTeamCalendarReactionUseCase
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TeamCalendarScreenViewModelTest {
+    private val viewModels = ViewModelStore()
+    private val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    private val repository = FakeCalendarRepository()
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
+
+    @AfterTest
+    fun tearDown() {
+        viewModels.clear()
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun hostCanOpenCreationWithoutSelectingADateOnTheScreen() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.isCurrentUserHost)
+        viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today))
+        assertTrue(viewModel.state.isCreateSheetOpen)
+        assertEquals(CreateEventDraft(date = today), viewModel.state.createDraft)
+    }
+
+    @Test
+    fun playerCannotOpenCreateOrDeleteEvents() = runTest {
+        val viewModel = viewModel(isHost = false)
+        advanceUntilIdle()
+        viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today))
+        viewModel.onEvent(TeamCalendarScreenEvent.CreateEvent)
+        viewModel.onEvent(TeamCalendarScreenEvent.DeleteEvent("event"))
+        viewModel.onEvent(TeamCalendarScreenEvent.ConfirmDeleteEvent)
+        advanceUntilIdle()
+        assertFalse(viewModel.state.isCreateSheetOpen)
+        assertNull(viewModel.state.pendingDeletionId)
+        assertTrue(repository.created.isEmpty())
+        assertTrue(repository.deleted.isEmpty())
+    }
+
+    @Test
+    fun savingFreezesDraftBlocksDuplicateRequestsAndClosesOnlyOnSuccess() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        repository.createGate = CompletableDeferred()
+        viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today))
+        val chosenDate = today.plus(DatePeriod(days = 2))
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftDate(chosenDate))
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftHour(21))
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftMinute(35))
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftType(com.example.ofcapp.presentation.teamcalendar.CalendarEventType.TOURNAMENT))
+        viewModel.onEvent(TeamCalendarScreenEvent.CreateEvent)
+        viewModel.onEvent(TeamCalendarScreenEvent.CreateEvent)
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftDate(today))
+        viewModel.onEvent(TeamCalendarScreenEvent.DismissCreateEventSheet)
+        runCurrent()
+        assertTrue(viewModel.state.isCreating)
+        assertTrue(viewModel.state.isCreateSheetOpen)
+        assertEquals(listOf(CreatedEvent(CalendarEventType.TOURNAMENT, chosenDate, 21, 35)), repository.created)
+        assertEquals(chosenDate, viewModel.state.createDraft.date)
+        repository.createGate?.complete(Result.success(Unit))
+        advanceUntilIdle()
+        assertFalse(viewModel.state.isCreating)
+        assertFalse(viewModel.state.isCreateSheetOpen)
+    }
+
+    @Test
+    fun failedCreationRetainsDraftAndAllowsRetry() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        repository.createResult = Result.failure(IllegalStateException("Offline"))
+        viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today))
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftHour(22))
+        viewModel.onEvent(TeamCalendarScreenEvent.CreateEvent)
+        advanceUntilIdle()
+        assertTrue(viewModel.state.isCreateSheetOpen)
+        assertFalse(viewModel.state.isCreating)
+        assertEquals(22, viewModel.state.createDraft.hour)
+        assertEquals("Offline", viewModel.state.createErrorMessage)
+        repository.createResult = Result.success(Unit)
+        viewModel.onEvent(TeamCalendarScreenEvent.CreateEvent)
+        advanceUntilIdle()
+        assertFalse(viewModel.state.isCreateSheetOpen)
+        assertNull(viewModel.state.createErrorMessage)
+        assertEquals(2, repository.created.size)
+    }
+
+    @Test
+    fun invalidDateIsRejectedWithoutWriting() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today))
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftDate(maxCalendarDate(today).plus(DatePeriod(days = 1))))
+        viewModel.onEvent(TeamCalendarScreenEvent.CreateEvent)
+        advanceUntilIdle()
+        assertTrue(repository.created.isEmpty())
+        assertTrue(viewModel.state.isCreateSheetOpen)
+        assertTrue(!viewModel.state.createErrorMessage.isNullOrBlank())
+    }
+
+    @Test
+    fun deletionRequiresConfirmationAndCanBeCancelled() = runTest {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(TeamCalendarScreenEvent.DeleteEvent("event"))
+        advanceUntilIdle()
+        assertTrue(repository.deleted.isEmpty())
+        viewModel.onEvent(TeamCalendarScreenEvent.DismissDeleteEvent)
+        assertNull(viewModel.state.pendingDeletionId)
+        viewModel.onEvent(TeamCalendarScreenEvent.DeleteEvent("event"))
+        viewModel.onEvent(TeamCalendarScreenEvent.ConfirmDeleteEvent)
+        viewModel.onEvent(TeamCalendarScreenEvent.ConfirmDeleteEvent)
+        advanceUntilIdle()
+        assertEquals(listOf("event"), repository.deleted)
+        assertNull(viewModel.state.pendingDeletionId)
+    }
+
+    @Test
+    fun observationSortsEventsAndReportsRecoverableLoadingErrors() = runTest {
+        val early = domainEvent("early", hour = 18)
+        repository.events.value = Result.success(listOf(domainEvent(), early))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertEquals(listOf("early", "event"), viewModel.state.allEvents.map { it.id })
+        repository.events.value = Result.failure(IllegalStateException("Offline"))
+        advanceUntilIdle()
+        assertFalse(viewModel.state.isLoading)
+        assertEquals("Offline", viewModel.state.loadErrorMessage)
+        assertEquals(2, viewModel.state.allEvents.size)
+        repository.events.value = Result.success(emptyList())
+        viewModel.onEvent(TeamCalendarScreenEvent.Refresh)
+        advanceUntilIdle()
+        assertNull(viewModel.state.loadErrorMessage)
+        assertTrue(viewModel.state.allEvents.isEmpty())
+    }
+
+    @Test
+    fun failedReactionRestoresActualResponseInsteadOfLeavingFalseConfirmation() = runTest {
+        repository.events.value = Result.success(listOf(domainEvent()))
+        repository.reactionGate = CompletableDeferred()
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(TeamCalendarScreenEvent.ToggleLike("event"))
+        viewModel.onEvent(TeamCalendarScreenEvent.ToggleDislike("event"))
+        runCurrent()
+        assertEquals(CalendarResponse.ACCEPTED, viewModel.state.allEvents.single().responseFor("Alex"))
+        assertEquals(setOf("event"), viewModel.state.pendingReactionIds)
+        assertEquals(1, repository.reactions.size)
+        repository.reactionGate?.complete(Result.failure(IllegalStateException("Offline")))
+        advanceUntilIdle()
+        assertEquals(CalendarResponse.PENDING, viewModel.state.allEvents.single().responseFor("Alex"))
+        assertTrue(viewModel.state.pendingReactionIds.isEmpty())
+        assertEquals("Offline", viewModel.state.errorMessage)
+    }
+
+    @Test
+    fun responsesCanBeChangedOrWithdrawnWithoutKeepingBothReactions() = runTest {
+        repository.events.value = Result.success(listOf(domainEvent()))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(TeamCalendarScreenEvent.ToggleLike("event"))
+        advanceUntilIdle()
+        assertEquals(CalendarResponse.ACCEPTED, viewModel.state.allEvents.single().responseFor("Alex"))
+        viewModel.onEvent(TeamCalendarScreenEvent.ToggleDislike("event"))
+        advanceUntilIdle()
+        assertEquals(CalendarResponse.DECLINED, viewModel.state.allEvents.single().responseFor("Alex"))
+        assertTrue(viewModel.state.allEvents.single().likes.isEmpty())
+        viewModel.onEvent(TeamCalendarScreenEvent.ToggleDislike("event"))
+        advanceUntilIdle()
+        assertEquals(CalendarResponse.PENDING, viewModel.state.allEvents.single().responseFor("Alex"))
+    }
+
+    @Test
+    fun firstLoadFailureStopsLoadingWithoutHidingHostPermissions() = runTest {
+        repository.events.value = Result.failure(IllegalStateException("Offline"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        assertFalse(viewModel.state.isLoading)
+        assertEquals("Offline", viewModel.state.loadErrorMessage)
+        assertTrue(viewModel.state.isCurrentUserHost)
+    }
+
+    @Test
+    fun failedDeletionClearsBusyStateAndReportsTheFailure() = runTest {
+        repository.deleteResult = Result.failure(IllegalStateException("Offline"))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+        viewModel.onEvent(TeamCalendarScreenEvent.DeleteEvent("event"))
+        viewModel.onEvent(TeamCalendarScreenEvent.ConfirmDeleteEvent)
+        advanceUntilIdle()
+        assertFalse(viewModel.state.isDeleting)
+        assertNull(viewModel.state.pendingDeletionId)
+        assertEquals("Offline", viewModel.state.errorMessage)
+    }
+
+    private fun viewModel(isHost: Boolean = true): TeamCalendarScreenViewModel {
+        val session = object : LoginRepository {
+            override suspend fun restoreSession(): Result<LoginSession?> = Result.success(LoginSession("Alex", isHost, "club"))
+            override suspend fun login(
+                playerName: String,
+                password: String,
+            ): Result<LoginSession> = error("Unexpected login")
+            override suspend fun logout(): Result<Unit> = error("Unexpected logout")
+        }
+        return TeamCalendarScreenViewModel(
+            RestoreSessionUseCase(session),
+            ObserveTeamCalendarEventsUseCase(repository),
+            CreateTeamCalendarEventUseCase(repository),
+            DeleteTeamCalendarEventUseCase(repository),
+            ToggleTeamCalendarReactionUseCase(repository),
+        ).also { viewModels.put("calendar", it) }
+    }
+
+    private fun domainEvent(
+        id: String = "event",
+        hour: Int = 20,
+    ) = TeamCalendarEvent(
+        id = id,
+        type = CalendarEventType.TRAINING,
+        date = today,
+        hour = hour,
+        minute = 0,
+        createdByUserId = "Host",
+        createdAtMs = 0,
+        likes = emptyList(),
+        dislikes = emptyList(),
+    )
+
+    private data class CreatedEvent(val type: CalendarEventType, val date: LocalDate, val hour: Int, val minute: Int)
+
+    private class FakeCalendarRepository : TeamCalendarRepository {
+        val events = MutableStateFlow<Result<List<TeamCalendarEvent>>>(Result.success(emptyList()))
+        val created = mutableListOf<CreatedEvent>()
+        val deleted = mutableListOf<String>()
+        val reactions = mutableListOf<Pair<String, TeamReactionType>>()
+        var createResult: Result<Unit> = Result.success(Unit)
+        var deleteResult: Result<Unit> = Result.success(Unit)
+        var createGate: CompletableDeferred<Result<Unit>>? = null
+        var reactionGate: CompletableDeferred<Result<Unit>>? = null
+
+        override fun observeEvents() = events
+
+        override suspend fun createEvent(
+            type: CalendarEventType,
+            date: LocalDate,
+            hour: Int,
+            minute: Int,
+        ): Result<Unit> {
+            created += CreatedEvent(type, date, hour, minute)
+            return createGate?.await() ?: createResult
+        }
+
+        override suspend fun deleteEvent(eventId: String): Result<Unit> {
+            deleted += eventId
+            return deleteResult
+        }
+
+        override suspend fun toggleReaction(
+            eventId: String,
+            reaction: TeamReactionType,
+        ): Result<Unit> {
+            reactions += eventId to reaction
+            return reactionGate?.await() ?: Result.success(Unit)
+        }
+    }
+}

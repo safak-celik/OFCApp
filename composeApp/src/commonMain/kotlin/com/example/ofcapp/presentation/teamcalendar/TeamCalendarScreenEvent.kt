@@ -8,11 +8,11 @@ sealed interface TeamCalendarScreenEvent : BaseEvent {
 
     data object Refresh : TeamCalendarScreenEvent
 
-    data class SelectDate(val date: LocalDate) : TeamCalendarScreenEvent
+    data class SetDraftDate(val date: LocalDate) : TeamCalendarScreenEvent
 
-    data object OpenCreateEventDialog : TeamCalendarScreenEvent
+    data class OpenCreateEventSheet(val today: LocalDate) : TeamCalendarScreenEvent
 
-    data object DismissCreateEventDialog : TeamCalendarScreenEvent
+    data object DismissCreateEventSheet : TeamCalendarScreenEvent
 
     data class SetDraftType(val type: CalendarEventType) : TeamCalendarScreenEvent
 
@@ -20,13 +20,17 @@ sealed interface TeamCalendarScreenEvent : BaseEvent {
 
     data class SetDraftMinute(val minute: Int) : TeamCalendarScreenEvent
 
-    data object CreateEventForSelectedDate : TeamCalendarScreenEvent
+    data object CreateEvent : TeamCalendarScreenEvent
 
     data class ToggleLike(val eventId: String) : TeamCalendarScreenEvent
 
     data class ToggleDislike(val eventId: String) : TeamCalendarScreenEvent
 
     data class DeleteEvent(val eventId: String) : TeamCalendarScreenEvent
+
+    data object ConfirmDeleteEvent : TeamCalendarScreenEvent
+
+    data object DismissDeleteEvent : TeamCalendarScreenEvent
 
     data class ShowParticipants(val eventId: String) : TeamCalendarScreenEvent
 

@@ -21,6 +21,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -45,6 +46,7 @@ fun WheelNumberPicker(
     onValueChanged: (Int) -> Unit,
     modifier: Modifier = Modifier,
     itemHeight: Dp = 48.dp,
+    enabled: Boolean = true,
 ) {
     require(items.isNotEmpty()) { "items darf nicht leer sein." }
 
@@ -57,13 +59,15 @@ fun WheelNumberPicker(
 
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = startIndex)
     val flingBehavior = rememberSnapFlingBehavior(lazyListState = listState)
+    val currentOnValueChanged by rememberUpdatedState(onValueChanged)
+    val isEnabled by rememberUpdatedState(enabled)
 
     // Beobachte den aktuell zentrierten Index und melde ihn an die UI zurück
     LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex }
             .distinctUntilChanged()
             .collect { index ->
-                onValueChanged(items[index.mod(items.size)])
+                if (isEnabled) currentOnValueChanged(items[index.mod(items.size)])
             }
     }
 
@@ -87,6 +91,7 @@ fun WheelNumberPicker(
         LazyColumn(
             state = listState,
             flingBehavior = flingBehavior,
+            userScrollEnabled = enabled,
             contentPadding = PaddingValues(vertical = itemHeight),
             modifier = Modifier.matchParentSize(),
         ) {
@@ -124,6 +129,7 @@ fun ScrollableTimePicker(
     modifier: Modifier = Modifier,
     initialHour: Int? = null,
     initialMinute: Int? = null,
+    enabled: Boolean = true,
     onTimeChanged: (hour: Int, minute: Int) -> Unit,
 ) {
     // Einmalig die aktuelle Uhrzeit beim Mounten holen
@@ -156,6 +162,7 @@ fun ScrollableTimePicker(
                 onTimeChanged(selectedHour, selectedMinute)
             },
             modifier = Modifier.weight(1f),
+            enabled = enabled,
         )
 
         // Doppelpunkt-Trenner
@@ -176,6 +183,7 @@ fun ScrollableTimePicker(
                 onTimeChanged(selectedHour, selectedMinute)
             },
             modifier = Modifier.weight(1f),
+            enabled = enabled,
         )
     }
 }

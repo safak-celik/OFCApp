@@ -32,8 +32,8 @@ fun AppScreenContainer(
                 top = DimensionsImplementation.spacing.spacingXS,
                 start = DimensionsImplementation.spacing.spacingS,
                 end = DimensionsImplementation.spacing.spacingS,
-                bottom = DimensionsImplementation.spacing.spacingS
-            )
+                bottom = DimensionsImplementation.spacing.spacingS,
+            ),
         ) {
             content()
         }

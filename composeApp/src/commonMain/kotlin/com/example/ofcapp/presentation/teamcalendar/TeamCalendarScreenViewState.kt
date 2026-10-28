@@ -3,21 +3,27 @@ package com.example.ofcapp.presentation.teamcalendar
 import com.example.ofcapp.base.BaseViewState
 import kotlinx.datetime.LocalDate
 
-data class CreateEventDraft(val type: CalendarEventType, val hour: Int, val minute: Int)
+data class CreateEventDraft(
+    val date: LocalDate? = null,
+    val type: CalendarEventType = CalendarEventType.TRAINING,
+    val hour: Int = 20,
+    val minute: Int = 0,
+)
 
 data class TeamCalendarScreenViewState(
     val currentUserId: String? = null,
-    val selectedDate: LocalDate? = null,
     val allEvents: List<CalendarEventUiModel> = emptyList(),
-    val selectedDayEvents: List<CalendarEventUiModel> = emptyList(),
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
-    val customEvents: List<CalendarEventUiModel> = emptyList(),
-    val isCreateDialogOpen: Boolean = false,
-    val createDraft: CreateEventDraft = CreateEventDraft(type = CalendarEventType.TRAINING, hour = 20, minute = 0),
-    val participantsDialogTitle: String? = null,
-    val participantsDialogAgreeNames: List<String> = emptyList(),
-    val participantsDialogDisagreeNames: List<String> = emptyList(),
+    val isCreateSheetOpen: Boolean = false,
+    val createDraft: CreateEventDraft = CreateEventDraft(),
+    val isCreating: Boolean = false,
+    val createErrorMessage: String? = null,
+    val participantsEventId: String? = null,
+    val pendingDeletionId: String? = null,
+    val isDeleting: Boolean = false,
+    val pendingReactionIds: Set<String> = emptySet(),
     val isLoading: Boolean = true,
+    val loadErrorMessage: String? = null,
     val errorMessage: String? = null,
 ) : BaseViewState

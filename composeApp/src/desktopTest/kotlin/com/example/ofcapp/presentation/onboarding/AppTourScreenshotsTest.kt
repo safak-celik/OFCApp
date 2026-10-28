@@ -87,9 +87,7 @@ class AppTourScreenshotsTest {
                 TeamCalendarScreenContent(
                     state = TeamCalendarScreenViewState(
                         currentUserId = "alex",
-                        selectedDate = sampleEvent.date,
                         allEvents = listOf(sampleEvent),
-                        selectedDayEvents = listOf(sampleEvent),
                         isCurrentUserHost = true,
                         isHostStatusResolved = true,
                         isLoading = false,
