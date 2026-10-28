@@ -40,6 +40,7 @@ import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
 import com.example.ofcapp.presentation.teamcalendar.responseFor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
+import kotlinx.datetime.LocalDate
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.agree
 import ofcapp.composeapp.generated.resources.calendar_participants
@@ -61,6 +62,7 @@ fun TeamCalendarEventCard(
     modifier: Modifier = Modifier,
     onDelete: (() -> Unit)? = null,
     isResponding: Boolean = false,
+    today: LocalDate = TeamCalendarPreviewData.today,
 ) {
     val spacing = DimensionsImplementation.spacing
     val response = event.responseFor(currentUserId)
@@ -89,7 +91,7 @@ fun TeamCalendarEventCard(
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(calendarEventTypeLabel(event.type), style = MaterialTheme.typography.titleMedium)
                     Text(
-                        calendarDateLabel(event.date),
+                        calendarEventDateLabel(event.date, today),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

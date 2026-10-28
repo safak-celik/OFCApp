@@ -39,6 +39,7 @@ import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
+import kotlinx.datetime.LocalDate
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.button_close
 import ofcapp.composeapp.generated.resources.calendar_accepted_count
@@ -52,9 +53,10 @@ import org.jetbrains.compose.resources.stringResource
 internal fun TeamCalendarParticipantsDialog(
     event: CalendarEventUiModel,
     onDismiss: () -> Unit,
+    today: LocalDate = TeamCalendarPreviewData.today,
 ) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        TeamCalendarParticipantsContent(event = event, onDismiss = onDismiss)
+        TeamCalendarParticipantsContent(event = event, onDismiss = onDismiss, today = today)
     }
 }
 
@@ -62,6 +64,7 @@ internal fun TeamCalendarParticipantsDialog(
 internal fun TeamCalendarParticipantsContent(
     event: CalendarEventUiModel,
     onDismiss: () -> Unit,
+    today: LocalDate = TeamCalendarPreviewData.today,
     modifier: Modifier = Modifier,
     scrollState: ScrollState = rememberScrollState(),
 ) {
@@ -78,7 +81,7 @@ internal fun TeamCalendarParticipantsContent(
             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ParticipantsHeader(
                     type = event.type,
-                    dateLabel = calendarDateLabel(event.date),
+                    dateLabel = calendarEventDateLabel(event.date, today),
                     timeLabel = stringResource(Res.string.calendar_time, event.time.toString()),
                     title = title,
                     onDismiss = onDismiss,

@@ -10,9 +10,11 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventType
+import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
+import kotlinx.datetime.plus
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.calendar_date
 import ofcapp.composeapp.generated.resources.calendar_day_friday
@@ -22,6 +24,8 @@ import ofcapp.composeapp.generated.resources.calendar_day_sunday
 import ofcapp.composeapp.generated.resources.calendar_day_thursday
 import ofcapp.composeapp.generated.resources.calendar_day_tuesday
 import ofcapp.composeapp.generated.resources.calendar_day_wednesday
+import ofcapp.composeapp.generated.resources.calendar_today
+import ofcapp.composeapp.generated.resources.calendar_tomorrow
 import ofcapp.composeapp.generated.resources.event_type_friendly_match
 import ofcapp.composeapp.generated.resources.event_type_league_match
 import ofcapp.composeapp.generated.resources.event_type_play_offs
@@ -66,6 +70,31 @@ internal fun CalendarEventType.icon(): ImageVector = when (this) {
 @Composable
 internal fun calendarDateLabel(date: LocalDate): String =
     stringResource(Res.string.calendar_date, date.day, calendarMonthLabel(date.month), date.year)
+
+internal enum class CalendarDateRelation {
+    TODAY,
+    TOMORROW,
+    OTHER,
+}
+
+internal fun calendarDateRelation(
+    date: LocalDate,
+    today: LocalDate,
+): CalendarDateRelation = when (date) {
+    today -> CalendarDateRelation.TODAY
+    today.plus(DatePeriod(days = 1)) -> CalendarDateRelation.TOMORROW
+    else -> CalendarDateRelation.OTHER
+}
+
+@Composable
+internal fun calendarEventDateLabel(
+    date: LocalDate,
+    today: LocalDate,
+): String = when (calendarDateRelation(date, today)) {
+    CalendarDateRelation.TODAY -> stringResource(Res.string.calendar_today)
+    CalendarDateRelation.TOMORROW -> stringResource(Res.string.calendar_tomorrow)
+    CalendarDateRelation.OTHER -> calendarDateLabel(date)
+}
 
 @Composable
 internal fun calendarMonthLabel(month: Month): String = stringResource(

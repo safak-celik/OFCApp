@@ -30,8 +30,8 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import kotlinx.datetime.LocalDate
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.calendar_choose_date
 import ofcapp.composeapp.generated.resources.button_close
+import ofcapp.composeapp.generated.resources.calendar_choose_date
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -68,7 +68,7 @@ internal fun TeamEventDateField(
                 tint = if (enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
             )
             Text(
-                text = selectedDate?.let { calendarDateLabel(it) } ?: stringResource(Res.string.calendar_choose_date),
+                text = selectedDate?.let { calendarEventDateLabel(it, today) } ?: stringResource(Res.string.calendar_choose_date),
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
             )

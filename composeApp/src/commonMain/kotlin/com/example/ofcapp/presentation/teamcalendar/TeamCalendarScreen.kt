@@ -56,7 +56,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.button_cancel
-import ofcapp.composeapp.generated.resources.calendar_answered_title
+import ofcapp.composeapp.generated.resources.calendar_declined_title
 import ofcapp.composeapp.generated.resources.calendar_delete_action
 import ofcapp.composeapp.generated.resources.calendar_delete_message
 import ofcapp.composeapp.generated.resources.calendar_delete_title
@@ -65,6 +65,7 @@ import ofcapp.composeapp.generated.resources.calendar_empty_description
 import ofcapp.composeapp.generated.resources.calendar_empty_title
 import ofcapp.composeapp.generated.resources.calendar_load_error
 import ofcapp.composeapp.generated.resources.calendar_pending_title
+import ofcapp.composeapp.generated.resources.calendar_upcoming_title
 import ofcapp.composeapp.generated.resources.common_retry
 import ofcapp.composeapp.generated.resources.event_add
 import org.jetbrains.compose.resources.stringResource
@@ -165,6 +166,7 @@ internal fun TeamCalendarScreenContent(
             events = state.allEvents,
             currentUserId = state.currentUserId,
             isHost = state.isCurrentUserHost,
+            today = today,
             isLoading = state.isLoading,
             loadErrorMessage = state.loadErrorMessage,
             pendingReactionIds = state.pendingReactionIds,
@@ -185,6 +187,7 @@ internal fun TeamCalendarScreenContent(
                 event = detailsEvent,
                 currentUserId = state.currentUserId,
                 isResponding = detailsEvent.id in state.pendingReactionIds,
+                today = today,
                 onAgree = { respond(TeamCalendarScreenEvent.ToggleLike(detailsEvent.id)) },
                 onDecline = { respond(TeamCalendarScreenEvent.ToggleDislike(detailsEvent.id)) },
                 onShowParticipants = {
@@ -217,7 +220,7 @@ internal fun TeamCalendarScreenContent(
             onMonthNavigated = onMonthNavigated,
         )
     }
-    TeamCalendarDialogs(state, onEvent)
+    TeamCalendarDialogs(state, onEvent, today)
 }
 
 @Composable
@@ -225,6 +228,7 @@ private fun TeamCalendarEventList(
     events: List<CalendarEventUiModel>,
     currentUserId: String?,
     isHost: Boolean,
+    today: LocalDate,
     isLoading: Boolean,
     loadErrorMessage: String?,
     pendingReactionIds: Set<String>,
@@ -235,9 +239,8 @@ private fun TeamCalendarEventList(
     onOpenDetails: (String) -> Unit,
 ) {
     val spacing = DimensionsImplementation.spacing
-    val (pendingEvents, answeredEvents) = remember(events, currentUserId) {
-        prioritizePendingCalendarEvents(events, currentUserId)
-            .partition { it.responseFor(currentUserId) == CalendarResponse.PENDING }
+    val eventGroups = remember(events, currentUserId) {
+        groupCalendarEvents(events, currentUserId)
     }
     LazyColumn(
         state = listState,
@@ -280,13 +283,17 @@ private fun TeamCalendarEventList(
                 )
             }
         }
-        listOf(false to pendingEvents, true to answeredEvents).forEach { (answered, sectionEvents) ->
+        listOf(
+            Triple("open-votes", Res.string.calendar_pending_title, eventGroups.pending),
+            Triple("upcoming", Res.string.calendar_upcoming_title, eventGroups.accepted),
+            Triple("declined", Res.string.calendar_declined_title, eventGroups.declined),
+        ).forEach { (key, title, sectionEvents) ->
             if (sectionEvents.isNotEmpty()) {
-                item(key = if (answered) "answered-header" else "pending-header") {
+                item(key = "$key-header") {
                     Text(
-                        text = stringResource(if (answered) Res.string.calendar_answered_title else Res.string.calendar_pending_title),
+                        text = stringResource(title),
                         modifier = Modifier.animateItem().padding(top = spacing.spacingXS, bottom = 4.dp),
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -297,6 +304,7 @@ private fun TeamCalendarEventList(
                     currentUserId = currentUserId,
                     modifier = Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null, placementSpec = tween(400)),
                     isResponding = event.id in pendingReactionIds,
+                    today = today,
                     onAgree = { onRespond(TeamCalendarScreenEvent.ToggleLike(event.id)) },
                     onDecline = { onRespond(TeamCalendarScreenEvent.ToggleDislike(event.id)) },
                     onShowParticipants = { onEvent(TeamCalendarScreenEvent.ShowParticipants(event.id)) },
@@ -316,6 +324,7 @@ private fun TeamCalendarEventList(
 private fun TeamCalendarDialogs(
     state: TeamCalendarScreenViewState,
     onEvent: (TeamCalendarScreenEvent) -> Unit,
+    today: LocalDate,
 ) {
     if (state.pendingDeletionId != null) {
         AlertDialog(
@@ -342,6 +351,7 @@ private fun TeamCalendarDialogs(
         TeamCalendarParticipantsDialog(
             event = participantsEvent,
             onDismiss = { onEvent(TeamCalendarScreenEvent.DismissParticipantsDialog) },
+            today = today,
         )
     }
 }

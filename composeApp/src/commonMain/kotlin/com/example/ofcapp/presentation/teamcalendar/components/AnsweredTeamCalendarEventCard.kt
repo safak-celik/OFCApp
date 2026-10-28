@@ -29,6 +29,7 @@ import com.example.ofcapp.presentation.teamcalendar.CalendarResponse
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
+import kotlinx.datetime.LocalDate
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.calendar_event_details
 import ofcapp.composeapp.generated.resources.calendar_response_accepted
@@ -42,6 +43,7 @@ fun AnsweredTeamCalendarEventCard(
     response: CalendarResponse,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    today: LocalDate = TeamCalendarPreviewData.today,
 ) {
     require(response != CalendarResponse.PENDING) { "An answered event requires an accepted or declined response." }
     val accepted = response == CalendarResponse.ACCEPTED
@@ -80,8 +82,8 @@ fun AnsweredTeamCalendarEventCard(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "${calendarDateLabel(event.date)} · ${stringResource(Res.string.calendar_time, event.time.toString())}",
-                    style = MaterialTheme.typography.bodySmall,
+                    "${calendarEventDateLabel(event.date, today)} · ${stringResource(Res.string.calendar_time, event.time.toString())}",
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

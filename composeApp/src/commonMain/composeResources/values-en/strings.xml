@@ -361,8 +361,9 @@
      <string name="event_type_play_offs">Play-Offs</string>
      <string name="event_type_tournament">Tournament</string>
     <string name="calendar_title">Team calendar</string>
-    <string name="calendar_pending_title">Awaiting your response</string>
-    <string name="calendar_answered_title">Answered</string>
+    <string name="calendar_pending_title">Open votes</string>
+    <string name="calendar_upcoming_title">Upcoming events</string>
+    <string name="calendar_declined_title">Declined events</string>
     <string name="calendar_event_details">Open event details</string>
     <string name="calendar_description">Your upcoming events at a glance.</string>
     <plurals name="calendar_pending_count">

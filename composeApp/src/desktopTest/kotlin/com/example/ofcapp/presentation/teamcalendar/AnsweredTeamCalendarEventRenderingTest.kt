@@ -128,7 +128,15 @@ class AnsweredTeamCalendarEventRenderingTest {
                 }
             }
             assertEquals(
-                listOf("pending-header", "event-later", "answered-header", "event-earlier-accepted", "event-earlier-declined", "event-first"),
+                listOf(
+                    "open-votes-header",
+                    "event-later",
+                    "upcoming-header",
+                    "event-earlier-accepted",
+                    "event-first",
+                    "declined-header",
+                    "event-earlier-declined",
+                ),
                 listState.layoutInfo.visibleItemsInfo.map { it.key },
             )
         } finally {

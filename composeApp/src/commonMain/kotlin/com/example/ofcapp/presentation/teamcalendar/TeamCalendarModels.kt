@@ -32,11 +32,29 @@ enum class CalendarResponse {
     DECLINED,
 }
 
+data class CalendarEventGroups(
+    val pending: List<CalendarEventUiModel>,
+    val accepted: List<CalendarEventUiModel>,
+    val declined: List<CalendarEventUiModel>,
+)
+
 fun CalendarEventUiModel.responseFor(userId: String?): CalendarResponse = when {
     userId.isNullOrBlank() -> CalendarResponse.PENDING
     likes.any { it.userId == userId } -> CalendarResponse.ACCEPTED
     dislikes.any { it.userId == userId } -> CalendarResponse.DECLINED
     else -> CalendarResponse.PENDING
+}
+
+fun groupCalendarEvents(
+    events: List<CalendarEventUiModel>,
+    userId: String?,
+): CalendarEventGroups {
+    val sortedEvents = sortCalendarEvents(events)
+    return CalendarEventGroups(
+        pending = sortedEvents.filter { it.responseFor(userId) == CalendarResponse.PENDING },
+        accepted = sortedEvents.filter { it.responseFor(userId) == CalendarResponse.ACCEPTED },
+        declined = sortedEvents.filter { it.responseFor(userId) == CalendarResponse.DECLINED },
+    )
 }
 
 internal fun sortCalendarEvents(events: List<CalendarEventUiModel>): List<CalendarEventUiModel> =

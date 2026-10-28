@@ -1,6 +1,9 @@
 package com.example.ofcapp.presentation.teamcalendar
 
+import com.example.ofcapp.presentation.teamcalendar.components.CalendarDateRelation
+import com.example.ofcapp.presentation.teamcalendar.components.calendarDateRelation
 import com.example.ofcapp.presentation.teamcalendar.components.calendarMonthCells
+import com.example.ofcapp.presentation.teamcalendar.groupCalendarEvents
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.test.Test
@@ -27,6 +30,14 @@ class TeamCalendarModelsTest {
         assertEquals(CalendarResponse.PENDING, event.responseFor(null))
         assertEquals(CalendarResponse.PENDING, event.responseFor(""))
         assertEquals(CalendarResponse.PENDING, event.copy(likes = emptyList()).responseFor("Alex"))
+    }
+
+    @Test
+    fun calendarCardDateLabelsUseTodayAndTomorrowOnlyForTheMatchingDates() {
+        val today = LocalDate(2026, 10, 28)
+        assertEquals(CalendarDateRelation.TODAY, calendarDateRelation(today, today))
+        assertEquals(CalendarDateRelation.TOMORROW, calendarDateRelation(LocalDate(2026, 10, 29), today))
+        assertEquals(CalendarDateRelation.OTHER, calendarDateRelation(LocalDate(2026, 10, 30), today))
     }
 
     @Test
@@ -72,6 +83,30 @@ class TeamCalendarModelsTest {
         }
         assertEquals(listOf("first", "later"), prioritizePendingCalendarEvents(listOf(later, first), "Alex").map { it.id })
         assertEquals(listOf("first", "later"), prioritizePendingCalendarEvents(listOf(later, event.copy(id = "first")), null).map { it.id })
+    }
+
+    @Test
+    fun eventGroupsSeparatePendingAcceptedAndDeclinedAndSortEachChronologically() {
+        val laterAccepted = event.copy(id = "later-accepted", date = LocalDate(2026, 10, 30))
+        val earlierAccepted = event.copy(id = "earlier-accepted", date = LocalDate(2026, 10, 29))
+        val laterPending = event.copy(id = "later-pending", likes = emptyList(), date = LocalDate(2026, 10, 30))
+        val earlierPending = event.copy(id = "earlier-pending", likes = emptyList(), date = LocalDate(2026, 10, 29))
+        val laterDeclined = event.copy(
+            id = "later-declined",
+            likes = emptyList(),
+            dislikes = listOf(CalendarEventParticipantUiModel("Alex", "Alex")),
+            date = LocalDate(2026, 10, 30),
+        )
+        val earlierDeclined = laterDeclined.copy(id = "earlier-declined", date = LocalDate(2026, 10, 29))
+
+        val groups = groupCalendarEvents(
+            listOf(laterDeclined, laterAccepted, earlierPending, earlierDeclined, laterPending, earlierAccepted),
+            "Alex",
+        )
+
+        assertEquals(listOf("earlier-pending", "later-pending"), groups.pending.map { it.id })
+        assertEquals(listOf("earlier-accepted", "later-accepted"), groups.accepted.map { it.id })
+        assertEquals(listOf("earlier-declined", "later-declined"), groups.declined.map { it.id })
     }
 
     @Test

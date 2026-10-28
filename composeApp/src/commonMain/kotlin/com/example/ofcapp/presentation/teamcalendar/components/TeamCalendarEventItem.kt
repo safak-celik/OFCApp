@@ -15,6 +15,7 @@ import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
 import com.example.ofcapp.presentation.teamcalendar.responseFor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
+import kotlinx.datetime.LocalDate
 
 @Composable
 fun TeamCalendarEventItem(
@@ -27,6 +28,7 @@ fun TeamCalendarEventItem(
     modifier: Modifier = Modifier,
     onDelete: (() -> Unit)? = null,
     isResponding: Boolean = false,
+    today: LocalDate = TeamCalendarPreviewData.today,
 ) {
     AnimatedContent(
         targetState = event.responseFor(currentUserId),
@@ -46,12 +48,14 @@ fun TeamCalendarEventItem(
                 onShowParticipants = onShowParticipants,
                 onDelete = onDelete,
                 isResponding = isResponding,
+                today = today,
             )
         } else {
             AnsweredTeamCalendarEventCard(
                 event = event,
                 response = response,
                 onClick = onOpenDetails,
+                today = today,
             )
         }
     }

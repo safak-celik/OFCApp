@@ -323,8 +323,9 @@
     <string name="privacy_consent_accept">Kabul Et</string>
     <string name="privacy_consent_decline">Reddet</string>
     <string name="calendar_title">Takım takvimi</string>
-    <string name="calendar_pending_title">Yanıtını bekleyenler</string>
-    <string name="calendar_answered_title">Yanıtlananlar</string>
+    <string name="calendar_pending_title">Açık oylamalar</string>
+    <string name="calendar_upcoming_title">Yaklaşan etkinlikler</string>
+    <string name="calendar_declined_title">Reddedilen etkinlikler</string>
     <string name="calendar_event_details">Etkinlik ayrıntılarını aç</string>
     <string name="calendar_description">Yaklaşan etkinliklerinize genel bakış.</string>
     <plurals name="calendar_pending_count">
