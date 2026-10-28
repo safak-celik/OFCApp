@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -206,7 +207,7 @@ internal fun ClubSearchScreenContent(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Icon(Icons.Default.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Icon(Icons.Default.Favorite, contentDescription = null, tint = Color(0xFFFF3B5C))
                             Text(stringResource(Res.string.club_search_favorites_title), style = MaterialTheme.typography.titleMedium)
                         }
                         if (!canAddFavorite) {
@@ -372,7 +373,7 @@ private fun ClubSearchResultCard(
                                 else -> Res.string.club_search_favorite_add
                             },
                         ),
-                        tint = if (isFavorite) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (isFavorite) Color(0xFFFF3B5C) else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
