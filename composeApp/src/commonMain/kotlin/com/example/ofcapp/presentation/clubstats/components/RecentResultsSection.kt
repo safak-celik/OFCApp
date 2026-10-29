@@ -35,7 +35,6 @@ import com.example.ofcapp.presentation.clubstats.MatchResult
 import com.example.ofcapp.presentation.clubstats.resultIcon
 import com.example.ofcapp.presentation.clubstats.toMatchResult
 import com.example.ofcapp.utils.AppColors
-import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.formatLocalDateTime
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
@@ -86,7 +85,8 @@ fun RecentResultsSection(
     ) {
         Text(
             text = stringResource(Res.string.club_stats_recent_results_title),
-            style = AppTextStyles.headlineSmall(),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FilterButton(
             options = ProClubMatchType.entries,

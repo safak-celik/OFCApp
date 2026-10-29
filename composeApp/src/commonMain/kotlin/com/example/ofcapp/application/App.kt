@@ -52,9 +52,11 @@ import com.example.ofcapp.analytics.AnalyticsSource
 import com.example.ofcapp.analytics.BannerAnalyticsEvent
 import com.example.ofcapp.analytics.TrackInvitationVisibility
 import com.example.ofcapp.analytics.trackInvitation
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
+import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreen
@@ -156,7 +158,7 @@ fun App(openAvailabilitySignal: Int = 0) {
                 settingsScreenViewModel = settingsScreenViewModel,
             )
 
-            if (!appConfigState.isAppActive) {
+            if (!appConfigState.isAppActive && !(DemoTeam.enabled && (!LoginSessionStore.isLoggedIn || DemoTeam.isSession))) {
                 AppMaintenanceModeOverlay()
             }
         }

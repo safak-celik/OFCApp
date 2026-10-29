@@ -1,6 +1,7 @@
 package com.example.ofcapp.data.repository.feedback
 
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.domain.model.feedback.AppFeedbackInput
 import com.example.ofcapp.domain.repository.FeedbackRepository
 import com.example.ofcapp.utils.formatTimestampForFirebase
@@ -14,6 +15,7 @@ class DomainFeedbackRepository : FeedbackRepository {
     private val auth = Firebase.auth
 
     override suspend fun submitFeedback(input: AppFeedbackInput): Result<Unit> = runCatching {
+        require(!DemoTeam.isSession) { "Feedback ist im Test-Team nicht verfügbar." }
         require(input.designRating in 1..5) { "Design-Bewertung muss zwischen 1 und 5 liegen." }
         require(input.functionalityRating in 1..5) { "Funktions-Bewertung muss zwischen 1 und 5 liegen." }
         require(input.overallRating in 1..5) { "Gesamt-Bewertung muss zwischen 1 und 5 liegen." }

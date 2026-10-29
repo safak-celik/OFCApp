@@ -1,8 +1,11 @@
 package com.example.ofcapp.data.repository.lineup
 
+import androidx.compose.runtime.snapshotFlow
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.demo.DemoTeam
+import com.example.ofcapp.demo.requireHost
 import com.example.ofcapp.presentation.lineup.LineupFormation
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupPositionId
@@ -10,8 +13,12 @@ import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -19,8 +26,25 @@ import kotlin.time.Clock
 
 data class SavedLineup(val formation: LineupFormation, val assignments: Map<LineupPositionId, LineupPlayer>)
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DomainLineupRepository {
     private val db = Firebase.firestore
+    private val demoLineup = MutableStateFlow<SavedLineup?>(
+        SavedLineup(
+            LineupFormation.F_4_2_3_1,
+            listOf(
+                LineupPositionId.ST,
+                LineupPositionId.CM,
+                LineupPositionId.LM,
+                LineupPositionId.RM,
+                LineupPositionId.LCB,
+                LineupPositionId.GK,
+            ).zip(DemoTeam.players).associate { (position, name) ->
+                position to LineupPlayer(name.trim().lowercase(), name, position.label)
+            },
+        ),
+    )
+    private val demoVisibility = MutableStateFlow(true)
     private val lineupDoc
         get() = lineupDoc(ActiveClub.current.firestoreId)
 
@@ -36,20 +60,41 @@ class DomainLineupRepository {
         .collection("lineup_visibility")
         .document("current")
 
-    fun observeVisibility(): Flow<Result<Boolean>> = visibilityDoc(ActiveClub.current.firestoreId).snapshots
-        .map { snapshot -> runCatching { snapshot.exists && snapshot.get<Boolean>("isPublic") } }
-        .catch { emit(Result.failure(it)) }
+    fun observeVisibility(): Flow<Result<Boolean>> = snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+        when {
+            club == null -> emptyFlow()
+            DemoTeam.isClub(club) -> demoVisibility.map { Result.success(it) }
+            else -> visibilityDoc(club).snapshots
+                .map { snapshot -> runCatching { snapshot.exists && snapshot.get<Boolean>("isPublic") } }
+                .catch { emit(Result.failure(it)) }
+        }
+    }
 
     fun observePublicLineup(club: ClubDefinition): Flow<Result<SavedLineup?>> =
-        visibilityDoc(club.firestoreId).snapshots.flatMapLatest { visibility ->
-            if (!visibility.exists || visibility.get<Boolean>("isPublic") != true) {
-                flowOf(Result.success(null))
-            } else {
-                observeLineup(club.firestoreId)
+        snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { sessionClub ->
+            when {
+                sessionClub == null -> emptyFlow()
+                DemoTeam.isClub(sessionClub) && DemoTeam.isClub(club.key) ->
+                    combine(demoVisibility, demoLineup) { visible, lineup -> Result.success(if (visible) lineup else null) }
+                DemoTeam.isClub(sessionClub) || DemoTeam.isClub(club.key) ->
+                    flowOf(Result.failure(IllegalStateException("Diese Mannschaft ist offline nicht verfügbar.")))
+                else -> visibilityDoc(club.firestoreId).snapshots.flatMapLatest { visibility ->
+                    if (!visibility.exists || visibility.get<Boolean>("isPublic") != true) {
+                        flowOf(Result.success(null))
+                    } else {
+                        observeLineup(club.firestoreId)
+                    }
+                }.catch { emit(Result.failure(it)) }
             }
-        }.catch { emit(Result.failure(it)) }
+        }
 
     suspend fun setVisibility(isPublic: Boolean): Result<Unit> = runCatching {
+        if (DemoTeam.isSession) {
+            requireHost()
+            if (isPublic) require(demoLineup.value != null) { "Speichere zuerst eine Aufstellung." }
+            demoVisibility.value = isPublic
+            return@runCatching
+        }
         val session = LoginSessionStore.currentSession
         require(session?.isHost == true && session.clubKey == ActiveClub.current.firestoreId) {
             "Nur der Host kann die Aufstellung veröffentlichen."
@@ -58,7 +103,13 @@ class DomainLineupRepository {
         visibilityDoc(ActiveClub.current.firestoreId).set(mapOf("isPublic" to isPublic))
     }
 
-    fun observeLineup(): Flow<Result<SavedLineup?>> = observeLineup(ActiveClub.current.firestoreId)
+    fun observeLineup(): Flow<Result<SavedLineup?>> = snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+        when {
+            club == null -> emptyFlow()
+            DemoTeam.isClub(club) -> demoLineup.map { Result.success(it) }
+            else -> observeLineup(club)
+        }
+    }
 
     private fun observeLineup(clubId: String): Flow<Result<SavedLineup?>> = lineupDoc(clubId).snapshots
         .map { snapshot ->
@@ -76,6 +127,11 @@ class DomainLineupRepository {
         .catch { emit(Result.failure(it)) }
 
     suspend fun saveLineup(lineup: SavedLineup): Result<Unit> = runCatching {
+        if (DemoTeam.isSession) {
+            requireHost()
+            demoLineup.value = lineup
+            return@runCatching
+        }
         val session = LoginSessionStore.currentSession
         require(session?.isHost == true && session.clubKey == ActiveClub.current.firestoreId) {
             "Nur der Host kann die Taktiktafel bearbeiten."

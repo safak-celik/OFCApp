@@ -36,7 +36,6 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 import com.example.ofcapp.utils.AppColors
-import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
@@ -104,7 +103,8 @@ fun PollAverageLineChart(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.player_ratings_chart_title),
                 textAlign = TextAlign.Start,
-                style = AppTextStyles.bodyLargeBold(),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
 

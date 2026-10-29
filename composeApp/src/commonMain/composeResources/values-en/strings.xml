@@ -141,7 +141,7 @@
     <string name="summary_loading">Loading results…</string>
     <string name="summary_empty_title">No ratings available yet.</string>
     <string name="summary_empty_desc">Once votes have been submitted, the results will appear here.</string>
-    <string name="summary_info">You can see how often each player has been rated and their current average.</string>
+    <string name="summary_info">Here you can see how many ratings each player has received and their current average rating.</string>
     <string name="summary_potd_title">Player of the Day</string>
     <string name="summary_potd_none">No winner determined yet</string>
     <string name="summary_votes_label">VOTES: %1$d</string>

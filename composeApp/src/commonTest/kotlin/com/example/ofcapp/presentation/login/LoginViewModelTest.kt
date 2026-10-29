@@ -7,6 +7,7 @@ import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.domain.model.auth.LoginSession
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
@@ -39,6 +40,51 @@ import kotlin.test.assertTrue
 class LoginViewModelTest {
     private val clubA = ClubDefinition("login_test_a", "101", "common-gen5", "Club A")
     private val clubB = ClubDefinition("login_test_b", "202", "common-gen4", "Club B")
+
+    @Test
+    fun demoTeamRemainsSelectableWhenStartupServicesDoNotRespond() = runTest {
+        val originalClub = ActiveClub.current
+        val originalClubs = ClubCatalog.registeredClubs
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        DemoTeam.enabled = true
+        try {
+            val names = FakeNamesRepository()
+            val login = object : LoginRepository {
+                override suspend fun restoreSession(): Result<LoginSession?> = CompletableDeferred<Result<LoginSession?>>().await()
+                override suspend fun login(
+                    playerName: String,
+                    password: String,
+                ): Result<LoginSession> = error("Not used")
+                override suspend fun logout(): Result<Unit> = error("Not used")
+            }
+            val config = object : AppConfigRepository {
+                override suspend fun checkAppStatus(): Result<Boolean> = Result.success(true)
+                override suspend fun loadDynamicClubConfig(forceRefresh: Boolean): Result<DynamicClubConfig> =
+                    CompletableDeferred<Result<DynamicClubConfig>>().await()
+            }
+            val model = LoginViewModel(
+                RestoreSessionUseCase(login),
+                LoginUseCase(login),
+                LogoutUseCase(login),
+                names,
+                LoadDynamicClubConfigUseCase(config),
+                PlayerRosterCache(MapSettings()),
+            )
+            advanceUntilIdle()
+            assertTrue(model.state.isSessionResolved)
+            assertTrue(DemoTeam.club in model.state.clubs)
+            model.onEvent(LoginEvent.SelectClub(DemoTeam.club.key))
+            advanceUntilIdle()
+            assertEquals(DemoTeam.players, model.state.players)
+            assertFalse(model.state.isPlayersLoading)
+            assertTrue(names.requests.isEmpty())
+        } finally {
+            DemoTeam.enabled = false
+            ClubCatalog.applyRemoteClubs(originalClubs)
+            ActiveClub.setCurrent(originalClub)
+            Dispatchers.resetMain()
+        }
+    }
 
     @Test
     fun selectedPlayerDoesNotHideOtherDropdownOptions() {

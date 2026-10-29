@@ -157,9 +157,11 @@ fun ProClubStatsScreen(
                 is ClubStatsEvent.ChangeMatchType -> if (it.matchType != state.selectedMatchType) {
                     trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.MATCH_TYPE, it.matchType)
                 }
+
                 is ClubStatsEvent.ChangeTopPerformerFilter -> if (it.filter != state.selectedTopPerformerFilter) {
                     trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.TOP_PERFORMER, it.filter)
                 }
+
                 else -> Unit
             }
             viewModel.onEvent(it)
@@ -216,11 +218,13 @@ internal fun ProClubStatsScreenContent(
         when {
             state.isLoading && state.stats == null ->
                 ClubStatsLoadingList(bottomInset = floatingBottomBarInset)
+
             state.stats == null ->
                 EmptyClubStatsScreenComponent(
                     onRetryClick = { onEvent(ClubStatsEvent.Refresh) },
                     errorMessage = state.errorMessage,
                 )
+
             else -> ClubStatsLoadedContent(
                 club = club,
                 stats = requireNotNull(state.stats),
@@ -304,8 +308,7 @@ private fun ClubLineupSection(
     onShowInfo: () -> Unit,
     onReadOnlyPlayerClick: (LineupPlayer) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+    Column {
         ClubLineupHeader(state = state, onEvent = onEvent)
         if (state.isHost && state.isEditing) {
             Row(
@@ -340,6 +343,7 @@ private fun ClubLineupSection(
                 IconButton(onClick = onShowInfo) {
                     Icon(
                         imageVector = Icons.Outlined.Info,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         contentDescription = stringResource(Res.string.lineup_public_info_action),
                     )
                 }
@@ -359,7 +363,11 @@ private fun ClubLineupHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(text = stringResource(Res.string.lineup_builder_title), style = AppTextStyles.headlineSmall())
+        Text(
+            text = stringResource(Res.string.lineup_builder_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (state.isHost) {
             Row {
                 if (state.isEditing) {
@@ -698,7 +706,8 @@ private fun TopPerformerSection(
     ) {
         Text(
             text = stringResource(Res.string.club_stats_top_performers),
-            style = AppTextStyles.headlineSmall(),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FilterButton(
             options = ClubTopPerformerFilter.entries,

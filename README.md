@@ -194,3 +194,9 @@ Die Migration ist **optional** — die App funktioniert bereits mit Legacy-Fallb
 ---
 
 Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+
+# Screenshot-Test-Team
+
+In Android- und iOS-Debug-Builds steht unter den vorhandenen Teams **Screenshot United** zur Verfügung. Die Anmeldung funktioniert auch offline mit dem PIN **123456** für alle sechs Spieler: Alex Morgan (Host), Sam Weber, Jamie Fischer, Robin Bauer, Luca Becker und Kim Wagner.
+
+Das Team enthält je Spieler 50 reproduzierbare Beispielbewertungen sowie lokale Beispiele für Umfragen, Spieler des Tages, Teamkalender, Clubstatistiken und Taktiktafel. Änderungen bleiben nur bis zum vollständigen App-Neustart erhalten. Das Test-Team ist in Release-Builds nicht auswählbar; seine Daten werden nicht in Firebase oder bei EA gespeichert.

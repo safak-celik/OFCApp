@@ -132,7 +132,7 @@ internal fun LineupScreenContent(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
     ) {
         if (state.isEditing) {
             FilterButton(

@@ -141,7 +141,7 @@
     <string name="summary_loading">Sonuçlar yükleniyor…</string>
     <string name="summary_empty_title">Henüz değerlendirme yok.</string>
     <string name="summary_empty_desc">Oylar kullanıldıktan sonra sonuçlar burada görünecek.</string>
-    <string name="summary_info">Her oyuncunun kaç kez değerlendirildiğini ve mevcut ortalamasını görebilirsin.</string>
+    <string name="summary_info">Burada her oyuncunun kaç değerlendirme aldığını ve güncel puan ortalamasını görebilirsin.</string>
     <string name="summary_potd_title">Günün Oyuncusu</string>
     <string name="summary_potd_none">Henüz kazanan belirlenmedi</string>
     <string name="summary_votes_label">OY: %1$d</string>

@@ -151,7 +151,7 @@
     <string name="summary_loading">Lade Auswertungen...</string>
     <string name="summary_empty_title">Noch keine Bewertungen vorhanden.</string>
     <string name="summary_empty_desc">Sobald Stimmen abgegeben wurden, erscheinen hier die Ergebnisse.</string>
-    <string name="summary_info">Du siehst, wie oft jeder Spieler bewertet wurde und welchen Durchschnitt er aktuell hat.</string>
+    <string name="summary_info">Hier siehst du, wie viele Bewertungen jeder Spieler erhalten hat und wie hoch sein aktueller Durchschnitt ist.</string>
     <string name="summary_potd_title">Player of the Day</string>
     <string name="summary_potd_none">Noch kein Gewinner festgelegt</string>
     <string name="summary_votes_label">VOTES: %1$d</string>

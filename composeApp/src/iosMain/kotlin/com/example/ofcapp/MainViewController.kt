@@ -2,6 +2,7 @@ package com.example.ofcapp
 
 import androidx.compose.ui.window.ComposeUIViewController
 import com.example.ofcapp.application.App
+import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.di.appModule
 import org.koin.core.context.startKoin
 
@@ -19,7 +20,8 @@ private val koinInitialized: Boolean =
         }
     }
 
-fun mainViewController() = ComposeUIViewController {
+fun mainViewController(debug: Boolean) = ComposeUIViewController {
+    DemoTeam.enabled = debug
     // Ensure Koin is initialized before rendering
     @Suppress("UNUSED_VARIABLE")
     val koinReady = koinInitialized

@@ -1,6 +1,7 @@
 import FirebaseAuth
 import FirebaseFirestore
 import FirebaseMessaging
+import ComposeApp
 import Foundation
 import UIKit
 import UserNotifications
@@ -151,6 +152,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
 
     private func syncFcmTokenWithOverride(tokenOverride: String?) {
+        if DemoTeam.shared.isSession { return }
         if let tokenOverride, !tokenOverride.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             let maskedTokenPrefix = tokenOverride.prefix(12)
             print("Persisting provided FCM token: \(maskedTokenPrefix)...")
@@ -180,6 +182,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
 
     private func persistFcmToken(_ token: String) {
+        if DemoTeam.shared.isSession { return }
         guard let userId = Auth.auth().currentUser?.uid else {
             print("Skipping FCM token sync because there is no signed-in Firebase user")
             return
@@ -187,6 +190,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
         let sessionRef = Firestore.firestore().collection("app_sessions").document(userId)
         sessionRef.getDocument { snapshot, error in
+            if DemoTeam.shared.isSession { return }
             if let error {
                 print("Loading app session for FCM sync failed: \(error.localizedDescription)")
                 return
@@ -241,5 +245,3 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         return normalized.isEmpty ? "" : "team_\(normalized)"
     }
 }
-
-

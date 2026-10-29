@@ -1,13 +1,14 @@
 package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.demo.DemoTeam
 import com.russhwolf.settings.Settings
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class RecentClubsRepository(private val settings: Settings = Settings()) {
     private val json = Json { ignoreUnknownKeys = true }
+    private val demoClubs = mutableMapOf<String, List<ClubDefinition>>()
 
     fun load(): Result<List<ClubDefinition>> = runCatching { readClubs(RECENT_KEY).take(RECENT_LIMIT) }
 
@@ -16,6 +17,7 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
     }
 
     private fun readClubs(key: String): List<ClubDefinition> {
+        if (DemoTeam.isSession) return demoClubs[key].orEmpty()
         val stored = settings.getStringOrNull(key) ?: return emptyList()
         return json.decodeFromString<List<StoredClub>>(stored)
             .map {
@@ -53,10 +55,20 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
         key: String,
         clubs: List<ClubDefinition>,
     ) {
+        if (DemoTeam.isSession) {
+            demoClubs[key] = clubs
+            return
+        }
         settings.putString(key, json.encodeToString(clubs.map { StoredClub(it.key, it.eaClubId, it.platform, it.displayName) }))
     }
 
-    fun clear(): Result<Unit> = runCatching { settings.remove(RECENT_KEY) }
+    fun clear(): Result<Unit> = runCatching {
+        if (DemoTeam.isSession) {
+            demoClubs[RECENT_KEY] = emptyList()
+        } else {
+            settings.remove(RECENT_KEY)
+        }
+    }
 
     @Serializable
     private data class StoredClub(val key: String, val clubId: String, val platform: String, val name: String)

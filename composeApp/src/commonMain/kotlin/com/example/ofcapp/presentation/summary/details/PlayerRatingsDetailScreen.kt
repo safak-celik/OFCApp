@@ -94,7 +94,8 @@ private fun PlayerRatingsDetailScreenContent(
                             modifier = Modifier.fillMaxWidth(),
                             text = stringResource(Res.string.player_ratings_overview),
                             textAlign = TextAlign.Start,
-                            style = AppTextStyles.bodyLargeBold(),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
                         Row(
@@ -126,7 +127,8 @@ private fun PlayerRatingsDetailScreenContent(
                             modifier = Modifier.fillMaxWidth(),
                             text = stringResource(Res.string.player_ratings_last_match),
                             textAlign = TextAlign.Start,
-                            style = AppTextStyles.bodyLargeBold(),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
                         if (recentMatches.isEmpty()) {
