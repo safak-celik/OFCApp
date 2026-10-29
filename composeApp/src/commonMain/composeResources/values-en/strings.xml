@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="calendar_export_action">Add to calendar</string>
+    <string name="calendar_export_close">Close</string>
+    <string name="calendar_export_hint">One-time export: changes and cancellations are not synced. Adding it again may create a duplicate.</string>
+    <string name="calendar_export_error">Could not open the calendar editor. Check that a calendar app is available.</string>
+    <string name="calendar_export_error_title">Calendar export unavailable</string>
+    <string name="calendar_export_invalid_time">This time does not exist in your current time zone. The event cannot be exported.</string>
+    <string name="calendar_export_unavailable">This event is no longer available for export.</string>
     <!-- App -->
     <string name="app_name_full">Clubs Rating App</string>
     <string name="app_session_loading">Loading session...</string>

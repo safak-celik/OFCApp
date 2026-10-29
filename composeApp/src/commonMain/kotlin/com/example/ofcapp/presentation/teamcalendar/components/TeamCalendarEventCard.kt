@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
@@ -24,6 +25,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -43,6 +45,8 @@ import com.example.ofcapp.utils.preview.ComponentPreviews
 import kotlinx.datetime.LocalDate
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.agree
+import ofcapp.composeapp.generated.resources.calendar_export_action
+import ofcapp.composeapp.generated.resources.calendar_export_hint
 import ofcapp.composeapp.generated.resources.calendar_participants
 import ofcapp.composeapp.generated.resources.calendar_response_accepted
 import ofcapp.composeapp.generated.resources.calendar_response_declined
@@ -63,9 +67,11 @@ fun TeamCalendarEventCard(
     onDelete: (() -> Unit)? = null,
     isResponding: Boolean = false,
     today: LocalDate = TeamCalendarPreviewData.today,
+    onExport: ((String) -> Unit)? = null,
 ) {
     val spacing = DimensionsImplementation.spacing
     val response = event.responseFor(currentUserId)
+    val title = calendarEventTypeLabel(event.type)
     val responseColor = when (response) {
         CalendarResponse.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
         CalendarResponse.ACCEPTED -> MaterialTheme.colorScheme.primary
@@ -89,7 +95,7 @@ fun TeamCalendarEventCard(
                     Icon(event.type.icon(), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(calendarEventTypeLabel(event.type), style = MaterialTheme.typography.titleMedium)
+                    Text(title, style = MaterialTheme.typography.titleMedium)
                     Text(
                         calendarEventDateLabel(event.date, today),
                         style = MaterialTheme.typography.bodySmall,
@@ -192,6 +198,18 @@ fun TeamCalendarEventCard(
                 }
                 IconButton(onClick = onShowParticipants) {
                     Icon(Icons.Outlined.Groups, contentDescription = stringResource(Res.string.calendar_participants))
+                }
+            }
+            if (onExport != null && response == CalendarResponse.ACCEPTED) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Text(
+                    stringResource(Res.string.calendar_export_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedButton(onClick = { onExport(title) }, enabled = !isResponding, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(stringResource(Res.string.calendar_export_action), modifier = Modifier.padding(start = 8.dp))
                 }
             }
         }

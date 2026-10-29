@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="calendar_export_action">Takvime ekle</string>
+    <string name="calendar_export_close">Kapat</string>
+    <string name="calendar_export_hint">Tek seferlik aktarım: değişiklikler ve iptaller eşitlenmez. Tekrar eklemek aynı etkinliğin bir kopyasını oluşturabilir.</string>
+    <string name="calendar_export_error">Takvim düzenleyicisi açılamadı. Bir takvim uygulamasının kullanılabilir olduğunu kontrol et.</string>
+    <string name="calendar_export_error_title">Takvime aktarılamıyor</string>
+    <string name="calendar_export_invalid_time">Bu saat geçerli saat diliminde mevcut değil. Etkinlik aktarılamıyor.</string>
+    <string name="calendar_export_unavailable">Bu etkinlik artık aktarılamıyor.</string>
     <!-- App -->
     <string name="app_name_full">Clubs Rating App</string>
     <string name="app_session_loading">Oturum yükleniyor...</string>

@@ -63,6 +63,11 @@ import ofcapp.composeapp.generated.resources.calendar_delete_title
 import ofcapp.composeapp.generated.resources.calendar_deleting
 import ofcapp.composeapp.generated.resources.calendar_empty_description
 import ofcapp.composeapp.generated.resources.calendar_empty_title
+import ofcapp.composeapp.generated.resources.calendar_export_close
+import ofcapp.composeapp.generated.resources.calendar_export_error
+import ofcapp.composeapp.generated.resources.calendar_export_error_title
+import ofcapp.composeapp.generated.resources.calendar_export_invalid_time
+import ofcapp.composeapp.generated.resources.calendar_export_unavailable
 import ofcapp.composeapp.generated.resources.calendar_load_error
 import ofcapp.composeapp.generated.resources.calendar_pending_title
 import ofcapp.composeapp.generated.resources.calendar_upcoming_title
@@ -76,6 +81,11 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     TrackScreenView(AnalyticsScreen.TEAM_CALENDAR)
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
+    val exportProblem = remember { mutableStateOf<String?>(null) }
+    val exporter = rememberCalendarExporter()
+    val exportError = stringResource(Res.string.calendar_export_error)
+    val invalidTime = stringResource(Res.string.calendar_export_invalid_time)
+    val unavailable = stringResource(Res.string.calendar_export_unavailable)
     val currentDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
     val today = remember(currentDate) { currentDate }
 
@@ -89,6 +99,27 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
         state = state,
         today = today,
         snackbarHostState = snackbarHostState,
+        isExportAvailable = exporter != null,
+        onExport = { id, title ->
+            val event = viewModel.state.exportableEvent(id)
+            if (event == null || exporter == null) {
+                exportProblem.value = unavailable
+            } else {
+                val export = try {
+                    event.toCalendarExport(title, TimeZone.currentSystemDefault())
+                } catch (error: IllegalArgumentException) {
+                    exportProblem.value = invalidTime
+                    null
+                }
+                if (export != null) {
+                    try {
+                        exporter(export)
+                    } catch (error: Exception) {
+                        exportProblem.value = exportError
+                    }
+                }
+            }
+        },
         onDetailsOpened = { AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DETAILS_OPENED) },
         onMonthNavigated = { forward ->
             AnalyticsManager.logEvent(
@@ -123,6 +154,18 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
             viewModel.onEvent(event)
         },
     )
+    exportProblem.value?.let { message ->
+        AlertDialog(
+            onDismissRequest = { exportProblem.value = null },
+            title = { Text(stringResource(Res.string.calendar_export_error_title)) },
+            text = { Text(message) },
+            confirmButton = {
+                TextButton(onClick = { exportProblem.value = null }) {
+                    Text(stringResource(Res.string.calendar_export_close))
+                }
+            },
+        )
+    }
 }
 
 @Composable
@@ -134,6 +177,8 @@ internal fun TeamCalendarScreenContent(
     onMonthNavigated: (Boolean) -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     onDetailsOpened: () -> Unit = {},
+    isExportAvailable: Boolean = false,
+    onExport: (String, String) -> Unit = { _, _ -> },
 ) {
     val bottomInset = LocalFloatingBottomBarInset.current
     val detailsEventId = remember { mutableStateOf<String?>(null) }
@@ -190,6 +235,11 @@ internal fun TeamCalendarScreenContent(
                 onShowParticipants = {
                     detailsEventId.value = null
                     onEvent(TeamCalendarScreenEvent.ShowParticipants(detailsEvent.id))
+                },
+                onExport = if (isExportAvailable && detailsEvent.responseFor(state.currentUserId) == CalendarResponse.ACCEPTED) {
+                    { title -> onExport(detailsEvent.id, title) }
+                } else {
+                    null
                 },
                 onDelete = if (state.isCurrentUserHost) {
                     {

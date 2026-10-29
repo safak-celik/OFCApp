@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="calendar_export_action">Zum Kalender hinzufügen</string>
+    <string name="calendar_export_close">Schließen</string>
+    <string name="calendar_export_hint">Einmaliger Export: Änderungen und Absagen werden nicht synchronisiert. Erneutes Hinzufügen kann einen doppelten Eintrag erzeugen.</string>
+    <string name="calendar_export_error">Der Kalenderdialog konnte nicht geöffnet werden. Prüfe, ob eine Kalender-App verfügbar ist.</string>
+    <string name="calendar_export_error_title">Kalenderexport nicht möglich</string>
+    <string name="calendar_export_invalid_time">Diese Uhrzeit existiert in der aktuellen Zeitzone nicht. Der Termin kann nicht exportiert werden.</string>
+    <string name="calendar_export_unavailable">Der Termin ist nicht mehr zum Export verfügbar.</string>
     <!-- App -->
     <string name="app_name_full">Clubs Rating App</string>
     <string name="app_session_loading">Session wird geladen...</string>
