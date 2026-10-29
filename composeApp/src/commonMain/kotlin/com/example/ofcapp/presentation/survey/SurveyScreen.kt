@@ -15,11 +15,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.PollAnalyticsEvent
@@ -37,6 +42,7 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.poll_not_eligible_desc
 import ofcapp.composeapp.generated.resources.poll_not_eligible_title
 import ofcapp.composeapp.generated.resources.survey_submit_button
+import ofcapp.composeapp.generated.resources.survey_timer_info
 import org.jetbrains.compose.resources.stringResource
 import kotlin.collections.sortedBy
 
@@ -91,6 +97,7 @@ internal fun SurveyScreenContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SurveyComponent(
     state: SurveyScreenViewState,
@@ -111,6 +118,33 @@ private fun SurveyComponent(
             ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
+            if (state.isVotingActive && state.timeLimitSeconds > 0) {
+                item(key = "survey-timer") {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+                    ) {
+                        LinearWavyProgressIndicator(
+                            gapSize = 8.dp,
+                            progress = {
+                                (state.timeLeftSeconds.toFloat() / state.timeLimitSeconds).coerceIn(0f, 1f)
+                            },
+                            modifier = Modifier.fillMaxWidth().height(8.dp),
+                            trackColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        )
+                        Text(
+                            modifier = Modifier.padding(top = DimensionsImplementation.spacing.spacingXXS),
+                            text = stringResource(
+                                Res.string.survey_timer_info,
+                                (state.timeLeftSeconds / 60).toString().padStart(2, '0'),
+                                (state.timeLeftSeconds % 60).toString().padStart(2, '0'),
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
             items(sortedUsers, key = { it.name }) { user ->
                 RatingCard(
                     user = user,
@@ -162,7 +196,8 @@ private fun SurveyComponentPreview() {
                 ).copy(
                     currentRatings = mapOf("Alex" to 7, "Sam" to 9),
                     isVotingActive = true,
-                    timeLeftSeconds = 38,
+                    timeLeftSeconds = 100,
+                    timeLimitSeconds = 300,
                     isVoteStatusResolved = true,
                     isEligibilityResolved = true,
                 )

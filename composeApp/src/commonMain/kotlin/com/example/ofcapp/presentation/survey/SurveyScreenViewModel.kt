@@ -3,6 +3,7 @@ package com.example.ofcapp.presentation.survey
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.domain.model.VotingEndOption
 import com.example.ofcapp.domain.model.isVotingSessionActive
 import com.example.ofcapp.domain.model.user.User
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
@@ -156,6 +157,11 @@ class SurveyScreenViewModel(
                                     users = users,
                                     allowedParticipantNames = selectedParticipants,
                                     isVotingActive = true,
+                                    timeLimitSeconds = if (pollSession.endTimeMs > 0) {
+                                        (VotingEndOption.AFTER_FIVE_MINUTES.durationMs / 1000).toInt()
+                                    } else {
+                                        0
+                                    },
                                     currentPollId = pollSession.pollId,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
@@ -184,6 +190,7 @@ class SurveyScreenViewModel(
                                     users = users,
                                     allowedParticipantNames = selectedParticipants,
                                     isVotingActive = false,
+                                    timeLimitSeconds = 0,
                                     currentPollId = pollSession.pollId,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = true,
