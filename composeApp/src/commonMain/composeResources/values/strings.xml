@@ -113,6 +113,8 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Bewertung absenden</string>
+    <string name="survey_rating_unselected">Nicht bewertet</string>
+    <string name="survey_rating_value">%1$d / 10</string>
 
     <!-- Feedback -->
     <string name="feedback_prompt_title">Dein Feedback</string>

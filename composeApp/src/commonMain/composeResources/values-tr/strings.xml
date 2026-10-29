@@ -103,6 +103,8 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Değerlendirmeyi gönder</string>
+    <string name="survey_rating_unselected">Değerlendirilmedi</string>
+    <string name="survey_rating_value">%1$d / 10</string>
 
     <!-- Geri Bildirim -->
     <string name="feedback_prompt_title">Uygulama Geri Bildirimi</string>

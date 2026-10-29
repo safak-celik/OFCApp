@@ -103,6 +103,8 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Submit ratings</string>
+    <string name="survey_rating_unselected">Not rated</string>
+    <string name="survey_rating_value">%1$d / 10</string>
 
     <!-- Feedback -->
     <string name="feedback_prompt_title">App Feedback</string>

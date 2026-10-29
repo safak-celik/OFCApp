@@ -8,13 +8,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +28,10 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.user.User
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.survey_rating_unselected
+import ofcapp.composeapp.generated.resources.survey_rating_value
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun RatingCard(
@@ -39,10 +42,41 @@ fun RatingCard(
     AppCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
-            Text(user.name, style = MaterialTheme.typography.titleLarge)
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-
+        Column(
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingXS,
+                vertical = 8.dp,
+            ),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = user.name,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text = if (rating in 1..10) {
+                        stringResource(Res.string.survey_rating_value, rating)
+                    } else {
+                        stringResource(Res.string.survey_rating_unselected)
+                    },
+                    modifier = Modifier
+                        .clip(MaterialTheme.shapes.small)
+                        .background(
+                            if (rating in 1..10) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        )
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    color = if (rating in 1..10) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
             NumberRatingBar(
                 selectedRating = rating,
                 onRatingSelected = onRatingChange,
@@ -57,18 +91,26 @@ fun NumberRatingBar(
     onRatingSelected: (Int) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val availableColumns = ((maxWidth + 8.dp) / 56.dp).toInt().coerceIn(1, 10)
+        val availableColumns = ((maxWidth - 8.dp + 2.dp) / 50.dp).toInt().coerceIn(1, 10)
         val columns = if (availableColumns in 5..9) 5 else availableColumns
         Column(
-            modifier = Modifier.selectableGroup(),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(MaterialTheme.shapes.medium)
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .selectableGroup()
+                .padding(4.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             (1..10).toList().chunked(columns).forEach { numbers ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
                     numbers.forEach { number ->
                         val isSelected = number == selectedRating
                         val background by animateColorAsState(
-                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerLow,
+                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
                             label = "RatingBackground",
                         )
                         Box(
@@ -76,12 +118,12 @@ fun NumberRatingBar(
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
-                                .clip(MaterialTheme.shapes.small)
+                                .clip(RoundedCornerShape(8.dp))
                                 .background(background)
                                 .border(
                                     1.dp,
-                                    if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-                                    MaterialTheme.shapes.small,
+                                    if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                    RoundedCornerShape(8.dp),
                                 )
                                 .selectable(
                                     selected = isSelected,
@@ -93,7 +135,7 @@ fun NumberRatingBar(
                             Text(
                                 text = number.toString(),
                                 color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.titleSmall,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                             )
                         }
