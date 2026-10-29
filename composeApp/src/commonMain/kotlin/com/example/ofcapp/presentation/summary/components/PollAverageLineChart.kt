@@ -1,5 +1,8 @@
 package com.example.ofcapp.presentation.summary.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
@@ -70,6 +75,13 @@ fun PollAverageLineChart(
                 selectedLimit = selectedPointLimit,
             )
         }
+    val revealProgress = remember(points) { Animatable(0f) }
+    LaunchedEffect(revealProgress) {
+        revealProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
+        )
+    }
     val primaryColor = MaterialTheme.colorScheme.primary
     val segmentColors =
         remember(points, primaryColor) {
@@ -217,31 +229,33 @@ fun PollAverageLineChart(
                                         )
                                     }
 
-                                    fillPath?.let { path ->
-                                        drawPath(path = path, brush = fillBrush)
-                                    }
+                                    clipRect(
+                                        right = size.width * revealProgress.value,
+                                    ) {
+                                        fillPath?.let { path ->
+                                            drawPath(path = path, brush = fillBrush)
+                                        }
 
-                                    if (pointOffsets.size == 1) {
-                                        // Draw a single point as a circle when only one data point exists
-                                        val point = pointOffsets.first()
-                                        val pointRadius = 4.dp.toPx()
-                                        val pointColor = AppColors.PrimaryColor
-                                        drawCircle(
-                                            color = pointColor,
-                                            radius = pointRadius,
-                                            center = point,
-                                        )
-                                    }
-
-                                    segmentCurves.forEachIndexed { index, segment ->
-                                        segment.zipWithNext().forEach { (start, end) ->
-                                            drawLine(
-                                                color = segmentColors[index],
-                                                start = start,
-                                                end = end,
-                                                strokeWidth = lineStrokeWidth,
-                                                cap = StrokeCap.Round,
+                                        if (pointOffsets.size == 1) {
+                                            val point = pointOffsets.first()
+                                            val pointRadius = 4.dp.toPx()
+                                            drawCircle(
+                                                color = AppColors.PrimaryColor,
+                                                radius = pointRadius,
+                                                center = point,
                                             )
+                                        }
+
+                                        segmentCurves.forEachIndexed { index, segment ->
+                                            segment.zipWithNext().forEach { (start, end) ->
+                                                drawLine(
+                                                    color = segmentColors[index],
+                                                    start = start,
+                                                    end = end,
+                                                    strokeWidth = lineStrokeWidth,
+                                                    cap = StrokeCap.Round,
+                                                )
+                                            }
                                         }
                                     }
                                 }
