@@ -4,7 +4,7 @@ data class LineupPlayer(val id: String, val name: String, val position: String)
 
 enum class LineupFormation(val label: String) {
     F_4_3_3("4-3-3 (2)"),
-    F_4_3_3_WIDE_AM("4-3-3 (1) "),
+    F_4_3_3_WIDE_AM("4-3-3 (1)"),
     F_4_3_3_WIDE_DM("4-3-3 (3)"),
     F_4_4_2("4-4-2 (1)"),
     F_4_4_2_MID("4-4-2 (2)"),
