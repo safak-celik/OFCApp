@@ -1,7 +1,6 @@
 package com.example.ofcapp.presentation.lineup
 
-internal fun previewLineupState(): LineupViewState {
-    val formation = LineupFormation.F_4_2_3_1
+internal fun previewLineupState(formation: LineupFormation = LineupFormation.F_4_2_3_1_WIDE): LineupViewState {
     val players =
         formation.fieldPositions.mapIndexed { index, position ->
             LineupPlayer(

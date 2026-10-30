@@ -17,7 +17,7 @@ import kotlin.test.assertFalse
 
 class ClubDetailsRenderingTest {
     private val club = ClubDefinition("external", "900", "common-gen5", "External FC")
-    private val publicLineup = SavedLineup(LineupFormation.F_4_2_3_1, emptyMap())
+    private val publicLineup = SavedLineup(LineupFormation.F_4_2_3_1_WIDE, emptyMap())
 
     @Test
     fun publicLineupAndLineupErrorStayHiddenUntilClubStatsAreAvailable() {

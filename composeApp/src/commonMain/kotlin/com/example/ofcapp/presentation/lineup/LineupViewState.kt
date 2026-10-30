@@ -36,7 +36,7 @@ data class LineupViewState(
     companion object {
         fun empty(): LineupViewState = LineupViewState(
             availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_4_2_3_1,
+            selectedFormation = LineupFormation.F_4_2_3_1_WIDE,
             fieldPositions = emptyMap(),
             currentPlayerName = "",
             positionAwaitingAssignment = null,

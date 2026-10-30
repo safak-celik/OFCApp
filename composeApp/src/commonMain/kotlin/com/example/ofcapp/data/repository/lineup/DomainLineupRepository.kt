@@ -31,7 +31,7 @@ class DomainLineupRepository {
     private val db = Firebase.firestore
     private val demoLineup = MutableStateFlow<SavedLineup?>(
         SavedLineup(
-            LineupFormation.F_4_2_3_1,
+            LineupFormation.F_4_2_3_1_WIDE,
             listOf(
                 LineupPositionId.ST,
                 LineupPositionId.CM,
@@ -152,7 +152,7 @@ class DomainLineupRepository {
 
 private fun DocumentSnapshot.readFormation(): LineupFormation {
     val formationName = runCatching { get<String>("formation") }.getOrNull().orEmpty()
-    return LineupFormation.entries.firstOrNull { it.name == formationName } ?: LineupFormation.F_4_2_3_1
+    return LineupFormation.entries.firstOrNull { it.name == formationName } ?: LineupFormation.F_4_2_3_1_WIDE
 }
 
 private fun DocumentSnapshot.readAssignments(): Map<LineupPositionId, LineupPlayer> {
