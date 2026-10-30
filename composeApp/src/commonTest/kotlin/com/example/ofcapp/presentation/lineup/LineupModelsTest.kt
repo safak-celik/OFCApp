@@ -6,6 +6,68 @@ import kotlin.test.assertTrue
 
 class LineupModelsTest {
     @Test
+    fun strikerFiltersIncludeWingersButNotAttackingMidfielders() {
+        val expected = mapOf(
+            LineupStrikerFilter.ONE to setOf(
+                LineupFormation.F_4_4_1_1,
+                LineupFormation.F_4_2_3_1_WIDE,
+                LineupFormation.F_4_2_3_1,
+                LineupFormation.F_4_3_2_1,
+                LineupFormation.F_4_1_4_1,
+                LineupFormation.F_4_5_1,
+                LineupFormation.F_4_5_1_FLAT,
+                LineupFormation.F_3_4_2_1,
+                LineupFormation.F_5_4_1,
+            ),
+            LineupStrikerFilter.TWO to setOf(
+                LineupFormation.F_4_3_1_2,
+                LineupFormation.F_4_1_2_1_2_NARROW,
+                LineupFormation.F_4_4_2_MID,
+                LineupFormation.F_4_1_2_1_2_WIDE,
+                LineupFormation.F_4_2_2_2,
+                LineupFormation.F_4_4_2_HOLDING,
+                LineupFormation.F_4_1_3_2,
+                LineupFormation.F_3_5_2,
+                LineupFormation.F_5_2_1_2,
+                LineupFormation.F_3_4_1_2,
+                LineupFormation.F_5_3_2,
+                LineupFormation.F_3_1_4_2,
+                LineupFormation.F_4_4_2,
+            ),
+            LineupStrikerFilter.THREE to setOf(
+                LineupFormation.F_4_2_1_3,
+                LineupFormation.F_4_3_3_HOLDING,
+                LineupFormation.F_4_3_3_WIDE_AM,
+                LineupFormation.F_4_3_3_WIDE_DM,
+                LineupFormation.F_4_3_3,
+                LineupFormation.F_5_2_3,
+                LineupFormation.F_3_4_3,
+            ),
+            LineupStrikerFilter.FOUR to setOf(LineupFormation.F_4_2_4),
+        )
+
+        expected.forEach { (filter, formations) ->
+            val state = LineupViewState.empty().copy(strikerFilter = filter)
+            assertEquals(formations, state.availableFormations.toSet(), filter.name)
+        }
+        assertEquals(LineupFormation.entries.toSet(), expected.values.flatten().toSet())
+        assertEquals(expected.keys, LineupStrikerFilter.entries.toSet())
+        val initialState = LineupViewState.empty()
+        assertEquals(initialState.selectedFormation.strikerCount, initialState.strikerFilter.count)
+        assertTrue(initialState.selectedFormation in initialState.availableFormations)
+    }
+
+    @Test
+    fun filteringDoesNotChangeTheSelectedFormationOrAssignments() {
+        val original = previewLineupState(LineupFormation.F_4_2_3_1_WIDE)
+        val filtered = original.copy(strikerFilter = LineupStrikerFilter.FOUR)
+
+        assertEquals(original.selectedFormation, filtered.selectedFormation)
+        assertEquals(original.fieldPositions, filtered.fieldPositions)
+        assertEquals(listOf(LineupFormation.F_4_2_4), filtered.availableFormations)
+    }
+
+    @Test
     fun fourFourTwoUsesRequestedPlayersAndRoles() {
         val positions = LineupFormation.F_4_4_2.fieldPositions
 

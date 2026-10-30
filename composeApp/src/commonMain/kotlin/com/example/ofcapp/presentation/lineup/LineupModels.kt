@@ -2,6 +2,13 @@ package com.example.ofcapp.presentation.lineup
 
 data class LineupPlayer(val id: String, val name: String, val position: String)
 
+enum class LineupStrikerFilter(val count: Int) {
+    ONE(1),
+    TWO(2),
+    THREE(3),
+    FOUR(4),
+}
+
 enum class LineupFormation(val label: String) {
     F_4_2_1_3("4-2-1-3"),
     F_4_3_1_2("4-3-1-2"),
@@ -63,6 +70,15 @@ enum class LineupPositionId(val label: String) {
 }
 
 data class LineupFieldPosition(val positionId: LineupPositionId, val x: Float, val y: Float)
+
+val LineupFormation.strikerCount: Int
+    get() = fieldPositions.count {
+        it.positionId == LineupPositionId.ST ||
+            it.positionId == LineupPositionId.LST ||
+            it.positionId == LineupPositionId.RST ||
+            it.positionId == LineupPositionId.LW ||
+            it.positionId == LineupPositionId.RW
+    }
 
 val LineupFormation.fieldPositions: List<LineupFieldPosition>
     get() =

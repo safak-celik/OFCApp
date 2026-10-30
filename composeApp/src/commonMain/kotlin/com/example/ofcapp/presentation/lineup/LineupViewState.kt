@@ -17,11 +17,15 @@ data class LineupViewState(
     val isPublic: Boolean = false,
     val isUpdatingVisibility: Boolean = false,
     val visibilityError: String? = null,
+    val strikerFilter: LineupStrikerFilter = LineupStrikerFilter.entries.first { it.count == selectedFormation.strikerCount },
 ) : BaseViewState {
     private val normalizedCurrentPlayerKey = currentPlayerName.normalizedLineupPlayerKey()
 
     val formationPositions: List<LineupFieldPosition>
         get() = selectedFormation.fieldPositions
+
+    val availableFormations: List<LineupFormation>
+        get() = LineupFormation.entries.filter { it.strikerCount == strikerFilter.count }
 
     val isCurrentPlayerNominated: Boolean
         get() = fieldPositions.values.any { player -> isCurrentPlayer(player) }

@@ -231,6 +231,8 @@
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Aufstellung</string>
+    <string name="lineup_filter_one_striker">1 Stürmer</string>
+    <string name="lineup_filter_strikers">%1$d Stürmer</string>
     <string name="lineup_share">Aufstellung als Bild teilen</string>
     <string name="lineup_share_button">Teilen</string>
     <string name="lineup_share_failed">Aufstellung konnte nicht geteilt werden.</string>

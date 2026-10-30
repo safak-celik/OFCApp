@@ -3,6 +3,7 @@ package com.example.ofcapp.presentation.lineup
 import com.example.ofcapp.base.BaseEvent
 
 sealed interface LineupEvent : BaseEvent {
+    data class ChangeStrikerFilter(val filter: LineupStrikerFilter) : LineupEvent
     data class ChangeFormation(val formation: LineupFormation) : LineupEvent
     data class PositionClicked(val positionId: LineupPositionId) : LineupEvent
     data class PlayerSelected(val player: LineupPlayer) : LineupEvent

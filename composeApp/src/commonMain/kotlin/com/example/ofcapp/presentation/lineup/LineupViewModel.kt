@@ -24,6 +24,10 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
 
     override fun onEvent(event: LineupEvent) {
         when (event) {
+            is LineupEvent.ChangeStrikerFilter -> {
+                if (!ensureEditable()) return
+                updateState { copy(strikerFilter = event.filter) }
+            }
             is LineupEvent.ChangeFormation -> changeFormation(event.formation)
             is LineupEvent.PositionClicked -> {
                 if (!ensureEditable()) return
@@ -260,6 +264,7 @@ class LineupViewModel(private val repository: DomainLineupRepository, initialSta
             copy(
                 isEditing = true,
                 isEditable = true,
+                strikerFilter = LineupStrikerFilter.entries.first { it.count == selectedFormation.strikerCount },
                 errorMessage = null,
             )
         }

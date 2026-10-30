@@ -221,6 +221,8 @@
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Lineup</string>
+    <string name="lineup_filter_one_striker">1 striker</string>
+    <string name="lineup_filter_strikers">%1$d strikers</string>
     <string name="lineup_share">Share lineup as an image</string>
     <string name="lineup_share_button">Share</string>
     <string name="lineup_share_failed">Could not share the lineup.</string>
