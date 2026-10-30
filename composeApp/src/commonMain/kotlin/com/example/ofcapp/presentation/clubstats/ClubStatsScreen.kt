@@ -30,7 +30,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -57,6 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.analytics.AnalyticsFilter
@@ -157,9 +157,11 @@ fun ProClubStatsScreen(
                 is ClubStatsEvent.ChangeMatchType -> if (it.matchType != state.selectedMatchType) {
                     trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.MATCH_TYPE, it.matchType)
                 }
+
                 is ClubStatsEvent.ChangeTopPerformerFilter -> if (it.filter != state.selectedTopPerformerFilter) {
                     trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.TOP_PERFORMER, it.filter)
                 }
+
                 else -> Unit
             }
             viewModel.onEvent(it)
@@ -216,11 +218,13 @@ internal fun ProClubStatsScreenContent(
         when {
             state.isLoading && state.stats == null ->
                 ClubStatsLoadingList(bottomInset = floatingBottomBarInset)
+
             state.stats == null ->
                 EmptyClubStatsScreenComponent(
                     onRetryClick = { onEvent(ClubStatsEvent.Refresh) },
                     errorMessage = state.errorMessage,
                 )
+
             else -> ClubStatsLoadedContent(
                 club = club,
                 stats = requireNotNull(state.stats),
@@ -304,10 +308,9 @@ private fun ClubLineupSection(
     onShowInfo: () -> Unit,
     onReadOnlyPlayerClick: (LineupPlayer) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+    Column {
         ClubLineupHeader(state = state, onEvent = onEvent)
-        if (state.isHost && state.isEditing) {
+        if (state.isHost && state.isEditing && state.viewedPreset == null && !state.isLibraryEnabled) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -326,7 +329,7 @@ private fun ClubLineupSection(
         }
         state.errorMessage?.let { message -> Text(message, color = MaterialTheme.colorScheme.error) }
         state.visibilityError?.let { message -> Text(message, color = MaterialTheme.colorScheme.error) }
-        if (state.isPublic) {
+        if (state.isPublic && state.viewedPreset == null && !state.isEditing) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
@@ -340,6 +343,7 @@ private fun ClubLineupSection(
                 IconButton(onClick = onShowInfo) {
                     Icon(
                         imageVector = Icons.Outlined.Info,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         contentDescription = stringResource(Res.string.lineup_public_info_action),
                     )
                 }
@@ -359,32 +363,37 @@ private fun ClubLineupHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(text = stringResource(Res.string.lineup_builder_title), style = AppTextStyles.headlineSmall())
+        Text(
+            text = stringResource(if (state.isEditing) Res.string.lineup_edit_tactic else Res.string.lineup_builder_title),
+            modifier = Modifier.weight(1f),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (state.isHost) {
             Row {
                 if (state.isEditing) {
-                    IconButton(
+                    TextButton(
                         enabled = !state.isSaving,
                         onClick = { onEvent(LineupEvent.CancelEditing) },
                     ) {
-                        Icon(
-                            tint = MaterialTheme.colorScheme.error,
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = stringResource(Res.string.lineup_cancel),
-                        )
+                        Text(stringResource(Res.string.lineup_cancel), color = MaterialTheme.colorScheme.error)
                     }
                 }
-                IconButton(
-                    enabled = !state.isSaving,
-                    onClick = { onEvent(if (state.isEditing) LineupEvent.SaveFormation else LineupEvent.StartEditing) },
-                ) {
-                    Icon(
-                        tint = AppColors.PrimaryColor,
-                        imageVector = if (state.isEditing) Icons.Rounded.Check else Icons.Rounded.Edit,
-                        contentDescription = stringResource(
-                            if (state.isEditing) Res.string.lineup_save_formation else Res.string.lineup_edit_tactic,
-                        ),
-                    )
+                if (!state.isEditing || !state.isLibraryEnabled) {
+                    IconButton(
+                        enabled = !state.isSaving && !state.isLoading,
+                        onClick = { onEvent(if (state.isEditing) LineupEvent.SaveFormation else LineupEvent.StartEditing) },
+                    ) {
+                        Icon(
+                            tint = AppColors.PrimaryColor,
+                            imageVector = if (state.isEditing) Icons.Rounded.Check else Icons.Rounded.Edit,
+                            contentDescription = stringResource(
+                                if (state.isEditing) Res.string.lineup_save_formation else Res.string.lineup_edit_tactic,
+                            ),
+                        )
+                    }
                 }
             }
         }
@@ -698,7 +707,8 @@ private fun TopPerformerSection(
     ) {
         Text(
             text = stringResource(Res.string.club_stats_top_performers),
-            style = AppTextStyles.headlineSmall(),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FilterButton(
             options = ClubTopPerformerFilter.entries,

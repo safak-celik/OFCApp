@@ -1,5 +1,6 @@
 package com.example.ofcapp.config
 
+import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.domain.model.config.DomainClubDefinition
 
 data class ClubDefinition(val key: String, val eaClubId: String, val platform: String, val displayName: String) {
@@ -32,10 +33,16 @@ object ClubCatalog {
     private var remoteClubs: List<ClubDefinition> = emptyList()
 
     val all: List<ClubDefinition>
-        get() = runtimeClubs
+        get() = withDemoClub(runtimeClubs)
 
     val registeredClubs: List<ClubDefinition>
-        get() = remoteClubs
+        get() = withDemoClub(remoteClubs)
+
+    private fun withDemoClub(clubs: List<ClubDefinition>): List<ClubDefinition> = if (DemoTeam.enabled) {
+        (clubs.filterNot { it.key.equals(DemoTeam.club.key, ignoreCase = true) } + DemoTeam.club).sortedBy { it.displayName }
+    } else {
+        clubs
+    }
 
     val default: ClubDefinition
         get() = all.firstOrNull() ?: fallbackClub
@@ -94,13 +101,14 @@ object ClubCatalog {
         return all.firstOrNull { it.key.equals(normalizedKey, ignoreCase = true) }
     }
 
-    fun isRegisteredClub(club: ClubDefinition): Boolean = remoteClubs.any { registeredClub ->
-        registeredClub.key.equals(club.key, ignoreCase = true) ||
-            (
-                registeredClub.eaClubId == club.eaClubId &&
-                    registeredClub.platform.equals(club.platform, ignoreCase = true)
-                )
-    }
+    fun isRegisteredClub(club: ClubDefinition): Boolean = DemoTeam.isClub(club.key) ||
+        remoteClubs.any { registeredClub ->
+            registeredClub.key.equals(club.key, ignoreCase = true) ||
+                (
+                    registeredClub.eaClubId == club.eaClubId &&
+                        registeredClub.platform.equals(club.platform, ignoreCase = true)
+                    )
+        }
 }
 
 object ActiveClub {

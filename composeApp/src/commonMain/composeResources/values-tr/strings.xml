@@ -103,6 +103,9 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Değerlendirmeyi gönder</string>
+    <string name="survey_rating_unselected">Değerlendirilmedi</string>
+    <string name="survey_rating_value">%1$d / 10</string>
+    <string name="survey_timer_info">Anketin bitmesine %1$s:%2$s kaldı.</string>
 
     <!-- Geri Bildirim -->
     <string name="feedback_prompt_title">Uygulama Geri Bildirimi</string>
@@ -141,7 +144,7 @@
     <string name="summary_loading">Sonuçlar yükleniyor…</string>
     <string name="summary_empty_title">Henüz değerlendirme yok.</string>
     <string name="summary_empty_desc">Oylar kullanıldıktan sonra sonuçlar burada görünecek.</string>
-    <string name="summary_info">Her oyuncunun kaç kez değerlendirildiğini ve mevcut ortalamasını görebilirsin.</string>
+    <string name="summary_info">Burada her oyuncunun kaç değerlendirme aldığını ve güncel puan ortalamasını görebilirsin.</string>
     <string name="summary_potd_title">Günün Oyuncusu</string>
     <string name="summary_potd_none">Henüz kazanan belirlenmedi</string>
     <string name="summary_votes_label">OY: %1$d</string>
@@ -218,6 +221,43 @@
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Kadro</string>
+    <string name="lineup_editor_options">Diğer seçenekler</string>
+    <string name="lineup_editor_active">Aktif kadro</string>
+    <string name="lineup_editor_activate">Etkinleştir</string>
+    <string name="lineup_editor_choose_preset">Kadro seç</string>
+    <string name="lineup_editor_formation">Diziliş</string>
+    <string name="lineup_editor_position_hint">Oyuncu atamak için bir pozisyona dokun.</string>
+    <string name="lineup_editor_strikers">Kanatlar dahil forvetler</string>
+    <string name="lineup_filter_title">Forvetler</string>
+    <string name="lineup_editor_save_title">Kadroyu kaydet</string>
+    <string name="lineup_editor_save_active">Aktif kadroyu güncelle</string>
+    <string name="lineup_editor_save_active_hint">Değişiklikleri takım kadrosuna uygular. Herkese açık paylaşım etkinse diğer takımlar da görür.</string>
+    <string name="lineup_editor_save_variant_hint">Yalnızca bu varyantı günceller. Aktif takım kadrosu değişmez.</string>
+    <string name="lineup_editor_save_new_hint">Dizilişi ve oyuncuları yeni bir adla kaydeder. Aktif kadro değişmez.</string>
+    <string name="lineup_editor_private_hint">Kayıtlı varyantları yalnızca takımın görebilir.</string>
+    <string name="lineup_editor_preview_hint">Önizleme – aktif kadro değişmez.</string>
+    <string name="lineup_preset_active">Aktif takım kadrosu</string>
+    <string name="lineup_preset_empty">Henüz kayıtlı varyant yok. Hostlar düzenleyicide yeni bir varyant oluşturabilir.</string>
+    <string name="lineup_preset_create">Yeni varyant olarak kaydet</string>
+    <string name="lineup_preset_update">Varyantı güncelle</string>
+    <string name="lineup_preset_activate">Takım için etkinleştir</string>
+    <string name="lineup_preset_rename">Yeniden adlandır</string>
+    <string name="lineup_preset_delete">Varyantı sil</string>
+    <string name="lineup_preset_save">Kaydet</string>
+    <string name="lineup_preset_name">Kadro adı</string>
+    <string name="lineup_preset_name_hint">1 ile 60 karakter arasında bir ad girin.</string>
+    <string name="lineup_preset_confirm">Onayla</string>
+    <string name="lineup_preset_discard">Değişiklikler silinsin mi?</string>
+    <string name="lineup_preset_discard_message">Geçiş yaparsan kaydedilmemiş değişikliklerin silinir.</string>
+    <string name="lineup_preset_activate_message">“%1$s” aktif takım kadrosunun yerini alır. Herkese açık paylaşım etkinse diğer takımlar da bu kadroyu görür.</string>
+    <string name="lineup_preset_delete_message">“%1$s” takımın için silinsin mi? Aktif kadro değişmez.</string>
+    <string name="lineup_preset_missing_players">Artık kadroda olmayanlar: %1$s. Bu pozisyonlar boş kalır.</string>
+    <string name="lineup_preset_conflict">Bu kadro değiştirildi veya silindi. Kaydetmeden önce düzenleyiciden çıkıp yeniden aç.</string>
+    <string name="lineup_preset_forbidden">Takım kadrolarını yalnızca hostlar yönetebilir.</string>
+    <string name="lineup_preset_invalid_data">Kadro geçersiz pozisyonlar veya oyuncu atamaları içeriyor.</string>
+    <string name="lineup_preset_error">Kadrolar yüklenemedi veya kaydedilemedi. Bağlantını kontrol edip tekrar dene.</string>
+    <string name="lineup_filter_one_striker">1 forvet</string>
+    <string name="lineup_filter_strikers">%1$d forvet</string>
     <string name="lineup_share">Kadroyu resim olarak paylaş</string>
     <string name="lineup_share_button">Paylaş</string>
     <string name="lineup_share_failed">Kadro paylaşılamadı.</string>

@@ -2,11 +2,13 @@ package com.example.ofcapp.config
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.domain.usecase.config.CheckAppStatusUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.minutes
 
 class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCase, initialState: AppConfigViewState = AppConfigViewState()) :
@@ -43,7 +45,12 @@ class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCas
             updateState { copy(isLoading = true) }
         }
 
-        val result = checkAppStatusUseCase()
+        val result = if (DemoTeam.enabled) {
+            withTimeoutOrNull(1500L) { checkAppStatusUseCase() }
+                ?: Result.failure(IllegalStateException("App-Konfiguration ist offline nicht erreichbar."))
+        } else {
+            checkAppStatusUseCase()
+        }
         result
             .onSuccess { isActive ->
                 updateState {

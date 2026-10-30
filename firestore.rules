@@ -157,6 +157,81 @@ service cloud.firestore {
                 allow delete: if false;
             }
 
+            function validPresetPlayer(assignments, position) {
+                let player = assignments.get(position, {});
+                return !(position in assignments) || (
+                    player is map
+                    && player.keys().hasOnly(['id', 'name', 'position'])
+                    && player.id.matches('[\\s\\S]{1,120}')
+                    && player.name.matches('[\\s\\S]{1,120}')
+                    && player.position.matches('[\\s\\S]{0,32}')
+                );
+            }
+
+            function validPresetAssignments(a) {
+                return a is map && a.size() <= 11
+                    && a.keys().hasOnly([
+                        'GK', 'LB', 'LCB', 'CB', 'RCB', 'RB', 'LDM', 'RDM', 'CDM',
+                        'LCM', 'CM', 'RCM', 'LW', 'LM', 'LOM', 'LAM', 'CAM',
+                        'RAM', 'ROM', 'RM', 'RW', 'LST', 'RST', 'ST'
+                    ])
+                    && validPresetPlayer(a, 'GK') && validPresetPlayer(a, 'LB')
+                    && validPresetPlayer(a, 'LCB') && validPresetPlayer(a, 'CB')
+                    && validPresetPlayer(a, 'RCB') && validPresetPlayer(a, 'RB')
+                    && validPresetPlayer(a, 'LDM') && validPresetPlayer(a, 'RDM')
+                    && validPresetPlayer(a, 'CDM') && validPresetPlayer(a, 'LCM')
+                    && validPresetPlayer(a, 'CM') && validPresetPlayer(a, 'RCM')
+                    && validPresetPlayer(a, 'LW') && validPresetPlayer(a, 'LM')
+                    && validPresetPlayer(a, 'LOM') && validPresetPlayer(a, 'LAM')
+                    && validPresetPlayer(a, 'CAM') && validPresetPlayer(a, 'RAM')
+                    && validPresetPlayer(a, 'ROM') && validPresetPlayer(a, 'RM')
+                    && validPresetPlayer(a, 'RW') && validPresetPlayer(a, 'LST')
+                    && validPresetPlayer(a, 'RST') && validPresetPlayer(a, 'ST');
+            }
+
+            function validPreset(data) {
+                return data.keys().hasAll([
+                        'name', 'formation', 'assignments', 'revision',
+                        'createdAt', 'createdBy', 'updatedAt', 'updatedBy'
+                    ])
+                    && data.keys().hasOnly([
+                        'name', 'formation', 'assignments', 'revision',
+                        'createdAt', 'createdBy', 'updatedAt', 'updatedBy'
+                    ])
+                    && data.name is string && data.name.size() > 0 && data.name.size() <= 60
+                    && data.name.matches('[\\s\\S]*[^\\s][\\s\\S]*')
+                    && data.formation in [
+                        'F_4_2_1_3', 'F_4_3_1_2', 'F_4_4_1_1', 'F_4_1_2_1_2_NARROW',
+                        'F_4_3_3_HOLDING', 'F_4_3_3_WIDE_AM', 'F_4_2_3_1_WIDE', 'F_4_4_2_MID',
+                        'F_4_1_2_1_2_WIDE', 'F_4_2_3_1', 'F_4_3_2_1', 'F_4_1_4_1',
+                        'F_4_3_3_WIDE_DM', 'F_4_2_2_2', 'F_4_3_3', 'F_4_4_2_HOLDING',
+                        'F_4_2_4', 'F_4_1_3_2', 'F_4_5_1', 'F_3_5_2', 'F_4_5_1_FLAT',
+                        'F_5_2_1_2', 'F_3_4_1_2', 'F_5_3_2', 'F_3_4_2_1', 'F_5_2_3',
+                        'F_5_4_1', 'F_3_4_3', 'F_3_1_4_2', 'F_4_4_2'
+                    ]
+                    && validPresetAssignments(data.assignments)
+                    && data.revision is int && data.revision > 0
+                    && data.createdAt is int && data.createdAt >= 0
+                    && data.updatedAt is int && data.updatedAt >= data.createdAt
+                    && data.createdBy is string
+                    && data.updatedBy == currentPlayerName();
+            }
+
+            match /lineup_presets/{presetId} {
+                allow read: if isClubMember(clubId);
+                allow create: if isHostUserForClub(clubId)
+                    && validPreset(request.resource.data)
+                    && request.resource.data.revision == 1
+                    && request.resource.data.createdBy == currentPlayerName();
+                allow update: if isHostUserForClub(clubId)
+                    && validPreset(request.resource.data)
+                    && request.resource.data.revision == resource.data.revision + 1
+                    && request.resource.data.createdAt == resource.data.createdAt
+                    && request.resource.data.createdBy == resource.data.createdBy
+                    && request.resource.data.updatedAt >= resource.data.updatedAt;
+                allow delete: if isHostUserForClub(clubId);
+            }
+
             // Teamweite Taktiktafel
             match /lineup_visibility/current {
                 allow read: if request.auth != null;

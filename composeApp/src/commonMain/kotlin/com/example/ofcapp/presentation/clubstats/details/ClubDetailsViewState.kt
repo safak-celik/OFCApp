@@ -1,9 +1,9 @@
 package com.example.ofcapp.presentation.clubstats.details
 
 import com.example.ofcapp.base.BaseViewState
-import com.example.ofcapp.data.repository.lineup.SavedLineup
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.repository.SavedLineup
 import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
 
 data class ClubDetailsViewState(

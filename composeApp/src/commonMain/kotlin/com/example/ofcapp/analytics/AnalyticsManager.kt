@@ -3,6 +3,7 @@ package com.example.ofcapp.analytics
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.example.ofcapp.demo.DemoTeam
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.analytics.analytics
 
@@ -20,7 +21,7 @@ object AnalyticsManager {
     }
 
     fun logScreen(screenName: String) {
-        if (!isConsentGranted) return
+        if (!isConsentGranted || DemoTeam.isSession) return
 
         val normalizedScreenName = screenName.trim()
         if (normalizedScreenName.isEmpty()) return
@@ -32,7 +33,7 @@ object AnalyticsManager {
         eventName: String,
         params: Map<String, Any>? = null,
     ) {
-        if (!isConsentGranted) return
+        if (!isConsentGranted || DemoTeam.isSession) return
 
         val normalizedEventName = eventName.trim()
         if (normalizedEventName.isEmpty()) return

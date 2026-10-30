@@ -113,6 +113,9 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Bewertung absenden</string>
+    <string name="survey_rating_unselected">Nicht bewertet</string>
+    <string name="survey_rating_value">%1$d / 10</string>
+    <string name="survey_timer_info">Noch %1$s:%2$s bis zum Ende der Umfrage.</string>
 
     <!-- Feedback -->
     <string name="feedback_prompt_title">Dein Feedback</string>
@@ -151,7 +154,7 @@
     <string name="summary_loading">Lade Auswertungen...</string>
     <string name="summary_empty_title">Noch keine Bewertungen vorhanden.</string>
     <string name="summary_empty_desc">Sobald Stimmen abgegeben wurden, erscheinen hier die Ergebnisse.</string>
-    <string name="summary_info">Du siehst, wie oft jeder Spieler bewertet wurde und welchen Durchschnitt er aktuell hat.</string>
+    <string name="summary_info">Hier siehst du, wie viele Bewertungen jeder Spieler erhalten hat und wie hoch sein aktueller Durchschnitt ist.</string>
     <string name="summary_potd_title">Player of the Day</string>
     <string name="summary_potd_none">Noch kein Gewinner festgelegt</string>
     <string name="summary_votes_label">VOTES: %1$d</string>
@@ -228,6 +231,43 @@
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Aufstellung</string>
+    <string name="lineup_editor_options">Weitere Optionen</string>
+    <string name="lineup_editor_active">Aktive Aufstellung</string>
+    <string name="lineup_editor_activate">Aktivieren</string>
+    <string name="lineup_editor_choose_preset">Aufstellung wählen</string>
+    <string name="lineup_editor_formation">Formation</string>
+    <string name="lineup_editor_position_hint">Position antippen, um Spieler zuzuweisen.</string>
+    <string name="lineup_editor_strikers">Stürmer inklusive Flügel</string>
+    <string name="lineup_filter_title">Stürmer</string>
+    <string name="lineup_editor_save_title">Aufstellung speichern</string>
+    <string name="lineup_editor_save_active">Aktive Aufstellung aktualisieren</string>
+    <string name="lineup_editor_save_active_hint">Übernimmt die Änderungen für dein Team. Bei öffentlicher Freigabe sehen sie auch andere Teams.</string>
+    <string name="lineup_editor_save_variant_hint">Ändert nur diese Variante. Die aktive Team-Aufstellung bleibt unverändert.</string>
+    <string name="lineup_editor_save_new_hint">Speichert Formation und Spieler unter einem neuen Namen. Die aktive Aufstellung bleibt unverändert.</string>
+    <string name="lineup_editor_private_hint">Gespeicherte Varianten sind nur für dein Team sichtbar.</string>
+    <string name="lineup_editor_preview_hint">Vorschau – die aktive Aufstellung bleibt unverändert.</string>
+    <string name="lineup_preset_active">Aktive Team-Aufstellung</string>
+    <string name="lineup_preset_empty">Noch keine Varianten gespeichert. Hosts können im Editor eine neue Variante anlegen.</string>
+    <string name="lineup_preset_create">Als neue Variante speichern</string>
+    <string name="lineup_preset_update">Variante aktualisieren</string>
+    <string name="lineup_preset_activate">Für das Team aktivieren</string>
+    <string name="lineup_preset_rename">Umbenennen</string>
+    <string name="lineup_preset_delete">Variante löschen</string>
+    <string name="lineup_preset_save">Speichern</string>
+    <string name="lineup_preset_name">Name der Aufstellung</string>
+    <string name="lineup_preset_name_hint">Bitte einen Namen mit 1 bis 60 Zeichen eingeben.</string>
+    <string name="lineup_preset_confirm">Bestätigen</string>
+    <string name="lineup_preset_discard">Änderungen verwerfen?</string>
+    <string name="lineup_preset_discard_message">Deine ungespeicherten Änderungen gehen beim Wechseln verloren.</string>
+    <string name="lineup_preset_activate_message">„%1$s“ ersetzt die aktive Team-Aufstellung. Bei aktivierter öffentlicher Freigabe sehen auch andere Teams diese Aufstellung.</string>
+    <string name="lineup_preset_delete_message">„%1$s“ für dein Team löschen? Die aktive Aufstellung bleibt unverändert.</string>
+    <string name="lineup_preset_missing_players">Nicht mehr im Kader: %1$s. Diese Positionen bleiben frei.</string>
+    <string name="lineup_preset_conflict">Diese Aufstellung wurde inzwischen geändert oder gelöscht. Verlasse den Editor und öffne sie erneut, bevor du Änderungen speicherst.</string>
+    <string name="lineup_preset_forbidden">Nur Hosts dürfen Team-Aufstellungen verwalten.</string>
+    <string name="lineup_preset_invalid_data">Die Aufstellung enthält ungültige Positionen oder Spielerzuweisungen.</string>
+    <string name="lineup_preset_error">Die Aufstellungen konnten nicht geladen oder gespeichert werden. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="lineup_filter_one_striker">1 Stürmer</string>
+    <string name="lineup_filter_strikers">%1$d Stürmer</string>
     <string name="lineup_share">Aufstellung als Bild teilen</string>
     <string name="lineup_share_button">Teilen</string>
     <string name="lineup_share_failed">Aufstellung konnte nicht geteilt werden.</string>

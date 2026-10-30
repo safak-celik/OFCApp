@@ -103,6 +103,9 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Submit ratings</string>
+    <string name="survey_rating_unselected">Not rated</string>
+    <string name="survey_rating_value">%1$d / 10</string>
+    <string name="survey_timer_info">%1$s:%2$s until the poll ends.</string>
 
     <!-- Feedback -->
     <string name="feedback_prompt_title">App Feedback</string>
@@ -141,7 +144,7 @@
     <string name="summary_loading">Loading results…</string>
     <string name="summary_empty_title">No ratings available yet.</string>
     <string name="summary_empty_desc">Once votes have been submitted, the results will appear here.</string>
-    <string name="summary_info">You can see how often each player has been rated and their current average.</string>
+    <string name="summary_info">Here you can see how many ratings each player has received and their current average rating.</string>
     <string name="summary_potd_title">Player of the Day</string>
     <string name="summary_potd_none">No winner determined yet</string>
     <string name="summary_votes_label">VOTES: %1$d</string>
@@ -218,6 +221,43 @@
 
     <!-- LineUp -->
     <string name="lineup_builder_title">Lineup</string>
+    <string name="lineup_editor_options">More options</string>
+    <string name="lineup_editor_active">Active lineup</string>
+    <string name="lineup_editor_activate">Activate</string>
+    <string name="lineup_editor_choose_preset">Choose lineup</string>
+    <string name="lineup_editor_formation">Formation</string>
+    <string name="lineup_editor_position_hint">Tap a position to assign a player.</string>
+    <string name="lineup_editor_strikers">Forwards including wingers</string>
+    <string name="lineup_filter_title">Forwards</string>
+    <string name="lineup_editor_save_title">Save lineup</string>
+    <string name="lineup_editor_save_active">Update active lineup</string>
+    <string name="lineup_editor_save_active_hint">Applies your changes to the team lineup. Other teams also see them if public sharing is enabled.</string>
+    <string name="lineup_editor_save_variant_hint">Updates this variant only. The active team lineup stays unchanged.</string>
+    <string name="lineup_editor_save_new_hint">Saves the formation and players under a new name. The active lineup stays unchanged.</string>
+    <string name="lineup_editor_private_hint">Saved variants are visible only to your team.</string>
+    <string name="lineup_editor_preview_hint">Preview – the active lineup stays unchanged.</string>
+    <string name="lineup_preset_active">Active team lineup</string>
+    <string name="lineup_preset_empty">No saved variants yet. Hosts can create a variant in the editor.</string>
+    <string name="lineup_preset_create">Save as new variant</string>
+    <string name="lineup_preset_update">Update variant</string>
+    <string name="lineup_preset_activate">Activate for the team</string>
+    <string name="lineup_preset_rename">Rename</string>
+    <string name="lineup_preset_delete">Delete variant</string>
+    <string name="lineup_preset_save">Save</string>
+    <string name="lineup_preset_name">Lineup name</string>
+    <string name="lineup_preset_name_hint">Enter a name between 1 and 60 characters.</string>
+    <string name="lineup_preset_confirm">Confirm</string>
+    <string name="lineup_preset_discard">Discard changes?</string>
+    <string name="lineup_preset_discard_message">Switching will discard your unsaved changes.</string>
+    <string name="lineup_preset_activate_message">“%1$s” will replace the active team lineup. If public sharing is enabled, other teams will also see this lineup.</string>
+    <string name="lineup_preset_delete_message">Delete “%1$s” for your team? The active lineup will remain unchanged.</string>
+    <string name="lineup_preset_missing_players">No longer on the roster: %1$s. These positions remain empty.</string>
+    <string name="lineup_preset_conflict">This lineup was changed or deleted. Leave the editor and reopen it before saving changes.</string>
+    <string name="lineup_preset_forbidden">Only hosts can manage team lineups.</string>
+    <string name="lineup_preset_invalid_data">The lineup contains invalid positions or player assignments.</string>
+    <string name="lineup_preset_error">Could not load or save lineups. Check your connection and try again.</string>
+    <string name="lineup_filter_one_striker">1 striker</string>
+    <string name="lineup_filter_strikers">%1$d strikers</string>
     <string name="lineup_share">Share lineup as an image</string>
     <string name="lineup_share_button">Share</string>
     <string name="lineup_share_failed">Could not share the lineup.</string>

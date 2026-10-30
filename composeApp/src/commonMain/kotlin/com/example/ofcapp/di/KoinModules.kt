@@ -16,6 +16,15 @@ import com.example.ofcapp.data.repository.poll.DomainPollRepository
 import com.example.ofcapp.data.repository.potd.DomainPotdRepository
 import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository
 import com.example.ofcapp.data.repository.teamcalendar.DomainTeamCalendarRepository
+import com.example.ofcapp.demo.DemoCalendarRepository
+import com.example.ofcapp.demo.DemoClubStatsRepository
+import com.example.ofcapp.demo.DemoLoginRepository
+import com.example.ofcapp.demo.DemoPollRepository
+import com.example.ofcapp.demo.DemoPotdRepository
+import com.example.ofcapp.demo.RoutedCalendarRepository
+import com.example.ofcapp.demo.RoutedPollRepository
+import com.example.ofcapp.demo.RoutedPotdRepository
+import com.example.ofcapp.domain.repository.LineupRepository
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
@@ -86,14 +95,14 @@ val appModule: Module =
         single { PlayerRosterCache(settings = get()) }
 
         // Repositories
-        single<com.example.ofcapp.auth.LoginRepository> { FirebaseLoginRepository() }
+        single<com.example.ofcapp.auth.LoginRepository> { DemoLoginRepository(FirebaseLoginRepository()) }
         single<DomainLoginRepositoryContract> { DomainLoginRepository(legacyRepository = get<com.example.ofcapp.auth.LoginRepository>()) }
         single<AppConfigService> { FirebaseAppConfigService() }
         single<DomainAppConfigRepositoryContract> { DomainAppConfigRepository(legacyService = get<AppConfigService>()) }
-        single<DomainPollRepositoryContract> { DomainPollRepository() }
-        single<DomainPotdRepositoryContract> { DomainPotdRepository() }
+        single<DomainPollRepositoryContract> { RoutedPollRepository(DomainPollRepository(), DemoPollRepository()) }
+        single<DomainPotdRepositoryContract> { RoutedPotdRepository(DomainPotdRepository(), DemoPotdRepository()) }
         single<DomainFeedbackRepositoryContract> { DomainFeedbackRepository() }
-        single<DataClubStatsRepository> { EaClubStatsRepository() }
+        single<DataClubStatsRepository> { DemoClubStatsRepository(EaClubStatsRepository()) }
         single { RecentClubsRepository(settings = get()) }
         single { TeamRegistrationRepository() }
         single<DomainClubStatsRepositoryContract> {
@@ -102,9 +111,10 @@ val appModule: Module =
             )
         }
         single<DomainTeamCalendarRepositoryContract> {
-            DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>())
+            RoutedCalendarRepository(DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>()), DemoCalendarRepository())
         }
         single { DomainLineupRepository() }
+        single<LineupRepository> { get<DomainLineupRepository>() }
 
         // Domain UseCases (new clean architecture path)
         factory { DomainRestoreSessionUseCase(get()) }

@@ -19,6 +19,8 @@ captures
 node_modules/
 serviceAccountKey.json
 npm-debug.log*
+firestore-debug.log
+firebase-debug.log
 dist/
 local/dev-passwords.json
 local/dev-password-extra-players.json

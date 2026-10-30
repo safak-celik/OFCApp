@@ -8,6 +8,7 @@ import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase
 import com.example.ofcapp.domain.usecase.login.LoginUseCase
 import com.example.ofcapp.domain.usecase.login.LogoutUseCase
@@ -15,6 +16,7 @@ import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 
 class LoginViewModel(
@@ -36,12 +38,18 @@ class LoginViewModel(
 
     private fun loadRuntimeClubConfig() {
         viewModelScope.launch {
-            loadDynamicClubConfigUseCase(forceRefresh = true)
+            val result = if (DemoTeam.enabled) {
+                withTimeoutOrNull(1500L) { loadDynamicClubConfigUseCase(forceRefresh = true) }
+                    ?: Result.failure(IllegalStateException("Mannschaftskonfiguration ist offline nicht erreichbar."))
+            } else {
+                loadDynamicClubConfigUseCase(forceRefresh = true)
+            }
+            result
                 .onSuccess { config ->
                     ClubCatalog.applyRemoteDomainClubs(config.clubs)
                     PlayerDirectory.applyHostOverrides(config.hostPlayersByClub)
                     PlayerDirectory.applyPasswordOverrides(config.passwordOverridesByClub)
-                    updateState { copy(blockedClubKeys = config.blockedClubKeys) }
+                    updateState { copy(blockedClubKeys = config.blockedClubKeys.filterNot { DemoTeam.isClub(it) }.toSet()) }
                 }
 
             updateState {
@@ -115,7 +123,7 @@ class LoginViewModel(
         cancelPlayerLoad()
         PlayerDirectory.notifyClubContextChanged()
         val selectedClub = ActiveClub.current
-        val cachedRoster = playerRosterCache.load(selectedClub)
+        val cachedRoster = if (DemoTeam.isClub(selectedClub.key)) Result.success(emptyList()) else playerRosterCache.load(selectedClub)
         cachedRoster.onSuccess { PlayerDirectory.restoreCachedPlayers(selectedClub.key, it) }
         val playersForClub = PlayerDirectory.playersForClub(selectedClub.key)
         updateState {
@@ -138,7 +146,13 @@ class LoginViewModel(
         updateState { copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            restoreSessionUseCase()
+            val result = if (DemoTeam.enabled && !DemoTeam.isSession) {
+                withTimeoutOrNull(1500L) { restoreSessionUseCase() }
+                    ?: Result.failure(IllegalStateException("Session konnte offline nicht geladen werden."))
+            } else {
+                restoreSessionUseCase()
+            }
+            result
                 .onSuccess { session ->
                     if (session == null) {
                         updateState {
@@ -419,6 +433,10 @@ class LoginViewModel(
 
     private fun refreshPlayersFromServer(club: ClubDefinition) {
         cancelPlayerLoad()
+        if (DemoTeam.isClub(club.key)) {
+            updateState { copy(players = DemoTeam.players, isPlayersLoading = false, playerNamesError = null) }
+            return
+        }
         val version = playerLoadVersion
         updateState { copy(isPlayersLoading = true, playerNamesError = null) }
         playerLoadJob = viewModelScope.launch {

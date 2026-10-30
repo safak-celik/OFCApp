@@ -4,6 +4,7 @@ import androidx.compose.runtime.snapshotFlow
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.demo.DemoTeam
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -148,6 +149,7 @@ object PlayerDirectory {
         .toList()
 
     fun playersForClub(clubKey: String): List<String> {
+        if (DemoTeam.isClub(clubKey)) return DemoTeam.players
         val merged = linkedSetOf<String>()
         merged += passwordMapForClub(clubKey).keys
         merged += hostPlayersForClub(clubKey)
@@ -176,10 +178,11 @@ object PlayerDirectory {
         notifyRosterChanged()
     }
 
-    fun hostContactsForClub(clubKey: String = ActiveClub.current.key): List<String> = hostPlayersForClub(clubKey)
-        .map { it.trim() }
-        .filter { it.isNotEmpty() }
-        .sortedBy { it.lowercase() }
+    fun hostContactsForClub(clubKey: String = ActiveClub.current.key): List<String> =
+        (if (DemoTeam.isClub(clubKey)) setOf(DemoTeam.HOST) else hostPlayersForClub(clubKey))
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .sortedBy { it.lowercase() }
 
     @Suppress("unused")
     fun lastPlayerSyncAt(clubKey: String): Long? = lastPlayerSyncAtByClub[clubKey]
@@ -202,6 +205,7 @@ object PlayerDirectory {
         playerName: String,
         clubKey: String = ActiveClub.current.key,
     ): Boolean {
+        if (DemoTeam.isClub(clubKey)) return DemoTeam.players.any { normalizePlayerName(it) == normalizePlayerName(playerName) }
         val normalizedName = normalizePlayerName(playerName)
         if (normalizedName.isBlank()) return false
         return normalizedName in normalizedPasswordMapForClub(clubKey) ||
@@ -212,6 +216,7 @@ object PlayerDirectory {
         playerName: String,
         clubKey: String = ActiveClub.current.key,
     ): Boolean {
+        if (DemoTeam.isClub(clubKey)) return normalizePlayerName(playerName) == normalizePlayerName(DemoTeam.HOST)
         val normalizedName = normalizePlayerName(playerName)
         if (normalizedName.isBlank()) return false
         return normalizedName in normalizedHostSetForClub(clubKey)
@@ -221,6 +226,7 @@ object PlayerDirectory {
         playerName: String,
         clubKey: String = ActiveClub.current.key,
     ): String? {
+        if (DemoTeam.isClub(clubKey)) return DemoTeam.PIN.takeIf { isPlayerKnown(playerName, clubKey) }
         val normalizedName = normalizePlayerName(playerName)
         if (normalizedName.isBlank()) return null
 
@@ -238,6 +244,7 @@ object PlayerDirectory {
         playerName: String,
         clubKey: String = ActiveClub.current.key,
     ): Boolean {
+        if (DemoTeam.isClub(clubKey)) return false
         val normalizedName = normalizePlayerName(playerName)
         if (normalizedName.isBlank()) return false
         return normalizedName !in normalizedPasswordMapForClub(clubKey)

@@ -75,7 +75,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
-import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -132,15 +131,11 @@ internal fun LineupScreenContent(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
     ) {
+        if (state.isLibraryEnabled) LineupPresetControls(state, onEvent)
         if (state.isEditing) {
-            FilterButton(
-                options = LineupFormation.entries,
-                selected = state.selectedFormation,
-                label = { it.label },
-                onSelected = { onEvent(LineupEvent.ChangeFormation(it)) },
-            )
+            LineupFormationControls(state, onEvent)
         }
 
         LineupFieldShare(
@@ -583,225 +578,135 @@ private fun PlayerSelectionRow(
     }
 }
 
-@ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_2_3_1() = AppPreview {
-    val sampleState =
-        LineupViewState(
-            availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_4_2_3_1,
-            fieldPositions = emptyMap(),
-            positionAwaitingAssignment = null,
-            isHost = true,
-            isEditing = true,
-            isEditable = true,
-            isLoading = false,
-            isSaving = false,
-            errorMessage = null,
+private fun LineupScreenFormationPreview(formation: LineupFormation) {
+    AppPreview {
+        LineupScreen(
+            state = previewLineupState(formation).copy(isEditing = true, isHost = true, isEditable = true),
+            onEvent = {},
         )
-    LineupScreen(
-        state = sampleState,
-        onEvent = {},
-    )
+    }
 }
 
 @ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_5_1() = AppPreview {
-    val sampleState =
-        LineupViewState(
-            availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_4_5_1,
-            fieldPositions = emptyMap(),
-            positionAwaitingAssignment = null,
-            isHost = true,
-            isEditing = true,
-            isEditable = true,
-            isLoading = false,
-            isSaving = false,
-            errorMessage = null,
-        )
-    LineupScreen(
-        state = sampleState,
-        onEvent = {},
-    )
-}
+private fun PreviewF_4_2_1_3() = LineupScreenFormationPreview(LineupFormation.F_4_2_1_3)
 
 @ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_3_3() = AppPreview {
-    val sampleState =
-        LineupViewState(
-            availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_4_3_3,
-            fieldPositions = emptyMap(),
-            positionAwaitingAssignment = null,
-            isHost = true,
-            isEditing = true,
-            isEditable = true,
-            isLoading = false,
-            isSaving = false,
-            errorMessage = null,
-        )
-    LineupScreen(
-        state = sampleState,
-        onEvent = {},
-    )
-}
+private fun PreviewF_4_3_1_2() = LineupScreenFormationPreview(LineupFormation.F_4_3_1_2)
 
 @ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_3_3_WIDE_AM() = AppPreview {
-    val sampleState =
-        LineupViewState(
-            availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_4_3_3_WIDE_AM,
-            fieldPositions = emptyMap(),
-            positionAwaitingAssignment = null,
-            isHost = true,
-            isEditing = true,
-            isEditable = true,
-            isLoading = false,
-            isSaving = false,
-            errorMessage = null,
-        )
-    LineupScreen(
-        state = sampleState,
-        onEvent = {},
-    )
-}
+private fun PreviewF_4_4_1_1() = LineupScreenFormationPreview(LineupFormation.F_4_4_1_1)
 
 @ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_3_3_WIDE_DM() = AppPreview {
-    val sampleState =
-        LineupViewState(
-            availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_4_3_3_WIDE_DM,
-            fieldPositions = emptyMap(),
-            positionAwaitingAssignment = null,
-            isHost = true,
-            isEditing = true,
-            isEditable = true,
-            isLoading = false,
-            isSaving = false,
-            errorMessage = null,
-        )
-    LineupScreen(
-        state = sampleState,
-        onEvent = {},
-    )
-}
+private fun PreviewF_4_1_2_1_2_NARROW() = LineupScreenFormationPreview(LineupFormation.F_4_1_2_1_2_NARROW)
 
 @ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_4_2() = AppPreview {
-    val sampleState =
-        LineupViewState(
-            availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_4_4_2,
-            fieldPositions = emptyMap(),
-            positionAwaitingAssignment = null,
-            isHost = true,
-            isEditing = true,
-            isEditable = true,
-            isLoading = false,
-            isSaving = false,
-            errorMessage = null,
-        )
-    LineupScreen(
-        state = sampleState,
-        onEvent = {},
-    )
-}
+private fun PreviewF_4_3_3_HOLDING() = LineupScreenFormationPreview(LineupFormation.F_4_3_3_HOLDING)
 
 @ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_2_2_2() = AppPreview {
-    val sampleState =
-        LineupViewState(
-            availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_4_2_2_2,
-            fieldPositions = emptyMap(),
-            positionAwaitingAssignment = null,
-            isHost = true,
-            isEditing = true,
-            isEditable = true,
-            isLoading = false,
-            isSaving = false,
-            errorMessage = null,
-        )
-    LineupScreen(
-        state = sampleState,
-        onEvent = {},
-    )
-}
+private fun PreviewF_4_3_3_WIDE_AM() = LineupScreenFormationPreview(LineupFormation.F_4_3_3_WIDE_AM)
 
 @ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_3_4_1_2() = AppPreview {
-    val sampleState =
-        LineupViewState(
-            availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_3_4_1_2,
-            fieldPositions = emptyMap(),
-            positionAwaitingAssignment = null,
-            isHost = true,
-            isEditing = true,
-            isEditable = true,
-            isLoading = false,
-            isSaving = false,
-            errorMessage = null,
-        )
-    LineupScreen(
-        state = sampleState,
-        onEvent = {},
-    )
-}
+private fun PreviewF_4_2_3_1() = LineupScreenFormationPreview(LineupFormation.F_4_2_3_1_WIDE)
 
 @ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_3_5_2() = AppPreview {
-    val sampleState =
-        LineupViewState(
-            availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_3_5_2,
-            fieldPositions = emptyMap(),
-            positionAwaitingAssignment = null,
-            isHost = true,
-            isEditing = true,
-            isEditable = true,
-            isLoading = false,
-            isSaving = false,
-            errorMessage = null,
-        )
-    LineupScreen(
-        state = sampleState,
-        onEvent = {},
-    )
-}
+private fun PreviewF_4_4_2_MID() = LineupScreenFormationPreview(LineupFormation.F_4_4_2_MID)
 
 @ScreenPreviews
 @Composable
-private fun LineupScreenPreviewF_4_4_2_MID() = AppPreview {
-    val sampleState =
-        LineupViewState(
-            availablePlayers = emptyList(),
-            selectedFormation = LineupFormation.F_4_4_2_MID,
-            fieldPositions = emptyMap(),
-            positionAwaitingAssignment = null,
-            isHost = true,
-            isEditing = true,
-            isEditable = true,
-            isLoading = false,
-            isSaving = false,
-            errorMessage = null,
-        )
-    LineupScreen(
-        state = sampleState,
-        onEvent = {},
-    )
-}
+private fun PreviewF_4_1_2_1_2_WIDE() = LineupScreenFormationPreview(LineupFormation.F_4_1_2_1_2_WIDE)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_2_3_1_NARROW() = LineupScreenFormationPreview(LineupFormation.F_4_2_3_1)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_3_2_1() = LineupScreenFormationPreview(LineupFormation.F_4_3_2_1)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_1_4_1() = LineupScreenFormationPreview(LineupFormation.F_4_1_4_1)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_3_3_WIDE_DM() = LineupScreenFormationPreview(LineupFormation.F_4_3_3_WIDE_DM)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_2_2_2() = LineupScreenFormationPreview(LineupFormation.F_4_2_2_2)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_3_3() = LineupScreenFormationPreview(LineupFormation.F_4_3_3)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_4_2_HOLDING() = LineupScreenFormationPreview(LineupFormation.F_4_4_2_HOLDING)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_2_4() = LineupScreenFormationPreview(LineupFormation.F_4_2_4)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_1_3_2() = LineupScreenFormationPreview(LineupFormation.F_4_1_3_2)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_5_1() = LineupScreenFormationPreview(LineupFormation.F_4_5_1)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_3_5_2() = LineupScreenFormationPreview(LineupFormation.F_3_5_2)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_5_1_FLAT() = LineupScreenFormationPreview(LineupFormation.F_4_5_1_FLAT)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_5_2_1_2() = LineupScreenFormationPreview(LineupFormation.F_5_2_1_2)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_3_4_1_2() = LineupScreenFormationPreview(LineupFormation.F_3_4_1_2)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_5_3_2() = LineupScreenFormationPreview(LineupFormation.F_5_3_2)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_3_4_2_1() = LineupScreenFormationPreview(LineupFormation.F_3_4_2_1)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_5_2_3() = LineupScreenFormationPreview(LineupFormation.F_5_2_3)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_5_4_1() = LineupScreenFormationPreview(LineupFormation.F_5_4_1)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_3_4_3() = LineupScreenFormationPreview(LineupFormation.F_3_4_3)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_3_1_4_2() = LineupScreenFormationPreview(LineupFormation.F_3_1_4_2)
+
+@ScreenPreviews
+@Composable
+private fun PreviewF_4_4_2() = LineupScreenFormationPreview(LineupFormation.F_4_4_2)
 
 @ComponentPreviews
 @Composable
@@ -843,13 +748,8 @@ private fun LineupPlayerSelectionDialogPreview() {
 
 @ComponentPreviews
 @Composable
-private fun FormationFilterPreview() {
+private fun FormationSelectorPreview() {
     AppPreview {
-        FilterButton(
-            options = LineupFormation.entries,
-            selected = LineupFormation.F_4_2_3_1,
-            label = { it.label },
-            onSelected = {},
-        )
+        LineupFormationControls(previewLineupState().copy(isEditing = true), {})
     }
 }

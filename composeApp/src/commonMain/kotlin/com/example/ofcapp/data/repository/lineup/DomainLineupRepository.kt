@@ -1,8 +1,18 @@
 package com.example.ofcapp.data.repository.lineup
 
+import androidx.compose.runtime.snapshotFlow
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.demo.DemoTeam
+import com.example.ofcapp.demo.requireHost
+import com.example.ofcapp.domain.repository.LineupException
+import com.example.ofcapp.domain.repository.LineupFailure
+import com.example.ofcapp.domain.repository.LineupPreset
+import com.example.ofcapp.domain.repository.LineupRepository
+import com.example.ofcapp.domain.repository.SavedLineup
+import com.example.ofcapp.domain.repository.validate
+import com.example.ofcapp.domain.repository.validateLineupName
 import com.example.ofcapp.presentation.lineup.LineupFormation
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupPositionId
@@ -10,17 +20,42 @@ import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
-data class SavedLineup(val formation: LineupFormation, val assignments: Map<LineupPositionId, LineupPlayer>)
-
-class DomainLineupRepository {
+@OptIn(ExperimentalCoroutinesApi::class)
+class DomainLineupRepository : LineupRepository {
     private val db = Firebase.firestore
+    private val demoLineup = MutableStateFlow<SavedLineup?>(
+        SavedLineup(
+            LineupFormation.F_4_2_3_1_WIDE,
+            listOf(
+                LineupPositionId.ST,
+                LineupPositionId.CM,
+                LineupPositionId.LM,
+                LineupPositionId.RM,
+                LineupPositionId.LCB,
+                LineupPositionId.GK,
+            ).zip(DemoTeam.players).associate { (position, name) ->
+                position to LineupPlayer(name.trim().lowercase(), name, position.label)
+            },
+        ),
+    )
+    private val demoVisibility = MutableStateFlow(true)
+    private val demoPresets = MutableStateFlow<List<LineupPreset>>(emptyList())
     private val lineupDoc
         get() = lineupDoc(ActiveClub.current.firestoreId)
 
@@ -36,20 +71,41 @@ class DomainLineupRepository {
         .collection("lineup_visibility")
         .document("current")
 
-    fun observeVisibility(): Flow<Result<Boolean>> = visibilityDoc(ActiveClub.current.firestoreId).snapshots
-        .map { snapshot -> runCatching { snapshot.exists && snapshot.get<Boolean>("isPublic") } }
-        .catch { emit(Result.failure(it)) }
+    override fun observeVisibility(): Flow<Result<Boolean>> = snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+        when {
+            club == null -> emptyFlow()
+            DemoTeam.isClub(club) -> demoVisibility.map { Result.success(it) }
+            else -> visibilityDoc(club).snapshots
+                .map { snapshot -> runCatching { snapshot.exists && snapshot.get<Boolean>("isPublic") } }
+                .catch { emit(Result.failure(it)) }
+        }
+    }
 
     fun observePublicLineup(club: ClubDefinition): Flow<Result<SavedLineup?>> =
-        visibilityDoc(club.firestoreId).snapshots.flatMapLatest { visibility ->
-            if (!visibility.exists || visibility.get<Boolean>("isPublic") != true) {
-                flowOf(Result.success(null))
-            } else {
-                observeLineup(club.firestoreId)
+        snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { sessionClub ->
+            when {
+                sessionClub == null -> emptyFlow()
+                DemoTeam.isClub(sessionClub) && DemoTeam.isClub(club.key) ->
+                    combine(demoVisibility, demoLineup) { visible, lineup -> Result.success(if (visible) lineup else null) }
+                DemoTeam.isClub(sessionClub) || DemoTeam.isClub(club.key) ->
+                    flowOf(Result.failure(IllegalStateException("Diese Mannschaft ist offline nicht verfügbar.")))
+                else -> visibilityDoc(club.firestoreId).snapshots.flatMapLatest { visibility ->
+                    if (!visibility.exists || visibility.get<Boolean>("isPublic") != true) {
+                        flowOf(Result.success(null))
+                    } else {
+                        observeLineup(club.firestoreId)
+                    }
+                }.catch { emit(Result.failure(it)) }
             }
-        }.catch { emit(Result.failure(it)) }
+        }
 
-    suspend fun setVisibility(isPublic: Boolean): Result<Unit> = runCatching {
+    override suspend fun setVisibility(isPublic: Boolean): Result<Unit> = lineupResult {
+        if (DemoTeam.isSession) {
+            requireHost()
+            if (isPublic) require(demoLineup.value != null) { "Speichere zuerst eine Aufstellung." }
+            demoVisibility.value = isPublic
+            return@lineupResult
+        }
         val session = LoginSessionStore.currentSession
         require(session?.isHost == true && session.clubKey == ActiveClub.current.firestoreId) {
             "Nur der Host kann die Aufstellung veröffentlichen."
@@ -58,7 +114,13 @@ class DomainLineupRepository {
         visibilityDoc(ActiveClub.current.firestoreId).set(mapOf("isPublic" to isPublic))
     }
 
-    fun observeLineup(): Flow<Result<SavedLineup?>> = observeLineup(ActiveClub.current.firestoreId)
+    override fun observeLineup(): Flow<Result<SavedLineup?>> = snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+        when {
+            club == null -> emptyFlow()
+            DemoTeam.isClub(club) -> demoLineup.map { Result.success(it) }
+            else -> observeLineup(club)
+        }
+    }
 
     private fun observeLineup(clubId: String): Flow<Result<SavedLineup?>> = lineupDoc(clubId).snapshots
         .map { snapshot ->
@@ -69,34 +131,176 @@ class DomainLineupRepository {
                     SavedLineup(
                         formation = snapshot.readFormation(),
                         assignments = snapshot.readAssignments(),
+                        revision = snapshot.get<Long?>("updatedAt") ?: 0,
                     )
                 }
             }
         }
         .catch { emit(Result.failure(it)) }
 
-    suspend fun saveLineup(lineup: SavedLineup): Result<Unit> = runCatching {
-        val session = LoginSessionStore.currentSession
-        require(session?.isHost == true && session.clubKey == ActiveClub.current.firestoreId) {
-            "Nur der Host kann die Taktiktafel bearbeiten."
+    override suspend fun saveLineup(
+        clubId: String,
+        lineup: SavedLineup,
+    ): Result<SavedLineup> = lineupResult {
+        val author = requireClubHost(clubId)
+        lineup.validate()
+        val now = maxOf(Clock.System.now().toEpochMilliseconds(), lineup.revision + 1)
+        val saved = lineup.copy(revision = now)
+        if (DemoTeam.isClub(clubId)) {
+            checkRevision(demoLineup.value?.revision ?: 0, lineup.revision)
+            demoLineup.value = saved
+        } else {
+            db.runTransaction {
+                val ref = lineupDoc(clubId)
+                val current = get(ref)
+                checkRevision(if (current.exists) current.get<Long?>("updatedAt") ?: 0 else 0, lineup.revision)
+                requireClubHost(clubId)
+                set(
+                    ref,
+                    lineup.storageValues() + mapOf(
+                        "updatedAt" to now,
+                        "updatedAtFormatted" to formatTimestampForFirebase(now),
+                        "updatedBy" to author,
+                    ),
+                )
+            }
         }
-        val nowMs = Clock.System.now().toEpochMilliseconds()
-        lineupDoc.set(
-            mapOf(
-                "formation" to lineup.formation.name,
-                "assignments" to lineup.assignments.mapKeys { (positionId) -> positionId.name }
-                    .mapValues { (_, player) -> player.toStorageValue() },
-                "updatedAt" to nowMs,
-                "updatedAtFormatted" to formatTimestampForFirebase(nowMs),
-                "updatedBy" to session.playerName,
-            ),
-        )
+        saved
     }
+
+    override fun observePresets(): Flow<Result<List<LineupPreset>>> =
+        snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+            when {
+                club == null -> flowOf(Result.success(emptyList()))
+                DemoTeam.isClub(club) -> demoPresets.map { Result.success(it) }
+                else -> presetCollection(club).snapshots.map { snapshot ->
+                    lineupResult { snapshot.documents.map { it.readPreset() }.sortedBy { it.name.lowercase() } }
+                }.catch { emit(Result.failure(it)) }
+            }
+        }
+
+    @OptIn(ExperimentalUuidApi::class)
+    override suspend fun savePreset(
+        clubId: String,
+        name: String,
+        lineup: SavedLineup,
+        existing: LineupPreset?,
+    ): Result<LineupPreset> = lineupResult {
+        val author = requireClubHost(clubId)
+        val validName = validateLineupName(name)
+        lineup.validate()
+        val now = maxOf(Clock.System.now().toEpochMilliseconds(), existing?.updatedAt ?: 0)
+        val saved = LineupPreset(
+            id = existing?.id ?: Uuid.random().toString(),
+            name = validName,
+            lineup = lineup.copy(revision = 0),
+            revision = (existing?.revision ?: 0) + 1,
+            createdAt = existing?.createdAt ?: now,
+            createdBy = existing?.createdBy ?: author,
+            updatedAt = now,
+            updatedBy = author,
+        )
+        if (DemoTeam.isClub(clubId)) {
+            checkRevision(demoPresets.value.find { it.id == saved.id }?.revision ?: 0, existing?.revision ?: 0)
+            demoPresets.value = (demoPresets.value.filterNot { it.id == saved.id } + saved).sortedBy { it.name.lowercase() }
+        } else {
+            db.runTransaction {
+                val ref = presetCollection(clubId).document(saved.id)
+                val current = get(ref)
+                checkRevision(if (current.exists) current.get<Long>("revision") else 0, existing?.revision ?: 0)
+                requireClubHost(clubId)
+                set(
+                    ref,
+                    saved.lineup.storageValues(structured = true) + mapOf(
+                        "name" to saved.name,
+                        "revision" to saved.revision,
+                        "createdAt" to saved.createdAt,
+                        "createdBy" to saved.createdBy,
+                        "updatedAt" to saved.updatedAt,
+                        "updatedBy" to saved.updatedBy,
+                    ),
+                )
+            }
+        }
+        saved
+    }
+
+    override suspend fun deletePreset(
+        clubId: String,
+        preset: LineupPreset,
+    ): Result<Unit> = lineupResult {
+        requireClubHost(clubId)
+        if (DemoTeam.isClub(clubId)) {
+            checkRevision(demoPresets.value.find { it.id == preset.id }?.revision ?: 0, preset.revision)
+            demoPresets.value = demoPresets.value.filterNot { it.id == preset.id }
+        } else {
+            db.runTransaction {
+                val ref = presetCollection(clubId).document(preset.id)
+                val current = get(ref)
+                checkRevision(if (current.exists) current.get<Long>("revision") else 0, preset.revision)
+                requireClubHost(clubId)
+                delete(ref)
+            }
+        }
+    }
+
+    private fun presetCollection(clubId: String) = db.collection("clubs").document(clubId).collection("lineup_presets")
+}
+
+private fun requireClubHost(clubId: String): String {
+    val session = LoginSessionStore.currentSession
+    if (session?.isHost != true || session.clubKey != clubId) throw LineupException(LineupFailure.FORBIDDEN)
+    return session.playerName
+}
+
+private fun checkRevision(
+    actual: Long,
+    expected: Long,
+) {
+    if (actual != expected) throw LineupException(LineupFailure.CONFLICT)
+}
+
+private suspend fun <T> lineupResult(block: suspend () -> T): Result<T> = try {
+    val value = block()
+    currentCoroutineContext().ensureActive()
+    Result.success(value)
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (error: Exception) {
+    Result.failure(error)
+}
+
+private fun SavedLineup.storageValues(structured: Boolean = false): Map<String, Any> = mapOf(
+    "formation" to formation.name,
+    "assignments" to assignments.mapKeys { it.key.name }.mapValues { (_, player) ->
+        if (structured) mapOf("id" to player.id, "name" to player.name, "position" to player.position) else player.toStorageValue()
+    },
+)
+
+private fun DocumentSnapshot.readPreset(): LineupPreset {
+    val formationName = get<String>("formation")
+    val formation = LineupFormation.entries.firstOrNull { it.name == formationName }
+        ?: throw LineupException(LineupFailure.INVALID_DATA)
+    val assignments = get<Map<String, Map<String, String>>>("assignments").map { (key, player) ->
+        val position = LineupPositionId.entries.firstOrNull { it.name == key } ?: throw LineupException(LineupFailure.INVALID_DATA)
+        position to LineupPlayer(player.getValue("id"), player.getValue("name"), player.getValue("position"))
+    }.toMap()
+    val lineup = SavedLineup(formation, assignments).also { it.validate() }
+    return LineupPreset(
+        id = id,
+        name = validateLineupName(get("name")),
+        lineup = lineup,
+        revision = get("revision"),
+        createdAt = get("createdAt"),
+        createdBy = get("createdBy"),
+        updatedAt = get("updatedAt"),
+        updatedBy = get("updatedBy"),
+    )
 }
 
 private fun DocumentSnapshot.readFormation(): LineupFormation {
     val formationName = runCatching { get<String>("formation") }.getOrNull().orEmpty()
-    return LineupFormation.entries.firstOrNull { it.name == formationName } ?: LineupFormation.F_4_2_3_1
+    return LineupFormation.entries.firstOrNull { it.name == formationName } ?: LineupFormation.F_4_2_3_1_WIDE
 }
 
 private fun DocumentSnapshot.readAssignments(): Map<LineupPositionId, LineupPlayer> {

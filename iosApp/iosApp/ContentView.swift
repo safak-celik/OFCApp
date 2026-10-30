@@ -4,7 +4,11 @@ import ComposeApp
 
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.mainViewController()
+        #if DEBUG
+        MainViewControllerKt.mainViewController(debug: true)
+        #else
+        MainViewControllerKt.mainViewController(debug: false)
+        #endif
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
@@ -20,6 +24,5 @@ struct ContentView: View {
             .ignoresSafeArea()
     }
 }
-
 
 

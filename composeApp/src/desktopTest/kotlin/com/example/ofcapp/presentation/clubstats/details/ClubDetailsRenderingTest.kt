@@ -6,8 +6,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.data.repository.lineup.SavedLineup
 import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.domain.repository.SavedLineup
 import com.example.ofcapp.presentation.lineup.LineupFormation
 import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 import com.example.ofcapp.utils.AppTheme
@@ -17,7 +17,7 @@ import kotlin.test.assertFalse
 
 class ClubDetailsRenderingTest {
     private val club = ClubDefinition("external", "900", "common-gen5", "External FC")
-    private val publicLineup = SavedLineup(LineupFormation.F_4_2_3_1, emptyMap())
+    private val publicLineup = SavedLineup(LineupFormation.F_4_2_3_1_WIDE, emptyMap())
 
     @Test
     fun publicLineupAndLineupErrorStayHiddenUntilClubStatsAreAvailable() {
