@@ -75,7 +75,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
-import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -88,8 +87,6 @@ import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.lineup_cancel
-import ofcapp.composeapp.generated.resources.lineup_filter_one_striker
-import ofcapp.composeapp.generated.resources.lineup_filter_strikers
 import ofcapp.composeapp.generated.resources.lineup_no_players
 import ofcapp.composeapp.generated.resources.lineup_player_assigned_elsewhere
 import ofcapp.composeapp.generated.resources.lineup_player_dialog_title
@@ -136,24 +133,9 @@ internal fun LineupScreenContent(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
     ) {
+        if (state.isLibraryEnabled) LineupPresetControls(state, onEvent)
         if (state.isEditing) {
-            FilterButton(
-                options = LineupStrikerFilter.entries,
-                selected = state.strikerFilter,
-                label = {
-                    when (val count = it.count) {
-                        1 -> stringResource(Res.string.lineup_filter_one_striker)
-                        else -> stringResource(Res.string.lineup_filter_strikers, count)
-                    }
-                },
-                onSelected = { onEvent(LineupEvent.ChangeStrikerFilter(it)) },
-            )
-            FilterButton(
-                options = state.availableFormations,
-                selected = state.selectedFormation,
-                label = { it.label },
-                onSelected = { onEvent(LineupEvent.ChangeFormation(it)) },
-            )
+            LineupFormationControls(state, onEvent)
         }
 
         LineupFieldShare(
@@ -766,13 +748,8 @@ private fun LineupPlayerSelectionDialogPreview() {
 
 @ComponentPreviews
 @Composable
-private fun FormationFilterPreview() {
+private fun FormationSelectorPreview() {
     AppPreview {
-        FilterButton(
-            options = LineupFormation.entries,
-            selected = LineupFormation.F_4_2_3_1_WIDE,
-            label = { it.label },
-            onSelected = {},
-        )
+        LineupFormationControls(previewLineupState().copy(isEditing = true), {})
     }
 }

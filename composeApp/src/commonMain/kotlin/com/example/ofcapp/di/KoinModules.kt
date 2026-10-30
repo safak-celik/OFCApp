@@ -24,6 +24,7 @@ import com.example.ofcapp.demo.DemoPotdRepository
 import com.example.ofcapp.demo.RoutedCalendarRepository
 import com.example.ofcapp.demo.RoutedPollRepository
 import com.example.ofcapp.demo.RoutedPotdRepository
+import com.example.ofcapp.domain.repository.LineupRepository
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
@@ -113,6 +114,7 @@ val appModule: Module =
             RoutedCalendarRepository(DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>()), DemoCalendarRepository())
         }
         single { DomainLineupRepository() }
+        single<LineupRepository> { get<DomainLineupRepository>() }
 
         // Domain UseCases (new clean architecture path)
         factory { DomainRestoreSessionUseCase(get()) }

@@ -1,0 +1,484 @@
+package com.example.ofcapp.presentation.lineup
+
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.lifecycle.ViewModelStore
+import com.example.ofcapp.auth.LoginSession
+import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.domain.repository.LineupException
+import com.example.ofcapp.domain.repository.LineupFailure
+import com.example.ofcapp.domain.repository.LineupPreset
+import com.example.ofcapp.domain.repository.LineupRepository
+import com.example.ofcapp.domain.repository.SavedLineup
+import com.example.ofcapp.domain.repository.validate
+import com.example.ofcapp.domain.repository.validateLineupName
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class LineupViewModelTest {
+    private val store = ViewModelStore()
+    private val player = LineupPlayer("alex", "Alex", "ST")
+    private val active = SavedLineup(LineupFormation.F_4_2_3_1_WIDE, mapOf(LineupPositionId.ST to player), revision = 10)
+    private val preset = LineupPreset("standard", "Standard", SavedLineup(LineupFormation.F_4_3_3, active.assignments), 1, 1, "Alex", 1, "Alex")
+    private val repository = FakeLineupRepository(active, preset)
+
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+        LoginSessionStore.currentSession = LoginSession("Alex", true, "team-a")
+    }
+
+    @AfterTest
+    fun tearDown() {
+        store.clear()
+        LoginSessionStore.clear()
+        Snapshot.sendApplyNotifications()
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun viewingAPresetDoesNotActivateItAndMembersCannotWrite() = runTest {
+        LoginSessionStore.currentSession = LoginSession("Sam", false, "team-a")
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        assertEquals(preset.lineup.formation, vm.state.selectedFormation)
+        assertEquals(preset.lineup.assignments, vm.state.fieldPositions)
+        assertEquals(active, repository.active.value)
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ShowPresetNameDialog(LineupNameDialog.CREATE))
+        vm.onEvent(LineupEvent.ActivatePreset)
+        vm.onEvent(LineupEvent.DeletePreset)
+        advanceUntilIdle()
+        assertFalse(vm.state.isEditing)
+        assertNull(vm.state.nameDialog)
+        assertNull(vm.state.pendingAction)
+        assertEquals(LineupFailure.FORBIDDEN, vm.state.libraryError)
+        assertEquals(0, repository.writes)
+    }
+
+    @Test
+    fun newVariantSavesFormationAndPlayersWithoutReplacingActiveLineup() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.setAvailablePlayers(listOf(player))
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_4_2_MID))
+        vm.onEvent(LineupEvent.PositionClicked(LineupPositionId.LST))
+        vm.onEvent(LineupEvent.PlayerSelected(player))
+        vm.onEvent(LineupEvent.ShowPresetNameDialog(LineupNameDialog.CREATE))
+        vm.onEvent(LineupEvent.ChangePresetName("  Offensiv  "))
+        vm.onEvent(LineupEvent.SavePresetName)
+        advanceUntilIdle()
+        assertEquals("Offensiv", vm.state.viewedPreset?.name)
+        assertEquals(LineupFormation.F_4_4_2_MID, vm.state.viewedPreset?.lineup?.formation)
+        assertEquals(mapOf(LineupPositionId.LST to player), vm.state.viewedPreset?.lineup?.assignments)
+        assertEquals(active, repository.active.value)
+        assertFalse(vm.state.isEditing)
+        assertNull(vm.state.nameDialog)
+    }
+
+    @Test
+    fun updatesAndRenamesKeepTheSameIdAndNeverActivate() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_2_4))
+        vm.onEvent(LineupEvent.SaveFormation)
+        advanceUntilIdle()
+        assertEquals(preset.id, vm.state.viewedPreset?.id)
+        assertEquals(2L, vm.state.viewedPreset?.revision)
+        vm.onEvent(LineupEvent.ShowPresetNameDialog(LineupNameDialog.RENAME))
+        vm.onEvent(LineupEvent.ChangePresetName("Attacke"))
+        vm.onEvent(LineupEvent.SavePresetName)
+        advanceUntilIdle()
+        assertEquals(preset.id, vm.state.viewedPreset?.id)
+        assertEquals("Attacke", vm.state.viewedPreset?.name)
+        assertEquals(3L, vm.state.viewedPreset?.revision)
+        assertEquals(active, repository.active.value)
+        assertEquals(1, repository.presets.value.size)
+    }
+
+    @Test
+    fun openingAndCancellingDirtyEditorsRequireConfirmation() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_2_4))
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        assertEquals(LineupPendingAction.Open(preset.id), vm.state.pendingAction)
+        assertEquals(LineupFormation.F_4_2_4, vm.state.selectedFormation)
+        vm.onEvent(LineupEvent.DismissPendingAction)
+        assertTrue(vm.state.isEditing)
+        vm.onEvent(LineupEvent.CancelEditing)
+        assertEquals(LineupPendingAction.CancelEditing, vm.state.pendingAction)
+        vm.onEvent(LineupEvent.DismissPendingAction)
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        vm.onEvent(LineupEvent.ConfirmPendingAction)
+        assertEquals(preset.id, vm.state.viewedPreset?.id)
+        assertFalse(vm.state.isEditing)
+        assertEquals(active, repository.active.value)
+    }
+
+    @Test
+    fun activationAndDeletionRequireConfirmationAndKeepStoredCopiesIndependent() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        vm.onEvent(LineupEvent.ActivatePreset)
+        assertEquals(active, repository.active.value)
+        vm.onEvent(LineupEvent.ConfirmPendingAction)
+        advanceUntilIdle()
+        assertEquals(preset.lineup.formation, repository.active.value.formation)
+        assertNull(vm.state.viewedPreset)
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        vm.onEvent(LineupEvent.DeletePreset)
+        assertEquals(1, repository.presets.value.size)
+        vm.onEvent(LineupEvent.ConfirmPendingAction)
+        advanceUntilIdle()
+        assertTrue(repository.presets.value.isEmpty())
+        assertEquals(preset.lineup.formation, repository.active.value.formation)
+    }
+
+    @Test
+    fun concurrentPresetUpdatesFailWithoutDiscardingTheDraft() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_2_4))
+        repository.presets.value = listOf(preset.copy(name = "Changed by another host", revision = 2))
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.SaveFormation)
+        advanceUntilIdle()
+        assertEquals(LineupFailure.CONFLICT, vm.state.libraryError)
+        assertTrue(vm.state.isEditing)
+        assertEquals(LineupFormation.F_4_2_4, vm.state.selectedFormation)
+        assertEquals(1L, vm.state.viewedPreset?.revision)
+        assertEquals("Changed by another host", repository.presets.value.single().name)
+    }
+
+    @Test
+    fun concurrentActiveUpdatesAreNotOverwrittenByAnOldDraftOrActivationDialog() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_2_4))
+        repository.active.value = active.copy(revision = 11)
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.SaveFormation)
+        advanceUntilIdle()
+        assertEquals(LineupFailure.CONFLICT, vm.state.libraryError)
+        assertEquals(11L, repository.active.value.revision)
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        vm.onEvent(LineupEvent.ConfirmPendingAction)
+        vm.onEvent(LineupEvent.ActivatePreset)
+        repository.active.value = active.copy(revision = 12)
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.ConfirmPendingAction)
+        advanceUntilIdle()
+        assertEquals(LineupFailure.CONFLICT, vm.state.libraryError)
+        assertEquals(12L, repository.active.value.revision)
+    }
+
+    @Test
+    fun missingRosterPlayersAreReportedAndNotActivated() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.setAvailablePlayers(emptyList())
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        assertTrue(vm.state.fieldPositions.isEmpty())
+        assertEquals(listOf("Alex"), vm.state.missingPlayerNames)
+        vm.onEvent(LineupEvent.ActivatePreset)
+        vm.onEvent(LineupEvent.ConfirmPendingAction)
+        advanceUntilIdle()
+        assertTrue(repository.active.value.assignments.isEmpty())
+        assertEquals(preset.lineup.assignments, repository.presets.value.single().lineup.assignments)
+    }
+
+    @Test
+    fun failedSavingKeepsTheNameAndDraftAndBlocksDuplicateRequestsWhileSaving() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ShowPresetNameDialog(LineupNameDialog.CREATE))
+        vm.onEvent(LineupEvent.ChangePresetName("New"))
+        repository.saveGate = CompletableDeferred()
+        vm.onEvent(LineupEvent.SavePresetName)
+        vm.onEvent(LineupEvent.SavePresetName)
+        vm.onEvent(LineupEvent.DismissPresetNameDialog)
+        runCurrent()
+        assertTrue(vm.state.isSaving)
+        assertNotNull(vm.state.nameDialog)
+        assertEquals(1, repository.writes)
+        repository.saveGate?.complete(Result.failure(IllegalStateException("Offline")))
+        advanceUntilIdle()
+        assertFalse(vm.state.isSaving)
+        assertTrue(vm.state.isEditing)
+        assertEquals("New", vm.state.presetName)
+        assertEquals(LineupFailure.UNAVAILABLE, vm.state.libraryError)
+        assertEquals(active, repository.active.value)
+    }
+
+    @Test
+    fun teamSwitchClearsSelectionRosterAndCancelsPendingWrites() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.setAvailablePlayers(listOf(player))
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ShowPresetNameDialog(LineupNameDialog.CREATE))
+        vm.onEvent(LineupEvent.ChangePresetName("Pending"))
+        repository.saveGate = CompletableDeferred()
+        vm.onEvent(LineupEvent.SavePresetName)
+        runCurrent()
+        repository.presets.value = emptyList()
+        LoginSessionStore.currentSession = LoginSession("Sam", false, "team-b")
+        Snapshot.sendApplyNotifications()
+        advanceUntilIdle()
+        assertNull(vm.state.viewedPreset)
+        assertNull(vm.state.nameDialog)
+        assertTrue(vm.state.availablePlayers.isEmpty())
+        assertFalse(vm.state.isEditing)
+        assertFalse(vm.state.isSaving)
+        repository.saveGate?.complete(Result.success(Unit))
+        advanceUntilIdle()
+        assertTrue(repository.presets.value.isEmpty())
+    }
+
+    @Test
+    fun staleTeamStateCannotBeSavedIntoANewHostSession() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.StartEditing)
+        LoginSessionStore.currentSession = LoginSession("Sam", true, "team-b")
+        vm.onEvent(LineupEvent.SaveFormation)
+        assertEquals(0, repository.writes)
+    }
+
+    @Test
+    fun emptyNamesDoNotWriteAndFailedLibraryLoadsCanBeRetried() = runTest {
+        repository.observationError = IllegalStateException("Offline")
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertEquals(LineupFailure.UNAVAILABLE, vm.state.libraryError)
+        repository.observationError = null
+        vm.onEvent(LineupEvent.RetryPresets)
+        advanceUntilIdle()
+        assertEquals(listOf(preset), vm.state.presets)
+        assertNull(vm.state.libraryError)
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ShowPresetNameDialog(LineupNameDialog.CREATE))
+        vm.onEvent(LineupEvent.ChangePresetName("  "))
+        vm.onEvent(LineupEvent.SavePresetName)
+        assertEquals(LineupFailure.INVALID_NAME, vm.state.libraryError)
+        assertEquals(0, repository.writes)
+    }
+
+    @Test
+    fun validatesNamesAndAssignmentIntegrity() {
+        assertEquals("Standard", validateLineupName("  Standard "))
+        assertEquals(60, validateLineupName("a".repeat(60)).length)
+        assertFailsWith<LineupException> { validateLineupName("   ") }
+        assertFailsWith<LineupException> { validateLineupName("a".repeat(61)) }
+        assertFailsWith<LineupException> {
+            SavedLineup(LineupFormation.F_4_3_3, mapOf(LineupPositionId.LST to player)).validate()
+        }
+        assertFailsWith<LineupException> {
+            SavedLineup(LineupFormation.F_4_3_3, mapOf(LineupPositionId.ST to player, LineupPositionId.LW to player)).validate()
+        }
+    }
+
+    @Test
+    fun inlineFormationSelectionUpdatesOnlyTheDraftAndDoesNotOpenAnyDialog() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ChangeStrikerFilter(LineupStrikerFilter.THREE))
+        assertNull(vm.state.editorPanel)
+        assertEquals(active.formation, vm.state.selectedFormation)
+        assertEquals(active.assignments, vm.state.fieldPositions)
+        assertTrue(vm.state.availableFormations.all { it.strikerCount == 3 })
+        vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_3_3))
+        assertNull(vm.state.editorPanel)
+        assertEquals(LineupFormation.F_4_3_3, vm.state.selectedFormation)
+        vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_3_3_WIDE_AM))
+        assertEquals(LineupFormation.F_4_3_3_WIDE_AM, vm.state.selectedFormation)
+        assertNull(vm.state.editorPanel)
+        assertNull(vm.state.pendingAction)
+        assertNull(vm.state.nameDialog)
+        assertTrue(vm.state.isEditing)
+        assertTrue(vm.state.hasUnsavedChanges)
+        assertEquals(active, repository.active.value)
+        assertEquals(0, repository.writes)
+    }
+
+    @Test
+    fun inlineFormationControlsRequireEditingAndKeepAssignmentsWhenOnlyFiltering() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        val initialFilter = vm.state.strikerFilter
+        vm.onEvent(LineupEvent.ChangeStrikerFilter(LineupStrikerFilter.FOUR))
+        vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_2_4))
+        assertEquals(initialFilter, vm.state.strikerFilter)
+        assertEquals(active.formation, vm.state.selectedFormation)
+        assertEquals(active.assignments, vm.state.fieldPositions)
+        vm.onEvent(LineupEvent.StartEditing)
+        LineupStrikerFilter.entries.forEach { filter ->
+            vm.onEvent(LineupEvent.ChangeStrikerFilter(filter))
+            assertEquals(filter, vm.state.strikerFilter)
+            assertEquals(active.formation, vm.state.selectedFormation)
+            assertEquals(active.assignments, vm.state.fieldPositions)
+            assertNull(vm.state.editorPanel)
+        }
+        assertFalse(vm.state.hasUnsavedChanges)
+        assertEquals(0, repository.writes)
+    }
+
+    @Test
+    fun saveMenuDoesNotWriteUntilADestinationIsChosenAndClosesBeforeTheNameDialog() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.SAVE))
+        assertEquals(LineupEditorPanel.SAVE, vm.state.editorPanel)
+        assertEquals(0, repository.writes)
+        vm.onEvent(LineupEvent.CloseEditorPanel)
+        assertTrue(vm.state.isEditing)
+        assertEquals(0, repository.writes)
+        vm.onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.SAVE))
+        vm.onEvent(LineupEvent.ShowPresetNameDialog(LineupNameDialog.CREATE))
+        assertNull(vm.state.editorPanel)
+        assertEquals(LineupNameDialog.CREATE, vm.state.nameDialog)
+        assertEquals(0, repository.writes)
+    }
+
+    @Test
+    fun switchingFromTheLineupSheetStillConfirmsUnsavedChanges() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_2_4))
+        vm.onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.PRESETS))
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        assertNull(vm.state.editorPanel)
+        assertEquals(LineupPendingAction.Open(preset.id), vm.state.pendingAction)
+        assertTrue(vm.state.isEditing)
+        assertEquals(LineupFormation.F_4_2_4, vm.state.selectedFormation)
+    }
+
+    @Test
+    fun membersCanOpenLineupSelectionButNotEditingOrManagementSheets() = runTest {
+        LoginSessionStore.currentSession = LoginSession("Sam", false, "team-a")
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.PRESETS))
+        assertEquals(LineupEditorPanel.PRESETS, vm.state.editorPanel)
+        vm.onEvent(LineupEvent.CloseEditorPanel)
+        listOf(LineupEditorPanel.SAVE, LineupEditorPanel.OPTIONS).forEach {
+            vm.onEvent(LineupEvent.OpenEditorPanel(it))
+            assertNull(vm.state.editorPanel)
+        }
+        assertEquals(0, repository.writes)
+    }
+
+    @Test
+    fun incomingPresetUpdatesDoNotDismissManagementAndRefreshAfterClosingIt() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.OpenPreset(preset.id))
+        vm.onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.OPTIONS))
+        val updated = preset.copy(name = "Updated remotely", revision = 2)
+        repository.presets.value = listOf(updated)
+        advanceUntilIdle()
+        assertEquals(LineupEditorPanel.OPTIONS, vm.state.editorPanel)
+        assertEquals(preset, vm.state.viewedPreset)
+        vm.onEvent(LineupEvent.CloseEditorPanel)
+        assertNull(vm.state.editorPanel)
+        assertEquals(updated, vm.state.viewedPreset)
+    }
+
+    private fun viewModel() = LineupViewModel(repository).also { store.put("lineup", it) }
+}
+
+private class FakeLineupRepository(active: SavedLineup, preset: LineupPreset) : LineupRepository {
+    val active = MutableStateFlow(active)
+    val presets = MutableStateFlow(listOf(preset))
+    var writes = 0
+    var saveGate: CompletableDeferred<Result<Unit>>? = null
+    var observationError: Throwable? = null
+
+    override fun observeLineup() = active.map { Result.success(it) }
+    override fun observeVisibility() = MutableStateFlow(Result.success(false))
+    override fun observePresets() = observationError?.let { flowOf(Result.failure<List<LineupPreset>>(it)) }
+        ?: presets.map { Result.success(it) }
+    override suspend fun setVisibility(isPublic: Boolean) = Result.success(Unit)
+
+    override suspend fun saveLineup(
+        clubId: String,
+        lineup: SavedLineup,
+    ): Result<SavedLineup> {
+        writes++
+        return if (lineup.revision != active.value.revision) {
+            Result.failure(LineupException(LineupFailure.CONFLICT))
+        } else {
+            val saved = lineup.copy(revision = lineup.revision + 1)
+            active.value = saved
+            Result.success(saved)
+        }
+    }
+
+    override suspend fun savePreset(
+        clubId: String,
+        name: String,
+        lineup: SavedLineup,
+        existing: LineupPreset?,
+    ): Result<LineupPreset> {
+        writes++
+        saveGate?.await()?.exceptionOrNull()?.let { return Result.failure(it) }
+        if (existing != null && presets.value.find { it.id == existing.id }?.revision != existing.revision) {
+            return Result.failure(LineupException(LineupFailure.CONFLICT))
+        }
+        val saved = LineupPreset(
+            id = existing?.id ?: "new-$writes",
+            name = validateLineupName(name),
+            lineup = lineup.copy(revision = 0),
+            revision = (existing?.revision ?: 0) + 1,
+            createdAt = existing?.createdAt ?: 1,
+            createdBy = existing?.createdBy ?: "Alex",
+            updatedAt = 2,
+            updatedBy = "Alex",
+        )
+        presets.value = presets.value.filterNot { it.id == saved.id } + saved
+        return Result.success(saved)
+    }
+
+    override suspend fun deletePreset(
+        clubId: String,
+        preset: LineupPreset,
+    ): Result<Unit> {
+        writes++
+        presets.value = presets.value.filterNot { it.id == preset.id }
+        return Result.success(Unit)
+    }
+}

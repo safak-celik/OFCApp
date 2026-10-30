@@ -6,6 +6,7 @@
     "check": "node check-migration-setup.js",
     "migrate": "node migrate-otis-data.js",
     "cleanup": "node cleanup-legacy-otis-data.js",
+    "test:lineup-rules": "node --test scripts/test-lineup-rules.mjs",
     "dev:passwords": "node scripts/generate-dev-passwords.mjs",
     "dev:host-passwords:remote": "node scripts/generate-remote-host-passwords.mjs",
     "dev:host-passwords:csv": "node scripts/export-host-passwords-csv.mjs",

@@ -118,6 +118,41 @@ voted; the POTD session-end trigger persists the winner. Deploy the Firestore ru
 collection-group index before the Cloud Functions and updated clients; timed rounds require
 all three backend changes to be active.
 
+### Saved team lineups
+
+The own-team lineup editor can save named variants including player assignments.
+Its compact toolbar opens the lineup selector. In the editor, the forward-count
+filter and a horizontally scrollable row of matching formations sit directly above
+the field, without a dialog. Wingers count as forwards. Selecting a formation only
+changes the draft. Save opens a choice between updating
+the current lineup/variant and saving a new named variant, with the effect explained
+before choosing. Rename, delete and public visibility are under More options.
+All club members can view variants without changing the active lineup. Only hosts
+can create, update, rename, delete, or explicitly activate them. The current lineup
+stays at `clubs/{clubId}/lineup/current`; variants live separately at
+`clubs/{clubId}/lineup_presets/{presetId}`. Public sharing exposes only the active
+lineup, never the preset collection. Activating a variant copies its content into
+the current lineup; subsequently editing or deleting the variant does not change it.
+
+Preset updates/deletions and active-lineup saves use Firestore transactions to reject
+stale revisions. On a conflict, keep the draft, leave the editor and reopen the latest
+version (or save the draft as a new variant). Unknown/removed roster players are
+reported and left unassigned when activating. Team/session changes clear drafts and
+cancel pending operations. The demo team stores variants only in memory.
+
+Deploy `firestore.rules` **before** distributing updated clients:
+`firebase deploy --only firestore:rules --project <your-project>`. No data migration
+or new index is required; the existing active lineup is preserved.
+
+Focused Kotlin coverage:
+`./gradlew :composeApp:desktopTest --tests '*LineupModelsTest' --tests '*LineupViewModelTest'`.
+Run the rules checks against a local demo emulator, not production:
+`firebase emulators:exec --only firestore --project demo-ofc-lineup 'npm run test:lineup-rules'`.
+The rule test refuses non-local emulator hosts and non-demo project IDs.
+To also exercise the real Kotlin Firestore adapter, start both emulators and run:
+`firebase emulators:exec --only firestore,auth --project demo-ofc-lineup './gradlew :composeApp:desktopTest --tests "*LineupRepositoryEmulatorTest" --rerun-tasks'`.
+That adapter test is skipped when the emulator environment variables are absent.
+
 ### Compose previews
 
 Screen and component previews live beside their composables in `commonMain`. Open the Kotlin file in

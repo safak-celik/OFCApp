@@ -6,8 +6,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.data.repository.lineup.SavedLineup
 import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.domain.repository.SavedLineup
 import com.example.ofcapp.presentation.lineup.LineupFormation
 import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 import com.example.ofcapp.utils.AppTheme

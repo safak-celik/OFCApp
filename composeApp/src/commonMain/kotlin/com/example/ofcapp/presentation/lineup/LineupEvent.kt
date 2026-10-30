@@ -13,4 +13,16 @@ sealed interface LineupEvent : BaseEvent {
     data object SaveFormation : LineupEvent
     data class SetVisibility(val isPublic: Boolean) : LineupEvent
     data object DismissPlayerSelection : LineupEvent
+    data class OpenPreset(val presetId: String?) : LineupEvent
+    data class ShowPresetNameDialog(val dialog: LineupNameDialog) : LineupEvent
+    data class ChangePresetName(val name: String) : LineupEvent
+    data object SavePresetName : LineupEvent
+    data object DismissPresetNameDialog : LineupEvent
+    data object ActivatePreset : LineupEvent
+    data object DeletePreset : LineupEvent
+    data object ConfirmPendingAction : LineupEvent
+    data object DismissPendingAction : LineupEvent
+    data object RetryPresets : LineupEvent
+    data class OpenEditorPanel(val panel: LineupEditorPanel) : LineupEvent
+    data object CloseEditorPanel : LineupEvent
 }

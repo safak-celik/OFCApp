@@ -65,6 +65,15 @@ class LineupModelsTest {
         assertEquals(original.selectedFormation, filtered.selectedFormation)
         assertEquals(original.fieldPositions, filtered.fieldPositions)
         assertEquals(listOf(LineupFormation.F_4_2_4), filtered.availableFormations)
+        assertEquals(0, filtered.selectedFormationIndex)
+    }
+
+    @Test
+    fun formationRowInitiallyScrollsToTheSelectionForEveryFormation() {
+        LineupFormation.entries.forEach { formation ->
+            val state = previewLineupState(formation)
+            assertEquals(formation, state.availableFormations[state.selectedFormationIndex])
+        }
     }
 
     @Test
