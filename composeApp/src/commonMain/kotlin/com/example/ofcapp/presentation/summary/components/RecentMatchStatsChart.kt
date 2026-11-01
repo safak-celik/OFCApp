@@ -1,0 +1,88 @@
+package com.example.ofcapp.presentation.summary.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import com.example.ofcapp.components.buttons.FilterButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStats
+import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ComponentPreviews
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.player_detail_assists
+import ofcapp.composeapp.generated.resources.player_detail_goals
+import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
+import ofcapp.composeapp.generated.resources.recent_match_stats_chart_title
+import ofcapp.composeapp.generated.resources.recent_match_stats_no_data
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun RecentMatchStatsChart(
+    state: RecentMatchStatsChartState,
+    onMetricSelected: (RecentMatchStatMetric) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+    ) {
+        Text(
+            text = stringResource(Res.string.recent_match_stats_chart_title),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        FilterButton(
+            options = RecentMatchStatMetric.entries,
+            selected = state.selectedMetric,
+            label = {
+                stringResource(
+                    when (it) {
+                        RecentMatchStatMetric.GOALS -> Res.string.player_detail_goals
+                        RecentMatchStatMetric.ASSISTS -> Res.string.player_detail_assists
+                        RecentMatchStatMetric.PASS_SUCCESS_RATE -> Res.string.player_detail_pass_success_rate
+                    },
+                )
+            },
+            onSelected = onMetricSelected,
+        )
+        state.errorMessage?.let {
+            Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
+
+        PollAverageLineChart(
+            titleAndSelectorsAreVisible = false,
+            values = state.values,
+            axisMinimum = state.axisMinimum,
+            axisMaximum = state.axisMaximum,
+            yAxisLabels = state.axisLabels,
+            showXAxisLabels = false,
+            showPointMarkers = true,
+            emptyMessage = stringResource(Res.string.recent_match_stats_no_data),
+        )
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun RecentMatchStatsChartPreview() = AppPreview {
+    RecentMatchStatsChart(
+        state = RecentMatchStatsChartState.fromResult(
+            RecentPlayerMatchStatsResult(
+                listOf(
+                    RecentPlayerMatchStats(null, 4, 2, 92),
+                    RecentPlayerMatchStats(null, 0, 0, 78),
+                    RecentPlayerMatchStats(null, 1, null, 81),
+                    RecentPlayerMatchStats(null, 2, 1, 88),
+                    RecentPlayerMatchStats(null, 0, 0, 75),
+                ),
+                emptyList(),
+            ),
+        ),
+        onMetricSelected = {},
+    )
+}

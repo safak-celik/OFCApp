@@ -59,6 +59,7 @@ import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerNamesUseCase as
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase as DomainLoadClubPlayerStatsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubRecentResultsUseCase as DomainLoadClubRecentResultsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubStatsUseCase as DomainLoadClubStatsUseCase
+import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase as DomainLoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.SearchClubsUseCase as DomainSearchClubsUseCase
 import com.example.ofcapp.domain.usecase.config.CheckAppStatusUseCase as DomainCheckAppStatusUseCase
 import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase as DomainLoadDynamicClubConfigUseCase
@@ -142,6 +143,7 @@ val appModule: Module =
         factory { DomainSubmitAppFeedbackUseCase(get()) }
         factory { DomainLoadClubStatsUseCase(get()) }
         factory { DomainLoadClubRecentResultsUseCase(get()) }
+        factory { DomainLoadRecentPlayerMatchStatsUseCase(get()) }
         factory { DomainLoadClubPlayerNamesUseCase(get()) }
         factory { DomainLoadClubPlayerStatsUseCase(get()) }
         factory { DomainSearchClubsUseCase(get()) }
@@ -216,6 +218,7 @@ val appModule: Module =
                 loadPlayerRatingsUseCase = get<DomainLoadPlayerRatingsUseCase>(),
                 clubStatsRepository = get(),
                 restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
+                loadRecentPlayerMatchStatsUseCase = get<DomainLoadRecentPlayerMatchStatsUseCase>(),
             )
         }
         factory { params ->
@@ -223,6 +226,7 @@ val appModule: Module =
                 playerName = params.get(),
                 loadPlayerRatingsUseCase = get<DomainLoadPlayerRatingsUseCase>(),
                 loadPlayerPotdTitlesCountUseCase = get<DomainLoadPlayerPotdTitlesCountUseCase>(),
+                loadRecentPlayerMatchStatsUseCase = get<DomainLoadRecentPlayerMatchStatsUseCase>(),
             )
         }
         factory {

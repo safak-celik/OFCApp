@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.home
 
 import com.example.ofcapp.base.BaseViewState
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 
 data class HomePlayerStatsUi(val goals: Int, val assists: Int, val passSuccessRate: Int)
@@ -12,6 +13,7 @@ data class HomeViewState(
     val chartEntries: List<PlayerRatingEntryUi>,
     val isLoading: Boolean,
     val errorMessage: String?,
+    val recentMatchStats: RecentMatchStatsChartState = RecentMatchStatsChartState(),
 ) : BaseViewState {
     companion object {
         fun empty(playerName: String = ""): HomeViewState = HomeViewState(

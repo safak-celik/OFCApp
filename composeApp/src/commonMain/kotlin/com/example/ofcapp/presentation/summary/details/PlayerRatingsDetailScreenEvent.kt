@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.summary.details
 
 import com.example.ofcapp.base.BaseEvent
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatMetric
 
 sealed interface PlayerRatingsDetailScreenEvent : BaseEvent {
     data object RefreshRatingsScreen : PlayerRatingsDetailScreenEvent
@@ -12,4 +13,6 @@ sealed interface PlayerRatingsDetailScreenEvent : BaseEvent {
     data object OnOpenInvalidRatingBottomSheet : PlayerRatingsDetailScreenEvent
 
     data object OnCloseInvalidRatingBottomSheet : PlayerRatingsDetailScreenEvent
+
+    data class SelectMatchStatMetric(val metric: RecentMatchStatMetric) : PlayerRatingsDetailScreenEvent
 }

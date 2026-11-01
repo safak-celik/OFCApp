@@ -4,9 +4,11 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
 import com.example.ofcapp.firebase.RatingOutlierPolicy
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 import kotlinx.coroutines.async
@@ -21,6 +23,7 @@ class HomeViewModel(
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
     private val clubStatsRepository: ClubStatsRepository,
     private val restoreSessionUseCase: RestoreSessionUseCase,
+    private val loadRecentPlayerMatchStatsUseCase: LoadRecentPlayerMatchStatsUseCase,
     initialState: HomeViewState = HomeViewState.empty(playerName),
 ) : BaseViewModel<HomeViewState, HomeScreenEvent>(initialState = initialState) {
 
@@ -32,6 +35,9 @@ class HomeViewModel(
         when (event) {
             HomeScreenEvent.Refresh -> loadHomeData()
             HomeScreenEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
+            is HomeScreenEvent.SelectMatchStatMetric -> updateState {
+                copy(recentMatchStats = recentMatchStats.selectMetric(event.metric))
+            }
         }
     }
 
@@ -47,10 +53,12 @@ class HomeViewModel(
             val ratingsDeferred = async { loadPlayerRatingsUseCase(playerName) }
             val statsDeferred = async { clubStatsRepository.loadPlayerStats(playerName) }
             val sessionDeferred = async { restoreSessionUseCase() }
+            val recentMatchesDeferred = async { loadRecentPlayerMatchStatsUseCase(playerName) }
 
             val ratingsResult = ratingsDeferred.await()
             val statsResult = statsDeferred.await()
             val sessionResult = sessionDeferred.await()
+            val recentMatchesResult = recentMatchesDeferred.await()
             val session = sessionResult.getOrNull()
 
             val chartEntries = ratingsResult.getOrNull()?.toChartEntries()?.take(5).orEmpty()
@@ -74,6 +82,7 @@ class HomeViewModel(
                     isHostUser = session?.isHost == true,
                     playerStats = playerStats,
                     chartEntries = chartEntries,
+                    recentMatchStats = RecentMatchStatsChartState.fromResult(recentMatchesResult, recentMatchStats.selectedMetric),
                     isLoading = false,
                     errorMessage = combinedErrorMessage,
                 )

@@ -35,6 +35,7 @@ import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
 import com.example.ofcapp.presentation.previewRatingEntries
 import com.example.ofcapp.presentation.summary.components.PlayerMatchSummaryCard
 import com.example.ofcapp.presentation.summary.components.PollAverageLineChart
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChart
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
@@ -173,6 +174,12 @@ private fun PlayerRatingsDetailScreenContent(
                     Column {
                         PollAverageLineChart(entries = allEntries)
                     }
+                }
+                item(key = "recent-match-stats") {
+                    RecentMatchStatsChart(
+                        state = state.recentMatchStats,
+                        onMetricSelected = { onEvent(PlayerRatingsDetailScreenEvent.SelectMatchStatMetric(it)) },
+                    )
                 }
             }
         }

@@ -77,6 +77,13 @@ already-loaded EA match response. Individual player rows expand to show availabl
 metrics. EA fields that are absent are not displayed as zero; matches without these details
 show an unavailable action instead of an empty statistics view.
 
+Home and the bottom of player Summary details show individual statistics from the five latest
+unique matches across league, playoffs and friendlies. Goals, assists and pass-rate filters
+reuse `PollAverageLineChart` without reloading data. Count charts have a dynamic maximum and
+an unlabelled -1 lower bound; pass rate stays at 0-100%. X-axis labels are hidden and each
+available value has a 12 dp marker with a contrasting halo. Missing values are omitted and
+the remaining points connected; failed match-type requests remain visible beside the chart.
+
 The search icon in ClubStats opens a cross-platform team search (at least three characters,
 400 ms debounce). Selecting a team opens its public EA statistics, including history, recent matches,
 match-type filters, top performers and pull-to-refresh. A host can publish the saved lineup from

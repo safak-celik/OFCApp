@@ -78,6 +78,8 @@ import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.presentation.previewRatingEntries
 import com.example.ofcapp.presentation.summary.components.PollAverageLineChart
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatMetric
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChart
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarResponse
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
@@ -156,6 +158,7 @@ fun HomeScreen(
             onDismissCalendarInvitation()
         },
         onUpcomingCalendarEventClick = onNavigateToTeamCalendar,
+        onMatchStatMetricSelected = { viewModel.onEvent(HomeScreenEvent.SelectMatchStatMetric(it)) },
         onPollClick = {
             val pollEvent =
                 if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
@@ -205,6 +208,7 @@ internal fun HomeScreenContent(
     upcomingCalendarEvents: List<CalendarEventUiModel> = emptyList(),
     today: LocalDate = TeamCalendarPreviewData.today,
     onUpcomingCalendarEventClick: () -> Unit = {},
+    onMatchStatMetricSelected: (RecentMatchStatMetric) -> Unit = {},
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val showPollAction = state.isHostUser || pollState.votingStatus.isVotingActive
@@ -325,6 +329,12 @@ internal fun HomeScreenContent(
                             titleAndSelectorsAreVisible = false,
                         )
                     }
+                }
+                item(key = "recent-match-stats") {
+                    RecentMatchStatsChart(
+                        state = state.recentMatchStats,
+                        onMetricSelected = onMatchStatMetricSelected,
+                    )
                 }
                 item(key = "player-stats") {
                     if (state.playerStats != null) {
