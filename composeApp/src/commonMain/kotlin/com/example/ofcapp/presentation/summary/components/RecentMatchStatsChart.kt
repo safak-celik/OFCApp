@@ -18,7 +18,6 @@ import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
 import ofcapp.composeapp.generated.resources.recent_match_stats_chart_title
-import ofcapp.composeapp.generated.resources.recent_match_stats_no_data
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -27,6 +26,8 @@ fun RecentMatchStatsChart(
     onMetricSelected: (RecentMatchStatMetric) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (state.values.isEmpty()) return
+
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
@@ -62,7 +63,7 @@ fun RecentMatchStatsChart(
             yAxisLabels = state.axisLabels,
             showXAxisLabels = false,
             showPointMarkers = true,
-            emptyMessage = stringResource(Res.string.recent_match_stats_no_data),
+            emptyMessage = null,
         )
     }
 }

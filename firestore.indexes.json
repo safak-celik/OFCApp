@@ -1,6 +1,14 @@
 {
   "indexes": [
     {
+      "collectionGroup": "player_match_stats",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "playerNameKey", "order": "ASCENDING" },
+        { "fieldPath": "playedAt", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "sessions",
       "queryScope": "COLLECTION_GROUP",
       "fields": [

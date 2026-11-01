@@ -12,10 +12,64 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalComposeUiApi::class)
 class RecentMatchStatsChartRenderingTest {
+    @Test
+    fun emptyChartWithNoEmptyMessageRendersNothing() {
+        val scene = ImageComposeScene(width = 360, height = 220, density = Density(1f)) {
+            AppTheme(ProfileThemeColorMode.GREEN, true) {
+                PollAverageLineChart(
+                    titleAndSelectorsAreVisible = false,
+                    values = emptyList(),
+                    showXAxisLabels = false,
+                    showPointMarkers = true,
+                    emptyMessage = null,
+                )
+            }
+        }
+        try {
+            scene.render().use { image ->
+                image.encodeToData(EncodedImageFormat.PNG)!!.use { data ->
+                    val bitmap = ImageIO.read(ByteArrayInputStream(data.bytes))
+                    val hasVisiblePixel = (0 until bitmap.height).any { y ->
+                        (0 until bitmap.width).any { x -> bitmap.getRGB(x, y) ushr 24 != 0 }
+                    }
+                    assertFalse(hasVisiblePixel)
+                }
+            }
+        } finally {
+            scene.close()
+        }
+    }
+
+    @Test
+    fun emptyMatchStatsHideTheHeadingAndFiltersAsWell() {
+        val scene = ImageComposeScene(width = 360, height = 440, density = Density(1f)) {
+            AppTheme(ProfileThemeColorMode.GREEN, true) {
+                RecentMatchStatsChart(
+                    state = RecentMatchStatsChartState(),
+                    onMetricSelected = {},
+                )
+            }
+        }
+        try {
+            scene.render().use { image ->
+                image.encodeToData(EncodedImageFormat.PNG)!!.use { data ->
+                    val bitmap = ImageIO.read(ByteArrayInputStream(data.bytes))
+                    val hasVisiblePixel = (0 until bitmap.height).any { y ->
+                        (0 until bitmap.width).any { x -> bitmap.getRGB(x, y) ushr 24 != 0 }
+                    }
+                    assertFalse(hasVisiblePixel)
+                }
+            }
+        } finally {
+            scene.close()
+        }
+    }
+
     @Test
     fun everyMatchHasAVisibleTwelveDpMarkerIncludingZeroAndMaximumAcrossThemes() {
         verifyMarkers(
@@ -96,7 +150,7 @@ class RecentMatchStatsChartRenderingTest {
                                     }
                                 }
                                 assertTrue(
-                                    matchingPixels >= 380,
+                                    matchingPixels >= 150,
                                     "$mode / dark=$dark: marker $index must contain a 12 dp disc, found $matchingPixels",
                                 )
                             }

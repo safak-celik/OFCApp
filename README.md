@@ -77,12 +77,53 @@ already-loaded EA match response. Individual player rows expand to show availabl
 metrics. EA fields that are absent are not displayed as zero; matches without these details
 show an unavailable action instead of an empty statistics view.
 
-Home and the bottom of player Summary details show individual statistics from the five latest
-unique matches across league, playoffs and friendlies. Goals, assists and pass-rate filters
+Home and the bottom of player Summary details show the last ten archived personal appearances
+across league, playoffs and friendlies, rather than the team's latest games. Goals, assists and pass-rate filters
 reuse `PollAverageLineChart` without reloading data. Count charts have a dynamic maximum and
 an unlabelled -1 lower bound; pass rate stays at 0-100%. X-axis labels are hidden and each
 available value has a 12 dp marker with a contrasting halo. Missing values are omitted and
-the remaining points connected; failed match-type requests remain visible beside the chart.
+the remaining points connected. If a selected metric has no values, the entire section,
+including heading, filters and messages, is hidden.
+
+### Personal match archive
+
+`importPlayerMatchHistory` is one global hourly Cloud Function. It reads registered clubs from
+the default `clubs_catalog_json` Remote Config value, skips `blocked_clubs_json` clubs and queries
+EA league, playoff and friendly history with at most four requests in flight and a ten-second
+timeout per request. For 200 clubs this is 600 EA requests per run, not 200 scheduled Functions.
+Automatic scheduler retries are disabled; failed requests are logged and reported as failures,
+while other clubs continue. The next hourly run tries again. No import is performed by clients.
+
+Only players present in EA's match roster get documents in
+`clubs/{clubId}/player_match_stats/{appearanceHash}`. EA player IDs and match IDs form stable
+document IDs. `playedAt` is epoch milliseconds; missing metrics are omitted, zeros are retained,
+and merge writes never replace known metrics with missing values. Transactional fingerprint
+markers under `match_imports` avoid rewriting unchanged matches. A response fingerprint per
+club/match type skips per-match reads when an entire EA response is unchanged (600 fingerprint
+reads per hourly run for 200 clubs, rather than reading every archived match again).
+History is not deleted when
+a player misses games or EA returns an error. Club members can read appearances; only the backend
+can write them or access import markers.
+
+Clients query `playerNameKey` (trimmed, lowercase EA name), order by `playedAt` descending and
+limit to ten appearances. This matches the app's current name-based login; name changes do not
+automatically link old names, even though the archive retains EA player IDs. Demo sessions remain
+local and never query Firestore. While a player's archive is empty or unavailable (for example
+before deployment/the first import), clients temporarily use the existing EA recent-match
+requests and select only games that player participated in. Archive errors remain in the result,
+alongside any EA errors. This fallback can only show appearances still exposed by the existing
+EA requests; it does not persist data or replace a non-empty archive. If neither source has values,
+the chart remains hidden.
+
+Deploy rules and the composite index before updated clients:
+`firebase deploy --only firestore:rules,firestore:indexes`, then, once the index is ready,
+`firebase deploy --only functions:importPlayerMatchHistory`.
+Deployment is not part of a local build. The first successful scheduled run imports only history
+still exposed by EA; older unavailable matches cannot be recovered. An hourly import cannot
+guarantee complete capture if EA's history window rolls over sooner. Verify the first production
+run in Cloud Logging: EA may reject datacenter requests with HTTP 403, which is not bypassed.
+Runtime, Firestore, Eventarc and network usage can incur charges independently of invocation counts.
+Check the importer locally with `cd functions && npm run lint && npm test`.
 
 The search icon in ClubStats opens a cross-platform team search (at least three characters,
 400 ms debounce). Selecting a team opens its public EA statistics, including history, recent matches,

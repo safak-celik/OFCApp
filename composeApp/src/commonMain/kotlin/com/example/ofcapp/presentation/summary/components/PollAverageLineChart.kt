@@ -63,7 +63,7 @@ fun PollAverageLineChart(
     yAxisLabels: List<String> = listOf("10", "8", "6", "4", "2", "0"),
     showXAxisLabels: Boolean = true,
     showPointMarkers: Boolean = false,
-    emptyMessage: String = stringResource(Res.string.player_ratings_no_poll_values),
+    emptyMessage: String? = stringResource(Res.string.player_ratings_no_poll_values),
 ) {
     val chartPlotBackgroundColor = cardContainerColor()
     val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
@@ -110,11 +110,13 @@ fun PollAverageLineChart(
     val chartBottomPadding = DimensionsImplementation.spacing.spacingL
 
     if (points.isEmpty()) {
-        Text(
-            text = emptyMessage,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        emptyMessage?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         return
     }
 

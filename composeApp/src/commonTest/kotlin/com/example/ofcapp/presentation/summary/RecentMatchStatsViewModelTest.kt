@@ -3,7 +3,6 @@ package com.example.ofcapp.presentation.summary
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
-import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
 import com.example.ofcapp.domain.model.auth.LoginSession
 import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
 import com.example.ofcapp.domain.model.clubstats.ClubMatchPlayerStats
@@ -11,12 +10,15 @@ import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
+import com.example.ofcapp.domain.model.clubstats.mergeRecentPlayerMatchStats
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.domain.model.poll.PollSession
 import com.example.ofcapp.domain.model.potd.PotdSession
 import com.example.ofcapp.domain.model.potd.PotdWinner
 import com.example.ofcapp.domain.repository.LoginRepository
+import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.domain.repository.PollRepository
 import com.example.ofcapp.domain.repository.PotdRepository
 import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
@@ -63,20 +65,20 @@ class RecentMatchStatsViewModelTest {
             loadPlayerRatingsUseCase = LoadPlayerRatingsUseCase(FakePollRepository()),
             clubStatsRepository = clubs,
             restoreSessionUseCase = RestoreSessionUseCase(FakeLoginRepository()),
-            loadRecentPlayerMatchStatsUseCase = LoadRecentPlayerMatchStatsUseCase(DomainClubStatsRepository(clubs)),
+            loadRecentPlayerMatchStatsUseCase = LoadRecentPlayerMatchStatsUseCase(clubs),
         )
         advanceUntilIdle()
         assertEquals(listOf(3.0), viewModel.state.recentMatchStats.values)
         assertFalse(viewModel.state.isLoading)
-        assertEquals(3, clubs.matchRequests)
+        assertEquals(1, clubs.matchRequests)
         viewModel.onEvent(HomeScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.ASSISTS))
         assertEquals(listOf(1.0), viewModel.state.recentMatchStats.values)
         viewModel.onEvent(HomeScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.PASS_SUCCESS_RATE))
         assertEquals(listOf(80.0), viewModel.state.recentMatchStats.values)
-        assertEquals(3, clubs.matchRequests)
+        assertEquals(1, clubs.matchRequests)
         viewModel.onEvent(HomeScreenEvent.Refresh)
         advanceUntilIdle()
-        assertEquals(6, clubs.matchRequests)
+        assertEquals(2, clubs.matchRequests)
         assertEquals(RecentMatchStatMetric.PASS_SUCCESS_RATE, viewModel.state.recentMatchStats.selectedMetric)
         assertEquals(listOf(80.0), viewModel.state.recentMatchStats.values)
     }
@@ -88,17 +90,17 @@ class RecentMatchStatsViewModelTest {
             playerName = "Sam",
             loadPlayerRatingsUseCase = LoadPlayerRatingsUseCase(FakePollRepository()),
             loadPlayerPotdTitlesCountUseCase = LoadPlayerPotdTitlesCountUseCase(FakePotdRepository()),
-            loadRecentPlayerMatchStatsUseCase = LoadRecentPlayerMatchStatsUseCase(DomainClubStatsRepository(clubs)),
+            loadRecentPlayerMatchStatsUseCase = LoadRecentPlayerMatchStatsUseCase(clubs),
         )
         advanceUntilIdle()
         assertTrue(viewModel.state.monthGroups.isEmpty())
         assertEquals(listOf(4.0), viewModel.state.recentMatchStats.values)
         viewModel.onEvent(PlayerRatingsDetailScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.ASSISTS))
         assertEquals(listOf(2.0), viewModel.state.recentMatchStats.values)
-        assertEquals(3, clubs.matchRequests)
+        assertEquals(1, clubs.matchRequests)
         viewModel.onEvent(PlayerRatingsDetailScreenEvent.RefreshRatingsScreen)
         advanceUntilIdle()
-        assertEquals(6, clubs.matchRequests)
+        assertEquals(2, clubs.matchRequests)
         assertEquals(RecentMatchStatMetric.ASSISTS, viewModel.state.recentMatchStats.selectedMetric)
         assertEquals(listOf(2.0), viewModel.state.recentMatchStats.values)
         assertFalse(viewModel.state.isLoading)
@@ -107,7 +109,7 @@ class RecentMatchStatsViewModelTest {
     @Test
     fun matchErrorsRemainVisibleAfterConsumingUnrelatedScreenErrors() = runTest {
         val clubs = FakeStatsRepository().apply { failMatches = true }
-        val useCase = LoadRecentPlayerMatchStatsUseCase(DomainClubStatsRepository(clubs))
+        val useCase = LoadRecentPlayerMatchStatsUseCase(clubs)
         val home = HomeViewModel(
             "Alex",
             LoadPlayerRatingsUseCase(FakePollRepository()),
@@ -131,9 +133,19 @@ class RecentMatchStatsViewModelTest {
     }
 }
 
-private class FakeStatsRepository : ClubStatsRepository {
+private class FakeStatsRepository :
+    ClubStatsRepository,
+    PlayerMatchHistoryRepository {
     var matchRequests = 0
     var failMatches = false
+
+    override suspend fun loadRecentMatches(playerName: String): RecentPlayerMatchStatsResult {
+        val result = loadRecentResults(ClubDefinition("test", "1", "common-gen5", "Test"), ProClubMatchType.LEAGUE)
+        return RecentPlayerMatchStatsResult(
+            mergeRecentPlayerMatchStats(playerName, result.getOrNull().orEmpty()),
+            listOfNotNull(result.exceptionOrNull()?.message),
+        )
+    }
 
     override suspend fun loadRecentResults(
         club: ClubDefinition,

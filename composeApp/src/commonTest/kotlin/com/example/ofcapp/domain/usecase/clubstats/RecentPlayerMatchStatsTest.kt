@@ -1,6 +1,7 @@
 package com.example.ofcapp.domain.usecase.clubstats
 
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.data.repository.clubstats.FallbackPlayerMatchHistoryRepository
 import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
 import com.example.ofcapp.domain.model.clubstats.ClubMatchPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
@@ -9,19 +10,83 @@ import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStats
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
+import com.example.ofcapp.domain.model.clubstats.mergeRecentPlayerMatchStats
 import com.example.ofcapp.domain.model.config.DomainClubDefinition
 import com.example.ofcapp.domain.repository.ClubStatsRepository
+import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatMetric
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class RecentPlayerMatchStatsTest {
     @Test
-    fun mergesAllMatchTypesAndKeepsTheLatestFiveUniqueMatches() = runTest {
+    fun emptyArchiveUsesEaUntilTheFirstImport() = runTest {
+        val ea = FakeMatchRepository(ProClubMatchType.entries.associateWith { Result.success(listOf(match(1))) })
+        val repository = FallbackPlayerMatchHistoryRepository(
+            PlayerMatchHistoryRepository { RecentPlayerMatchStatsResult(emptyList(), emptyList()) },
+            ea,
+        )
+        val result = LoadRecentPlayerMatchStatsUseCase(repository)("Alex")
+        assertEquals(listOf(1), result.matches.map { it.goals })
+        assertEquals(ProClubMatchType.entries.toSet(), ea.requests.toSet())
+        assertTrue(result.errors.isEmpty())
+    }
+
+    @Test
+    fun unavailableArchiveFallsBackWithoutHidingArchiveOrEaErrors() = runTest {
+        val ea = FakeMatchRepository(
+            mapOf(
+                ProClubMatchType.LEAGUE to Result.success(listOf(match(1))),
+                ProClubMatchType.PLAYOFFS to Result.failure(IllegalStateException("EA 403")),
+                ProClubMatchType.FRIENDLIES to Result.success(emptyList()),
+            ),
+        )
+        val repository = FallbackPlayerMatchHistoryRepository(
+            PlayerMatchHistoryRepository { RecentPlayerMatchStatsResult(emptyList(), listOf("Archive unavailable")) },
+            ea,
+        )
+        val result = repository.loadRecentMatches("Alex")
+        assertEquals(listOf(1), result.matches.map { it.goals })
+        assertEquals(listOf("Archive unavailable", "EA 403"), result.errors)
+    }
+
+    @Test
+    fun nonEmptyArchiveIsNotDisplacedByRecentTeamGamesAndDoesNotCallEa() = runTest {
+        val archive = RecentPlayerMatchStatsResult(listOf(RecentPlayerMatchStats(Instant.fromEpochSeconds(1), 0, 0, 80)), emptyList())
+        val ea = FakeMatchRepository(emptyMap())
+        val repository = FallbackPlayerMatchHistoryRepository(PlayerMatchHistoryRepository { archive }, ea)
+        assertEquals(archive, repository.loadRecentMatches("Alex"))
+        assertTrue(ea.requests.isEmpty())
+    }
+
+    @Test
+    fun bothSourcesWithoutPersonalAppearancesLeaveTheChartEmpty() = runTest {
+        val ea = FakeMatchRepository(ProClubMatchType.entries.associateWith { Result.success(listOf(match(1))) })
+        val repository = FallbackPlayerMatchHistoryRepository(
+            PlayerMatchHistoryRepository { RecentPlayerMatchStatsResult(emptyList(), emptyList()) },
+            ea,
+        )
+        val result = repository.loadRecentMatches("Absent player")
+        assertTrue(result.matches.isEmpty())
+        assertTrue(RecentMatchStatsChartState.fromResult(result).values.isEmpty())
+    }
+
+    @Test
+    fun cancelledArchiveLoadDoesNotStartFallbackRequests() = runTest {
+        val ea = FakeMatchRepository(emptyMap())
+        val repository = FallbackPlayerMatchHistoryRepository(PlayerMatchHistoryRepository { throw CancellationException() }, ea)
+        assertFailsWith<CancellationException> { repository.loadRecentMatches("Alex") }
+        assertTrue(ea.requests.isEmpty())
+    }
+
+    @Test
+    fun mergesAllMatchTypesAndKeepsTheLatestTenUniqueAppearances() = runTest {
         val repository = FakeMatchRepository(
             mapOf(
                 ProClubMatchType.LEAGUE to Result.success(listOf(match(1), match(4), match(6))),
@@ -29,45 +94,42 @@ class RecentPlayerMatchStatsTest {
                 ProClubMatchType.FRIENDLIES to Result.success(listOf(match(3), match(6))),
             ),
         )
-        val result = LoadRecentPlayerMatchStatsUseCase(repository)(" alex ")
+        val results = ProClubMatchType.entries.flatMap { repository.loadRecentResults(it).getOrThrow() }
+        val result = mergeRecentPlayerMatchStats(" alex ", results)
         assertEquals(ProClubMatchType.entries.toSet(), repository.requests.toSet())
-        assertEquals(listOf(6, 5, 4, 3, 2), result.matches.map { it.goals })
-        assertEquals(listOf(80, 80, 80, 80, 80), result.matches.map { it.passSuccessRate })
-        assertTrue(result.errors.isEmpty())
+        assertEquals(listOf(6, 5, 4, 3, 2, 1), result.map { it.goals })
+        assertTrue(result.all { it.passSuccessRate == 80 })
+        assertEquals((20 downTo 11).toList(), mergeRecentPlayerMatchStats("Alex", (1..20).map { match(it) }).map { it.goals })
     }
 
     @Test
-    fun retainsAvailableMatchesAndExposesPartialAndCompleteFailures() = runTest {
-        val repository = FakeMatchRepository(
-            mapOf(
-                ProClubMatchType.LEAGUE to Result.success(listOf(match(1))),
-                ProClubMatchType.PLAYOFFS to Result.failure(IllegalStateException("EA 403")),
-                ProClubMatchType.FRIENDLIES to Result.success(emptyList()),
-            ),
+    fun loadsPersonalArchiveAndPropagatesFailuresWithoutQueryingRecentTeamGames() = runTest {
+        val expected = RecentPlayerMatchStatsResult(listOf(RecentPlayerMatchStats(null, 0, 2, 80)), emptyList())
+        var requestedPlayer = ""
+        val useCase = LoadRecentPlayerMatchStatsUseCase(
+            PlayerMatchHistoryRepository {
+                requestedPlayer = it
+                expected
+            },
         )
-        val result = LoadRecentPlayerMatchStatsUseCase(repository)("Alex")
-        assertEquals(1, result.matches.size)
-        assertEquals(listOf("EA 403"), result.errors)
-
-        val failed = LoadRecentPlayerMatchStatsUseCase(
-            FakeMatchRepository(ProClubMatchType.entries.associateWith { Result.failure(IllegalStateException(it.name)) }),
-        )("Alex")
-        assertTrue(failed.matches.isEmpty())
-        assertEquals(3, failed.errors.size)
+        assertEquals(expected, useCase("Alex"))
+        assertEquals("Alex", requestedPlayer)
+        val failure = RecentPlayerMatchStatsResult(emptyList(), listOf("Archive unavailable"))
+        assertEquals(failure, LoadRecentPlayerMatchStatsUseCase(PlayerMatchHistoryRepository { failure })("Alex"))
     }
 
     @Test
-    fun missingPlayerOrMetricIsOmittedWithoutInventingZeroOrUsingOlderMatches() {
-        val matches = (1..6).map { index ->
+    fun absenceDoesNotDisplaceOlderPersonalAppearancesOrInventZero() {
+        val matches = (1..20).map { index ->
             match(index).let {
-                if (index == 6) it.copy(details = null) else it
+                if (index > 5) it.copy(details = null) else it
             }
         }
         val result = mergeRecentPlayerMatchStats("Alex", matches)
         val state = RecentMatchStatsChartState.fromResult(RecentPlayerMatchStatsResult(result, emptyList()))
         assertEquals(5, result.size)
-        assertEquals(null, result.first().goals)
-        assertEquals(listOf(2.0, 3.0, 4.0, 5.0), state.values)
+        assertEquals(5, result.first().goals)
+        assertEquals(listOf(1.0, 2.0, 3.0, 4.0, 5.0), state.values)
     }
 
     @Test

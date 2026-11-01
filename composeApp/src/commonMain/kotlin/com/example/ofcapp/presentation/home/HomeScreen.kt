@@ -318,9 +318,9 @@ internal fun HomeScreenContent(
                 item(key = "performance") {
                     if (state.chartEntries.isNotEmpty()) {
                         Text(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             text = stringResource(Res.string.home_last_performance),
                             style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
