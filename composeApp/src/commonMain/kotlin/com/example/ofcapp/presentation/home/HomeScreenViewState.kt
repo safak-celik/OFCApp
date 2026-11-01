@@ -14,6 +14,7 @@ data class HomeViewState(
     val isLoading: Boolean,
     val errorMessage: String?,
     val recentMatchStats: RecentMatchStatsChartState = RecentMatchStatsChartState(),
+    val isRefreshing: Boolean = false,
 ) : BaseViewState {
     companion object {
         fun empty(playerName: String = ""): HomeViewState = HomeViewState(

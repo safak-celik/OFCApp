@@ -89,6 +89,13 @@ available value has a 12 dp marker with a contrasting halo. Missing values are o
 the remaining points connected. If a selected metric has no values, the entire section,
 including heading, filters and messages, is hidden.
 
+Pull down on Home to reload player totals, rating history, personal match history and session/host
+information. Existing data and the selected match-stat filter stay visible during refresh; repeated
+pulls do not start overlapping Home loads. Failed requests retain their previous data and report
+errors. Poll vote/host status is refreshed too; voting sessions and calendar events continue updating
+through their existing realtime subscriptions. Refresh reads the latest available match archive;
+it does not trigger an extra scheduled import.
+
 ### Personal match archive
 
 `importPlayerMatchHistory` is one global hourly Cloud Function. It reads registered clubs from
@@ -113,8 +120,10 @@ Clients query `playerNameKey` (trimmed, lowercase EA name), order by `playedAt` 
 limit to ten appearances. This matches the app's current name-based login; name changes do not
 automatically link old names, even though the archive retains EA player IDs. Demo sessions remain
 local and never query Firestore. While a player's archive is empty or unavailable (for example
-before deployment/the first import), clients temporarily use the existing EA recent-match
-requests and select only games that player participated in. Archive errors remain in the result,
+before deployment/the first import), clients temporarily request up to ten EA matches per match
+type and select the ten latest unique games that player participated in. Other recent-results
+callers retain their default limit of five. Each chart shows up to ten available metric values,
+with shorter histories left as-is and missing metrics omitted. Archive errors remain in the result,
 alongside any EA errors. This fallback can only show appearances still exposed by the existing
 EA requests; it does not persist data or replace a non-empty archive. If neither source has values,
 the chart remains hidden.

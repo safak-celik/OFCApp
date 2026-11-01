@@ -24,7 +24,7 @@ class FallbackPlayerMatchHistoryRepository(
 
         return coroutineScope {
             val results = ProClubMatchType.entries.map { type ->
-                async { clubStatsRepository.loadRecentResults(type) }
+                async { clubStatsRepository.loadRecentResults(type, maxResults = 10) }
             }.awaitAll()
             RecentPlayerMatchStatsResult(
                 matches = mergeRecentPlayerMatchStats(playerName, results.flatMap { it.getOrNull().orEmpty() }),

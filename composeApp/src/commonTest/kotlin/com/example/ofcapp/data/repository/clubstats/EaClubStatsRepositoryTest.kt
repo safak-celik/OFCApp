@@ -29,6 +29,26 @@ class EaClubStatsRepositoryTest {
     private val external = ClubDefinition("external", "900", "common-gen4", "External FC")
 
     @Test
+    fun recentMatchLimitDefaultsToFiveButSupportsTenThroughTheDomainAdapter() = runTest {
+        val payload = (1..12).joinToString(prefix = "[", postfix = "]") { index ->
+            """{"matchId":"m$index","timestamp":${1760000000 + index},"clubs":{"900":{"goals":1},"100":{"goals":0}}}"""
+        }
+        val engine = MockEngine { respond(payload) }
+        val client = HttpClient(engine)
+        try {
+            val data = EaClubStatsRepository(client)
+            assertEquals(5, data.loadRecentResults(external).getOrThrow().size)
+            val domain = DomainClubStatsRepository(data)
+            val matches = domain.loadRecentResults(external, ProClubMatchType.LEAGUE, maxResults = 10).getOrThrow()
+            assertEquals((12 downTo 3).map { "m$it" }, matches.map { it.matchId })
+            assertTrue(domain.loadRecentResults(external, maxResults = 0).isFailure)
+            assertEquals(2, engine.requestHistory.size)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun playerNamesUseTheRequestedClubAndReportBlockedRequests() = runTest {
         val engine = MockEngine { request ->
             if (request.url.parameters["clubId"] == external.eaClubId) {

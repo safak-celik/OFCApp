@@ -385,6 +385,7 @@ class ClubBrowsingViewModelTest {
         override suspend fun loadRecentResults(
             club: ClubDefinition,
             matchType: ProClubMatchType,
+            maxResults: Int,
         ): Result<List<ClubMatchResult>> {
             resultsRequests += club to matchType
             return results(club, matchType)

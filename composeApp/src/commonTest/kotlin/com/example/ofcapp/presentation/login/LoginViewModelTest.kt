@@ -262,6 +262,7 @@ class LoginViewModelTest {
         override suspend fun loadRecentResults(
             club: ClubDefinition,
             matchType: ProClubMatchType,
+            maxResults: Int,
         ): Result<List<ClubMatchResult>> = error("Not used")
         override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = error("Not used")
     }

@@ -90,6 +90,7 @@ class HostPasswordOverviewViewModelTest {
         override suspend fun loadRecentResults(
             club: ClubDefinition,
             matchType: ProClubMatchType,
+            maxResults: Int,
         ): Result<List<ClubMatchResult>> = error("Unexpected results")
         override suspend fun loadPlayerNames(): Result<List<String>> = error("Unscoped player request")
         override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> {
