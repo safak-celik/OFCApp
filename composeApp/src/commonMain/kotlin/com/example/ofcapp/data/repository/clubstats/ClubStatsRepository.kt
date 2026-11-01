@@ -21,6 +21,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlin.time.Instant
 
 data class ClubSearchSummary(
@@ -60,6 +62,7 @@ interface ClubStatsRepository {
 
 class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) : ClubStatsRepository {
     private val club get() = ActiveClub.current
+    private val searchRequestSlots = Semaphore(SEARCH_REQUEST_CONCURRENCY)
 
     override suspend fun searchClubs(query: String): Result<List<ClubDefinition>> = runCatching {
         val normalizedQuery = query.trim()
@@ -67,41 +70,48 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             "Bitte mindestens $MIN_CLUB_SEARCH_LENGTH Zeichen eingeben."
         }
 
-        val failures = mutableListOf<Throwable>()
-        val foundClubs =
-            SEARCH_PLATFORMS.flatMap { platform ->
-                CLUB_SEARCH_ENDPOINTS.flatMap { endpoint ->
-                    runCatching {
-                        val response =
-                            httpClient.get(endpoint) {
-                                url {
-                                    parameters.append("platform", platform)
-                                    parameters.append("clubName", normalizedQuery)
+        val searchResults =
+            coroutineScope {
+                SEARCH_PLATFORMS.flatMap { platform ->
+                    CLUB_SEARCH_ENDPOINTS.map { endpoint ->
+                        async {
+                            searchRequestSlots.withPermit {
+                                runCatching {
+                                    val response =
+                                        httpClient.get(endpoint) {
+                                            url {
+                                                parameters.append("platform", platform)
+                                                parameters.append("clubName", normalizedQuery)
+                                            }
+                                            applyEaHeaders(null)
+                                        }
+
+                                    if (!response.status.isSuccess()) {
+                                        throw IllegalStateException(
+                                            if (response.status.value == 403) {
+                                                "EA blockiert den direkten Suchabruf aktuell. Bitte spaeter erneut versuchen."
+                                            } else {
+                                                "EA-Mannschaftssuche fehlgeschlagen (HTTP ${response.status.value})."
+                                            },
+                                        )
+                                    }
+
+                                    ClubStatsParser.parseClubSearchResults(
+                                        rawJson = response.bodyAsText(),
+                                        platform = platform,
+                                    )
                                 }
-                                applyEaHeaders(null)
+                                    .onFailure { throwable ->
+                                        if (throwable is CancellationException) throw throwable
+                                    }
                             }
-
-                        if (!response.status.isSuccess()) {
-                            throw IllegalStateException(
-                                if (response.status.value == 403) {
-                                    "EA blockiert den direkten Suchabruf aktuell. Bitte spaeter erneut versuchen."
-                                } else {
-                                    "EA-Mannschaftssuche fehlgeschlagen (HTTP ${response.status.value})."
-                                },
-                            )
                         }
-
-                        ClubStatsParser.parseClubSearchResults(
-                            rawJson = response.bodyAsText(),
-                            platform = platform,
-                        )
-                    }.getOrElse { throwable ->
-                        if (throwable is CancellationException) throw throwable
-                        failures += throwable
-                        emptyList()
                     }
                 }
+                    .awaitAll()
             }
+        val failures = searchResults.mapNotNull { it.exceptionOrNull() }
+        val foundClubs = searchResults.flatMap { it.getOrDefault(emptyList()) }
 
         if (foundClubs.isEmpty() && failures.isNotEmpty()) {
             throw failures.first()
@@ -349,6 +359,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
     private companion object {
         const val MIN_CLUB_SEARCH_LENGTH = 3
         const val MAX_CLUB_SEARCH_RESULTS = 50
+        const val SEARCH_REQUEST_CONCURRENCY = 3
         const val CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT = "https://proclubs.ea.com/api/fc/currentSeasonLeaderboard/search"
         const val ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT = "https://proclubs.ea.com/api/fc/allTimeLeaderboard/search"
 

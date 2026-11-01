@@ -11,6 +11,8 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
@@ -382,6 +384,31 @@ class EaClubStatsRepositoryTest {
     }
 
     @Test
+    fun searchRunsUpToThreeRequestsConcurrently() = runTest {
+        var activeRequests = 0
+        var maxConcurrentRequests = 0
+        val threeRequestsStarted = CompletableDeferred<Unit>()
+        val client = HttpClient(
+            MockEngine {
+                activeRequests++
+                maxConcurrentRequests = maxOf(maxConcurrentRequests, activeRequests)
+                if (maxConcurrentRequests == 3) {
+                    threeRequestsStarted.complete(Unit)
+                }
+                withTimeout(5_000) { threeRequestsStarted.await() }
+                activeRequests--
+                respond("[]")
+            },
+        )
+        try {
+            assertTrue(EaClubStatsRepository(client).searchClubs("External").getOrThrow().isEmpty())
+            assertEquals(3, maxConcurrentRequests)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun blockedSearchIsAnErrorRatherThanAnEmptySuccessfulResult() = runTest {
         val engine = MockEngine { respond("Blocked", HttpStatusCode.Forbidden) }
         val client = HttpClient(engine)
@@ -405,17 +432,22 @@ class EaClubStatsRepositoryTest {
     }
 
     @Test
-    fun cancellationStopsSearchInsteadOfContinuingAcrossOtherPlatforms() = runTest {
+    fun cancellingSearchStopsAllActiveAndQueuedRequests() = runTest {
         var requests = 0
+        val threeRequestsStarted = CompletableDeferred<Unit>()
         val client = HttpClient(
             MockEngine {
                 requests++
-                throw CancellationException("Cancelled")
+                if (requests == 3) threeRequestsStarted.complete(Unit)
+                awaitCancellation()
             },
         )
         try {
-            assertFailsWith<CancellationException> { EaClubStatsRepository(client).searchClubs("External") }
-            assertEquals(1, requests)
+            val search = async { EaClubStatsRepository(client).searchClubs("External") }
+            withTimeout(5_000) { threeRequestsStarted.await() }
+            search.cancel()
+            assertFailsWith<CancellationException> { search.await() }
+            assertEquals(3, requests)
         } finally {
             client.close()
         }
