@@ -249,9 +249,10 @@ internal fun ClubSearchScreenContent(
                             )
                         }
                     }
-                    items(state.favoriteClubs, key = { "favorite:${it.platform}:${it.eaClubId}" }) { club ->
+                    items(state.favoriteClubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
                         ClubSearchResultCard(
                             club = club,
+                            modifier = Modifier.animateItem(),
                             isFavorite = true,
                             canAddFavorite = canAddFavorite,
                             onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
@@ -293,9 +294,10 @@ internal fun ClubSearchScreenContent(
                         )
                     }
                 }
-                items(visibleRecentClubs, key = { "recent:${it.platform}:${it.eaClubId}" }) { club ->
+                items(visibleRecentClubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
                     ClubSearchResultCard(
                         club = club,
+                        modifier = Modifier.animateItem(),
                         isFavorite = false,
                         canAddFavorite = canAddFavorite,
                         onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
@@ -342,9 +344,10 @@ internal fun ClubSearchScreenContent(
                         )
                     }
                 }
-                items(state.clubs, key = { "${it.platform}:${it.eaClubId}" }) { club ->
+                items(state.clubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
                     ClubSearchResultCard(
                         club = club,
+                        modifier = Modifier.animateItem(),
                         isFavorite = (club.platform.lowercase() to club.eaClubId) in favoriteIds,
                         canAddFavorite = canAddFavorite,
                         onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
@@ -363,6 +366,7 @@ internal fun ClubSearchScreenContent(
 @Composable
 private fun ClubSearchResultCard(
     club: ClubDefinition,
+    modifier: Modifier = Modifier,
     isFavorite: Boolean,
     canAddFavorite: Boolean,
     onFavoriteToggle: () -> Unit,
@@ -375,7 +379,7 @@ private fun ClubSearchResultCard(
     val summaryError = summaryResult?.exceptionOrNull()?.message ?: summary?.errors?.joinToString("\n")?.takeIf { it.isNotEmpty() }
     Surface(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         color = cardContainerColor(),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
