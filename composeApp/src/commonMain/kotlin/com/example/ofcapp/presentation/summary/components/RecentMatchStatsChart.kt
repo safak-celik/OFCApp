@@ -61,8 +61,11 @@ fun RecentMatchStatsChart(
             axisMinimum = state.axisMinimum,
             axisMaximum = state.axisMaximum,
             yAxisLabels = state.axisLabels,
+            yAxisValues = state.axisTickValues,
             showXAxisLabels = false,
             showPointMarkers = true,
+            emphasizeZeroLine = true,
+            fillToZeroLine = true,
             emptyMessage = null,
         )
     }

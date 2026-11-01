@@ -18,6 +18,83 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalComposeUiApi::class)
 class RecentMatchStatsChartRenderingTest {
     @Test
+    fun areaFillStopsAtZeroAndLeavesTheNegativeRangeUntinted() {
+        listOf(false, true).forEach { dark ->
+            val scene = ImageComposeScene(width = 720, height = 440, density = Density(2f)) {
+                AppTheme(ProfileThemeColorMode.GREEN, dark) {
+                    PollAverageLineChart(
+                        titleAndSelectorsAreVisible = false,
+                        values = listOf(4.0, 4.0),
+                        axisMinimum = -0.1,
+                        axisMaximum = 4.1,
+                        yAxisLabels = listOf("4", "3", "2", "1", "0"),
+                        yAxisValues = listOf(4.0, 3.0, 2.0, 1.0, 0.0),
+                        showXAxisLabels = false,
+                        showPointMarkers = true,
+                        emphasizeZeroLine = true,
+                        fillToZeroLine = true,
+                    )
+                }
+            }
+            try {
+                scene.render(0).close()
+                scene.render(1_000_000_000L).close()
+                scene.render(2_000_000_000L).use { image ->
+                    image.encodeToData(EncodedImageFormat.PNG)!!.use { data ->
+                        val bitmap = ImageIO.read(ByteArrayInputStream(data.bytes))
+                        for (y in 372..378) {
+                            assertTrue(
+                                bitmap.getRGB(360, y) == bitmap.getRGB(705, y),
+                                "The range below zero must match the unfilled background (dark=$dark, y=$y)",
+                            )
+                        }
+                        assertTrue(bitmap.getRGB(360, 250) != bitmap.getRGB(705, 250), "The area above zero must retain its fill")
+                    }
+                }
+            } finally {
+                scene.close()
+            }
+        }
+    }
+
+    @Test
+    fun zeroLineIsThreeDpThickWithoutChangingOtherGridLines() {
+        listOf(-0.1 to 4.1, 0.0 to 100.0).forEach { (minimum, maximum) ->
+            fun render(emphasize: Boolean): java.awt.image.BufferedImage {
+                val scene = ImageComposeScene(width = 720, height = 440, density = Density(2f)) {
+                    AppTheme(ProfileThemeColorMode.GREEN, true) {
+                        PollAverageLineChart(
+                            titleAndSelectorsAreVisible = false,
+                            values = listOf(maximum),
+                            axisMinimum = minimum,
+                            axisMaximum = maximum,
+                            showXAxisLabels = false,
+                            showPointMarkers = true,
+                            emphasizeZeroLine = emphasize,
+                        )
+                    }
+                }
+                try {
+                    scene.render(0).use { image ->
+                        image.encodeToData(EncodedImageFormat.PNG)!!.use { data ->
+                            return ImageIO.read(ByteArrayInputStream(data.bytes))
+                        }
+                    }
+                } finally {
+                    scene.close()
+                }
+            }
+
+            val normal = render(false)
+            val emphasized = render(true)
+            val zeroY = 32 + (1.0 - (0.0 - minimum) / (maximum - minimum)) * (440 - 32 - 64)
+            val changedRows = (0 until normal.height).filter { y -> normal.getRGB(360, y) != emphasized.getRGB(360, y) }
+            assertTrue(changedRows.size in 6..8, "Expected a 3 dp zero line at density 2, changed rows: $changedRows")
+            assertTrue(changedRows.all { kotlin.math.abs(it - zeroY) <= 4 }, "Only the zero line should change")
+        }
+    }
+
+    @Test
     fun emptyChartWithNoEmptyMessageRendersNothing() {
         val scene = ImageComposeScene(width = 360, height = 220, density = Density(1f)) {
             AppTheme(ProfileThemeColorMode.GREEN, true) {
@@ -74,9 +151,9 @@ class RecentMatchStatsChartRenderingTest {
     fun everyMatchHasAVisibleTwelveDpMarkerIncludingZeroAndMaximumAcrossThemes() {
         verifyMarkers(
             values = listOf(0.0, 2.0, 1.0, 0.0, 4.0),
-            minimum = -1.0,
-            maximum = 4.0,
-            labels = listOf("4", "3", "2", "1", "0", ""),
+            minimum = -0.1,
+            maximum = 4.1,
+            labels = listOf("4", "3", "2", "1", "0"),
             name = "counts",
         )
     }
@@ -96,9 +173,9 @@ class RecentMatchStatsChartRenderingTest {
     fun aSingleZeroValueIsStillShownAsATwelveDpCircle() {
         verifyMarkers(
             values = listOf(0.0),
-            minimum = -1.0,
-            maximum = 1.0,
-            labels = listOf("1", "0", ""),
+            minimum = -0.1,
+            maximum = 0.1,
+            labels = listOf("0"),
             name = "single",
         )
     }
@@ -122,6 +199,7 @@ class RecentMatchStatsChartRenderingTest {
                             axisMinimum = minimum,
                             axisMaximum = maximum,
                             yAxisLabels = labels,
+                            yAxisValues = labels.map { if (it.isEmpty()) minimum else it.removeSuffix("%").toDouble() },
                             showXAxisLabels = false,
                             showPointMarkers = true,
                         )

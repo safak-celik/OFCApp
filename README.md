@@ -79,8 +79,12 @@ show an unavailable action instead of an empty statistics view.
 
 Home and the bottom of player Summary details show the last ten archived personal appearances
 across league, playoffs and friendlies, rather than the team's latest games. Goals, assists and pass-rate filters
-reuse `PollAverageLineChart` without reloading data. Count charts have a dynamic maximum and
-an unlabelled -1 lower bound; pass rate stays at 0-100%. X-axis labels are hidden and each
+reuse `PollAverageLineChart` without reloading data. Count charts range from -0.1 to the observed
+maximum + 0.1, including -0.1..0.1 for all-zero data. Neither padded bound has a label or grid
+line; pass rate stays at 0-100%. Numeric tick positions keep the
+zero label and integer grid lines aligned with the data. X-axis labels are hidden and each
+statistics chart emphasizes its zero line with a 3 dp stroke (other grid lines remain 1 dp).
+The area fill stops at zero, leaving the space below the zero line untinted. Each
 available value has a 12 dp marker with a contrasting halo. Missing values are omitted and
 the remaining points connected. If a selected metric has no values, the entire section,
 including heading, filters and messages, is hidden.

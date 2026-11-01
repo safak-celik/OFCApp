@@ -61,13 +61,21 @@ fun PollAverageLineChart(
     axisMinimum: Double = 0.0,
     axisMaximum: Double = 10.0,
     yAxisLabels: List<String> = listOf("10", "8", "6", "4", "2", "0"),
+    yAxisValues: List<Double>? = null,
     showXAxisLabels: Boolean = true,
     showPointMarkers: Boolean = false,
+    emphasizeZeroLine: Boolean = false,
+    fillToZeroLine: Boolean = false,
     emptyMessage: String? = stringResource(Res.string.player_ratings_no_poll_values),
 ) {
     val chartPlotBackgroundColor = cardContainerColor()
     val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val chartLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val yAxisFractions = remember(yAxisLabels, yAxisValues, axisMinimum, axisMaximum) {
+        require(yAxisValues == null || yAxisValues.size == yAxisLabels.size)
+        yAxisValues?.map { ((axisMaximum - it) / (axisMaximum - axisMinimum)).toFloat() }
+            ?: yAxisLabels.indices.map { it.toFloat() / (yAxisLabels.size - 1).coerceAtLeast(1) }
+    }
     val allAvailablePoints = remember(entries, values) {
         values?.map { PollAveragePointUi(label = "", average = it, validCount = 0, totalCount = 0) }
             ?: buildPollAveragePoints(entries)
@@ -170,7 +178,6 @@ fun PollAverageLineChart(
                                 val markerRadius = 4.dp.toPx()
                                 val markerOutlineRadius = markerRadius + 1.dp.toPx()
                                 val markerColor = primaryColor
-                                val gridSteps = (yAxisLabels.size - 1).coerceAtLeast(1)
 
                                 fun yToPx(value: Double): Float {
                                     val clamped = value.toFloat().coerceIn(minY, maxY)
@@ -190,8 +197,8 @@ fun PollAverageLineChart(
                                     }
 
                                 val gridLines =
-                                    List(gridSteps + 1) { step ->
-                                        val y = topPadding + chartHeight * (step / gridSteps.toFloat())
+                                    yAxisFractions.map { fraction ->
+                                        val y = topPadding + chartHeight * fraction
                                         Offset(leftPadding, y) to Offset(size.width - rightPadding, y)
                                     }
 
@@ -221,6 +228,7 @@ fun PollAverageLineChart(
                                         }
                                     }
 
+                                val fillBaseline = if (fillToZeroLine) yToPx(0.0) else size.height - bottomPadding
                                 val fillPath =
                                     if (pointOffsets.size < 2) {
                                         null
@@ -230,8 +238,8 @@ fun PollAverageLineChart(
                                             segmentCurves.forEach { segment ->
                                                 segment.drop(1).forEach { point -> lineTo(point.x, point.y) }
                                             }
-                                            lineTo(pointOffsets.last().x, size.height - bottomPadding)
-                                            lineTo(pointOffsets.first().x, size.height - bottomPadding)
+                                            lineTo(pointOffsets.last().x, fillBaseline)
+                                            lineTo(pointOffsets.first().x, fillBaseline)
                                             close()
                                         }
                                     }
@@ -240,7 +248,7 @@ fun PollAverageLineChart(
                                     Brush.verticalGradient(
                                         colors = listOf(AppColors.PrimaryColor.copy(alpha = 0.20f), Color.Transparent),
                                         startY = topPadding,
-                                        endY = size.height - bottomPadding,
+                                        endY = fillBaseline,
                                     )
 
                                 onDrawBehind {
@@ -252,12 +260,27 @@ fun PollAverageLineChart(
                                             strokeWidth = gridStrokeWidth,
                                         )
                                     }
+                                    if (emphasizeZeroLine && minY <= 0f && maxY >= 0f) {
+                                        val zeroY = yToPx(0.0)
+                                        drawLine(
+                                            color = chartGridColor,
+                                            start = Offset(leftPadding, zeroY),
+                                            end = Offset(size.width - rightPadding, zeroY),
+                                            strokeWidth = 3.dp.toPx(),
+                                        )
+                                    }
 
                                     clipRect(
                                         right = size.width * revealProgress.value,
                                     ) {
                                         fillPath?.let { path ->
-                                            drawPath(path = path, brush = fillBrush)
+                                            if (fillToZeroLine) {
+                                                clipRect(bottom = fillBaseline) {
+                                                    drawPath(path = path, brush = fillBrush)
+                                                }
+                                            } else {
+                                                drawPath(path = path, brush = fillBrush)
+                                            }
                                         }
 
                                         if (pointOffsets.size == 1 && !showPointMarkers) {
@@ -315,7 +338,7 @@ fun PollAverageLineChart(
                                 if (label.isNotEmpty()) {
                                     Box(
                                         modifier = Modifier
-                                            .offset(y = maxHeight * (index.toFloat() / (yAxisLabels.size - 1).coerceAtLeast(1)) - 10.dp)
+                                            .offset(y = maxHeight * yAxisFractions[index] - 10.dp)
                                             .height(20.dp),
                                         contentAlignment = Alignment.Center,
                                     ) {

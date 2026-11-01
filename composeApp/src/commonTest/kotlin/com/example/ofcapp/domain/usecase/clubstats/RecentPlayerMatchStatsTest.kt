@@ -145,31 +145,57 @@ class RecentPlayerMatchStatsTest {
             ),
         )
         assertEquals(listOf(2.0, 5.0), state.values)
-        assertEquals(-1.0, state.axisMinimum)
-        assertEquals(5.0, state.axisMaximum)
-        assertEquals(listOf("5", "4", "3", "2", "1", "0", ""), state.axisLabels)
+        assertEquals(-0.1, state.axisMinimum)
+        assertEquals(5.1, state.axisMaximum)
+        assertEquals(listOf("5", "4", "3", "2", "1", "0"), state.axisLabels)
+        assertEquals(listOf(5.0, 4.0, 3.0, 2.0, 1.0, 0.0), state.axisTickValues)
         val assists = state.selectMetric(RecentMatchStatMetric.ASSISTS)
         assertEquals(listOf(0.0, 3.0), assists.values)
-        assertEquals(-1.0, assists.axisMinimum)
-        assertEquals(3.0, assists.axisMaximum)
+        assertEquals(-0.1, assists.axisMinimum)
+        assertEquals(listOf(3.0, 2.0, 1.0, 0.0), assists.axisTickValues)
+        assertEquals(3.1, assists.axisMaximum)
         assertEquals("EA error", assists.errorMessage)
         val passes = assists.selectMetric(RecentMatchStatMetric.PASS_SUCCESS_RATE)
         assertEquals(listOf(54.0, 92.0), passes.values)
         assertEquals(0.0, passes.axisMinimum)
         assertEquals(100.0, passes.axisMaximum)
+        assertEquals(listOf(100.0, 80.0, 60.0, 40.0, 20.0, 0.0), passes.axisTickValues)
         assertEquals(listOf("100%", "80%", "60%", "40%", "20%", "0%"), passes.axisLabels)
     }
 
     @Test
-    fun zeroAndEmptyValuesKeepADrawableRangeAndUnlabelledMinusOne() {
+    fun zeroAndEmptyValuesKeepEqualUnlabelledPaddingAboveAndBelowZero() {
         val state = RecentMatchStatsChartState.fromResult(
             RecentPlayerMatchStatsResult(listOf(RecentPlayerMatchStats(null, 0, 0, null)), emptyList()),
         )
         assertEquals(listOf(0.0), state.values)
-        assertEquals(1.0, state.axisMaximum)
-        assertEquals(listOf("1", "0", ""), state.axisLabels)
+        assertEquals(0.1, state.axisMaximum)
+        assertEquals(listOf("0"), state.axisLabels)
+        assertEquals(-0.1, state.axisMinimum)
+        assertEquals(listOf(0.0), state.axisTickValues)
         assertTrue(state.selectMetric(RecentMatchStatMetric.PASS_SUCCESS_RATE).values.isEmpty())
         assertTrue(RecentMatchStatsChartState().axisMaximum > RecentMatchStatsChartState().axisMinimum)
+    }
+
+    @Test
+    fun countChartsHaveEqualPointOnePaddingWithoutTicksAtTheBounds() {
+        listOf(0, 1, 5, 10).forEach { maximum ->
+            val state = RecentMatchStatsChartState.fromResult(
+                RecentPlayerMatchStatsResult(listOf(RecentPlayerMatchStats(null, maximum, maximum, null)), emptyList()),
+            )
+            listOf(state, state.selectMetric(RecentMatchStatMetric.ASSISTS)).forEach { chart ->
+                assertEquals(0.1, -chart.axisMinimum, 0.000001)
+                assertEquals(0.1, chart.axisMaximum - maximum, 0.000001)
+                assertEquals(maximum.toDouble(), chart.axisTickValues.first())
+                assertEquals(0.0, chart.axisTickValues.last())
+                val range = chart.axisMaximum - chart.axisMinimum
+                assertEquals(
+                    (0.0 - chart.axisMinimum) / range,
+                    (chart.axisMaximum - maximum) / range,
+                    0.000001,
+                )
+            }
+        }
     }
 
     private fun match(index: Int) = ClubMatchResult(
