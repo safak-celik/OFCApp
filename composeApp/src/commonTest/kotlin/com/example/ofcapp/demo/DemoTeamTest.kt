@@ -219,6 +219,7 @@ class DemoTeamTest {
             override suspend fun loadRecentResults(
                 club: ClubDefinition,
                 matchType: ProClubMatchType,
+                maxResults: Int,
             ) = error("Unexpected network access")
             override suspend fun loadPlayerNames() = error("Unexpected network access")
             override suspend fun loadPlayerNames(club: ClubDefinition) = error("Unexpected network access")

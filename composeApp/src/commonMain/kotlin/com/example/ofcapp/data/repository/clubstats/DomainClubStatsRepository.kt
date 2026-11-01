@@ -20,12 +20,16 @@ class DomainClubStatsRepository(private val repository: com.example.ofcapp.data.
         clubs.map { club -> club.toDomain() }
     }
 
-    override suspend fun loadRecentResults(matchType: ProClubMatchType): Result<List<ClubMatchResult>> = repository.loadRecentResults(matchType)
+    override suspend fun loadRecentResults(
+        matchType: ProClubMatchType,
+        maxResults: Int,
+    ): Result<List<ClubMatchResult>> = repository.loadRecentResults(matchType, maxResults)
 
     override suspend fun loadRecentResults(
         club: ClubDefinition,
         matchType: ProClubMatchType,
-    ): Result<List<ClubMatchResult>> = repository.loadRecentResults(club, matchType)
+        maxResults: Int,
+    ): Result<List<ClubMatchResult>> = repository.loadRecentResults(club, matchType, maxResults)
 
     override suspend fun loadPlayerNames(): Result<List<String>> = repository.loadPlayerNames()
 

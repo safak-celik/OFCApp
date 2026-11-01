@@ -1,0 +1,382 @@
+package com.example.ofcapp.presentation.summary
+
+import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
+import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.domain.model.auth.LoginSession
+import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
+import com.example.ofcapp.domain.model.clubstats.ClubMatchPlayerStats
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
+import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
+import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
+import com.example.ofcapp.domain.model.clubstats.mergeRecentPlayerMatchStats
+import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.model.poll.PlayerSummary
+import com.example.ofcapp.domain.model.poll.PollSession
+import com.example.ofcapp.domain.model.potd.PotdSession
+import com.example.ofcapp.domain.model.potd.PotdWinner
+import com.example.ofcapp.domain.repository.LoginRepository
+import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
+import com.example.ofcapp.domain.repository.PollRepository
+import com.example.ofcapp.domain.repository.PotdRepository
+import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
+import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
+import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
+import com.example.ofcapp.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase
+import com.example.ofcapp.presentation.home.HomeScreenEvent
+import com.example.ofcapp.presentation.home.HomeViewModel
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatMetric
+import com.example.ofcapp.presentation.summary.details.PlayerRatingsDetailScreenEvent
+import com.example.ofcapp.presentation.summary.details.PlayerRatingsDetailViewModel
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class RecentMatchStatsViewModelTest {
+    @BeforeTest
+    fun setUp() {
+        Dispatchers.setMain(StandardTestDispatcher())
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun homeFiltersWithoutReloadingAndKeepsTheSelectionOnRefresh() = runTest {
+        val clubs = FakeStatsRepository()
+        val viewModel = HomeViewModel(
+            playerName = "Alex",
+            loadPlayerRatingsUseCase = LoadPlayerRatingsUseCase(FakePollRepository()),
+            clubStatsRepository = clubs,
+            restoreSessionUseCase = RestoreSessionUseCase(FakeLoginRepository()),
+            loadRecentPlayerMatchStatsUseCase = LoadRecentPlayerMatchStatsUseCase(clubs),
+        )
+        advanceUntilIdle()
+        assertEquals(listOf(3.0), viewModel.state.recentMatchStats.values)
+        assertFalse(viewModel.state.isLoading)
+        assertEquals(1, clubs.matchRequests)
+        viewModel.onEvent(HomeScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.ASSISTS))
+        assertEquals(listOf(1.0), viewModel.state.recentMatchStats.values)
+        viewModel.onEvent(HomeScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.PASS_SUCCESS_RATE))
+        assertEquals(listOf(80.0), viewModel.state.recentMatchStats.values)
+        assertEquals(1, clubs.matchRequests)
+        viewModel.onEvent(HomeScreenEvent.Refresh)
+        advanceUntilIdle()
+        assertEquals(2, clubs.matchRequests)
+        assertEquals(RecentMatchStatMetric.PASS_SUCCESS_RATE, viewModel.state.recentMatchStats.selectedMetric)
+        assertEquals(listOf(80.0), viewModel.state.recentMatchStats.values)
+    }
+
+    @Test
+    fun homeRefreshReloadsAllSourcesAndKeepsContentWhilePreventingOverlappingLoads() = runTest {
+        val clubs = FakeStatsRepository()
+        val polls = FakePollRepository().apply {
+            ratingsResult = Result.success(listOf(PlayerRatingEntry("Alex", 5, "voter", "poll", 1_000)))
+        }
+        val login = FakeLoginRepository().apply {
+            sessionResult = Result.success(LoginSession("Alex", true, "club"))
+        }
+        val viewModel = HomeViewModel(
+            "Alex",
+            LoadPlayerRatingsUseCase(polls),
+            clubs,
+            RestoreSessionUseCase(login),
+            LoadRecentPlayerMatchStatsUseCase(clubs),
+        )
+        assertTrue(viewModel.state.isLoading)
+        assertFalse(viewModel.state.isRefreshing)
+        viewModel.onEvent(HomeScreenEvent.Refresh)
+        advanceUntilIdle()
+        assertEquals(1, clubs.matchRequests)
+        val previousState = viewModel.state
+
+        val gate = CompletableDeferred<Unit>()
+        clubs.historyGate = gate
+        clubs.alexGoals = 7
+        clubs.statsResult = Result.success(ClubPlayerStats("Alex", 2, 7, 4, 90))
+        polls.ratingsResult = Result.success(listOf(PlayerRatingEntry("Alex", 8, "voter", "new-poll", 2_000)))
+        login.sessionResult = Result.success(LoginSession("Alex", false, "club"))
+        viewModel.onEvent(HomeScreenEvent.Refresh)
+        viewModel.onEvent(HomeScreenEvent.Refresh)
+        advanceUntilIdle()
+        assertTrue(viewModel.state.isLoading)
+        assertTrue(viewModel.state.isRefreshing)
+        assertEquals(previousState.playerStats, viewModel.state.playerStats)
+        assertEquals(previousState.chartEntries, viewModel.state.chartEntries)
+        assertEquals(previousState.recentMatchStats, viewModel.state.recentMatchStats)
+        assertTrue(viewModel.state.isHostUser)
+        assertEquals(2, clubs.matchRequests)
+        assertEquals(2, clubs.statsRequests)
+        assertEquals(2, polls.requests)
+        assertEquals(2, login.requests)
+
+        viewModel.onEvent(HomeScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.ASSISTS))
+        viewModel.onEvent(HomeScreenEvent.Refresh)
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(viewModel.state.isLoading)
+        assertFalse(viewModel.state.isRefreshing)
+        assertFalse(viewModel.state.isHostUser)
+        assertEquals(7, viewModel.state.playerStats?.goals)
+        assertEquals(8.0, viewModel.state.chartEntries.single().average)
+        assertEquals(7, viewModel.state.recentMatchStats.matches.single().goals)
+        assertEquals(RecentMatchStatMetric.ASSISTS, viewModel.state.recentMatchStats.selectedMetric)
+        assertEquals(listOf(1.0), viewModel.state.recentMatchStats.values)
+        assertEquals(2, clubs.matchRequests)
+    }
+
+    @Test
+    fun failedHomeRefreshKeepsPreviousDataAndReportsErrors() = runTest {
+        val clubs = FakeStatsRepository()
+        val polls = FakePollRepository().apply {
+            ratingsResult = Result.success(listOf(PlayerRatingEntry("Alex", 5, "voter", "poll", 1_000)))
+        }
+        val login = FakeLoginRepository().apply {
+            sessionResult = Result.success(LoginSession("Alex", true, "club"))
+        }
+        val viewModel = HomeViewModel(
+            "Alex",
+            LoadPlayerRatingsUseCase(polls),
+            clubs,
+            RestoreSessionUseCase(login),
+            LoadRecentPlayerMatchStatsUseCase(clubs),
+        )
+        advanceUntilIdle()
+        val previousState = viewModel.state
+        clubs.failMatches = true
+        clubs.statsResult = Result.failure(IllegalStateException("Stats unavailable"))
+        polls.ratingsResult = Result.failure(IllegalStateException("Ratings unavailable"))
+        login.sessionResult = Result.failure(IllegalStateException("Session unavailable"))
+
+        viewModel.onEvent(HomeScreenEvent.Refresh)
+        advanceUntilIdle()
+        assertEquals(previousState.playerStats, viewModel.state.playerStats)
+        assertEquals(previousState.chartEntries, viewModel.state.chartEntries)
+        assertEquals(previousState.recentMatchStats.matches, viewModel.state.recentMatchStats.matches)
+        assertTrue(viewModel.state.isHostUser)
+        assertFalse(viewModel.state.isLoading)
+        assertFalse(viewModel.state.isRefreshing)
+        assertEquals("Ratings unavailable", viewModel.state.errorMessage)
+        assertTrue(viewModel.state.recentMatchStats.errorMessage.orEmpty().contains("EA 403"))
+
+        clubs.failMatches = false
+        clubs.emptyMatches = true
+        polls.ratingsResult = Result.success(emptyList())
+        clubs.statsResult = Result.success(ClubPlayerStats("Alex", 0, 0, 0, 0))
+        login.sessionResult = Result.success(null)
+        viewModel.onEvent(HomeScreenEvent.Refresh)
+        advanceUntilIdle()
+        assertTrue(viewModel.state.chartEntries.isEmpty())
+        assertTrue(viewModel.state.recentMatchStats.matches.isEmpty())
+        assertEquals(0, viewModel.state.playerStats?.goals)
+        assertFalse(viewModel.state.isHostUser)
+        assertEquals(null, viewModel.state.errorMessage)
+        assertEquals(null, viewModel.state.recentMatchStats.errorMessage)
+    }
+
+    @Test
+    fun detailUsesTheSelectedPlayerEvenWithoutRatingsAndKeepsFilterOnRefresh() = runTest {
+        val clubs = FakeStatsRepository()
+        val viewModel = PlayerRatingsDetailViewModel(
+            playerName = "Sam",
+            loadPlayerRatingsUseCase = LoadPlayerRatingsUseCase(FakePollRepository()),
+            loadPlayerPotdTitlesCountUseCase = LoadPlayerPotdTitlesCountUseCase(FakePotdRepository()),
+            loadRecentPlayerMatchStatsUseCase = LoadRecentPlayerMatchStatsUseCase(clubs),
+        )
+        advanceUntilIdle()
+        assertTrue(viewModel.state.monthGroups.isEmpty())
+        assertEquals(listOf(4.0), viewModel.state.recentMatchStats.values)
+        viewModel.onEvent(PlayerRatingsDetailScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.ASSISTS))
+        assertEquals(listOf(2.0), viewModel.state.recentMatchStats.values)
+        assertEquals(1, clubs.matchRequests)
+        viewModel.onEvent(PlayerRatingsDetailScreenEvent.RefreshRatingsScreen)
+        advanceUntilIdle()
+        assertEquals(2, clubs.matchRequests)
+        assertEquals(RecentMatchStatMetric.ASSISTS, viewModel.state.recentMatchStats.selectedMetric)
+        assertEquals(listOf(2.0), viewModel.state.recentMatchStats.values)
+        assertFalse(viewModel.state.isLoading)
+    }
+
+    @Test
+    fun matchErrorsRemainVisibleAfterConsumingUnrelatedScreenErrors() = runTest {
+        val clubs = FakeStatsRepository().apply { failMatches = true }
+        val useCase = LoadRecentPlayerMatchStatsUseCase(clubs)
+        val home = HomeViewModel(
+            "Alex",
+            LoadPlayerRatingsUseCase(FakePollRepository()),
+            clubs,
+            RestoreSessionUseCase(FakeLoginRepository()),
+            useCase,
+        )
+        val detail = PlayerRatingsDetailViewModel(
+            "Sam",
+            LoadPlayerRatingsUseCase(FakePollRepository()),
+            LoadPlayerPotdTitlesCountUseCase(FakePotdRepository()),
+            useCase,
+        )
+        advanceUntilIdle()
+        home.onEvent(HomeScreenEvent.ConsumeErrorMessage)
+        detail.onEvent(PlayerRatingsDetailScreenEvent.ConsumeErrorMessage)
+        assertTrue(home.state.recentMatchStats.errorMessage.orEmpty().contains("EA 403"))
+        assertTrue(detail.state.recentMatchStats.errorMessage.orEmpty().contains("EA 403"))
+        assertTrue(home.state.recentMatchStats.values.isEmpty())
+        assertTrue(detail.state.recentMatchStats.values.isEmpty())
+    }
+}
+
+private class FakeStatsRepository :
+    ClubStatsRepository,
+    PlayerMatchHistoryRepository {
+    var matchRequests = 0
+    var failMatches = false
+    var emptyMatches = false
+    var alexGoals = 3
+    var historyGate: CompletableDeferred<Unit>? = null
+    var statsRequests = 0
+    var statsResult = Result.success(ClubPlayerStats("Alex", 1, 3, 1, 80))
+
+    override suspend fun loadRecentMatches(playerName: String): RecentPlayerMatchStatsResult {
+        val result = loadRecentResults(ClubDefinition("test", "1", "common-gen5", "Test"), ProClubMatchType.LEAGUE)
+        return RecentPlayerMatchStatsResult(
+            mergeRecentPlayerMatchStats(playerName, result.getOrNull().orEmpty()),
+            listOfNotNull(result.exceptionOrNull()?.message),
+        )
+    }
+
+    override suspend fun loadRecentResults(
+        club: ClubDefinition,
+        matchType: ProClubMatchType,
+        maxResults: Int,
+    ): Result<List<ClubMatchResult>> {
+        matchRequests++
+        historyGate?.await()
+        if (failMatches) return Result.failure(IllegalStateException("EA 403"))
+        if (emptyMatches) return Result.success(emptyList())
+        return Result.success(
+            listOf(
+                ClubMatchResult(
+                    "match",
+                    "opponent",
+                    "Rival",
+                    1,
+                    0,
+                    null,
+                    ClubMatchDetails(
+                        null,
+                        null,
+                        listOf(player("Alex", alexGoals, 1), player("Sam", 4, 2)),
+                        emptyList(),
+                    ),
+                ),
+            ),
+        )
+    }
+
+    private fun player(
+        name: String,
+        goals: Int,
+        assists: Int,
+    ) = ClubMatchPlayerStats(name, null, null, null, goals, assists, null, 8, 10, null, null, false)
+
+    override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> {
+        statsRequests++
+        return statsResult
+    }
+
+    override suspend fun loadStats(
+        club: ClubDefinition,
+        matchType: ProClubMatchType,
+    ): Result<ClubStats> = error("Not used")
+
+    override suspend fun searchClubs(query: String): Result<List<ClubDefinition>> = error("Not used")
+
+    override suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary> = error("Not used")
+
+    override suspend fun loadPlayerNames(): Result<List<String>> = error("Not used")
+
+    override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = error("Not used")
+}
+
+private class FakeLoginRepository : LoginRepository {
+    var requests = 0
+    var sessionResult: Result<LoginSession?> = Result.success(LoginSession("Alex", false, "club"))
+
+    override suspend fun restoreSession(): Result<LoginSession?> {
+        requests++
+        return sessionResult
+    }
+
+    override suspend fun login(
+        playerName: String,
+        password: String,
+    ): Result<LoginSession> = error("Not used")
+
+    override suspend fun logout(): Result<Unit> = error("Not used")
+}
+
+private class FakePollRepository : PollRepository {
+    var requests = 0
+    var ratingsResult: Result<List<PlayerRatingEntry>> = Result.success(emptyList())
+
+    override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> {
+        requests++
+        return ratingsResult
+    }
+
+    override suspend fun startPollAsHost(
+        durationMs: Long,
+        selectedParticipants: List<String>,
+    ): Result<Long> = error("Not used")
+
+    override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> = error("Not used")
+
+    override suspend fun endPoll(): Result<Unit> = error("Not used")
+
+    override suspend fun resetAllRatingsAsHost(): Result<Unit> = error("Not used")
+
+    override suspend fun hasUserVoted(): Result<Boolean> = error("Not used")
+
+    override suspend fun isCurrentUserHost(): Result<Boolean> = error("Not used")
+
+    override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = error("Not used")
+
+    override fun observePollState(): Flow<Result<PollSession>> = error("Not used")
+}
+
+private class FakePotdRepository : PotdRepository {
+    override suspend fun loadPlayerPotdTitlesCount(playerName: String): Result<Int> = Result.success(0)
+
+    override suspend fun startPotdAsHost(
+        durationMs: Long,
+        selectedParticipants: List<String>,
+    ): Result<Long> = error("Not used")
+
+    override suspend fun submitVote(selectedPlayerName: String): Result<Unit> = error("Not used")
+
+    override suspend fun endPotdAsHost(): Result<Unit> = error("Not used")
+
+    override suspend fun hasUserVoted(): Result<Boolean> = error("Not used")
+
+    override suspend fun isCurrentUserHost(): Result<Boolean> = error("Not used")
+
+    override suspend fun loadCurrentWinner(): Result<PotdWinner?> = error("Not used")
+
+    override fun observePotdState(): Flow<Result<PotdSession>> = error("Not used")
+}

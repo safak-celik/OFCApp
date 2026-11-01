@@ -66,6 +66,15 @@ service cloud.firestore {
             allow read: if isClubMember(clubId);
             allow create, update, delete: if false;
 
+            match /player_match_stats/{appearanceId} {
+                allow read: if isClubMember(clubId);
+                allow write: if false;
+            }
+
+            match /match_imports/{matchId} {
+                allow read, write: if false;
+            }
+
             // Aktuelle Poll-Metadaten
             match /sessions/current_poll {
                 allow read: if true;

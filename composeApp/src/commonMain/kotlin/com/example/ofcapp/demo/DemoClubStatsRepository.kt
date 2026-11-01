@@ -76,12 +76,16 @@ class DemoClubStatsRepository(private val real: ClubStatsRepository) : ClubStats
     override suspend fun loadRecentResults(
         club: ClubDefinition,
         matchType: ProClubMatchType,
+        maxResults: Int,
     ): Result<List<ClubMatchResult>> = if (DemoTeam.isClub(club.key)) {
-        Result.success(results())
+        runCatching {
+            require(maxResults > 0) { "Die Anzahl der Spiele muss groesser als 0 sein." }
+            results().take(maxResults)
+        }
     } else if (DemoTeam.isSession) {
         Result.failure(IllegalStateException("Diese Mannschaft ist offline nicht verfügbar."))
     } else {
-        real.loadRecentResults(club, matchType)
+        real.loadRecentResults(club, matchType, maxResults)
     }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = loadPlayerNames(ActiveClub.current)

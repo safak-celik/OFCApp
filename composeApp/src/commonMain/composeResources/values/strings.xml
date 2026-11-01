@@ -309,6 +309,7 @@
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_goals">Tore</string>
+    <string name="recent_match_stats_chart_title">Deine aktuelle Form</string>
     <string name="player_detail_assists">Assists</string>
     <string name="player_detail_pass_success_rate">Passquote</string>
     <string name="player_ratings_overview">Übersicht</string>

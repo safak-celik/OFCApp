@@ -38,8 +38,12 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -78,6 +82,8 @@ import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.presentation.previewRatingEntries
 import com.example.ofcapp.presentation.summary.components.PollAverageLineChart
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatMetric
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChart
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarResponse
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
@@ -122,7 +128,8 @@ fun HomeScreen(
     val pollState = pollViewModel.state
     val potdState = potdViewModel.state
     val state = viewModel.state
-    val isLoadingWithoutContent = state.isLoading && state.chartEntries.isEmpty() && state.playerStats == null
+    val snackbarHostState = remember { SnackbarHostState() }
+    val isLoadingWithoutContent = state.isLoading && !state.isRefreshing && state.chartEntries.isEmpty() && state.playerStats == null
     TrackInvitationVisibility(
         pendingCalendarEventCount > 0 && !isLoadingWithoutContent,
         AnalyticsInvitation.CALENDAR,
@@ -136,12 +143,19 @@ fun HomeScreen(
 
     LaunchedEffect(state.errorMessage) {
         state.errorMessage?.let {
+            snackbarHostState.showSnackbar(it)
             viewModel.onEvent(HomeScreenEvent.ConsumeErrorMessage)
         }
     }
 
     HomeScreenContent(
         state = state,
+        snackbarHostState = snackbarHostState,
+        onRefresh = {
+            viewModel.onEvent(HomeScreenEvent.Refresh)
+            pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
+            pollViewModel.onEvent(PollEvent.RefreshHostStatus)
+        },
         pollState = pollState,
         potdState = potdState,
         pendingCalendarEventCount = pendingCalendarEventCount,
@@ -156,6 +170,7 @@ fun HomeScreen(
             onDismissCalendarInvitation()
         },
         onUpcomingCalendarEventClick = onNavigateToTeamCalendar,
+        onMatchStatMetricSelected = { viewModel.onEvent(HomeScreenEvent.SelectMatchStatMetric(it)) },
         onPollClick = {
             val pollEvent =
                 if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
@@ -205,6 +220,9 @@ internal fun HomeScreenContent(
     upcomingCalendarEvents: List<CalendarEventUiModel> = emptyList(),
     today: LocalDate = TeamCalendarPreviewData.today,
     onUpcomingCalendarEventClick: () -> Unit = {},
+    onMatchStatMetricSelected: (RecentMatchStatMetric) -> Unit = {},
+    onRefresh: () -> Unit = {},
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val showPollAction = state.isHostUser || pollState.votingStatus.isVotingActive
@@ -238,6 +256,7 @@ internal fun HomeScreenContent(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (showVotingAction) {
                 HomeVotingActions(
@@ -260,126 +279,139 @@ internal fun HomeScreenContent(
             }
         },
     ) { padding ->
-        if (state.isLoading && state.chartEntries.isEmpty() && state.playerStats == null) {
+        if (state.isLoading && !state.isRefreshing && state.chartEntries.isEmpty() && state.playerStats == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = AppColors.PrimaryColor)
             }
         } else {
-            LazyColumn(
-                state = listState,
+            PullToRefreshBox(
+                state = rememberPullToRefreshState(),
+                isRefreshing = state.isRefreshing,
+                onRefresh = onRefresh,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    bottom = if (showVotingAction) {
-                        fabBottomPadding + fabSize + 32.dp + padding.calculateBottomPadding()
-                    } else {
-                        bottomInset
-                    },
-                ),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
-                item(key = "calendar-invitation") {
-                    AnimatedVisibility(
-                        visible = pendingCalendarEventCount > 0,
-                        enter = fadeIn(tween(300)) + expandVertically(tween(300), expandFrom = Alignment.Top),
-                        exit = slideOutVertically(tween(300)) { -it } + fadeOut(tween(300)) +
-                            shrinkVertically(tween(300), shrinkTowards = Alignment.Top),
-                    ) {
-                        Column {
-                            TeamCalendarInvitationBanner(lastPendingCalendarEventCount, onCalendarClick, onDismissCalendarInvitation)
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        bottom = if (showVotingAction) {
+                            fabBottomPadding + fabSize + 32.dp + padding.calculateBottomPadding()
+                        } else {
+                            bottomInset
+                        },
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                ) {
+                    item(key = "calendar-invitation") {
+                        AnimatedVisibility(
+                            visible = pendingCalendarEventCount > 0,
+                            enter = fadeIn(tween(300)) + expandVertically(tween(300), expandFrom = Alignment.Top),
+                            exit = slideOutVertically(tween(300)) { -it } + fadeOut(tween(300)) +
+                                shrinkVertically(tween(300), shrinkTowards = Alignment.Top),
+                        ) {
+                            Column {
+                                TeamCalendarInvitationBanner(lastPendingCalendarEventCount, onCalendarClick, onDismissCalendarInvitation)
+                                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                            }
+                        }
+                    }
+                    if (visibleUpcomingCalendarEvents.isNotEmpty()) {
+                        item(key = "home-calendar-upcoming-header") {
+                            Text(
+                                text = stringResource(Res.string.calendar_upcoming_title),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        items(
+                            items = visibleUpcomingCalendarEvents,
+                            key = { "home-calendar-event-${it.id}" },
+                        ) { event ->
+                            AnsweredTeamCalendarEventCard(
+                                event = event,
+                                response = CalendarResponse.ACCEPTED,
+                                onClick = onUpcomingCalendarEventClick,
+                                today = today,
+                            )
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                         }
                     }
-                }
-                if (visibleUpcomingCalendarEvents.isNotEmpty()) {
-                    item(key = "home-calendar-upcoming-header") {
-                        Text(
-                            text = stringResource(Res.string.calendar_upcoming_title),
-                            style = MaterialTheme.typography.titleLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    items(
-                        items = visibleUpcomingCalendarEvents,
-                        key = { "home-calendar-event-${it.id}" },
-                    ) { event ->
-                        AnsweredTeamCalendarEventCard(
-                            event = event,
-                            response = CalendarResponse.ACCEPTED,
-                            onClick = onUpcomingCalendarEventClick,
-                            today = today,
-                        )
-                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
-                    }
-                }
-                item(key = "performance") {
-                    if (state.chartEntries.isNotEmpty()) {
-                        Text(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            text = stringResource(Res.string.home_last_performance),
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-                        PollAverageLineChart(
-                            entries = state.chartEntries,
-                            titleAndSelectorsAreVisible = false,
-                        )
-                    }
-                }
-                item(key = "player-stats") {
-                    if (state.playerStats != null) {
-                        val titles = listOf(
-                            stringResource(Res.string.player_detail_goals),
-                            stringResource(Res.string.player_detail_assists),
-                            stringResource(Res.string.player_detail_pass_success_rate),
-                        )
-                        val cardModifier = Modifier.width(statsCardWidth(titles))
-                        LazyRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.CenterHorizontally),
-                        ) {
-                            item {
-                                StatsCard(
-                                    title = titles[0],
-                                    modifier = cardModifier,
-                                    currentValue = state.playerStats.goals,
-                                    icon = { Text("⚽", fontSize = 18.sp) },
-                                )
-                            }
-                            item(key = "voting-actions") {
-                                StatsCard(
-                                    title = titles[1],
-                                    modifier = cardModifier,
-                                    currentValue = state.playerStats.assists,
-                                    icon = {
-                                        Icon(
-                                            imageVector = Icons.Default.Handshake, // Dein Vector-Icon
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
-                                            modifier = Modifier.size(24.dp),
-                                        )
-                                    },
-                                )
-                            }
-                            item {
-                                StatsCard(
-                                    title = titles[2],
-                                    modifier = cardModifier,
-                                    percentage = true,
-                                    currentValue = state.playerStats.passSuccessRate,
-                                    icon = {
-                                        Icon(
-                                            imageVector = Icons.Rounded.GpsFixed,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
-                                            modifier = Modifier.size(24.dp),
-                                        )
-                                    },
-                                )
-                            }
+                    item(key = "performance") {
+                        if (state.chartEntries.isNotEmpty()) {
+                            Text(
+                                text = stringResource(Res.string.home_last_performance),
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                            PollAverageLineChart(
+                                entries = state.chartEntries,
+                                titleAndSelectorsAreVisible = false,
+                            )
                         }
                     }
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                    item(key = "recent-match-stats") {
+                        RecentMatchStatsChart(
+                            state = state.recentMatchStats,
+                            onMetricSelected = onMatchStatMetricSelected,
+                        )
+                    }
+                    item(key = "player-stats") {
+                        if (state.playerStats != null) {
+                            val titles = listOf(
+                                stringResource(Res.string.player_detail_goals),
+                                stringResource(Res.string.player_detail_assists),
+                                stringResource(Res.string.player_detail_pass_success_rate),
+                            )
+                            val cardModifier = Modifier.width(statsCardWidth(titles))
+                            LazyRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.CenterHorizontally),
+                            ) {
+                                item {
+                                    StatsCard(
+                                        title = titles[0],
+                                        modifier = cardModifier,
+                                        currentValue = state.playerStats.goals,
+                                        icon = { Text("⚽", fontSize = 18.sp) },
+                                    )
+                                }
+                                item(key = "voting-actions") {
+                                    StatsCard(
+                                        title = titles[1],
+                                        modifier = cardModifier,
+                                        currentValue = state.playerStats.assists,
+                                        icon = {
+                                            Icon(
+                                                imageVector = Icons.Default.Handshake, // Dein Vector-Icon
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
+                                                modifier = Modifier.size(24.dp),
+                                            )
+                                        },
+                                    )
+                                }
+                                item {
+                                    StatsCard(
+                                        title = titles[2],
+                                        modifier = cardModifier,
+                                        percentage = true,
+                                        currentValue = state.playerStats.passSuccessRate,
+                                        icon = {
+                                            Icon(
+                                                imageVector = Icons.Rounded.GpsFixed,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
+                                                modifier = Modifier.size(24.dp),
+                                            )
+                                        },
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                    }
                 }
             }
         }

@@ -8,6 +8,8 @@ import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.data.repository.auth.DomainLoginRepository
 import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.EaClubStatsRepository
+import com.example.ofcapp.data.repository.clubstats.FallbackPlayerMatchHistoryRepository
+import com.example.ofcapp.data.repository.clubstats.FirestorePlayerMatchHistoryRepository
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.data.repository.config.DomainAppConfigRepository
 import com.example.ofcapp.data.repository.feedback.DomainFeedbackRepository
@@ -25,6 +27,7 @@ import com.example.ofcapp.demo.RoutedCalendarRepository
 import com.example.ofcapp.demo.RoutedPollRepository
 import com.example.ofcapp.demo.RoutedPotdRepository
 import com.example.ofcapp.domain.repository.LineupRepository
+import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
@@ -59,6 +62,7 @@ import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerNamesUseCase as
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase as DomainLoadClubPlayerStatsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubRecentResultsUseCase as DomainLoadClubRecentResultsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubStatsUseCase as DomainLoadClubStatsUseCase
+import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase as DomainLoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.SearchClubsUseCase as DomainSearchClubsUseCase
 import com.example.ofcapp.domain.usecase.config.CheckAppStatusUseCase as DomainCheckAppStatusUseCase
 import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase as DomainLoadDynamicClubConfigUseCase
@@ -103,6 +107,12 @@ val appModule: Module =
         single<DomainPotdRepositoryContract> { RoutedPotdRepository(DomainPotdRepository(), DemoPotdRepository()) }
         single<DomainFeedbackRepositoryContract> { DomainFeedbackRepository() }
         single<DataClubStatsRepository> { DemoClubStatsRepository(EaClubStatsRepository()) }
+        single<PlayerMatchHistoryRepository> {
+            FallbackPlayerMatchHistoryRepository(
+                archiveRepository = FirestorePlayerMatchHistoryRepository(),
+                clubStatsRepository = get<DomainClubStatsRepositoryContract>(),
+            )
+        }
         single { RecentClubsRepository(settings = get()) }
         single { TeamRegistrationRepository() }
         single<DomainClubStatsRepositoryContract> {
@@ -142,6 +152,7 @@ val appModule: Module =
         factory { DomainSubmitAppFeedbackUseCase(get()) }
         factory { DomainLoadClubStatsUseCase(get()) }
         factory { DomainLoadClubRecentResultsUseCase(get()) }
+        factory { DomainLoadRecentPlayerMatchStatsUseCase(get()) }
         factory { DomainLoadClubPlayerNamesUseCase(get()) }
         factory { DomainLoadClubPlayerStatsUseCase(get()) }
         factory { DomainSearchClubsUseCase(get()) }
@@ -216,6 +227,7 @@ val appModule: Module =
                 loadPlayerRatingsUseCase = get<DomainLoadPlayerRatingsUseCase>(),
                 clubStatsRepository = get(),
                 restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
+                loadRecentPlayerMatchStatsUseCase = get<DomainLoadRecentPlayerMatchStatsUseCase>(),
             )
         }
         factory { params ->
@@ -223,6 +235,7 @@ val appModule: Module =
                 playerName = params.get(),
                 loadPlayerRatingsUseCase = get<DomainLoadPlayerRatingsUseCase>(),
                 loadPlayerPotdTitlesCountUseCase = get<DomainLoadPlayerPotdTitlesCountUseCase>(),
+                loadRecentPlayerMatchStatsUseCase = get<DomainLoadRecentPlayerMatchStatsUseCase>(),
             )
         }
         factory {

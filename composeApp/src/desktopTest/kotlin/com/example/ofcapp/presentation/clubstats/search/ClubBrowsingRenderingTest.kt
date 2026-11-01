@@ -64,6 +64,7 @@ class ClubBrowsingRenderingTest {
             override suspend fun loadRecentResults(
                 club: ClubDefinition,
                 matchType: ProClubMatchType,
+                maxResults: Int,
             ) = Result.success(stats.recentResults)
             override suspend fun loadPlayerNames(): Result<List<String>> = error("Not used while browsing")
             override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = error("Not used while browsing")

@@ -45,12 +45,15 @@ interface ClubStatsRepository {
 
     suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary>
 
-    suspend fun loadRecentResults(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<List<ClubMatchResult>> =
-        loadRecentResults(ActiveClub.current, matchType)
+    suspend fun loadRecentResults(
+        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+        maxResults: Int = 5,
+    ): Result<List<ClubMatchResult>> = loadRecentResults(ActiveClub.current, matchType, maxResults)
 
     suspend fun loadRecentResults(
         club: ClubDefinition,
         matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+        maxResults: Int = 5,
     ): Result<List<ClubMatchResult>>
 
     suspend fun loadPlayerNames(): Result<List<String>>
@@ -241,7 +244,9 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
     override suspend fun loadRecentResults(
         club: ClubDefinition,
         matchType: ProClubMatchType,
+        maxResults: Int,
     ): Result<List<ClubMatchResult>> = runCatching {
+        require(maxResults > 0) { "Die Anzahl der Spiele muss groesser als 0 sein." }
         val response =
             httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
                 url {
@@ -259,7 +264,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         ClubStatsParser.parseRecentResults(
             rawJson = response.bodyAsText(),
             clubId = club.eaClubId,
-            maxResults = 5,
+            maxResults = maxResults,
         )
     }.onFailure { if (it is CancellationException) throw it }
 

@@ -5,8 +5,10 @@ import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
 import com.example.ofcapp.domain.model.config.DomainClubDefinition
 import com.example.ofcapp.domain.repository.ClubStatsRepository
+import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
 
 class LoadClubStatsUseCase(private val repository: ClubStatsRepository) {
     suspend operator fun invoke(): Result<ClubStats> = repository.loadStats()
@@ -39,4 +41,8 @@ class LoadClubPlayerNamesUseCase(private val repository: ClubStatsRepository) {
 
 class LoadClubPlayerStatsUseCase(private val repository: ClubStatsRepository) {
     suspend operator fun invoke(playerName: String): Result<ClubPlayerStats> = repository.loadPlayerStats(playerName)
+}
+
+class LoadRecentPlayerMatchStatsUseCase(private val repository: PlayerMatchHistoryRepository) {
+    suspend operator fun invoke(playerName: String): RecentPlayerMatchStatsResult = repository.loadRecentMatches(playerName)
 }

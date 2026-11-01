@@ -4,11 +4,14 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
 import com.example.ofcapp.firebase.RatingOutlierPolicy
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -21,8 +24,10 @@ class HomeViewModel(
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
     private val clubStatsRepository: ClubStatsRepository,
     private val restoreSessionUseCase: RestoreSessionUseCase,
+    private val loadRecentPlayerMatchStatsUseCase: LoadRecentPlayerMatchStatsUseCase,
     initialState: HomeViewState = HomeViewState.empty(playerName),
 ) : BaseViewModel<HomeViewState, HomeScreenEvent>(initialState = initialState) {
+    private var loadJob: Job? = null
 
     init {
         loadHomeData()
@@ -30,30 +35,37 @@ class HomeViewModel(
 
     override fun onEvent(event: HomeScreenEvent) {
         when (event) {
-            HomeScreenEvent.Refresh -> loadHomeData()
+            HomeScreenEvent.Refresh -> loadHomeData(isRefresh = true)
             HomeScreenEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
+            is HomeScreenEvent.SelectMatchStatMetric -> updateState {
+                copy(recentMatchStats = recentMatchStats.selectMetric(event.metric))
+            }
         }
     }
 
-    private fun loadHomeData() {
+    private fun loadHomeData(isRefresh: Boolean = false) {
+        if (loadJob?.isActive == true) return
         updateState {
             copy(
                 isLoading = true,
+                isRefreshing = isRefresh,
                 errorMessage = null,
             )
         }
 
-        viewModelScope.launch {
+        loadJob = viewModelScope.launch {
             val ratingsDeferred = async { loadPlayerRatingsUseCase(playerName) }
             val statsDeferred = async { clubStatsRepository.loadPlayerStats(playerName) }
             val sessionDeferred = async { restoreSessionUseCase() }
+            val recentMatchesDeferred = async { loadRecentPlayerMatchStatsUseCase(playerName) }
 
             val ratingsResult = ratingsDeferred.await()
             val statsResult = statsDeferred.await()
             val sessionResult = sessionDeferred.await()
+            val recentMatchesResult = recentMatchesDeferred.await()
             val session = sessionResult.getOrNull()
 
-            val chartEntries = ratingsResult.getOrNull()?.toChartEntries()?.take(5).orEmpty()
+            val chartEntries = ratingsResult.getOrNull()?.toChartEntries()?.take(5)
             val playerStats = statsResult.getOrNull()?.let {
                 HomePlayerStatsUi(
                     goals = it.goals,
@@ -66,15 +78,25 @@ class HomeViewModel(
                 ratingsResult.exceptionOrNull()?.message,
                 statsResult.exceptionOrNull()?.message,
                 sessionResult.exceptionOrNull()?.message,
+                recentMatchesResult.errors.firstOrNull().takeIf { isRefresh },
             ).firstOrNull()
 
             updateState {
                 copy(
                     playerName = session?.playerName.orEmpty().ifBlank { playerName },
-                    isHostUser = session?.isHost == true,
-                    playerStats = playerStats,
-                    chartEntries = chartEntries,
+                    isHostUser = if (sessionResult.isSuccess) session?.isHost == true else isHostUser,
+                    playerStats = playerStats ?: this.playerStats,
+                    chartEntries = chartEntries ?: this.chartEntries,
+                    recentMatchStats = RecentMatchStatsChartState.fromResult(
+                        if (recentMatchesResult.matches.isEmpty() && recentMatchesResult.errors.isNotEmpty()) {
+                            recentMatchesResult.copy(matches = recentMatchStats.matches)
+                        } else {
+                            recentMatchesResult
+                        },
+                        recentMatchStats.selectedMetric,
+                    ),
                     isLoading = false,
+                    isRefreshing = false,
                     errorMessage = combinedErrorMessage,
                 )
             }

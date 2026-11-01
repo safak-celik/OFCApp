@@ -299,6 +299,7 @@
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_goals">Goller</string>
+    <string name="recent_match_stats_chart_title">Şu anki formun</string>
     <string name="player_detail_assists">Asistler</string>
     <string name="player_detail_pass_success_rate">Pas oranı</string>
     <string name="player_ratings_overview">Genel Bakış</string>

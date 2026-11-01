@@ -3,9 +3,11 @@ package com.example.ofcapp.presentation.summary.details
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
 import com.example.ofcapp.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase
 import com.example.ofcapp.firebase.RatingOutlierPolicy
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone
@@ -18,6 +20,7 @@ class PlayerRatingsDetailViewModel(
     private val playerName: String,
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
     private val loadPlayerPotdTitlesCountUseCase: LoadPlayerPotdTitlesCountUseCase,
+    private val loadRecentPlayerMatchStatsUseCase: LoadRecentPlayerMatchStatsUseCase,
     initialState: PlayerRatingsDetailViewState = PlayerRatingsDetailViewState.empty(playerName),
 ) : BaseViewModel<PlayerRatingsDetailViewState, PlayerRatingsDetailScreenEvent>(
     initialState = initialState,
@@ -33,6 +36,9 @@ class PlayerRatingsDetailViewModel(
     override fun onEvent(event: PlayerRatingsDetailScreenEvent) {
         when (event) {
             PlayerRatingsDetailScreenEvent.RefreshRatingsScreen -> loadPlayerRatings()
+            is PlayerRatingsDetailScreenEvent.SelectMatchStatMetric -> updateState {
+                copy(recentMatchStats = recentMatchStats.selectMetric(event.metric))
+            }
             PlayerRatingsDetailScreenEvent.ConsumeErrorMessage -> {
                 updateState { copy(errorMessage = null) }
             }
@@ -58,12 +64,16 @@ class PlayerRatingsDetailViewModel(
         }
 
         viewModelScope.launch {
-            // Beide Use Cases PARALLEL ausführen statt sequenziell
             val ratingsDeferred = async { loadPlayerRatingsUseCase(playerName) }
             val potdDeferred = async { loadPlayerPotdTitlesCountUseCase(playerName) }
+            val recentMatchesDeferred = async { loadRecentPlayerMatchStatsUseCase(playerName) }
 
             val result = ratingsDeferred.await()
             val potdTitlesResult = potdDeferred.await()
+            val recentMatchesResult = recentMatchesDeferred.await()
+            updateState {
+                copy(recentMatchStats = RecentMatchStatsChartState.fromResult(recentMatchesResult, recentMatchStats.selectedMetric))
+            }
             result
                 .onSuccess { entries ->
                     val expandedMonthKeys =

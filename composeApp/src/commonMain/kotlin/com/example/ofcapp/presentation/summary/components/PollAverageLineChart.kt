@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -55,12 +56,30 @@ private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20, 30, 50, 100)
 @Composable
 fun PollAverageLineChart(
     titleAndSelectorsAreVisible: Boolean = true,
-    entries: List<PlayerRatingEntryUi>,
+    entries: List<PlayerRatingEntryUi> = emptyList(),
+    values: List<Double>? = null,
+    axisMinimum: Double = 0.0,
+    axisMaximum: Double = 10.0,
+    yAxisLabels: List<String> = listOf("10", "8", "6", "4", "2", "0"),
+    yAxisValues: List<Double>? = null,
+    showXAxisLabels: Boolean = true,
+    showPointMarkers: Boolean = false,
+    emphasizeZeroLine: Boolean = false,
+    fillToZeroLine: Boolean = false,
+    emptyMessage: String? = stringResource(Res.string.player_ratings_no_poll_values),
 ) {
     val chartPlotBackgroundColor = cardContainerColor()
     val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val chartLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val allAvailablePoints = remember(entries) { buildPollAveragePoints(entries) }
+    val yAxisFractions = remember(yAxisLabels, yAxisValues, axisMinimum, axisMaximum) {
+        require(yAxisValues == null || yAxisValues.size == yAxisLabels.size)
+        yAxisValues?.map { ((axisMaximum - it) / (axisMaximum - axisMinimum)).toFloat() }
+            ?: yAxisLabels.indices.map { it.toFloat() / (yAxisLabels.size - 1).coerceAtLeast(1) }
+    }
+    val allAvailablePoints = remember(entries, values) {
+        values?.map { PollAveragePointUi(label = "", average = it, validCount = 0, totalCount = 0) }
+            ?: buildPollAveragePoints(entries)
+    }
     var selectedPointLimit by remember(allAvailablePoints) { mutableStateOf<Int?>(null) }
     val visibleFilterOptions =
         remember(allAvailablePoints) {
@@ -75,7 +94,7 @@ fun PollAverageLineChart(
                 selectedLimit = selectedPointLimit,
             )
         }
-    val revealProgress = remember(points) { Animatable(0f) }
+    val revealProgress = remember(points, axisMinimum, axisMaximum) { Animatable(0f) }
     LaunchedEffect(revealProgress) {
         revealProgress.animateTo(
             targetValue = 1f,
@@ -93,18 +112,19 @@ fun PollAverageLineChart(
                 }
             }
         }
-    val yAxisLabels = listOf("10", "8", "6", "4", "2", "0")
     val chartContainerHeight = 220.dp
     val chartLeftPadding = 44.dp
     val chartTopPadding = DimensionsImplementation.spacing.spacingS
     val chartBottomPadding = DimensionsImplementation.spacing.spacingL
 
     if (points.isEmpty()) {
-        Text(
-            text = stringResource(Res.string.player_ratings_no_poll_values),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        emptyMessage?.let { message ->
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         return
     }
 
@@ -151,13 +171,17 @@ fun PollAverageLineChart(
                                 val bottomPadding = chartBottomPadding.toPx()
                                 val chartWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
                                 val chartHeight = (size.height - topPadding - bottomPadding).coerceAtLeast(1f)
-                                val maxY = 10f
+                                val minY = axisMinimum.toFloat()
+                                val maxY = axisMaximum.toFloat()
                                 val gridStrokeWidth = 1.dp.toPx()
                                 val lineStrokeWidth = 3.dp.toPx()
+                                val markerRadius = 4.dp.toPx()
+                                val markerOutlineRadius = markerRadius + 1.dp.toPx()
+                                val markerColor = primaryColor
 
                                 fun yToPx(value: Double): Float {
-                                    val clamped = value.toFloat().coerceIn(0f, maxY)
-                                    val normalized = clamped / maxY
+                                    val clamped = value.toFloat().coerceIn(minY, maxY)
+                                    val normalized = (clamped - minY) / (maxY - minY)
                                     return topPadding + (1f - normalized) * chartHeight
                                 }
 
@@ -173,8 +197,8 @@ fun PollAverageLineChart(
                                     }
 
                                 val gridLines =
-                                    List(6) { step ->
-                                        val y = topPadding + chartHeight * (step / 5f)
+                                    yAxisFractions.map { fraction ->
+                                        val y = topPadding + chartHeight * fraction
                                         Offset(leftPadding, y) to Offset(size.width - rightPadding, y)
                                     }
 
@@ -191,12 +215,20 @@ fun PollAverageLineChart(
                                             buildList {
                                                 add(p1)
                                                 for (t in 1..20) {
-                                                    add(catmullRom(p0, p1, p2, p3, t / 20f))
+                                                    val point = catmullRom(p0, p1, p2, p3, t / 20f)
+                                                    add(
+                                                        if (showPointMarkers) {
+                                                            Offset(point.x, point.y.coerceIn(topPadding, topPadding + chartHeight))
+                                                        } else {
+                                                            point
+                                                        },
+                                                    )
                                                 }
                                             }
                                         }
                                     }
 
+                                val fillBaseline = if (fillToZeroLine) yToPx(0.0) else size.height - bottomPadding
                                 val fillPath =
                                     if (pointOffsets.size < 2) {
                                         null
@@ -206,8 +238,8 @@ fun PollAverageLineChart(
                                             segmentCurves.forEach { segment ->
                                                 segment.drop(1).forEach { point -> lineTo(point.x, point.y) }
                                             }
-                                            lineTo(pointOffsets.last().x, size.height - bottomPadding)
-                                            lineTo(pointOffsets.first().x, size.height - bottomPadding)
+                                            lineTo(pointOffsets.last().x, fillBaseline)
+                                            lineTo(pointOffsets.first().x, fillBaseline)
                                             close()
                                         }
                                     }
@@ -216,7 +248,7 @@ fun PollAverageLineChart(
                                     Brush.verticalGradient(
                                         colors = listOf(AppColors.PrimaryColor.copy(alpha = 0.20f), Color.Transparent),
                                         startY = topPadding,
-                                        endY = size.height - bottomPadding,
+                                        endY = fillBaseline,
                                     )
 
                                 onDrawBehind {
@@ -228,15 +260,30 @@ fun PollAverageLineChart(
                                             strokeWidth = gridStrokeWidth,
                                         )
                                     }
+                                    if (emphasizeZeroLine && minY <= 0f && maxY >= 0f) {
+                                        val zeroY = yToPx(0.0)
+                                        drawLine(
+                                            color = chartGridColor,
+                                            start = Offset(leftPadding, zeroY),
+                                            end = Offset(size.width - rightPadding, zeroY),
+                                            strokeWidth = 3.dp.toPx(),
+                                        )
+                                    }
 
                                     clipRect(
                                         right = size.width * revealProgress.value,
                                     ) {
                                         fillPath?.let { path ->
-                                            drawPath(path = path, brush = fillBrush)
+                                            if (fillToZeroLine) {
+                                                clipRect(bottom = fillBaseline) {
+                                                    drawPath(path = path, brush = fillBrush)
+                                                }
+                                            } else {
+                                                drawPath(path = path, brush = fillBrush)
+                                            }
                                         }
 
-                                        if (pointOffsets.size == 1) {
+                                        if (pointOffsets.size == 1 && !showPointMarkers) {
                                             val point = pointOffsets.first()
                                             val pointRadius = 4.dp.toPx()
                                             drawCircle(
@@ -257,92 +304,139 @@ fun PollAverageLineChart(
                                                 )
                                             }
                                         }
+                                        if (showPointMarkers) {
+                                            pointOffsets.forEach { point ->
+                                                drawCircle(
+                                                    color = chartPlotBackgroundColor,
+                                                    radius = markerOutlineRadius,
+                                                    center = point,
+                                                )
+                                                drawCircle(
+                                                    color = markerColor,
+                                                    radius = markerRadius,
+                                                    center = point,
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             },
                     ) {}
 
-                    Column(
-                        modifier =
-                        Modifier
-                            .align(Alignment.CenterStart)
-                            .fillMaxHeight()
-                            .padding(
-                                top = chartTopPadding,
-                                bottom = chartBottomPadding,
-                                start = DimensionsImplementation.spacing.spacingS,
-                            ),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        yAxisLabels.forEach { label ->
-                            Text(
-                                text = label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = chartLabelColor,
-                            )
+                    if (showPointMarkers) {
+                        BoxWithConstraints(
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .fillMaxHeight()
+                                .padding(
+                                    top = chartTopPadding,
+                                    bottom = chartBottomPadding,
+                                    start = DimensionsImplementation.spacing.spacingS,
+                                ),
+                        ) {
+                            yAxisLabels.forEachIndexed { index, label ->
+                                if (label.isNotEmpty()) {
+                                    Box(
+                                        modifier = Modifier
+                                            .offset(y = maxHeight * yAxisFractions[index] - 10.dp)
+                                            .height(20.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = chartLabelColor,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Column(
+                            modifier =
+                            Modifier
+                                .align(Alignment.CenterStart)
+                                .fillMaxHeight()
+                                .padding(
+                                    top = chartTopPadding,
+                                    bottom = chartBottomPadding,
+                                    start = DimensionsImplementation.spacing.spacingS,
+                                ),
+                            verticalArrangement = Arrangement.SpaceBetween,
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            yAxisLabels.forEach { label ->
+                                Text(
+                                    text = label.ifEmpty { " " },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = chartLabelColor,
+                                )
+                            }
                         }
                     }
                 }
 
-                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    val availableWidthDp =
-                        (maxWidth - chartLeftPadding - DimensionsImplementation.spacing.spacingS)
-                            .value
-                            .coerceAtLeast(0f)
-                    val xAxisLabels =
-                        remember(points, availableWidthDp) {
-                            buildXAxisLabels(
-                                points = points,
-                                availableWidthDp = availableWidthDp,
-                            )
-                        }
-
-                    if (xAxisLabels.isNotEmpty()) {
-                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacing3XS))
-                        if (xAxisLabels.size == 1) {
-                            Box(
-                                modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .background(chartPlotBackgroundColor)
-                                    .padding(
-                                        bottom = DimensionsImplementation.spacing.spacingXXS,
-                                        start = chartLeftPadding,
-                                        end = DimensionsImplementation.spacing.spacingS,
-                                    ),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = xAxisLabels.first(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = chartLabelColor,
+                if (showXAxisLabels) {
+                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                        val availableWidthDp =
+                            (maxWidth - chartLeftPadding - DimensionsImplementation.spacing.spacingS)
+                                .value
+                                .coerceAtLeast(0f)
+                        val xAxisLabels =
+                            remember(points, availableWidthDp) {
+                                buildXAxisLabels(
+                                    points = points,
+                                    availableWidthDp = availableWidthDp,
                                 )
                             }
-                        } else {
-                            Row(
-                                modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .background(MaterialTheme.colorScheme.surface)
-                                    .padding(
-                                        bottom = DimensionsImplementation.spacing.spacingXXS,
-                                        start = chartLeftPadding,
-                                        end = DimensionsImplementation.spacing.spacingS,
-                                    ),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                xAxisLabels.forEach { label ->
+
+                        if (xAxisLabels.isNotEmpty()) {
+                            Spacer(Modifier.height(DimensionsImplementation.spacing.spacing3XS))
+                            if (xAxisLabels.size == 1) {
+                                Box(
+                                    modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .background(chartPlotBackgroundColor)
+                                        .padding(
+                                            bottom = DimensionsImplementation.spacing.spacingXXS,
+                                            start = chartLeftPadding,
+                                            end = DimensionsImplementation.spacing.spacingS,
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
                                     Text(
-                                        text = label,
+                                        text = xAxisLabels.first(),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = chartLabelColor,
-                                        maxLines = 1,
                                     )
                                 }
+                            } else {
+                                Row(
+                                    modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.surface)
+                                        .padding(
+                                            bottom = DimensionsImplementation.spacing.spacingXXS,
+                                            start = chartLeftPadding,
+                                            end = DimensionsImplementation.spacing.spacingS,
+                                        ),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    xAxisLabels.forEach { label ->
+                                        Text(
+                                            text = label,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = chartLabelColor,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
                             }
+                            Spacer(Modifier.height(DimensionsImplementation.spacing.spacing3XS))
                         }
-                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacing3XS))
                     }
                 }
             }

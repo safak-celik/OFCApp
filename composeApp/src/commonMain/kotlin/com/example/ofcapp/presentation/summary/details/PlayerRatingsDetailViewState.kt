@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.summary.details
 
 import com.example.ofcapp.base.BaseViewState
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
 
 enum class PlayerTrendDirection {
     UP,
@@ -64,6 +65,7 @@ data class PlayerRatingsDetailViewState(
     val isLoading: Boolean,
     val errorMessage: String?,
     val showInfoInvalidBottomSheet: Boolean,
+    val recentMatchStats: RecentMatchStatsChartState = RecentMatchStatsChartState(),
 ) : BaseViewState {
     companion object {
         fun empty(playerName: String = ""): PlayerRatingsDetailViewState = PlayerRatingsDetailViewState(
