@@ -93,11 +93,12 @@ class ClubBrowsingRenderingTest {
                                                         summaries = mapOf(
                                                             (club.platform.lowercase() to club.eaClubId) to
                                                                 Result.success(
-                                                                    ClubSearchSummary(
+                                                                    ClubSearchSummaryUi(
                                                                         currentDivision =
                                                                         stats.currentDivision.takeIf { screen != "only-best" },
                                                                         bestDivision = stats.bestDivision.takeIf { screen != "only-current" },
                                                                         winRatePercent = 60,
+                                                                        lastActivity = ClubLastActivity.Hours(2),
                                                                     ),
                                                                 ),
                                                         ),

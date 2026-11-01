@@ -19,13 +19,16 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlin.time.Instant
 
 data class ClubSearchSummary(
     val currentDivision: ClubDivision?,
     val bestDivision: ClubDivision?,
     val winRatePercent: Int?,
     val errors: List<String> = emptyList(),
+    val lastActivityAt: Instant? = null,
 )
 
 interface ClubStatsRepository {
@@ -158,16 +161,28 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             val best = async {
                 loadDivision(club, ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT, "höchste Liga", ClubStatsParser::parseBestDivision)
             }
+            val matches = ProClubMatchType.entries.map { matchType ->
+                async { loadRecentResults(club, matchType) }
+            }.awaitAll()
             val overallResult = overall.await()
             val currentResult = current.await()
             val bestResult = best.await()
-            val results = listOf(overallResult, currentResult, bestResult)
-            val errors = results.mapNotNull { it.exceptionOrNull()?.let { error -> error.message ?: error.toString() } }
-            if (errors.size == results.size) throw IllegalStateException(errors.joinToString("\n"))
+            val errors =
+                (
+                    listOf(overallResult.exceptionOrNull(), currentResult.exceptionOrNull(), bestResult.exceptionOrNull()) +
+                        matches.map { it.exceptionOrNull() }
+                    )
+                    .filterNotNull()
+                    .map { error -> error.message ?: error.toString() }
+            if (errors.size == 3 + matches.size) throw IllegalStateException(errors.joinToString("\n"))
             ClubSearchSummary(
                 currentDivision = currentResult.getOrNull(),
                 bestDivision = bestResult.getOrNull(),
                 winRatePercent = overallResult.getOrNull()?.winRatePercent(),
+                lastActivityAt = matches
+                    .asSequence()
+                    .mapNotNull { it.getOrNull()?.mapNotNull(ClubMatchResult::playedAt)?.maxOrNull() }
+                    .maxOrNull(),
                 errors = errors,
             )
         }

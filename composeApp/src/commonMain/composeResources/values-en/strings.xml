@@ -203,6 +203,20 @@
     <string name="club_search_new_query">New search</string>
     <string name="club_search_recent_title">Recently viewed</string>
     <string name="club_search_stats_error">Failed to load statistics: %1$s</string>
+    <string name="club_search_last_activity_yesterday">Last activity yesterday</string>
+    <string name="club_search_last_activity_unavailable">Last activity unavailable</string>
+    <plurals name="club_search_last_activity_minutes">
+        <item quantity="one">Last activity %1$d minute ago</item>
+        <item quantity="other">Last activity %1$d minutes ago</item>
+    </plurals>
+    <plurals name="club_search_last_activity_hours">
+        <item quantity="one">Last activity %1$d hour ago</item>
+        <item quantity="other">Last activity %1$d hours ago</item>
+    </plurals>
+    <plurals name="club_search_last_activity_days">
+        <item quantity="one">Last activity %1$d day ago</item>
+        <item quantity="other">Last activity %1$d days ago</item>
+    </plurals>
     <string name="club_search_recent_clear">Clear history</string>
     <string name="club_search_favorites_title">Favorites</string>
     <string name="club_search_favorite_add">Add to favorites</string>

@@ -64,7 +64,6 @@ import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.winRatePercent
@@ -94,6 +93,11 @@ import ofcapp.composeapp.generated.resources.club_search_history_error
 import ofcapp.composeapp.generated.resources.club_search_history_error_desc
 import ofcapp.composeapp.generated.resources.club_search_intro_desc
 import ofcapp.composeapp.generated.resources.club_search_intro_title
+import ofcapp.composeapp.generated.resources.club_search_last_activity_days
+import ofcapp.composeapp.generated.resources.club_search_last_activity_hours
+import ofcapp.composeapp.generated.resources.club_search_last_activity_minutes
+import ofcapp.composeapp.generated.resources.club_search_last_activity_unavailable
+import ofcapp.composeapp.generated.resources.club_search_last_activity_yesterday
 import ofcapp.composeapp.generated.resources.club_search_loading
 import ofcapp.composeapp.generated.resources.club_search_new_query
 import ofcapp.composeapp.generated.resources.club_search_recent_clear
@@ -107,6 +111,7 @@ import ofcapp.composeapp.generated.resources.club_stats_stat_win_rate
 import ofcapp.composeapp.generated.resources.common_clear_text
 import ofcapp.composeapp.generated.resources.common_retry
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -361,7 +366,7 @@ private fun ClubSearchResultCard(
     isFavorite: Boolean,
     canAddFavorite: Boolean,
     onFavoriteToggle: () -> Unit,
-    summaryResult: Result<ClubSearchSummary>?,
+    summaryResult: Result<ClubSearchSummaryUi>?,
     onSummaryLoad: (Boolean) -> Unit,
     onClick: () -> Unit,
 ) {
@@ -430,6 +435,32 @@ private fun ClubSearchResultCard(
                         modifier = Modifier.weight(1f),
                     )
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, bottom = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        Icons.Outlined.History,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = when (val activity = summary.lastActivity) {
+                            is ClubLastActivity.Minutes ->
+                                pluralStringResource(Res.plurals.club_search_last_activity_minutes, activity.count, activity.count)
+                            is ClubLastActivity.Hours ->
+                                pluralStringResource(Res.plurals.club_search_last_activity_hours, activity.count, activity.count)
+                            ClubLastActivity.Yesterday -> stringResource(Res.string.club_search_last_activity_yesterday)
+                            is ClubLastActivity.Days ->
+                                pluralStringResource(Res.plurals.club_search_last_activity_days, activity.count, activity.count)
+                            null -> stringResource(Res.string.club_search_last_activity_unavailable)
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             } else if (summaryResult == null) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
             }
@@ -494,17 +525,18 @@ private fun ClubSearchResultsPreview() {
                 clubs = clubs,
                 summaries = mapOf(
                     (clubs[0].platform to clubs[0].eaClubId) to Result.success(
-                        ClubSearchSummary(
-                            ClubStatsPreviewData.stats.currentDivision,
-                            ClubStatsPreviewData.stats.bestDivision,
-                            ClubStatsPreviewData.stats.winRatePercent(),
+                        ClubSearchSummaryUi(
+                            currentDivision = ClubStatsPreviewData.stats.currentDivision,
+                            bestDivision = ClubStatsPreviewData.stats.bestDivision,
+                            winRatePercent = ClubStatsPreviewData.stats.winRatePercent(),
+                            lastActivity = ClubLastActivity.Minutes(35),
                         ),
                     ),
                     (clubs[1].platform to clubs[1].eaClubId) to Result.success(
-                        ClubSearchSummary(ClubDivision.DIVISION_3, null, 42),
+                        ClubSearchSummaryUi(ClubDivision.DIVISION_3, null, 42, lastActivity = ClubLastActivity.Hours(3)),
                     ),
                     (clubs[2].platform to clubs[2].eaClubId) to Result.success(
-                        ClubSearchSummary(null, ClubDivision.DIVISION_2, 55),
+                        ClubSearchSummaryUi(null, ClubDivision.DIVISION_2, 55, lastActivity = ClubLastActivity.Yesterday),
                     ),
                 ),
             ),
@@ -548,10 +580,11 @@ private fun ClubSearchResultCardPreview() {
             canAddFavorite = true,
             onFavoriteToggle = {},
             summaryResult = Result.success(
-                ClubSearchSummary(
-                    ClubStatsPreviewData.stats.currentDivision,
-                    ClubStatsPreviewData.stats.bestDivision,
-                    ClubStatsPreviewData.stats.winRatePercent(),
+                ClubSearchSummaryUi(
+                    currentDivision = ClubStatsPreviewData.stats.currentDivision,
+                    bestDivision = ClubStatsPreviewData.stats.bestDivision,
+                    winRatePercent = ClubStatsPreviewData.stats.winRatePercent(),
+                    lastActivity = ClubLastActivity.Hours(2),
                 ),
             ),
             onSummaryLoad = {},

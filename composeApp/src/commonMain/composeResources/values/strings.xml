@@ -213,6 +213,20 @@
     <string name="club_search_new_query">Neue Suche</string>
     <string name="club_search_recent_title">Zuletzt angesehen</string>
     <string name="club_search_stats_error">Statistik-Abruf fehlgeschlagen: %1$s</string>
+    <string name="club_search_last_activity_yesterday">Letzte Aktivität Gestern</string>
+    <string name="club_search_last_activity_unavailable">Letzte Aktivität nicht verfügbar</string>
+    <plurals name="club_search_last_activity_minutes">
+        <item quantity="one">Letzte Aktivität vor %1$d Minute</item>
+        <item quantity="other">Letzte Aktivität vor %1$d Minuten</item>
+    </plurals>
+    <plurals name="club_search_last_activity_hours">
+        <item quantity="one">Letzte Aktivität vor %1$d Stunde</item>
+        <item quantity="other">Letzte Aktivität vor %1$d Stunden</item>
+    </plurals>
+    <plurals name="club_search_last_activity_days">
+        <item quantity="one">Letzte Aktivität vor %1$d Tag</item>
+        <item quantity="other">Letzte Aktivität vor %1$d Tagen</item>
+    </plurals>
     <string name="club_search_recent_clear">Verlauf löschen</string>
     <string name="club_search_favorites_title">Favoriten</string>
     <string name="club_search_favorite_add">Zu Favoriten hinzufügen</string>

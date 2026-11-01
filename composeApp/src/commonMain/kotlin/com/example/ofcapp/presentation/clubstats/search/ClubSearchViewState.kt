@@ -2,7 +2,7 @@ package com.example.ofcapp.presentation.clubstats.search
 
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
+import com.example.ofcapp.domain.model.clubstats.ClubDivision
 
 data class ClubSearchViewState(
     val query: String = "",
@@ -13,6 +13,14 @@ data class ClubSearchViewState(
     val favoriteClubs: List<ClubDefinition> = emptyList(),
     val historyError: Throwable? = null,
     val favoritesError: Throwable? = null,
-    val summaries: Map<Pair<String, String>, Result<ClubSearchSummary>> = emptyMap(),
+    val summaries: Map<Pair<String, String>, Result<ClubSearchSummaryUi>> = emptyMap(),
     val loadingSummaryKeys: Set<Pair<String, String>> = emptySet(),
 ) : BaseViewState
+
+data class ClubSearchSummaryUi(
+    val currentDivision: ClubDivision?,
+    val bestDivision: ClubDivision?,
+    val winRatePercent: Int?,
+    val errors: List<String> = emptyList(),
+    val lastActivity: ClubLastActivity? = null,
+)

@@ -203,6 +203,20 @@
     <string name="club_search_new_query">Yeni arama</string>
     <string name="club_search_recent_title">Son görüntülenenler</string>
     <string name="club_search_stats_error">İstatistikler yüklenemedi: %1$s</string>
+    <string name="club_search_last_activity_yesterday">Son aktivite dün</string>
+    <string name="club_search_last_activity_unavailable">Son aktivite mevcut değil</string>
+    <plurals name="club_search_last_activity_minutes">
+        <item quantity="one">Son aktivite %1$d dakika önce</item>
+        <item quantity="other">Son aktivite %1$d dakika önce</item>
+    </plurals>
+    <plurals name="club_search_last_activity_hours">
+        <item quantity="one">Son aktivite %1$d saat önce</item>
+        <item quantity="other">Son aktivite %1$d saat önce</item>
+    </plurals>
+    <plurals name="club_search_last_activity_days">
+        <item quantity="one">Son aktivite %1$d gün önce</item>
+        <item quantity="other">Son aktivite %1$d gün önce</item>
+    </plurals>
     <string name="club_search_recent_clear">Geçmişi temizle</string>
     <string name="club_search_favorites_title">Favoriler</string>
     <string name="club_search_favorite_add">Favorilere ekle</string>

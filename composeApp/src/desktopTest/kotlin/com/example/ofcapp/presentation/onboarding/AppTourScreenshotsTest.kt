@@ -4,11 +4,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Density
-import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
 import com.example.ofcapp.domain.model.clubstats.winRatePercent
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.domain.model.potd.PotdWinner
@@ -16,7 +14,9 @@ import com.example.ofcapp.domain.model.user.User
 import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewState
 import com.example.ofcapp.presentation.clubstats.ProClubStatsScreenContent
+import com.example.ofcapp.presentation.clubstats.search.ClubLastActivity
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchScreenContent
+import com.example.ofcapp.presentation.clubstats.search.ClubSearchSummaryUi
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewState
 import com.example.ofcapp.presentation.lineup.LineupScreen
 import com.example.ofcapp.presentation.lineup.previewLineupState
@@ -39,7 +39,6 @@ import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@OptIn(ExperimentalComposeUiApi::class)
 class AppTourScreenshotsTest {
     @Test
     fun currentScreensRenderForTheTour() {
@@ -120,10 +119,11 @@ class AppTourScreenshotsTest {
                         summaries = ClubStatsPreviewData.clubs.associate { club ->
                             (club.platform.lowercase() to club.eaClubId) to
                                 Result.success(
-                                    ClubSearchSummary(
-                                        ClubStatsPreviewData.stats.currentDivision,
-                                        ClubStatsPreviewData.stats.bestDivision,
-                                        ClubStatsPreviewData.stats.winRatePercent(),
+                                    ClubSearchSummaryUi(
+                                        currentDivision = ClubStatsPreviewData.stats.currentDivision,
+                                        bestDivision = ClubStatsPreviewData.stats.bestDivision,
+                                        winRatePercent = ClubStatsPreviewData.stats.winRatePercent(),
+                                        lastActivity = ClubLastActivity.Yesterday,
                                     ),
                                 )
                         },

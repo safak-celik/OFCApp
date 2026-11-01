@@ -57,7 +57,17 @@ class ClubSearchViewModel(
         updateState { copy(loadingSummaryKeys = loadingSummaryKeys + key, summaries = summaries - key) }
         summaryJobs[key] = viewModelScope.launch {
             try {
-                val result = summarySlots.withPermit { repository.loadClubSummary(club) }
+                val result =
+                    summarySlots.withPermit { repository.loadClubSummary(club) }
+                        .map { summary ->
+                            ClubSearchSummaryUi(
+                                currentDivision = summary.currentDivision,
+                                bestDivision = summary.bestDivision,
+                                winRatePercent = summary.winRatePercent,
+                                errors = summary.errors,
+                                lastActivity = summary.lastActivityAt?.let(::getClubLastActivity),
+                            )
+                        }
                 ensureActive()
                 updateState { copy(summaries = summaries + (key to result)) }
             } finally {
