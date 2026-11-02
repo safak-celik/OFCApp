@@ -88,13 +88,13 @@ internal fun SummaryScreenContent(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when {
-                    state.isLoading && state.summaryEntries.isEmpty() -> {
+                    state.isLoading -> {
                         Column(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxSize(),
                             horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
                             CircularProgressIndicator()
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                         }
                     }
 

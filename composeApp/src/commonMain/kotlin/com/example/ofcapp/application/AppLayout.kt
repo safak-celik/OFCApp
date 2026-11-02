@@ -19,8 +19,8 @@ import com.example.ofcapp.utils.preview.ScreenPreviews
 
 internal fun adaptiveScreenHorizontalPadding(maxWidth: Dp): Dp = when {
     maxWidth < 600.dp -> DimensionsImplementation.spacing.spacingS
-    maxWidth < 840.dp -> DimensionsImplementation.spacing.spacingXL
-    maxWidth < 1200.dp -> DimensionsImplementation.spacing.spacing3XL
+    maxWidth < 840.dp -> DimensionsImplementation.spacing.spacing4XL
+    maxWidth < 1200.dp -> 108.dp
     else -> 250.dp
 }
 

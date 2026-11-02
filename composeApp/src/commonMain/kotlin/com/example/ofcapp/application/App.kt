@@ -556,7 +556,7 @@ private fun MainTabs(
             },
         ) { rootPadding ->
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val useNavigationRail = maxWidth >= 840.dp
+                val useNavigationRail = maxWidth >= 840.dp && maxHeight >= 600.dp
 
                 CompositionLocalProvider(
                     LocalFloatingBottomBarInset provides if (useNavigationRail) 0.dp else FloatingBottomBarReservedSpace,
