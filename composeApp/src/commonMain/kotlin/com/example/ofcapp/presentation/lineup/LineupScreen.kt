@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -176,58 +177,60 @@ private fun LineupFieldShare(
         onDispose { captureRequest?.cancel() }
     }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
-        FootballField(
-            state = state,
-            onPositionClick = onPositionClick,
-            onReadOnlyPlayerClick = onReadOnlyPlayerClick,
-            modifier = if (graphicsLayer != null) {
-                Modifier.drawWithContent {
-                    val request = captureRequest
-                    if (request == null) {
-                        drawContent()
-                    } else {
-                        graphicsLayer.record { this@drawWithContent.drawContent() }
-                        drawLayer(graphicsLayer)
-                        request.complete(Unit)
-                    }
-                }
-            } else {
-                Modifier
-            },
-        )
-        if (graphicsLayer != null) {
-            FilledTonalButton(
-                enabled = captureRequest == null,
-                onClick = {
-                    val request = CompletableDeferred<Unit>()
-                    captureRequest = request
-                    scope.launch {
-                        try {
-                            request.await()
-                            withFrameNanos { }
-                            shareImage(graphicsLayer.toImageBitmap())
-                            shareError = null
-                        } catch (cancelled: CancellationException) {
-                            throw cancelled
-                        } catch (error: Exception) {
-                            shareError = error.message ?: shareFailedMessage
-                        } finally {
-                            captureRequest = null
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
+            FootballField(
+                state = state,
+                onPositionClick = onPositionClick,
+                onReadOnlyPlayerClick = onReadOnlyPlayerClick,
+                modifier = if (graphicsLayer != null) {
+                    Modifier.drawWithContent {
+                        val request = captureRequest
+                        if (request == null) {
+                            drawContent()
+                        } else {
+                            graphicsLayer.record { this@drawWithContent.drawContent() }
+                            drawLayer(graphicsLayer)
+                            request.complete(Unit)
                         }
                     }
+                } else {
+                    Modifier
                 },
-                colors = ButtonDefaults.filledTonalButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.align(Alignment.TopEnd).padding(DimensionsImplementation.spacing.spacingXS)
-                    .semantics { contentDescription = shareDescription },
-            ) {
-                Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
-                Text(stringResource(Res.string.lineup_share_button))
+            )
+            if (graphicsLayer != null) {
+                FilledTonalButton(
+                    enabled = captureRequest == null,
+                    onClick = {
+                        val request = CompletableDeferred<Unit>()
+                        captureRequest = request
+                        scope.launch {
+                            try {
+                                request.await()
+                                withFrameNanos { }
+                                shareImage(graphicsLayer.toImageBitmap())
+                                shareError = null
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
+                            } catch (error: Exception) {
+                                shareError = error.message ?: shareFailedMessage
+                            } finally {
+                                captureRequest = null
+                            }
+                        }
+                    },
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.align(Alignment.TopEnd).padding(DimensionsImplementation.spacing.spacingXS)
+                        .semantics { contentDescription = shareDescription },
+                ) {
+                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
+                    Text(stringResource(Res.string.lineup_share_button))
+                }
             }
         }
     }
