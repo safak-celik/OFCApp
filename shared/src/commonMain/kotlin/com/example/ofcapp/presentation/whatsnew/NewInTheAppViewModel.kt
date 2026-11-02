@@ -24,7 +24,6 @@ import com.russhwolf.settings.Settings
  * Plattformverhalten der Settings:
  *  - Android  → SharedPreferences
  *  - iOS      → NSUserDefaults
- *  - Desktop  → Java Preferences API
  */
 class NewInTheAppViewModel(private val settings: Settings) :
     BaseViewModel<NewInTheAppViewState, NewInTheAppEvent>(
@@ -57,9 +56,6 @@ class NewInTheAppViewModel(private val settings: Settings) :
             val lastSeenVersion = settings.getString(KEY_LAST_SEEN_VERSION, defaultValue = "")
 
             // Nur anzeigen, wenn die aktuelle Version wirklich höher ist.
-            // "-" (Desktop-Fallback) wird bewusst übersprungen.
-            if (currentVersion == "-") return NewInTheAppViewState.hidden
-
             val isNewerVersion = compareVersions(currentVersion, lastSeenVersion) > 0
             if (!isNewerVersion) return NewInTheAppViewState.hidden
 

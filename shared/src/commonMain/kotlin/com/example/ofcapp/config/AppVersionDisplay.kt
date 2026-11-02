@@ -1,10 +1,9 @@
 package com.example.ofcapp.config
 
-import com.example.ofcapp.isAndroid
-import com.example.ofcapp.isIos
+import com.example.ofcapp.Platform.PlatformType
+import com.example.ofcapp.getPlatform
 
-fun getDisplayAppVersionName(): String = when {
-    isAndroid() -> ANDROID_APP_VERSION_NAME
-    isIos() -> IOS_APP_VERSION_NAME
-    else -> DESKTOP_APP_VERSION_NAME
+fun getDisplayAppVersionName(): String = when (getPlatform().type) {
+    PlatformType.ANDROID -> ANDROID_APP_VERSION_NAME
+    PlatformType.IOS -> IOS_APP_VERSION_NAME
 }

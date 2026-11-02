@@ -15,7 +15,6 @@ import com.russhwolf.settings.Settings
  * Plattformverhalten der no-arg Settings:
  *  - Android  → SharedPreferences
  *  - iOS      → NSUserDefaults
- *  - Desktop  → Java Preferences API
  */
 class AppTourViewModel(
     private val settings: Settings,

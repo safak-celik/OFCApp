@@ -7,7 +7,6 @@ interface Platform {
     enum class PlatformType {
         ANDROID,
         IOS,
-        DESKTOP,
     }
 }
 

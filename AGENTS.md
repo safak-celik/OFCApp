@@ -2,12 +2,11 @@
 
 ## Projekt-Schnellbild
 - Kotlin Multiplatform + Compose Multiplatform; Kernlogik liegt fast komplett in `shared/src/commonMain/kotlin`.
-- Gradle-Module: `:shared` (KMP library), `:androidApp` (Android app) und `:desktopApp` (Desktop app).
+- Gradle-Module: `:shared` (KMP library) und `:androidApp` (Android app).
 - Plattform-Entrypoints liegen in:
   - Android: `androidApp/src/main/kotlin/com/safakcelik/ctrapp/MainActivity.kt`
   - iOS: `shared/src/iosMain/kotlin/com/example/ofcapp/MainViewController.kt` + Swift Host-App in `iosApp/iosApp/*`.
-  - Desktop: `desktopApp/src/main/kotlin/com/safakcelik/ofcapp/main.kt`
-- DI läuft über Koin (`shared/src/commonMain/kotlin/com/example/ofcapp/di/KoinModules.kt`), Start pro Plattform genau einmal (`ClubsTeamRatingApplication.kt`, `MainViewController.kt`, Desktop-Entrypoint).
+- DI läuft über Koin (`shared/src/commonMain/kotlin/com/example/ofcapp/di/KoinModules.kt`), Start pro Plattform genau einmal (`ClubsTeamRatingApplication.kt`, `MainViewController.kt`).
 
 ## Domänen- und Datenfluss (wichtig vor Änderungen)
 - Club-Kontext ist global über `ActiveClub`/`ClubCatalog` (`config/ClubConfig.kt`); viele Repositories lesen Firestore-Pfade dynamisch via `ActiveClub.current.firestoreId`.
@@ -28,7 +27,7 @@
 
 ## Arbeitsabläufe, die hier wirklich genutzt werden
 - Android Debug-Build: `./gradlew :androidApp:assembleDebug`
-- Checks/Lint: `./gradlew :shared:check :androidApp:check :desktopApp:check`
+- Checks/Lint: `./gradlew :shared:check :androidApp:check`
 - Functions lokal prüfen: `cd functions && npm run lint`
 - Functions deployen: `cd functions && npm run deploy`
 - Migrations-Skripte (Root-Node-Projekt): `npm run check`, `npm run migrate`, `npm run cleanup`
