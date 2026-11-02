@@ -1,12 +1,13 @@
 [versions]
 # Build tools
-agp = "8.11.2"
-composeMultiplatform = "1.11.1"
+agp = "9.5.0"
+composeMultiplatform = "1.13.0-beta01"
 kotlin = "2.4.21"
 ktlint = "14.2.0"
 
 # Android SDK
 android-compileSdk = "37"
+android-compileSdkMinor = "1"
 android-minSdk = "33"
 android-targetSdk = "36"
 
@@ -15,10 +16,10 @@ androidx-activity = "1.13.0"
 androidx-appcompat = "1.8.0"
 androidx-core = "1.19.1"
 androidx-espresso = "3.7.0"
-androidx-lifecycle = "2.10.0"
+androidx-lifecycle = "2.11.0"
 
 # Compose
-compose-navigation3 = "1.1.2"
+compose-navigation3 = "1.2.0"
 material3 = "1.10.0-alpha05"
 materialIconsExtended = "1.7.3"
 backdrop = "0.0.1-alpha02"
@@ -36,7 +37,7 @@ multiplatform-settings = "1.3.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
 kotlinx-serialization = "1.12.0"
-ktor = "3.6.0"
+ktor = "3.6.1"
 
 # Firebase
 firebase-bom = "35.1.0"
@@ -106,10 +107,11 @@ multiplatform-settings-test = { module = "com.russhwolf:multiplatform-settings-t
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
-androidLibrary = { id = "com.android.library", version.ref = "agp" }
+androidKmpLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 google-services = { id = "com.google.gms.google-services", version = "4.5.0" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlinxSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint" }

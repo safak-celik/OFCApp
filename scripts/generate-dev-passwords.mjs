@@ -7,11 +7,11 @@ const PASSWORD_MODULO = 1_000_000;
 
 const playerDirectoryPath = path.resolve(
   process.cwd(),
-  "composeApp/src/commonMain/kotlin/com/example/ofcapp/auth/PlayerDirectory.kt",
+  "shared/src/commonMain/kotlin/com/example/ofcapp/auth/PlayerDirectory.kt",
 );
 const clubConfigPath = path.resolve(
   process.cwd(),
-  "composeApp/src/commonMain/kotlin/com/example/ofcapp/config/ClubConfig.kt",
+  "shared/src/commonMain/kotlin/com/example/ofcapp/config/ClubConfig.kt",
 );
 
 const additionalPlayersPath = path.resolve(process.cwd(), "local/dev-password-extra-players.json");
@@ -162,4 +162,3 @@ const snapshot = createSnapshot();
 fs.writeFileSync(outputPath, `${JSON.stringify(snapshot, null, 2)}\n`, "utf8");
 
 console.log(`Dev password snapshot written: ${outputPath}`);
-

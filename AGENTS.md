@@ -1,11 +1,13 @@
 # AGENTS.md
 
 ## Projekt-Schnellbild
-- Kotlin Multiplatform + Compose Multiplatform; Kernlogik liegt fast komplett in `composeApp/src/commonMain/kotlin`.
-- Es gibt **nur ein Gradle-Modul** (`:composeApp` in `settings.gradle.kts`), Plattform-Entrypoints liegen in:
-  - Android: `composeApp/src/androidMain/kotlin/com/safakcelik/ofcapp/MainActivity.kt`
-  - iOS: `composeApp/src/iosMain/kotlin/com/example/ofcapp/MainViewController.kt` + Swift Host-App in `iosApp/iosApp/*`.
-- DI läuft über Koin (`composeApp/src/commonMain/kotlin/com/example/ofcapp/di/KoinModules.kt`), Start pro Plattform genau einmal (`ClubsTeamRatingApplication.kt`, `MainViewController.kt`).
+- Kotlin Multiplatform + Compose Multiplatform; Kernlogik liegt fast komplett in `shared/src/commonMain/kotlin`.
+- Gradle-Module: `:shared` (KMP library), `:androidApp` (Android app) und `:desktopApp` (Desktop app).
+- Plattform-Entrypoints liegen in:
+  - Android: `androidApp/src/main/kotlin/com/safakcelik/ctrapp/MainActivity.kt`
+  - iOS: `shared/src/iosMain/kotlin/com/example/ofcapp/MainViewController.kt` + Swift Host-App in `iosApp/iosApp/*`.
+  - Desktop: `desktopApp/src/main/kotlin/com/safakcelik/ofcapp/main.kt`
+- DI läuft über Koin (`shared/src/commonMain/kotlin/com/example/ofcapp/di/KoinModules.kt`), Start pro Plattform genau einmal (`ClubsTeamRatingApplication.kt`, `MainViewController.kt`, Desktop-Entrypoint).
 
 ## Domänen- und Datenfluss (wichtig vor Änderungen)
 - Club-Kontext ist global über `ActiveClub`/`ClubCatalog` (`config/ClubConfig.kt`); viele Repositories lesen Firestore-Pfade dynamisch via `ActiveClub.current.firestoreId`.
@@ -17,7 +19,7 @@
 ## Push-Architektur
 - Client schreibt Token in `app_sessions` via `PushNotificationsBridge` (Android/iOS actuals).
 - Cloud Functions (`functions/index.js`) reagieren auf `app_sessions/{uid}` und pflegen Topic-Subscriptions `team_<clubId>`.
-- Availability-Start (`clubs/{clubId}/sessions/current_availability`) triggert Push; Android öffnet per Intent-Extra direkt den Availability-Tab (`notifications/NotificationNavigation.kt`).
+- Availability-Start (`clubs/{clubId}/sessions/current_availability`) triggert Push; Android öffnet per Intent-Extra direkt den Availability-Tab (`androidApp/src/main/kotlin/com/safakcelik/ctrapp/notifications/NotificationNavigation.kt`).
 
 ## Externe Integrationen
 - EA Pro Clubs Daten kommen direkt vom EA-API über Ktor (`screens/clubstats/ClubStatsRepository.kt`) mit Browser-ähnlichen Headers.
@@ -25,8 +27,8 @@
 - Firebase Functions sind separates Node-20-Paket unter `functions/`.
 
 ## Arbeitsabläufe, die hier wirklich genutzt werden
-- Android Debug-Build: `./gradlew :composeApp:assembleDebug`
-- Checks/Lint: `./gradlew :composeApp:check` (zieht `ktlintCheck` via Buildskript nach)
+- Android Debug-Build: `./gradlew :androidApp:assembleDebug`
+- Checks/Lint: `./gradlew :shared:check :androidApp:check :desktopApp:check`
 - Functions lokal prüfen: `cd functions && npm run lint`
 - Functions deployen: `cd functions && npm run deploy`
 - Migrations-Skripte (Root-Node-Projekt): `npm run check`, `npm run migrate`, `npm run cleanup`
@@ -41,4 +43,3 @@
 ## Migration-Kontext (Otis)
 - Legacy-Migration von globalen Collections zu `clubs/otis_pro_clubs/*` ist dokumentiert in `MIGRATION_QUICKSTART.md` und `MIGRATION_GUIDE.md`.
 - Beim Arbeiten an Poll/POTD/Rules immer prüfen, ob Legacy-Pfade noch bewusst unterstützt werden sollen oder bereits bereinigt sind.
-
