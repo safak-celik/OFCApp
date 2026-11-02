@@ -1,18 +1,19 @@
-This is a Kotlin Multiplatform project targeting Android, iOS.
+This is a Kotlin Multiplatform project targeting Android, iOS, and Desktop.
 
 Die Voraussetzungen, offenen Blocker und Checklisten für die Veröffentlichung
 im Google Play Store und Apple App Store stehen in [RELEASE_README.md](./RELEASE_README.md).
 
-* [/composeApp](./composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
+* [/shared](./shared/src) contains code shared across the Compose Multiplatform applications.
   It contains several subfolders:
-  - [commonMain](./composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
+  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
   - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
     For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./composeApp/src/jvmMain/kotlin)
-    folder is the appropriate location.
+    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
+    Desktop-specific implementations belong in [desktopMain](./shared/src/desktopMain/kotlin).
 
-* [/iosApp](./iosApp/iosApp) contains iOS applications. Even if you’re sharing your UI with Compose Multiplatform,
+* [/androidApp](./androidApp) contains the Android application entry point and Android app configuration.
+* [/desktopApp](./desktopApp) contains the Desktop application entry point.
+* [/iosApp](./iosApp/iosApp) contains the iOS application. Even if you’re sharing your UI with Compose Multiplatform,
   you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
 
 ### Build and Run Android Application
@@ -21,11 +22,11 @@ To build and run the development version of the Android app, use the run configu
 in your IDE’s toolbar or build it directly from the terminal:
 - on macOS/Linux
   ```shell
-  ./gradlew :composeApp:assembleDebug
+  ./gradlew :androidApp:assembleDebug
   ```
 - on Windows
   ```shell
-  .\gradlew.bat :composeApp:assembleDebug
+  .\gradlew.bat :androidApp:assembleDebug
   ```
 
 ### Build and Run iOS Application
@@ -157,13 +158,13 @@ separately on the device, survive app restarts and deduplicate by platform and c
 "Clear history" removes only recently viewed teams, never favorites. Opening a team never
 changes the active club.
 
-Theme contrast and compact-layout rendering coverage can be run with `./gradlew :composeApp:desktopTest`.
+Theme contrast and compact-layout rendering coverage can be run with `./gradlew :shared:desktopTest`.
 To export the ten light/dark theme renders, set `UI_SCREENSHOTS_DIR` to a directory outside the repository
 and add `--rerun-tasks` when running the rendering test again.
 
-The six App Tour images in `composeApp/src/commonMain/composeResources/drawable/tour_*.png`
+The six App Tour images in `shared/src/commonMain/composeResources/drawable/tour_*.png`
 are rendered from current Compose screens using sample data. To refresh them after UI changes,
-run `UI_SCREENSHOTS_DIR=/tmp/ofcapp-tour ./gradlew :composeApp:desktopTest --tests '*AppTourScreenshotsTest' --rerun-tasks`
+run `UI_SCREENSHOTS_DIR=/tmp/ofcapp-tour ./gradlew :shared:desktopTest --tests '*AppTourScreenshotsTest' --rerun-tasks`
 and copy the generated `tour_*.png` files into that drawable directory. The tour texts are
 localized in `values`, `values-en` and `values-tr`; the sample screenshots use German UI text.
 
@@ -209,12 +210,12 @@ Deploy `firestore.rules` **before** distributing updated clients:
 or new index is required; the existing active lineup is preserved.
 
 Focused Kotlin coverage:
-`./gradlew :composeApp:desktopTest --tests '*LineupModelsTest' --tests '*LineupViewModelTest'`.
+`./gradlew :shared:desktopTest --tests '*LineupModelsTest' --tests '*LineupViewModelTest'`.
 Run the rules checks against a local demo emulator, not production:
 `firebase emulators:exec --only firestore --project demo-ofc-lineup 'npm run test:lineup-rules'`.
 The rule test refuses non-local emulator hosts and non-demo project IDs.
 To also exercise the real Kotlin Firestore adapter, start both emulators and run:
-`firebase emulators:exec --only firestore,auth --project demo-ofc-lineup './gradlew :composeApp:desktopTest --tests "*LineupRepositoryEmulatorTest" --rerun-tasks'`.
+`firebase emulators:exec --only firestore,auth --project demo-ofc-lineup './gradlew :shared:desktopTest --tests "*LineupRepositoryEmulatorTest" --rerun-tasks'`.
 That adapter test is skipped when the emulator environment variables are absent.
 
 ### Compose previews

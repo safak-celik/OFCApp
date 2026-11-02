@@ -13,11 +13,11 @@ import path from "node:path";
 
 const clubConfigPath = path.resolve(
   process.cwd(),
-  "composeApp/src/commonMain/kotlin/com/example/ofcapp/config/ClubConfig.kt",
+  "shared/src/commonMain/kotlin/com/example/ofcapp/config/ClubConfig.kt",
 );
 const playerDirectoryPath = path.resolve(
   process.cwd(),
-  "composeApp/src/commonMain/kotlin/com/example/ofcapp/auth/PlayerDirectory.kt",
+  "shared/src/commonMain/kotlin/com/example/ofcapp/auth/PlayerDirectory.kt",
 );
 
 const outputDir = path.resolve(process.cwd(), "local/dev-club-rosters");

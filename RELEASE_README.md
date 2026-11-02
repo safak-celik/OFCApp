@@ -32,12 +32,12 @@ sollte bereinigt werden; der Befund ist kein nachgewiesener Upload-Blocker.
 Android-Bundle ohne automatische Erhöhung des Versionscodes:
 
 ```shell
-./gradlew :composeApp:bundleRelease -PAUTO_INCREMENT_VERSION=false
+./gradlew :androidApp:bundleRelease -PAUTO_INCREMENT_VERSION=false
 ```
 
 Das Bundle liegt unter
-`composeApp/build/outputs/bundle/release/composeApp-release.aab`.
-Die Signing-Konfiguration befindet sich in `composeApp/build.gradle.kts`.
+`androidApp/build/outputs/bundle/release/androidApp-release.aab`.
+Die Signing-Konfiguration befindet sich in `androidApp/build.gradle.kts`.
 Signing-Zugangsdaten gehören nicht ins Repository.
 
 iOS-Release-Build ohne Distribution-Signierung:
@@ -70,7 +70,7 @@ Die Analytics-Einwilligung ersetzt diese Erklärung nicht.
 
 Relevante Dateien sind `presentation/onboarding/googleanalytics/PrivacyConsentScreen.kt`
 und `presentation/settings/SettingsScreen.kt` unter
-`composeApp/src/commonMain/kotlin/com/example/ofcapp/`.
+`shared/src/commonMain/kotlin/com/example/ofcapp/`.
 
 ### Kontolöschung
 
@@ -91,7 +91,7 @@ Anonymes Firebase Auth bedeutet nicht, dass sämtliche verarbeiteten Daten anony
 - [ ] Logout und Kontolöschung als unterschiedliche Aktionen beibehalten.
 
 Relevante Implementierung:
-`composeApp/src/commonMain/kotlin/com/example/ofcapp/auth/LoginRepository.kt`.
+`shared/src/commonMain/kotlin/com/example/ofcapp/auth/LoginRepository.kt`.
 
 ### Login und persönliche Passwörter
 
@@ -111,7 +111,7 @@ wurden nicht live geprüft.
 | Die Registrierung kann vorhandene Club-/Host-Zuordnungen ohne Berechtigungsprüfung im Anwendungscode überschreiben. | `functions/index.js` | Bestehende Clubs vor unberechtigten Änderungen schützen und Host-Änderungen serverseitig autorisieren. |
 
 Die Kotlin-Pfade in dieser Tabelle liegen unter
-`composeApp/src/commonMain/kotlin/com/example/ofcapp/`.
+`shared/src/commonMain/kotlin/com/example/ofcapp/`.
 Eine stärkere Passwortregel oder das Ausblenden der Host-Passwortübersicht allein
 behebt diese Berechtigungslücken nicht.
 
@@ -193,7 +193,7 @@ Ein ATT-Dialog ist nicht allein wegen Firebase Analytics erforderlich. Er wird
 relevant, wenn die tatsächliche Nutzung unter Apples Tracking-Definition fällt.
 
 Relevante Datei:
-`composeApp/src/commonMain/kotlin/com/example/ofcapp/analytics/AnalyticsManager.kt`.
+`shared/src/commonMain/kotlin/com/example/ofcapp/analytics/AnalyticsManager.kt`.
 
 ### Apple Privacy Manifest
 
