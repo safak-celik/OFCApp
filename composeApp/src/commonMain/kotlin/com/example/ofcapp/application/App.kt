@@ -12,7 +12,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -553,64 +555,83 @@ private fun MainTabs(
                 )
             },
         ) { rootPadding ->
-            CompositionLocalProvider(LocalFloatingBottomBarInset provides FloatingBottomBarReservedSpace) {
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Box(modifier = Modifier.fillMaxSize().layerBackdrop(bottomBarBackdrop)) {
-                        when (selectedTabIndex) {
-                            0 ->
-                                HomeTabNavigation(
-                                    backStack = homeBackStack,
-                                    loginViewModel = loginViewModel,
-                                    pollViewModel = pollViewModel,
-                                    potdViewModel = potdViewModel,
-                                    rootPadding = rootPadding,
-                                    onNavigateToSummary = { selectedTabIndex = 1 },
-                                    settingsScreenViewModel = settingsScreenViewModel,
-                                    privacyConsentViewModel = privacyConsentViewModel,
-                                    pendingCalendarEventCount = calendarInvitationCount(
-                                        calendarHomeState.pendingEventIds,
-                                        dismissedCalendarEventIds,
-                                    ),
-                                    upcomingCalendarEvents = calendarHomeState.upcomingAcceptedEvents,
-                                    today = calendarHomeState.today,
-                                    onNavigateToTeamCalendar = { navigateToTabRoot(2) },
-                                    onDismissCalendarInvitation = {
-                                        dismissedCalendarEventIds = dismissedCalendarEventIds + calendarHomeState.pendingEventIds
-                                    },
-                                )
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val useNavigationRail = maxWidth >= 840.dp
 
-                            1 ->
-                                SummaryTabNavigation(
-                                    backStack = summaryBackStack,
-                                    loginViewModel = loginViewModel,
-                                    rootPadding = rootPadding,
-                                    onPlayerDetailTopBarTrendChanged = { trendUi ->
-                                        playerDetailTopBarTrendUiState.value = trendUi
-                                    },
-                                )
+                CompositionLocalProvider(
+                    LocalFloatingBottomBarInset provides if (useNavigationRail) 0.dp else FloatingBottomBarReservedSpace,
+                ) {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        if (useNavigationRail) {
+                            AppNavigationRail(
+                                selectedTabIndex = selectedTabIndex,
+                                hasPendingEventVote = hasPendingAvailabilityVote,
+                                onSelectTab = { navigateToTabRoot(it) },
+                                modifier = Modifier.padding(rootPadding),
+                            )
+                        }
 
-                            2 ->
-                                TeamCalenderTabNavigation(
-                                    backStack = teamCalenderBackStack,
-                                    rootPadding = rootPadding,
-                                    teamCalendarViewModel = teamCalendarViewModel,
-                                )
+                        Box(modifier = Modifier.weight(1f).fillMaxSize()) {
+                            Box(modifier = Modifier.fillMaxSize().layerBackdrop(bottomBarBackdrop)) {
+                                when (selectedTabIndex) {
+                                    0 ->
+                                        HomeTabNavigation(
+                                            backStack = homeBackStack,
+                                            loginViewModel = loginViewModel,
+                                            pollViewModel = pollViewModel,
+                                            potdViewModel = potdViewModel,
+                                            rootPadding = rootPadding,
+                                            onNavigateToSummary = { selectedTabIndex = 1 },
+                                            settingsScreenViewModel = settingsScreenViewModel,
+                                            privacyConsentViewModel = privacyConsentViewModel,
+                                            pendingCalendarEventCount = calendarInvitationCount(
+                                                calendarHomeState.pendingEventIds,
+                                                dismissedCalendarEventIds,
+                                            ),
+                                            upcomingCalendarEvents = calendarHomeState.upcomingAcceptedEvents,
+                                            today = calendarHomeState.today,
+                                            onNavigateToTeamCalendar = { navigateToTabRoot(2) },
+                                            onDismissCalendarInvitation = {
+                                                dismissedCalendarEventIds = dismissedCalendarEventIds + calendarHomeState.pendingEventIds
+                                            },
+                                        )
 
-                            3 ->
-                                ClubStatsTabNavigation(
-                                    backStack = clubStatsBackStack,
-                                    rootPadding = rootPadding,
+                                    1 ->
+                                        SummaryTabNavigation(
+                                            backStack = summaryBackStack,
+                                            loginViewModel = loginViewModel,
+                                            rootPadding = rootPadding,
+                                            onPlayerDetailTopBarTrendChanged = { trendUi ->
+                                                playerDetailTopBarTrendUiState.value = trendUi
+                                            },
+                                        )
+
+                                    2 ->
+                                        TeamCalenderTabNavigation(
+                                            backStack = teamCalenderBackStack,
+                                            rootPadding = rootPadding,
+                                            teamCalendarViewModel = teamCalendarViewModel,
+                                        )
+
+                                    3 ->
+                                        ClubStatsTabNavigation(
+                                            backStack = clubStatsBackStack,
+                                            rootPadding = rootPadding,
+                                        )
+                                }
+                            }
+
+                            if (!useNavigationRail) {
+                                AppBottomBar(
+                                    selectedTabIndex = selectedTabIndex,
+                                    hasPendingEventVote = hasPendingAvailabilityVote,
+                                    backdrop = bottomBarBackdrop,
+                                    onSelectTab = { navigateToTabRoot(it) },
+                                    modifier = Modifier.align(Alignment.BottomCenter),
                                 )
+                            }
                         }
                     }
-
-                    AppBottomBar(
-                        selectedTabIndex = selectedTabIndex,
-                        hasPendingEventVote = hasPendingAvailabilityVote,
-                        backdrop = bottomBarBackdrop,
-                        onSelectTab = { navigateToTabRoot(it) },
-                        modifier = Modifier.align(Alignment.BottomCenter),
-                    )
                 }
             }
         }

@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -37,6 +39,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -83,6 +88,55 @@ private val FloatingBottomBarContentClearance = 32.dp
 private val FloatingBottomBarMaxWidth = 800.dp
 internal val FloatingBottomBarReservedSpace =
     FloatingBottomBarHeight + FloatingBottomBarBottomSpacing + FloatingBottomBarContentClearance
+
+@Composable
+fun AppNavigationRail(
+    selectedTabIndex: Int,
+    hasPendingEventVote: Boolean,
+    onSelectTab: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val selectedColor = MaterialTheme.colorScheme.primary
+    val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
+
+    NavigationRail(
+        modifier = modifier.fillMaxHeight(),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        windowInsets = WindowInsets(0, 0, 0, 0),
+    ) {
+        Spacer(modifier = Modifier.weight(1f))
+        AppTab.entries.forEachIndexed { index, tab ->
+            NavigationRailItem(
+                selected = selectedTabIndex == index,
+                onClick = { onSelectTab(index) },
+                icon = {
+                    AppTabIcon(
+                        tab = tab,
+                        hasPendingEventVote = hasPendingEventVote,
+                        iconColor = if (selectedTabIndex == index) selectedColor else unselectedColor,
+                    )
+                },
+                label = {
+                    Text(
+                        text = stringResource(tab.labelRes),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                },
+                alwaysShowLabel = false,
+                colors = NavigationRailItemDefaults.colors(
+                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                    selectedIconColor = selectedColor,
+                    unselectedIconColor = unselectedColor,
+                    selectedTextColor = selectedColor,
+                    unselectedTextColor = unselectedColor,
+                ),
+            )
+        }
+        Spacer(modifier = Modifier.weight(1f))
+    }
+}
 
 data class PlayerDetailTopBarTrendUi(val value: String, val valueColor: Color, val trend: PlayerTrendDirection?)
 
@@ -348,38 +402,15 @@ fun AppBottomBar(
             windowInsets = WindowInsets(0, 0, 0, 0),
         ) {
             AppTab.entries.forEachIndexed { index, tab ->
-                val isTeamCalenderTab = tab == AppTab.TEAM_CALENDER
-                val emphasizeAvailabilityTab = isTeamCalenderTab && hasPendingEventVote
-
                 NavigationBarItem(
                     selected = selectedTabIndex == index,
                     onClick = { onSelectTab(index) },
                     icon = {
-                        if (isTeamCalenderTab) {
-                            BadgedBox(
-                                badge = {
-                                    androidx.compose.animation.AnimatedVisibility(
-                                        visible = emphasizeAvailabilityTab,
-                                        enter = scaleIn() + fadeIn(),
-                                        exit = scaleOut() + fadeOut(),
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(12.dp)
-                                                .background(AppColors.PrimaryColor, CircleShape),
-                                        )
-                                    }
-                                },
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.CalendarMonth,
-                                    contentDescription = stringResource(tab.contentDescriptionRes),
-                                    tint = if (selectedTabIndex == index) selectedColor else unselectedColor,
-                                )
-                            }
-                        } else {
-                            tab.icon(stringResource(tab.contentDescriptionRes))
-                        }
+                        AppTabIcon(
+                            tab = tab,
+                            hasPendingEventVote = hasPendingEventVote,
+                            iconColor = if (selectedTabIndex == index) selectedColor else unselectedColor,
+                        )
                     },
                     colors = NavigationBarItemDefaults.colors(
                         indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
@@ -398,6 +429,40 @@ fun AppBottomBar(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun AppTabIcon(
+    tab: AppTab,
+    hasPendingEventVote: Boolean,
+    iconColor: Color,
+) {
+    val contentDescription = stringResource(tab.contentDescriptionRes)
+    if (tab == AppTab.TEAM_CALENDER) {
+        BadgedBox(
+            badge = {
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = hasPendingEventVote,
+                    enter = scaleIn() + fadeIn(),
+                    exit = scaleOut() + fadeOut(),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .background(AppColors.PrimaryColor, CircleShape),
+                    )
+                }
+            },
+        ) {
+            Icon(
+                imageVector = Icons.Default.CalendarMonth,
+                contentDescription = contentDescription,
+                tint = iconColor,
+            )
+        }
+    } else {
+        tab.icon(contentDescription)
     }
 }
 
