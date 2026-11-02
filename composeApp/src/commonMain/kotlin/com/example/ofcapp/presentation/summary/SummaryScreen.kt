@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
@@ -22,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
@@ -85,13 +88,13 @@ internal fun SummaryScreenContent(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when {
-                    state.isLoading && state.summaryEntries.isEmpty() -> {
+                    state.isLoading -> {
                         Column(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxSize(),
                             horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
                         ) {
                             CircularProgressIndicator()
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
                         }
                     }
 
@@ -100,19 +103,21 @@ internal fun SummaryScreenContent(
                     }
 
                     else -> {
-                        LazyColumn(
+                        LazyVerticalGrid(
+                            columns = GridCells.Adaptive(minSize = 312.dp),
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
                             contentPadding = PaddingValues(bottom = floatingBottomBarInset),
+                            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                         ) {
-                            item {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
                                 PotdWinnerBanner(winner = state.currentPotdWinner)
                             }
 
-                            item {
+                            item(span = { GridItemSpan(maxLineSpan) }) {
                                 Text(
                                     text = stringResource(Res.string.summary_info),
+                                    modifier = Modifier.fillMaxWidth(),
                                     style = MaterialTheme.typography.bodyMedium,
                                     textAlign = TextAlign.Center,
                                 )

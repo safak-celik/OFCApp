@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -199,13 +201,15 @@ internal fun ClubSearchScreenContent(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
         )
-        LazyColumn(
+        LazyVerticalGrid(
+            columns = GridCells.Adaptive(minSize = 320.dp),
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(bottom = LocalFloatingBottomBarInset.current + 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (state.historyError != null) {
-                item {
+                item(span = { GridItemSpan(maxLineSpan) }) {
                     ClubStatsStateCard(
                         title = stringResource(Res.string.club_search_history_error),
                         description = stringResource(Res.string.club_search_history_error_desc),
@@ -220,7 +224,7 @@ internal fun ClubSearchScreenContent(
                 }
             }
             if (state.favoritesError != null) {
-                item {
+                item(span = { GridItemSpan(maxLineSpan) }) {
                     ClubStatsStateCard(
                         title = stringResource(Res.string.club_search_favorites_error),
                         description = stringResource(Res.string.club_search_favorites_error_desc),
@@ -233,7 +237,7 @@ internal fun ClubSearchScreenContent(
             }
             if (state.query.trim().length < 3) {
                 if (state.favoriteClubs.isNotEmpty()) {
-                    item {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -265,7 +269,7 @@ internal fun ClubSearchScreenContent(
                     }
                 }
                 if (visibleRecentClubs.isNotEmpty()) {
-                    item {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         FlowRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -281,7 +285,7 @@ internal fun ClubSearchScreenContent(
                         }
                     }
                 } else if (state.favoriteClubs.isEmpty() && state.historyError == null && state.favoritesError == null) {
-                    item {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         ClubStatsStateCard(
                             title = stringResource(Res.string.club_search_intro_title),
                             description = stringResource(Res.string.club_search_intro_desc),
@@ -310,7 +314,7 @@ internal fun ClubSearchScreenContent(
                 }
             } else {
                 if (state.isLoading) {
-                    item {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         if (state.clubs.isEmpty()) {
                             ClubListSkeleton(stringResource(Res.string.club_search_loading))
                         } else {
@@ -319,7 +323,7 @@ internal fun ClubSearchScreenContent(
                     }
                 }
                 if (state.error != null) {
-                    item {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         ClubStatsStateCard(
                             title = stringResource(Res.string.club_search_error),
                             description = stringResource(Res.string.club_search_error_desc),
@@ -330,7 +334,7 @@ internal fun ClubSearchScreenContent(
                         )
                     }
                 } else if (!state.isLoading && state.clubs.isEmpty()) {
-                    item {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
                         ClubStatsStateCard(
                             title = stringResource(Res.string.club_search_empty),
                             description = stringResource(Res.string.club_search_empty_desc),
