@@ -1,4 +1,4 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, and Desktop.
+This is a Kotlin Multiplatform project targeting Android and iOS.
 
 Die Voraussetzungen, offenen Blocker und Checklisten für die Veröffentlichung
 im Google Play Store und Apple App Store stehen in [RELEASE_README.md](./RELEASE_README.md).
@@ -9,10 +9,8 @@ im Google Play Store und Apple App Store stehen in [RELEASE_README.md](./RELEASE
   - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
     For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
     the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Desktop-specific implementations belong in [desktopMain](./shared/src/desktopMain/kotlin).
 
 * [/androidApp](./androidApp) contains the Android application entry point and Android app configuration.
-* [/desktopApp](./desktopApp) contains the Desktop application entry point.
 * [/iosApp](./iosApp/iosApp) contains the iOS application. Even if you’re sharing your UI with Compose Multiplatform,
   you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
 
@@ -158,16 +156,6 @@ separately on the device, survive app restarts and deduplicate by platform and c
 "Clear history" removes only recently viewed teams, never favorites. Opening a team never
 changes the active club.
 
-Theme contrast and compact-layout rendering coverage can be run with `./gradlew :shared:desktopTest`.
-To export the ten light/dark theme renders, set `UI_SCREENSHOTS_DIR` to a directory outside the repository
-and add `--rerun-tasks` when running the rendering test again.
-
-The six App Tour images in `shared/src/commonMain/composeResources/drawable/tour_*.png`
-are rendered from current Compose screens using sample data. To refresh them after UI changes,
-run `UI_SCREENSHOTS_DIR=/tmp/ofcapp-tour ./gradlew :shared:desktopTest --tests '*AppTourScreenshotsTest' --rerun-tasks`
-and copy the generated `tour_*.png` files into that drawable directory. The tour texts are
-localized in `values`, `values-en` and `values-tr`; the sample screenshots use German UI text.
-
 Poll participant selection rechecks host permission on entry and whenever the login session or host
 directory changes. Pending checks disable selection; failed checks show a retry action
 instead of silently treating the user as a non-host. The same editability state controls individual
@@ -209,14 +197,9 @@ Deploy `firestore.rules` **before** distributing updated clients:
 `firebase deploy --only firestore:rules --project <your-project>`. No data migration
 or new index is required; the existing active lineup is preserved.
 
-Focused Kotlin coverage:
-`./gradlew :shared:desktopTest --tests '*LineupModelsTest' --tests '*LineupViewModelTest'`.
 Run the rules checks against a local demo emulator, not production:
 `firebase emulators:exec --only firestore --project demo-ofc-lineup 'npm run test:lineup-rules'`.
 The rule test refuses non-local emulator hosts and non-demo project IDs.
-To also exercise the real Kotlin Firestore adapter, start both emulators and run:
-`firebase emulators:exec --only firestore,auth --project demo-ofc-lineup './gradlew :shared:desktopTest --tests "*LineupRepositoryEmulatorTest" --rerun-tasks'`.
-That adapter test is skipped when the emulator environment variables are absent.
 
 ### Compose previews
 

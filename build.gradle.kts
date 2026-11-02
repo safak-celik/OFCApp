@@ -6,7 +6,6 @@ plugins {
     alias(libs.plugins.composeMultiplatform) apply false
     alias(libs.plugins.composeCompiler) apply false
     alias(libs.plugins.kotlinMultiplatform) apply false
-    alias(libs.plugins.kotlinJvm) apply false
     alias(libs.plugins.kotlinxSerialization) apply false
     alias(libs.plugins.ktlint) apply false
     alias(libs.plugins.google.services) apply false
@@ -66,7 +65,6 @@ generatedAppVersionFile.writeText(
         appendLine()
         appendLine("const val ANDROID_APP_VERSION_NAME = \"${escapeKotlinString(androidVersionNameForDisplay)}\"")
         appendLine("const val IOS_APP_VERSION_NAME = \"${escapeKotlinString(iosVersionNameForDisplay)}\"")
-        appendLine("const val DESKTOP_APP_VERSION_NAME = \"-\"")
     },
 )
 

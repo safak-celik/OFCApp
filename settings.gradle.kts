@@ -30,4 +30,4 @@ dependencyResolutionManagement {
     }
 }
 
-include(":shared", ":androidApp", ":desktopApp")
+include(":shared", ":androidApp")
