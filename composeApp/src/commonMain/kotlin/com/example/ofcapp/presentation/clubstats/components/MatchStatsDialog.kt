@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -311,7 +312,9 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
                     }
                 }
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(player.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    SelectionContainer {
+                        Text(player.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                     val subtitle = listOfNotNull(
                         player.position?.let { position ->
                             when (position.lowercase()) {
