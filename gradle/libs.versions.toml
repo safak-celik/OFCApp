@@ -1,12 +1,13 @@
 [versions]
 # Build tools
 agp = "9.5.0"
-composeMultiplatform = "1.12.2"
+composeMultiplatform = "1.13.0-beta01"
 kotlin = "2.4.21"
 ktlint = "14.2.0"
 
 # Android SDK
 android-compileSdk = "37"
+android-compileSdkMinor = "1"
 android-minSdk = "33"
 android-targetSdk = "36"
 
