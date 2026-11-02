@@ -13,6 +13,10 @@ tasks.named("check") {
     dependsOn("ktlintCheck")
 }
 
+dependencies {
+    "androidRuntimeClasspath"(libs.compose.uiTooling)
+}
+
 compose.resources {
     packageOfResClass = "ofcapp.composeapp.generated.resources"
 }
