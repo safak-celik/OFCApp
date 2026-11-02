@@ -100,6 +100,7 @@ it does not trigger an extra scheduled import.
 
 ### Personal match archive
 
+Cloud Functions use the Node.js 22 runtime.
 `importPlayerMatchHistory` is one global hourly Cloud Function. It reads registered clubs from
 the default `clubs_catalog_json` Remote Config value, skips `blocked_clubs_json` clubs and queries
 EA league, playoff and friendly history with at most four requests in flight and a ten-second
