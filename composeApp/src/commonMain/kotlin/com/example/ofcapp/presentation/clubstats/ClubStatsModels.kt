@@ -27,7 +27,7 @@ internal fun buildTopPerformerItems(
             .thenBy { it.playerName.lowercase() },
     )
     .filter { it.topPerformerValue(filter) > 0 }
-    .take(5)
+    .take(10)
     .map { TopPerformerCardUiModel(it.playerName, it.topPerformerValue(filter)) }
 
 private fun ClubPlayerStats.topPerformerValue(filter: ClubTopPerformerFilter): Int = when (filter) {
