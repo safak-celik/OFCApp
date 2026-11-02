@@ -23,6 +23,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 class EaClubStatsRepositoryTest {
@@ -168,7 +169,7 @@ class EaClubStatsRepositoryTest {
             },
         )
         try {
-            val stats = withTimeout(5_000) { EaClubStatsRepository(client).loadStats(external).getOrThrow() }
+            val stats = withTimeout(5_000.milliseconds) { EaClubStatsRepository(client).loadStats(external).getOrThrow() }
             assertEquals(4, stats.wins)
             assertEquals(4, secondaryRequests)
         } finally {
@@ -415,7 +416,7 @@ class EaClubStatsRepositoryTest {
                 if (maxConcurrentRequests == 3) {
                     threeRequestsStarted.complete(Unit)
                 }
-                withTimeout(5_000) { threeRequestsStarted.await() }
+                withTimeout(5_000.milliseconds) { threeRequestsStarted.await() }
                 activeRequests--
                 respond("[]")
             },
@@ -464,7 +465,7 @@ class EaClubStatsRepositoryTest {
         )
         try {
             val search = async { EaClubStatsRepository(client).searchClubs("External") }
-            withTimeout(5_000) { threeRequestsStarted.await() }
+            withTimeout(5_000.milliseconds) { threeRequestsStarted.await() }
             search.cancel()
             assertFailsWith<CancellationException> { search.await() }
             assertEquals(3, requests)

@@ -9,7 +9,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -28,7 +27,6 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalComposeUiApi::class)
 class ClubStatsHeaderRenderingTest {
     @Test
     fun oneAvailableCrestKeepsTheHeaderCompact() {

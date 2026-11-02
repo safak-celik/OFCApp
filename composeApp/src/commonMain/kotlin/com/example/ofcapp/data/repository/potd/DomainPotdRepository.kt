@@ -74,7 +74,6 @@ class DomainPotdRepository : PotdRepository {
     override suspend fun submitVote(selectedPlayerName: String): Result<Unit> = runCatching {
         val voterName = currentPlayerNameRequired().trim()
         require(voterName.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
-        val voterId = voterName
 
         val pollSnapshot = currentPotdDoc.get()
         require(pollSnapshot.exists) { "Keine aktive Player-of-the-Day-Umfrage vorhanden." }
@@ -94,7 +93,7 @@ class DomainPotdRepository : PotdRepository {
             roundsCollection
                 .document(potdId)
                 .collection("user_votes")
-                .document(voterId)
+                .document(voterName)
 
         require(!voteDoc.get().exists) { "Du hast bereits abgestimmt." }
 
@@ -335,11 +334,7 @@ class DomainPotdRepository : PotdRepository {
                 sessionClubId.isNotEmpty() && PlayerDirectory.isPlayerKnown(playerName, sessionClubId) -> sessionClubId
                 else -> PlayerDirectory.findClubForPlayer(playerName)?.key.orEmpty()
             }
-        if (resolvedClubKey.isEmpty() || resolvedClubKey != ActiveClub.current.key) {
-            return false
-        }
-
-        return PlayerDirectory.isHost(playerName, resolvedClubKey)
+        return !(resolvedClubKey.isEmpty() || resolvedClubKey != ActiveClub.current.key) && PlayerDirectory.isHost(playerName, resolvedClubKey)
     }
 
     private suspend fun ensureUserId(): String {

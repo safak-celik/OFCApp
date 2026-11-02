@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -82,7 +81,6 @@ class LineupPresetsRenderingTest {
     }
 
     @Test
-    @OptIn(ExperimentalComposeUiApi::class)
     fun inlineFiltersAndFormationsAreDirectlyClickableWithoutOpeningASheet() {
         val state = mutableStateOf(previewLineupState().copy(isLibraryEnabled = true, isEditing = true))
         val events = mutableListOf<LineupEvent>()

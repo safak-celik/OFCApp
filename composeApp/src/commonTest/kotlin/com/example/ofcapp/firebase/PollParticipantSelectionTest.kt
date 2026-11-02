@@ -48,6 +48,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PollParticipantSelectionTest {
@@ -272,7 +273,7 @@ class PollParticipantSelectionTest {
     fun obsoleteSlowCheckCannotOverrideNewerHostResult() = runTest {
         val repository = FakePollRepository().apply {
             hostCheck = {
-                withContext(NonCancellable) { delay(1_000) }
+                withContext(NonCancellable) { delay(1_000.milliseconds) }
                 Result.success(false)
             }
         }

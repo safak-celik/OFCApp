@@ -23,7 +23,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import kotlin.coroutines.coroutineContext
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -334,8 +333,8 @@ class PollViewModel(
                                     pollEndTimeMs = pollSession.endTimeMs,
                                     votingStatus = state.votingStatus.copy(
                                         isVotingActive = true,
-                                        hasUserVoted = if (isNewRound) false else state.votingStatus.hasUserVoted,
-                                        isVoteStatusResolved = if (isNewRound) false else state.votingStatus.isVoteStatusResolved,
+                                        hasUserVoted = !isNewRound && state.votingStatus.hasUserVoted,
+                                        isVoteStatusResolved = !isNewRound && state.votingStatus.isVoteStatusResolved,
                                     ),
                                     actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
                                     lastErrorMessage = null,

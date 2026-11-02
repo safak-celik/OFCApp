@@ -3,7 +3,6 @@ package com.example.ofcapp.presentation.clubstats.components
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -23,7 +22,6 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
-@OptIn(ExperimentalComposeUiApi::class)
 class MatchStatsRenderingTest {
     @Test
     fun compactMatchStatsFitTheScreenInBothThemes() {

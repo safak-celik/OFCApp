@@ -13,7 +13,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import kotlin.coroutines.coroutineContext
+import kotlin.time.Duration.Companion.milliseconds
 
 class ClubSearchViewModel(
     private val repository: ClubStatsRepository,
@@ -96,7 +96,7 @@ class ClubSearchViewModel(
         if (normalizedQuery.length < 3) return
 
         searchJob = viewModelScope.launch {
-            if (!immediately) delay(400)
+            if (!immediately) delay(400.milliseconds)
             AnalyticsManager.logEvent(FeatureAnalyticsEvent.CLUB_SEARCH_EXECUTED)
             val result = repository.searchClubs(normalizedQuery)
             ensureActive()

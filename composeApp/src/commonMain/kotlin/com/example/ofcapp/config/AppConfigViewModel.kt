@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 
 class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCase, initialState: AppConfigViewState = AppConfigViewState()) :
@@ -46,7 +47,7 @@ class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCas
         }
 
         val result = if (DemoTeam.enabled) {
-            withTimeoutOrNull(1500L) { checkAppStatusUseCase() }
+            withTimeoutOrNull(1500L.milliseconds) { checkAppStatusUseCase() }
                 ?: Result.failure(IllegalStateException("App-Konfiguration ist offline nicht erreichbar."))
         } else {
             checkAppStatusUseCase()

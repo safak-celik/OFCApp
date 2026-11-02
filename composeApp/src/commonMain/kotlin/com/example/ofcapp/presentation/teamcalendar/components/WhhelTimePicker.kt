@@ -1,6 +1,5 @@
 package com.example.ofcapp.presentation.teamcalendar.components
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +37,6 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock.System
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun WheelNumberPicker(
     items: List<Int>,

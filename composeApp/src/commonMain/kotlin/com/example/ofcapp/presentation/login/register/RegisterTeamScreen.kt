@@ -96,7 +96,6 @@ import ofcapp.composeapp.generated.resources.register_team_step_team_title
 import ofcapp.composeapp.generated.resources.register_team_to_login
 import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RegisterTeamScreen(
     viewModel: RegisterTeamScreenViewModel,

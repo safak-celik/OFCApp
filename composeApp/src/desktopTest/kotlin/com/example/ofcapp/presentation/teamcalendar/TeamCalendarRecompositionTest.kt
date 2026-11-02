@@ -5,7 +5,6 @@ import androidx.compose.runtime.CompositionTracer
 import androidx.compose.runtime.InternalComposeTracingApi
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
@@ -17,7 +16,7 @@ import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@OptIn(ExperimentalComposeUiApi::class, InternalComposeTracingApi::class)
+@OptIn(InternalComposeTracingApi::class)
 class TeamCalendarRecompositionTest {
     @Test
     fun draftChangesDoNotRecomposeTheEventListAndOnlyChangedCardsRecompose() = tracing { counts ->

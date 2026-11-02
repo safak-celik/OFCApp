@@ -202,9 +202,7 @@ internal object ClubStatsParser {
         val context = rowMatch ?: listItemMatch ?: genericMatch ?: return null
 
         val numbers =
-            Regex("\\d+").findAll(context)
-                .map { it.value.toIntOrNull() }
-                .filterNotNull()
+            Regex("\\d+").findAll(context).mapNotNull { it.value.toIntOrNull() }
                 .toList()
         if (numbers.isEmpty()) return null
 

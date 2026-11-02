@@ -1,6 +1,5 @@
 package com.example.ofcapp.presentation.home
 
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -16,7 +15,6 @@ import com.example.ofcapp.utils.AppTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@OptIn(ExperimentalComposeUiApi::class)
 class HomeScreenRefreshTest {
     @Test
     fun pullRefreshWorksWithEmptyAndChartOnlyContentAndIgnoresPullsWhileRefreshing() {

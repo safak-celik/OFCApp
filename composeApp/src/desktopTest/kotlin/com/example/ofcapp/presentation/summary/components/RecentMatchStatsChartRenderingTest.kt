@@ -1,7 +1,6 @@
 package com.example.ofcapp.presentation.summary.components
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
@@ -12,10 +11,10 @@ import java.io.ByteArrayInputStream
 import java.io.File
 import javax.imageio.ImageIO
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalComposeUiApi::class)
 class RecentMatchStatsChartRenderingTest {
     @Test
     fun areaFillStopsAtZeroAndLeavesTheNegativeRangeUntinted() {
@@ -43,8 +42,9 @@ class RecentMatchStatsChartRenderingTest {
                     image.encodeToData(EncodedImageFormat.PNG)!!.use { data ->
                         val bitmap = ImageIO.read(ByteArrayInputStream(data.bytes))
                         for (y in 372..378) {
-                            assertTrue(
-                                bitmap.getRGB(360, y) == bitmap.getRGB(705, y),
+                            assertEquals(
+                                bitmap.getRGB(360, y),
+                                bitmap.getRGB(705, y),
                                 "The range below zero must match the unfilled background (dark=$dark, y=$y)",
                             )
                         }

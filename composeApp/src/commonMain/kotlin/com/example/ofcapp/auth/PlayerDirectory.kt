@@ -184,7 +184,6 @@ object PlayerDirectory {
             .filter { it.isNotEmpty() }
             .sortedBy { it.lowercase() }
 
-    @Suppress("unused")
     fun lastPlayerSyncAt(clubKey: String): Long? = lastPlayerSyncAtByClub[clubKey]
 
     fun clubsForPlayer(playerName: String): List<ClubDefinition> {
@@ -207,9 +206,11 @@ object PlayerDirectory {
     ): Boolean {
         if (DemoTeam.isClub(clubKey)) return DemoTeam.players.any { normalizePlayerName(it) == normalizePlayerName(playerName) }
         val normalizedName = normalizePlayerName(playerName)
-        if (normalizedName.isBlank()) return false
-        return normalizedName in normalizedPasswordMapForClub(clubKey) ||
-            normalizedName in normalizedServerPlayerSetForClub(clubKey)
+        return normalizedName.isNotBlank() &&
+            (
+                normalizedName in normalizedPasswordMapForClub(clubKey) ||
+                    normalizedName in normalizedServerPlayerSetForClub(clubKey)
+                )
     }
 
     fun isHost(
@@ -218,8 +219,7 @@ object PlayerDirectory {
     ): Boolean {
         if (DemoTeam.isClub(clubKey)) return normalizePlayerName(playerName) == normalizePlayerName(DemoTeam.HOST)
         val normalizedName = normalizePlayerName(playerName)
-        if (normalizedName.isBlank()) return false
-        return normalizedName in normalizedHostSetForClub(clubKey)
+        return normalizedName.isNotBlank() && normalizedName in normalizedHostSetForClub(clubKey)
     }
 
     fun passwordFor(
@@ -246,8 +246,7 @@ object PlayerDirectory {
     ): Boolean {
         if (DemoTeam.isClub(clubKey)) return false
         val normalizedName = normalizePlayerName(playerName)
-        if (normalizedName.isBlank()) return false
-        return normalizedName !in normalizedPasswordMapForClub(clubKey)
+        return normalizedName.isNotBlank() && normalizedName !in normalizedPasswordMapForClub(clubKey)
     }
 
     private fun normalizedPasswordMapForClub(clubKey: String): Map<String, String> = passwordMapForClub(clubKey)
@@ -276,9 +275,8 @@ object PlayerDirectory {
             return null
         }
 
-        val seed = normalizedName
         val raw =
-            seed.fold(7) { acc, char ->
+            normalizedName.fold(7) { acc, char ->
                 ((acc * 31) + char.code) and Int.MAX_VALUE
             }
 

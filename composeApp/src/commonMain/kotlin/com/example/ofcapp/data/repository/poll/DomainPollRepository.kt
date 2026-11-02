@@ -460,11 +460,7 @@ class DomainPollRepository : PollRepository {
                 sessionClubId.isNotEmpty() && PlayerDirectory.isPlayerKnown(playerName, sessionClubId) -> sessionClubId
                 else -> PlayerDirectory.findClubForPlayer(playerName)?.key.orEmpty()
             }
-        if (resolvedClubKey.isEmpty() || resolvedClubKey != ActiveClub.current.key) {
-            return false
-        }
-
-        return PlayerDirectory.isHost(playerName, resolvedClubKey)
+        return !(resolvedClubKey.isEmpty() || resolvedClubKey != ActiveClub.current.key) && PlayerDirectory.isHost(playerName, resolvedClubKey)
     }
 
     private suspend fun ensureUserId(): String {

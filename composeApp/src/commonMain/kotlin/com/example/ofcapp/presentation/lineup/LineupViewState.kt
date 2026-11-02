@@ -50,21 +50,14 @@ data class LineupViewState(
     val lineupChoices: List<LineupChoice>
         get() = listOf(LineupChoice(null, "")) + presets.map { LineupChoice(it.id, "${it.name} (${it.lineup.formation.label})") }
 
-    val selectedLineupChoice: LineupChoice
-        get() = lineupChoices.firstOrNull { it.id == viewedPreset?.id } ?: LineupChoice(viewedPreset?.id, viewedPreset?.name.orEmpty())
-
     val canSubmitPresetName: Boolean
         get() = presetName.trim().length in 1..60 && !isSaving
 
-    val isCurrentPlayerNominated: Boolean
-        get() = fieldPositions.values.any { player -> isCurrentPlayer(player) }
-
-    fun isCurrentPlayer(player: LineupPlayer?): Boolean {
-        if (normalizedCurrentPlayerKey.isBlank() || player == null) return false
-
-        return player.id.normalizedLineupPlayerKey() == normalizedCurrentPlayerKey ||
-            player.name.normalizedLineupPlayerKey() == normalizedCurrentPlayerKey
-    }
+    fun isCurrentPlayer(player: LineupPlayer?): Boolean = !(normalizedCurrentPlayerKey.isBlank() || player == null) &&
+        (
+            player.id.normalizedLineupPlayerKey() == normalizedCurrentPlayerKey ||
+                player.name.normalizedLineupPlayerKey() == normalizedCurrentPlayerKey
+            )
 
     companion object {
         fun empty(): LineupViewState = LineupViewState(

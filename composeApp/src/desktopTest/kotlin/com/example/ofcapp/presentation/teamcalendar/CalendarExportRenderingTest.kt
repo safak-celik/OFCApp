@@ -1,6 +1,5 @@
 package com.example.ofcapp.presentation.teamcalendar
 
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -20,7 +19,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalComposeUiApi::class)
 class CalendarExportRenderingTest {
     private val event = CalendarEventUiModel(
         id = "event",

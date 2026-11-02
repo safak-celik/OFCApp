@@ -32,7 +32,7 @@ class RecentClubsRepositoryTest {
         clubs.forEach { assertTrue(repository.toggleFavorite(it).isSuccess) }
         assertEquals(clubs.reversed(), repository.loadFavorites().getOrThrow())
 
-        assertTrue(repository.toggleFavorite(clubs.first().copy(displayName = "Renamed")).getOrThrow().size == 9)
+        assertEquals(repository.toggleFavorite(clubs.first().copy(displayName = "Renamed")).getOrThrow().size, 9)
         assertEquals(10, repository.toggleFavorite(clubs.first()).getOrThrow().size)
         assertFalse(repository.toggleFavorite(club.copy(eaClubId = "11")).isSuccess)
         val reordered = listOf(clubs.first()) + clubs.drop(1).reversed()

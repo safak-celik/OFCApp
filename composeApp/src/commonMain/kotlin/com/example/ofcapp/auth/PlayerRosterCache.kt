@@ -3,7 +3,6 @@ package com.example.ofcapp.auth
 import com.example.ofcapp.config.ClubDefinition
 import com.russhwolf.settings.Settings
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 class PlayerRosterCache(private val settings: Settings = Settings()) {

@@ -184,7 +184,7 @@ class ClubStatsParserTest {
         }
 
         val details = parse(match).single().details
-        assertTrue(details?.hasComparableTeamStats == true)
+        assertEquals(details?.hasComparableTeamStats, true)
         assertEquals(105, details.ourTeam?.passesMade)
         assertEquals(80, details.opponentTeam?.passesMade)
     }

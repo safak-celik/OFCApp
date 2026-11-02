@@ -27,6 +27,7 @@ import java.net.http.HttpResponse
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 class LineupRepositoryEmulatorTest {
     @Test
@@ -39,7 +40,7 @@ class LineupRepositoryEmulatorTest {
         check(URI("http://$firestoreHost").host in listOf("127.0.0.1", "localhost"))
         check(URI("http://$authHost").host in listOf("127.0.0.1", "localhost"))
         initializeFirebase(project, firestoreHost, authHost)
-        withTimeout(30_000) {
+        withTimeout(30_000.milliseconds) {
             val uid = checkNotNull(Firebase.auth.signInAnonymously().user).uid
             seedSession(firestoreHost, project, uid)
             LoginSessionStore.currentSession = LoginSession("Alex", true, "adapter-test-team")

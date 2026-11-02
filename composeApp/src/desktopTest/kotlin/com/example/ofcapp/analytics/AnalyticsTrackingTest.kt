@@ -2,13 +2,11 @@ package com.example.ofcapp.analytics
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshots.Snapshot
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalComposeUiApi::class)
 class AnalyticsTrackingTest {
     @Test
     fun currentScreenIsTrackedAfterConsentOncePerEntryNotRecomposition() {

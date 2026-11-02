@@ -20,16 +20,13 @@ actual fun rememberLineupImageSharer(): suspend (ImageBitmap) -> Unit = remember
         if (chooser.showSaveDialog(null) == JFileChooser.APPROVE_OPTION) {
             val chosen = chooser.selectedFile
             val file = if (chosen.extension.equals("png", ignoreCase = true)) chosen else File(chosen.parentFile, "${chosen.name}.png")
-            val canWrite = if (file.exists()) {
+            val canWrite = !file.exists() ||
                 JOptionPane.showConfirmDialog(
                     null,
                     "Datei überschreiben?",
                     "Aufstellung speichern",
                     JOptionPane.YES_NO_OPTION,
                 ) == JOptionPane.YES_OPTION
-            } else {
-                true
-            }
             if (canWrite) {
                 val data = Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(EncodedImageFormat.PNG)
                     ?: throw IOException("Aufstellung konnte nicht als PNG gespeichert werden.")

@@ -153,7 +153,6 @@ fun StatsCard(
                     .align(Alignment.CenterHorizontally),
                 contentAlignment = Alignment.Center,
             ) {
-                val trackColor = MaterialTheme.colorScheme.surfaceVariant
                 Canvas(
                     modifier = Modifier.fillMaxSize(),
                 ) {

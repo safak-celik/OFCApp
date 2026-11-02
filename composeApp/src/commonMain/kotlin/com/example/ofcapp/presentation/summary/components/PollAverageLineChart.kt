@@ -177,7 +177,6 @@ fun PollAverageLineChart(
                                 val lineStrokeWidth = 3.dp.toPx()
                                 val markerRadius = 4.dp.toPx()
                                 val markerOutlineRadius = markerRadius + 1.dp.toPx()
-                                val markerColor = primaryColor
 
                                 fun yToPx(value: Double): Float {
                                     val clamped = value.toFloat().coerceIn(minY, maxY)
@@ -312,7 +311,7 @@ fun PollAverageLineChart(
                                                     center = point,
                                                 )
                                                 drawCircle(
-                                                    color = markerColor,
+                                                    color = primaryColor,
                                                     radius = markerRadius,
                                                     center = point,
                                                 )

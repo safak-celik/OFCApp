@@ -37,6 +37,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClubBrowsingViewModelTest {
@@ -65,13 +66,13 @@ class ClubBrowsingViewModelTest {
             assertFalse(viewModel.state.isLoading)
 
             viewModel.onEvent(ClubSearchEvent.UpdateQuery("abc"))
-            advanceTimeBy(200)
+            advanceTimeBy(200.milliseconds)
             viewModel.onEvent(ClubSearchEvent.UpdateQuery(" abcd "))
-            advanceTimeBy(399)
+            advanceTimeBy(399.milliseconds)
             runCurrent()
             assertTrue(repository.queries.isEmpty())
             assertTrue(viewModel.state.isLoading)
-            advanceTimeBy(1)
+            advanceTimeBy(1.milliseconds)
             runCurrent()
             assertEquals(listOf("abcd"), repository.queries)
             assertEquals(listOf(FeatureAnalyticsEvent.CLUB_SEARCH_EXECUTED.value), recorder.events.map { it.first })
@@ -87,16 +88,16 @@ class ClubBrowsingViewModelTest {
     fun obsoleteResponsesCannotReplaceNewerResultsEvenWhenRepositoryIgnoresCancellation() = runTest {
         val repository = FakeRepository().apply {
             search = { query ->
-                if (query == "old") withContext(NonCancellable) { delay(2_000) }
+                if (query == "old") withContext(NonCancellable) { delay(2_000.milliseconds) }
                 Result.success(listOf(club.copy(displayName = query)))
             }
         }
         val viewModel = ClubSearchViewModel(repository)
         viewModel.onEvent(ClubSearchEvent.UpdateQuery("old"))
-        advanceTimeBy(400)
+        advanceTimeBy(400.milliseconds)
         runCurrent()
         viewModel.onEvent(ClubSearchEvent.UpdateQuery("new"))
-        advanceTimeBy(400)
+        advanceTimeBy(400.milliseconds)
         runCurrent()
         assertEquals("new", viewModel.state.clubs.single().displayName)
         advanceUntilIdle()
@@ -109,13 +110,13 @@ class ClubBrowsingViewModelTest {
     fun clearingSearchCancelsPendingWorkAndDoesNotRestoreOldResults() = runTest {
         val repository = FakeRepository().apply {
             search = {
-                withContext(NonCancellable) { delay(2_000) }
+                withContext(NonCancellable) { delay(2_000.milliseconds) }
                 Result.success(listOf(club))
             }
         }
         val viewModel = ClubSearchViewModel(repository)
         viewModel.onEvent(ClubSearchEvent.UpdateQuery("old"))
-        advanceTimeBy(400)
+        advanceTimeBy(400.milliseconds)
         runCurrent()
         viewModel.onEvent(ClubSearchEvent.UpdateQuery(""))
         advanceUntilIdle()
@@ -174,7 +175,7 @@ class ClubBrowsingViewModelTest {
     fun changingQueryReusesInFlightSummaryForTheSameClub() = runTest {
         val repository = FakeRepository().apply {
             summary = {
-                withContext(NonCancellable) { delay(2_000) }
+                withContext(NonCancellable) { delay(2_000.milliseconds) }
                 Result.success(ClubSearchSummary(ClubDivision.ELITE, ClubDivision.ELITE, 50))
             }
         }
@@ -242,7 +243,7 @@ class ClubBrowsingViewModelTest {
         advanceUntilIdle()
         val previousStats = viewModel.state.stats
         repository.stats = { _, _ ->
-            delay(1_000)
+            delay(1_000.milliseconds)
             Result.failure(IllegalStateException("EA unavailable"))
         }
         viewModel.onEvent(ClubDetailsEvent.Refresh)
@@ -266,7 +267,7 @@ class ClubBrowsingViewModelTest {
         val viewModel = ClubDetailsViewModel(club, repository)
         advanceUntilIdle()
         repository.stats = { target, _ ->
-            delay(2_000)
+            delay(2_000.milliseconds)
             Result.success(statsFor(target).copy(recentResults = listOf(match("outdated"))))
         }
         repository.results = { _, type ->
@@ -288,7 +289,7 @@ class ClubBrowsingViewModelTest {
     fun obsoleteMatchResponsesCannotOverwriteNewFilterResults() = runTest {
         val repository = FakeRepository().apply {
             results = { _, type ->
-                if (type == ProClubMatchType.PLAYOFFS) withContext(NonCancellable) { delay(2_000) }
+                if (type == ProClubMatchType.PLAYOFFS) withContext(NonCancellable) { delay(2_000.milliseconds) }
                 Result.success(listOf(match(type.apiValue)))
             }
         }
@@ -325,7 +326,7 @@ class ClubBrowsingViewModelTest {
         val repository = FakeRepository().apply {
             stats = { target, _ ->
                 try {
-                    delay(10_000)
+                    delay(10_000.milliseconds)
                     Result.success(statsFor(target))
                 } finally {
                     cancelled = true

@@ -10,13 +10,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
-class ClubDetailsViewModel(
-    val club: ClubDefinition,
-    private val repository: ClubStatsRepository,
-    private val lineupRepository: DomainLineupRepository? = null,
-) : BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(
-    ClubDetailsViewState(isLoadingLineup = lineupRepository != null),
-) {
+class ClubDetailsViewModel(val club: ClubDefinition, private val repository: ClubStatsRepository, lineupRepository: DomainLineupRepository? = null) :
+    BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(
+        ClubDetailsViewState(isLoadingLineup = lineupRepository != null),
+    ) {
     private var statsJob: Job? = null
     private var resultsJob: Job? = null
     private var lineupJob: Job? = null

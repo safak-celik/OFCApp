@@ -2,7 +2,6 @@ package com.example.ofcapp.presentation.teamcalendar
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import kotlinx.cinterop.ExperimentalForeignApi
 import platform.EventKit.EKEvent
 import platform.EventKit.EKEventStore
 import platform.EventKitUI.EKEventEditViewAction
@@ -18,7 +17,6 @@ import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
 import platform.darwin.NSObject
 
-@OptIn(ExperimentalForeignApi::class)
 private class CalendarEditor :
     NSObject(),
     EKEventEditViewDelegateProtocol {

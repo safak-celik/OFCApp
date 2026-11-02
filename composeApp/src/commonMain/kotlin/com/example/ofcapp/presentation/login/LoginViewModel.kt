@@ -39,7 +39,7 @@ class LoginViewModel(
     private fun loadRuntimeClubConfig() {
         viewModelScope.launch {
             val result = if (DemoTeam.enabled) {
-                withTimeoutOrNull(1500L) { loadDynamicClubConfigUseCase(forceRefresh = true) }
+                withTimeoutOrNull(1500L.milliseconds) { loadDynamicClubConfigUseCase(forceRefresh = true) }
                     ?: Result.failure(IllegalStateException("Mannschaftskonfiguration ist offline nicht erreichbar."))
             } else {
                 loadDynamicClubConfigUseCase(forceRefresh = true)
@@ -147,7 +147,7 @@ class LoginViewModel(
 
         viewModelScope.launch {
             val result = if (DemoTeam.enabled && !DemoTeam.isSession) {
-                withTimeoutOrNull(1500L) { restoreSessionUseCase() }
+                withTimeoutOrNull(1500L.milliseconds) { restoreSessionUseCase() }
                     ?: Result.failure(IllegalStateException("Session konnte offline nicht geladen werden."))
             } else {
                 restoreSessionUseCase()
@@ -403,7 +403,7 @@ class LoginViewModel(
                 selectedPlayer = if (shouldClearSelection) "" else selectedPlayer,
                 playerSearchQuery = if (shouldClearSelection) "" else playerSearchQuery,
                 passwordInput = if (shouldClearSelection) "" else passwordInput,
-                isPlayersLoading = if (shouldClearSelection) false else isPlayersLoading,
+                isPlayersLoading = !shouldClearSelection && isPlayersLoading,
                 playerNamesError = if (shouldClearSelection) null else playerNamesError,
                 errorMessage = null,
             )

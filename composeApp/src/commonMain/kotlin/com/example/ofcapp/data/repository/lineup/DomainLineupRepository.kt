@@ -33,7 +33,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -90,7 +89,7 @@ class DomainLineupRepository : LineupRepository {
                 DemoTeam.isClub(sessionClub) || DemoTeam.isClub(club.key) ->
                     flowOf(Result.failure(IllegalStateException("Diese Mannschaft ist offline nicht verfügbar.")))
                 else -> visibilityDoc(club.firestoreId).snapshots.flatMapLatest { visibility ->
-                    if (!visibility.exists || visibility.get<Boolean>("isPublic") != true) {
+                    if (!visibility.exists || !visibility.get<Boolean>("isPublic")) {
                         flowOf(Result.success(null))
                     } else {
                         observeLineup(club.firestoreId)
@@ -179,7 +178,6 @@ class DomainLineupRepository : LineupRepository {
             }
         }
 
-    @OptIn(ExperimentalUuidApi::class)
     override suspend fun savePreset(
         clubId: String,
         name: String,

@@ -43,7 +43,7 @@ class VotingInvitationTest {
     @Test
     fun onlyUnvotedSelectedUsersReceiveInvitationsBeforeDeadline() {
         assertTrue(activeVotingInvitations(poll, potd, "Sam", 0L).isEmpty())
-        assertTrue(activeVotingInvitations(poll, potd, "Alex", 300_000L).single().type == VotingInvitationType.POTD)
+        assertEquals(activeVotingInvitations(poll, potd, "Alex", 300_000L).single().type, VotingInvitationType.POTD)
         val alreadyVoted = poll.copy(votingStatus = poll.votingStatus.copy(hasUserVoted = true))
         val pendingStatus = poll.copy(votingStatus = poll.votingStatus.copy(isVoteStatusResolved = false))
         assertEquals(listOf(VotingInvitationType.POTD), activeVotingInvitations(alreadyVoted, potd, "Alex", 0L).map { it.type })

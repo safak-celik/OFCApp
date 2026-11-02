@@ -3,7 +3,6 @@ package com.example.ofcapp.presentation.teamcalendar
 import androidx.compose.runtime.Composer
 import androidx.compose.runtime.CompositionTracer
 import androidx.compose.runtime.InternalComposeTracingApi
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
@@ -18,7 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalComposeUiApi::class, InternalComposeTracingApi::class)
+@OptIn(InternalComposeTracingApi::class)
 class TeamEventDateFieldTest {
     @Test
     fun dateButtonOnlyOpensTheCalendarOnClickAndDoesNotChangeTheSelectedDate() {

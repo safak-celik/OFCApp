@@ -1,7 +1,6 @@
 package com.example.ofcapp.presentation.lineup
 
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
@@ -17,7 +16,6 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalComposeUiApi::class)
 class LineupImageShareRenderingTest {
     @Test
     fun sharingPartiallyVisibleFieldCapturesTheWholePitch() {
