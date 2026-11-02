@@ -7,6 +7,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -78,13 +80,13 @@ import org.jetbrains.compose.resources.stringResource
 internal val FloatingBottomBarHeight = 84.dp
 internal val FloatingBottomBarBottomSpacing = 8.dp
 private val FloatingBottomBarContentClearance = 32.dp
+private val FloatingBottomBarMaxWidth = 800.dp
 internal val FloatingBottomBarReservedSpace =
     FloatingBottomBarHeight + FloatingBottomBarBottomSpacing + FloatingBottomBarContentClearance
 
 data class PlayerDetailTopBarTrendUi(val value: String, val valueColor: Color, val trend: PlayerTrendDirection?)
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 fun AppTopBar(
     currentRoute: AppRoute?,
     title: String,
@@ -311,83 +313,90 @@ fun AppBottomBar(
     val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
     val borderColor = MaterialTheme.colorScheme.outlineVariant
 
-    NavigationBar(
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 12.dp)
-            .padding(bottom = FloatingBottomBarBottomSpacing)
-            .clip(barShape)
-            .height(FloatingBottomBarHeight)
-            .drawBackdrop(
-                backdrop = backdrop,
-                shape = { barShape },
-                effects = { blur(radius = 32f) },
-                onDrawSurface = {
-                    val cornerRadiusPx = CornerRadius(28.dp.toPx(), 28.dp.toPx())
-                    drawRoundRect(
-                        brush = navBarContainerBrush,
-                        cornerRadius = cornerRadiusPx,
-                    )
-                    drawRoundRect(
-                        color = borderColor,
-                        style = Stroke(width = 1.dp.toPx()),
-                        cornerRadius = cornerRadiusPx,
-                    )
-                },
-            ),
-        containerColor = Color.Transparent,
-        windowInsets = WindowInsets(0, 0, 0, 0),
+    BoxWithConstraints(
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.BottomCenter,
     ) {
-        AppTab.entries.forEachIndexed { index, tab ->
-            val isTeamCalenderTab = tab == AppTab.TEAM_CALENDER
-            val emphasizeAvailabilityTab = isTeamCalenderTab && hasPendingEventVote
+        val horizontalPadding = adaptiveScreenHorizontalPadding(maxWidth)
+        val barWidth = (maxWidth - horizontalPadding * 2f).coerceAtMost(FloatingBottomBarMaxWidth)
 
-            NavigationBarItem(
-                selected = selectedTabIndex == index,
-                onClick = { onSelectTab(index) },
-                icon = {
-                    if (isTeamCalenderTab) {
-                        BadgedBox(
-                            badge = {
-                                androidx.compose.animation.AnimatedVisibility(
-                                    visible = emphasizeAvailabilityTab,
-                                    enter = scaleIn() + fadeIn(),
-                                    exit = scaleOut() + fadeOut(),
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(12.dp)
-                                            .background(AppColors.PrimaryColor, CircleShape),
-                                    )
-                                }
-                            },
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CalendarMonth,
-                                contentDescription = stringResource(tab.contentDescriptionRes),
-                                tint = if (selectedTabIndex == index) selectedColor else unselectedColor,
-                            )
-                        }
-                    } else {
-                        tab.icon(stringResource(tab.contentDescriptionRes))
-                    }
-                },
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                    selectedIconColor = selectedColor,
-                    unselectedIconColor = unselectedColor,
-                    selectedTextColor = selectedColor,
-                    unselectedTextColor = unselectedColor,
+        NavigationBar(
+            modifier = Modifier
+                .width(barWidth)
+                .navigationBarsPadding()
+                .padding(bottom = FloatingBottomBarBottomSpacing)
+                .clip(barShape)
+                .height(FloatingBottomBarHeight)
+                .drawBackdrop(
+                    backdrop = backdrop,
+                    shape = { barShape },
+                    effects = { blur(radius = 32f) },
+                    onDrawSurface = {
+                        val cornerRadiusPx = CornerRadius(28.dp.toPx(), 28.dp.toPx())
+                        drawRoundRect(
+                            brush = navBarContainerBrush,
+                            cornerRadius = cornerRadiusPx,
+                        )
+                        drawRoundRect(
+                            color = borderColor,
+                            style = Stroke(width = 1.dp.toPx()),
+                            cornerRadius = cornerRadiusPx,
+                        )
+                    },
                 ),
-                label = {
-                    Text(
-                        text = stringResource(tab.labelRes),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium,
-                    )
-                },
-            )
+            containerColor = Color.Transparent,
+            windowInsets = WindowInsets(0, 0, 0, 0),
+        ) {
+            AppTab.entries.forEachIndexed { index, tab ->
+                val isTeamCalenderTab = tab == AppTab.TEAM_CALENDER
+                val emphasizeAvailabilityTab = isTeamCalenderTab && hasPendingEventVote
+
+                NavigationBarItem(
+                    selected = selectedTabIndex == index,
+                    onClick = { onSelectTab(index) },
+                    icon = {
+                        if (isTeamCalenderTab) {
+                            BadgedBox(
+                                badge = {
+                                    androidx.compose.animation.AnimatedVisibility(
+                                        visible = emphasizeAvailabilityTab,
+                                        enter = scaleIn() + fadeIn(),
+                                        exit = scaleOut() + fadeOut(),
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(12.dp)
+                                                .background(AppColors.PrimaryColor, CircleShape),
+                                        )
+                                    }
+                                },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CalendarMonth,
+                                    contentDescription = stringResource(tab.contentDescriptionRes),
+                                    tint = if (selectedTabIndex == index) selectedColor else unselectedColor,
+                                )
+                            }
+                        } else {
+                            tab.icon(stringResource(tab.contentDescriptionRes))
+                        }
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+                        selectedIconColor = selectedColor,
+                        unselectedIconColor = unselectedColor,
+                        selectedTextColor = selectedColor,
+                        unselectedTextColor = unselectedColor,
+                    ),
+                    label = {
+                        Text(
+                            text = stringResource(tab.labelRes),
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium,
+                        )
+                    },
+                )
+            }
         }
     }
 }
