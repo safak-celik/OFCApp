@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.presentation.privacy.PrivacyPolicyTextLink
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
@@ -146,6 +147,7 @@ fun PrivacyConsentSheet(
                         style = AppTextStyles.bodySmall(),
                     )
                 }
+                PrivacyPolicyTextLink()
                 // Buttons
                 PrimaryButton(
                     text = stringResource(Res.string.privacy_consent_accept),

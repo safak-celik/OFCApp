@@ -58,19 +58,54 @@ Version passen und für weitere Uploads entsprechend erhöht werden.
 
 ### Vollständige Datenschutzerklärung
 
-In den geprüften Oberflächen gibt es einen Analytics-Erklärungstext, aber keinen
-leicht zugänglichen Link zu einer vollständigen Datenschutzerklärung.
-Die Analytics-Einwilligung ersetzt diese Erklärung nicht.
+Ein HTML-Entwurf liegt unter `privacy-site/datenschutz/index.html`. Firebase Hosting
+ist in `firebase.json` auf `privacy-site` konfiguriert; nach dem Deployment ist die
+vorgesehene URL `https://ofcapp.web.app/datenschutz/`. Die Veröffentlichung der
+Seite ist unabhängig vom App-Release.
 
-- [ ] Eine öffentlich erreichbare Datenschutzseite veröffentlichen.
-- [ ] Die Seite innerhalb der App leicht erreichbar verlinken.
+Die App verlinkt die Seite in den Einstellungen und im Analytics-Einwilligungsdialog.
+Die Analytics-Einwilligung ersetzt die vollständige Erklärung nicht.
+
+- [x] Statische Datenschutzseite und Firebase-Hosting-Konfiguration anlegen.
+- [x] Innerhalb der App in Einstellungen und Analytics-Einwilligungsdialog verlinken.
+- [ ] Sichtbare Platzhalter vor Veröffentlichung ersetzen und Angaben rechtlich prüfen.
+- [ ] Öffentliche Seite nach Prüfung deployen und die URL von außen aufrufen.
 - [ ] Die URL in Play Console und App Store Connect hinterlegen.
-- [ ] Firebase Auth, Firestore, Push-Token, Teamregistrierung, E-Mail-Verarbeitung und optionale Analytics beschreiben.
-- [ ] Verantwortlichen, Zwecke, Empfänger/Dienstleister, Speicherdauer, Löschung und Widerruf erklären.
+- [x] Firebase Auth, Firestore, Push-Token, Teamregistrierung, E-Mail-Verarbeitung und optionale Analytics im Entwurf beschreiben.
+- [ ] Verantwortlichen, Zwecke, tatsächliche Empfänger/Dienstleister, Speicherdauer, Löschung und Widerruf vollständig prüfen und konkretisieren.
+
+Der Entwurf enthält noch sichtbare Platzhalter und ist nicht zur unveränderten
+Veröffentlichung geeignet. Insbesondere fehlen konkrete Angaben zum Verantwortlichen
+und zur Kontaktadresse, zum SMTP-Anbieter, zu Speicher-/Löschfristen, zu
+Drittlandübermittlungen und zur tatsächlichen automatischen Firebase-Analytics-
+Erhebung. iOS-Push-Token-Verarbeitung und die Löschung anonymer Firebase-Auth-
+Kennungen müssen ebenfalls anhand der produktiven Konfiguration geklärt werden.
+Eine rechtliche Prüfung ist vor Veröffentlichung erforderlich.
+
+Lokale Vorschau, ohne die Seite öffentlich zu machen:
+
+```shell
+python3 -m http.server 8000 --directory privacy-site
+```
+
+Im Browser `http://localhost:8000/datenschutz/` öffnen. Den Server im Startterminal
+mit `Ctrl+C` beenden.
+
+Nach dem Ausfüllen und Prüfen der Seite:
+
+```shell
+firebase deploy --only hosting --project ofcapp
+```
+
+Der Deploy erfordert Firebase-CLI-Zugang mit Berechtigung für `ofcapp`. Die
+Hosting-Seite kann vor dem App-Release live gehen. Ein öffentlicher Test-Deploy mit
+ungeprüften Platzhaltern ist zu vermeiden.
 
 Relevante Dateien sind `presentation/onboarding/googleanalytics/PrivacyConsentScreen.kt`
-und `presentation/settings/SettingsScreen.kt` unter
-`shared/src/commonMain/kotlin/com/example/ofcapp/`.
+und `presentation/settings/SettingsScreen.kt` sowie
+`presentation/privacy/PrivacyPolicyLink.kt` unter
+`shared/src/commonMain/kotlin/com/example/ofcapp/`; Hosting und Seitentext liegen in
+`firebase.json` und `privacy-site/datenschutz/index.html`.
 
 ### Kontolöschung
 

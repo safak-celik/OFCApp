@@ -265,6 +265,53 @@ content-only composables without analytics. Regression tests cover the consent g
 screen re-entry/recomposition, banner episodes, schema/payload bounds, debounce and
 confirmed registration/voting/feedback success versus failure/restoration.
 
+### Datenschutzerklärung
+
+Der deutschsprachige Entwurf liegt unter
+`privacy-site/datenschutz/index.html`. Firebase Hosting ist in `firebase.json`
+auf dieses Verzeichnis konfiguriert. Nach dem Hosting-Deployment ist die Seite
+unter `https://ofcapp.web.app/datenschutz/` erreichbar. Hosting ist unabhängig
+vom App-Release; die URL kann auch vor einer Store-Veröffentlichung bereitgestellt
+und anschließend in Play Console und App Store Connect eingetragen werden.
+
+Die App öffnet die Erklärung über einen Eintrag in den Einstellungen und über einen
+Link im Analytics-Einwilligungsdialog. Die gemeinsame URL steht in
+`presentation/privacy/PrivacyPolicyLink.kt`; die Einstellungsansicht liegt in
+`presentation/settings/SettingsScreen.kt` und der Einwilligungsdialog in
+`presentation/onboarding/googleanalytics/PrivacyConsentScreen.kt`, jeweils unter
+`shared/src/commonMain/kotlin/com/example/ofcapp/`.
+Linktexte sind in Deutsch, Englisch und Türkisch lokalisiert.
+
+Die Seite ist noch ein Entwurf und darf mit den sichtbaren Platzhaltern nicht als
+fertige Datenschutzerklärung veröffentlicht werden. Vor dem Deployment müssen
+mindestens Verantwortlicher und Kontakt, konkrete Empfänger (einschließlich
+SMTP-Anbieter), Rechtsgrundlagen, tatsächliche Analytics-Erhebung, Speicher- und
+Löschfristen sowie die Plattformunterschiede bei Push-Tokens geprüft und ergänzt
+werden. Auch Drittlandübermittlungen und der Umgang mit anonymen Firebase-Auth-
+Kennungen sind zu klären. Der HTML-Entwurf enthält dazu Prüfhilfen. Eine rechtliche
+Prüfung bleibt erforderlich.
+
+Die Seite lässt sich lokal ansehen, ohne sie öffentlich bereitzustellen:
+
+```shell
+python3 -m http.server 8000 --directory privacy-site
+```
+
+Danach `http://localhost:8000/datenschutz/` im Browser öffnen. Zum Beenden im
+Terminal, in dem der Server läuft, `Ctrl+C` drücken. Der Server ändert keine
+Projektdateien und veröffentlicht nichts im Internet.
+
+Wenn alle Platzhalter ersetzt und die Inhalte geprüft sind, Hosting deployen:
+
+```shell
+firebase deploy --only hosting --project ofcapp
+```
+
+Dafür ist eine lokale Firebase-CLI-Anmeldung mit Berechtigung für das Projekt
+`ofcapp` nötig. Ein Hosting-Deploy veröffentlicht die Seite unabhängig davon, ob
+eine neue App-Version bereits im Store ist. Für eine öffentliche Datenschutzerklärung
+keinen kurzfristigen Test-Deploy mit ungeprüften Platzhaltern verwenden.
+
 ---
 
 ## 🔄 Firestore Daten-Migration (Otis Pro Clubs)

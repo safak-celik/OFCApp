@@ -330,6 +330,9 @@
     <string name="settings_title">Ayarlar</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Anonim kullanım analizini aç veya kapat.</string>
+    <string name="privacy_policy_title">Gizlilik politikası</string>
+    <string name="privacy_policy_description">Verilerinin nasıl işlendiği hakkında bilgi.</string>
+    <string name="privacy_policy_link">Gizlilik politikasının tamamını oku</string>
     <string name="settings_theme_card_title">Uygulama Tasarımı</string>
     <string name="settings_theme_card_description">Uygulama tasarımını istediğin şekilde özelleştir.</string>
     <string name="settings_theme_dialog_title">Görünümü Özelleştir</string>
@@ -382,11 +385,11 @@
 
     <!-- Privacy Consent -->
     <string name="privacy_consent_title">Google Analytics Kullanımı</string>
-    <string name="privacy_consent_intro_text">Uygulamayı sürekli olarak geliştirmek, çökmeleri analiz etmek ve genel kullanıcı deneyimini iyileştirmek için, açık rızanız ile Google Ireland Limited hizmetine ait Google Analytics for Firebase analytics aracını kullanıyoruz.</string>
+    <string name="privacy_consent_intro_text">Onayınla, ekran görüntüleme ve etkileşimler gibi seçili kullanım etkinliklerini değerlendirmek için Google Analytics for Firebase kullanıyoruz. Daha fazla bilgi için gizlilik politikasının tamamını incele.</string>
     <string name="privacy_consent_headline_what">Hangi veriler toplanıyor?</string>
-    <string name="privacy_consent_item_interactions">Etkileşimler: Hangi ekranların ziyaret edildiği veya hangi düğmelerin sıklıkla kullanıldığı gibi anonimleştirilmiş kullanım verileri.</string>
+    <string name="privacy_consent_item_interactions">Kullanım etkinlikleri: örneğin görüntülenen ekranlar ve seçili etkileşimler.</string>
     <string name="privacy_consent_item_device">Cihaz verileri: Kullanılan işletim sistemi, cihaz modelleri ve uygulama sürümleri gibi genel teknik bilgiler.</string>
-    <string name="privacy_consent_item_performance">Performans verileri: Uygulama oturumlarının süresi ve olası hata raporları.</string>
+    <string name="privacy_consent_item_performance">Teknik bilgiler: Firebase Analytics yapılandırmasına ve cihaz ayarlarına bağlı olarak.</string>
     <string name="privacy_consent_headline_legal">Hukuki dayanak:</string>
     <string name="privacy_consent_legal_text">Bu veriler yalnızca uygulamayı başlatırken bize tek seferlik onayını verdiğinde işlenir (GDPR Madde 6(1)(a) uyarınca).</string>
     <string name="privacy_consent_accept">Kabul Et</string>

@@ -329,6 +329,9 @@
     <string name="settings_title">Settings</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Enable or disable anonymous usage analytics.</string>
+    <string name="privacy_policy_title">Privacy policy</string>
+    <string name="privacy_policy_description">Information about how your data is processed.</string>
+    <string name="privacy_policy_link">Read the full privacy policy</string>
     <string name="settings_theme_card_title">App Design</string>
     <string name="settings_theme_card_description">Customize the app design to your liking.</string>
     <string name="settings_theme_dialog_title">Customize Appearance</string>
@@ -381,11 +384,11 @@
 
     <!-- Privacy Consent -->
     <string name="privacy_consent_title">Use of Google Analytics</string>
-    <string name="privacy_consent_intro_text">To continuously improve our app, analyse crashes and enhance the overall user experience, we use the analytics tool Google Analytics for Firebase with your explicit consent, a service provided by Google Ireland Limited.</string>
+    <string name="privacy_consent_intro_text">With your consent, we use Google Analytics for Firebase to evaluate selected usage events such as screen views and interactions. See the full privacy policy for more information.</string>
     <string name="privacy_consent_headline_what">What data is collected?</string>
-    <string name="privacy_consent_item_interactions">Interactions: Anonymised usage data, such as which screens are visited or which buttons are used frequently.</string>
+    <string name="privacy_consent_item_interactions">Usage events: for example, screens viewed and selected interactions.</string>
     <string name="privacy_consent_item_device">Device data: General technical information such as the operating system used, device models, and app versions.</string>
-    <string name="privacy_consent_item_performance">Performance data: Duration of app sessions and any error reports.</string>
+    <string name="privacy_consent_item_performance">Technical information: depending on the Firebase Analytics configuration and device settings.</string>
     <string name="privacy_consent_headline_legal">Legal basis:</string>
     <string name="privacy_consent_legal_text">This data is only processed if you have given us your one-time consent when launching the app (pursuant to Art. 6(1)(a) GDPR).</string>
     <string name="privacy_consent_accept">Accept</string>

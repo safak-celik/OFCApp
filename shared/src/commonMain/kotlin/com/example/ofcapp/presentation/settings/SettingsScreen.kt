@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,6 +50,7 @@ import com.example.ofcapp.components.appCardSurface
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.getDisplayAppVersionName
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
+import com.example.ofcapp.presentation.privacy.PRIVACY_POLICY_URL
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
@@ -57,6 +59,8 @@ import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.login_host_password_overview
+import ofcapp.composeapp.generated.resources.privacy_policy_description
+import ofcapp.composeapp.generated.resources.privacy_policy_title
 import ofcapp.composeapp.generated.resources.settings_analytics_description
 import ofcapp.composeapp.generated.resources.settings_analytics_title
 import ofcapp.composeapp.generated.resources.settings_app_version
@@ -155,6 +159,7 @@ private fun SettingsScreenContent(
 ) {
     var showAnalyticsConsentSheet by remember { mutableStateOf(false) }
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
+    val uriHandler = LocalUriHandler.current
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -174,6 +179,39 @@ private fun SettingsScreenContent(
                     showAnalyticsConsentSheet = true
                 },
             )
+        }
+
+        item {
+            Row(
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .appCardSurface()
+                    .clickable { uriHandler.openUri(PRIVACY_POLICY_URL) }
+                    .padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                    Text(
+                        text = stringResource(Res.string.privacy_policy_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(Res.string.privacy_policy_description),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         item {

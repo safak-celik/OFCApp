@@ -339,6 +339,9 @@
     <string name="settings_title">Einstellungen</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
+    <string name="privacy_policy_title">Datenschutzerklärung</string>
+    <string name="privacy_policy_description">Informationen zur Verarbeitung deiner Daten.</string>
+    <string name="privacy_policy_link">Vollständige Datenschutzerklärung lesen</string>
     <string name="settings_theme_card_title">App-Design</string>
     <string name="settings_theme_card_description">Passe das App-Design nach deiner Wahl an.</string>
     <string name="settings_theme_dialog_title">Theming anpassen</string>
@@ -391,11 +394,11 @@
 
     <!-- Privacy Consent -->
     <string name="privacy_consent_title">Nutzung von Google Analytics</string>
-    <string name="privacy_consent_intro_text">Um unsere App kontinuierlich zu optimieren, Abstürze zu analysieren und das allgemeine Nutzererlebnis zu verbessern, verwenden wir mit deiner ausdrücklichen Zustimmung das Analysetool Google Analytics for Firebase, einen Dienst der Google Ireland Limited.</string>
+    <string name="privacy_consent_intro_text">Mit deiner Einwilligung verwenden wir Google Analytics for Firebase, um ausgewählte Nutzungsereignisse wie Bildschirmaufrufe und Interaktionen auszuwerten. Weitere Informationen findest du in der vollständigen Datenschutzerklärung.</string>
     <string name="privacy_consent_headline_what">Welche Daten werden erfasst?</string>
-    <string name="privacy_consent_item_interactions">Interaktionen: Anonymisierte Nutzungsdaten, wie z. B. welche Bildschirme aufgerufen werden oder welche Buttons häufig genutzt werden.</string>
+    <string name="privacy_consent_item_interactions">Nutzungsereignisse: zum Beispiel aufgerufene Bildschirme und ausgewählte Interaktionen.</string>
     <string name="privacy_consent_item_device">Gerätedaten: Allgemeine technische Informationen wie das verwendete Betriebssystem, Gerätemodelle und App-Versionen.</string>
-    <string name="privacy_consent_item_performance">Leistungsdaten: Dauer von App-Sitzungen und eventuelle Fehlerberichte.</string>
+    <string name="privacy_consent_item_performance">Technische Informationen: abhängig von der Firebase-Analytics-Konfiguration und den Geräteeinstellungen.</string>
     <string name="privacy_consent_headline_legal">Rechtsgrundlage:</string>
     <string name="privacy_consent_legal_text">Die Verarbeitung dieser Daten erfolgt nur, wenn du uns beim Start der App deine einmalige Einwilligung dazu erteilt hast (gemäß Art. 6 Abs. 1 lit. a DSGVO).</string>
     <string name="privacy_consent_accept">Zustimmen</string>

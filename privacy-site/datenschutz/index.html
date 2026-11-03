@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Datenschutzerklärung der OFC App">
+  <title>Datenschutzerklärung – OFC App</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17211b;
+      background: #f4f7f4;
+      line-height: 1.65;
+    }
+    body { margin: 0; }
+    main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1, h2 { line-height: 1.25; }
+    h1 { margin-bottom: 8px; }
+    h2 { margin-top: 32px; }
+    .card { background: #fff; border: 1px solid #dce5dd; border-radius: 14px; padding: 20px; }
+    .draft { background: #fff4d6; border: 1px solid #e8c86d; border-radius: 10px; padding: 14px 16px; }
+    .placeholder { color: #8a2c0d; font-weight: 700; }
+    a { color: #176b3a; }
+    @media (max-width: 520px) { main { padding: 20px 14px 48px; } .card { padding: 16px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Datenschutzerklärung</h1>
+  <p>für die OFC App (Android und iOS)</p>
+  <div class="draft" role="note">
+    <strong>Entwurf – noch nicht veröffentlichungsfertig.</strong>
+    Vor der Veröffentlichung alle orange markierten Platzhalter ausfüllen,
+    tatsächliche Anbieter und Löschfristen prüfen und den Text rechtlich prüfen lassen.
+  </div>
+
+  <h2>1. Verantwortlicher</h2>
+  <section class="card">
+    <p id="kontakt">
+      Verantwortlich für die Verarbeitung personenbezogener Daten im Zusammenhang mit
+      dieser App ist:
+    </p>
+    <p>
+      <span class="placeholder">[VOLLSTÄNDIGER NAME / ORGANISATION]</span><br>
+      <span class="placeholder">[POSTANSCHRIFT]</span><br>
+      E-Mail: <span class="placeholder">[KONTAKT-E-MAIL]</span>
+    </p>
+    <p>
+      Datenschutzbeauftragte/r, falls bestellt:
+      <span class="placeholder">[NAME UND KONTAKT ODER „NICHT BESTELLT“]</span>
+    </p>
+  </section>
+
+  <h2>2. Nutzung der App und Firebase</h2>
+  <p>
+    Für Anmeldung, Sitzungsverwaltung und die Teamfunktionen verwendet die App Dienste
+    von Firebase. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street,
+    Dublin 4, Irland. Je nach Dienst und Konfiguration können weitere Unternehmen der
+    Google-Unternehmensgruppe, insbesondere Google LLC in den USA, beteiligt sein.
+    <span class="placeholder">[KONKRETE VERTRAGSPARTNER, STANDORTE, DATENSCHUTZVEREINBARUNGEN
+    UND GGF. DRITTLANDGARANTIEN PRÜFEN]</span>
+  </p>
+
+  <h3>Anonyme Firebase-Authentifizierung und Sitzung</h3>
+  <p>
+    Beim Anmelden legt Firebase Authentication eine anonyme Nutzerkennung an. In einem
+    Sitzungsdokument können diese Kennung, Spielername, Clubkennung, Host-Status,
+    Zeitstempel sowie – auf Android – Push-Token und Plattformangabe gespeichert werden.
+    Die Kennung dient dazu, eine App-Sitzung und die Berechtigungen für den gewählten
+    Club zuzuordnen. Die App hat keine klassische Registrierung mit Benutzerkonto und
+    Passwort; Spielerkonten und Zugangsdaten werden durch die Teamverwaltung bereitgestellt.
+  </p>
+  <p>
+    Beim Abmelden wird das Sitzungsdokument gelöscht. Die anonyme Firebase-Auth-Kennung
+    wird durch den derzeitigen Abmeldevorgang nicht ausdrücklich gelöscht.
+    <span class="placeholder">[VERHALTEN, AUFBEWAHRUNG UND LÖSCHUNG DER AUTH-KENNUNG
+    FESTLEGEN]</span>
+  </p>
+
+  <h3>Firestore und Teamfunktionen</h3>
+  <p>
+    Teambezogene Inhalte werden in Firebase Firestore gespeichert. Dazu können je nach
+    genutzter Funktion gehören: Club- und Spielerkennungen bzw. Spielernamen,
+    Bewertungen und Abstimmungen (einschließlich „Player of the Day“), Verfügbarkeiten,
+    Kalendertermine und Rückmeldungen, Aufstellungen, Host-Zuordnungen und Zeitstempel.
+    Die Daten werden verwendet, um Teamfunktionen bereitzustellen, anzuzeigen und gegen
+    unberechtigte Zugriffe abzusichern.
+  </p>
+  <p>
+    Welche Inhalte ein Team speichert und wer sie innerhalb des Teams sehen kann, hängt
+    von den verwendeten Funktionen und Club-Berechtigungen ab. Die App kann außerdem
+    öffentliche Club- und Spieldaten bei EA Sports Clubs abrufen; hierfür werden
+    erforderliche Club- bzw. Suchkennungen an die EA-Dienste übermittelt.
+    <span class="placeholder">[EA-ANBIETER, DATENÜBERMITTLUNG UND ANWENDBARE EA-DATENSCHUTZHINWEISE
+    PRÜFEN]</span>
+  </p>
+
+  <h3>Teamregistrierung und E-Mail</h3>
+  <p>
+    Bei einer Teamregistrierung übermittelt die App den Clubnamen und weitere Clubdaten,
+    die Spielerliste, die ausgewählten Hosts und eine Kontakt-E-Mail-Adresse an eine
+    Firebase Cloud Function. Die Funktion aktualisiert Club- und Host-Konfigurationen
+    in Firebase Remote Config und versendet an die angegebene Adresse eine E-Mail mit
+    den automatisch erzeugten Host-Zugangsdaten. Die E-Mail wird über einen per SMTP
+    konfigurierten Dienst versendet.
+  </p>
+  <p>
+    Empfänger und Dienstleister der E-Mail-Verarbeitung:
+    <span class="placeholder">[SMTP-ANBIETER, SITZ UND DATENSCHUTZVEREINBARUNG EINFÜGEN]</span>.
+    Die Registrierung ist für die Bereitstellung des Teams erforderlich. Bitte keine
+    E-Mail-Adresse Dritter ohne deren Berechtigung eintragen.
+  </p>
+
+  <h3>Push-Benachrichtigungen</h3>
+  <p>
+    Auf Android kann ein Firebase Cloud Messaging (FCM)-Token im Sitzungsdokument
+    gespeichert werden. Firebase Cloud Functions ordnen den Token dem Club-Thema zu,
+    damit Benachrichtigungen zu Verfügbarkeitsrunden versendet werden können. Beim
+    Abmelden wird das Sitzungsdokument gelöscht; die Funktion entfernt den Token dann
+    aus dem Club-Thema. Die iOS-Integration fordert derzeit die plattformspezifische
+    Synchronisierung des Push-Tokens an.
+    <span class="placeholder">[IOS-TOKEN-SPEICHERUNG UND PUSH-EINSTELLUNGEN FÜR BEIDE
+    PLATTFORMEN VERIFIZIEREN]</span>
+  </p>
+
+  <h3>Firebase Remote Config und Hosting</h3>
+  <p>
+    Die App ruft über Firebase Remote Config Einstellungen wie Club-Katalog,
+    Host-Zuordnungen und App-Verfügbarkeit ab. Diese Konfigurationen enthalten auch
+    Club- und Spielernamen. Firebase Cloud Functions verarbeiten außerdem
+    Registrierungs- und Push-Ereignisse; technische Protokolle können dabei
+    Nutzerkennungen, Plattform-/Club-Themen und Fehlerangaben enthalten. Diese
+    Datenschutzerklärung wird als statische Seite über Firebase Hosting ausgeliefert;
+    beim Aufruf können technisch erforderliche Verbindungsdaten in Server- und
+    Sicherheitsprotokollen verarbeitet werden.
+  </p>
+
+  <h2>3. Optionale Nutzungsanalyse</h2>
+  <p>
+    Google Analytics for Firebase kann nach deiner Einwilligung ausgewählte
+    Nutzungsereignisse verarbeiten, zum Beispiel aufgerufene Bildschirme und bestimmte
+    Interaktionen. Dabei können technische Informationen wie App-Version, Betriebssystem,
+    Geräteinformationen, ungefähre Nutzungszeitpunkte und eine Firebase- bzw.
+    App-Instanzkennung verarbeitet werden. Die Daten werden nicht als anonymisiert
+    vorausgesetzt. Die konkreten automatisch erhobenen Daten hängen von der
+    SDK-Konfiguration und den Geräteeinstellungen ab.
+  </p>
+  <p>
+    Analytics ist optional. Du kannst die Einwilligung in den App-Einstellungen über
+    die Analytics-Einstellung ändern oder widerrufen. Der Widerruf wirkt für zukünftige
+    Analytics-Verarbeitung durch die App; er macht bereits erfolgte Verarbeitungen
+    nicht rückwirkend rechtswidrig und löscht bereits übermittelte Daten nicht
+    automatisch. Für deren Löschung kannst du dich an den Verantwortlichen wenden.
+    <span class="placeholder">[AUTOMATISCHE FIREBASE-ANALYTICS-ERHEBUNG UND TECHNISCHE
+    CONSENT-UMSETZUNG VOR VERÖFFENTLICHUNG PRÜFEN]</span>
+  </p>
+
+  <h2>4. Zwecke und Rechtsgrundlagen</h2>
+  <ul>
+    <li>Bereitstellung der Login-, Club-, Abstimmungs-, Kalender-, Aufstellungs- und Push-Funktionen: <span class="placeholder">[RECHTSGRUNDLAGE UND VERTRAGSBASIS PRÜFEN]</span>.</li>
+    <li>Teamregistrierung und Versand der Host-Zugangsdaten: <span class="placeholder">[RECHTSGRUNDLAGE PRÜFEN]</span>.</li>
+    <li>Optionale Analytics: Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO; falls erforderlich zusätzlich § 25 TDDDG. <span class="placeholder">[ANWENDBARKEIT RECHTLICH PRÜFEN]</span>.</li>
+    <li>IT-Sicherheit, Fehlerbehebung und Missbrauchsverhinderung: <span class="placeholder">[ZWECK, DATEN UND RECHTSGRUNDLAGE KONKRETISIEREN]</span>.</li>
+  </ul>
+
+  <h2>5. Empfänger und Dienstleister</h2>
+  <p>
+    Je nach Funktion können Daten an Google Ireland Limited bzw. weitere Google-Unternehmen
+    (Firebase Authentication, Firestore, Cloud Functions, Remote Config, Cloud Messaging,
+    Analytics und Hosting), den eingesetzten SMTP-Anbieter sowie EA-Dienste übermittelt
+    werden. Dienstleister verarbeiten Daten nach den jeweils geltenden Verträgen und
+    Weisungen, soweit dies rechtlich zutrifft.
+    <span class="placeholder">[ANBIETERLISTE, AUFTRAGSVERARBEITUNGSVERTRÄGE UND
+    DRITTLANDÜBERMITTLUNGEN VOLLSTÄNDIG ABGLEICHEN]</span>
+  </p>
+
+  <h2>6. Speicherdauer und Löschung</h2>
+  <p>
+    Sitzungsdaten werden bei Abmeldung aus dem Sitzungsdokument entfernt. Teamdaten,
+    Registrierungsdaten, Remote-Config-Einträge, E-Mails, technische Protokolle und
+    Analytics-Daten können eigenen Speicher- und Löschfristen der jeweiligen Dienste
+    unterliegen. Eine Abmeldung löscht nicht automatisch alle Team- oder
+    Anbieter-Datensätze.
+  </p>
+  <p class="placeholder">
+    [FÜR JEDE DATENKATEGORIE KONKRETE SPEICHERFRIST ODER KRITERIUM, LÖSCHVERFAHREN,
+    BACKUP-FRISTEN UND ZUSTÄNDIGKEIT ERGÄNZEN. KEINE UNGEPRÜFTEN FRISTEN VERÖFFENTLICHEN.]
+  </p>
+
+  <h2>7. Deine Rechte</h2>
+  <p>
+    Im Rahmen der gesetzlichen Voraussetzungen hast du insbesondere das Recht auf
+    Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit
+    und Widerspruch. Eine erteilte Einwilligung kannst du jederzeit mit Wirkung für die
+    Zukunft widerrufen. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde
+    beschweren, insbesondere an deinem Aufenthaltsort, Arbeitsplatz oder am Ort des
+    vermuteten Verstoßes.
+  </p>
+  <p>
+    Für Anfragen zur Ausübung deiner Rechte wende dich an:
+    <a href="#kontakt"><span class="placeholder">[KONTAKT-E-MAIL]</span></a>.
+    <span class="placeholder">[VERFAHREN ZUR ZUORDNUNG UND LÖSCHUNG VON DATEN, EINSCHLIESSLICH
+    ANONYMER AUTH-KENNUNGEN UND TEAMDATEN, FESTLEGEN]</span>
+  </p>
+
+  <h2>8. Erforderlichkeit der Angaben</h2>
+  <p>
+    Für bestimmte Funktionen sind Angaben wie Spielername, Clubzuordnung und gegebenenfalls
+    Team-Kontakt-E-Mail erforderlich. Ohne erforderliche Angaben können die jeweilige
+    Anmeldung, Teamregistrierung oder Funktion nicht angeboten werden. Analytics ist
+    freiwillig und kann abgelehnt werden.
+  </p>
+
+  <h2>9. Änderungen</h2>
+  <p>
+    Wir aktualisieren diese Erklärung, wenn sich die Datenverarbeitung oder die
+    rechtlichen Anforderungen ändern. Aktuelle Fassung: <span class="placeholder">[DATUM]</span>.
+  </p>
+</main>
+</body>
+</html>
