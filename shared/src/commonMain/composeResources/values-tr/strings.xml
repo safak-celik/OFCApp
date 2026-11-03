@@ -375,7 +375,9 @@
     <string name="onboarding_page5_description">Ev sahibi olarak dizilişi belirle. Diğer takımlara aç veya tüm sahayı resim olarak paylaş.</string>
     <string name="onboarding_page6_title">Diğer kulüpleri keşfet</string>
     <string name="onboarding_page6_description">Kulüpleri ara, favorilere ekle ve herkese açılmış diğer takım kadrolarını görüntüle.</string>
-    <string name="onboarding_button_next">İleri</string>
+    <string name="onboarding_page_progress">%1$d / %2$d sayfa</string>
+    <string name="onboarding_previous_page">Önceki sayfa</string>
+    <string name="onboarding_next_page">Sonraki sayfa</string>
     <string name="onboarding_button_to_login">Girişe Git</string>
 
     <!-- Privacy Consent -->

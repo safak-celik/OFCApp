@@ -1,9 +1,13 @@
 package com.example.ofcapp.presentation.onboarding
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,16 +23,23 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,8 +50,8 @@ import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.onboarding_button_next
 import ofcapp.composeapp.generated.resources.onboarding_button_to_login
+import ofcapp.composeapp.generated.resources.onboarding_next_page
 import ofcapp.composeapp.generated.resources.onboarding_page1_description
 import ofcapp.composeapp.generated.resources.onboarding_page1_title
 import ofcapp.composeapp.generated.resources.onboarding_page2_description
@@ -53,12 +64,20 @@ import ofcapp.composeapp.generated.resources.onboarding_page5_description
 import ofcapp.composeapp.generated.resources.onboarding_page5_title
 import ofcapp.composeapp.generated.resources.onboarding_page6_description
 import ofcapp.composeapp.generated.resources.onboarding_page6_title
+import ofcapp.composeapp.generated.resources.onboarding_page_progress
+import ofcapp.composeapp.generated.resources.onboarding_previous_page
 import ofcapp.composeapp.generated.resources.tour_calendar
+import ofcapp.composeapp.generated.resources.tour_calendar_dark
 import ofcapp.composeapp.generated.resources.tour_club_stats
+import ofcapp.composeapp.generated.resources.tour_club_stats_dark
 import ofcapp.composeapp.generated.resources.tour_lineup
+import ofcapp.composeapp.generated.resources.tour_lineup_dark
 import ofcapp.composeapp.generated.resources.tour_rating
+import ofcapp.composeapp.generated.resources.tour_rating_dark
 import ofcapp.composeapp.generated.resources.tour_search
+import ofcapp.composeapp.generated.resources.tour_search_dark
 import ofcapp.composeapp.generated.resources.tour_summary
+import ofcapp.composeapp.generated.resources.tour_summary_dark
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -67,45 +86,41 @@ import org.jetbrains.compose.resources.stringResource
 // Datenmodell für eine Tour-Seite
 // ---------------------------------------------------------------------------
 
-private data class TourPageData(val title: String, val description: String, val image: DrawableResource, val buttonText: String)
+private const val TOUR_PAGE_DURATION_MILLIS = 7_000
+
+private data class TourPageData(val title: String, val description: String, val image: DrawableResource)
 
 @Composable
-private fun rememberTourPages(): List<TourPageData> = listOf(
+private fun rememberTourPages(darkTheme: Boolean = isSystemInDarkTheme()): List<TourPageData> = listOf(
     TourPageData(
         title = stringResource(Res.string.onboarding_page1_title),
         description = stringResource(Res.string.onboarding_page1_description),
-        image = Res.drawable.tour_rating,
-        buttonText = stringResource(Res.string.onboarding_button_next),
+        image = if (darkTheme) Res.drawable.tour_rating_dark else Res.drawable.tour_rating,
     ),
     TourPageData(
         title = stringResource(Res.string.onboarding_page2_title),
         description = stringResource(Res.string.onboarding_page2_description),
-        image = Res.drawable.tour_summary,
-        buttonText = stringResource(Res.string.onboarding_button_next),
+        image = if (darkTheme) Res.drawable.tour_summary_dark else Res.drawable.tour_summary,
     ),
     TourPageData(
         title = stringResource(Res.string.onboarding_page3_title),
         description = stringResource(Res.string.onboarding_page3_description),
-        image = Res.drawable.tour_calendar,
-        buttonText = stringResource(Res.string.onboarding_button_next),
+        image = if (darkTheme) Res.drawable.tour_calendar_dark else Res.drawable.tour_calendar,
     ),
     TourPageData(
         title = stringResource(Res.string.onboarding_page4_title),
         description = stringResource(Res.string.onboarding_page4_description),
-        image = Res.drawable.tour_club_stats,
-        buttonText = stringResource(Res.string.onboarding_button_next),
+        image = if (darkTheme) Res.drawable.tour_club_stats_dark else Res.drawable.tour_club_stats,
     ),
     TourPageData(
         title = stringResource(Res.string.onboarding_page5_title),
         description = stringResource(Res.string.onboarding_page5_description),
-        image = Res.drawable.tour_lineup,
-        buttonText = stringResource(Res.string.onboarding_button_next),
+        image = if (darkTheme) Res.drawable.tour_lineup_dark else Res.drawable.tour_lineup,
     ),
     TourPageData(
         title = stringResource(Res.string.onboarding_page6_title),
         description = stringResource(Res.string.onboarding_page6_description),
-        image = Res.drawable.tour_search,
-        buttonText = stringResource(Res.string.onboarding_button_to_login),
+        image = if (darkTheme) Res.drawable.tour_search_dark else Res.drawable.tour_search,
     ),
 )
 
@@ -114,10 +129,28 @@ private fun rememberTourPages(): List<TourPageData> = listOf(
 // ---------------------------------------------------------------------------
 
 @Composable
-fun AppTourScreen(onFinishTour: () -> Unit) {
-    val tourPages = rememberTourPages()
+fun AppTourScreen(
+    onFinishTour: () -> Unit,
+    darkTheme: Boolean = isSystemInDarkTheme(),
+) {
+    val tourPages = rememberTourPages(darkTheme)
     val pagerState = rememberPagerState(pageCount = { tourPages.size })
     val coroutineScope = rememberCoroutineScope()
+    val pageProgress = remember { Animatable(0f) }
+    val previousPageLabel = stringResource(Res.string.onboarding_previous_page)
+    val nextPageLabel = stringResource(Res.string.onboarding_next_page)
+
+    LaunchedEffect(pagerState.settledPage) {
+        val page = pagerState.settledPage
+        pageProgress.snapTo(0f)
+        pageProgress.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = TOUR_PAGE_DURATION_MILLIS),
+        )
+        if (page < tourPages.lastIndex) {
+            pagerState.animateScrollToPage(page + 1)
+        }
+    }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
         Column(
@@ -127,32 +160,83 @@ fun AppTourScreen(onFinishTour: () -> Unit) {
                 .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            HorizontalPager(
-                state = pagerState,
+            StoryProgressIndicator(
+                pagerState = pagerState,
+                pageCount = tourPages.size,
+                currentProgress = pageProgress.value,
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = DimensionsImplementation.spacing.spacingS,
+                        vertical = DimensionsImplementation.spacing.spacingS,
+                    ),
+            )
+
+            Box(
                 modifier =
                 Modifier
                     .fillMaxWidth()
                     .weight(1f),
-            ) { pageIndex ->
-                TourPageContent(
-                    page = tourPages[pageIndex],
-                    onButtonClick = {
-                        if (pageIndex < tourPages.lastIndex) {
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(pageIndex + 1)
-                            }
-                        } else {
-                            onFinishTour()
-                        }
-                    },
-                )
+            ) {
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize(),
+                ) { pageIndex ->
+                    TourPageContent(page = tourPages[pageIndex])
+                }
+
+                Row(Modifier.fillMaxSize()) {
+                    Box(
+                        modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable(
+                                enabled = pagerState.settledPage > 0,
+                                onClickLabel = previousPageLabel,
+                                interactionSource = null,
+                                indication = null,
+                            ) {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(pagerState.settledPage - 1)
+                                }
+                            },
+                    )
+                    Box(
+                        modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable(
+                                enabled = pagerState.settledPage < tourPages.lastIndex,
+                                onClickLabel = nextPageLabel,
+                                interactionSource = null,
+                                indication = null,
+                            ) {
+                                val page = pagerState.settledPage
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(page + 1)
+                                }
+                            },
+                    )
+                }
             }
 
-            // Seiten-Indikator-Punkte
-            PagerDotIndicator(
-                pagerState = pagerState,
-                pageCount = tourPages.size,
-                modifier = Modifier.padding(vertical = DimensionsImplementation.spacing.spacingS),
+            val isLastPage = pagerState.currentPage == tourPages.lastIndex
+            PrimaryButton(
+                text = stringResource(Res.string.onboarding_button_to_login),
+                enabled = isLastPage,
+                onClick = onFinishTour,
+                modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = DimensionsImplementation.spacing.spacingS,
+                        vertical = DimensionsImplementation.spacing.spacingS,
+                    )
+                    .alpha(if (isLastPage) 1f else 0f)
+                    .then(if (isLastPage) Modifier else Modifier.clearAndSetSemantics {}),
             )
         }
     }
@@ -165,7 +249,6 @@ fun AppTourScreen(onFinishTour: () -> Unit) {
 @Composable
 private fun TourPageContent(
     page: TourPageData,
-    onButtonClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -201,15 +284,6 @@ private fun TourPageContent(
             Modifier
                 .weight(0.75f)
                 .fillMaxWidth(),
-        )
-
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
-
-        // Action-Button
-        PrimaryButton(
-            text = page.buttonText,
-            onClick = onButtonClick,
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -332,6 +406,47 @@ fun PagerDotIndicator(
     }
 }
 
+@Composable
+private fun StoryProgressIndicator(
+    pagerState: PagerState,
+    pageCount: Int,
+    currentProgress: Float,
+    modifier: Modifier = Modifier,
+) {
+    val progressDescription =
+        stringResource(
+            Res.string.onboarding_page_progress,
+            pagerState.settledPage + 1,
+            pageCount,
+        )
+    Row(
+        modifier = modifier.clearAndSetSemantics { contentDescription = progressDescription },
+        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        repeat(pageCount) { index ->
+            val progress =
+                when {
+                    index < pagerState.settledPage -> 1f
+                    index > pagerState.settledPage -> 0f
+                    else -> currentProgress
+                }
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier =
+                Modifier
+                    .weight(1f)
+                    .height(4.dp)
+                    .clip(CircleShape),
+                color = MaterialTheme.colorScheme.primary,
+                trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                strokeCap = StrokeCap.Butt,
+                drawStopIndicator = {},
+            )
+        }
+    }
+}
+
 @ScreenPreviews
 @Composable
 private fun AppTourScreenPreview() {
@@ -341,7 +456,7 @@ private fun AppTourScreenPreview() {
 @ScreenPreviews
 @Composable
 private fun TourPageContentPreview() {
-    AppPreview { TourPageContent(rememberTourPages().last(), {}) }
+    AppPreview { TourPageContent(rememberTourPages().last()) }
 }
 
 @ComponentPreviews

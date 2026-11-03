@@ -374,7 +374,9 @@
     <string name="onboarding_page5_description">As host, set your formation. Make it visible to other teams or share the full pitch as an image.</string>
     <string name="onboarding_page6_title">Find other clubs</string>
     <string name="onboarding_page6_description">Search for clubs, save favorites and view other teams\' lineups when they make them public.</string>
-    <string name="onboarding_button_next">Next</string>
+    <string name="onboarding_page_progress">Page %1$d of %2$d</string>
+    <string name="onboarding_previous_page">Previous page</string>
+    <string name="onboarding_next_page">Next page</string>
     <string name="onboarding_button_to_login">Go to Login</string>
 
     <!-- Privacy Consent -->

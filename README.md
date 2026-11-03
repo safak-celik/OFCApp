@@ -283,6 +283,8 @@ Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-mu
 
 # Screenshot-Test-Team
 
-In Android- und iOS-Debug-Builds steht unter den vorhandenen Teams **Screenshot United** zur Verfügung. Die Anmeldung funktioniert auch offline mit dem PIN **123456** für alle sechs Spieler: Alex Morgan (Host), Sam Weber, Jamie Fischer, Robin Bauer, Luca Becker und Kim Wagner.
+In Android- und iOS-Debug-Builds steht unter den vorhandenen Teams **Pro Clubs United** zur Verfügung. Die Anmeldung funktioniert auch offline mit dem PIN **123456** für alle sechs Spieler: Alex (Host), Sam, Jamie, Robin, Lucas und Kim.
 
 Das Team enthält je Spieler 50 reproduzierbare Beispielbewertungen sowie lokale Beispiele für Umfragen, Spieler des Tages, Teamkalender, Clubstatistiken und Taktiktafel. Änderungen bleiben nur bis zum vollständigen App-Neustart erhalten. Das Test-Team ist in Release-Builds nicht auswählbar; seine Daten werden nicht in Firebase oder bei EA gespeichert.
+
+Die App-Tour verwendet zwölf echte Android-Emulatoraufnahmen dieses Debug-Teams: Spielerbewertung, Summary, Kalender, Clubstatistiken, Aufstellung und Clubsuche jeweils im Light- und Dark-Mode. Die PNGs unter `shared/src/commonMain/composeResources/drawable/tour_*.png` enthalten einen einheitlichen Smartphone-Rahmen. Dateien ohne Suffix zeigen den Light-Mode, `_dark` den Dark-Mode. Die Auswahl folgt dem aufgelösten App-Design, einschließlich einer manuell gewählten hellen oder dunklen Darstellung.

@@ -384,7 +384,9 @@
     <string name="onboarding_page5_description">Als Host stellst du die Formation zusammen. Du kannst sie für andere Teams freigeben oder das ganze Spielfeld als Bild teilen.</string>
     <string name="onboarding_page6_title">Andere Clubs finden</string>
     <string name="onboarding_page6_description">Suche Clubs, speichere Favoriten und entdecke die Aufstellungen anderer Teams, wenn sie diese freigegeben haben.</string>
-    <string name="onboarding_button_next">Weiter</string>
+    <string name="onboarding_page_progress">Seite %1$d von %2$d</string>
+    <string name="onboarding_previous_page">Vorherige Seite</string>
+    <string name="onboarding_next_page">Nächste Seite</string>
     <string name="onboarding_button_to_login">Zum Login</string>
 
     <!-- Privacy Consent -->

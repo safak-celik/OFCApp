@@ -158,6 +158,7 @@ fun App(openAvailabilitySignal: Int = 0) {
             AppMainContent(
                 openAvailabilitySignal = openAvailabilitySignal,
                 settingsScreenViewModel = settingsScreenViewModel,
+                darkTheme = resolvedDarkTheme,
             )
 
             if (!appConfigState.isAppActive && !(DemoTeam.enabled && (!LoginSessionStore.isLoggedIn || DemoTeam.isSession))) {
@@ -171,6 +172,7 @@ fun App(openAvailabilitySignal: Int = 0) {
 private fun AppMainContent(
     openAvailabilitySignal: Int = 0,
     settingsScreenViewModel: SettingsScreenViewModel,
+    darkTheme: Boolean,
 ) {
     val tourViewModel: AppTourViewModel = rememberKoinGet()
     val tourState = tourViewModel.state
@@ -194,6 +196,7 @@ private fun AppMainContent(
         AppScreenContainer {
             AppTourScreen(
                 onFinishTour = { tourViewModel.onEvent(AppTourEvent.MarkTourCompleted) },
+                darkTheme = darkTheme,
             )
         }
         return
