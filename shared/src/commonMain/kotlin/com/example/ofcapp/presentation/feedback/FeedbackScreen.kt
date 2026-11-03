@@ -101,7 +101,7 @@ private fun FeedbackScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.background)
-                    .padding(horizontal = spacing.spacingS, vertical = spacing.spacingXXS),
+                    .padding( vertical = spacing.spacingXS),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
             ) {
@@ -131,7 +131,7 @@ private fun FeedbackDialogContent(
         modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = spacing.spacingS, vertical = spacing.spacingXXS),
+            .padding(vertical = spacing.spacingXXS),
         verticalArrangement = Arrangement.spacedBy(spacing.spacingS),
     ) {
         AppStateHeader(
