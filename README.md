@@ -88,8 +88,10 @@ zero label and integer grid lines aligned with the data. X-axis labels are hidde
 statistics chart emphasizes its zero line with a 3 dp stroke (other grid lines remain 1 dp).
 The area fill stops at zero, leaving the space below the zero line untinted. Each
 available value has a 12 dp marker with a contrasting halo. Missing values are omitted and
-the remaining points connected. If a selected metric has no values, the entire section,
-including heading, filters and messages, is hidden.
+the remaining points connected. The graph requires at least two available values for the selected
+metric. With zero or one value, an info card with an icon, heading and message says the player
+did not participate in the last five matches instead. The heading, metric filters and any load errors remain visible, so another
+metric can still be selected.
 
 Pull down on Home to reload player totals, rating history, personal match history and session/host
 information. Existing data and the selected match-stat filter stay visible during refresh; repeated
@@ -129,7 +131,7 @@ callers retain their default limit of five. Each chart shows up to ten available
 with shorter histories left as-is and missing metrics omitted. Archive errors remain in the result,
 alongside any EA errors. This fallback can only show appearances still exposed by the existing
 EA requests; it does not persist data or replace a non-empty archive. If neither source has values,
-the chart remains hidden.
+the chart displays the insufficient-data message instead.
 
 Deploy rules and the composite index before updated clients:
 `firebase deploy --only firestore:rules,firestore:indexes`, then, once the index is ready,

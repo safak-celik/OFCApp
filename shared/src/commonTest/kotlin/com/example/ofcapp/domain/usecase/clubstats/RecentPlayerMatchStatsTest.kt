@@ -20,10 +20,35 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class RecentPlayerMatchStatsTest {
+    @Test
+    fun chartRequiresAtLeastTwoAvailableValuesForTheSelectedMetric() {
+        assertFalse(RecentMatchStatsChartState().hasEnoughDataPoints)
+        val oneMatch = RecentMatchStatsChartState.fromResult(
+            RecentPlayerMatchStatsResult(listOf(RecentPlayerMatchStats(null, 0, 0, 80)), emptyList()),
+        )
+        RecentMatchStatMetric.entries.forEach { metric ->
+            assertFalse(oneMatch.selectMetric(metric).hasEnoughDataPoints)
+        }
+        val twoMatches = RecentMatchStatsChartState.fromResult(
+            RecentPlayerMatchStatsResult(
+                listOf(
+                    RecentPlayerMatchStats(null, 0, 0, 80),
+                    RecentPlayerMatchStats(null, 0, null, null),
+                ),
+                emptyList(),
+            ),
+        )
+        assertTrue(twoMatches.hasEnoughDataPoints)
+        assertFalse(twoMatches.selectMetric(RecentMatchStatMetric.ASSISTS).hasEnoughDataPoints)
+        assertFalse(twoMatches.selectMetric(RecentMatchStatMetric.PASS_SUCCESS_RATE).hasEnoughDataPoints)
+        assertTrue(twoMatches.selectMetric(RecentMatchStatMetric.ASSISTS).selectMetric(RecentMatchStatMetric.GOALS).hasEnoughDataPoints)
+    }
+
     @Test
     fun eaFallbackRequestsTenAndShowsTenPointsForEveryAvailableMetric() = runTest {
         val ea = FakeMatchRepository(

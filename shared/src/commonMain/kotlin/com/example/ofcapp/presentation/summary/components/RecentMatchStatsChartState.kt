@@ -18,6 +18,9 @@ data class RecentMatchStatsChartState(
     val axisLabels: List<String> = listOf("0"),
     val errorMessage: String? = null,
 ) {
+    val hasEnoughDataPoints: Boolean
+        get() = values.size >= 2
+
     val axisTickValues: List<Double>
         get() = if (selectedMetric == RecentMatchStatMetric.PASS_SUCCESS_RATE) {
             (100 downTo 0 step 20).map { it.toDouble() }

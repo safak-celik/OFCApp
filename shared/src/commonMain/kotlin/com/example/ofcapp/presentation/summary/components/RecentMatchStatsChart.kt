@@ -3,10 +3,15 @@ package com.example.ofcapp.presentation.summary.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStats
@@ -18,6 +23,8 @@ import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
 import ofcapp.composeapp.generated.resources.recent_match_stats_chart_title
+import ofcapp.composeapp.generated.resources.recent_match_stats_insufficient_data_title
+import ofcapp.composeapp.generated.resources.recent_match_stats_not_played
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -26,8 +33,6 @@ fun RecentMatchStatsChart(
     onMetricSelected: (RecentMatchStatMetric) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (state.values.isEmpty()) return
-
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
@@ -55,20 +60,46 @@ fun RecentMatchStatsChart(
             Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
         }
 
-        PollAverageLineChart(
-            titleAndSelectorsAreVisible = false,
-            values = state.values,
-            axisMinimum = state.axisMinimum,
-            axisMaximum = state.axisMaximum,
-            yAxisLabels = state.axisLabels,
-            yAxisValues = state.axisTickValues,
-            showXAxisLabels = false,
-            showPointMarkers = true,
-            emphasizeZeroLine = true,
-            fillToZeroLine = true,
-            emptyMessage = null,
-        )
+        if (state.hasEnoughDataPoints) {
+            PollAverageLineChart(
+                titleAndSelectorsAreVisible = false,
+                values = state.values,
+                axisMinimum = state.axisMinimum,
+                axisMaximum = state.axisMaximum,
+                yAxisLabels = state.axisLabels,
+                yAxisValues = state.axisTickValues,
+                showXAxisLabels = false,
+                showPointMarkers = true,
+                emphasizeZeroLine = true,
+                fillToZeroLine = true,
+                emptyMessage = null,
+            )
+        } else {
+            AppCard(modifier = Modifier.fillMaxWidth()) {
+                AppStateHeader(
+                    title = stringResource(Res.string.recent_match_stats_insufficient_data_title),
+                    description = stringResource(Res.string.recent_match_stats_not_played),
+                    icon = Icons.Outlined.Info,
+                    modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
+                    compact = true,
+                )
+            }
+        }
     }
+}
+
+@ComponentPreviews
+@Composable
+private fun RecentMatchStatsChartSinglePointPreview() = AppPreview {
+    RecentMatchStatsChart(
+        state = RecentMatchStatsChartState.fromResult(
+            RecentPlayerMatchStatsResult(
+                listOf(RecentPlayerMatchStats(null, 1, 0, 80)),
+                emptyList(),
+            ),
+        ),
+        onMetricSelected = {},
+    )
 }
 
 @ComponentPreviews
