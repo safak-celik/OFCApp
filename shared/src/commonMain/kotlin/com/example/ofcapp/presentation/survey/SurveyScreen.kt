@@ -157,8 +157,13 @@ private fun SurveyComponent(
             }
             item {
                 if (state.isSubmitLoading) {
-                    CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 }
                 PrimaryButton(
                     onClick = { onSubmit() },
@@ -189,10 +194,10 @@ private fun SurveyComponentPreview() {
             SurveyScreenViewState
                 .empty(
                     users =
-                    listOf(
-                        User(hostUser = true, name = "Alex", rating = 0),
-                        User(hostUser = false, name = "Sam", rating = 0),
-                    ),
+                        listOf(
+                            User(hostUser = true, name = "Alex", rating = 0),
+                            User(hostUser = false, name = "Sam", rating = 0),
+                        ),
                 ).copy(
                     currentRatings = mapOf("Alex" to 7, "Sam" to 9),
                     isVotingActive = true,
