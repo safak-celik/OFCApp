@@ -37,11 +37,8 @@ data class RecentMatchStatsChartState(
             result: RecentPlayerMatchStatsResult,
             metric: RecentMatchStatMetric = RecentMatchStatMetric.GOALS,
         ): RecentMatchStatsChartState {
-            val matches = if (metric == RecentMatchStatMetric.EA_RATING) {
-                result.matches.take(5).asReversed()
-            } else {
-                result.matches.asReversed()
-            }
+            val matches = result.matches.asReversed()
+
             val values = matches.mapNotNull { match ->
                 when (metric) {
                     RecentMatchStatMetric.GOALS -> match.goals

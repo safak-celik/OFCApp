@@ -86,7 +86,7 @@ class FallbackPlayerMatchHistoryRepository(
     }
 
     private companion object {
-        const val EA_RATING_MATCH_COUNT = 5
+        const val EA_RATING_MATCH_COUNT = 10
         const val MAX_RECENT_MATCHES = 10
     }
 }
