@@ -243,6 +243,7 @@ fun HomeTabNavigation(
             },
             transitionSpec = { appScreenTransition() },
             popTransitionSpec = { appScreenTransition(forward = false) },
+            predictivePopTransitionSpec = { _ -> appScreenTransition(forward = false) },
         )
     }
 }
@@ -331,6 +332,7 @@ fun SummaryTabNavigation(
             onBack = { backStack.removeLastOrNull() },
             transitionSpec = { appScreenTransition() },
             popTransitionSpec = { appScreenTransition(forward = false) },
+            predictivePopTransitionSpec = { _ -> appScreenTransition(forward = false) },
         )
     }
 }
@@ -405,6 +407,7 @@ fun ClubStatsTabNavigation(
             onBack = { backStack.removeLastOrNull() },
             transitionSpec = { appScreenTransition() },
             popTransitionSpec = { appScreenTransition(forward = false) },
+            predictivePopTransitionSpec = { _ -> appScreenTransition(forward = false) },
         )
     }
 }
@@ -438,6 +441,7 @@ fun TeamCalenderTabNavigation(
             },
             transitionSpec = { appScreenTransition() },
             popTransitionSpec = { appScreenTransition(forward = false) },
+            predictivePopTransitionSpec = { _ -> appScreenTransition(forward = false) },
         )
     }
 }
