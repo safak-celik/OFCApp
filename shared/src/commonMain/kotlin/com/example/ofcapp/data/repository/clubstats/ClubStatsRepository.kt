@@ -2,6 +2,7 @@ package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.data.network.Endpoint
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
@@ -77,7 +78,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         val searchResults =
             coroutineScope {
                 SEARCH_PLATFORMS.flatMap { platform ->
-                    CLUB_SEARCH_ENDPOINTS.map { endpoint ->
+                    Endpoint.EA_CLUB_SEARCH_ENDPOINTS.map { endpoint ->
                         async {
                             searchRequestSlots.withPermit {
                                 runCatching {
@@ -137,10 +138,10 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             val membersDeferred = async { loadMembersStatsPayload(club) }
             val resultsDeferred = async { loadRecentResults(club, matchType) }
             val currentDivisionDeferred = async {
-                loadDivision(club, CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT, "aktuelle Liga", ClubStatsParser::parseCurrentDivision)
+                loadDivision(club, Endpoint.EA_CURRENT_SEASON_LEADERBOARD_SEARCH, "aktuelle Liga", ClubStatsParser::parseCurrentDivision)
             }
             val bestDivisionDeferred = async {
-                loadDivision(club, ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT, "höchste Liga", ClubStatsParser::parseBestDivision)
+                loadDivision(club, Endpoint.EA_ALL_TIME_LEADERBOARD_SEARCH, "höchste Liga", ClubStatsParser::parseBestDivision)
             }
 
             val membersPayload = membersDeferred.await()
@@ -170,10 +171,10 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         coroutineScope {
             val overall = async { runCatching { loadOverallStats(club) }.onFailure { if (it is CancellationException) throw it } }
             val current = async {
-                loadDivision(club, CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT, "aktuelle Liga", ClubStatsParser::parseCurrentDivision)
+                loadDivision(club, Endpoint.EA_CURRENT_SEASON_LEADERBOARD_SEARCH, "aktuelle Liga", ClubStatsParser::parseCurrentDivision)
             }
             val best = async {
-                loadDivision(club, ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT, "höchste Liga", ClubStatsParser::parseBestDivision)
+                loadDivision(club, Endpoint.EA_ALL_TIME_LEADERBOARD_SEARCH, "höchste Liga", ClubStatsParser::parseBestDivision)
             }
             val matches = ProClubMatchType.entries.map { matchType ->
                 async { loadRecentResults(club, matchType) }
@@ -204,7 +205,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
     }.onFailure { if (it is CancellationException) throw it }
 
     private suspend fun loadOverallStats(club: ClubDefinition): ClubStats {
-        val response = httpClient.get("https://proclubs.ea.com/api/fc/clubs/overallStats") {
+        val response = httpClient.get(Endpoint.EA_CLUBS_OVERALL_STATS) {
             url {
                 parameters.append("platform", club.platform)
                 parameters.append("clubIds", club.eaClubId)
@@ -250,7 +251,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
     ): Result<List<ClubMatchResult>> = runCatching {
         require(maxResults > 0) { "Die Anzahl der Spiele muss groesser als 0 sein." }
         val response =
-            httpClient.get("https://proclubs.ea.com/api/fc/clubs/matches") {
+            httpClient.get(Endpoint.EA_CLUB_MATCHES) {
                 url {
                     parameters.append("platform", club.platform)
                     parameters.append("clubIds", club.eaClubId)
@@ -282,7 +283,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         requireSuccess: Boolean = false,
     ): String? {
         val membersResponse =
-            httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
+            httpClient.get(Endpoint.EA_MEMBERS_STATS) {
                 url {
                     parameters.append("platform", targetClub.platform)
                     parameters.append("clubId", targetClub.eaClubId)
@@ -306,7 +307,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         val jsonStats =
             runCatching {
                 val membersResponse =
-                    httpClient.get("https://proclubs.ea.com/api/fc/members/stats") {
+                    httpClient.get(Endpoint.EA_MEMBERS_STATS) {
                         url {
                             parameters.append("platform", club.platform)
                             parameters.append("clubId", club.eaClubId)
@@ -329,7 +330,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         }
 
         val htmlResponse =
-            httpClient.get("https://www.ea.com/de-de/games/ea-sports-fc/clubs/member-list") {
+            httpClient.get(Endpoint.EA_MEMBER_LIST_PAGE) {
                 url {
                     parameters.append("clubId", club.eaClubId)
                     parameters.append("platform", club.platform)
@@ -354,12 +355,12 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         header(
             HttpHeaders.Referrer,
             if (targetClub == null) {
-                "https://www.ea.com/de-de/games/ea-sports-fc/clubs"
+                Endpoint.EA_CLUBS_PAGE_REFERRER
             } else {
-                "https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${targetClub.eaClubId}&platform=${targetClub.platform}"
+                Endpoint.eaClubOverviewReferrer(targetClub.eaClubId, targetClub.platform)
             },
         )
-        header(HttpHeaders.Origin, "https://www.ea.com")
+        header(HttpHeaders.Origin, Endpoint.EA_WEB_ORIGIN)
         header(HttpHeaders.AcceptLanguage, "de-DE,de;q=0.9,en;q=0.8")
     }
 
@@ -367,14 +368,6 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         const val MIN_CLUB_SEARCH_LENGTH = 3
         const val MAX_CLUB_SEARCH_RESULTS = 50
         const val SEARCH_REQUEST_CONCURRENCY = 3
-        const val CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT = "https://proclubs.ea.com/api/fc/currentSeasonLeaderboard/search"
-        const val ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT = "https://proclubs.ea.com/api/fc/allTimeLeaderboard/search"
-
         val SEARCH_PLATFORMS = listOf("common-gen5", "common-gen4", "nx")
-        val CLUB_SEARCH_ENDPOINTS =
-            listOf(
-                CURRENT_SEASON_LEADERBOARD_SEARCH_ENDPOINT,
-                ALL_TIME_LEADERBOARD_SEARCH_ENDPOINT,
-            )
     }
 }

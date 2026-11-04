@@ -1,6 +1,7 @@
 package com.example.ofcapp.data.repository.registerteam
 
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.data.network.Endpoint
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
@@ -35,7 +36,7 @@ class TeamRegistrationRepository(private val httpClient: HttpClient = HttpClient
 
         val httpResponse =
             httpClient
-                .post(REGISTER_TEAM_FUNCTION_URL) {
+                .post(Endpoint.REGISTER_TEAM_FUNCTION) {
                     contentType(ContentType.Application.Json)
                     setBody(json.encodeToString(request))
                 }
@@ -61,8 +62,6 @@ class TeamRegistrationRepository(private val httpClient: HttpClient = HttpClient
     }
 
     private companion object {
-        const val REGISTER_TEAM_FUNCTION_URL = "https://us-central1-ofcapp.cloudfunctions.net/registerTeam"
-
         val json = Json {
             ignoreUnknownKeys = true
             encodeDefaults = true
