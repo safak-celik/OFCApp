@@ -293,7 +293,7 @@ private class FakeStatsRepository :
         name: String,
         goals: Int,
         assists: Int,
-    ) = ClubMatchPlayerStats(name, null, null, null, goals, assists, null, 8, 10, null, null, false)
+    ) = ClubMatchPlayerStats(name, null, null, goals.toDouble(), goals, assists, null, 8, 10, null, null, false)
 
     override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> {
         statsRequests++

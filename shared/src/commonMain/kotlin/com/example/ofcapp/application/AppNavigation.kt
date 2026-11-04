@@ -73,9 +73,7 @@ data class ClubDetailsRoute(val clubId: String, val platform: String, val displa
 @Serializable
 data object ProfileRoute : AppRoute
 
-val appNav3Config =
-    SavedStateConfiguration {
-        serializersModule =
+internal val appNav3SerializersModule =
             SerializersModule {
                 polymorphic(NavKey::class) {
                     subclass(HomeScreenRoute::class, HomeScreenRoute.serializer())
@@ -95,7 +93,11 @@ val appNav3Config =
                     subclass(ProfileRoute::class, ProfileRoute.serializer())
                 }
             }
-    }
+
+val appNav3Config =
+            SavedStateConfiguration {
+                serializersModule = appNav3SerializersModule
+            }
 
 enum class AppTab(val labelRes: StringResource, val contentDescriptionRes: StringResource, val icon: @Composable (String) -> Unit) {
     HOME(Res.string.nav_tab_home, Res.string.a11y_home, { desc ->

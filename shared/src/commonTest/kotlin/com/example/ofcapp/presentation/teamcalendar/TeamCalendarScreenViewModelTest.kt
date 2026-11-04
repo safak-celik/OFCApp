@@ -136,7 +136,8 @@ class TeamCalendarScreenViewModelTest {
         advanceUntilIdle()
         assertTrue(repository.created.isEmpty())
         assertTrue(viewModel.state.isCreateSheetOpen)
-        assertTrue(!viewModel.state.createErrorMessage.isNullOrBlank())
+        assertEquals("Invalid date", viewModel.state.createErrorMessage)
+        assertEquals(maxCalendarDate(today).plus(DatePeriod(days = 1)), viewModel.state.createDraft.date)
     }
 
     @Test
@@ -268,6 +269,7 @@ class TeamCalendarScreenViewModelTest {
             CreateTeamCalendarEventUseCase(repository),
             DeleteTeamCalendarEventUseCase(repository),
             ToggleTeamCalendarReactionUseCase(repository),
+            invalidDateMessageProvider = { "Invalid date" },
         ).also { viewModels.put("calendar", it) }
     }
 

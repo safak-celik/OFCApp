@@ -30,6 +30,9 @@ class TeamCalendarScreenViewModel(
     private val createTeamCalendarEventUseCase: CreateTeamCalendarEventUseCase,
     private val deleteTeamCalendarEventUseCase: DeleteTeamCalendarEventUseCase,
     private val toggleTeamCalendarReactionUseCase: ToggleTeamCalendarReactionUseCase,
+    private val invalidDateMessageProvider: suspend () -> String = {
+        getString(Res.string.calendar_invalid_date)
+    },
 ) : BaseViewModel<TeamCalendarScreenViewState, TeamCalendarScreenEvent>(
     initialState = TeamCalendarScreenViewState(),
 ) {
@@ -137,7 +140,7 @@ class TeamCalendarScreenViewModel(
         val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
         if (!draft.isValid(today)) {
             viewModelScope.launch {
-                val message = getString(Res.string.calendar_invalid_date)
+                val message = invalidDateMessageProvider()
                 updateState { copy(createErrorMessage = message) }
             }
             return

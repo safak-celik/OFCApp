@@ -1,20 +1,22 @@
 package com.example.ofcapp.application
 
 import androidx.navigation3.runtime.NavKey
-import androidx.savedstate.serialization.decodeFromSavedState
-import androidx.savedstate.serialization.encodeToSavedState
 import kotlinx.serialization.PolymorphicSerializer
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class ClubSearchNavigationTest {
     @Test
-    fun searchAndDetailsRoutesRoundTripUsingTheAppNavigationSerializer() {
+    fun searchAndDetailsRoutesRoundTripUsingTheAppNavigationSerializerModule() {
         val serializer = PolymorphicSerializer(NavKey::class)
+        val json = Json { serializersModule = appNav3SerializersModule }
         val routes = listOf(ClubSearchRoute, ClubDetailsRoute("900", "common-gen4", "External FC"))
         routes.forEach { route ->
-            val saved = encodeToSavedState(serializer, route, appNav3Config)
-            assertEquals(route, decodeFromSavedState(serializer, saved, appNav3Config))
+            val encoded = json.encodeToString(serializer, route)
+            assertEquals(route, json.decodeFromString(serializer, encoded))
         }
     }
 

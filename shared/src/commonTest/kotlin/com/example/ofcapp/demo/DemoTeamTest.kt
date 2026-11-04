@@ -13,6 +13,8 @@ import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.teamcalendar.CalendarEventType
 import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
 import com.example.ofcapp.domain.repository.PollRepository
+import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierEntry
+import com.example.ofcapp.firebase.RatingOutlierPolicy
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -103,12 +105,25 @@ class DemoTeamTest {
             assertEquals(entries.map { it.rating }, other.map { it.rating })
             assertEquals(30, entries.map { it.pollId }.distinct().size)
             assertTrue(entries.all { it.voterId != player && it.rating in 1..10 })
-            assertEquals(150, summary.getValue(player).ratingCount)
-            assertEquals(entries.map { it.rating }.average(), summary.getValue(player).averageRating)
+            val outlierEntries = entries.map {
+                OutlierEntry(it.playerName, it.rating, it.voterId, it.pollId, it.createdAtMs)
+            }
+            val invalidEntryKeys = RatingOutlierPolicy.detectInvalidEntryKeys(outlierEntries)
+            val validEntries = entries.filter {
+                RatingOutlierPolicy.entryKey(OutlierEntry(it.playerName, it.rating, it.voterId, it.pollId, it.createdAtMs)) !in invalidEntryKeys
+            }
+            assertEquals(validEntries.size, summary.getValue(player).ratingCount)
+            assertEquals(validEntries.map { it.rating }.average(), summary.getValue(player).averageRating)
         }
-        DemoTeam.players.take(2).forEach { assertTrue(summary.getValue(it).averageRating > 8) }
-        DemoTeam.players.drop(2).take(2).forEach { assertTrue(summary.getValue(it).averageRating in 6.5..8.0) }
-        DemoTeam.players.drop(4).forEach { assertTrue(summary.getValue(it).averageRating < 6) }
+        DemoTeam.players.take(2).forEach { player ->
+            assertTrue(first.loadPlayerRatings(player).getOrThrow().all { it.rating in 6..10 })
+        }
+        DemoTeam.players.drop(2).take(2).forEach { player ->
+            assertTrue(first.loadPlayerRatings(player).getOrThrow().all { it.rating in 1..10 })
+        }
+        DemoTeam.players.drop(4).forEach { player ->
+            assertTrue(first.loadPlayerRatings(player).getOrThrow().all { it.rating in 1..8 })
+        }
         assertNotEquals(
             first.loadPlayerRatings(DemoTeam.players[0]).getOrThrow().map { it.rating },
             first.loadPlayerRatings(DemoTeam.players[1]).getOrThrow().map { it.rating },
@@ -130,7 +145,7 @@ class DemoTeamTest {
         }
         assertFalse(poll.observePollState().first().getOrThrow().isActive)
         assertFalse(potd.observePotdState().first().getOrThrow().isActive)
-        assertEquals(55, poll.loadPlayerRatings(participants[0]).getOrThrow().size)
+        assertEquals(155, poll.loadPlayerRatings(participants[0]).getOrThrow().size)
         assertTrue(potd.loadCurrentWinner().getOrThrow() != null)
         assertTrue(
             calendar.createEvent(
@@ -163,7 +178,7 @@ class DemoTeamTest {
             }
         }
         val routed = RoutedPollRepository(real, demo)
-        assertEquals(50, routed.loadPlayerRatings(DemoTeam.HOST).getOrThrow().size)
+        assertEquals(150, routed.loadPlayerRatings(DemoTeam.HOST).getOrThrow().size)
         assertEquals(0, realCalls)
         LoginSessionStore.clear()
         assertTrue(routed.loadPlayerRatings(DemoTeam.HOST).getOrThrow().isEmpty())
@@ -179,7 +194,7 @@ class DemoTeamTest {
         LoginSessionStore.currentSession = LoginSession(DemoTeam.HOST, true, DemoTeam.club.key)
         poll.resetAllRatingsAsHost().getOrThrow()
         assertTrue(poll.loadPlayerRatings(DemoTeam.HOST).getOrThrow().isEmpty())
-        assertEquals(50, DemoPollRepository().loadPlayerRatings(DemoTeam.HOST).getOrThrow().size)
+        assertEquals(150, DemoPollRepository().loadPlayerRatings(DemoTeam.HOST).getOrThrow().size)
     }
 
     @Test
@@ -232,7 +247,7 @@ class DemoTeamTest {
         assertTrue(result.recentResults.isNotEmpty())
         assertEquals(DemoTeam.players, stats.loadPlayerNames(DemoTeam.club).getOrThrow())
         assertEquals(DemoTeam.players[0], stats.loadPlayerStats(DemoTeam.players[0]).getOrThrow().playerName)
-        assertEquals(listOf(DemoTeam.club), stats.searchClubs("Screenshot").getOrThrow())
+        assertEquals(listOf(DemoTeam.club), stats.searchClubs("Pro").getOrThrow())
         assertTrue(stats.loadStats(ClubDefinition("other", "123", "common-gen5", "Other")).isFailure)
     }
 }

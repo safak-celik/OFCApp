@@ -63,7 +63,7 @@ class ClubBrowsingViewModelTest {
         val recorder = AnalyticsRecorder()
         try {
             val repository = FakeRepository()
-            val viewModel = ClubSearchViewModel(repository)
+            val viewModel = searchViewModel(repository)
             viewModel.onEvent(ClubSearchEvent.UpdateQuery("  ab "))
             advanceUntilIdle()
             assertTrue(repository.queries.isEmpty())
@@ -97,7 +97,7 @@ class ClubBrowsingViewModelTest {
                 Result.success(listOf(club.copy(displayName = query)))
             }
         }
-        val viewModel = ClubSearchViewModel(repository)
+        val viewModel = searchViewModel(repository)
         viewModel.onEvent(ClubSearchEvent.UpdateQuery("old"))
         advanceTimeBy(400.milliseconds)
         runCurrent()
@@ -119,7 +119,7 @@ class ClubBrowsingViewModelTest {
                 Result.success(listOf(club))
             }
         }
-        val viewModel = ClubSearchViewModel(repository)
+        val viewModel = searchViewModel(repository)
         viewModel.onEvent(ClubSearchEvent.UpdateQuery("old"))
         advanceTimeBy(400.milliseconds)
         runCurrent()
@@ -132,7 +132,7 @@ class ClubBrowsingViewModelTest {
     @Test
     fun failedSearchIsDistinctFromEmptyResultsAndCanBeRetriedImmediately() = runTest {
         val repository = FakeRepository().apply { search = { Result.failure(IllegalStateException("EA 403")) } }
-        val viewModel = ClubSearchViewModel(repository)
+        val viewModel = searchViewModel(repository)
         viewModel.onEvent(ClubSearchEvent.UpdateQuery("team"))
         advanceUntilIdle()
         assertEquals("EA 403", viewModel.state.error?.message)
@@ -151,7 +151,7 @@ class ClubBrowsingViewModelTest {
     @Test
     fun visibleClubSummaryIsCachedByPlatformAndIdAndCanBeRetried() = runTest {
         val repository = FakeRepository()
-        val viewModel = ClubSearchViewModel(repository)
+        val viewModel = searchViewModel(repository)
         val otherPlatform = club.copy(platform = "common-gen5")
         repository.summary = { target ->
             if (target == club && repository.summaryRequests.count { it == club } == 1) {
@@ -184,7 +184,7 @@ class ClubBrowsingViewModelTest {
                 Result.success(ClubSearchSummary(ClubDivision.ELITE, ClubDivision.ELITE, 50))
             }
         }
-        val viewModel = ClubSearchViewModel(repository)
+        val viewModel = searchViewModel(repository)
         viewModel.onEvent(ClubSearchEvent.UpdateQuery("old"))
         viewModel.onEvent(ClubSearchEvent.LoadClubSummary(club))
         runCurrent()
@@ -274,7 +274,7 @@ class ClubBrowsingViewModelTest {
     fun browsingDetailsKeepsSearchResultsAndNeverSwitchesTheActiveClub() = runTest {
         val originalClub = ActiveClub.current
         val repository = FakeRepository().apply { search = { Result.success(listOf(club)) } }
-        val searchViewModel = ClubSearchViewModel(repository)
+        val searchViewModel = searchViewModel(repository)
         searchViewModel.onEvent(ClubSearchEvent.UpdateQuery("External"))
         advanceUntilIdle()
         val searchState = searchViewModel.state
@@ -425,8 +425,8 @@ class ClubBrowsingViewModelTest {
                     requestedClubs += club to playerName
                     return RecentPlayerMatchStatsResult(
                         matches = listOf(
-                            RecentPlayerMatchStats(null, 2, 1, 90),
-                            RecentPlayerMatchStats(null, 1, 3, 80),
+                            RecentPlayerMatchStats(null, 2, 1, 90, 2.0),
+                            RecentPlayerMatchStats(null, 1, 3, 80, 1.0),
                         ),
                         errors = emptyList(),
                     )
@@ -456,6 +456,9 @@ class ClubBrowsingViewModelTest {
     private fun emptyRecentPlayerMatchStatsUseCase() = LoadRecentPlayerMatchStatsUseCase(
         PlayerMatchHistoryRepository { RecentPlayerMatchStatsResult(emptyList(), emptyList()) },
     )
+
+    private fun searchViewModel(repository: FakeRepository) =
+        ClubSearchViewModel(repository, RecentClubsRepository(MapSettings()))
 
     private class FakeRepository : ClubStatsRepository {
         val queries = mutableListOf<String>()
