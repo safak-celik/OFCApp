@@ -43,7 +43,7 @@ internal fun AppPreview(
             LocalFloatingBottomBarInset provides 0.dp,
         ) {
             Surface(modifier = modifier, color = MaterialTheme.colorScheme.background) {
-                Box(Modifier.padding(16.dp)) { content() }
+                Box { content() }
             }
         }
     }

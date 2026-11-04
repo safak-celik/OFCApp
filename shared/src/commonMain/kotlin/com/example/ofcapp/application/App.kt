@@ -114,6 +114,7 @@ import ofcapp.composeapp.generated.resources.settings_title
 import ofcapp.composeapp.generated.resources.summary_title
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun App(openAvailabilitySignal: Int = 0) {
@@ -431,7 +432,7 @@ private fun MainTabs(
             )
             value = nextState
             if (nextState.pendingEventIds.isEmpty() && nextState.upcomingAcceptedEvents.isEmpty()) break
-            delay(60_000L - now.toEpochMilliseconds() % 60_000L)
+            delay((60_000L - now.toEpochMilliseconds() % 60_000L).milliseconds)
         }
     }
     val hasPendingAvailabilityVote = calendarHomeState.pendingEventIds.isNotEmpty()
