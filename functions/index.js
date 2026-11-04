@@ -4,26 +4,10 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onRequest } = require("firebase-functions/v2/https");
 const { logger } = require("firebase-functions");
 const nodemailer = require("nodemailer");
-const { runMatchHistoryImport } = require("./match-history");
 
 if (!admin.apps.length) {
   admin.initializeApp();
 }
-
-exports.importPlayerMatchHistory = onSchedule({
-  schedule: "every 1 hours",
-  timeZone: "Etc/UTC",
-  timeoutSeconds: 1800,
-  maxInstances: 1,
-  concurrency: 1,
-  retryCount: 0,
-}, async () => {
-  await runMatchHistoryImport({
-    db: admin.firestore(),
-    template: await admin.remoteConfig().getTemplate(),
-    logger,
-  });
-});
 
 function normalizeTopic(clubId) {
   const normalizedClubId = String(clubId || "")

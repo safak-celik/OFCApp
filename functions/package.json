@@ -6,7 +6,7 @@
   },
   "main": "index.js",
   "scripts": {
-    "lint": "node --check index.js && node --check match-history.js",
+    "lint": "node --check index.js",
     "test": "node --test",
     "deploy": "firebase deploy --only functions"
   },
