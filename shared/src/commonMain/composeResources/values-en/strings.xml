@@ -306,6 +306,9 @@
     <string name="player_detail_assists">Assists</string>
     <string name="player_detail_pass_success_rate">Pass rate</string>
     <string name="player_detail_tackle_success_rate">Tackle success rate</string>
+    <string name="player_detail_interceptions">Interceptions</string>
+    <string name="player_detail_interceptions_note">Community interpretation of EA match events, not officially documented. Event data may be incomplete; missing or invalid data is shown as –.</string>
+    <string name="recent_match_stats_interceptions_unavailable">This chart requires at least two matches with available, valid EA event data.</string>
     <string name="player_detail_ea_rating">Rating</string>
     <string name="player_ratings_overview">Overview</string>
     <string name="player_ratings_matches">Matches</string>

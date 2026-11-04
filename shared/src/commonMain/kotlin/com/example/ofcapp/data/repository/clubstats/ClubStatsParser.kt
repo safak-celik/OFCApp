@@ -225,7 +225,7 @@ internal object ClubStatsParser {
     fun parseRecentResults(
         rawJson: String,
         clubId: String,
-        maxResults: Int = 5,
+        maxResults: Int = 10,
     ): List<ClubMatchResult> {
         val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
         val collected = mutableListOf<ClubMatchResult>()
@@ -430,8 +430,32 @@ internal object ClubStatsParser {
             isManOfTheMatch = player.matchInt("mom") == 1,
             tacklesMade = player.matchInt("tacklesmade"),
             tackleAttempts = player.matchInt("tackleattempts"),
+            interceptions = extractInterceptions(player),
         )
     }.sortedWith(compareByDescending<ClubMatchPlayerStats> { it.rating }.thenBy { it.name.lowercase() })
+
+    private fun extractInterceptions(player: JsonObject): Int? {
+        var interceptions = 0
+        var hasEvents = false
+        for (bucket in 0..3) {
+            val events = (player["match_event_aggregate_$bucket"] as? JsonPrimitive)
+                ?.takeIf { it.isString }?.contentOrNull?.trim() ?: return null
+            if (events.isEmpty()) continue
+            for (event in events.split(',')) {
+                val pair = event.trim().split(':')
+                if (pair.size != 2) return null
+                val id = pair[0].trim().toIntOrNull()?.takeIf { it >= 0 } ?: return null
+                val count = pair[1].trim().toIntOrNull()?.takeIf { it >= 0 } ?: return null
+                hasEvents = true
+                // FC 27 community research maps undocumented EA event 6 to interceptions.
+                if (id == 6) {
+                    if (count > Int.MAX_VALUE - interceptions) return null
+                    interceptions += count
+                }
+            }
+        }
+        return interceptions.takeIf { hasEvents }
+    }
 
     private fun JsonObject.matchInt(key: String): Int? =
         (this[key] as? JsonPrimitive)?.let { it.intOrNull ?: it.contentOrNull?.toIntOrNull() }?.takeIf { it >= 0 }

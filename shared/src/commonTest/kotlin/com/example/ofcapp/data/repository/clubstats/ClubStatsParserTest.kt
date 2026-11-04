@@ -1,7 +1,9 @@
 package com.example.ofcapp.data.repository.clubstats
 
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
+import com.example.ofcapp.domain.model.clubstats.ClubMatchPlayerStats
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -240,6 +242,72 @@ class ClubStatsParserTest {
     @Test
     fun matchWithoutPlayerOrTeamStatsHasNoDetails() {
         assertNull(parse(match()).single().details)
+    }
+
+    @Test
+    fun sumsInterceptionsAcrossAllFourEventBucketsAndIgnoresOtherIds() {
+        val player = interceptionPlayer(eventBuckets("0:2,6:1,215:20", "6:2", " 6 : 3 ", "6:4,16:50,160:9"))
+        assertEquals(10, player.interceptions)
+        assertEquals(1, player.goals)
+        assertEquals("Player", player.name)
+        assertEquals(3, interceptionPlayer(eventBuckets("6:1,6:2", "", "", "")).interceptions)
+    }
+
+    @Test
+    fun sparseValidEventsAndExplicitZeroProduceZeroInterceptions() {
+        assertEquals(0, interceptionPlayer(eventBuckets("215:20,216:5", "", "", "")).interceptions)
+        assertEquals(0, interceptionPlayer(eventBuckets("6:0", "", "", "")).interceptions)
+    }
+
+    @Test
+    fun missingEmptyAndNonStringEventBucketsStayUnavailable() {
+        assertNull(interceptionPlayer(eventBuckets()).interceptions)
+        assertNull(interceptionPlayer(eventBuckets("", "", "", "")).interceptions)
+        assertNull(interceptionPlayer(eventBuckets("6:2", "", "")).interceptions)
+        listOf(JsonNull, JsonPrimitive(0), JsonObject(emptyMap())).forEach { invalidBucket ->
+            val buckets = eventBuckets("6:2", "", "", "").toMutableMap()
+            buckets["match_event_aggregate_3"] = invalidBucket
+            assertNull(interceptionPlayer(JsonObject(buckets)).interceptions)
+        }
+    }
+
+    @Test
+    fun malformedNegativeAndOverflowingEventsDoNotInventCountsOrDiscardPlayerStats() {
+        listOf(
+            "6:invalid",
+            "6:-1",
+            "6:2147483648",
+            "6:1:2",
+            "6",
+            "-6:1",
+            "6:1,",
+            "6:2,215:invalid",
+        ).forEach { invalid ->
+            val player = interceptionPlayer(eventBuckets(invalid, "", "", ""))
+            assertNull(player.interceptions, invalid)
+            assertEquals(1, player.goals)
+        }
+        assertNull(interceptionPlayer(eventBuckets("6:2147483647", "6:1", "", "")).interceptions)
+    }
+
+    private fun eventBuckets(vararg values: String): JsonObject = buildJsonObject {
+        values.forEachIndexed { index, value -> put("match_event_aggregate_$index", value) }
+    }
+
+    private fun interceptionPlayer(events: JsonObject): ClubMatchPlayerStats {
+        val rawMatch = buildJsonObject {
+            match().forEach { (key, value) -> put(key, value) }
+            putJsonObject("players") {
+                putJsonObject("100") {
+                    putJsonObject("player") {
+                        put("playername", "Player")
+                        put("goals", "1")
+                        events.forEach { (key, value) -> put(key, value) }
+                    }
+                }
+            }
+        }
+        return requireNotNull(parse(rawMatch).single().details).ourPlayers.single()
     }
 
     @Test

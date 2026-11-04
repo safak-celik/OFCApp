@@ -80,6 +80,7 @@ import ofcapp.composeapp.generated.resources.club_match_shots
 import ofcapp.composeapp.generated.resources.club_match_team_comparison
 import ofcapp.composeapp.generated.resources.club_stats_match_time_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
+import ofcapp.composeapp.generated.resources.player_detail_interceptions
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
 import ofcapp.composeapp.generated.resources.player_detail_tackle_success_rate
 import org.jetbrains.compose.resources.stringResource
@@ -415,6 +416,12 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
                         stringResource(Res.string.player_detail_tackle_success_rate),
                         player.tackleSuccessRate?.let { "$it%" }
                             ?: stringResource(Res.string.club_stats_stat_unavailable),
+                        Modifier.weight(1f),
+                    )
+                    DetailMetric(
+                        Icons.Default.CheckCircle,
+                        stringResource(Res.string.player_detail_interceptions),
+                        player.interceptions?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
                         Modifier.weight(1f),
                     )
                 }

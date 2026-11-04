@@ -366,7 +366,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
 
     private companion object {
         const val MIN_CLUB_SEARCH_LENGTH = 3
-        const val MAX_CLUB_SEARCH_RESULTS = 50
+        const val MAX_CLUB_SEARCH_RESULTS = 10
         const val SEARCH_REQUEST_CONCURRENCY = 3
         val SEARCH_PLATFORMS = listOf("common-gen5", "common-gen4", "nx")
     }

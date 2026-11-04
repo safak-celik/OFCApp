@@ -306,6 +306,9 @@
     <string name="player_detail_assists">Asistler</string>
     <string name="player_detail_pass_success_rate">Pas oranı</string>
     <string name="player_detail_tackle_success_rate">Top kapma başarı oranı</string>
+    <string name="player_detail_interceptions">Pas arası</string>
+    <string name="player_detail_interceptions_note">EA maç olaylarının topluluk tarafından yorumlanmasıdır, resmi olarak belgelenmemiştir. Olay verileri eksik olabilir; eksik veya geçersiz veriler – olarak gösterilir.</string>
+    <string name="recent_match_stats_interceptions_unavailable">Bu grafik için kullanılabilir ve geçerli EA olay verileri olan en az iki maç gerekir.</string>
     <string name="player_detail_ea_rating">EA puanı</string>
     <string name="player_ratings_overview">Genel Bakış</string>
     <string name="player_ratings_matches">Maçlar</string>

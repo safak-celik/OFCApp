@@ -427,8 +427,8 @@ class ClubBrowsingViewModelTest {
                     requestedClubs += club to playerName
                     return RecentPlayerMatchStatsResult(
                         matches = listOf(
-                            RecentPlayerMatchStats(null, 2, 1, 90, 2.0, tackleSuccessRate = 67),
-                            RecentPlayerMatchStats(null, 1, 3, 80, 1.0, tackleSuccessRate = 0),
+                            RecentPlayerMatchStats(null, 2, 1, 90, 2.0, tackleSuccessRate = 67, interceptions = 3),
+                            RecentPlayerMatchStats(null, 1, 3, 80, 1.0, tackleSuccessRate = 0, interceptions = 0),
                         ),
                         errors = emptyList(),
                     )
@@ -451,6 +451,10 @@ class ClubBrowsingViewModelTest {
         assertEquals(listOf(3.0, 1.0), viewModel.state.selectedTopPerformerMatchStats?.chartState?.values)
         viewModel.onEvent(ClubDetailsEvent.SelectTopPerformerMatchStatMetric(RecentMatchStatMetric.TACKLE_SUCCESS_RATE))
         assertEquals(listOf(0.0, 67.0), viewModel.state.selectedTopPerformerMatchStats?.chartState?.values)
+        assertEquals(listOf(club to "Amy"), requestedClubs)
+
+        viewModel.onEvent(ClubDetailsEvent.SelectTopPerformerMatchStatMetric(RecentMatchStatMetric.INTERCEPTIONS))
+        assertEquals(listOf(0.0, 3.0), viewModel.state.selectedTopPerformerMatchStats?.chartState?.values)
         assertEquals(listOf(club to "Amy"), requestedClubs)
 
         viewModel.onEvent(ClubDetailsEvent.CloseTopPerformerMatchStats)

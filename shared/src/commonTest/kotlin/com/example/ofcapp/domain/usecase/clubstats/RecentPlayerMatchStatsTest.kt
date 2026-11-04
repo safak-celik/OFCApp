@@ -66,6 +66,7 @@ class RecentPlayerMatchStatsTest {
         assertEquals(List(10) { 80.0 }, state.selectMetric(RecentMatchStatMetric.PASS_SUCCESS_RATE).values)
         assertEquals(List(10) { 7.5 }, state.selectMetric(RecentMatchStatMetric.EA_RATING).values)
         assertEquals(List(10) { 60.0 }, state.selectMetric(RecentMatchStatMetric.TACKLE_SUCCESS_RATE).values)
+        assertEquals(List(10) { 2.0 }, state.selectMetric(RecentMatchStatMetric.INTERCEPTIONS).values)
     }
 
     @Test
@@ -149,6 +150,7 @@ class RecentPlayerMatchStatsTest {
         assertTrue(result.all { it.passSuccessRate == 80 })
         assertTrue(result.all { it.eaRating == 7.5 })
         assertTrue(result.all { it.tackleSuccessRate == 60 })
+        assertTrue(result.all { it.interceptions == 2 })
         assertEquals((20 downTo 11).toList(), mergeRecentPlayerMatchStats("Alex", (1..20).map { match(it) }).map { it.goals })
     }
 
@@ -296,6 +298,7 @@ class RecentPlayerMatchStatsTest {
                     isManOfTheMatch = false,
                     tacklesMade = 3,
                     tackleAttempts = 5,
+                    interceptions = 2,
                 ),
             ),
             opponentPlayers = emptyList(),
@@ -324,6 +327,39 @@ class RecentPlayerMatchStatsTest {
 
         val insufficient = result.copy(matches = result.matches.drop(1))
         assertFalse(RecentMatchStatsChartState.fromResult(insufficient, RecentMatchStatMetric.TACKLE_SUCCESS_RATE).hasEnoughDataPoints)
+    }
+
+    @Test
+    fun interceptionChartPreservesChronologyAndZeroWithoutReplacingMissingValues() {
+        val result = RecentPlayerMatchStatsResult(
+            matches = listOf(
+                RecentPlayerMatchStats(null, 1, 0, 80, interceptions = 5),
+                RecentPlayerMatchStats(null, 1, 0, 80),
+                RecentPlayerMatchStats(null, 1, 0, 80, interceptions = 0),
+            ),
+            errors = listOf("EA error"),
+        )
+        val state = RecentMatchStatsChartState.fromResult(result, RecentMatchStatMetric.INTERCEPTIONS)
+        assertEquals(listOf(0.0, 5.0), state.values)
+        assertTrue(state.hasEnoughDataPoints)
+        assertEquals(-0.1, state.axisMinimum)
+        assertEquals(5.1, state.axisMaximum)
+        assertEquals(listOf("5", "4", "3", "2", "1", "0"), state.axisLabels)
+        assertEquals(listOf(5.0, 4.0, 3.0, 2.0, 1.0, 0.0), state.axisTickValues)
+        assertEquals("EA error", state.errorMessage)
+        assertEquals(state.values, state.selectMetric(RecentMatchStatMetric.GOALS).selectMetric(RecentMatchStatMetric.INTERCEPTIONS).values)
+        assertFalse(
+            RecentMatchStatsChartState.fromResult(
+                result.copy(matches = result.matches.drop(1)),
+                RecentMatchStatMetric.INTERCEPTIONS,
+            ).hasEnoughDataPoints,
+        )
+        val empty = RecentMatchStatsChartState.fromResult(
+            result.copy(matches = listOf(RecentPlayerMatchStats(null, 1, 0, 80))),
+            RecentMatchStatMetric.INTERCEPTIONS,
+        )
+        assertTrue(empty.values.isEmpty())
+        assertFalse(empty.hasEnoughDataPoints)
     }
 }
 

@@ -87,6 +87,7 @@ data class ClubMatchPlayerStats(
     val isManOfTheMatch: Boolean,
     val tacklesMade: Int? = null,
     val tackleAttempts: Int? = null,
+    val interceptions: Int? = null,
 ) {
     val tackleSuccessRate: Int? get() = calculateTackleSuccessRate(tacklesMade, tackleAttempts)
 

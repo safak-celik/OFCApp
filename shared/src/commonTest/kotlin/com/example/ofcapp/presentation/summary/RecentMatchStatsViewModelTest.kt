@@ -117,6 +117,33 @@ class RecentMatchStatsViewModelTest {
     }
 
     @Test
+    fun homeAndPlayerDetailsFilterInterceptionsAndKeepTheMetricAfterRefresh() = runTest {
+        val clubs = FakeStatsRepository()
+        val home = homeViewModel("Alex", FakePollRepository(), clubs, FakeLoginRepository())
+        val detail = PlayerRatingsDetailViewModel(
+            "Sam",
+            LoadPlayerRatingsUseCase(FakePollRepository()),
+            LoadPlayerPotdTitlesCountUseCase(FakePotdRepository()),
+            LoadRecentPlayerMatchStatsUseCase(clubs),
+        )
+        advanceUntilIdle()
+        val initialRequests = clubs.matchRequests
+        home.onEvent(HomeScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.INTERCEPTIONS))
+        detail.onEvent(PlayerRatingsDetailScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.INTERCEPTIONS))
+        assertEquals(listOf(2.0), home.state.recentMatchStats.values)
+        assertEquals(listOf(2.0), detail.state.recentMatchStats.values)
+        assertEquals(initialRequests, clubs.matchRequests)
+
+        home.onEvent(HomeScreenEvent.Refresh)
+        detail.onEvent(PlayerRatingsDetailScreenEvent.RefreshRatingsScreen)
+        advanceUntilIdle()
+        assertEquals(RecentMatchStatMetric.INTERCEPTIONS, home.state.recentMatchStats.selectedMetric)
+        assertEquals(RecentMatchStatMetric.INTERCEPTIONS, detail.state.recentMatchStats.selectedMetric)
+        assertEquals(listOf(2.0), home.state.recentMatchStats.values)
+        assertEquals(listOf(2.0), detail.state.recentMatchStats.values)
+    }
+
+    @Test
     fun homeRefreshReloadsAllSourcesAndKeepsContentWhilePreventingOverlappingLoads() = runTest {
         val clubs = FakeStatsRepository()
         val polls = FakePollRepository().apply {
@@ -347,7 +374,23 @@ private class FakeStatsRepository :
         name: String,
         goals: Int,
         assists: Int,
-    ) = ClubMatchPlayerStats(name, null, null, goals.toDouble(), goals, assists, null, 8, 10, null, null, false, tacklesMade = 3, tackleAttempts = 5)
+    ) = ClubMatchPlayerStats(
+        name = name,
+        position = null,
+        secondsPlayed = null,
+        rating = goals.toDouble(),
+        goals = goals,
+        assists = assists,
+        shots = null,
+        passesMade = 8,
+        passAttempts = 10,
+        saves = null,
+        redCards = null,
+        isManOfTheMatch = false,
+        tacklesMade = 3,
+        tackleAttempts = 5,
+        interceptions = 2,
+    )
 
     override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> {
         statsRequests++

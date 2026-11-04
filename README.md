@@ -105,6 +105,18 @@ the rate from counts when attempts are supplied. Missing/invalid data, unplayed 
 zero attempts show a dash instead of a fabricated 0%; a valid 0% remains visible. The tackle
 chart omits unavailable values and explains when fewer than two valid rates are available.
 
+Interceptions appear in player match details and the shared personal-match chart on Home,
+Summary details and own/searched-club performer dialogs. They count event `6` across
+`match_event_aggregate_0` through `_3`, following
+[FC 27 community research](https://github.com/1erkandogan/fc27-clubs-api/blob/main/docs/match-events.md),
+not an officially documented EA field. All four buckets must be strings, contain at least
+one event overall, and consist of valid non-negative `id:count` pairs. Missing, empty,
+malformed or overflowing data stays unavailable; sparse valid events without event `6`
+count as zero. Duplicate event `6` entries are summed. The UI labels this interpretation
+and warns that even valid event payloads may be incomplete. Interceptions use the existing
+count-chart scale and require two available values. No season/career total is synthesized
+from recent matches, since `members/stats` does not supply an interception total.
+
 Pull down on Home to reload player totals, rating history, EA personal match history and session/host
 information. Existing data and the selected match-stat filter stay visible during refresh; repeated
 pulls do not start overlapping Home loads. Failed requests retain their previous data and report

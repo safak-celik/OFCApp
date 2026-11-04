@@ -316,6 +316,9 @@
     <string name="player_detail_assists">Assists</string>
     <string name="player_detail_pass_success_rate">Passquote</string>
     <string name="player_detail_tackle_success_rate">Tacklingquote</string>
+    <string name="player_detail_interceptions">Abgefangene Bälle</string>
+    <string name="player_detail_interceptions_note">Community-Auswertung der EA-Match-Events, nicht offiziell dokumentiert. Eventdaten können unvollständig sein; fehlende oder ungültige Daten werden als – angezeigt.</string>
+    <string name="recent_match_stats_interceptions_unavailable">Für dieses Chart werden mindestens zwei Spiele mit verfügbaren, gültigen EA-Eventdaten benötigt.</string>
     <string name="player_detail_ea_rating">Rating</string>
     <string name="player_ratings_overview">Übersicht</string>
     <string name="player_ratings_matches">Matches</string>

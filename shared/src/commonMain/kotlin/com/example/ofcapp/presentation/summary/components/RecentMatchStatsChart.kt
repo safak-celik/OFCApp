@@ -22,10 +22,12 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_ea_rating
 import ofcapp.composeapp.generated.resources.player_detail_goals
+import ofcapp.composeapp.generated.resources.player_detail_interceptions
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
 import ofcapp.composeapp.generated.resources.player_detail_tackle_success_rate
 import ofcapp.composeapp.generated.resources.recent_match_stats_chart_title
 import ofcapp.composeapp.generated.resources.recent_match_stats_insufficient_data_title
+import ofcapp.composeapp.generated.resources.recent_match_stats_interceptions_unavailable
 import ofcapp.composeapp.generated.resources.recent_match_stats_not_played
 import ofcapp.composeapp.generated.resources.recent_match_stats_tackles_unavailable
 import org.jetbrains.compose.resources.stringResource
@@ -56,6 +58,7 @@ fun RecentMatchStatsChart(
                         RecentMatchStatMetric.ASSISTS -> Res.string.player_detail_assists
                         RecentMatchStatMetric.PASS_SUCCESS_RATE -> Res.string.player_detail_pass_success_rate
                         RecentMatchStatMetric.TACKLE_SUCCESS_RATE -> Res.string.player_detail_tackle_success_rate
+                        RecentMatchStatMetric.INTERCEPTIONS -> Res.string.player_detail_interceptions
                     },
                 )
             },
@@ -84,10 +87,10 @@ fun RecentMatchStatsChart(
                 AppStateHeader(
                     title = stringResource(Res.string.recent_match_stats_insufficient_data_title),
                     description = stringResource(
-                        if (state.selectedMetric == RecentMatchStatMetric.TACKLE_SUCCESS_RATE) {
-                            Res.string.recent_match_stats_tackles_unavailable
-                        } else {
-                            Res.string.recent_match_stats_not_played
+                        when (state.selectedMetric) {
+                            RecentMatchStatMetric.TACKLE_SUCCESS_RATE -> Res.string.recent_match_stats_tackles_unavailable
+                            RecentMatchStatMetric.INTERCEPTIONS -> Res.string.recent_match_stats_interceptions_unavailable
+                            else -> Res.string.recent_match_stats_not_played
                         },
                     ),
                     icon = Icons.Outlined.Info,
@@ -120,15 +123,15 @@ private fun RecentMatchStatsChartPreview() = AppPreview {
         state = RecentMatchStatsChartState.fromResult(
             RecentPlayerMatchStatsResult(
                 listOf(
-                    RecentPlayerMatchStats(null, 4, 2, 92, tackleSuccessRate = 75),
-                    RecentPlayerMatchStats(null, 0, 0, 78, tackleSuccessRate = 0),
+                    RecentPlayerMatchStats(null, 4, 2, 92, tackleSuccessRate = 75, interceptions = 3),
+                    RecentPlayerMatchStats(null, 0, 0, 78, tackleSuccessRate = 0, interceptions = 0),
                     RecentPlayerMatchStats(null, 1, null, 81),
-                    RecentPlayerMatchStats(null, 2, 1, 88, tackleSuccessRate = 60),
-                    RecentPlayerMatchStats(null, 0, 0, 75, tackleSuccessRate = 100),
+                    RecentPlayerMatchStats(null, 2, 1, 88, tackleSuccessRate = 60, interceptions = 5),
+                    RecentPlayerMatchStats(null, 0, 0, 75, tackleSuccessRate = 100, interceptions = 1),
                 ),
                 emptyList(),
             ),
-            metric = RecentMatchStatMetric.TACKLE_SUCCESS_RATE,
+            metric = RecentMatchStatMetric.INTERCEPTIONS,
         ),
         onMetricSelected = {},
     )

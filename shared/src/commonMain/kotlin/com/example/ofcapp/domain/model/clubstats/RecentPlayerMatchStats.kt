@@ -9,6 +9,7 @@ data class RecentPlayerMatchStats(
     val passSuccessRate: Int?,
     val eaRating: Double? = null,
     val tackleSuccessRate: Int? = null,
+    val interceptions: Int? = null,
 )
 
 data class RecentPlayerMatchStatsResult(val matches: List<RecentPlayerMatchStats>, val errors: List<String>)
@@ -32,6 +33,7 @@ internal fun mergeRecentPlayerMatchStats(
             passSuccessRate = player.passSuccessRate,
             eaRating = player.rating,
             tackleSuccessRate = player.tackleSuccessRate,
+            interceptions = player.interceptions,
         )
     }
     .take(10)

@@ -9,6 +9,7 @@ enum class RecentMatchStatMetric {
     ASSISTS,
     PASS_SUCCESS_RATE,
     TACKLE_SUCCESS_RATE,
+    INTERCEPTIONS,
 }
 
 data class RecentMatchStatsChartState(
@@ -27,7 +28,8 @@ data class RecentMatchStatsChartState(
         get() = when (selectedMetric) {
             RecentMatchStatMetric.PASS_SUCCESS_RATE, RecentMatchStatMetric.TACKLE_SUCCESS_RATE -> (100 downTo 0 step 20).map { it.toDouble() }
             RecentMatchStatMetric.EA_RATING -> (10 downTo 0 step 2).map { it.toDouble() }
-            RecentMatchStatMetric.GOALS, RecentMatchStatMetric.ASSISTS -> (axisMaximum.toInt() downTo 0).map { it.toDouble() }
+            RecentMatchStatMetric.GOALS, RecentMatchStatMetric.ASSISTS, RecentMatchStatMetric.INTERCEPTIONS ->
+                (axisMaximum.toInt() downTo 0).map { it.toDouble() }
         }
 
     fun selectMetric(metric: RecentMatchStatMetric): RecentMatchStatsChartState =
@@ -46,6 +48,7 @@ data class RecentMatchStatsChartState(
                     RecentMatchStatMetric.ASSISTS -> match.assists
                     RecentMatchStatMetric.PASS_SUCCESS_RATE -> match.passSuccessRate
                     RecentMatchStatMetric.TACKLE_SUCCESS_RATE -> match.tackleSuccessRate
+                    RecentMatchStatMetric.INTERCEPTIONS -> match.interceptions
                     RecentMatchStatMetric.EA_RATING -> match.eaRating
                 }?.toDouble()
             }
