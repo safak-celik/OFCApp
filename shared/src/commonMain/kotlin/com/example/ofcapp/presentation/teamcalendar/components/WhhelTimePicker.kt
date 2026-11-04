@@ -195,8 +195,9 @@ private fun Int.roundToNearestFive(): Int {
 @Composable
 private fun WheelNumberPickerPreview() {
     AppPreview {
+        val hours = remember { (0..23).toList() }
         WheelNumberPicker(
-            items = (0..23).toList(),
+            items = hours,
             initialValue = 12,
             onValueChanged = {},
         )

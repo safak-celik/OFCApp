@@ -120,7 +120,7 @@ private fun ParticipantList(
             contentPadding = PaddingValues(bottom = LocalFloatingBottomBarInset.current),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
-            item {
+            item(key = "participant_selection_description") {
                 Text(
                     text = stringResource(Res.string.poll_participant_selection_desc),
                     style = MaterialTheme.typography.bodyLarge,
@@ -135,7 +135,7 @@ private fun ParticipantList(
                 !state.isCurrentUserHost ||
                 state.votingStatus.isVotingActive
             ) {
-                item {
+                item(key = "host_status") {
                     Surface(
                         shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.secondaryContainer,
@@ -183,7 +183,7 @@ private fun ParticipantList(
                 }
             }
 
-            item {
+            item(key = "voting_end_option") {
                 VotingEndOptionSelector(
                     selected = state.endOption,
                     enabled = canEditParticipants,
@@ -191,7 +191,7 @@ private fun ParticipantList(
                 )
             }
 
-            item {
+            item(key = "participant_count_filter") {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -227,7 +227,7 @@ private fun ParticipantList(
 
             items(
                 items = availableParticipants,
-                key = { it },
+                key = { "participant:$it" },
                 contentType = { "participant_item" },
             ) { playerName ->
                 ParticipantItemCard(
@@ -238,7 +238,7 @@ private fun ParticipantList(
                 )
             }
 
-            item {
+            item(key = "start_poll_button") {
                 Spacer(modifier = Modifier.size(DimensionsImplementation.spacing.spacingS))
                 PrimaryButton(
                     text =
