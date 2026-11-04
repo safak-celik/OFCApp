@@ -46,6 +46,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -74,9 +75,7 @@ import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.firebase.PollEvent
 import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.firebase.PollViewState
 import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.firebase.PotdViewState
 import com.example.ofcapp.presentation.home.components.TeamCalendarInvitationBanner
 import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.presentation.previewPotdState
@@ -125,8 +124,18 @@ fun HomeScreen(
     onDismissCalendarInvitation: () -> Unit,
 ) {
     TrackScreenView(AnalyticsScreen.HOME)
-    val pollState = pollViewModel.state
-    val potdState = potdViewModel.state
+    val votingState by remember(pollViewModel, potdViewModel) {
+        derivedStateOf {
+            val pollState = pollViewModel.state
+            val potdState = potdViewModel.state
+            HomeVotingUiState(
+                currentPollId = pollState.currentPollId,
+                isPollVotingActive = pollState.votingStatus.isVotingActive,
+                hasUserVotedInPoll = pollState.votingStatus.hasUserVoted,
+                isPotdVotingActive = potdState.isVotingActive,
+            )
+        }
+    }
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
     val isLoadingWithoutContent = state.isLoading && !state.isRefreshing && state.chartEntries.isEmpty() && state.playerStats == null
@@ -137,7 +146,7 @@ fun HomeScreen(
         pendingCalendarEventCount,
     )
 
-    LaunchedEffect(pollState.currentPollId, pollState.votingStatus.isVotingActive) {
+    LaunchedEffect(votingState.currentPollId, votingState.isPollVotingActive) {
         pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
     }
 
@@ -151,13 +160,12 @@ fun HomeScreen(
     HomeScreenContent(
         state = state,
         snackbarHostState = snackbarHostState,
+        votingState = votingState,
         onRefresh = {
             viewModel.onEvent(HomeScreenEvent.Refresh)
             pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
             pollViewModel.onEvent(PollEvent.RefreshHostStatus)
         },
-        pollState = pollState,
-        potdState = potdState,
         pendingCalendarEventCount = pendingCalendarEventCount,
         upcomingCalendarEvents = upcomingCalendarEvents,
         today = today,
@@ -173,16 +181,16 @@ fun HomeScreen(
         onMatchStatMetricSelected = { viewModel.onEvent(HomeScreenEvent.SelectMatchStatMetric(it)) },
         onPollClick = {
             val pollEvent =
-                if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
+                if (state.isHostUser && !votingState.isPollVotingActive) {
                     PollAnalyticsEvent.START_CTA_CLICKED
                 } else {
                     PollAnalyticsEvent.JOIN_CTA_CLICKED
                 }
             val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
             AnalyticsManager.logEvent(pollEvent, mapOf(AnalyticsParamKey.ROLE to role))
-            if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
+            if (state.isHostUser && !votingState.isPollVotingActive) {
                 onNavigateToPollParticipantSelection()
-            } else if (pollState.votingStatus.isVotingActive && pollState.votingStatus.hasUserVoted) {
+            } else if (votingState.isPollVotingActive && votingState.hasUserVotedInPoll) {
                 onNavigatePollVoteSubmittedWaiting()
             } else {
                 onNavigateToPoll()
@@ -190,14 +198,14 @@ fun HomeScreen(
         },
         onPotdClick = {
             val potdEvent =
-                if (state.isHostUser && !potdState.isVotingActive) {
+                if (state.isHostUser && !votingState.isPotdVotingActive) {
                     PotdAnalyticsEvent.START_CTA_CLICKED
                 } else {
                     PotdAnalyticsEvent.JOIN_CTA_CLICKED
                 }
             val role = if (state.isHostUser) AnalyticsParamValue.HOST else AnalyticsParamValue.PLAYER
             AnalyticsManager.logEvent(potdEvent, mapOf(AnalyticsParamKey.ROLE to role))
-            if (state.isHostUser && !potdState.isVotingActive) {
+            if (state.isHostUser && !votingState.isPotdVotingActive) {
                 onNavigateToPotdParticipantSelection()
             } else {
                 onNavigateToPotd()
@@ -209,8 +217,7 @@ fun HomeScreen(
 @Composable
 internal fun HomeScreenContent(
     state: HomeViewState,
-    pollState: PollViewState,
-    potdState: PotdViewState,
+    votingState: HomeVotingUiState = HomeVotingUiState(),
     onPollClick: () -> Unit,
     onPotdClick: () -> Unit,
     pendingCalendarEventCount: Int = 0,
@@ -225,8 +232,8 @@ internal fun HomeScreenContent(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
-    val showPollAction = state.isHostUser || pollState.votingStatus.isVotingActive
-    val showPotdAction = state.isHostUser || potdState.isVotingActive
+    val showPollAction = state.isHostUser || votingState.isPollVotingActive
+    val showPotdAction = state.isHostUser || votingState.isPotdVotingActive
     val showVotingAction = showPollAction || showPotdAction
     val bottomInset = floatingBottomBarInset + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val fabBottomPadding = (floatingBottomBarInset - 32.dp).coerceAtLeast(0.dp)
@@ -240,14 +247,14 @@ internal fun HomeScreenContent(
     }
 
     val pollActionText = stringResource(
-        if (state.isHostUser && !pollState.votingStatus.isVotingActive) {
+        if (state.isHostUser && !votingState.isPollVotingActive) {
             Res.string.home_start_poll_host
         } else {
             Res.string.home_join_poll_active
         },
     )
     val potdActionText = stringResource(
-        if (state.isHostUser && !potdState.isVotingActive) {
+        if (state.isHostUser && !votingState.isPotdVotingActive) {
             Res.string.home_start_potd_host
         } else {
             Res.string.home_join_potd_active
@@ -509,16 +516,15 @@ private fun HomeVotingActionChip(
 private fun HomeScreenPreview() {
     AppPreview {
         HomeScreenContent(
-            HomeViewState.empty("Alex").copy(
+            state = HomeViewState.empty("Alex").copy(
                 isLoading = false,
                 isHostUser = true,
                 playerStats = HomePlayerStatsUi(24, 18, 86),
                 chartEntries = previewRatingEntries(),
             ),
-            previewPollState(),
-            previewPotdState(),
-            {},
-            {},
+            votingState = previewHomeVotingUiState(),
+            onPollClick = {},
+            onPotdClick = {},
             pendingCalendarEventCount = 3,
         )
     }
@@ -529,11 +535,10 @@ private fun HomeScreenPreview() {
 private fun HomePlayerScreenPreview() {
     AppPreview {
         HomeScreenContent(
-            HomeViewState.empty("Alex").copy(isLoading = false, chartEntries = previewRatingEntries()),
-            previewPollState(),
-            previewPotdState(),
-            {},
-            {},
+            state = HomeViewState.empty("Alex").copy(isLoading = false, chartEntries = previewRatingEntries()),
+            votingState = previewHomeVotingUiState(),
+            onPollClick = {},
+            onPotdClick = {},
         )
     }
 }
@@ -541,5 +546,23 @@ private fun HomePlayerScreenPreview() {
 @ScreenPreviews
 @Composable
 private fun HomeLoadingScreenPreview() {
-    AppPreview { HomeScreenContent(HomeViewState.empty(), previewPollState(), previewPotdState(), {}, {}) }
+    AppPreview {
+        HomeScreenContent(
+            state = HomeViewState.empty(),
+            votingState = previewHomeVotingUiState(),
+            onPollClick = {},
+            onPotdClick = {},
+        )
+    }
+}
+
+private fun previewHomeVotingUiState(): HomeVotingUiState {
+    val pollState = previewPollState()
+    val potdState = previewPotdState()
+    return HomeVotingUiState(
+        currentPollId = pollState.currentPollId,
+        isPollVotingActive = pollState.votingStatus.isVotingActive,
+        hasUserVotedInPoll = pollState.votingStatus.hasUserVoted,
+        isPotdVotingActive = potdState.isVotingActive,
+    )
 }

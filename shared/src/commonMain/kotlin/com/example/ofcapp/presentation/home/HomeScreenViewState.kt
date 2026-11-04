@@ -6,6 +6,13 @@ import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 
 data class HomePlayerStatsUi(val goals: Int, val assists: Int, val passSuccessRate: Int)
 
+internal data class HomeVotingUiState(
+    val currentPollId: String? = null,
+    val isPollVotingActive: Boolean = false,
+    val hasUserVotedInPoll: Boolean = false,
+    val isPotdVotingActive: Boolean = false,
+)
+
 data class HomeViewState(
     val playerName: String,
     val isHostUser: Boolean,
