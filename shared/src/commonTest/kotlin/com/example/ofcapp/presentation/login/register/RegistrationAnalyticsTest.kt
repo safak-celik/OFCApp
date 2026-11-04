@@ -8,8 +8,13 @@ import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.EaClubStatsRepository
 import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository
+import com.example.ofcapp.data.repository.registerteam.TeamRegistrationSuccessHandlerAdapter
+import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerNamesUseCase
+import com.example.ofcapp.domain.usecase.clubstats.SearchClubsUseCase
+import com.example.ofcapp.domain.usecase.registerteam.RegisterTeamUseCase
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -64,19 +69,27 @@ class RegistrationAnalyticsTest {
             )
             val repository = TeamRegistrationRepository(client)
             val cache = PlayerRosterCache(MapSettings())
-            val viewModel = RegisterTeamScreenViewModel(EaClubStatsRepository(client), repository, cache, initialState)
+            val clubStats = DomainClubStatsRepository(EaClubStatsRepository(client))
+            val searchClubs = SearchClubsUseCase(clubStats)
+            val loadPlayerNames = LoadClubPlayerNamesUseCase(clubStats)
+            val registerTeam = RegisterTeamUseCase(repository, TeamRegistrationSuccessHandlerAdapter())
+            val viewModel = RegisterTeamScreenViewModel(searchClubs, loadPlayerNames, registerTeam, cache, initialState)
                 .also { store.put("registration", it) }
             viewModel.onEvent(RegisterTeamScreenEvent.SubmitRegistration)
             advanceUntilIdle()
             assertFalse(viewModel.state.isRegistrationComplete)
+            assertEquals(originalClub, ActiveClub.current)
+            assertEquals(originalHosts.getValue(club.key), PlayerDirectory.hostContactsForClub(club.key))
             assertTrue(recorder.events.isEmpty())
             accepted = true
             viewModel.onEvent(RegisterTeamScreenEvent.SubmitRegistration)
             advanceUntilIdle()
             assertTrue(viewModel.state.isRegistrationComplete, viewModel.state.registrationError)
+            assertEquals(club, ActiveClub.current)
+            assertEquals(listOf("Alex"), PlayerDirectory.hostContactsForClub(club.key))
             assertEquals(listOf(AuthAnalyticsEvent.REGISTER_SUCCEEDED.value), recorder.events.map { it.first })
             assertNull(recorder.events.single().second)
-            RegisterTeamScreenViewModel(EaClubStatsRepository(client), repository, cache, viewModel.state)
+            RegisterTeamScreenViewModel(searchClubs, loadPlayerNames, registerTeam, cache, viewModel.state)
                 .also { store.put("restored", it) }
             advanceUntilIdle()
             assertEquals(1, recorder.events.size)

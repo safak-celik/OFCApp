@@ -15,7 +15,7 @@ import com.example.ofcapp.data.repository.feedback.DomainFeedbackRepository
 import com.example.ofcapp.data.repository.lineup.DomainLineupRepository
 import com.example.ofcapp.data.repository.poll.DomainPollRepository
 import com.example.ofcapp.data.repository.potd.DomainPotdRepository
-import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository
+import com.example.ofcapp.data.repository.registerteam.TeamRegistrationSuccessHandlerAdapter
 import com.example.ofcapp.data.repository.teamcalendar.DomainTeamCalendarRepository
 import com.example.ofcapp.demo.DemoCalendarRepository
 import com.example.ofcapp.demo.DemoClubStatsRepository
@@ -27,6 +27,9 @@ import com.example.ofcapp.demo.RoutedPollRepository
 import com.example.ofcapp.demo.RoutedPotdRepository
 import com.example.ofcapp.domain.repository.LineupRepository
 import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
+import com.example.ofcapp.domain.repository.TeamRegistrationSuccessHandler
+import com.example.ofcapp.domain.time.CalendarDateProvider
+import com.example.ofcapp.domain.time.SystemCalendarDateProvider
 import com.example.ofcapp.firebase.PollViewModel
 import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
@@ -50,6 +53,7 @@ import com.russhwolf.settings.Settings
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository as DataClubStatsRepository
+import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository as DataTeamRegistrationRepository
 import com.example.ofcapp.domain.repository.AppConfigRepository as DomainAppConfigRepositoryContract
 import com.example.ofcapp.domain.repository.ClubStatsRepository as DomainClubStatsRepositoryContract
 import com.example.ofcapp.domain.repository.FeedbackRepository as DomainFeedbackRepositoryContract
@@ -57,6 +61,7 @@ import com.example.ofcapp.domain.repository.LoginRepository as DomainLoginReposi
 import com.example.ofcapp.domain.repository.PollRepository as DomainPollRepositoryContract
 import com.example.ofcapp.domain.repository.PotdRepository as DomainPotdRepositoryContract
 import com.example.ofcapp.domain.repository.TeamCalendarRepository as DomainTeamCalendarRepositoryContract
+import com.example.ofcapp.domain.repository.TeamRegistrationRepository as DomainTeamRegistrationRepositoryContract
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerNamesUseCase as DomainLoadClubPlayerNamesUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase as DomainLoadClubPlayerStatsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubRecentResultsUseCase as DomainLoadClubRecentResultsUseCase
@@ -66,6 +71,7 @@ import com.example.ofcapp.domain.usecase.clubstats.SearchClubsUseCase as DomainS
 import com.example.ofcapp.domain.usecase.config.CheckAppStatusUseCase as DomainCheckAppStatusUseCase
 import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase as DomainLoadDynamicClubConfigUseCase
 import com.example.ofcapp.domain.usecase.feedback.SubmitAppFeedbackUseCase as DomainSubmitAppFeedbackUseCase
+import com.example.ofcapp.domain.usecase.home.LoadHomeDashboardUseCase as DomainLoadHomeDashboardUseCase
 import com.example.ofcapp.domain.usecase.login.LoginUseCase as DomainLoginUseCase
 import com.example.ofcapp.domain.usecase.login.LogoutUseCase as DomainLogoutUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase as DomainRestoreSessionUseCase
@@ -86,6 +92,8 @@ import com.example.ofcapp.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase a
 import com.example.ofcapp.domain.usecase.potd.ObservePotdStateUseCase as DomainObservePotdStateUseCase
 import com.example.ofcapp.domain.usecase.potd.StartPotdAsHostUseCase as DomainStartPotdAsHostUseCase
 import com.example.ofcapp.domain.usecase.potd.SubmitPotdVoteUseCase as DomainSubmitPotdVoteUseCase
+import com.example.ofcapp.domain.usecase.registerteam.RegisterTeamUseCase as DomainRegisterTeamUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.BuildCalendarExportUseCase as DomainBuildCalendarExportUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.CreateTeamCalendarEventUseCase as DomainCreateTeamCalendarEventUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.DeleteTeamCalendarEventUseCase as DomainDeleteTeamCalendarEventUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.ObserveTeamCalendarEventsUseCase as DomainObserveTeamCalendarEventsUseCase
@@ -108,7 +116,8 @@ val appModule: Module =
         single<DataClubStatsRepository> { DemoClubStatsRepository(EaClubStatsRepository()) }
         single<PlayerMatchHistoryRepository> { EaPlayerMatchHistoryRepository(get<DomainClubStatsRepositoryContract>()) }
         single { RecentClubsRepository(settings = get()) }
-        single { TeamRegistrationRepository() }
+        single<DomainTeamRegistrationRepositoryContract> { DataTeamRegistrationRepository() }
+        single<TeamRegistrationSuccessHandler> { TeamRegistrationSuccessHandlerAdapter() }
         single<DomainClubStatsRepositoryContract> {
             DomainClubStatsRepository(
                 repository = get<DataClubStatsRepository>(),
@@ -117,6 +126,7 @@ val appModule: Module =
         single<DomainTeamCalendarRepositoryContract> {
             RoutedCalendarRepository(DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>()), DemoCalendarRepository())
         }
+        single<CalendarDateProvider> { SystemCalendarDateProvider }
         single { DomainLineupRepository() }
         single<LineupRepository> { get<DomainLineupRepository>() }
 
@@ -154,6 +164,9 @@ val appModule: Module =
         factory { DomainCreateTeamCalendarEventUseCase(get()) }
         factory { DomainDeleteTeamCalendarEventUseCase(get()) }
         factory { DomainToggleTeamCalendarReactionUseCase(get()) }
+        factory { DomainBuildCalendarExportUseCase() }
+        factory { DomainLoadHomeDashboardUseCase(get(), get(), get(), get()) }
+        factory { DomainRegisterTeamUseCase(get(), get()) }
 
         // ViewModels
         factory {
@@ -173,8 +186,9 @@ val appModule: Module =
         }
         factory {
             RegisterTeamScreenViewModel(
-                clubStatsRepository = get(),
-                teamRegistrationRepository = get(),
+                searchClubsUseCase = get<DomainSearchClubsUseCase>(),
+                loadClubPlayerNamesUseCase = get<DomainLoadClubPlayerNamesUseCase>(),
+                registerTeamUseCase = get<DomainRegisterTeamUseCase>(),
                 playerRosterCache = get(),
             )
         }
@@ -185,6 +199,8 @@ val appModule: Module =
                 createTeamCalendarEventUseCase = get<DomainCreateTeamCalendarEventUseCase>(),
                 deleteTeamCalendarEventUseCase = get<DomainDeleteTeamCalendarEventUseCase>(),
                 toggleTeamCalendarReactionUseCase = get<DomainToggleTeamCalendarReactionUseCase>(),
+                buildCalendarExportUseCase = get<DomainBuildCalendarExportUseCase>(),
+                calendarDateProvider = get(),
             )
         }
         factory {
@@ -218,10 +234,7 @@ val appModule: Module =
         factory { params ->
             HomeViewModel(
                 playerName = params.get(),
-                loadPlayerRatingsUseCase = get<DomainLoadPlayerRatingsUseCase>(),
-                clubStatsRepository = get(),
-                restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
-                loadRecentPlayerMatchStatsUseCase = get<DomainLoadRecentPlayerMatchStatsUseCase>(),
+                loadHomeDashboardUseCase = get<DomainLoadHomeDashboardUseCase>(),
             )
         }
         factory { params ->

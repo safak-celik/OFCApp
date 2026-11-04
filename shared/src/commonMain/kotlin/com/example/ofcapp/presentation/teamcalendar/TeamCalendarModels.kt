@@ -1,9 +1,8 @@
 package com.example.ofcapp.presentation.teamcalendar
 
-import kotlinx.datetime.DatePeriod
+import com.example.ofcapp.domain.model.teamcalendar.CalendarEventPolicy
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.plus
 
 enum class CalendarEventType {
     STREAM,
@@ -30,6 +29,12 @@ enum class CalendarResponse {
     PENDING,
     ACCEPTED,
     DECLINED,
+}
+
+enum class CalendarExportFailure {
+    UNAVAILABLE,
+    INVALID_TIME,
+    PLATFORM_ERROR,
 }
 
 data class CalendarEventGroups(
@@ -66,7 +71,7 @@ fun prioritizePendingCalendarEvents(
 ): List<CalendarEventUiModel> =
     events.sortedWith(compareBy({ it.responseFor(userId) != CalendarResponse.PENDING }, { it.date }, { it.time }, { it.id }))
 
-internal fun maxCalendarDate(today: LocalDate): LocalDate = today.plus(DatePeriod(months = 6))
+internal fun maxCalendarDate(today: LocalDate): LocalDate = CalendarEventPolicy.maxDate(today)
 
 internal fun CreateEventDraft.isValid(today: LocalDate): Boolean =
-    date?.let { it in today..maxCalendarDate(today) } == true && hour in 0..23 && minute in 0..59
+    CalendarEventPolicy.isValidDraft(date, hour, minute, today)

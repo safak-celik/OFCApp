@@ -26,6 +26,14 @@ sealed interface TeamCalendarScreenEvent : BaseEvent {
 
     data class ToggleDislike(val eventId: String) : TeamCalendarScreenEvent
 
+    data class RequestCalendarExport(val eventId: String, val title: String) : TeamCalendarScreenEvent
+
+    data object CalendarExportCompleted : TeamCalendarScreenEvent
+
+    data class CalendarExportFailed(val reason: CalendarExportFailure) : TeamCalendarScreenEvent
+
+    data object DismissCalendarExportError : TeamCalendarScreenEvent
+
     data class DeleteEvent(val eventId: String) : TeamCalendarScreenEvent
 
     data object ConfirmDeleteEvent : TeamCalendarScreenEvent

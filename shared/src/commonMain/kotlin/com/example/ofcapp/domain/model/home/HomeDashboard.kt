@@ -1,0 +1,24 @@
+package com.example.ofcapp.domain.model.home
+
+import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
+import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
+
+data class HomeDashboard(
+    val playerName: String,
+    val isHostUser: Boolean?,
+    val playerStats: ClubPlayerStats?,
+    val ratingGroups: List<HomeRatingGroup>?,
+    val recentMatches: RecentPlayerMatchStatsResult,
+    val errorMessage: String?,
+)
+
+data class HomeRatingGroup(
+    val pollId: String,
+    val createdAtMs: Long,
+    val representativeRating: Int,
+    val ratings: List<HomeRating>,
+    val average: Double,
+    val isValid: Boolean,
+)
+
+data class HomeRating(val value: Int, val isValid: Boolean)

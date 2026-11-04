@@ -2,6 +2,7 @@ package com.example.ofcapp.presentation.summary
 
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
+import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.domain.model.auth.LoginSession
 import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
@@ -22,6 +23,8 @@ import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.domain.repository.PollRepository
 import com.example.ofcapp.domain.repository.PotdRepository
 import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
+import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase
+import com.example.ofcapp.domain.usecase.home.LoadHomeDashboardUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
 import com.example.ofcapp.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase
@@ -44,6 +47,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -61,13 +65,7 @@ class RecentMatchStatsViewModelTest {
     @Test
     fun homeFiltersWithoutReloadingAndKeepsTheSelectionOnRefresh() = runTest {
         val clubs = FakeStatsRepository()
-        val viewModel = HomeViewModel(
-            playerName = "Alex",
-            loadPlayerRatingsUseCase = LoadPlayerRatingsUseCase(FakePollRepository()),
-            clubStatsRepository = clubs,
-            restoreSessionUseCase = RestoreSessionUseCase(FakeLoginRepository()),
-            loadRecentPlayerMatchStatsUseCase = LoadRecentPlayerMatchStatsUseCase(clubs),
-        )
+        val viewModel = homeViewModel("Alex", FakePollRepository(), clubs, FakeLoginRepository())
         advanceUntilIdle()
         assertEquals(listOf(3.0), viewModel.state.recentMatchStats.values)
         assertFalse(viewModel.state.isLoading)
@@ -93,13 +91,7 @@ class RecentMatchStatsViewModelTest {
         val login = FakeLoginRepository().apply {
             sessionResult = Result.success(LoginSession("Alex", true, "club"))
         }
-        val viewModel = HomeViewModel(
-            "Alex",
-            LoadPlayerRatingsUseCase(polls),
-            clubs,
-            RestoreSessionUseCase(login),
-            LoadRecentPlayerMatchStatsUseCase(clubs),
-        )
+        val viewModel = homeViewModel("Alex", polls, clubs, login)
         assertTrue(viewModel.state.isLoading)
         assertFalse(viewModel.state.isRefreshing)
         viewModel.onEvent(HomeScreenEvent.Refresh)
@@ -143,6 +135,31 @@ class RecentMatchStatsViewModelTest {
     }
 
     @Test
+    fun dashboardUseCaseGroupsRatingsAndExcludesInvalidLowOutliers() = runTest {
+        val polls = FakePollRepository().apply {
+            ratingsResult = Result.success(
+                listOf(
+                    PlayerRatingEntry("Alex", 8, "one", "poll", 1_000),
+                    PlayerRatingEntry("Alex", 8, "two", "poll", 1_001),
+                    PlayerRatingEntry("Alex", 1, "three", "poll", 1_002),
+                ),
+            )
+        }
+        val clubs = FakeStatsRepository()
+        val result = LoadHomeDashboardUseCase(
+            LoadPlayerRatingsUseCase(polls),
+            LoadClubPlayerStatsUseCase(DomainClubStatsRepository(clubs)),
+            RestoreSessionUseCase(FakeLoginRepository()),
+            LoadRecentPlayerMatchStatsUseCase(clubs),
+        )("Alex")
+
+        val group = assertNotNull(result.ratingGroups).single()
+        assertEquals(8.0, group.average)
+        assertEquals(listOf(true, true, false), group.ratings.map { it.isValid })
+        assertEquals("Alex", result.playerName)
+    }
+
+    @Test
     fun failedHomeRefreshKeepsPreviousDataAndReportsErrors() = runTest {
         val clubs = FakeStatsRepository()
         val polls = FakePollRepository().apply {
@@ -151,13 +168,7 @@ class RecentMatchStatsViewModelTest {
         val login = FakeLoginRepository().apply {
             sessionResult = Result.success(LoginSession("Alex", true, "club"))
         }
-        val viewModel = HomeViewModel(
-            "Alex",
-            LoadPlayerRatingsUseCase(polls),
-            clubs,
-            RestoreSessionUseCase(login),
-            LoadRecentPlayerMatchStatsUseCase(clubs),
-        )
+        val viewModel = homeViewModel("Alex", polls, clubs, login)
         advanceUntilIdle()
         val previousState = viewModel.state
         clubs.failMatches = true
@@ -218,13 +229,7 @@ class RecentMatchStatsViewModelTest {
     fun matchErrorsRemainVisibleAfterConsumingUnrelatedScreenErrors() = runTest {
         val clubs = FakeStatsRepository().apply { failMatches = true }
         val useCase = LoadRecentPlayerMatchStatsUseCase(clubs)
-        val home = HomeViewModel(
-            "Alex",
-            LoadPlayerRatingsUseCase(FakePollRepository()),
-            clubs,
-            RestoreSessionUseCase(FakeLoginRepository()),
-            useCase,
-        )
+        val home = homeViewModel("Alex", FakePollRepository(), clubs, FakeLoginRepository())
         val detail = PlayerRatingsDetailViewModel(
             "Sam",
             LoadPlayerRatingsUseCase(FakePollRepository()),
@@ -240,6 +245,21 @@ class RecentMatchStatsViewModelTest {
         assertTrue(detail.state.recentMatchStats.values.isEmpty())
     }
 }
+
+private fun homeViewModel(
+    playerName: String,
+    polls: PollRepository,
+    clubs: FakeStatsRepository,
+    login: LoginRepository,
+) = HomeViewModel(
+    playerName = playerName,
+    loadHomeDashboardUseCase = LoadHomeDashboardUseCase(
+        loadPlayerRatingsUseCase = LoadPlayerRatingsUseCase(polls),
+        loadClubPlayerStatsUseCase = LoadClubPlayerStatsUseCase(DomainClubStatsRepository(clubs)),
+        restoreSessionUseCase = RestoreSessionUseCase(login),
+        loadRecentPlayerMatchStatsUseCase = LoadRecentPlayerMatchStatsUseCase(clubs),
+    ),
+)
 
 private class FakeStatsRepository :
     ClubStatsRepository,

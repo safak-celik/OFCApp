@@ -4,7 +4,12 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.domain.model.teamcalendar.TeamCalendarEvent
 import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
+import com.example.ofcapp.domain.model.teamcalendar.CalendarExportPreparation
+import com.example.ofcapp.domain.model.teamcalendar.toggleTeamCalendarReaction
+import com.example.ofcapp.domain.time.CalendarDateProvider
+import com.example.ofcapp.domain.time.SystemCalendarDateProvider
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
+import com.example.ofcapp.domain.usecase.teamcalendar.BuildCalendarExportUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.CreateTeamCalendarEventUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.DeleteTeamCalendarEventUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.ObserveTeamCalendarEventsUseCase
@@ -13,7 +18,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.calendar_create_error
 import ofcapp.composeapp.generated.resources.calendar_delete_error
@@ -22,7 +26,6 @@ import ofcapp.composeapp.generated.resources.calendar_load_error
 import ofcapp.composeapp.generated.resources.calendar_reaction_error
 import ofcapp.composeapp.generated.resources.calendar_session_error
 import org.jetbrains.compose.resources.getString
-import kotlin.time.Clock
 
 class TeamCalendarScreenViewModel(
     private val restoreSessionUseCase: RestoreSessionUseCase,
@@ -30,6 +33,8 @@ class TeamCalendarScreenViewModel(
     private val createTeamCalendarEventUseCase: CreateTeamCalendarEventUseCase,
     private val deleteTeamCalendarEventUseCase: DeleteTeamCalendarEventUseCase,
     private val toggleTeamCalendarReactionUseCase: ToggleTeamCalendarReactionUseCase,
+    private val buildCalendarExportUseCase: BuildCalendarExportUseCase = BuildCalendarExportUseCase(),
+    private val calendarDateProvider: CalendarDateProvider = SystemCalendarDateProvider,
     private val invalidDateMessageProvider: suspend () -> String = {
         getString(Res.string.calendar_invalid_date)
     },
@@ -37,6 +42,7 @@ class TeamCalendarScreenViewModel(
     initialState = TeamCalendarScreenViewState(),
 ) {
     private var observeEventsJob: Job? = null
+    val today get() = calendarDateProvider.today()
 
     init {
         onEvent(TeamCalendarScreenEvent.Initialize)
@@ -70,6 +76,11 @@ class TeamCalendarScreenViewModel(
             TeamCalendarScreenEvent.CreateEvent -> createEvent()
             is TeamCalendarScreenEvent.ToggleLike -> toggleReaction(event.eventId, TeamReactionType.LIKE)
             is TeamCalendarScreenEvent.ToggleDislike -> toggleReaction(event.eventId, TeamReactionType.DISLIKE)
+            is TeamCalendarScreenEvent.RequestCalendarExport -> prepareCalendarExport(event.eventId, event.title)
+            TeamCalendarScreenEvent.CalendarExportCompleted -> updateState { copy(calendarExportRequest = null) }
+            is TeamCalendarScreenEvent.CalendarExportFailed ->
+                updateState { copy(calendarExportRequest = null, calendarExportError = event.reason) }
+            TeamCalendarScreenEvent.DismissCalendarExportError -> updateState { copy(calendarExportError = null) }
             is TeamCalendarScreenEvent.DeleteEvent -> {
                 if (state.isCurrentUserHost && !state.isDeleting) updateState { copy(pendingDeletionId = event.eventId) }
             }
@@ -137,7 +148,7 @@ class TeamCalendarScreenViewModel(
     private fun createEvent() {
         if (!state.isCurrentUserHost || !state.isCreateSheetOpen || state.isCreating) return
         val draft = state.createDraft
-        val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+        val today = calendarDateProvider.today()
         if (!draft.isValid(today)) {
             viewModelScope.launch {
                 val message = invalidDateMessageProvider()
@@ -164,11 +175,16 @@ class TeamCalendarScreenViewModel(
         val playerName = state.currentUserId?.ifBlank { null } ?: return
         if (eventId in state.pendingReactionIds) return
         val previousEvent = state.allEvents.firstOrNull { it.id == eventId } ?: return
-        val actor = CalendarEventParticipantUiModel(userId = playerName, userName = playerName)
-        val updatedEvent = when (reaction) {
-            TeamReactionType.LIKE -> previousEvent.copy(likes = previousEvent.likes.toggle(actor), dislikes = previousEvent.dislikes.remove(actor))
-            TeamReactionType.DISLIKE -> previousEvent.copy(likes = previousEvent.likes.remove(actor), dislikes = previousEvent.dislikes.toggle(actor))
-        }
+        val reactions = toggleTeamCalendarReaction(
+            likes = previousEvent.likes.map { it.userId },
+            dislikes = previousEvent.dislikes.map { it.userId },
+            userId = playerName,
+            reaction = reaction,
+        )
+        val updatedEvent = previousEvent.copy(
+            likes = reactions.likes.map { CalendarEventParticipantUiModel(it, it) },
+            dislikes = reactions.dislikes.map { CalendarEventParticipantUiModel(it, it) },
+        )
         updateState {
             copy(
                 allEvents = allEvents.map { if (it.id == eventId) updatedEvent else it },
@@ -188,6 +204,26 @@ class TeamCalendarScreenViewModel(
         }
     }
 
+    private fun prepareCalendarExport(eventId: String, title: String) {
+        val event = state.allEvents.firstOrNull { it.id == eventId }?.toDomain()
+        when (
+            val result = buildCalendarExportUseCase(
+                event = event,
+                currentUserId = state.currentUserId,
+                isReactionPending = eventId in state.pendingReactionIds,
+                title = title,
+                timeZone = TimeZone.currentSystemDefault(),
+            )
+        ) {
+            is CalendarExportPreparation.Ready ->
+                updateState { copy(calendarExportRequest = result.export, calendarExportError = null) }
+            CalendarExportPreparation.Unavailable ->
+                updateState { copy(calendarExportRequest = null, calendarExportError = CalendarExportFailure.UNAVAILABLE) }
+            CalendarExportPreparation.InvalidLocalTime ->
+                updateState { copy(calendarExportRequest = null, calendarExportError = CalendarExportFailure.INVALID_TIME) }
+        }
+    }
+
     private fun deleteEvent() {
         if (!state.isCurrentUserHost || state.isDeleting) return
         val eventId = state.pendingDeletionId ?: return
@@ -203,14 +239,20 @@ class TeamCalendarScreenViewModel(
     }
 }
 
-private fun List<CalendarEventParticipantUiModel>.toggle(actor: CalendarEventParticipantUiModel): List<CalendarEventParticipantUiModel> =
-    if (any { it.userId == actor.userId }) remove(actor) else this + actor
-
-private fun List<CalendarEventParticipantUiModel>.remove(actor: CalendarEventParticipantUiModel): List<CalendarEventParticipantUiModel> =
-    filterNot { it.userId == actor.userId }
-
 private fun CalendarEventType.toDomain(): com.example.ofcapp.domain.model.teamcalendar.CalendarEventType =
     com.example.ofcapp.domain.model.teamcalendar.CalendarEventType.valueOf(name)
+
+private fun CalendarEventUiModel.toDomain(): TeamCalendarEvent = TeamCalendarEvent(
+    id = id,
+    type = com.example.ofcapp.domain.model.teamcalendar.CalendarEventType.valueOf(type.name),
+    date = date,
+    hour = time.hour,
+    minute = time.minute,
+    createdByUserId = createdByUserId,
+    createdAtMs = 0L,
+    likes = likes.map { it.userId },
+    dislikes = dislikes.map { it.userId },
+)
 
 private fun TeamCalendarEvent.toUiModel(): CalendarEventUiModel = CalendarEventUiModel(
     id = id,

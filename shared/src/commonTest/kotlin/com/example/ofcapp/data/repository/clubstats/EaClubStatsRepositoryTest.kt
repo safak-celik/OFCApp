@@ -11,9 +11,11 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
@@ -452,6 +454,7 @@ class EaClubStatsRepositoryTest {
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun cancellingSearchStopsAllActiveAndQueuedRequests() = runTest {
         var requests = 0
@@ -465,7 +468,8 @@ class EaClubStatsRepositoryTest {
         )
         try {
             val search = async { EaClubStatsRepository(client).searchClubs("External") }
-            withTimeout(5_000.milliseconds) { threeRequestsStarted.await() }
+            runCurrent()
+            assertTrue(threeRequestsStarted.isCompleted)
             search.cancel()
             assertFailsWith<CancellationException> { search.await() }
             assertEquals(3, requests)
