@@ -288,6 +288,13 @@ private fun TeamCalendarEventList(
     val eventGroups = remember(events, currentUserId) {
         groupCalendarEvents(events, currentUserId)
     }
+    val eventSections = remember(eventGroups) {
+        listOf(
+            Triple("open-votes", Res.string.calendar_pending_title, eventGroups.pending),
+            Triple("upcoming", Res.string.calendar_upcoming_title, eventGroups.accepted),
+            Triple("declined", Res.string.calendar_declined_title, eventGroups.declined),
+        )
+    }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -329,11 +336,7 @@ private fun TeamCalendarEventList(
                 )
             }
         }
-        listOf(
-            Triple("open-votes", Res.string.calendar_pending_title, eventGroups.pending),
-            Triple("upcoming", Res.string.calendar_upcoming_title, eventGroups.accepted),
-            Triple("declined", Res.string.calendar_declined_title, eventGroups.declined),
-        ).forEach { (key, title, sectionEvents) ->
+        eventSections.forEach { (key, title, sectionEvents) ->
             if (sectionEvents.isNotEmpty()) {
                 item(key = "$key-header") {
                     Text(

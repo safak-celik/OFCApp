@@ -59,7 +59,10 @@ class TeamCalendarScreenViewModelTest {
         assertTrue(viewModel.state.isCurrentUserHost)
         viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today))
         assertTrue(viewModel.state.isCreateSheetOpen)
-        assertEquals(CreateEventDraft(date = today), viewModel.state.createDraft)
+        assertEquals(CreateEventDraft(date = today, hour = 9), viewModel.state.createDraft)
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftHour(17))
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftDate(today.plus(DatePeriod(days = 1))))
+        assertEquals(17, viewModel.state.createDraft.hour)
     }
 
     @Test
@@ -296,6 +299,7 @@ class TeamCalendarScreenViewModelTest {
             DeleteTeamCalendarEventUseCase(repository),
             ToggleTeamCalendarReactionUseCase(repository),
             calendarDateProvider = CalendarDateProvider { today },
+            localHourProvider = { 9 },
             invalidDateMessageProvider = { "Invalid date" },
         ).also { viewModels.put("calendar", it) }
     }

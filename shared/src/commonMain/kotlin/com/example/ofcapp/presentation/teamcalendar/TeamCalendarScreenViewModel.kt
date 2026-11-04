@@ -18,6 +18,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.calendar_create_error
 import ofcapp.composeapp.generated.resources.calendar_delete_error
@@ -26,6 +27,7 @@ import ofcapp.composeapp.generated.resources.calendar_load_error
 import ofcapp.composeapp.generated.resources.calendar_reaction_error
 import ofcapp.composeapp.generated.resources.calendar_session_error
 import org.jetbrains.compose.resources.getString
+import kotlin.time.Clock
 
 class TeamCalendarScreenViewModel(
     private val restoreSessionUseCase: RestoreSessionUseCase,
@@ -35,6 +37,9 @@ class TeamCalendarScreenViewModel(
     private val toggleTeamCalendarReactionUseCase: ToggleTeamCalendarReactionUseCase,
     private val buildCalendarExportUseCase: BuildCalendarExportUseCase = BuildCalendarExportUseCase(),
     private val calendarDateProvider: CalendarDateProvider = SystemCalendarDateProvider,
+    private val localHourProvider: () -> Int = {
+        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).hour
+    },
     private val invalidDateMessageProvider: suspend () -> String = {
         getString(Res.string.calendar_invalid_date)
     },
@@ -60,7 +65,7 @@ class TeamCalendarScreenViewModel(
                     updateState {
                         copy(
                             isCreateSheetOpen = true,
-                            createDraft = CreateEventDraft(date = event.today),
+                            createDraft = CreateEventDraft(date = event.today, hour = localHourProvider()),
                             createErrorMessage = null,
                         )
                     }
