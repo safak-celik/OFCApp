@@ -32,7 +32,6 @@ data class PotdViewState(
     val isVotingActive: Boolean = false,
     val currentPotdId: String? = null,
     val potdEndTimeMs: Long = 0L,
-    val timeLeftSeconds: Int = 0,
     val hasUserVoted: Boolean = false,
     val isVoteStatusResolved: Boolean = false,
     val isCurrentUserHost: Boolean = false,

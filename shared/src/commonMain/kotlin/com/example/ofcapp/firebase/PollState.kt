@@ -31,13 +31,12 @@ sealed interface PollActionState {
  * Aggregierter Abstimmungsstatus für die aktuelle Runde.
  * Verwaltet alle abstimmungsbezogenen Flags zentral.
  */
-data class VotingStatus(val isVotingActive: Boolean, val hasUserVoted: Boolean, val isVoteStatusResolved: Boolean, val timeLeftSeconds: Int) {
+data class VotingStatus(val isVotingActive: Boolean, val hasUserVoted: Boolean, val isVoteStatusResolved: Boolean) {
     companion object {
         fun idle(): VotingStatus = VotingStatus(
             isVotingActive = false,
             hasUserVoted = false,
             isVoteStatusResolved = true,
-            timeLeftSeconds = 0,
         )
     }
 }

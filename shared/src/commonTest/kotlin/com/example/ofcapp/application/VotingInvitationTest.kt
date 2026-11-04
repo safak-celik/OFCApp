@@ -14,7 +14,7 @@ class VotingInvitationTest {
         selectedParticipants = listOf("Alex", "Sam"),
         currentPollId = "poll-1",
         pollEndTimeMs = 300_000L,
-        votingStatus = VotingStatus(isVotingActive = true, hasUserVoted = false, isVoteStatusResolved = true, timeLeftSeconds = 300),
+        votingStatus = VotingStatus(isVotingActive = true, hasUserVoted = false, isVoteStatusResolved = true),
     )
     private val potd = PotdViewState(
         currentPlayerName = "Alex",
