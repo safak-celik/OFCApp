@@ -103,6 +103,29 @@ class RecentPlayerMatchStatsTest {
     }
 
     @Test
+    fun searchedClubHistoryUsesTheRequestedClubInsteadOfTheActiveArchive() = runTest {
+        val searchedClub = ClubDefinition("search", "900", "common-gen4", "Search FC")
+        val ea = FakeMatchRepository(
+            results = emptyMap(),
+            clubResults = mapOf(ProClubMatchType.LEAGUE to Result.success(listOf(match(7)))),
+        )
+        var archiveCalls = 0
+        val repository = FallbackPlayerMatchHistoryRepository(
+            archiveRepository = {
+                archiveCalls++
+                RecentPlayerMatchStatsResult(emptyList(), emptyList())
+            },
+            clubStatsRepository = ea,
+        )
+
+        val result = LoadRecentPlayerMatchStatsUseCase(repository)(searchedClub, "Alex")
+
+        assertEquals(0, archiveCalls)
+        assertEquals(ProClubMatchType.entries.map { searchedClub to it }.toSet(), ea.clubRequests.toSet())
+        assertEquals(listOf(7), result.matches.map { it.goals })
+    }
+
+    @Test
     fun unavailableArchiveFallsBackWithoutHidingArchiveOrEaErrors() = runTest {
         val ea = FakeMatchRepository(
             mapOf(
@@ -291,9 +314,13 @@ class RecentPlayerMatchStatsTest {
     )
 }
 
-private class FakeMatchRepository(private val results: Map<ProClubMatchType, Result<List<ClubMatchResult>>>) : ClubStatsRepository {
+private class FakeMatchRepository(
+    private val results: Map<ProClubMatchType, Result<List<ClubMatchResult>>>,
+    private val clubResults: Map<ProClubMatchType, Result<List<ClubMatchResult>>> = emptyMap(),
+) : ClubStatsRepository {
     val requests = mutableListOf<ProClubMatchType>()
     val requestedLimits = mutableListOf<Int>()
+    val clubRequests = mutableListOf<Pair<ClubDefinition, ProClubMatchType>>()
 
     override suspend fun loadRecentResults(
         matchType: ProClubMatchType,
@@ -317,7 +344,10 @@ private class FakeMatchRepository(private val results: Map<ProClubMatchType, Res
         club: ClubDefinition,
         matchType: ProClubMatchType,
         maxResults: Int,
-    ): Result<List<ClubMatchResult>> = error("Not used")
+    ): Result<List<ClubMatchResult>> {
+        clubRequests += club to matchType
+        return clubResults[matchType]?.map { it.take(maxResults) } ?: Result.success(emptyList())
+    }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = error("Not used")
 

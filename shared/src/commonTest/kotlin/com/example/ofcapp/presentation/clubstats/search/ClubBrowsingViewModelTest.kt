@@ -12,10 +12,15 @@ import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStats
+import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
+import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
+import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
 import com.example.ofcapp.presentation.clubstats.buildTopPerformerItems
 import com.example.ofcapp.presentation.clubstats.details.ClubDetailsEvent
 import com.example.ofcapp.presentation.clubstats.details.ClubDetailsViewModel
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatMetric
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -273,7 +278,7 @@ class ClubBrowsingViewModelTest {
         searchViewModel.onEvent(ClubSearchEvent.UpdateQuery("External"))
         advanceUntilIdle()
         val searchState = searchViewModel.state
-        val detailsViewModel = ClubDetailsViewModel(searchState.clubs.single(), repository)
+        val detailsViewModel = ClubDetailsViewModel(searchState.clubs.single(), repository, emptyRecentPlayerMatchStatsUseCase())
         advanceUntilIdle()
         assertEquals(listOf(club to ProClubMatchType.LEAGUE), repository.statsRequests)
         assertEquals(club.displayName, detailsViewModel.state.stats?.clubName)
@@ -286,7 +291,7 @@ class ClubBrowsingViewModelTest {
     @Test
     fun refreshPreservesFiltersAndExistingDataOnFailure() = runTest {
         val repository = FakeRepository()
-        val viewModel = ClubDetailsViewModel(club, repository)
+        val viewModel = ClubDetailsViewModel(club, repository, emptyRecentPlayerMatchStatsUseCase())
         advanceUntilIdle()
         viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.FRIENDLIES))
         viewModel.onEvent(ClubDetailsEvent.ChangeFilter(ClubTopPerformerFilter.ASSIST))
@@ -314,7 +319,7 @@ class ClubBrowsingViewModelTest {
     @Test
     fun olderFullRefreshCannotOverwriteResultsAfterSwitchingAwayAndBack() = runTest {
         val repository = FakeRepository()
-        val viewModel = ClubDetailsViewModel(club, repository)
+        val viewModel = ClubDetailsViewModel(club, repository, emptyRecentPlayerMatchStatsUseCase())
         advanceUntilIdle()
         repository.stats = { target, _ ->
             delay(2_000.milliseconds)
@@ -343,7 +348,7 @@ class ClubBrowsingViewModelTest {
                 Result.success(listOf(match(type.apiValue)))
             }
         }
-        val viewModel = ClubDetailsViewModel(club, repository)
+        val viewModel = ClubDetailsViewModel(club, repository, emptyRecentPlayerMatchStatsUseCase())
         advanceUntilIdle()
         viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.PLAYOFFS))
         runCurrent()
@@ -360,7 +365,7 @@ class ClubBrowsingViewModelTest {
         val repository = FakeRepository().apply {
             results = { _, _ -> Result.failure(IllegalStateException("HTTP 403")) }
         }
-        val viewModel = ClubDetailsViewModel(club, repository)
+        val viewModel = ClubDetailsViewModel(club, repository, emptyRecentPlayerMatchStatsUseCase())
         advanceUntilIdle()
         viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.PLAYOFFS))
         advanceUntilIdle()
@@ -383,7 +388,7 @@ class ClubBrowsingViewModelTest {
                 }
             }
         }
-        val viewModel = ClubDetailsViewModel(club, repository)
+        val viewModel = ClubDetailsViewModel(club, repository, emptyRecentPlayerMatchStatsUseCase())
         runCurrent()
         viewModel.cancelRequests()
         runCurrent()
@@ -404,6 +409,53 @@ class ClubBrowsingViewModelTest {
         assertEquals(listOf("Ben", "Zed"), buildTopPerformerItems(stats, ClubTopPerformerFilter.ASSIST).map { it.playerName })
         assertEquals(listOf(90, 80), buildTopPerformerItems(stats, ClubTopPerformerFilter.PASS).map { it.value })
     }
+
+    @Test
+    fun performerDialogLoadsAndFiltersMatchStatsForTheSearchedClub() = runTest {
+        val requestedClubs = mutableListOf<Pair<ClubDefinition, String>>()
+        val useCase = LoadRecentPlayerMatchStatsUseCase(
+            object : PlayerMatchHistoryRepository {
+                override suspend fun loadRecentMatches(playerName: String): RecentPlayerMatchStatsResult =
+                    error("Searched-club stats must not use the active club history")
+
+                override suspend fun loadRecentMatches(
+                    club: ClubDefinition,
+                    playerName: String,
+                ): RecentPlayerMatchStatsResult {
+                    requestedClubs += club to playerName
+                    return RecentPlayerMatchStatsResult(
+                        matches = listOf(
+                            RecentPlayerMatchStats(null, 2, 1, 90),
+                            RecentPlayerMatchStats(null, 1, 3, 80),
+                        ),
+                        errors = emptyList(),
+                    )
+                }
+            },
+        )
+        val viewModel = ClubDetailsViewModel(club, FakeRepository(), useCase)
+        advanceUntilIdle()
+
+        viewModel.onEvent(ClubDetailsEvent.OpenTopPerformerMatchStats(" Amy "))
+        advanceUntilIdle()
+
+        assertEquals(listOf(club to "Amy"), requestedClubs)
+        val dialog = assertNotNull(viewModel.state.selectedTopPerformerMatchStats)
+        assertFalse(dialog.isLoading)
+        assertEquals(listOf(1.0, 2.0), dialog.chartState.values)
+
+        viewModel.onEvent(ClubDetailsEvent.SelectTopPerformerMatchStatMetric(RecentMatchStatMetric.ASSISTS))
+        assertEquals(RecentMatchStatMetric.ASSISTS, viewModel.state.selectedTopPerformerMatchStats?.chartState?.selectedMetric)
+        assertEquals(listOf(3.0, 1.0), viewModel.state.selectedTopPerformerMatchStats?.chartState?.values)
+
+        viewModel.onEvent(ClubDetailsEvent.CloseTopPerformerMatchStats)
+        assertNull(viewModel.state.selectedTopPerformerMatchStats)
+        viewModel.cancelRequests()
+    }
+
+    private fun emptyRecentPlayerMatchStatsUseCase() = LoadRecentPlayerMatchStatsUseCase(
+        PlayerMatchHistoryRepository { RecentPlayerMatchStatsResult(emptyList(), emptyList()) },
+    )
 
     private class FakeRepository : ClubStatsRepository {
         val queries = mutableListOf<String>()

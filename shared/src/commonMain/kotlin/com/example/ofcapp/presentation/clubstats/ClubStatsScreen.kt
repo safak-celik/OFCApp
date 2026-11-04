@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.clubstats
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -82,6 +83,7 @@ import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
 import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
+import com.example.ofcapp.presentation.clubstats.components.TopPerformerMatchStatsDialog
 import com.example.ofcapp.presentation.lineup.LineupEvent
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupScreen
@@ -211,6 +213,13 @@ internal fun ProClubStatsScreenContent(
                 onDismiss = { onEvent(ClubStatsEvent.CloseLineupPlayerStats) },
             )
         }
+        state.selectedTopPerformerMatchStats?.let { dialogState ->
+            TopPerformerMatchStatsDialog(
+                state = dialogState,
+                onMetricSelected = { onEvent(ClubStatsEvent.SelectTopPerformerMatchStatMetric(it)) },
+                onDismiss = { onEvent(ClubStatsEvent.CloseTopPerformerMatchStats) },
+            )
+        }
         if (lineupState.isPublic && showLineupInfo) {
             PublicLineupInfoSheet(onDismiss = { showLineupInfo = false })
         }
@@ -287,6 +296,7 @@ private fun ClubStatsLoadedContent(
                     onRefresh = { onEvent(ClubStatsEvent.Refresh) },
                     onOpponentSelected = onOpponentSelected,
                     onMatchDetailsOpened = onMatchDetailsOpened,
+                    onTopPerformerClick = { onEvent(ClubStatsEvent.OpenTopPerformerMatchStats(it)) },
                 )
             }
         }
@@ -438,6 +448,7 @@ internal fun ClubStatsContent(
     onRefresh: () -> Unit,
     onOpponentSelected: (ClubDefinition) -> Unit,
     onMatchDetailsOpened: () -> Unit = {},
+    onTopPerformerClick: ((String) -> Unit)? = null,
 ) {
     ClubStatsHeader(club = club, stats = stats)
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
@@ -469,6 +480,7 @@ internal fun ClubStatsContent(
             cards = topPerformerCards,
             selectedFilter = selectedFilter,
             onFilterChange = onFilterChange,
+            onPlayerClick = onTopPerformerClick,
             emptyLabel = stringResource(Res.string.player_ratings_no_data),
         )
     }
@@ -689,6 +701,7 @@ private fun TopPerformerSection(
     cards: List<TopPerformerCardUiModel>,
     selectedFilter: ClubTopPerformerFilter,
     onFilterChange: (ClubTopPerformerFilter) -> Unit,
+    onPlayerClick: ((String) -> Unit)?,
     emptyLabel: String,
 ) {
     val lazyListState = rememberLazyListState()
@@ -773,7 +786,9 @@ private fun TopPerformerSection(
                     }
                 },
                 title = cardTitles[index],
-                modifier = cardModifier,
+                modifier = onPlayerClick?.let { click ->
+                    cardModifier.clickable { click(item.playerName) }
+                } ?: cardModifier,
                 percentage = selectedFilter == ClubTopPerformerFilter.PASS,
                 currentValue = item.value,
                 maxValue = if (selectedFilter == ClubTopPerformerFilter.PASS) 100 else cards[0].value,
@@ -895,6 +910,7 @@ private fun TopPerformerSectionPreview() {
                 cards = buildTopPerformerItems(ClubStatsPreviewData.stats, ClubTopPerformerFilter.SCORER),
                 selectedFilter = ClubTopPerformerFilter.SCORER,
                 onFilterChange = {},
+                onPlayerClick = {},
                 emptyLabel = stringResource(Res.string.player_ratings_no_data),
             )
         }

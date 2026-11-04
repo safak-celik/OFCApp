@@ -6,17 +6,25 @@ import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.data.repository.lineup.DomainLineupRepository
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
+import com.example.ofcapp.presentation.clubstats.TopPerformerMatchStatsDialogUi
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
-class ClubDetailsViewModel(val club: ClubDefinition, private val repository: ClubStatsRepository, lineupRepository: DomainLineupRepository? = null) :
-    BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(
-        ClubDetailsViewState(isLoadingLineup = lineupRepository != null),
-    ) {
+class ClubDetailsViewModel(
+    val club: ClubDefinition,
+    private val repository: ClubStatsRepository,
+    private val loadRecentPlayerMatchStatsUseCase: LoadRecentPlayerMatchStatsUseCase,
+    lineupRepository: DomainLineupRepository? = null,
+) : BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(
+    ClubDetailsViewState(isLoadingLineup = lineupRepository != null),
+) {
     private var statsJob: Job? = null
     private var resultsJob: Job? = null
     private var lineupJob: Job? = null
+    private var topPerformerMatchStatsJob: Job? = null
     private var resultsVersion = 0
 
     init {
@@ -45,6 +53,15 @@ class ClubDetailsViewModel(val club: ClubDefinition, private val repository: Clu
             ClubDetailsEvent.Refresh -> refresh()
             ClubDetailsEvent.ConsumeError -> updateState { copy(error = null) }
             is ClubDetailsEvent.ChangeFilter -> updateState { copy(selectedFilter = event.filter) }
+            is ClubDetailsEvent.OpenTopPerformerMatchStats -> openTopPerformerMatchStats(event.playerName)
+            ClubDetailsEvent.CloseTopPerformerMatchStats -> closeTopPerformerMatchStats()
+            is ClubDetailsEvent.SelectTopPerformerMatchStatMetric -> {
+                updateState {
+                    selectedTopPerformerMatchStats?.let { dialog ->
+                        copy(selectedTopPerformerMatchStats = dialog.copy(chartState = dialog.chartState.selectMetric(event.metric)))
+                    } ?: this
+                }
+            }
             is ClubDetailsEvent.ChangeMatchType -> {
                 if (state.selectedMatchType != event.type) loadResults(event.type)
             }
@@ -116,5 +133,43 @@ class ClubDetailsViewModel(val club: ClubDefinition, private val repository: Clu
         statsJob?.cancel()
         resultsJob?.cancel()
         lineupJob?.cancel()
+        topPerformerMatchStatsJob?.cancel()
+    }
+
+    private fun openTopPerformerMatchStats(playerName: String) {
+        val normalizedPlayerName = playerName.trim()
+        if (normalizedPlayerName.isEmpty()) return
+
+        topPerformerMatchStatsJob?.cancel()
+        updateState {
+            copy(
+                selectedTopPerformerMatchStats = TopPerformerMatchStatsDialogUi(
+                    playerName = normalizedPlayerName,
+                ),
+            )
+        }
+        topPerformerMatchStatsJob = viewModelScope.launch {
+            val result = loadRecentPlayerMatchStatsUseCase(club, normalizedPlayerName)
+            ensureActive()
+            updateState {
+                val dialog = selectedTopPerformerMatchStats
+                if (dialog?.playerName != normalizedPlayerName) {
+                    this
+                } else {
+                    copy(
+                        selectedTopPerformerMatchStats = dialog.copy(
+                            chartState = RecentMatchStatsChartState.fromResult(result, dialog.chartState.selectedMetric),
+                            isLoading = false,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun closeTopPerformerMatchStats() {
+        topPerformerMatchStatsJob?.cancel()
+        topPerformerMatchStatsJob = null
+        updateState { copy(selectedTopPerformerMatchStats = null) }
     }
 }

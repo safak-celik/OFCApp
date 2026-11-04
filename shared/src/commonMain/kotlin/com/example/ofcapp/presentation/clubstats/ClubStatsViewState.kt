@@ -3,7 +3,14 @@ package com.example.ofcapp.presentation.clubstats
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
+
+data class TopPerformerMatchStatsDialogUi(
+    val playerName: String,
+    val chartState: RecentMatchStatsChartState = RecentMatchStatsChartState(),
+    val isLoading: Boolean = true,
+)
 
 data class LineupPlayerStatsDialogUi(
     val playerName: String,
@@ -24,6 +31,7 @@ data class ClubStatsViewState(
     val selectedTopPerformerFilter: ClubTopPerformerFilter,
     val selectedLineupPlayerStats: LineupPlayerStatsDialogUi?,
     val errorMessage: String?,
+    val selectedTopPerformerMatchStats: TopPerformerMatchStatsDialogUi? = null,
 ) : BaseViewState {
     companion object {
         fun empty(): ClubStatsViewState = ClubStatsViewState(

@@ -309,7 +309,7 @@
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_goals">Tore</string>
-    <string name="recent_match_stats_chart_title">Deine aktuelle Form</string>
+    <string name="recent_match_stats_chart_title">Aktuelle Form</string>
     <string name="recent_match_stats_not_played">Du hast bei den letzten 5 Spielen nicht mitgespielt.</string>
     <string name="recent_match_stats_insufficient_data_title">Noch keine Formkurve</string>
     <string name="player_detail_assists">Assists</string>

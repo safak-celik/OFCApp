@@ -34,6 +34,7 @@ import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
+import com.example.ofcapp.presentation.clubstats.components.TopPerformerMatchStatsDialog
 import com.example.ofcapp.presentation.lineup.LineupScreen
 import com.example.ofcapp.presentation.lineup.LineupViewState
 import com.example.ofcapp.utils.preview.AppPreview
@@ -107,6 +108,13 @@ internal fun ClubDetailsScreenContent(
         onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
         modifier = Modifier.fillMaxSize(),
     ) {
+        state.selectedTopPerformerMatchStats?.let { dialogState ->
+            TopPerformerMatchStatsDialog(
+                state = dialogState,
+                onMetricSelected = { onEvent(ClubDetailsEvent.SelectTopPerformerMatchStatMetric(it)) },
+                onDismiss = { onEvent(ClubDetailsEvent.CloseTopPerformerMatchStats) },
+            )
+        }
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottomInset + 16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -127,6 +135,7 @@ internal fun ClubDetailsScreenContent(
                         onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
                         onOpponentSelected = onOpponentSelected,
                         onMatchDetailsOpened = onMatchDetailsOpened,
+                        onTopPerformerClick = { onEvent(ClubDetailsEvent.OpenTopPerformerMatchStats(it)) },
                     )
                     state.publicLineup?.let { lineup ->
                         Text(

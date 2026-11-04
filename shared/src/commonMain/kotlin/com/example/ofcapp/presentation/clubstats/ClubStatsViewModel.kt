@@ -5,17 +5,24 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
 import com.example.ofcapp.firebase.RatingOutlierPolicy
+import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 class ClubStatsViewModel(
     private val repository: ClubStatsRepository,
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
+    private val loadRecentPlayerMatchStatsUseCase: LoadRecentPlayerMatchStatsUseCase,
     initialState: ClubStatsViewState = ClubStatsViewState.empty(),
 ) : BaseViewModel<ClubStatsViewState, ClubStatsEvent>(initialState = initialState) {
+    private var topPerformerMatchStatsJob: Job? = null
+
     init {
         loadStats()
     }
@@ -33,7 +40,53 @@ class ClubStatsViewModel(
             }
             is ClubStatsEvent.OpenLineupPlayerStats -> openLineupPlayerStats(event.playerName)
             ClubStatsEvent.CloseLineupPlayerStats -> updateState { copy(selectedLineupPlayerStats = null) }
+            is ClubStatsEvent.OpenTopPerformerMatchStats -> openTopPerformerMatchStats(event.playerName)
+            ClubStatsEvent.CloseTopPerformerMatchStats -> closeTopPerformerMatchStats()
+            is ClubStatsEvent.SelectTopPerformerMatchStatMetric -> {
+                updateState {
+                    selectedTopPerformerMatchStats?.let { dialog ->
+                        copy(selectedTopPerformerMatchStats = dialog.copy(chartState = dialog.chartState.selectMetric(event.metric)))
+                    } ?: this
+                }
+            }
         }
+    }
+
+    private fun openTopPerformerMatchStats(playerName: String) {
+        val normalizedPlayerName = playerName.trim()
+        if (normalizedPlayerName.isEmpty()) return
+
+        topPerformerMatchStatsJob?.cancel()
+        updateState {
+            copy(
+                selectedTopPerformerMatchStats = TopPerformerMatchStatsDialogUi(
+                    playerName = normalizedPlayerName,
+                ),
+            )
+        }
+        topPerformerMatchStatsJob = viewModelScope.launch {
+            val result = loadRecentPlayerMatchStatsUseCase(normalizedPlayerName)
+            ensureActive()
+            updateState {
+                val dialog = selectedTopPerformerMatchStats
+                if (dialog?.playerName != normalizedPlayerName) {
+                    this
+                } else {
+                    copy(
+                        selectedTopPerformerMatchStats = dialog.copy(
+                            chartState = RecentMatchStatsChartState.fromResult(result, dialog.chartState.selectedMetric),
+                            isLoading = false,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun closeTopPerformerMatchStats() {
+        topPerformerMatchStatsJob?.cancel()
+        topPerformerMatchStatsJob = null
+        updateState { copy(selectedTopPerformerMatchStats = null) }
     }
 
     private fun loadRecentResults(matchType: ProClubMatchType) {

@@ -299,7 +299,7 @@
 
     <!-- Player Details / Ratings -->
     <string name="player_detail_goals">Goals</string>
-    <string name="recent_match_stats_chart_title">Your current form</string>
+    <string name="recent_match_stats_chart_title">Current form</string>
     <string name="recent_match_stats_not_played">You did not play in the last 5 matches.</string>
     <string name="recent_match_stats_insufficient_data_title">No form chart yet</string>
     <string name="player_detail_assists">Assists</string>

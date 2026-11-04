@@ -253,11 +253,19 @@ val appModule: Module =
             ClubStatsViewModel(
                 repository = get(),
                 loadPlayerRatingsUseCase = get<DomainLoadPlayerRatingsUseCase>(),
+                loadRecentPlayerMatchStatsUseCase = get<DomainLoadRecentPlayerMatchStatsUseCase>(),
             )
         }
         factory { LineupViewModel(repository = get()) }
         factory { ClubSearchViewModel(repository = get(), recentClubsRepository = get()) }
-        factory { params -> ClubDetailsViewModel(club = params.get(), repository = get(), lineupRepository = get()) }
+        factory { params ->
+            ClubDetailsViewModel(
+                club = params.get(),
+                repository = get(),
+                loadRecentPlayerMatchStatsUseCase = get<DomainLoadRecentPlayerMatchStatsUseCase>(),
+                lineupRepository = get(),
+            )
+        }
         factory { params ->
             HostPasswordOverviewViewModel(
                 selectedClubKey = params[0] as String,

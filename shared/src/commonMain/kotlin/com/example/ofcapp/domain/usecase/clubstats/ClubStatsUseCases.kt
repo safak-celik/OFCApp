@@ -45,4 +45,9 @@ class LoadClubPlayerStatsUseCase(private val repository: ClubStatsRepository) {
 
 class LoadRecentPlayerMatchStatsUseCase(private val repository: PlayerMatchHistoryRepository) {
     suspend operator fun invoke(playerName: String): RecentPlayerMatchStatsResult = repository.loadRecentMatches(playerName)
+
+    suspend operator fun invoke(
+        club: ClubDefinition,
+        playerName: String,
+    ): RecentPlayerMatchStatsResult = repository.loadRecentMatches(club, playerName)
 }

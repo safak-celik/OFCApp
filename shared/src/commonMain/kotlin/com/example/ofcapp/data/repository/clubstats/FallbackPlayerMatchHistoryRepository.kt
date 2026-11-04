@@ -1,6 +1,9 @@
 package com.example.ofcapp.data.repository.clubstats
 
+import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.demo.DemoTeam
+import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
 import com.example.ofcapp.domain.model.clubstats.mergeRecentPlayerMatchStats
@@ -22,14 +25,33 @@ class FallbackPlayerMatchHistoryRepository(
         }
         if (archive.matches.isNotEmpty()) return archive
 
-        return coroutineScope {
-            val results = ProClubMatchType.entries.map { type ->
-                async { clubStatsRepository.loadRecentResults(type, maxResults = 10) }
-            }.awaitAll()
-            RecentPlayerMatchStatsResult(
-                matches = mergeRecentPlayerMatchStats(playerName, results.flatMap { it.getOrNull().orEmpty() }),
-                errors = archive.errors + results.mapNotNull { it.exceptionOrNull()?.let { error -> error.message ?: error.toString() } },
-            )
+        return loadFromClubStats(playerName, archive.errors) { type ->
+            clubStatsRepository.loadRecentResults(type, maxResults = 10)
         }
+    }
+
+    override suspend fun loadRecentMatches(
+        club: ClubDefinition,
+        playerName: String,
+    ): RecentPlayerMatchStatsResult = if (club == ActiveClub.current) {
+        loadRecentMatches(playerName)
+    } else {
+        loadFromClubStats(playerName) { type ->
+            clubStatsRepository.loadRecentResults(club, type, maxResults = 10)
+        }
+    }
+
+    private suspend fun loadFromClubStats(
+        playerName: String,
+        previousErrors: List<String> = emptyList(),
+        loadResults: suspend (ProClubMatchType) -> Result<List<ClubMatchResult>>,
+    ): RecentPlayerMatchStatsResult = coroutineScope {
+        val results = ProClubMatchType.entries.map { type ->
+            async { loadResults(type) }
+        }.awaitAll()
+        RecentPlayerMatchStatsResult(
+            matches = mergeRecentPlayerMatchStats(playerName, results.flatMap { it.getOrNull().orEmpty() }),
+            errors = previousErrors + results.mapNotNull { it.exceptionOrNull()?.let { error -> error.message ?: error.toString() } },
+        )
     }
 }

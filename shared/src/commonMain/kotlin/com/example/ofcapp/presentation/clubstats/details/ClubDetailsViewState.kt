@@ -5,6 +5,7 @@ import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.repository.SavedLineup
 import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
+import com.example.ofcapp.presentation.clubstats.TopPerformerMatchStatsDialogUi
 
 data class ClubDetailsViewState(
     val stats: ClubStats? = null,
@@ -16,4 +17,5 @@ data class ClubDetailsViewState(
     val error: Throwable? = null,
     val publicLineup: SavedLineup? = null,
     val lineupError: String? = null,
+    val selectedTopPerformerMatchStats: TopPerformerMatchStatsDialogUi? = null,
 ) : BaseViewState
