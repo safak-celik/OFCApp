@@ -2,9 +2,9 @@ package com.example.ofcapp.presentation.teamcalendar
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.domain.model.teamcalendar.CalendarExportPreparation
 import com.example.ofcapp.domain.model.teamcalendar.TeamCalendarEvent
 import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
-import com.example.ofcapp.domain.model.teamcalendar.CalendarExportPreparation
 import com.example.ofcapp.domain.model.teamcalendar.toggleTeamCalendarReaction
 import com.example.ofcapp.domain.time.CalendarDateProvider
 import com.example.ofcapp.domain.time.SystemCalendarDateProvider
@@ -204,7 +204,10 @@ class TeamCalendarScreenViewModel(
         }
     }
 
-    private fun prepareCalendarExport(eventId: String, title: String) {
+    private fun prepareCalendarExport(
+        eventId: String,
+        title: String,
+    ) {
         val event = state.allEvents.firstOrNull { it.id == eventId }?.toDomain()
         when (
             val result = buildCalendarExportUseCase(

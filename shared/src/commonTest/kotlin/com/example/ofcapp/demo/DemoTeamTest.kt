@@ -13,7 +13,6 @@ import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.teamcalendar.CalendarEventType
 import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
 import com.example.ofcapp.domain.repository.PollRepository
-import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierEntry
 import com.example.ofcapp.firebase.RatingOutlierPolicy
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.first
@@ -30,6 +29,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierEntry
 
 class DemoTeamTest {
     private lateinit var originalClub: ClubDefinition

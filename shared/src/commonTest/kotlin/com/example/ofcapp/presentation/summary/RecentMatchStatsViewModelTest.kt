@@ -2,8 +2,8 @@ package com.example.ofcapp.presentation.summary
 
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
-import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
 import com.example.ofcapp.domain.model.auth.LoginSession
 import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
 import com.example.ofcapp.domain.model.clubstats.ClubMatchPlayerStats
@@ -22,8 +22,8 @@ import com.example.ofcapp.domain.repository.LoginRepository
 import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.domain.repository.PollRepository
 import com.example.ofcapp.domain.repository.PotdRepository
-import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase
+import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.home.LoadHomeDashboardUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase

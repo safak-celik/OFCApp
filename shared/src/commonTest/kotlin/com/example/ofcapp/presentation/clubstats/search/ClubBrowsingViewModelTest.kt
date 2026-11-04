@@ -457,8 +457,7 @@ class ClubBrowsingViewModelTest {
         PlayerMatchHistoryRepository { RecentPlayerMatchStatsResult(emptyList(), emptyList()) },
     )
 
-    private fun searchViewModel(repository: FakeRepository) =
-        ClubSearchViewModel(repository, RecentClubsRepository(MapSettings()))
+    private fun searchViewModel(repository: FakeRepository) = ClubSearchViewModel(repository, RecentClubsRepository(MapSettings()))
 
     private class FakeRepository : ClubStatsRepository {
         val queries = mutableListOf<String>()

@@ -8,10 +8,10 @@ import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
-import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierRatingEntry
 import com.example.ofcapp.firebase.RatingOutlierPolicy
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierRatingEntry
 
 class LoadHomeDashboardUseCase(
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,

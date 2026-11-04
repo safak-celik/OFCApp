@@ -73,5 +73,4 @@ fun prioritizePendingCalendarEvents(
 
 internal fun maxCalendarDate(today: LocalDate): LocalDate = CalendarEventPolicy.maxDate(today)
 
-internal fun CreateEventDraft.isValid(today: LocalDate): Boolean =
-    CalendarEventPolicy.isValidDraft(date, hour, minute, today)
+internal fun CreateEventDraft.isValid(today: LocalDate): Boolean = CalendarEventPolicy.isValidDraft(date, hour, minute, today)

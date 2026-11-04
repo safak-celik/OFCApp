@@ -5,7 +5,6 @@ import com.example.ofcapp.domain.model.teamcalendar.CalendarExportPreparation
 import com.example.ofcapp.domain.model.teamcalendar.TeamCalendarEvent
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlin.test.Test
