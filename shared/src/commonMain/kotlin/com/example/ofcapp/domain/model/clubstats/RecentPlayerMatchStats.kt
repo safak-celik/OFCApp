@@ -2,7 +2,13 @@ package com.example.ofcapp.domain.model.clubstats
 
 import kotlin.time.Instant
 
-data class RecentPlayerMatchStats(val playedAt: Instant?, val goals: Int?, val assists: Int?, val passSuccessRate: Int?)
+data class RecentPlayerMatchStats(
+    val playedAt: Instant?,
+    val goals: Int?,
+    val assists: Int?,
+    val passSuccessRate: Int?,
+    val eaRating: Double? = null,
+)
 
 data class RecentPlayerMatchStatsResult(val matches: List<RecentPlayerMatchStats>, val errors: List<String>)
 
@@ -23,6 +29,7 @@ internal fun mergeRecentPlayerMatchStats(
             goals = player.goals,
             assists = player.assists,
             passSuccessRate = player.passSuccessRate,
+            eaRating = player.rating,
         )
     }
     .take(10)

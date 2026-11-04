@@ -41,12 +41,14 @@ internal data class ArchivedPlayerMatchStats(
     val goals: Int? = null,
     val assists: Int? = null,
     val passSuccessRate: Int? = null,
+    val eaRating: Double? = null,
 ) {
     fun toDomain(): RecentPlayerMatchStats {
         require(playedAt > 0) { "Ungueltiger Spielzeitpunkt im Match-Archiv." }
         require(goals == null || goals >= 0) { "Ungueltige Tore im Match-Archiv." }
         require(assists == null || assists >= 0) { "Ungueltige Assists im Match-Archiv." }
         require(passSuccessRate == null || passSuccessRate in 0..100) { "Ungueltige Passquote im Match-Archiv." }
-        return RecentPlayerMatchStats(Instant.fromEpochMilliseconds(playedAt), goals, assists, passSuccessRate)
+        require(eaRating == null || eaRating.isFinite() && eaRating in 0.0..10.0) { "Ungueltige EA-Bewertung im Match-Archiv." }
+        return RecentPlayerMatchStats(Instant.fromEpochMilliseconds(playedAt), goals, assists, passSuccessRate, eaRating)
     }
 }

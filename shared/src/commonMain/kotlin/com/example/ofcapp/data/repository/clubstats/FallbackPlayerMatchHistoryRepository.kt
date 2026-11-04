@@ -5,6 +5,7 @@ import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStats
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
 import com.example.ofcapp.domain.model.clubstats.mergeRecentPlayerMatchStats
 import com.example.ofcapp.domain.repository.ClubStatsRepository
@@ -23,11 +24,14 @@ class FallbackPlayerMatchHistoryRepository(
         } else {
             archiveRepository.loadRecentMatches(playerName)
         }
-        if (archive.matches.isNotEmpty()) return archive
-
-        return loadFromClubStats(playerName, archive.errors) { type ->
-            clubStatsRepository.loadRecentResults(type, maxResults = 10)
+        if (archive.matches.size >= EA_RATING_MATCH_COUNT && archive.matches.take(EA_RATING_MATCH_COUNT).all { it.eaRating != null }) {
+            return archive
         }
+
+        val recentEaMatches = loadFromClubStats(playerName, archive.errors) { type ->
+            clubStatsRepository.loadRecentResults(type, maxResults = MAX_RECENT_MATCHES)
+        }
+        return recentEaMatches.copy(matches = mergeArchiveWithRecentMatches(archive.matches, recentEaMatches.matches))
     }
 
     override suspend fun loadRecentMatches(
@@ -53,5 +57,36 @@ class FallbackPlayerMatchHistoryRepository(
             matches = mergeRecentPlayerMatchStats(playerName, results.flatMap { it.getOrNull().orEmpty() }),
             errors = previousErrors + results.mapNotNull { it.exceptionOrNull()?.let { error -> error.message ?: error.toString() } },
         )
+    }
+
+    private fun mergeArchiveWithRecentMatches(
+        archivedMatches: List<RecentPlayerMatchStats>,
+        recentMatches: List<RecentPlayerMatchStats>,
+    ): List<RecentPlayerMatchStats> {
+        val mergedMatches = mutableListOf<RecentPlayerMatchStats>()
+        (archivedMatches + recentMatches)
+            .sortedByDescending { it.playedAt }
+            .forEach { candidate ->
+                val duplicateIndex = candidate.playedAt?.let { playedAt ->
+                    mergedMatches.indexOfFirst { it.playedAt == playedAt }
+                } ?: -1
+                if (duplicateIndex == -1) {
+                    mergedMatches += candidate
+                } else {
+                    val existing = mergedMatches[duplicateIndex]
+                    mergedMatches[duplicateIndex] = existing.copy(
+                        goals = existing.goals ?: candidate.goals,
+                        assists = existing.assists ?: candidate.assists,
+                        passSuccessRate = existing.passSuccessRate ?: candidate.passSuccessRate,
+                        eaRating = existing.eaRating ?: candidate.eaRating,
+                    )
+                }
+            }
+        return mergedMatches.take(MAX_RECENT_MATCHES)
+    }
+
+    private companion object {
+        const val EA_RATING_MATCH_COUNT = 5
+        const val MAX_RECENT_MATCHES = 10
     }
 }

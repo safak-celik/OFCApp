@@ -20,6 +20,7 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_detail_assists
+import ofcapp.composeapp.generated.resources.player_detail_ea_rating
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
 import ofcapp.composeapp.generated.resources.recent_match_stats_chart_title
@@ -48,6 +49,7 @@ fun RecentMatchStatsChart(
             label = {
                 stringResource(
                     when (it) {
+                        RecentMatchStatMetric.EA_RATING -> Res.string.player_detail_ea_rating
                         RecentMatchStatMetric.GOALS -> Res.string.player_detail_goals
                         RecentMatchStatMetric.ASSISTS -> Res.string.player_detail_assists
                         RecentMatchStatMetric.PASS_SUCCESS_RATE -> Res.string.player_detail_pass_success_rate

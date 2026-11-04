@@ -4,6 +4,7 @@ import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStats
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
 
 enum class RecentMatchStatMetric {
+    EA_RATING,
     GOALS,
     ASSISTS,
     PASS_SUCCESS_RATE,
@@ -11,7 +12,7 @@ enum class RecentMatchStatMetric {
 
 data class RecentMatchStatsChartState(
     val matches: List<RecentPlayerMatchStats> = emptyList(),
-    val selectedMetric: RecentMatchStatMetric = RecentMatchStatMetric.GOALS,
+    val selectedMetric: RecentMatchStatMetric = RecentMatchStatMetric.EA_RATING,
     val values: List<Double> = emptyList(),
     val axisMinimum: Double = -0.1,
     val axisMaximum: Double = 0.1,
@@ -22,10 +23,10 @@ data class RecentMatchStatsChartState(
         get() = values.size >= 2
 
     val axisTickValues: List<Double>
-        get() = if (selectedMetric == RecentMatchStatMetric.PASS_SUCCESS_RATE) {
-            (100 downTo 0 step 20).map { it.toDouble() }
-        } else {
-            (axisMaximum.toInt() downTo 0).map { it.toDouble() }
+        get() = when (selectedMetric) {
+            RecentMatchStatMetric.PASS_SUCCESS_RATE -> (100 downTo 0 step 20).map { it.toDouble() }
+            RecentMatchStatMetric.EA_RATING -> (10 downTo 0 step 2).map { it.toDouble() }
+            RecentMatchStatMetric.GOALS, RecentMatchStatMetric.ASSISTS -> (axisMaximum.toInt() downTo 0).map { it.toDouble() }
         }
 
     fun selectMetric(metric: RecentMatchStatMetric): RecentMatchStatsChartState =
@@ -36,25 +37,36 @@ data class RecentMatchStatsChartState(
             result: RecentPlayerMatchStatsResult,
             metric: RecentMatchStatMetric = RecentMatchStatMetric.GOALS,
         ): RecentMatchStatsChartState {
-            val values = result.matches.asReversed().mapNotNull { match ->
+            val matches = if (metric == RecentMatchStatMetric.EA_RATING) {
+                result.matches.take(5).asReversed()
+            } else {
+                result.matches.asReversed()
+            }
+            val values = matches.mapNotNull { match ->
                 when (metric) {
                     RecentMatchStatMetric.GOALS -> match.goals
                     RecentMatchStatMetric.ASSISTS -> match.assists
                     RecentMatchStatMetric.PASS_SUCCESS_RATE -> match.passSuccessRate
+                    RecentMatchStatMetric.EA_RATING -> match.eaRating
                 }?.toDouble()
             }
             val isPassRate = metric == RecentMatchStatMetric.PASS_SUCCESS_RATE
-            val maximum = if (isPassRate) 100.0 else values.maxOrNull() ?: 0.0
+            val isEaRating = metric == RecentMatchStatMetric.EA_RATING
+            val maximum = when {
+                isPassRate -> 100.0
+                isEaRating -> 10.0
+                else -> values.maxOrNull() ?: 0.0
+            }
             return RecentMatchStatsChartState(
                 matches = result.matches,
                 selectedMetric = metric,
                 values = values,
-                axisMinimum = if (isPassRate) 0.0 else -0.1,
-                axisMaximum = if (isPassRate) maximum else maximum + 0.1,
-                axisLabels = if (isPassRate) {
-                    listOf("100%", "80%", "60%", "40%", "20%", "0%")
-                } else {
-                    (maximum.toInt() downTo 0).map { it.toString() }
+                axisMinimum = if (isPassRate || isEaRating) 0.0 else -0.1,
+                axisMaximum = if (isPassRate || isEaRating) maximum else maximum + 0.1,
+                axisLabels = when {
+                    isPassRate -> listOf("100%", "80%", "60%", "40%", "20%", "0%")
+                    isEaRating -> (10 downTo 0 step 2).map { it.toString() }
+                    else -> (maximum.toInt() downTo 0).map { it.toString() }
                 },
                 errorMessage = result.errors.takeIf { it.isNotEmpty() }?.joinToString("\n"),
             )

@@ -69,14 +69,17 @@ class RecentPlayerMatchStatsTest {
         assertEquals((3..12).map { it.toDouble() }, state.values)
         assertEquals(List(10) { 0.0 }, state.selectMetric(RecentMatchStatMetric.ASSISTS).values)
         assertEquals(List(10) { 80.0 }, state.selectMetric(RecentMatchStatMetric.PASS_SUCCESS_RATE).values)
+        assertEquals(List(5) { 7.5 }, state.selectMetric(RecentMatchStatMetric.EA_RATING).values)
     }
 
     @Test
-    fun archiveSuppliesTenPointsWithoutEaRequestsAndShortHistoriesAreNotPadded() = runTest {
+    fun archiveSuppliesTenPointsAndLoadsMissingRecentEaRatings() = runTest {
         val appearances = (10 downTo 1).map { index ->
-            RecentPlayerMatchStats(Instant.fromEpochSeconds(index.toLong()), index, index % 3, 70 + index)
+            RecentPlayerMatchStats(Instant.fromEpochSeconds(index.toLong()), index, index % 3, 70 + index, 8.0)
         }
-        val ea = FakeMatchRepository(emptyMap())
+        val ea = FakeMatchRepository(
+            results = ProClubMatchType.entries.associateWith { Result.success(emptyList()) },
+        )
         var archive = RecentPlayerMatchStatsResult(appearances, emptyList())
         val repository = FallbackPlayerMatchHistoryRepository({ archive }, ea)
         val state = RecentMatchStatsChartState.fromResult(LoadRecentPlayerMatchStatsUseCase(repository)("Alex"))
@@ -86,7 +89,35 @@ class RecentPlayerMatchStatsTest {
         archive = archive.copy(matches = appearances.take(3))
         val shorter = RecentMatchStatsChartState.fromResult(repository.loadRecentMatches("Alex"))
         RecentMatchStatMetric.entries.forEach { metric -> assertEquals(3, shorter.selectMetric(metric).values.size) }
-        assertTrue(ea.requests.isEmpty())
+        assertEquals(ProClubMatchType.entries.toSet(), ea.requests.toSet())
+        assertEquals(List(3) { 10 }, ea.requestedLimits)
+    }
+
+    @Test
+    fun fullArchiveIsEnrichedWithEaRatingsForItsFiveNewestMatches() = runTest {
+        val archiveMatches = (10 downTo 1).map { index ->
+            RecentPlayerMatchStats(Instant.fromEpochSeconds(index.toLong()), index, index % 3, 70 + index)
+        }
+        val ea = FakeMatchRepository(
+            results = mapOf(
+                ProClubMatchType.LEAGUE to Result.success((10 downTo 6).map(::match)),
+                ProClubMatchType.PLAYOFFS to Result.success(emptyList()),
+                ProClubMatchType.FRIENDLIES to Result.success(emptyList()),
+            ),
+        )
+        val repository = FallbackPlayerMatchHistoryRepository(
+            { RecentPlayerMatchStatsResult(archiveMatches, emptyList()) },
+            ea,
+        )
+
+        val result = repository.loadRecentMatches("Alex")
+        val ratingChart = RecentMatchStatsChartState.fromResult(result, RecentMatchStatMetric.EA_RATING)
+
+        assertEquals(10, result.matches.size)
+        assertEquals(List(5) { 7.5 }, result.matches.take(5).map { it.eaRating })
+        assertTrue(result.matches.drop(5).all { it.eaRating == null })
+        assertEquals(List(5) { 7.5 }, ratingChart.values)
+        assertEquals(List(3) { 10 }, ea.requestedLimits)
     }
 
     @Test
@@ -144,12 +175,12 @@ class RecentPlayerMatchStatsTest {
     }
 
     @Test
-    fun nonEmptyArchiveIsNotDisplacedByRecentTeamGamesAndDoesNotCallEa() = runTest {
+    fun nonEmptyArchiveIsPreservedWhenEaHasNoRecentMatchesForThePlayer() = runTest {
         val archive = RecentPlayerMatchStatsResult(listOf(RecentPlayerMatchStats(Instant.fromEpochSeconds(1), 0, 0, 80)), emptyList())
-        val ea = FakeMatchRepository(emptyMap())
+        val ea = FakeMatchRepository(ProClubMatchType.entries.associateWith { Result.success(emptyList()) })
         val repository = FallbackPlayerMatchHistoryRepository({ archive }, ea)
         assertEquals(archive, repository.loadRecentMatches("Alex"))
-        assertTrue(ea.requests.isEmpty())
+        assertEquals(ProClubMatchType.entries.toSet(), ea.requests.toSet())
     }
 
     @Test
@@ -186,6 +217,7 @@ class RecentPlayerMatchStatsTest {
         assertEquals(ProClubMatchType.entries.toSet(), repository.requests.toSet())
         assertEquals(listOf(6, 5, 4, 3, 2, 1), result.map { it.goals })
         assertTrue(result.all { it.passSuccessRate == 80 })
+        assertTrue(result.all { it.eaRating == 7.5 })
         assertEquals((20 downTo 11).toList(), mergeRecentPlayerMatchStats("Alex", (1..20).map { match(it) }).map { it.goals })
     }
 
@@ -249,6 +281,30 @@ class RecentPlayerMatchStatsTest {
     }
 
     @Test
+    fun eaRatingFilterShowsTheFiveMostRecentRatingsOnAFixedTenPointScale() {
+        val matches = (10 downTo 1).map { index ->
+            RecentPlayerMatchStats(
+                playedAt = Instant.fromEpochSeconds(index.toLong()),
+                goals = index,
+                assists = null,
+                passSuccessRate = null,
+                eaRating = index.toDouble(),
+            )
+        }
+
+        val state = RecentMatchStatsChartState.fromResult(
+            RecentPlayerMatchStatsResult(matches, emptyList()),
+            RecentMatchStatMetric.EA_RATING,
+        )
+
+        assertEquals((6..10).map { it.toDouble() }, state.values)
+        assertEquals(0.0, state.axisMinimum)
+        assertEquals(10.0, state.axisMaximum)
+        assertEquals(listOf(10.0, 8.0, 6.0, 4.0, 2.0, 0.0), state.axisTickValues)
+        assertEquals(listOf("10", "8", "6", "4", "2", "0"), state.axisLabels)
+    }
+
+    @Test
     fun zeroAndEmptyValuesKeepEqualUnlabelledPaddingAboveAndBelowZero() {
         val state = RecentMatchStatsChartState.fromResult(
             RecentPlayerMatchStatsResult(listOf(RecentPlayerMatchStats(null, 0, 0, null)), emptyList()),
@@ -298,7 +354,7 @@ class RecentPlayerMatchStatsTest {
                     name = "Alex",
                     position = null,
                     secondsPlayed = null,
-                    rating = null,
+                    rating = 7.5,
                     goals = index,
                     assists = 0,
                     shots = null,
