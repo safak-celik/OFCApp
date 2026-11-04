@@ -1,5 +1,8 @@
 package com.example.ofcapp.presentation.login
 
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.auth.PlayerRosterCache
@@ -15,6 +18,7 @@ import com.example.ofcapp.domain.usecase.login.LogoutUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
@@ -28,12 +32,32 @@ class LoginViewModel(
     private val playerRosterCache: PlayerRosterCache,
     initialState: LoginViewState = LoginViewState.empty(),
 ) : BaseViewModel<LoginViewState, LoginEvent>(initialState = initialState) {
+    val passwordTextFieldState = TextFieldState(initialText = initialState.passwordInput)
+
     private var lockoutJob: Job? = null
     private var playerLoadJob: Job? = null
     private var playerLoadVersion = 0
 
     init {
+        syncPasswordFieldState()
         loadRuntimeClubConfig()
+    }
+
+    private fun syncPasswordFieldState() {
+        viewModelScope.launch {
+            snapshotFlow { passwordTextFieldState.text.toString() }
+                .distinctUntilChanged()
+                .collect { onEvent(LoginEvent.UpdatePassword(it)) }
+        }
+        viewModelScope.launch {
+            snapshotFlow { state.passwordInput }
+                .distinctUntilChanged()
+                .collect { password ->
+                    if (passwordTextFieldState.text.toString() != password) {
+                        updatePasswordTextField(password)
+                    }
+                }
+        }
     }
 
     private fun loadRuntimeClubConfig() {
@@ -82,8 +106,19 @@ class LoginViewModel(
                 updateState { copy(selectedPlayer = event.playerName, playerSearchQuery = event.playerName) }
             }
             is LoginEvent.UpdatePassword -> {
-                if (state.isLockedOut) return
-                updateState { copy(passwordInput = event.value.filter { it.isDigit() }.take(6)) }
+                if (state.isLockedOut) {
+                    if (passwordTextFieldState.text.toString() != state.passwordInput) {
+                        updatePasswordTextField(state.passwordInput)
+                    }
+                    return
+                }
+                val password = event.value.filter { it.isDigit() }.take(6)
+                if (password != state.passwordInput) {
+                    updateState { copy(passwordInput = password) }
+                }
+                if (passwordTextFieldState.text.toString() != password) {
+                    updatePasswordTextField(password)
+                }
             }
             LoginEvent.RefreshRegisteredClubs -> refreshRegisteredClubs()
             LoginEvent.RetryPlayerNames -> {
@@ -92,6 +127,13 @@ class LoginViewModel(
             LoginEvent.SubmitLogin -> submitLogin()
             LoginEvent.ConsumeError -> updateState { copy(errorMessage = null) }
             LoginEvent.Logout -> performLogout()
+        }
+    }
+
+    private fun updatePasswordTextField(password: String) {
+        passwordTextFieldState.edit {
+            replace(0, length, password)
+            selection = TextRange(password.length)
         }
     }
 

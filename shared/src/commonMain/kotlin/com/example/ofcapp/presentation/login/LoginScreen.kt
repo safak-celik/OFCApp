@@ -16,6 +16,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -55,8 +60,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
@@ -88,6 +91,18 @@ import ofcapp.composeapp.generated.resources.login_register_team_not_found
 import ofcapp.composeapp.generated.resources.login_submit
 import ofcapp.composeapp.generated.resources.login_user_label
 import org.jetbrains.compose.resources.stringResource
+
+private val passwordMaskTransformation = OutputTransformation {
+    replace(0, length, "•".repeat(length))
+}
+
+private val passwordInputTransformation = InputTransformation {
+    val input = asCharSequence().toString()
+    val filteredInput = input.filter(Char::isDigit).take(6)
+    if (input != filteredInput) {
+        replace(0, length, filteredInput)
+    }
+}
 
 @Composable
 fun LoginScreen(
@@ -121,6 +136,7 @@ fun LoginScreen(
 
     LoginScreenContent(
         state = state,
+        passwordTextFieldState = viewModel.passwordTextFieldState,
         selectedPlayerIsHost = selectedPlayerIsHost,
         hostContacts = hostContacts,
         onEvent = { event ->
@@ -141,6 +157,7 @@ private fun LoginScreenContent(
     hostContacts: List<String>,
     onEvent: (LoginEvent) -> Unit,
     onRegisterTeamClick: (String) -> Unit = {},
+    passwordTextFieldState: TextFieldState = rememberTextFieldState(initialText = state.passwordInput),
 ) {
     var clubExpanded by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
@@ -454,19 +471,11 @@ private fun LoginScreenContent(
         }
 
         OutlinedTextField(
-            maxLines = 1,
-            value = state.passwordInput,
-            onValueChange = { onEvent(LoginEvent.UpdatePassword(it)) },
+            state = passwordTextFieldState,
             label = { Text(stringResource(Res.string.login_password_label)) },
             keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.NumberPassword),
-            visualTransformation =
-            if (passwordVisible ||
-                state.passwordInput.isEmpty()
-            ) {
-                VisualTransformation.None
-            } else {
-                PasswordVisualTransformation()
-            },
+            inputTransformation = passwordInputTransformation,
+            outputTransformation = if (passwordVisible) null else passwordMaskTransformation,
             trailingIcon = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (state.passwordInput.isNotEmpty()) {
@@ -494,7 +503,7 @@ private fun LoginScreenContent(
                     }
                 }
             },
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             enabled = isClubSelected && !state.isLockedOut && !state.isPlayersLoading,
             shape = RoundedCornerShape(12.dp),
             colors =
