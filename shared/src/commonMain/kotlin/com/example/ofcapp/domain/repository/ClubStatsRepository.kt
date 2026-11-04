@@ -19,13 +19,13 @@ interface ClubStatsRepository {
 
     suspend fun loadRecentResults(
         matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
-        maxResults: Int = 5,
+        maxResults: Int = 10,
     ): Result<List<ClubMatchResult>>
 
     suspend fun loadRecentResults(
         club: ClubDefinition,
         matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
-        maxResults: Int = 5,
+        maxResults: Int = 10,
     ): Result<List<ClubMatchResult>>
 
     suspend fun loadPlayerNames(): Result<List<String>>
