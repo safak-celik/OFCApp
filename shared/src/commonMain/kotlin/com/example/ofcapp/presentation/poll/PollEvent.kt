@@ -1,4 +1,4 @@
-package com.example.ofcapp.firebase
+package com.example.ofcapp.presentation.poll
 
 import com.example.ofcapp.base.BaseEvent
 import com.example.ofcapp.domain.model.VotingEndOption

@@ -1,4 +1,4 @@
-package com.example.ofcapp.firebase
+package com.example.ofcapp.presentation.poll
 
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.viewModelScope
@@ -335,7 +335,6 @@ class PollViewModel(
                                         hasUserVoted = !isNewRound && state.votingStatus.hasUserVoted,
                                         isVoteStatusResolved = !isNewRound && state.votingStatus.isVoteStatusResolved,
                                     ),
-                                    actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
                                     lastErrorMessage = null,
                                 )
                             }
@@ -354,7 +353,6 @@ class PollViewModel(
                                     creatorPlayerName = pollSession.creatorPlayerName,
                                     pollEndTimeMs = 0L,
                                     votingStatus = VotingStatus.idle(),
-                                    actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
                                     lastErrorMessage = null,
                                 )
                             }

@@ -60,8 +60,6 @@ import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.demo.DemoTeam
-import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreen
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.components.calendarInvitationCount
@@ -80,6 +78,8 @@ import com.example.ofcapp.presentation.onboarding.AppTourViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.presentation.poll.PollViewModel
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.settings.ProfileThemeMode
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel

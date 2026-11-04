@@ -16,6 +16,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.ofcapp.analytics.AnalyticsScreen
@@ -24,11 +27,6 @@ import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PotdAction
-import com.example.ofcapp.firebase.PotdActionState
-import com.example.ofcapp.firebase.PotdEvent
-import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.firebase.PotdViewState
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
@@ -54,7 +52,11 @@ fun PotdScreen(
 ) {
     TrackScreenView(AnalyticsScreen.POTD)
 
-    val state = viewModel.state
+    val state by remember(viewModel) {
+        derivedStateOf {
+            viewModel.state.toPotdScreenUiState()
+        }
+    }
 
     LaunchedEffect(state.actionState) {
         when (state.actionState) {
@@ -86,7 +88,7 @@ fun PotdScreen(
 
 @Composable
 internal fun PotdScreenContent(
-    state: PotdViewState,
+    state: PotdScreenUiState,
     onEvent: (PotdEvent) -> Unit,
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
@@ -164,17 +166,22 @@ internal fun PotdScreenContent(
 @ScreenPreviews
 @Composable
 private fun PotdScreenStatusPreview() {
-    AppPreview { PotdScreenContent(previewPotdState(), {}) }
+    AppPreview { PotdScreenContent(previewPotdState().toPotdScreenUiState(), {}) }
 }
 
 @ScreenPreviews
 @Composable
 private fun PotdScreenWaitingPreview() {
-    AppPreview { PotdScreenContent(previewPotdState().copy(isVotingActive = false, isCurrentUserHost = false), {}) }
+    AppPreview {
+        PotdScreenContent(
+            previewPotdState().copy(isVotingActive = false, isCurrentUserHost = false).toPotdScreenUiState(),
+            {},
+        )
+    }
 }
 
 @ScreenPreviews
 @Composable
 private fun PotdScreenVotedPreview() {
-    AppPreview { PotdScreenContent(previewPotdState().copy(hasUserVoted = true), {}) }
+    AppPreview { PotdScreenContent(previewPotdState().copy(hasUserVoted = true).toPotdScreenUiState(), {}) }
 }

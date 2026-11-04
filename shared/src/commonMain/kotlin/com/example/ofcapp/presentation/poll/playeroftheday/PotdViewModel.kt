@@ -1,4 +1,4 @@
-package com.example.ofcapp.firebase
+package com.example.ofcapp.presentation.poll.playeroftheday
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.analytics.AnalyticsManager
@@ -261,7 +261,6 @@ class PotdViewModel(
                                     potdEndTimeMs = session.endTimeMs,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
-                                    actionState = PotdActionState.Success(PotdAction.OBSERVE_POTD),
                                     lastErrorMessage = null,
                                 )
                             }
@@ -283,7 +282,6 @@ class PotdViewModel(
                                     potdEndTimeMs = 0L,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = true,
-                                    actionState = PotdActionState.Success(PotdAction.OBSERVE_POTD),
                                     lastErrorMessage = null,
                                 )
                             }

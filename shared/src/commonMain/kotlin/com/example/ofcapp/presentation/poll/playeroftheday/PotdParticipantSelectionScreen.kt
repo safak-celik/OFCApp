@@ -34,11 +34,6 @@ import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PotdAction
-import com.example.ofcapp.firebase.PotdActionState
-import com.example.ofcapp.firebase.PotdEvent
-import com.example.ofcapp.firebase.PotdViewModel
-import com.example.ofcapp.firebase.PotdViewState
 import com.example.ofcapp.presentation.poll.VotingEndOptionSelector
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.utils.AppTextStyles

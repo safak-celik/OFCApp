@@ -30,8 +30,6 @@ import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.domain.repository.TeamRegistrationSuccessHandler
 import com.example.ofcapp.domain.time.CalendarDateProvider
 import com.example.ofcapp.domain.time.SystemCalendarDateProvider
-import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
 import com.example.ofcapp.presentation.clubstats.details.ClubDetailsViewModel
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewModel
@@ -42,6 +40,8 @@ import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
 import com.example.ofcapp.presentation.onboarding.AppTourViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.presentation.poll.PollViewModel
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
 import com.example.ofcapp.presentation.settings.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.presentation.summary.SummaryViewModel

@@ -12,16 +12,15 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PollActionState
-import com.example.ofcapp.firebase.PollEvent
-import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.firebase.PollViewState
 import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
@@ -41,7 +40,11 @@ fun PollScreen(
 ) {
     TrackScreenView(AnalyticsScreen.POLL)
 
-    val state = viewModel.state
+    val state by remember(viewModel) {
+        derivedStateOf {
+            viewModel.state.toPollScreenUiState()
+        }
+    }
 
     LaunchedEffect(state.actionState) {
         when (state.actionState) {
@@ -59,11 +62,11 @@ fun PollScreen(
 
     // Alle Nutzer (inkl. Host) gehen bei aktiver Runde zur Abstimmung, wenn sie noch nicht abgestimmt haben.
     LaunchedEffect(
-        state.votingStatus.isVotingActive,
-        state.votingStatus.hasUserVoted,
+        state.isVotingActive,
+        state.hasUserVoted,
         state.isCurrentUserSelectedParticipant,
     ) {
-        if (state.votingStatus.isVotingActive && !state.votingStatus.hasUserVoted && state.isCurrentUserSelectedParticipant) {
+        if (state.isVotingActive && !state.hasUserVoted && state.isCurrentUserSelectedParticipant) {
             onNavigateToSurveyScreen()
         }
     }
@@ -72,7 +75,7 @@ fun PollScreen(
 }
 
 @Composable
-private fun PollScreenContent(state: PollViewState) {
+private fun PollScreenContent(state: PollScreenUiState) {
     Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier =
@@ -88,7 +91,7 @@ private fun PollScreenContent(state: PollViewState) {
                     Text(stringResource(Res.string.common_loading_check_host))
                 }
 
-                !state.votingStatus.isVotingActive -> {
+                !state.isVotingActive -> {
                     AppStateHeader(
                         title = stringResource(Res.string.poll_wait_host_title),
                         description = stringResource(Res.string.poll_wait_host_desc),
@@ -96,7 +99,7 @@ private fun PollScreenContent(state: PollViewState) {
                     )
                 }
 
-                !state.votingStatus.isVoteStatusResolved -> {
+                !state.isVoteStatusResolved -> {
                     CircularProgressIndicator()
                     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                     Text(stringResource(Res.string.common_loading_check_vote_status))
@@ -117,13 +120,13 @@ private fun PollScreenContent(state: PollViewState) {
 @ScreenPreviews
 @Composable
 private fun PollScreenPreview() {
-    AppPreview { PollScreenContent(previewPollState()) }
+    AppPreview { PollScreenContent(previewPollState().toPollScreenUiState()) }
 }
 
 @ScreenPreviews
 @Composable
 private fun PollScreenLoadingPreview() {
-    AppPreview { PollScreenContent(previewPollState().copy(isHostStatusResolved = false)) }
+    AppPreview { PollScreenContent(previewPollState().copy(isHostStatusResolved = false).toPollScreenUiState()) }
 }
 
 @ScreenPreviews
@@ -135,7 +138,7 @@ private fun PollScreenNotEligiblePreview() {
             state.copy(
                 selectedParticipants = listOf("Sam", "Jordan"),
                 votingStatus = state.votingStatus.copy(isVotingActive = true),
-            ),
+            ).toPollScreenUiState(),
         )
     }
 }

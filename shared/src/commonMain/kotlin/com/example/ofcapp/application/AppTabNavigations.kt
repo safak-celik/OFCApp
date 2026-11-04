@@ -19,9 +19,6 @@ import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.firebase.PollEvent.RefreshVoteStatus
-import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
 import com.example.ofcapp.presentation.clubstats.ProClubStatsScreen
 import com.example.ofcapp.presentation.clubstats.details.ClubDetailsScreen
@@ -37,11 +34,15 @@ import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent.AcceptAnalytics
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent.DeclineAnalytics
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.presentation.poll.PollEvent.EndPollAsHost
+import com.example.ofcapp.presentation.poll.PollEvent.RefreshVoteStatus
 import com.example.ofcapp.presentation.poll.PollParticipantSelectionScreen
 import com.example.ofcapp.presentation.poll.PollScreen
+import com.example.ofcapp.presentation.poll.PollViewModel
 import com.example.ofcapp.presentation.poll.PollVoteSubmittedWaitingScreen
 import com.example.ofcapp.presentation.poll.playeroftheday.PotdParticipantSelectionScreen
 import com.example.ofcapp.presentation.poll.playeroftheday.PotdScreen
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.poll.playeroftheday.PotdVoteScreen
 import com.example.ofcapp.presentation.settings.SettingsScreen
 import com.example.ofcapp.presentation.settings.SettingsScreenEvent
@@ -125,7 +126,7 @@ fun HomeTabNavigation(
             }
             entry<PollVoteSubmittedWaitingScreenRoute> {
                 PollVoteSubmittedWaitingScreen(
-                    onCancelVoting = { pollViewModel.onEvent(com.example.ofcapp.firebase.PollEvent.EndPollAsHost) },
+                    onCancelVoting = { pollViewModel.onEvent(EndPollAsHost) },
                     onNavigationToSummaryClick = { onNavigateToSummary() },
                     isVotingActive = pollViewModel.state.votingStatus.isVotingActive,
                     isHostUser = pollViewModel.state.isCurrentUserHost,

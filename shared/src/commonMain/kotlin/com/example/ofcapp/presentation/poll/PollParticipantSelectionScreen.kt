@@ -35,11 +35,6 @@ import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PollAction
-import com.example.ofcapp.firebase.PollActionState
-import com.example.ofcapp.firebase.PollEvent
-import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.firebase.PollViewState
 import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview

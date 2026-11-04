@@ -1,4 +1,6 @@
-package com.example.ofcapp.firebase
+package com.example.ofcapp.domain.policy.poll
+
+import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
 
 /**
  * Gemeinsame Low-Ausreisser-Regel fuer Spielerbewertungen.

@@ -5,8 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.NotificationBanner
-import com.example.ofcapp.firebase.PollViewState
-import com.example.ofcapp.firebase.PotdViewState
+import com.example.ofcapp.presentation.poll.PollViewState
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewState
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res

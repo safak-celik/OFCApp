@@ -8,15 +8,14 @@ import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.domain.model.poll.PollSession
 import com.example.ofcapp.domain.model.potd.PotdSession
 import com.example.ofcapp.domain.model.potd.PotdWinner
+import com.example.ofcapp.domain.policy.poll.RatingOutlierPolicy
 import com.example.ofcapp.domain.repository.PollRepository
 import com.example.ofcapp.domain.repository.PotdRepository
-import com.example.ofcapp.firebase.RatingOutlierPolicy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
 import kotlin.random.Random
 import kotlin.time.Clock
-import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierEntry
 
 class DemoPollRepository : PollRepository {
     private val now = Clock.System.now().toEpochMilliseconds()
@@ -95,8 +94,8 @@ class DemoPollRepository : PollRepository {
 
     override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
         entries.groupBy { it.playerName }.mapNotNull { (name, playerEntries) ->
-            val invalid = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries.map { it.outlier() })
-            val valid = playerEntries.filter { RatingOutlierPolicy.entryKey(it.outlier()) !in invalid }
+            val invalid = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries)
+            val valid = playerEntries.filter { RatingOutlierPolicy.entryKey(it) !in invalid }
             if (valid.isEmpty()) null else PlayerSummary(name, ratingCount = valid.size, averageRating = valid.map { it.rating }.average())
         }.sortedWith(
             compareByDescending<PlayerSummary> { it.averageRating }
@@ -181,5 +180,3 @@ internal fun requireHost() {
 private fun participants(selected: List<String>): List<String> = selected.map { it.trim() }.distinct().also {
     require(it.isNotEmpty() && it.all { name -> name in DemoTeam.players }) { "Bitte wähle gültige Teilnehmer aus." }
 }
-
-private fun PlayerRatingEntry.outlier() = OutlierEntry(playerName, rating, voterId, pollId, createdAtMs)

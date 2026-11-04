@@ -4,14 +4,13 @@ import com.example.ofcapp.domain.model.home.HomeDashboard
 import com.example.ofcapp.domain.model.home.HomeRating
 import com.example.ofcapp.domain.model.home.HomeRatingGroup
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.policy.poll.RatingOutlierPolicy
 import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase
 import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
-import com.example.ofcapp.firebase.RatingOutlierPolicy
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierRatingEntry
 
 class LoadHomeDashboardUseCase(
     private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
@@ -60,7 +59,7 @@ class LoadHomeDashboardUseCase(
 private fun List<PlayerRatingEntry>.toRatingGroups(): List<HomeRatingGroup> {
     if (isEmpty()) return emptyList()
 
-    val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(map { it.toOutlierEntry() })
+    val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(this)
     return groupBy { entry -> entry.pollId.ifBlank { "fallback-${entry.createdAtMs}" } }
         .values
         .sortedByDescending { pollEntries -> pollEntries.maxOfOrNull { it.createdAtMs } ?: Long.MIN_VALUE }
@@ -70,7 +69,7 @@ private fun List<PlayerRatingEntry>.toRatingGroups(): List<HomeRatingGroup> {
             val ratings = sortedEntries.map { entry ->
                 HomeRating(
                     value = entry.rating,
-                    isValid = RatingOutlierPolicy.entryKey(entry.toOutlierEntry()) !in invalidKeys,
+                    isValid = RatingOutlierPolicy.entryKey(entry) !in invalidKeys,
                 )
             }
             val validRatings = ratings.filter { it.isValid }.map { it.value }
@@ -85,11 +84,3 @@ private fun List<PlayerRatingEntry>.toRatingGroups(): List<HomeRatingGroup> {
             )
         }
 }
-
-private fun PlayerRatingEntry.toOutlierEntry(): OutlierRatingEntry = OutlierRatingEntry(
-    playerName = playerName,
-    rating = rating,
-    voterId = voterId,
-    pollId = pollId,
-    createdAtMs = createdAtMs,
-)

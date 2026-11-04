@@ -73,10 +73,10 @@ import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PollEvent
-import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.home.components.TeamCalendarInvitationBanner
+import com.example.ofcapp.presentation.poll.PollEvent
+import com.example.ofcapp.presentation.poll.PollViewModel
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.presentation.previewRatingEntries

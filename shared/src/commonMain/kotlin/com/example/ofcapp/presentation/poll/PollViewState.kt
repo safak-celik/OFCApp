@@ -1,4 +1,4 @@
-package com.example.ofcapp.firebase
+package com.example.ofcapp.presentation.poll
 
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
@@ -12,10 +12,6 @@ enum class PollAction {
     END_POLL,
     RESET_RATINGS,
 }
-
-data class PlayerSummary(val playerName: String, val displayName: String = playerName, val ratingCount: Int, val averageRating: Double)
-
-data class PlayerRatingEntry(val playerName: String, val rating: Int, val voterId: String, val pollId: String, val createdAtMs: Long)
 
 sealed interface PollActionState {
     data object Idle : PollActionState

@@ -1,7 +1,7 @@
 package com.example.ofcapp.presentation
 
-import com.example.ofcapp.firebase.PollViewState
-import com.example.ofcapp.firebase.PotdViewState
+import com.example.ofcapp.presentation.poll.PollViewState
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewState
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 
