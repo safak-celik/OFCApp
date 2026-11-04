@@ -109,30 +109,60 @@ internal fun MatchStatsContent(
     val details = match.details ?: return
     val title = stringResource(Res.string.club_match_details)
     BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val isWideLayout = maxWidth >= 720.dp
         Surface(
-            modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 520.dp).heightIn(max = maxHeight * 0.88f).then(modifier)
+            modifier = Modifier.fillMaxWidth(if (isWideLayout) 0.65f else 0.94f)
+                .widthIn(max = if (isWideLayout) 1_000.dp else 520.dp)
+                .heightIn(max = maxHeight * 0.88f)
+                .then(modifier)
                 .semantics { paneTitle = title },
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
         ) {
-            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.padding(if (isWideLayout) 20.dp else 12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (isWideLayout) 16.dp else 12.dp),
+            ) {
                 MatchHeader(match, club.displayName, opponentName, matchType, onDismiss)
                 Column(
                     modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                        .padding(horizontal = if (isWideLayout) 0.dp else 4.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (isWideLayout) 24.dp else 20.dp),
                 ) {
                     val ours = details.ourTeam
                     val theirs = details.opponentTeam
                     if (ours != null && theirs != null && details.hasComparableTeamStats) {
                         TeamComparison(ours, theirs)
                     }
-                    if (details.ourPlayers.isNotEmpty()) {
-                        PlayerSection(stringResource(Res.string.club_match_our_players, club.displayName), details.ourPlayers)
-                    }
-                    if (details.opponentPlayers.isNotEmpty()) {
-                        PlayerSection(stringResource(Res.string.club_match_opponent_players, opponentName), details.opponentPlayers)
+                    val hasOurPlayers = details.ourPlayers.isNotEmpty()
+                    val hasOpponentPlayers = details.opponentPlayers.isNotEmpty()
+                    if (isWideLayout && hasOurPlayers && hasOpponentPlayers) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                            PlayerSection(
+                                stringResource(Res.string.club_match_our_players, club.displayName),
+                                details.ourPlayers,
+                                modifier = Modifier.weight(1f),
+                            )
+                            PlayerSection(
+                                stringResource(Res.string.club_match_opponent_players, opponentName),
+                                details.opponentPlayers,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    } else {
+                        if (hasOurPlayers) {
+                            PlayerSection(
+                                stringResource(Res.string.club_match_our_players, club.displayName),
+                                details.ourPlayers,
+                            )
+                        }
+                        if (hasOpponentPlayers) {
+                            PlayerSection(
+                                stringResource(Res.string.club_match_opponent_players, opponentName),
+                                details.opponentPlayers,
+                            )
+                        }
                     }
                 }
             }
@@ -267,8 +297,9 @@ private fun SectionTitle(title: String) {
 private fun PlayerSection(
     title: String,
     players: List<ClubMatchPlayerStats>,
+    modifier: Modifier = Modifier,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SectionTitle(title)
         players.forEach { player -> PlayerStatsRow(player) }
     }

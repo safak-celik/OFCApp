@@ -48,15 +48,26 @@ internal fun TopPerformerMatchStatsDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            val isWideLayout = maxWidth >= 720.dp
             Surface(
-                modifier = Modifier.fillMaxWidth(0.94f).widthIn(max = 520.dp).heightIn(max = maxHeight * 0.88f),
+                modifier = Modifier.fillMaxWidth(if (isWideLayout) 0.65f else 0.94f)
+                    .widthIn(max = if (isWideLayout) 1_000.dp else 520.dp)
+                    .heightIn(max = maxHeight * 0.88f),
                 shape = MaterialTheme.shapes.large,
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 6.dp,
             ) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                    modifier = Modifier.fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .padding(if (isWideLayout) 24.dp else 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(
+                        if (isWideLayout) {
+                            DimensionsImplementation.spacing.spacingM
+                        } else {
+                            DimensionsImplementation.spacing.spacingS
+                        },
+                    ),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
