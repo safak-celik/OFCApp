@@ -5,9 +5,9 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
+import com.example.ofcapp.domain.policy.poll.RatingOutlierPolicy
 import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
-import com.example.ofcapp.firebase.RatingOutlierPolicy
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import kotlinx.coroutines.Job
@@ -220,8 +220,8 @@ class ClubStatsViewModel(
 
     private fun List<PlayerRatingEntry>.filterValidRatings(): List<PlayerRatingEntry> {
         if (isEmpty()) return emptyList()
-        val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(map { it.toOutlierEntry() })
-        return filter { entry -> RatingOutlierPolicy.entryKey(entry.toOutlierEntry()) !in invalidKeys }
+        val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(this)
+        return filter { entry -> RatingOutlierPolicy.entryKey(entry) !in invalidKeys }
     }
 
     private fun calculateTrend(
@@ -246,11 +246,3 @@ private fun String.normalizedPlayerNameKey(): String = trim()
     .replace(Regex("\\s+"), "")
 
 private fun Double.roundedToSingleDecimal(): Double = (this * 10.0).roundToInt() / 10.0
-
-private fun PlayerRatingEntry.toOutlierEntry(): com.example.ofcapp.firebase.PlayerRatingEntry = com.example.ofcapp.firebase.PlayerRatingEntry(
-    playerName = playerName,
-    rating = rating,
-    voterId = voterId,
-    pollId = pollId,
-    createdAtMs = createdAtMs,
-)

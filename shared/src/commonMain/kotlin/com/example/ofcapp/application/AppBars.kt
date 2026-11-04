@@ -58,14 +58,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.firebase.PollAction
-import com.example.ofcapp.firebase.PollEvent
-import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.firebase.PotdAction
-import com.example.ofcapp.firebase.PotdActionState.Loading
-import com.example.ofcapp.firebase.PotdEvent
-import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.login.LoginViewModel
+import com.example.ofcapp.presentation.poll.PollAction
+import com.example.ofcapp.presentation.poll.PollEvent
+import com.example.ofcapp.presentation.poll.PollViewModel
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdAction
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdActionState.Loading
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdEvent
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -166,7 +166,7 @@ fun AppTopBar(
         playerDetailTopBarTrendUi = playerDetailTopBarTrendUi,
         currentPlayerName = loginViewModel.state.selectedPlayer,
         canEndPoll = pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive,
-        isEndingPoll = pollState.actionState is com.example.ofcapp.firebase.PollActionState.Loading &&
+        isEndingPoll = pollState.actionState is com.example.ofcapp.presentation.poll.PollActionState.Loading &&
             pollState.actionState.action == PollAction.END_POLL,
         canEndPotd = potdState.isCurrentUserHost && potdState.isVotingActive,
         isEndingPotd = potdState.actionState is Loading && potdState.actionState.action == PotdAction.END_POTD,

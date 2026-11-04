@@ -1,4 +1,4 @@
-package com.example.ofcapp.firebase
+package com.example.ofcapp.presentation.poll
 
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.viewModelScope
@@ -38,7 +38,7 @@ class PollViewModel(
 ) : BaseViewModel<PollViewState, PollEvent>(
     initialState = PollViewState(),
 ) {
-    private var countdownJob: Job? = null
+    private var sessionExpiryJob: Job? = null
     private var voteStatusJob: Job? = null
     private var participantsObserverJob: Job? = null
     private var hostStatusJob: Job? = null
@@ -275,7 +275,6 @@ class PollViewModel(
                         votingStatus = state.votingStatus.copy(
                             hasUserVoted = false,
                             isVoteStatusResolved = true,
-                            timeLeftSeconds = 0,
                         ),
                     )
                 }
@@ -336,17 +335,15 @@ class PollViewModel(
                                         hasUserVoted = !isNewRound && state.votingStatus.hasUserVoted,
                                         isVoteStatusResolved = !isNewRound && state.votingStatus.isVoteStatusResolved,
                                     ),
-                                    actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
                                     lastErrorMessage = null,
                                 )
                             }
                             // Parallel: Vote-Status auflösen
                             resolveHasUserVoted()
                             if (pollSession.endTimeMs > 0) {
-                                startLocalCountdown(pollSession.endTimeMs)
+                                scheduleSessionExpiry(pollSession.pollId, pollSession.endTimeMs)
                             } else {
-                                countdownJob?.cancel()
-                                updateState { copy(votingStatus = votingStatus.copy(timeLeftSeconds = 0)) }
+                                sessionExpiryJob?.cancel()
                             }
                         } else {
                             updateState {
@@ -356,12 +353,11 @@ class PollViewModel(
                                     creatorPlayerName = pollSession.creatorPlayerName,
                                     pollEndTimeMs = 0L,
                                     votingStatus = VotingStatus.idle(),
-                                    actionState = PollActionState.Success(PollAction.OBSERVE_POLL),
                                     lastErrorMessage = null,
                                 )
                             }
                             voteStatusJob?.cancel()
-                            countdownJob?.cancel()
+                            sessionExpiryJob?.cancel()
                         }
                     }
                     .onFailure { throwable ->
@@ -401,34 +397,23 @@ class PollViewModel(
             }
     }
 
-    private fun startLocalCountdown(endTimeMs: Long) {
-        countdownJob?.cancel()
+    private fun scheduleSessionExpiry(
+        pollId: String,
+        endTimeMs: Long,
+    ) {
+        sessionExpiryJob?.cancel()
 
-        countdownJob =
+        sessionExpiryJob =
             viewModelScope.launch {
-                while (true) {
-                    val nowMs = Clock.System.now().toEpochMilliseconds()
-                    val remainingMs = endTimeMs - nowMs
-
-                    if (remainingMs > 0) {
-                        updateState {
-                            copy(
-                                votingStatus = state.votingStatus.copy(
-                                    timeLeftSeconds = (remainingMs / 1000).toInt(),
-                                ),
-                            )
-                        }
-                        delay(1000.milliseconds)
+                val remainingMs = endTimeMs - Clock.System.now().toEpochMilliseconds()
+                if (remainingMs > 0) delay(remainingMs.milliseconds)
+                updateState {
+                    if (currentPollId != pollId || pollEndTimeMs != endTimeMs) {
+                        this
                     } else {
-                        updateState {
-                            copy(
-                                votingStatus = state.votingStatus.copy(
-                                    timeLeftSeconds = 0,
-                                    isVotingActive = false,
-                                ),
-                            )
-                        }
-                        break
+                        copy(
+                            votingStatus = votingStatus.copy(isVotingActive = false),
+                        )
                     }
                 }
             }

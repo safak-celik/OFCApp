@@ -45,6 +45,7 @@ import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.presentation.teamcalendar.CalendarExportFailure
 import com.example.ofcapp.presentation.teamcalendar.components.TeamCalendarEventCard
 import com.example.ofcapp.presentation.teamcalendar.components.TeamCalendarEventItem
 import com.example.ofcapp.presentation.teamcalendar.components.TeamCalendarParticipantsDialog
@@ -52,8 +53,6 @@ import com.example.ofcapp.presentation.teamcalendar.components.TeamCreateEventBo
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.button_cancel
 import ofcapp.composeapp.generated.resources.calendar_declined_title
@@ -74,20 +73,32 @@ import ofcapp.composeapp.generated.resources.calendar_upcoming_title
 import ofcapp.composeapp.generated.resources.common_retry
 import ofcapp.composeapp.generated.resources.event_add
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Clock
 
 @Composable
 fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     TrackScreenView(AnalyticsScreen.TEAM_CALENDAR)
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
-    val exportProblem = remember { mutableStateOf<String?>(null) }
     val exporter = rememberCalendarExporter()
     val exportError = stringResource(Res.string.calendar_export_error)
     val invalidTime = stringResource(Res.string.calendar_export_invalid_time)
     val unavailable = stringResource(Res.string.calendar_export_unavailable)
-    val currentDate = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-    val today = remember(currentDate) { currentDate }
+    val today = viewModel.today
+
+    LaunchedEffect(state.calendarExportRequest) {
+        val request = state.calendarExportRequest ?: return@LaunchedEffect
+        val currentExporter = exporter
+        if (currentExporter == null) {
+            viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportFailed(CalendarExportFailure.UNAVAILABLE))
+        } else {
+            try {
+                currentExporter(request)
+                viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportCompleted)
+            } catch (_: Exception) {
+                viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportFailed(CalendarExportFailure.PLATFORM_ERROR))
+            }
+        }
+    }
 
     LaunchedEffect(state.errorMessage) {
         val message = state.errorMessage ?: return@LaunchedEffect
@@ -101,24 +112,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
         snackbarHostState = snackbarHostState,
         isExportAvailable = exporter != null,
         onExport = { id, title ->
-            val event = viewModel.state.exportableEvent(id)
-            if (event == null || exporter == null) {
-                exportProblem.value = unavailable
-            } else {
-                val export = try {
-                    event.toCalendarExport(title, TimeZone.currentSystemDefault())
-                } catch (error: IllegalArgumentException) {
-                    exportProblem.value = invalidTime
-                    null
-                }
-                if (export != null) {
-                    try {
-                        exporter(export)
-                    } catch (error: Exception) {
-                        exportProblem.value = exportError
-                    }
-                }
-            }
+            viewModel.onEvent(TeamCalendarScreenEvent.RequestCalendarExport(id, title))
         },
         onDetailsOpened = { AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DETAILS_OPENED) },
         onMonthNavigated = { forward ->
@@ -154,13 +148,18 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
             viewModel.onEvent(event)
         },
     )
-    exportProblem.value?.let { message ->
+    state.calendarExportError?.let { error ->
+        val message = when (error) {
+            CalendarExportFailure.UNAVAILABLE -> unavailable
+            CalendarExportFailure.INVALID_TIME -> invalidTime
+            CalendarExportFailure.PLATFORM_ERROR -> exportError
+        }
         AlertDialog(
-            onDismissRequest = { exportProblem.value = null },
+            onDismissRequest = { viewModel.onEvent(TeamCalendarScreenEvent.DismissCalendarExportError) },
             title = { Text(stringResource(Res.string.calendar_export_error_title)) },
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = { exportProblem.value = null }) {
+                TextButton(onClick = { viewModel.onEvent(TeamCalendarScreenEvent.DismissCalendarExportError) }) {
                     Text(stringResource(Res.string.calendar_export_close))
                 }
             },
@@ -289,6 +288,13 @@ private fun TeamCalendarEventList(
     val eventGroups = remember(events, currentUserId) {
         groupCalendarEvents(events, currentUserId)
     }
+    val eventSections = remember(eventGroups) {
+        listOf(
+            Triple("open-votes", Res.string.calendar_pending_title, eventGroups.pending),
+            Triple("upcoming", Res.string.calendar_upcoming_title, eventGroups.accepted),
+            Triple("declined", Res.string.calendar_declined_title, eventGroups.declined),
+        )
+    }
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -330,11 +336,7 @@ private fun TeamCalendarEventList(
                 )
             }
         }
-        listOf(
-            Triple("open-votes", Res.string.calendar_pending_title, eventGroups.pending),
-            Triple("upcoming", Res.string.calendar_upcoming_title, eventGroups.accepted),
-            Triple("declined", Res.string.calendar_declined_title, eventGroups.declined),
-        ).forEach { (key, title, sectionEvents) ->
+        eventSections.forEach { (key, title, sectionEvents) ->
             if (sectionEvents.isNotEmpty()) {
                 item(key = "$key-header") {
                     Text(

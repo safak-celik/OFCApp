@@ -7,6 +7,7 @@ import com.example.ofcapp.domain.model.teamcalendar.TeamCalendarEvent
 import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
 import com.example.ofcapp.domain.repository.LoginRepository
 import com.example.ofcapp.domain.repository.TeamCalendarRepository
+import com.example.ofcapp.domain.time.CalendarDateProvider
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.CreateTeamCalendarEventUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.DeleteTeamCalendarEventUseCase
@@ -24,9 +25,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
-import kotlinx.datetime.toLocalDateTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -35,12 +34,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TeamCalendarScreenViewModelTest {
     private val viewModels = ViewModelStore()
-    private val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    private val today = LocalDate(2026, 10, 28)
     private val repository = FakeCalendarRepository()
 
     @BeforeTest
@@ -61,7 +59,10 @@ class TeamCalendarScreenViewModelTest {
         assertTrue(viewModel.state.isCurrentUserHost)
         viewModel.onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today))
         assertTrue(viewModel.state.isCreateSheetOpen)
-        assertEquals(CreateEventDraft(date = today), viewModel.state.createDraft)
+        assertEquals(CreateEventDraft(date = today, hour = 9), viewModel.state.createDraft)
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftHour(17))
+        viewModel.onEvent(TeamCalendarScreenEvent.SetDraftDate(today.plus(DatePeriod(days = 1))))
+        assertEquals(17, viewModel.state.createDraft.hour)
     }
 
     @Test
@@ -232,6 +233,34 @@ class TeamCalendarScreenViewModelTest {
     }
 
     @Test
+    fun exportRequestIsPreparedByTheViewModelAndClearedAfterPlatformHandling() = runTest {
+        repository.events.value = Result.success(listOf(domainEvent().copy(likes = listOf("Alex"))))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(TeamCalendarScreenEvent.RequestCalendarExport("event", "Training"))
+
+        assertEquals("Training", viewModel.state.calendarExportRequest?.title)
+        assertEquals(null, viewModel.state.calendarExportError)
+        viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportCompleted)
+        assertEquals(null, viewModel.state.calendarExportRequest)
+    }
+
+    @Test
+    fun unavailableExportBecomesUiErrorState() = runTest {
+        repository.events.value = Result.success(listOf(domainEvent()))
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        viewModel.onEvent(TeamCalendarScreenEvent.RequestCalendarExport("event", "Training"))
+
+        assertNull(viewModel.state.calendarExportRequest)
+        assertEquals(CalendarExportFailure.UNAVAILABLE, viewModel.state.calendarExportError)
+        viewModel.onEvent(TeamCalendarScreenEvent.DismissCalendarExportError)
+        assertNull(viewModel.state.calendarExportError)
+    }
+
+    @Test
     fun firstLoadFailureStopsLoadingWithoutHidingHostPermissions() = runTest {
         repository.events.value = Result.failure(IllegalStateException("Offline"))
         val viewModel = viewModel()
@@ -269,6 +298,8 @@ class TeamCalendarScreenViewModelTest {
             CreateTeamCalendarEventUseCase(repository),
             DeleteTeamCalendarEventUseCase(repository),
             ToggleTeamCalendarReactionUseCase(repository),
+            calendarDateProvider = CalendarDateProvider { today },
+            localHourProvider = { 9 },
             invalidDateMessageProvider = { "Invalid date" },
         ).also { viewModels.put("calendar", it) }
     }

@@ -1,4 +1,4 @@
-package com.example.ofcapp.firebase
+package com.example.ofcapp.presentation.poll.playeroftheday
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.analytics.AnalyticsManager
@@ -31,7 +31,7 @@ class PotdViewModel(
 ) : BaseViewModel<PotdViewState, PotdEvent>(
     initialState = PotdViewState(),
 ) {
-    private var countdownJob: Job? = null
+    private var sessionExpiryJob: Job? = null
     private var voteStatusJob: Job? = null
     private var participantsObserverJob: Job? = null
 
@@ -261,16 +261,14 @@ class PotdViewModel(
                                     potdEndTimeMs = session.endTimeMs,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
-                                    actionState = PotdActionState.Success(PotdAction.OBSERVE_POTD),
                                     lastErrorMessage = null,
                                 )
                             }
                             resolveHasUserVoted()
                             if (session.endTimeMs > 0) {
-                                startLocalCountdown(session.endTimeMs)
+                                scheduleSessionExpiry(session.potdId, session.endTimeMs)
                             } else {
-                                countdownJob?.cancel()
-                                updateState { copy(timeLeftSeconds = 0) }
+                                sessionExpiryJob?.cancel()
                             }
                         } else {
                             updateState {
@@ -284,13 +282,11 @@ class PotdViewModel(
                                     potdEndTimeMs = 0L,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = true,
-                                    timeLeftSeconds = 0,
-                                    actionState = PotdActionState.Success(PotdAction.OBSERVE_POTD),
                                     lastErrorMessage = null,
                                 )
                             }
                             voteStatusJob?.cancel()
-                            countdownJob?.cancel()
+                            sessionExpiryJob?.cancel()
                         }
                     }
                     .onFailure { throwable ->
@@ -326,21 +322,21 @@ class PotdViewModel(
             }
     }
 
-    private fun startLocalCountdown(endTimeMs: Long) {
-        countdownJob?.cancel()
+    private fun scheduleSessionExpiry(
+        potdId: String,
+        endTimeMs: Long,
+    ) {
+        sessionExpiryJob?.cancel()
 
-        countdownJob =
+        sessionExpiryJob =
             viewModelScope.launch {
-                while (true) {
-                    val nowMs = Clock.System.now().toEpochMilliseconds()
-                    val remainingMs = endTimeMs - nowMs
-
-                    if (remainingMs > 0) {
-                        updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
-                        delay(1000.milliseconds)
+                val remainingMs = endTimeMs - Clock.System.now().toEpochMilliseconds()
+                if (remainingMs > 0) delay(remainingMs.milliseconds)
+                updateState {
+                    if (currentPotdId != potdId || potdEndTimeMs != endTimeMs) {
+                        this
                     } else {
-                        updateState { copy(timeLeftSeconds = 0, isVotingActive = false) }
-                        break
+                        copy(isVotingActive = false)
                     }
                 }
             }

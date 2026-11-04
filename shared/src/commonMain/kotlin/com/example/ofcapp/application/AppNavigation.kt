@@ -74,30 +74,30 @@ data class ClubDetailsRoute(val clubId: String, val platform: String, val displa
 data object ProfileRoute : AppRoute
 
 internal val appNav3SerializersModule =
-            SerializersModule {
-                polymorphic(NavKey::class) {
-                    subclass(HomeScreenRoute::class, HomeScreenRoute.serializer())
-                    subclass(PollScreenRoute::class, PollScreenRoute.serializer())
-                    subclass(PollParticipantSelectionRoute::class, PollParticipantSelectionRoute.serializer())
-                    subclass(TeamCalenderScreenRoute::class, TeamCalenderScreenRoute.serializer())
-                    subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
-                    subclass(PotdScreenRoute::class, PotdScreenRoute.serializer())
-                    subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())
-                    subclass(PotdVoteRoute::class, PotdVoteRoute.serializer())
-                    subclass(SummaryScreenRoute::class, SummaryScreenRoute.serializer())
-                    subclass(HostPasswordOverviewRoute::class, HostPasswordOverviewRoute.serializer())
-                    subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
-                    subclass(ClubStatsRoute::class, ClubStatsRoute.serializer())
-                    subclass(ClubSearchRoute::class, ClubSearchRoute.serializer())
-                    subclass(ClubDetailsRoute::class, ClubDetailsRoute.serializer())
-                    subclass(ProfileRoute::class, ProfileRoute.serializer())
-                }
-            }
+    SerializersModule {
+        polymorphic(NavKey::class) {
+            subclass(HomeScreenRoute::class, HomeScreenRoute.serializer())
+            subclass(PollScreenRoute::class, PollScreenRoute.serializer())
+            subclass(PollParticipantSelectionRoute::class, PollParticipantSelectionRoute.serializer())
+            subclass(TeamCalenderScreenRoute::class, TeamCalenderScreenRoute.serializer())
+            subclass(SurveyScreenRoute::class, SurveyScreenRoute.serializer())
+            subclass(PotdScreenRoute::class, PotdScreenRoute.serializer())
+            subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())
+            subclass(PotdVoteRoute::class, PotdVoteRoute.serializer())
+            subclass(SummaryScreenRoute::class, SummaryScreenRoute.serializer())
+            subclass(HostPasswordOverviewRoute::class, HostPasswordOverviewRoute.serializer())
+            subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
+            subclass(ClubStatsRoute::class, ClubStatsRoute.serializer())
+            subclass(ClubSearchRoute::class, ClubSearchRoute.serializer())
+            subclass(ClubDetailsRoute::class, ClubDetailsRoute.serializer())
+            subclass(ProfileRoute::class, ProfileRoute.serializer())
+        }
+    }
 
 val appNav3Config =
-            SavedStateConfiguration {
-                serializersModule = appNav3SerializersModule
-            }
+    SavedStateConfiguration {
+        serializersModule = appNav3SerializersModule
+    }
 
 enum class AppTab(val labelRes: StringResource, val contentDescriptionRes: StringResource, val icon: @Composable (String) -> Unit) {
     HOME(Res.string.nav_tab_home, Res.string.a11y_home, { desc ->

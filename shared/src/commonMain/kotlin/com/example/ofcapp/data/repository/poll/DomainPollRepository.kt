@@ -6,8 +6,8 @@ import com.example.ofcapp.domain.model.VotingEndOption
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.domain.model.poll.PollSession
+import com.example.ofcapp.domain.policy.poll.RatingOutlierPolicy
 import com.example.ofcapp.domain.repository.PollRepository
-import com.example.ofcapp.firebase.RatingOutlierPolicy
 import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
-import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierPlayerRatingEntry
 
 class DomainPollRepository : PollRepository {
     private val db = Firebase.firestore
@@ -266,8 +265,8 @@ class DomainPollRepository : PollRepository {
     private fun extractValidEntriesByPlayer(entries: List<PlayerRatingEntry>): Map<String, List<PlayerRatingEntry>> = entries
         .groupBy { it.playerName }
         .mapValues { (_, playerEntries) ->
-            val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries.map { it.toOutlierEntry() })
-            playerEntries.filter { RatingOutlierPolicy.entryKey(it.toOutlierEntry()) !in invalidKeys }
+            val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries)
+            playerEntries.filter { RatingOutlierPolicy.entryKey(it) !in invalidKeys }
         }
 
     private fun aggregatePlayerSummaries(validEntriesByPlayer: Map<String, List<PlayerRatingEntry>>): List<PlayerSummary> = validEntriesByPlayer
@@ -492,11 +491,3 @@ class DomainPollRepository : PollRepository {
         return playerName.ifEmpty { userId }
     }
 }
-
-private fun PlayerRatingEntry.toOutlierEntry(): OutlierPlayerRatingEntry = OutlierPlayerRatingEntry(
-    playerName = playerName,
-    rating = rating,
-    voterId = voterId,
-    pollId = pollId,
-    createdAtMs = createdAtMs,
-)

@@ -12,9 +12,8 @@ import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.teamcalendar.CalendarEventType
 import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
+import com.example.ofcapp.domain.policy.poll.RatingOutlierPolicy
 import com.example.ofcapp.domain.repository.PollRepository
-import com.example.ofcapp.firebase.PlayerRatingEntry as OutlierEntry
-import com.example.ofcapp.firebase.RatingOutlierPolicy
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -105,12 +104,9 @@ class DemoTeamTest {
             assertEquals(entries.map { it.rating }, other.map { it.rating })
             assertEquals(30, entries.map { it.pollId }.distinct().size)
             assertTrue(entries.all { it.voterId != player && it.rating in 1..10 })
-            val outlierEntries = entries.map {
-                OutlierEntry(it.playerName, it.rating, it.voterId, it.pollId, it.createdAtMs)
-            }
-            val invalidEntryKeys = RatingOutlierPolicy.detectInvalidEntryKeys(outlierEntries)
+            val invalidEntryKeys = RatingOutlierPolicy.detectInvalidEntryKeys(entries)
             val validEntries = entries.filter {
-                RatingOutlierPolicy.entryKey(OutlierEntry(it.playerName, it.rating, it.voterId, it.pollId, it.createdAtMs)) !in invalidEntryKeys
+                RatingOutlierPolicy.entryKey(it) !in invalidEntryKeys
             }
             assertEquals(validEntries.size, summary.getValue(player).ratingCount)
             assertEquals(validEntries.map { it.rating }.average(), summary.getValue(player).averageRating)

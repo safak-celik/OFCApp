@@ -37,6 +37,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -59,8 +60,6 @@ import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.demo.DemoTeam
-import com.example.ofcapp.firebase.PollViewModel
-import com.example.ofcapp.firebase.PotdViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreen
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.components.calendarInvitationCount
@@ -79,6 +78,8 @@ import com.example.ofcapp.presentation.onboarding.AppTourViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.ofcapp.presentation.poll.PollViewModel
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.settings.ProfileThemeMode
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
@@ -522,7 +523,6 @@ private fun MainTabs(
 
     val appBackgroundColor = MaterialTheme.colorScheme.background
     val bottomBarBackdrop = rememberLayerBackdrop()
-    val invitations = activeVotingInvitations(pollViewModel.state, potdViewModel.state, loginState.selectedPlayer)
 
     if (feedbackState.shouldShowPrompt) {
         FeedbackScreen(
@@ -639,59 +639,114 @@ private fun MainTabs(
                 }
             }
         }
-        Column(
+        VotingInvitationOverlay(
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding(),
-        ) {
-            invitations.forEach { invitation ->
-                key(ActiveClub.current.key, invitation.type, invitation.roundId) {
-                    val dismissalId = "${ActiveClub.current.key}:${invitation.roundId}"
-                    val dismissed = when (invitation.type) {
-                        VotingInvitationType.POLL -> dismissedPollId == dismissalId
-                        VotingInvitationType.POTD -> dismissedPotdId == dismissalId
+            pollViewModel = pollViewModel,
+            potdViewModel = potdViewModel,
+            playerName = loginState.selectedPlayer,
+            selectedTabIndex = selectedTabIndex,
+            isOnPollVoteScreen = currentRoute == SurveyScreenRoute,
+            isOnPotdVoteScreen = currentRoute == PotdVoteRoute,
+            dismissedPollId = dismissedPollId,
+            dismissedPotdId = dismissedPotdId,
+            onDismiss = { type, dismissalId ->
+                when (type) {
+                    VotingInvitationType.POLL -> dismissedPollId = dismissalId
+                    VotingInvitationType.POTD -> dismissedPotdId = dismissalId
+                }
+            },
+            onJoin = { type, dismissalId ->
+                when (type) {
+                    VotingInvitationType.POLL -> {
+                        dismissedPollId = dismissalId
+                        navigateToVote(homeBackStack, SurveyScreenRoute)
                     }
-                    val alreadyVoting = selectedTabIndex == 0 &&
-                        when (invitation.type) {
-                            VotingInvitationType.POLL -> currentRoute == SurveyScreenRoute
-                            VotingInvitationType.POTD -> currentRoute == PotdVoteRoute
-                        }
-                    val analyticsKind = when (invitation.type) {
-                        VotingInvitationType.POLL -> AnalyticsInvitation.POLL
-                        VotingInvitationType.POTD -> AnalyticsInvitation.POTD
+                    VotingInvitationType.POTD -> {
+                        dismissedPotdId = dismissalId
+                        navigateToVote(homeBackStack, PotdVoteRoute)
                     }
-                    TrackInvitationVisibility(!dismissed && !alreadyVoting, analyticsKind, AnalyticsSource.NAVIGATION)
-                    AnimatedVisibility(
-                        visible = !dismissed && !alreadyVoting,
-                        enter = slideInVertically(animationSpec = tween(350), initialOffsetY = { -it }) +
-                            expandVertically(animationSpec = tween(350), expandFrom = Alignment.Top),
-                        exit = slideOutVertically(animationSpec = tween(250), targetOffsetY = { -it }) +
-                            shrinkVertically(animationSpec = tween(250), shrinkTowards = Alignment.Top),
-                    ) {
-                        Box(modifier = Modifier.padding(bottom = 8.dp)) {
-                            VotingInvitationBanner(
-                                invitation = invitation,
-                                onDismiss = {
-                                    trackInvitation(BannerAnalyticsEvent.DISMISSED, analyticsKind, AnalyticsSource.NAVIGATION)
-                                    when (invitation.type) {
-                                        VotingInvitationType.POLL -> dismissedPollId = dismissalId
-                                        VotingInvitationType.POTD -> dismissedPotdId = dismissalId
-                                    }
-                                },
-                                onJoin = {
-                                    trackInvitation(BannerAnalyticsEvent.JOIN_CLICKED, analyticsKind, AnalyticsSource.NAVIGATION)
-                                    when (invitation.type) {
-                                        VotingInvitationType.POLL -> {
-                                            dismissedPollId = dismissalId
-                                            navigateToVote(homeBackStack, SurveyScreenRoute)
-                                        }
-                                        VotingInvitationType.POTD -> {
-                                            dismissedPotdId = dismissalId
-                                            navigateToVote(homeBackStack, PotdVoteRoute)
-                                        }
-                                    }
-                                    selectedTabIndex = 0
-                                },
-                            )
-                        }
+                }
+                selectedTabIndex = 0
+            },
+        )
+    }
+}
+
+@Composable
+private fun VotingInvitationOverlay(
+    modifier: Modifier,
+    pollViewModel: PollViewModel,
+    potdViewModel: PotdViewModel,
+    playerName: String,
+    selectedTabIndex: Int,
+    isOnPollVoteScreen: Boolean,
+    isOnPotdVoteScreen: Boolean,
+    dismissedPollId: String?,
+    dismissedPotdId: String?,
+    onDismiss: (VotingInvitationType, String) -> Unit,
+    onJoin: (VotingInvitationType, String) -> Unit,
+) {
+    val pollState = pollViewModel.state
+    val potdState = potdViewModel.state
+    var nowMs by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
+    val invitations = activeVotingInvitations(pollState, potdState, playerName, nowMs)
+    val nextDeadlineMs = listOfNotNull(
+        pollState.pollEndTimeMs.takeIf { pollState.votingStatus.isVotingActive && it > 0L },
+        potdState.potdEndTimeMs.takeIf { potdState.isVotingActive && it > 0L },
+    ).minOrNull()
+    val hasTimedInvitation = invitations.any { it.secondsRemaining != null }
+
+    LaunchedEffect(nextDeadlineMs, hasTimedInvitation) {
+        if (nextDeadlineMs == null || !hasTimedInvitation) return@LaunchedEffect
+
+        while (true) {
+            val currentTimeMs = Clock.System.now().toEpochMilliseconds()
+            nowMs = currentTimeMs
+            val remainingMs = nextDeadlineMs - currentTimeMs
+            if (remainingMs <= 0L) break
+
+            val millisUntilNextSecond = 1000L - currentTimeMs % 1000L
+            delay(minOf(remainingMs, millisUntilNextSecond).milliseconds)
+        }
+    }
+
+    Column(modifier = modifier) {
+        invitations.forEach { invitation ->
+            key(ActiveClub.current.key, invitation.type, invitation.roundId) {
+                val dismissalId = "${ActiveClub.current.key}:${invitation.roundId}"
+                val dismissed = when (invitation.type) {
+                    VotingInvitationType.POLL -> dismissedPollId == dismissalId
+                    VotingInvitationType.POTD -> dismissedPotdId == dismissalId
+                }
+                val alreadyVoting = selectedTabIndex == 0 &&
+                    when (invitation.type) {
+                        VotingInvitationType.POLL -> isOnPollVoteScreen
+                        VotingInvitationType.POTD -> isOnPotdVoteScreen
+                    }
+                val analyticsKind = when (invitation.type) {
+                    VotingInvitationType.POLL -> AnalyticsInvitation.POLL
+                    VotingInvitationType.POTD -> AnalyticsInvitation.POTD
+                }
+                TrackInvitationVisibility(!dismissed && !alreadyVoting, analyticsKind, AnalyticsSource.NAVIGATION)
+                AnimatedVisibility(
+                    visible = !dismissed && !alreadyVoting,
+                    enter = slideInVertically(animationSpec = tween(350), initialOffsetY = { -it }) +
+                        expandVertically(animationSpec = tween(350), expandFrom = Alignment.Top),
+                    exit = slideOutVertically(animationSpec = tween(250), targetOffsetY = { -it }) +
+                        shrinkVertically(animationSpec = tween(250), shrinkTowards = Alignment.Top),
+                ) {
+                    Box(modifier = Modifier.padding(bottom = 8.dp)) {
+                        VotingInvitationBanner(
+                            invitation = invitation,
+                            onDismiss = {
+                                trackInvitation(BannerAnalyticsEvent.DISMISSED, analyticsKind, AnalyticsSource.NAVIGATION)
+                                onDismiss(invitation.type, dismissalId)
+                            },
+                            onJoin = {
+                                trackInvitation(BannerAnalyticsEvent.JOIN_CLICKED, analyticsKind, AnalyticsSource.NAVIGATION)
+                                onJoin(invitation.type, dismissalId)
+                            },
+                        )
                     }
                 }
             }

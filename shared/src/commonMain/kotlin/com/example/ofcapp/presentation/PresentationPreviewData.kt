@@ -1,7 +1,7 @@
 package com.example.ofcapp.presentation
 
-import com.example.ofcapp.firebase.PollViewState
-import com.example.ofcapp.firebase.PotdViewState
+import com.example.ofcapp.presentation.poll.PollViewState
+import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewState
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 
@@ -23,7 +23,6 @@ internal fun previewPotdState() = PotdViewState(
     isVoteStatusResolved = true,
     isHostStatusResolved = true,
     isCurrentUserHost = true,
-    timeLeftSeconds = 90,
 )
 
 internal fun previewRatingEntries() = listOf(8.0, 7.5, 9.0, 8.5, 8.0).mapIndexed { index, average ->

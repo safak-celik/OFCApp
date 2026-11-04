@@ -13,7 +13,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
@@ -405,25 +408,28 @@ class EaClubStatsRepositoryTest {
     }
 
     @Test
-    fun searchRunsUpToThreeRequestsConcurrently() = runTest {
+    fun searchRunsUpToThreeRequestsConcurrently() = runBlocking {
         var activeRequests = 0
         var maxConcurrentRequests = 0
+        val requestCounterMutex = Mutex()
         val threeRequestsStarted = CompletableDeferred<Unit>()
         val client = HttpClient(
             MockEngine {
-                activeRequests++
-                maxConcurrentRequests = maxOf(maxConcurrentRequests, activeRequests)
-                if (maxConcurrentRequests == 3) {
-                    threeRequestsStarted.complete(Unit)
+                requestCounterMutex.withLock {
+                    activeRequests++
+                    maxConcurrentRequests = maxOf(maxConcurrentRequests, activeRequests)
+                    if (maxConcurrentRequests == 3) {
+                        threeRequestsStarted.complete(Unit)
+                    }
                 }
                 withTimeout(5_000.milliseconds) { threeRequestsStarted.await() }
-                activeRequests--
+                requestCounterMutex.withLock { activeRequests-- }
                 respond("[]")
             },
         )
         try {
             assertTrue(EaClubStatsRepository(client).searchClubs("External").getOrThrow().isEmpty())
-            assertEquals(3, maxConcurrentRequests)
+            assertEquals(3, requestCounterMutex.withLock { maxConcurrentRequests })
         } finally {
             client.close()
         }
@@ -453,23 +459,27 @@ class EaClubStatsRepositoryTest {
     }
 
     @Test
-    fun cancellingSearchStopsAllActiveAndQueuedRequests() = runTest {
+    fun cancellingSearchStopsAllActiveAndQueuedRequests() = runBlocking {
         var requests = 0
+        val requestCounterMutex = Mutex()
         val threeRequestsStarted = CompletableDeferred<Unit>()
         val client = HttpClient(
             MockEngine {
-                requests++
-                if (requests == 3) threeRequestsStarted.complete(Unit)
+                requestCounterMutex.withLock {
+                    requests++
+                    if (requests == 3) threeRequestsStarted.complete(Unit)
+                }
                 awaitCancellation()
             },
         )
+        val search = async { EaClubStatsRepository(client).searchClubs("External") }
         try {
-            val search = async { EaClubStatsRepository(client).searchClubs("External") }
             withTimeout(5_000.milliseconds) { threeRequestsStarted.await() }
             search.cancel()
             assertFailsWith<CancellationException> { search.await() }
-            assertEquals(3, requests)
+            assertEquals(3, requestCounterMutex.withLock { requests })
         } finally {
+            search.cancelAndJoin()
             client.close()
         }
     }

@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.teamcalendar
 
 import com.example.ofcapp.base.BaseViewState
+import com.example.ofcapp.domain.model.teamcalendar.CalendarExportData
 import kotlinx.datetime.LocalDate
 
 data class CreateEventDraft(
@@ -26,4 +27,6 @@ data class TeamCalendarScreenViewState(
     val isLoading: Boolean = true,
     val loadErrorMessage: String? = null,
     val errorMessage: String? = null,
+    val calendarExportRequest: CalendarExportData? = null,
+    val calendarExportError: CalendarExportFailure? = null,
 ) : BaseViewState

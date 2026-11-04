@@ -24,6 +24,8 @@ import com.example.ofcapp.domain.usecase.poll.ObservePollStateUseCase
 import com.example.ofcapp.domain.usecase.poll.ResetAllRatingsAsHostUseCase
 import com.example.ofcapp.domain.usecase.poll.StartPollAsHostUseCase
 import com.example.ofcapp.domain.usecase.poll.SubmitRatingsUseCase
+import com.example.ofcapp.presentation.poll.PollEvent
+import com.example.ofcapp.presentation.poll.PollViewModel
 import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

@@ -6,18 +6,21 @@ import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
-import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
-import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository
+import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.config.DomainClubDefinition
+import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerNamesUseCase
+import com.example.ofcapp.domain.usecase.clubstats.SearchClubsUseCase
+import com.example.ofcapp.domain.usecase.registerteam.RegisterTeamUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
 class RegisterTeamScreenViewModel(
-    private val clubStatsRepository: ClubStatsRepository,
-    private val teamRegistrationRepository: TeamRegistrationRepository,
+    private val searchClubsUseCase: SearchClubsUseCase,
+    private val loadClubPlayerNamesUseCase: LoadClubPlayerNamesUseCase,
+    private val registerTeamUseCase: RegisterTeamUseCase,
     private val playerRosterCache: PlayerRosterCache,
     initialState: RegisterTeamScreenViewState = RegisterTeamScreenViewState.empty(),
 ) : BaseViewModel<RegisterTeamScreenViewState, RegisterTeamScreenEvent>(initialState = initialState) {
@@ -76,7 +79,7 @@ class RegisterTeamScreenViewModel(
 
     private fun loadPlayersForSelectedTeam(club: com.example.ofcapp.config.ClubDefinition) {
         viewModelScope.launch {
-            clubStatsRepository.loadPlayerNames(club)
+            loadClubPlayerNamesUseCase(club)
                 .onSuccess { loadedPlayers ->
                     if (state.selectedClubKey != club.key) return@onSuccess
 
@@ -132,19 +135,14 @@ class RegisterTeamScreenViewModel(
         updateState { copy(isRegistering = true, registrationError = null) }
 
         viewModelScope.launch {
-            teamRegistrationRepository.registerTeam(
-                club = selectedClub,
+            registerTeamUseCase(
+                club = selectedClub.toDomainClubDefinition(),
                 players = state.players,
                 hostPlayers = state.selectedHostPlayers,
                 email = state.email,
             )
                 .onSuccess {
                     AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUCCEEDED)
-                    ActiveClub.setCurrent(selectedClub)
-                    PlayerDirectory.registerHostPlayersForClub(
-                        clubKey = selectedClub.key,
-                        players = state.selectedHostPlayers.toList(),
-                    )
                     updateState {
                         copy(
                             isRegistering = false,
@@ -190,11 +188,11 @@ class RegisterTeamScreenViewModel(
                 delay(TEAM_SEARCH_DEBOUNCE_MS.milliseconds)
                 updateState { copy(isTeamsLoading = true, searchError = null) }
 
-                clubStatsRepository.searchClubs(normalizedQuery)
+                searchClubsUseCase(normalizedQuery)
                     .onSuccess { foundClubs ->
                         if (state.teamSearchQuery.trim() != normalizedQuery) return@onSuccess
 
-                        val registeredClubs = ClubCatalog.registerEaSearchResults(foundClubs)
+                        val registeredClubs = ClubCatalog.registerEaSearchResults(foundClubs.map { it.toClubDefinition() })
                         val registeredKeys =
                             registeredClubs
                                 .filter { club -> ClubCatalog.isRegisteredClub(club) }
@@ -240,3 +238,17 @@ class RegisterTeamScreenViewModel(
         const val TEAM_SEARCH_DEBOUNCE_MS = 450
     }
 }
+
+private fun DomainClubDefinition.toClubDefinition() = ClubDefinition(
+    key = key,
+    eaClubId = eaClubId,
+    platform = platform,
+    displayName = displayName,
+)
+
+private fun ClubDefinition.toDomainClubDefinition() = DomainClubDefinition(
+    key = key,
+    eaClubId = eaClubId,
+    platform = platform,
+    displayName = displayName,
+)
