@@ -39,6 +39,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -108,6 +110,7 @@ import ofcapp.composeapp.generated.resources.club_search_stats_error
 import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.club_stats_best_division
 import ofcapp.composeapp.generated.resources.club_stats_current_division
+import ofcapp.composeapp.generated.resources.club_stats_stat_matches
 import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_stat_win_rate
 import ofcapp.composeapp.generated.resources.common_clear_text
@@ -201,63 +204,114 @@ internal fun ClubSearchScreenContent(
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
         )
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 320.dp),
+        PullToRefreshBox(
+            state = rememberPullToRefreshState(),
+            isRefreshing = state.isRefreshing,
+            onRefresh = { onEvent(ClubSearchEvent.Refresh) },
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(bottom = LocalFloatingBottomBarInset.current + 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            if (state.historyError != null) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    ClubStatsStateCard(
-                        title = stringResource(Res.string.club_search_history_error),
-                        description = stringResource(Res.string.club_search_history_error_desc),
-                        icon = Icons.Outlined.History,
-                        actionLabel = stringResource(Res.string.common_retry),
-                        onAction = { onEvent(ClubSearchEvent.LoadHistory) },
-                        details = state.historyError.message,
-                    )
-                    TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
-                        Text(stringResource(Res.string.club_search_recent_clear))
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 320.dp),
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = LocalFloatingBottomBarInset.current + 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (state.historyError != null) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        ClubStatsStateCard(
+                            title = stringResource(Res.string.club_search_history_error),
+                            description = stringResource(Res.string.club_search_history_error_desc),
+                            icon = Icons.Outlined.History,
+                            actionLabel = stringResource(Res.string.common_retry),
+                            onAction = { onEvent(ClubSearchEvent.LoadHistory) },
+                            details = state.historyError.message,
+                        )
+                        TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
+                            Text(stringResource(Res.string.club_search_recent_clear))
+                        }
                     }
                 }
-            }
-            if (state.favoritesError != null) {
-                item(span = { GridItemSpan(maxLineSpan) }) {
-                    ClubStatsStateCard(
-                        title = stringResource(Res.string.club_search_favorites_error),
-                        description = stringResource(Res.string.club_search_favorites_error_desc),
-                        icon = Icons.Outlined.FavoriteBorder,
-                        actionLabel = stringResource(Res.string.common_retry),
-                        onAction = { onEvent(ClubSearchEvent.LoadHistory) },
-                        details = state.favoritesError.message,
-                    )
-                }
-            }
-            if (state.query.trim().length < 3) {
-                if (state.favoriteClubs.isNotEmpty()) {
+                if (state.favoritesError != null) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(Icons.Default.Favorite, contentDescription = null, tint = Color(0xFFFF3B5C))
-                            Text(stringResource(Res.string.club_search_favorites_title), style = MaterialTheme.typography.titleMedium)
+                        ClubStatsStateCard(
+                            title = stringResource(Res.string.club_search_favorites_error),
+                            description = stringResource(Res.string.club_search_favorites_error_desc),
+                            icon = Icons.Outlined.FavoriteBorder,
+                            actionLabel = stringResource(Res.string.common_retry),
+                            onAction = { onEvent(ClubSearchEvent.LoadHistory) },
+                            details = state.favoritesError.message,
+                        )
+                    }
+                }
+                if (state.query.trim().length < 3) {
+                    if (state.favoriteClubs.isNotEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(Icons.Default.Favorite, contentDescription = null, tint = Color(0xFFFF3B5C))
+                                Text(stringResource(Res.string.club_search_favorites_title), style = MaterialTheme.typography.titleMedium)
+                            }
+                            if (!canAddFavorite) {
+                                Text(
+                                    stringResource(Res.string.club_search_favorites_limit),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
-                        if (!canAddFavorite) {
-                            Text(
-                                stringResource(Res.string.club_search_favorites_limit),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        items(state.favoriteClubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
+                            ClubSearchResultCard(
+                                club = club,
+                                modifier = Modifier.animateItem(),
+                                isFavorite = true,
+                                canAddFavorite = canAddFavorite,
+                                onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                                summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
+                                onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
+                            ) {
+                                focusManager.clearFocus()
+                                onClubSelected(club)
+                            }
+                        }
+                    }
+                    if (visibleRecentClubs.isNotEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            FlowRow(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                itemVerticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                                    Text(stringResource(Res.string.club_search_recent_title), style = MaterialTheme.typography.titleMedium)
+                                }
+                                TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
+                                    Text(stringResource(Res.string.club_search_recent_clear))
+                                }
+                            }
+                        }
+                    } else if (state.favoriteClubs.isEmpty() && state.historyError == null && state.favoritesError == null) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            ClubStatsStateCard(
+                                title = stringResource(Res.string.club_search_intro_title),
+                                description = stringResource(Res.string.club_search_intro_desc),
+                                icon = Icons.Default.Search,
+                                actionLabel = stringResource(Res.string.club_search_title),
+                                onAction = {
+                                    focusRequester.requestFocus()
+                                    keyboard?.show()
+                                },
                             )
                         }
                     }
-                    items(state.favoriteClubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
+                    items(visibleRecentClubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
                         ClubSearchResultCard(
                             club = club,
                             modifier = Modifier.animateItem(),
-                            isFavorite = true,
+                            isFavorite = false,
                             canAddFavorite = canAddFavorite,
                             onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
                             summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
@@ -267,99 +321,55 @@ internal fun ClubSearchScreenContent(
                             onClubSelected(club)
                         }
                     }
-                }
-                if (visibleRecentClubs.isNotEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            itemVerticalAlignment = Alignment.CenterVertically,
+                } else {
+                    if (state.isLoading) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            if (state.clubs.isEmpty()) {
+                                ClubListSkeleton(stringResource(Res.string.club_search_loading))
+                            } else {
+                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                    if (state.error != null) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            ClubStatsStateCard(
+                                title = stringResource(Res.string.club_search_error),
+                                description = stringResource(Res.string.club_search_error_desc),
+                                icon = Icons.Outlined.CloudOff,
+                                actionLabel = stringResource(Res.string.common_retry),
+                                onAction = { onEvent(ClubSearchEvent.Retry) },
+                                details = state.error.message,
+                            )
+                        }
+                    } else if (!state.isLoading && state.clubs.isEmpty()) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            ClubStatsStateCard(
+                                title = stringResource(Res.string.club_search_empty),
+                                description = stringResource(Res.string.club_search_empty_desc),
+                                icon = Icons.Outlined.SearchOff,
+                                actionLabel = stringResource(Res.string.club_search_new_query),
+                                onAction = {
+                                    onEvent(ClubSearchEvent.UpdateQuery(""))
+                                    focusRequester.requestFocus()
+                                    keyboard?.show()
+                                },
+                            )
+                        }
+                    }
+                    items(state.clubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
+                        ClubSearchResultCard(
+                            club = club,
+                            modifier = Modifier.animateItem(),
+                            isFavorite = (club.platform.lowercase() to club.eaClubId) in favoriteIds,
+                            canAddFavorite = canAddFavorite,
+                            onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                            summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
+                            onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
                         ) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                                Text(stringResource(Res.string.club_search_recent_title), style = MaterialTheme.typography.titleMedium)
-                            }
-                            TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
-                                Text(stringResource(Res.string.club_search_recent_clear))
-                            }
+                            focusManager.clearFocus()
+                            onClubSelected(club)
                         }
-                    }
-                } else if (state.favoriteClubs.isEmpty() && state.historyError == null && state.favoritesError == null) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        ClubStatsStateCard(
-                            title = stringResource(Res.string.club_search_intro_title),
-                            description = stringResource(Res.string.club_search_intro_desc),
-                            icon = Icons.Default.Search,
-                            actionLabel = stringResource(Res.string.club_search_title),
-                            onAction = {
-                                focusRequester.requestFocus()
-                                keyboard?.show()
-                            },
-                        )
-                    }
-                }
-                items(visibleRecentClubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
-                    ClubSearchResultCard(
-                        club = club,
-                        modifier = Modifier.animateItem(),
-                        isFavorite = false,
-                        canAddFavorite = canAddFavorite,
-                        onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
-                        summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
-                        onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
-                    ) {
-                        focusManager.clearFocus()
-                        onClubSelected(club)
-                    }
-                }
-            } else {
-                if (state.isLoading) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        if (state.clubs.isEmpty()) {
-                            ClubListSkeleton(stringResource(Res.string.club_search_loading))
-                        } else {
-                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                        }
-                    }
-                }
-                if (state.error != null) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        ClubStatsStateCard(
-                            title = stringResource(Res.string.club_search_error),
-                            description = stringResource(Res.string.club_search_error_desc),
-                            icon = Icons.Outlined.CloudOff,
-                            actionLabel = stringResource(Res.string.common_retry),
-                            onAction = { onEvent(ClubSearchEvent.Retry) },
-                            details = state.error.message,
-                        )
-                    }
-                } else if (!state.isLoading && state.clubs.isEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        ClubStatsStateCard(
-                            title = stringResource(Res.string.club_search_empty),
-                            description = stringResource(Res.string.club_search_empty_desc),
-                            icon = Icons.Outlined.SearchOff,
-                            actionLabel = stringResource(Res.string.club_search_new_query),
-                            onAction = {
-                                onEvent(ClubSearchEvent.UpdateQuery(""))
-                                focusRequester.requestFocus()
-                                keyboard?.show()
-                            },
-                        )
-                    }
-                }
-                items(state.clubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
-                    ClubSearchResultCard(
-                        club = club,
-                        modifier = Modifier.animateItem(),
-                        isFavorite = (club.platform.lowercase() to club.eaClubId) in favoriteIds,
-                        canAddFavorite = canAddFavorite,
-                        onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
-                        summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
-                        onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
-                    ) {
-                        focusManager.clearFocus()
-                        onClubSelected(club)
                     }
                 }
             }
@@ -418,16 +428,18 @@ private fun ClubSearchResultCard(
             }
             if (summary != null) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(start = 20.dp, end = 16.dp, bottom = 8.dp),
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    summary.currentDivision?.let { division ->
-                        ClubSearchDivision(
-                            stringResource(Res.string.club_stats_current_division),
-                            division,
-                            Modifier.weight(1f),
-                        )
+                    if (summary.currentDivision != summary.bestDivision) {
+                        summary.currentDivision?.let { division ->
+                            ClubSearchDivision(
+                                stringResource(Res.string.club_stats_current_division),
+                                division,
+                                Modifier.weight(1f),
+                            )
+                        }
                     }
                     summary.bestDivision?.let { division ->
                         ClubSearchDivision(
@@ -440,6 +452,11 @@ private fun ClubSearchResultCard(
                     HeaderMetric(
                         label = stringResource(Res.string.club_stats_stat_win_rate),
                         value = summary.winRatePercent?.let { "$it%" } ?: stringResource(Res.string.club_stats_stat_unavailable),
+                        modifier = Modifier.weight(1f),
+                    )
+                    HeaderMetric(
+                        label = stringResource(Res.string.club_stats_stat_matches),
+                        value = summary.totalMatches?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -537,6 +554,7 @@ private fun ClubSearchResultsPreview() {
                             currentDivision = ClubStatsPreviewData.stats.currentDivision,
                             bestDivision = ClubStatsPreviewData.stats.bestDivision,
                             winRatePercent = ClubStatsPreviewData.stats.winRatePercent(),
+                            totalMatches = ClubStatsPreviewData.stats.totalMatches,
                             lastActivity = ClubLastActivity.Minutes(35),
                         ),
                     ),
@@ -592,6 +610,7 @@ private fun ClubSearchResultCardPreview() {
                     currentDivision = ClubStatsPreviewData.stats.currentDivision,
                     bestDivision = ClubStatsPreviewData.stats.bestDivision,
                     winRatePercent = ClubStatsPreviewData.stats.winRatePercent(),
+                    totalMatches = ClubStatsPreviewData.stats.totalMatches,
                     lastActivity = ClubLastActivity.Hours(2),
                 ),
             ),

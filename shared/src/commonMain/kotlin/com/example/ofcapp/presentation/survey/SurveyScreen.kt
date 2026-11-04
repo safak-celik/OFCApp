@@ -160,7 +160,7 @@ private fun SurveyComponent(
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         CircularProgressIndicator()
                     }
@@ -194,10 +194,10 @@ private fun SurveyComponentPreview() {
             SurveyScreenViewState
                 .empty(
                     users =
-                        listOf(
-                            User(hostUser = true, name = "Alex", rating = 0),
-                            User(hostUser = false, name = "Sam", rating = 0),
-                        ),
+                    listOf(
+                        User(hostUser = true, name = "Alex", rating = 0),
+                        User(hostUser = false, name = "Sam", rating = 0),
+                    ),
                 ).copy(
                     currentRatings = mapOf("Alex" to 7, "Sam" to 9),
                     isVotingActive = true,

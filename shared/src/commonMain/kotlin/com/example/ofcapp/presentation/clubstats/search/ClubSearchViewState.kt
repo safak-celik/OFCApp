@@ -8,6 +8,7 @@ data class ClubSearchViewState(
     val query: String = "",
     val clubs: List<ClubDefinition> = emptyList(),
     val isLoading: Boolean = false,
+    val isRefreshing: Boolean = false,
     val error: Throwable? = null,
     val recentClubs: List<ClubDefinition> = emptyList(),
     val favoriteClubs: List<ClubDefinition> = emptyList(),
@@ -21,6 +22,7 @@ data class ClubSearchSummaryUi(
     val currentDivision: ClubDivision?,
     val bestDivision: ClubDivision?,
     val winRatePercent: Int?,
+    val totalMatches: Int? = null,
     val errors: List<String> = emptyList(),
     val lastActivity: ClubLastActivity? = null,
 )

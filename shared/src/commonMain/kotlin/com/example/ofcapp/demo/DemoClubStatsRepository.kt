@@ -66,7 +66,7 @@ class DemoClubStatsRepository(private val real: ClubStatsRepository) : ClubStats
     }
 
     override suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary> = if (DemoTeam.isClub(club.key)) {
-        Result.success(ClubSearchSummary(ClubDivision.DIVISION_1, ClubDivision.ELITE, 62))
+        Result.success(ClubSearchSummary(ClubDivision.DIVISION_1, ClubDivision.ELITE, 62, totalMatches = stats().totalMatches))
     } else if (DemoTeam.isSession) {
         Result.failure(IllegalStateException("Diese Mannschaft ist offline nicht verfügbar."))
     } else {

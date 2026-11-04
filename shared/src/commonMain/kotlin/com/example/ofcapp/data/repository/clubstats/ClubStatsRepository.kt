@@ -31,6 +31,7 @@ data class ClubSearchSummary(
     val winRatePercent: Int?,
     val errors: List<String> = emptyList(),
     val lastActivityAt: Instant? = null,
+    val totalMatches: Int? = null,
 )
 
 interface ClubStatsRepository {
@@ -192,6 +193,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
                 currentDivision = currentResult.getOrNull(),
                 bestDivision = bestResult.getOrNull(),
                 winRatePercent = overallResult.getOrNull()?.winRatePercent(),
+                totalMatches = overallResult.getOrNull()?.totalMatches,
                 lastActivityAt = matches
                     .asSequence()
                     .mapNotNull { it.getOrNull()?.mapNotNull(ClubMatchResult::playedAt)?.maxOrNull() }

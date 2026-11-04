@@ -101,7 +101,7 @@ private fun FeedbackScreenContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(MaterialTheme.colorScheme.background)
-                    .padding( vertical = spacing.spacingXS),
+                    .padding(vertical = spacing.spacingXS),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
             ) {

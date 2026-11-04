@@ -216,6 +216,56 @@ class ClubBrowsingViewModelTest {
     }
 
     @Test
+    fun refreshingReloadsSearchFavoritesAndVisibleSummaries() = runTest {
+        val settings = MapSettings()
+        val recentClubsRepository = RecentClubsRepository(settings)
+        recentClubsRepository.toggleFavorite(club)
+        var summaryVersion = 0
+        val repository =
+            FakeRepository().apply {
+                search = { Result.success(listOf(club)) }
+                summary = {
+                    summaryVersion++
+                    Result.success(
+                        ClubSearchSummary(
+                            ClubDivision.DIVISION_2,
+                            ClubDivision.ELITE,
+                            summaryVersion * 10,
+                            totalMatches = summaryVersion * 10,
+                        ),
+                    )
+                }
+            }
+        val viewModel = ClubSearchViewModel(repository, recentClubsRepository)
+        viewModel.onEvent(ClubSearchEvent.LoadHistory)
+        viewModel.onEvent(ClubSearchEvent.UpdateQuery("External"))
+        advanceUntilIdle()
+        viewModel.onEvent(ClubSearchEvent.LoadClubSummary(club))
+        advanceUntilIdle()
+        assertEquals(10, viewModel.state.summaries[club.platform to club.eaClubId]?.getOrNull()?.winRatePercent)
+
+        val additionalFavorite = club.copy(eaClubId = "901", displayName = "New favorite")
+        recentClubsRepository.toggleFavorite(additionalFavorite)
+        repository.search = {
+            withContext(NonCancellable) { delay(1_000.milliseconds) }
+            Result.success(listOf(club.copy(displayName = "Updated FC")))
+        }
+        viewModel.onEvent(ClubSearchEvent.Refresh)
+        runCurrent()
+        assertTrue(viewModel.state.isRefreshing)
+        advanceUntilIdle()
+
+        assertFalse(viewModel.state.isRefreshing)
+        assertEquals(listOf("External", "External"), repository.queries)
+        assertEquals("Updated FC", viewModel.state.clubs.single().displayName)
+        assertEquals(setOf(club, additionalFavorite), viewModel.state.favoriteClubs.toSet())
+        assertEquals(20, viewModel.state.summaries[club.platform to club.eaClubId]?.getOrNull()?.winRatePercent)
+        assertEquals(20, viewModel.state.summaries[club.platform to club.eaClubId]?.getOrNull()?.totalMatches)
+        assertEquals(2, repository.summaryRequests.count { it.eaClubId == club.eaClubId })
+        viewModel.cancelRequests()
+    }
+
+    @Test
     fun browsingDetailsKeepsSearchResultsAndNeverSwitchesTheActiveClub() = runTest {
         val originalClub = ActiveClub.current
         val repository = FakeRepository().apply { search = { Result.success(listOf(club)) } }

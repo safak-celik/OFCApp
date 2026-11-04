@@ -211,6 +211,7 @@ internal fun HeaderMetric(
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             BasicText(
                 text = value,
