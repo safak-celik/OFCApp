@@ -128,6 +128,8 @@ class ClubStatsParserTest {
                         put("mom", "1")
                         put("passesmade", "23")
                         put("passattempts", "26")
+                        put("tacklesmade", "2")
+                        put("tackleattempts", 3)
                     }
                 }
                 putJsonObject("200") {
@@ -135,6 +137,8 @@ class ClubStatsParserTest {
                         put("playername", "Rival")
                         put("rating", "7.1")
                         put("redcards", "1")
+                        put("tacklesmade", 0)
+                        put("tackleattempts", "4")
                     }
                 }
             }
@@ -150,10 +154,87 @@ class ClubStatsParserTest {
         assertEquals(3771, details.ourPlayers.first().secondsPlayed)
         assertTrue(details.ourPlayers.first().isManOfTheMatch)
         assertEquals(23, details.ourPlayers.first().passesMade)
+        assertEquals(2, details.ourPlayers.first().tacklesMade)
+        assertEquals(3, details.ourPlayers.first().tackleAttempts)
+        assertEquals(67, details.ourPlayers.first().tackleSuccessRate)
+        assertNull(details.ourPlayers.last().tackleSuccessRate)
         assertNull(details.ourPlayers.first().shots)
         assertEquals(3, details.ourPlayers.last().saves)
         assertEquals("Rival", details.opponentPlayers.single().name)
         assertEquals(1, details.opponentPlayers.single().redCards)
+        assertEquals(0, details.opponentPlayers.single().tackleSuccessRate)
+    }
+
+    @Test
+    fun readsMemberTackleRatesForIndividualAndAllPlayerStats() {
+        val json = """{"members":[
+            {"name":"Alex","gamesPlayed":"10","tackleSuccessRate":"67"},
+            {"name":"Sam","gamesPlayed":5,"tackleSuccessRate":0},
+            {"name":"Absent","gamesPlayed":0,"tackleSuccessRate":0},
+            {"name":"Missing","gamesPlayed":5},
+            {"name":"Invalid","gamesPlayed":5,"tackleSuccessRate":101}
+        ]}"""
+
+        assertEquals(listOf(67, 0, null, null, null), ClubStatsParser.parseAllPlayerStats(json).map { it.tackleSuccessRate })
+        assertEquals(67, ClubStatsParser.parsePlayerStats(json, "alex")?.tackleSuccessRate)
+        assertEquals(0, ClubStatsParser.parsePlayerStats(json, "Sam")?.tackleSuccessRate)
+        assertNull(ClubStatsParser.parsePlayerStats(json, "Absent")?.tackleSuccessRate)
+        assertNull(ClubStatsParser.parsePlayerStats(json, "Missing")?.tackleSuccessRate)
+    }
+
+    @Test
+    fun calculatesMemberTackleRateFromCountsWithoutMaskingInvalidAttempts() {
+        val json = """{"members":[
+            {"name":"Alex","gamesPlayed":5,"tacklesmade":"2","tackleattempts":"3"},
+            {"name":"Zero","gamesPlayed":5,"tacklesMade":0,"tackleAttempts":4},
+            {"name":"NoAttempts","gamesPlayed":5,"tacklesMade":0,"tackleAttempts":0,"tackleSuccessRate":0},
+            {"name":"Invalid","gamesPlayed":5,"tacklesMade":4,"tackleAttempts":3,"tackleSuccessRate":100},
+            {"name":"Malformed","gamesPlayed":5,"tacklesMade":2,"tackleAttempts":"invalid","tackleSuccessRate":50}
+        ]}"""
+
+        assertEquals(listOf(67, 0, null, null, null), ClubStatsParser.parseAllPlayerStats(json).map { it.tackleSuccessRate })
+        assertEquals(67, ClubStatsParser.parsePlayerStats(json, "Alex")?.tackleSuccessRate)
+        assertNull(ClubStatsParser.parsePlayerStats(json, "NoAttempts")?.tackleSuccessRate)
+    }
+
+    @Test
+    fun invalidMemberRatesAndHtmlFallbackLeaveTacklingUnavailable() {
+        listOf("null", "\"invalid\"", "-1", "101", "\"NaN\"").forEach { value ->
+            val json = """{"members":[{"name":"Alex","gamesPlayed":1,"tackleSuccessRate":$value}]}"""
+            assertNull(ClubStatsParser.parsePlayerStats(json, "Alex")?.tackleSuccessRate)
+            assertNull(ClubStatsParser.parseAllPlayerStats(json).single().tackleSuccessRate)
+        }
+        assertNull(
+            ClubStatsParser.parsePlayerStatsFromHtml(
+                "<tr><td>Alex</td><td>10</td><td>2</td><td>3</td><td>80</td></tr>",
+                "Alex",
+            )?.tackleSuccessRate,
+        )
+    }
+
+    @Test
+    fun invalidMatchTacklesDoNotBecomeZero() {
+        val rawMatch = buildJsonObject {
+            match().forEach { (key, value) -> put(key, value) }
+            putJsonObject("players") {
+                putJsonObject("100") {
+                    putJsonObject("invalid") {
+                        put("playername", "Invalid")
+                        put("tacklesmade", "invalid")
+                        put("tackleattempts", -1)
+                    }
+                    putJsonObject("zero") {
+                        put("playername", "Zero")
+                        put("tacklesmade", 0)
+                        put("tackleattempts", 0)
+                    }
+                }
+            }
+        }
+        val players = requireNotNull(parse(rawMatch).single().details).ourPlayers
+        assertTrue(players.all { it.tackleSuccessRate == null })
+        assertNull(players.first().tacklesMade)
+        assertNull(players.first().tackleAttempts)
     }
 
     @Test

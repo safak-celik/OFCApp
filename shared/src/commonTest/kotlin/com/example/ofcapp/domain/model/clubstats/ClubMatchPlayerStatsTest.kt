@@ -38,4 +38,25 @@ class ClubMatchPlayerStatsTest {
         redCards = null,
         isManOfTheMatch = false,
     )
+
+    @Test
+    fun tackleSuccessRateRoundsSuccessfulTacklesAsPercentage() {
+        assertEquals(67, player(null, null).copy(tacklesMade = 2, tackleAttempts = 3).tackleSuccessRate)
+        assertEquals(0, player(null, null).copy(tacklesMade = 0, tackleAttempts = 10).tackleSuccessRate)
+        assertEquals(100, player(null, null).copy(tacklesMade = 10, tackleAttempts = 10).tackleSuccessRate)
+    }
+
+    @Test
+    fun tackleSuccessRateIsUnavailableForMissingOrInvalidCounts() {
+        listOf(
+            null to 10,
+            5 to null,
+            0 to 0,
+            11 to 10,
+            -1 to 10,
+            0 to -1,
+        ).forEach { (completed, attempted) ->
+            assertNull(player(null, null).copy(tacklesMade = completed, tackleAttempts = attempted).tackleSuccessRate)
+        }
+    }
 }

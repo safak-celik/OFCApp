@@ -83,6 +83,40 @@ class RecentMatchStatsViewModelTest {
     }
 
     @Test
+    fun homeAndPlayerDetailsExposeTackleRatesWithoutReloadingOnFilterChanges() = runTest {
+        val clubs = FakeStatsRepository()
+        val home = homeViewModel("Alex", FakePollRepository(), clubs, FakeLoginRepository())
+        val detail = PlayerRatingsDetailViewModel(
+            "Sam",
+            LoadPlayerRatingsUseCase(FakePollRepository()),
+            LoadPlayerPotdTitlesCountUseCase(FakePotdRepository()),
+            LoadRecentPlayerMatchStatsUseCase(clubs),
+        )
+        advanceUntilIdle()
+        assertEquals(60, home.state.playerStats?.tackleSuccessRate)
+        val initialRequests = clubs.matchRequests
+
+        home.onEvent(HomeScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.TACKLE_SUCCESS_RATE))
+        detail.onEvent(PlayerRatingsDetailScreenEvent.SelectMatchStatMetric(RecentMatchStatMetric.TACKLE_SUCCESS_RATE))
+        assertEquals(listOf(60.0), home.state.recentMatchStats.values)
+        assertEquals(listOf(60.0), detail.state.recentMatchStats.values)
+        assertEquals(initialRequests, clubs.matchRequests)
+
+        home.onEvent(HomeScreenEvent.Refresh)
+        detail.onEvent(PlayerRatingsDetailScreenEvent.RefreshRatingsScreen)
+        advanceUntilIdle()
+        assertEquals(RecentMatchStatMetric.TACKLE_SUCCESS_RATE, home.state.recentMatchStats.selectedMetric)
+        assertEquals(RecentMatchStatMetric.TACKLE_SUCCESS_RATE, detail.state.recentMatchStats.selectedMetric)
+        assertEquals(listOf(60.0), home.state.recentMatchStats.values)
+        assertEquals(listOf(60.0), detail.state.recentMatchStats.values)
+
+        clubs.statsResult = Result.success(ClubPlayerStats("Alex", 1, 3, 1, 80))
+        home.onEvent(HomeScreenEvent.Refresh)
+        advanceUntilIdle()
+        assertEquals(null, home.state.playerStats?.tackleSuccessRate)
+    }
+
+    @Test
     fun homeRefreshReloadsAllSourcesAndKeepsContentWhilePreventingOverlappingLoads() = runTest {
         val clubs = FakeStatsRepository()
         val polls = FakePollRepository().apply {
@@ -270,7 +304,7 @@ private class FakeStatsRepository :
     var alexGoals = 3
     var historyGate: CompletableDeferred<Unit>? = null
     var statsRequests = 0
-    var statsResult = Result.success(ClubPlayerStats("Alex", 1, 3, 1, 80))
+    var statsResult = Result.success(ClubPlayerStats("Alex", 1, 3, 1, 80, tackleSuccessRate = 60))
 
     override suspend fun loadRecentMatches(playerName: String): RecentPlayerMatchStatsResult {
         val result = loadRecentResults(ClubDefinition("test", "1", "common-gen5", "Test"), ProClubMatchType.LEAGUE)
@@ -313,7 +347,7 @@ private class FakeStatsRepository :
         name: String,
         goals: Int,
         assists: Int,
-    ) = ClubMatchPlayerStats(name, null, null, goals.toDouble(), goals, assists, null, 8, 10, null, null, false)
+    ) = ClubMatchPlayerStats(name, null, null, goals.toDouble(), goals, assists, null, 8, 10, null, null, false, tacklesMade = 3, tackleAttempts = 5)
 
     override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> {
         statsRequests++

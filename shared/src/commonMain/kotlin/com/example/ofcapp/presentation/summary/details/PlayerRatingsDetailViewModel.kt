@@ -350,7 +350,7 @@ class PlayerRatingsDetailViewModel(
     ): PlayerTrendDirection? {
         if (playerEntries.size < 2) return null
 
-        val last5Average = playerEntries.take(5).map { it.rating }.average()
+        val last5Average = playerEntries.take(10).map { it.rating }.average()
 
         return when {
             last5Average > overallAverage + 0.1 -> PlayerTrendDirection.UP

@@ -21,6 +21,7 @@ data class LineupPlayerStatsDialogUi(
     val passSuccessRate: Int,
     val isLoading: Boolean,
     val errorMessage: String?,
+    val tackleSuccessRate: Int? = null,
 )
 
 data class ClubStatsViewState(

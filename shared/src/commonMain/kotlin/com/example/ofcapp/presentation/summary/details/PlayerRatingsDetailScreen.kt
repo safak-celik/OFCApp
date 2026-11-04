@@ -73,7 +73,7 @@ private fun PlayerRatingsDetailScreenContent(
     onEvent: (PlayerRatingsDetailScreenEvent) -> Unit,
 ) {
     val allEntries = remember(state.monthGroups) { state.monthGroups.flatMap { it.entries } }
-    val recentMatches = remember(allEntries) { allEntries.distinctBy { it.pollId }.take(5) }
+    val recentMatches = remember(allEntries) { allEntries.distinctBy { it.pollId }.take(10) }
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
 
     Box(modifier = Modifier.fillMaxSize()) {

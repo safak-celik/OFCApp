@@ -63,6 +63,7 @@ class HomeViewModel(
                             goals = it.goals,
                             assists = it.assists,
                             passSuccessRate = it.passSuccessRate,
+                            tackleSuccessRate = it.tackleSuccessRate,
                         )
                     } ?: playerStats,
                     chartEntries = result.ratingGroups?.map { it.toUi() } ?: chartEntries,

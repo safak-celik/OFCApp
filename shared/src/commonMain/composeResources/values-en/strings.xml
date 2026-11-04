@@ -301,9 +301,11 @@
     <string name="player_detail_goals">Goals</string>
     <string name="recent_match_stats_chart_title">Current form</string>
     <string name="recent_match_stats_not_played">No data is available for the last 5 matches.</string>
+    <string name="recent_match_stats_tackles_unavailable">Tackle success rate requires at least two matches with valid tackle data and at least one tackle attempt per match.</string>
     <string name="recent_match_stats_insufficient_data_title">No form chart yet</string>
     <string name="player_detail_assists">Assists</string>
     <string name="player_detail_pass_success_rate">Pass rate</string>
+    <string name="player_detail_tackle_success_rate">Tackle success rate</string>
     <string name="player_detail_ea_rating">Rating</string>
     <string name="player_ratings_overview">Overview</string>
     <string name="player_ratings_matches">Matches</string>

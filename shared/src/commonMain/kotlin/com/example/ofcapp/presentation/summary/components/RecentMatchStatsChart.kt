@@ -23,9 +23,11 @@ import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_ea_rating
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
+import ofcapp.composeapp.generated.resources.player_detail_tackle_success_rate
 import ofcapp.composeapp.generated.resources.recent_match_stats_chart_title
 import ofcapp.composeapp.generated.resources.recent_match_stats_insufficient_data_title
 import ofcapp.composeapp.generated.resources.recent_match_stats_not_played
+import ofcapp.composeapp.generated.resources.recent_match_stats_tackles_unavailable
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -53,6 +55,7 @@ fun RecentMatchStatsChart(
                         RecentMatchStatMetric.GOALS -> Res.string.player_detail_goals
                         RecentMatchStatMetric.ASSISTS -> Res.string.player_detail_assists
                         RecentMatchStatMetric.PASS_SUCCESS_RATE -> Res.string.player_detail_pass_success_rate
+                        RecentMatchStatMetric.TACKLE_SUCCESS_RATE -> Res.string.player_detail_tackle_success_rate
                     },
                 )
             },
@@ -80,7 +83,13 @@ fun RecentMatchStatsChart(
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 AppStateHeader(
                     title = stringResource(Res.string.recent_match_stats_insufficient_data_title),
-                    description = stringResource(Res.string.recent_match_stats_not_played),
+                    description = stringResource(
+                        if (state.selectedMetric == RecentMatchStatMetric.TACKLE_SUCCESS_RATE) {
+                            Res.string.recent_match_stats_tackles_unavailable
+                        } else {
+                            Res.string.recent_match_stats_not_played
+                        },
+                    ),
                     icon = Icons.Outlined.Info,
                     modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
                     compact = true,
@@ -111,14 +120,15 @@ private fun RecentMatchStatsChartPreview() = AppPreview {
         state = RecentMatchStatsChartState.fromResult(
             RecentPlayerMatchStatsResult(
                 listOf(
-                    RecentPlayerMatchStats(null, 4, 2, 92),
-                    RecentPlayerMatchStats(null, 0, 0, 78),
+                    RecentPlayerMatchStats(null, 4, 2, 92, tackleSuccessRate = 75),
+                    RecentPlayerMatchStats(null, 0, 0, 78, tackleSuccessRate = 0),
                     RecentPlayerMatchStats(null, 1, null, 81),
-                    RecentPlayerMatchStats(null, 2, 1, 88),
-                    RecentPlayerMatchStats(null, 0, 0, 75),
+                    RecentPlayerMatchStats(null, 2, 1, 88, tackleSuccessRate = 60),
+                    RecentPlayerMatchStats(null, 0, 0, 75, tackleSuccessRate = 100),
                 ),
                 emptyList(),
             ),
+            metric = RecentMatchStatMetric.TACKLE_SUCCESS_RATE,
         ),
         onMetricSelected = {},
     )

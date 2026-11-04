@@ -400,14 +400,16 @@ class ClubBrowsingViewModelTest {
     fun sharedTopPerformersAreRankedAndFilteredForEachMetric() {
         val stats = statsFor(club).copy(
             playerStats = listOf(
-                ClubPlayerStats("Zed", 10, 2, 5, 90),
-                ClubPlayerStats("Amy", 10, 2, 0, 80),
+                ClubPlayerStats("Zed", 10, 2, 5, 90, tackleSuccessRate = 0),
+                ClubPlayerStats("Amy", 10, 2, 0, 80, tackleSuccessRate = 67),
                 ClubPlayerStats("Ben", 10, 0, 6, 0),
             ),
         )
         assertEquals(listOf("Amy", "Zed"), buildTopPerformerItems(stats, ClubTopPerformerFilter.SCORER).map { it.playerName })
         assertEquals(listOf("Ben", "Zed"), buildTopPerformerItems(stats, ClubTopPerformerFilter.ASSIST).map { it.playerName })
         assertEquals(listOf(90, 80), buildTopPerformerItems(stats, ClubTopPerformerFilter.PASS).map { it.value })
+        assertEquals(listOf("Amy", "Zed"), buildTopPerformerItems(stats, ClubTopPerformerFilter.TACKLE).map { it.playerName })
+        assertEquals(listOf(67, 0), buildTopPerformerItems(stats, ClubTopPerformerFilter.TACKLE).map { it.value })
     }
 
     @Test
@@ -425,8 +427,8 @@ class ClubBrowsingViewModelTest {
                     requestedClubs += club to playerName
                     return RecentPlayerMatchStatsResult(
                         matches = listOf(
-                            RecentPlayerMatchStats(null, 2, 1, 90, 2.0),
-                            RecentPlayerMatchStats(null, 1, 3, 80, 1.0),
+                            RecentPlayerMatchStats(null, 2, 1, 90, 2.0, tackleSuccessRate = 67),
+                            RecentPlayerMatchStats(null, 1, 3, 80, 1.0, tackleSuccessRate = 0),
                         ),
                         errors = emptyList(),
                     )
@@ -447,6 +449,9 @@ class ClubBrowsingViewModelTest {
         viewModel.onEvent(ClubDetailsEvent.SelectTopPerformerMatchStatMetric(RecentMatchStatMetric.ASSISTS))
         assertEquals(RecentMatchStatMetric.ASSISTS, viewModel.state.selectedTopPerformerMatchStats?.chartState?.selectedMetric)
         assertEquals(listOf(3.0, 1.0), viewModel.state.selectedTopPerformerMatchStats?.chartState?.values)
+        viewModel.onEvent(ClubDetailsEvent.SelectTopPerformerMatchStatMetric(RecentMatchStatMetric.TACKLE_SUCCESS_RATE))
+        assertEquals(listOf(0.0, 67.0), viewModel.state.selectedTopPerformerMatchStats?.chartState?.values)
+        assertEquals(listOf(club to "Amy"), requestedClubs)
 
         viewModel.onEvent(ClubDetailsEvent.CloseTopPerformerMatchStats)
         assertNull(viewModel.state.selectedTopPerformerMatchStats)

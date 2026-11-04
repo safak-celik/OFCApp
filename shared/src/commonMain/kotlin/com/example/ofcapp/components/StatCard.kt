@@ -43,6 +43,9 @@ import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
+import org.jetbrains.compose.resources.stringResource
 
 private val CardHorizontalPadding = 24.dp
 private val CardIconSize = 24.dp
@@ -63,27 +66,28 @@ fun statsCardWidth(titles: List<String>): Dp {
 @Composable
 fun StatsCard(
     title: String,
-    currentValue: Int,
+    currentValue: Int?,
     maxValue: Int? = null,
     percentage: Boolean = false,
     modifier: Modifier = Modifier,
     icon: @Composable (() -> Unit)? = null,
 ) {
     val stepSize = 100
+    val numericValue = currentValue ?: 0
 
     // --- BERECHNUNG VON MIN UND MAX ---
     val actualMinValue = when {
         percentage -> 0
         maxValue != null -> 0 // Festes Max -> Start bei 0
-        currentValue <= 0 -> 0
-        else -> ((currentValue - 1) / stepSize) * stepSize
+        numericValue <= 0 -> 0
+        else -> ((numericValue - 1) / stepSize) * stepSize
     }
 
     val actualMaxValue = when {
         percentage -> 100
         maxValue != null -> maxValue
-        currentValue <= 0 -> stepSize
-        else -> ((currentValue - 1) / stepSize + 1) * stepSize
+        numericValue <= 0 -> stepSize
+        else -> ((numericValue - 1) / stepSize + 1) * stepSize
     }
 
     val isPreview = LocalInspectionMode.current
@@ -92,7 +96,7 @@ fun StatsCard(
     // --- BERECHNUNG DES FORTSCHRITTS IM AKTUELLEN INTERVALL ---
     val range = (actualMaxValue - actualMinValue).toFloat()
     val progress = if (range > 0) {
-        ((currentValue - actualMinValue).toFloat() / range).coerceIn(0f, 1f)
+        ((numericValue - actualMinValue).toFloat() / range).coerceIn(0f, 1f)
     } else {
         0f
     }
@@ -181,7 +185,11 @@ fun StatsCard(
 
                 // --- CURRENT VALUE IN DER MITTE ---
                 Text(
-                    text = if (percentage) "$currentValue %" else "$currentValue",
+                    text = when {
+                        currentValue == null -> stringResource(Res.string.club_stats_stat_unavailable)
+                        percentage -> "$currentValue %"
+                        else -> "$currentValue"
+                    },
                     modifier = Modifier.align(Alignment.Center),
                     style = AppTextStyles.headlineSmallBold(),
                 )

@@ -8,6 +8,7 @@ enum class RecentMatchStatMetric {
     GOALS,
     ASSISTS,
     PASS_SUCCESS_RATE,
+    TACKLE_SUCCESS_RATE,
 }
 
 data class RecentMatchStatsChartState(
@@ -24,7 +25,7 @@ data class RecentMatchStatsChartState(
 
     val axisTickValues: List<Double>
         get() = when (selectedMetric) {
-            RecentMatchStatMetric.PASS_SUCCESS_RATE -> (100 downTo 0 step 20).map { it.toDouble() }
+            RecentMatchStatMetric.PASS_SUCCESS_RATE, RecentMatchStatMetric.TACKLE_SUCCESS_RATE -> (100 downTo 0 step 20).map { it.toDouble() }
             RecentMatchStatMetric.EA_RATING -> (10 downTo 0 step 2).map { it.toDouble() }
             RecentMatchStatMetric.GOALS, RecentMatchStatMetric.ASSISTS -> (axisMaximum.toInt() downTo 0).map { it.toDouble() }
         }
@@ -44,13 +45,14 @@ data class RecentMatchStatsChartState(
                     RecentMatchStatMetric.GOALS -> match.goals
                     RecentMatchStatMetric.ASSISTS -> match.assists
                     RecentMatchStatMetric.PASS_SUCCESS_RATE -> match.passSuccessRate
+                    RecentMatchStatMetric.TACKLE_SUCCESS_RATE -> match.tackleSuccessRate
                     RecentMatchStatMetric.EA_RATING -> match.eaRating
                 }?.toDouble()
             }
-            val isPassRate = metric == RecentMatchStatMetric.PASS_SUCCESS_RATE
+            val isPercentage = metric == RecentMatchStatMetric.PASS_SUCCESS_RATE || metric == RecentMatchStatMetric.TACKLE_SUCCESS_RATE
             val isEaRating = metric == RecentMatchStatMetric.EA_RATING
             val maximum = when {
-                isPassRate -> 100.0
+                isPercentage -> 100.0
                 isEaRating -> 10.0
                 else -> values.maxOrNull() ?: 0.0
             }
@@ -58,10 +60,10 @@ data class RecentMatchStatsChartState(
                 matches = result.matches,
                 selectedMetric = metric,
                 values = values,
-                axisMinimum = if (isPassRate || isEaRating) 0.0 else -0.1,
-                axisMaximum = if (isPassRate || isEaRating) maximum else maximum + 0.1,
+                axisMinimum = if (isPercentage || isEaRating) 0.0 else -0.1,
+                axisMaximum = if (isPercentage || isEaRating) maximum else maximum + 0.1,
                 axisLabels = when {
-                    isPassRate -> listOf("100%", "80%", "60%", "40%", "20%", "0%")
+                    isPercentage -> listOf("100%", "80%", "60%", "40%", "20%", "0%")
                     isEaRating -> (10 downTo 0 step 2).map { it.toString() }
                     else -> (maximum.toInt() downTo 0).map { it.toString() }
                 },

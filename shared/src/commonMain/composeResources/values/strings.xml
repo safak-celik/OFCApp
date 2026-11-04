@@ -311,9 +311,11 @@
     <string name="player_detail_goals">Tore</string>
     <string name="recent_match_stats_chart_title">Aktuelle Form</string>
     <string name="recent_match_stats_not_played">Für die letzten 5 Spiele sind keine Daten verfügbar.</string>
+    <string name="recent_match_stats_tackles_unavailable">Für die Tacklingquote werden mindestens zwei Spiele mit gültigen Tacklingdaten und mindestens einem Tacklingversuch pro Spiel benötigt.</string>
     <string name="recent_match_stats_insufficient_data_title">Noch keine Formkurve</string>
     <string name="player_detail_assists">Assists</string>
     <string name="player_detail_pass_success_rate">Passquote</string>
+    <string name="player_detail_tackle_success_rate">Tacklingquote</string>
     <string name="player_detail_ea_rating">Rating</string>
     <string name="player_ratings_overview">Übersicht</string>
     <string name="player_ratings_matches">Matches</string>

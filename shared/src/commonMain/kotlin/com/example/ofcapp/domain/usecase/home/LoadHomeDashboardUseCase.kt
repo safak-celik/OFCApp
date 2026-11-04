@@ -63,7 +63,7 @@ private fun List<PlayerRatingEntry>.toRatingGroups(): List<HomeRatingGroup> {
     return groupBy { entry -> entry.pollId.ifBlank { "fallback-${entry.createdAtMs}" } }
         .values
         .sortedByDescending { pollEntries -> pollEntries.maxOfOrNull { it.createdAtMs } ?: Long.MIN_VALUE }
-        .take(5)
+        .take(10)
         .map { pollEntries ->
             val sortedEntries = pollEntries.sortedByDescending { it.rating }
             val ratings = sortedEntries.map { entry ->

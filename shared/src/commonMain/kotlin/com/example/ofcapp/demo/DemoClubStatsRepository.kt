@@ -15,7 +15,7 @@ import kotlin.time.Duration.Companion.days
 
 class DemoClubStatsRepository(private val real: ClubStatsRepository) : ClubStatsRepository {
     private val playerStats = DemoTeam.players.mapIndexed { index, player ->
-        ClubPlayerStats(player, 50 - index * 2, 22 - index * 3, 5 + index * 2, 89 - index)
+        ClubPlayerStats(player, 50 - index * 2, 22 - index * 3, 5 + index * 2, 89 - index, tackleSuccessRate = 55 + index * 5)
     }
 
     private fun results(): List<ClubMatchResult> {

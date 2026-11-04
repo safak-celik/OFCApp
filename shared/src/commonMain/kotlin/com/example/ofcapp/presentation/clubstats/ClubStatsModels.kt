@@ -14,6 +14,7 @@ enum class ClubTopPerformerFilter {
     SCORER,
     ASSIST,
     PASS,
+    TACKLE,
 }
 
 data class TopPerformerCardUiModel(val playerName: String, val value: Int)
@@ -22,18 +23,21 @@ internal fun buildTopPerformerItems(
     stats: ClubStats?,
     filter: ClubTopPerformerFilter,
 ): List<TopPerformerCardUiModel> = stats?.playerStats.orEmpty()
+    .mapNotNull { player ->
+        player.topPerformerValue(filter)?.let { TopPerformerCardUiModel(player.playerName, it) }
+    }
     .sortedWith(
-        compareByDescending<ClubPlayerStats> { it.topPerformerValue(filter) }
+        compareByDescending<TopPerformerCardUiModel> { it.value }
             .thenBy { it.playerName.lowercase() },
     )
-    .filter { it.topPerformerValue(filter) > 0 }
+    .filter { it.value > 0 || filter == ClubTopPerformerFilter.TACKLE }
     .take(10)
-    .map { TopPerformerCardUiModel(it.playerName, it.topPerformerValue(filter)) }
 
-private fun ClubPlayerStats.topPerformerValue(filter: ClubTopPerformerFilter): Int = when (filter) {
+private fun ClubPlayerStats.topPerformerValue(filter: ClubTopPerformerFilter): Int? = when (filter) {
     ClubTopPerformerFilter.SCORER -> goals
     ClubTopPerformerFilter.ASSIST -> assists
     ClubTopPerformerFilter.PASS -> passSuccessRate
+    ClubTopPerformerFilter.TACKLE -> tackleSuccessRate
 }
 
 data class ClubPlayerCategorySectionUi(val category: ClubPlayerCategory, val players: List<String>)

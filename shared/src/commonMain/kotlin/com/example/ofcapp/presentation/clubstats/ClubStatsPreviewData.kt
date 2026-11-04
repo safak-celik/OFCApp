@@ -26,9 +26,9 @@ internal object ClubStatsPreviewData {
         bestDivision = ClubDivision.ELITE,
         players = listOf("Alex", "Sam", "Jordan"),
         playerStats = listOf(
-            ClubPlayerStats("Alex", 24, 18, 8, 87),
-            ClubPlayerStats("Sam", 22, 12, 14, 91),
-            ClubPlayerStats("Jordan", 20, 8, 10, 84),
+            ClubPlayerStats("Alex", 24, 18, 8, 87, tackleSuccessRate = 67),
+            ClubPlayerStats("Sam", 22, 12, 14, 91, tackleSuccessRate = 75),
+            ClubPlayerStats("Jordan", 20, 8, 10, 84, tackleSuccessRate = 0),
         ),
         recentResults = listOf(
             ClubMatchResult("preview-1", "200", "Riverside FC", 3, 1, Instant.parse("2026-10-23T18:30:00Z")),

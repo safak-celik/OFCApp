@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -100,6 +101,7 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.button_close
 import ofcapp.composeapp.generated.resources.club_stats_filter_assists
 import ofcapp.composeapp.generated.resources.club_stats_players_unavailable
+import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_top_performers
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
@@ -120,6 +122,7 @@ import ofcapp.composeapp.generated.resources.lineup_save_formation
 import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
+import ofcapp.composeapp.generated.resources.player_detail_tackle_success_rate
 import ofcapp.composeapp.generated.resources.player_ratings_no_data
 import org.jetbrains.compose.resources.stringResource
 
@@ -537,9 +540,11 @@ private fun LineupPlayerStatsDialog(
                         PlayerRatingSummary(state)
                     }
                 }
-                Row(
+                FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+                    maxItemsInEachRow = 2,
                 ) {
                     PlayerDialogStat(
                         label = stringResource(Res.string.player_detail_goals),
@@ -554,6 +559,12 @@ private fun LineupPlayerStatsDialog(
                     PlayerDialogStat(
                         label = stringResource(Res.string.player_detail_pass_success_rate),
                         value = "${state.passSuccessRate}%",
+                        modifier = Modifier.weight(1f),
+                    )
+                    PlayerDialogStat(
+                        label = stringResource(Res.string.player_detail_tackle_success_rate),
+                        value = state.tackleSuccessRate?.let { "$it%" }
+                            ?: stringResource(Res.string.club_stats_stat_unavailable),
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -736,6 +747,7 @@ private fun TopPerformerSection(
                         ClubTopPerformerFilter.SCORER -> Res.string.player_detail_goals
                         ClubTopPerformerFilter.ASSIST -> Res.string.club_stats_filter_assists
                         ClubTopPerformerFilter.PASS -> Res.string.player_detail_pass_success_rate
+                        ClubTopPerformerFilter.TACKLE -> Res.string.player_detail_tackle_success_rate
                     },
                 )
             },
@@ -753,6 +765,7 @@ private fun TopPerformerSection(
 
     val cardTitles = remember(cards) { cards.mapIndexed { index, item -> "${index + 1}. ${item.playerName}" } }
     val cardModifier = Modifier.width(statsCardWidth(cardTitles))
+    val isPercentage = selectedFilter == ClubTopPerformerFilter.PASS || selectedFilter == ClubTopPerformerFilter.TACKLE
     LazyRow(
         state = lazyListState,
         modifier = Modifier.fillMaxWidth(),
@@ -770,7 +783,7 @@ private fun TopPerformerSection(
                             )
                         }
 
-                        ClubTopPerformerFilter.PASS -> {
+                        ClubTopPerformerFilter.PASS, ClubTopPerformerFilter.TACKLE -> {
                             Icon(
                                 imageVector = Icons.Default.GpsFixed,
                                 contentDescription = null,
@@ -793,9 +806,9 @@ private fun TopPerformerSection(
                 modifier = onPlayerClick?.let { click ->
                     cardModifier.clickable { click(item.playerName) }
                 } ?: cardModifier,
-                percentage = selectedFilter == ClubTopPerformerFilter.PASS,
+                percentage = isPercentage,
                 currentValue = item.value,
-                maxValue = if (selectedFilter == ClubTopPerformerFilter.PASS) 100 else cards[0].value,
+                maxValue = if (isPercentage) 100 else cards[0].value,
             )
         }
     }
@@ -883,6 +896,7 @@ private val previewPlayerStats = LineupPlayerStatsDialogUi(
     goals = 18,
     assists = 8,
     passSuccessRate = 87,
+    tackleSuccessRate = 67,
     isLoading = false,
     errorMessage = null,
 )

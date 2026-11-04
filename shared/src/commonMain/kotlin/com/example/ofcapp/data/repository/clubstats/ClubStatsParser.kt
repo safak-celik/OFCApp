@@ -9,6 +9,7 @@ import com.example.ofcapp.domain.model.clubstats.ClubMatchTeamStats
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.domain.model.clubstats.calculateTackleSuccessRate
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -164,6 +165,7 @@ internal object ClubStatsParser {
             goals = goals,
             assists = assists,
             passSuccessRate = passSuccessRate,
+            tackleSuccessRate = extractTackleSuccessRate(playerNode),
         )
     }
 
@@ -426,6 +428,8 @@ internal object ClubStatsParser {
             saves = player.matchInt("saves"),
             redCards = player.matchInt("redcards"),
             isManOfTheMatch = player.matchInt("mom") == 1,
+            tacklesMade = player.matchInt("tacklesmade"),
+            tackleAttempts = player.matchInt("tackleattempts"),
         )
     }.sortedWith(compareByDescending<ClubMatchPlayerStats> { it.rating }.thenBy { it.name.lowercase() })
 
@@ -556,6 +560,7 @@ internal object ClubStatsParser {
                             goals = goals,
                             assists = assists,
                             passSuccessRate = passSuccessRate,
+                            tackleSuccessRate = extractTackleSuccessRate(element),
                         )
 
                     val currentEntry = collector[normalizedName]
@@ -666,6 +671,24 @@ internal object ClubStatsParser {
     private val MEMBER_PASS_SUCCESS_RATE_KEYS = setOf("passsuccessrate", "passsuccess", "passrate", "passaccuracy")
     private val MEMBER_PASS_COMPLETED_KEYS = setOf("passesmade", "passescompleted", "successfulpasses", "passescomplete")
     private val MEMBER_PASS_ATTEMPT_KEYS = setOf("passesattempted", "passtotal", "totalpasses", "passattempts")
+    private val MEMBER_TACKLE_SUCCESS_RATE_KEYS = setOf("tacklesuccessrate")
+    private val MEMBER_TACKLE_COMPLETED_KEYS = setOf("tacklesmade")
+    private val MEMBER_TACKLE_ATTEMPT_KEYS = setOf("tackleattempts")
+
+    private fun extractTackleSuccessRate(playerNode: JsonElement): Int? {
+        if (findInt(playerNode, MEMBER_MATCH_KEYS) == 0) return null
+        val attemptsValue = findStringValue(playerNode, MEMBER_TACKLE_ATTEMPT_KEYS)
+        if (attemptsValue != null) {
+            return calculateTackleSuccessRate(
+                findInt(playerNode, MEMBER_TACKLE_COMPLETED_KEYS),
+                attemptsValue.toIntOrNull(),
+            )
+        }
+        return findStringValue(playerNode, MEMBER_TACKLE_SUCCESS_RATE_KEYS)
+            ?.toDoubleOrNull()
+            ?.takeIf { it.isFinite() && it in 0.0..100.0 }
+            ?.roundToInt()
+    }
 
     private val GOALKEEPER_CODES = setOf("GK", "GK1", "TW")
     private val DEFENDER_CODES = setOf("CB", "LCB", "RCB", "LB", "RB", "LWB", "RWB", "SW", "DEF")

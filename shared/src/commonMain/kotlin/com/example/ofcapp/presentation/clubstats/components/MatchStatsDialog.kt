@@ -81,6 +81,7 @@ import ofcapp.composeapp.generated.resources.club_match_team_comparison
 import ofcapp.composeapp.generated.resources.club_stats_match_time_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
+import ofcapp.composeapp.generated.resources.player_detail_tackle_success_rate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -308,17 +309,13 @@ private fun PlayerSection(
 @Composable
 private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
     var expanded by remember(player) { mutableStateOf(false) }
-    val hasMore = listOf(
-        player.shots,
-        player.passSuccessRate,
-    ).any { it != null }
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.large,
     ) {
         Column(
-            modifier = Modifier.clickable(enabled = hasMore) { expanded = !expanded }.padding(14.dp),
+            modifier = Modifier.clickable { expanded = !expanded }.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Row(
@@ -368,13 +365,11 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
                         )
                     }
                 }
-                if (hasMore) {
-                    Icon(
-                        if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                Icon(
+                    if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if ((player.goals ?: 0) > 0 || (player.assists ?: 0) > 0 || (player.redCards ?: 0) > 0 || player.isManOfTheMatch) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -415,6 +410,13 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
                             Modifier.weight(1f),
                         )
                     }
+                    DetailMetric(
+                        Icons.Default.CheckCircle,
+                        stringResource(Res.string.player_detail_tackle_success_rate),
+                        player.tackleSuccessRate?.let { "$it%" }
+                            ?: stringResource(Res.string.club_stats_stat_unavailable),
+                        Modifier.weight(1f),
+                    )
                 }
             }
         }

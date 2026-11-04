@@ -67,7 +67,11 @@ Their source is EA's [Clubs website](https://www.ea.com/games/ea-sports-fc/clubs
 `https://media.contentapi.ea.com/content/dam/eacom/fc/pro-clubs/divisioncrest{1..6}.png`.
 The placeholder comes from the same directory as `default-division.png`.
 The original artwork belongs to Electronic Arts and is not recolored by the app's themes.
-Match types and top-performer metrics use always-visible, themed filter chips that wrap on narrow screens.
+Match types and top-performer metrics use horizontally scrollable, themed filter chips.
+`FilterButton` animates the selected chip to the viewport center on initial display, selection
+changes and window-size changes, limited by the natural scroll boundaries. No extra edge
+padding is added: the first chip stays at the start and the last at the end of a scrollable
+row. Rows that already fit stay left-aligned; manual scrolling remains available.
 Existing data stays visible during refresh; failed requests are reported in a snackbar.
 Initial statistics/search loads use subtly pulsing skeleton cards. Empty searches and request failures
 show themed status cards with explanatory text and a direct search/retry action.
@@ -76,15 +80,15 @@ Missing names or timestamps are explicitly marked as unavailable; scores remain 
 Tapping a result still opens the opposing club; a separate "Match statistics" action opens
 the players and, when both teams have comparable data, shots and completed passes from the
 already-loaded EA match response. Individual player rows expand to show available match
-metrics. EA fields that are absent are not displayed as zero; matches without these details
+metrics, including tackle success rate. EA fields that are absent are not displayed as zero; matches without these details
 show an unavailable action instead of an empty statistics view.
 
 Home and the bottom of player Summary details show up to ten personal appearances loaded directly
 from EA across league, playoffs and friendlies, rather than the team's latest games. The app scans
 up to 50 team games per match type before selecting a player's latest ten appearances. Goals,
-assists and pass-rate filters reuse `PollAverageLineChart` without reloading data. Count charts
+assists, EA rating, pass-rate and tackle-rate filters reuse `PollAverageLineChart` without reloading data. Count charts
 range from -0.1 to the observed maximum + 0.1, including -0.1..0.1 for all-zero data. Neither
-padded bound has a label or grid line; pass rate stays at 0-100%. Numeric tick positions keep the
+padded bound has a label or grid line; pass and tackle rates stay at 0-100%, while EA rating uses 0-10. Numeric tick positions keep the
 zero label and integer grid lines aligned with the data. X-axis labels are hidden and each
 statistics chart emphasizes its zero line with a 3 dp stroke (other grid lines remain 1 dp).
 The area fill stops at zero, leaving the space below the zero line untinted. Each
@@ -93,6 +97,13 @@ the remaining points connected. The graph requires at least two available values
 metric. With zero or one value, an info card with an icon, heading and message says the player
 did not participate in the last five matches instead. The heading, metric filters and any load errors remain visible, so another
 metric can still be selected.
+
+Tackle success rate also appears in Home player totals, lineup player details and the own/searched
+club top-performer filters. Match rates use `tacklesmade / tackleattempts * 100`, rounded to the
+nearest integer. Player totals use EA's `members/stats` field `tackleSuccessRate`, or calculate
+the rate from counts when attempts are supplied. Missing/invalid data, unplayed totals and
+zero attempts show a dash instead of a fabricated 0%; a valid 0% remains visible. The tackle
+chart omits unavailable values and explains when fewer than two valid rates are available.
 
 Pull down on Home to reload player totals, rating history, EA personal match history and session/host
 information. Existing data and the selected match-stat filter stay visible during refresh; repeated

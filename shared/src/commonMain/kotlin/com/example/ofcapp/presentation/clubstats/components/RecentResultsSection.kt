@@ -122,7 +122,7 @@ fun RecentResultsSection(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            val visibleResults = results.take(5)
+            val visibleResults = results.take(10)
             visibleResults.forEachIndexed { index, match ->
                 val opponentName = match.opponentName
                     ?: stringResource(Res.string.club_stats_match_unknown_opponent, match.opponentClubId)

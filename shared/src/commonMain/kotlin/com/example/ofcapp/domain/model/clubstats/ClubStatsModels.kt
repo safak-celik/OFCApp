@@ -85,7 +85,11 @@ data class ClubMatchPlayerStats(
     val saves: Int?,
     val redCards: Int?,
     val isManOfTheMatch: Boolean,
+    val tacklesMade: Int? = null,
+    val tackleAttempts: Int? = null,
 ) {
+    val tackleSuccessRate: Int? get() = calculateTackleSuccessRate(tacklesMade, tackleAttempts)
+
     val passSuccessRate: Int? get() {
         val completed = passesMade ?: return null
         val attempted = passAttempts ?: return null
@@ -118,4 +122,19 @@ enum class ClubPlayerCategory {
     }
 }
 
-data class ClubPlayerStats(val playerName: String, val matches: Int, val goals: Int, val assists: Int, val passSuccessRate: Int)
+data class ClubPlayerStats(
+    val playerName: String,
+    val matches: Int,
+    val goals: Int,
+    val assists: Int,
+    val passSuccessRate: Int,
+    val tackleSuccessRate: Int? = null,
+)
+
+internal fun calculateTackleSuccessRate(
+    completed: Int?,
+    attempted: Int?,
+): Int? {
+    if (completed == null || attempted == null || attempted <= 0 || completed !in 0..attempted) return null
+    return (completed.toDouble() / attempted * 100).roundToInt()
+}

@@ -105,6 +105,7 @@ import ofcapp.composeapp.generated.resources.home_voting_actions
 import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
+import ofcapp.composeapp.generated.resources.player_detail_tackle_success_rate
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -370,6 +371,7 @@ internal fun HomeScreenContent(
                                 stringResource(Res.string.player_detail_goals),
                                 stringResource(Res.string.player_detail_assists),
                                 stringResource(Res.string.player_detail_pass_success_rate),
+                                stringResource(Res.string.player_detail_tackle_success_rate),
                             )
                             val cardModifier = Modifier.width(statsCardWidth(titles))
                             LazyRow(
@@ -410,6 +412,22 @@ internal fun HomeScreenContent(
                                                 imageVector = Icons.Rounded.GpsFixed,
                                                 contentDescription = null,
                                                 tint = MaterialTheme.colorScheme.primary, // Optional: Icon in deiner App-Farbe einfärben
+                                                modifier = Modifier.size(24.dp),
+                                            )
+                                        },
+                                    )
+                                }
+                                item(key = "tackle-success-rate") {
+                                    StatsCard(
+                                        title = titles[3],
+                                        modifier = cardModifier,
+                                        percentage = true,
+                                        currentValue = state.playerStats.tackleSuccessRate,
+                                        icon = {
+                                            Icon(
+                                                imageVector = Icons.Rounded.GpsFixed,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
                                                 modifier = Modifier.size(24.dp),
                                             )
                                         },

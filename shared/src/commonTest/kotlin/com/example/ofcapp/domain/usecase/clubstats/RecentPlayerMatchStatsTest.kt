@@ -65,6 +65,7 @@ class RecentPlayerMatchStatsTest {
         assertEquals(List(10) { 0.0 }, state.selectMetric(RecentMatchStatMetric.ASSISTS).values)
         assertEquals(List(10) { 80.0 }, state.selectMetric(RecentMatchStatMetric.PASS_SUCCESS_RATE).values)
         assertEquals(List(10) { 7.5 }, state.selectMetric(RecentMatchStatMetric.EA_RATING).values)
+        assertEquals(List(10) { 60.0 }, state.selectMetric(RecentMatchStatMetric.TACKLE_SUCCESS_RATE).values)
     }
 
     @Test
@@ -147,6 +148,7 @@ class RecentPlayerMatchStatsTest {
         assertEquals(listOf(6, 5, 4, 3, 2, 1), result.map { it.goals })
         assertTrue(result.all { it.passSuccessRate == 80 })
         assertTrue(result.all { it.eaRating == 7.5 })
+        assertTrue(result.all { it.tackleSuccessRate == 60 })
         assertEquals((20 downTo 11).toList(), mergeRecentPlayerMatchStats("Alex", (1..20).map { match(it) }).map { it.goals })
     }
 
@@ -292,11 +294,37 @@ class RecentPlayerMatchStatsTest {
                     saves = null,
                     redCards = null,
                     isManOfTheMatch = false,
+                    tacklesMade = 3,
+                    tackleAttempts = 5,
                 ),
             ),
             opponentPlayers = emptyList(),
         ),
     )
+
+    @Test
+    fun tackleChartKeepsValidZeroValuesSkipsMissingRatesAndUsesPercentageScale() {
+        val result = RecentPlayerMatchStatsResult(
+            listOf(
+                RecentPlayerMatchStats(null, 1, 0, 80, tackleSuccessRate = 100),
+                RecentPlayerMatchStats(null, 0, 0, 80),
+                RecentPlayerMatchStats(null, 0, 0, 80, tackleSuccessRate = 0),
+            ),
+            listOf("EA error"),
+        )
+        val state = RecentMatchStatsChartState.fromResult(result, RecentMatchStatMetric.TACKLE_SUCCESS_RATE)
+        assertEquals(listOf(0.0, 100.0), state.values)
+        assertTrue(state.hasEnoughDataPoints)
+        assertEquals(0.0, state.axisMinimum)
+        assertEquals(100.0, state.axisMaximum)
+        assertEquals(listOf(100.0, 80.0, 60.0, 40.0, 20.0, 0.0), state.axisTickValues)
+        assertEquals(listOf("100%", "80%", "60%", "40%", "20%", "0%"), state.axisLabels)
+        assertEquals("EA error", state.errorMessage)
+        assertEquals(state.values, state.selectMetric(RecentMatchStatMetric.GOALS).selectMetric(RecentMatchStatMetric.TACKLE_SUCCESS_RATE).values)
+
+        val insufficient = result.copy(matches = result.matches.drop(1))
+        assertFalse(RecentMatchStatsChartState.fromResult(insufficient, RecentMatchStatMetric.TACKLE_SUCCESS_RATE).hasEnoughDataPoints)
+    }
 }
 
 private class FakeMatchRepository(
