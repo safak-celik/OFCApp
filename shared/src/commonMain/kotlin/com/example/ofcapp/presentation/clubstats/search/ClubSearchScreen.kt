@@ -112,6 +112,7 @@ import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.club_stats_best_division
 import ofcapp.composeapp.generated.resources.club_stats_current_division
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
+import ofcapp.composeapp.generated.resources.club_stats_stat_rank
 import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_stat_win_rate
 import ofcapp.composeapp.generated.resources.common_clear_text
@@ -455,11 +456,20 @@ private fun ClubSearchResultCard(
                         value = summary.winRatePercent?.let { "$it%" } ?: stringResource(Res.string.club_stats_stat_unavailable),
                         modifier = Modifier.weight(1f),
                     )
-                    HeaderMetric(
-                        label = stringResource(Res.string.club_stats_stat_matches),
-                        value = summary.totalMatches?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
-                        modifier = Modifier.weight(1f),
-                    )
+                    if (summary.leaderboardRank != null) {
+                        HeaderMetric(
+                            label = stringResource(Res.string.club_stats_stat_rank),
+                            value = summary.leaderboardRank.toString(),
+                            topRanking = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        HeaderMetric(
+                            label = stringResource(Res.string.club_stats_stat_matches),
+                            value = summary.totalMatches?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, bottom = 8.dp),
@@ -556,6 +566,7 @@ private fun ClubSearchResultsPreview() {
                             bestDivision = ClubStatsPreviewData.stats.bestDivision,
                             winRatePercent = ClubStatsPreviewData.stats.winRatePercent(),
                             totalMatches = ClubStatsPreviewData.stats.totalMatches,
+                            leaderboardRank = ClubStatsPreviewData.stats.leaderboardRank,
                             lastActivity = ClubLastActivity.Minutes(35),
                         ),
                     ),
@@ -612,6 +623,7 @@ private fun ClubSearchResultCardPreview() {
                     bestDivision = ClubStatsPreviewData.stats.bestDivision,
                     winRatePercent = ClubStatsPreviewData.stats.winRatePercent(),
                     totalMatches = ClubStatsPreviewData.stats.totalMatches,
+                    leaderboardRank = ClubStatsPreviewData.stats.leaderboardRank,
                     lastActivity = ClubLastActivity.Hours(2),
                 ),
             ),

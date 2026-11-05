@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.presentation.clubstats.computePieChartData
@@ -29,6 +30,7 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_chart_empty
 import ofcapp.composeapp.generated.resources.club_stats_stat_draws
 import ofcapp.composeapp.generated.resources.club_stats_stat_losses
+import ofcapp.composeapp.generated.resources.club_stats_stat_matches
 import ofcapp.composeapp.generated.resources.club_stats_stat_wins
 import org.jetbrains.compose.resources.stringResource
 
@@ -37,6 +39,7 @@ fun WinDrawLossPieChart(
     wins: Int,
     draws: Int,
     losses: Int,
+    centerLabel: String? = null,
 ) {
     val chartData = computePieChartData(wins, draws, losses)
     if (chartData == null) {
@@ -56,23 +59,40 @@ fun WinDrawLossPieChart(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Canvas(modifier = Modifier.size(80.dp)) {
-            val strokeWidth = 12.dp.toPx()
-            val diameter = size.minDimension - strokeWidth
-            val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
-            val arcSize = Size(diameter, diameter)
-            val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
-            drawArc(trackColor, -90f, 360f, false, topLeft, arcSize, style = stroke)
-            val segments = listOf(
-                chartData.winsSweep to winColor,
-                chartData.drawsSweep to drawColor,
-                chartData.lossesSweep to lossColor,
-            ).filter { it.first > 0f }
-            var startAngle = -90f
-            segments.forEach { (sweep, color) ->
-                val gap = if (segments.size > 1) minOf(3f, sweep / 2) else 0f
-                drawArc(color, startAngle + gap / 2, sweep - gap, false, topLeft, arcSize, style = stroke)
-                startAngle += sweep
+        Box(
+            modifier = Modifier.size(80.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                val strokeWidth = 12.dp.toPx()
+                val diameter = size.minDimension - strokeWidth
+                val topLeft = Offset(strokeWidth / 2, strokeWidth / 2)
+                val arcSize = Size(diameter, diameter)
+                val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
+                drawArc(trackColor, -90f, 360f, false, topLeft, arcSize, style = stroke)
+                val segments = listOf(
+                    chartData.winsSweep to winColor,
+                    chartData.drawsSweep to drawColor,
+                    chartData.lossesSweep to lossColor,
+                ).filter { it.first > 0f }
+                var startAngle = -90f
+                segments.forEach { (sweep, color) ->
+                    val gap = if (segments.size > 1) minOf(3f, sweep / 2) else 0f
+                    drawArc(color, startAngle + gap / 2, sweep - gap, false, topLeft, arcSize, style = stroke)
+                    startAngle += sweep
+                }
+            }
+            if (centerLabel != null) {
+                val matchesLabel = stringResource(Res.string.club_stats_stat_matches)
+                Text(
+                    text = centerLabel,
+                    modifier = Modifier.semantics {
+                        contentDescription = "$matchesLabel: $centerLabel"
+                    },
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
             }
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -98,17 +118,21 @@ private fun StatsLegendItem(
         Text(
             text = label,
             modifier = Modifier.weight(1f),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(text = count.toString(), style = MaterialTheme.typography.labelMedium)
+        Text(
+            text = count.toString(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.labelMedium,
+        )
     }
 }
 
 @ComponentPreviews
 @Composable
 private fun WinDrawLossChartPreview() {
-    AppPreview { WinDrawLossPieChart(wins = 15, draws = 4, losses = 5) }
+    AppPreview { WinDrawLossPieChart(wins = 15, draws = 4, losses = 5, centerLabel = "24") }
 }
 
 @ComponentPreviews

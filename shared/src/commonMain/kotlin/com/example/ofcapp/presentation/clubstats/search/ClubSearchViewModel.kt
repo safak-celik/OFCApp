@@ -86,6 +86,7 @@ class ClubSearchViewModel(
                     totalMatches = summary.totalMatches,
                     errors = summary.errors,
                     lastActivity = summary.lastActivityAt?.let(::getClubLastActivity),
+                    leaderboardRank = summary.leaderboardRank,
                 )
             }
 

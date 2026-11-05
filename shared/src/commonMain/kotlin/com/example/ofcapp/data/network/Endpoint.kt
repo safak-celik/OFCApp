@@ -7,10 +7,13 @@ internal object Endpoint {
     const val EA_CLUBS_OVERALL_STATS = "$EA_PRO_CLUBS_API_BASE_URL/clubs/overallStats"
     const val EA_CLUB_MATCHES = "$EA_PRO_CLUBS_API_BASE_URL/clubs/matches"
     const val EA_MEMBERS_STATS = "$EA_PRO_CLUBS_API_BASE_URL/members/stats"
+    const val EA_CURRENT_SEASON_LEADERBOARD = "$EA_PRO_CLUBS_API_BASE_URL/currentSeasonLeaderboard"
+    const val EA_ALL_TIME_LEADERBOARD = "$EA_PRO_CLUBS_API_BASE_URL/allTimeLeaderboard"
     const val EA_CURRENT_SEASON_LEADERBOARD_SEARCH = "$EA_PRO_CLUBS_API_BASE_URL/currentSeasonLeaderboard/search"
     const val EA_ALL_TIME_LEADERBOARD_SEARCH = "$EA_PRO_CLUBS_API_BASE_URL/allTimeLeaderboard/search"
     const val EA_MEMBER_LIST_PAGE = "$EA_CLUBS_PAGE_URL/member-list"
     const val EA_WEB_ORIGIN = "https://www.ea.com"
+    const val EA_CLUBS_RANKINGS_PAGE_REFERRER = "$EA_CLUBS_PAGE_URL/rankings"
     const val REGISTER_TEAM_FUNCTION = "https://us-central1-ofcapp.cloudfunctions.net/registerTeam"
 
     val EA_CLUB_SEARCH_ENDPOINTS = listOf(

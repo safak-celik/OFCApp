@@ -154,6 +154,7 @@
     <string name="club_stats_unavailable_title">Canlı istatistikler şu an kullanılamıyor.</string>
     <string name="club_stats_unavailable_desc">EA verileri yüklenemedi. Bağlantını kontrol et veya biraz sonra tekrar dene.</string>
     <string name="club_stats_stat_matches">Maçlar</string>
+    <string name="club_stats_stat_rank">Top</string>
     <string name="club_stats_current_division">Mevcut lig</string>
     <string name="club_stats_best_division">Ulaşılan en yüksek lig</string>
     <string name="club_stats_division_elite">Elit</string>

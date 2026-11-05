@@ -23,6 +23,7 @@ internal object ClubStatsPreviewData {
         goalsScored = 48,
         goalsConceded = 27,
         currentDivision = ClubDivision.DIVISION_1,
+        leaderboardRank = 42,
         bestDivision = ClubDivision.ELITE,
         players = listOf("Alex", "Sam", "Jordan"),
         playerStats = listOf(

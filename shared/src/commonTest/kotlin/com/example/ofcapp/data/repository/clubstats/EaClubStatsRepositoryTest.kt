@@ -84,6 +84,10 @@ class EaClubStatsRepositoryTest {
                         """[{"clubId":"999","currentDivision":"1"},{"clubId":"900","currentDivision":"3"}]"""
                     request.url.encodedPath.endsWith("/allTimeLeaderboard/search") ->
                         """[{"clubId":"900","bestDivision":"1"}]"""
+                    request.url.encodedPath.endsWith("/currentSeasonLeaderboard") ->
+                        """[{"clubId":"900","rank":"42"}]"""
+                    request.url.encodedPath.endsWith("/allTimeLeaderboard") ->
+                        """[{"clubId":"900","rank":"79"}]"""
                     request.url.encodedPath.endsWith("/matches") ->
                         when (request.url.parameters["matchType"]) {
                             "leagueMatch" -> """[{"matchId":"league","timestamp":1760000000,"clubs":{"900":{"goals":1},"100":{"goals":0}}}]"""
@@ -100,15 +104,21 @@ class EaClubStatsRepositoryTest {
             assertEquals(50, summary.winRatePercent)
             assertEquals(ClubDivision.DIVISION_2, summary.currentDivision)
             assertEquals(ClubDivision.ELITE, summary.bestDivision)
+            assertEquals(42, summary.leaderboardRank)
             assertEquals(Instant.fromEpochSeconds(1760000100), summary.lastActivityAt)
             assertTrue(summary.errors.isEmpty())
-            assertEquals(6, engine.requestHistory.size)
+            assertEquals(8, engine.requestHistory.size)
             engine.requestHistory.forEach { request ->
                 assertEquals(external.platform, request.url.parameters["platform"])
                 when {
                     request.url.encodedPath.endsWith("/overallStats") ||
                         request.url.encodedPath.endsWith("/matches") ->
                         assertEquals(external.eaClubId, request.url.parameters["clubIds"])
+                    request.url.encodedPath.endsWith("/currentSeasonLeaderboard") ||
+                        request.url.encodedPath.endsWith("/allTimeLeaderboard") -> {
+                        assertEquals(null, request.url.parameters["clubName"])
+                        assertTrue(request.headers["Referer"].orEmpty().endsWith("/clubs/rankings"))
+                    }
                     else -> assertEquals(external.displayName, request.url.parameters["clubName"])
                 }
             }
@@ -126,6 +136,8 @@ class EaClubStatsRepositoryTest {
                     request.url.encodedPath.endsWith("/currentSeasonLeaderboard/search") -> respond("Blocked", HttpStatusCode.Forbidden)
                     request.url.encodedPath.endsWith("/allTimeLeaderboard/search") ->
                         respond("""[{"clubId":"900","bestDivision":"2"}]""")
+                    request.url.encodedPath.endsWith("/currentSeasonLeaderboard") -> respond("[]")
+                    request.url.encodedPath.endsWith("/allTimeLeaderboard") -> respond("""[{"clubId":"900","rank":"79"}]""")
                     request.url.encodedPath.endsWith("/matches") -> respond("[]")
                     else -> error("Unexpected endpoint: ${request.url}")
                 }
@@ -136,6 +148,7 @@ class EaClubStatsRepositoryTest {
             assertNull(summary.winRatePercent)
             assertNull(summary.currentDivision)
             assertEquals(ClubDivision.DIVISION_1, summary.bestDivision)
+            assertEquals(79, summary.leaderboardRank)
             assertEquals(1, summary.errors.size)
             assertTrue(summary.errors.single().contains("403"))
         } finally {
@@ -165,7 +178,7 @@ class EaClubStatsRepositoryTest {
                     respond("""{"900":{"wins":4}}""")
                 } else {
                     secondaryRequests++
-                    if (secondaryRequests == 4) allSecondaryStarted.complete(Unit)
+                    if (secondaryRequests == 6) allSecondaryStarted.complete(Unit)
                     allSecondaryStarted.await()
                     respond("[]")
                 }
@@ -174,7 +187,7 @@ class EaClubStatsRepositoryTest {
         try {
             val stats = withTimeout(5_000.milliseconds) { EaClubStatsRepository(client).loadStats(external).getOrThrow() }
             assertEquals(4, stats.wins)
-            assertEquals(4, secondaryRequests)
+            assertEquals(6, secondaryRequests)
         } finally {
             client.close()
         }
@@ -196,6 +209,10 @@ class EaClubStatsRepositoryTest {
                         """[{"clubId":"100","currentDivision":"1"},{"clubId":"900","currentDivision":"3","bestDivision":"3"}]"""
                     request.url.encodedPath.endsWith("/allTimeLeaderboard/search") ->
                         """[{"clubId":"100","bestDivision":"2"},{"clubId":"900","bestDivision":"1"}]"""
+                    request.url.encodedPath.endsWith("/currentSeasonLeaderboard") ->
+                        """[{"clubId":"900","rank":"42"}]"""
+                    request.url.encodedPath.endsWith("/allTimeLeaderboard") ->
+                        """[{"clubId":"900","rank":"79"}]"""
                     else -> error("Unexpected endpoint: ${request.url}")
                 },
             )
@@ -213,22 +230,61 @@ class EaClubStatsRepositoryTest {
             assertFalse(result.playerStatsUnavailable)
             assertNull(result.recentResultsError)
             assertEquals(ClubDivision.DIVISION_2, result.currentDivision)
+            assertEquals(42, result.leaderboardRank)
             assertEquals(ClubDivision.ELITE, result.bestDivision)
             assertNull(result.currentDivisionError)
             assertNull(result.bestDivisionError)
-            assertEquals(5, engine.requestHistory.size)
+            assertEquals(7, engine.requestHistory.size)
             engine.requestHistory.forEach { request ->
                 assertEquals(external.platform, request.url.parameters["platform"])
                 if (request.url.encodedPath.endsWith("/search")) {
                     assertEquals(external.displayName, request.url.parameters["clubName"])
-                } else {
+                } else if (!request.url.encodedPath.endsWith("/currentSeasonLeaderboard") &&
+                    !request.url.encodedPath.endsWith("/allTimeLeaderboard")
+                ) {
                     assertEquals(external.eaClubId, request.url.parameters["clubIds"] ?: request.url.parameters["clubId"])
                 }
-                assertTrue(assertNotNull(request.headers["Referer"]).contains("clubId=900&platform=common-gen4"))
+                val referrer = assertNotNull(request.headers["Referer"])
+                if (request.url.encodedPath.endsWith("/currentSeasonLeaderboard") ||
+                    request.url.encodedPath.endsWith("/allTimeLeaderboard")
+                ) {
+                    assertTrue(referrer.endsWith("/clubs/rankings"))
+                } else {
+                    assertTrue(referrer.contains("clubId=900&platform=common-gen4"))
+                }
             }
             assertEquals("friendlyMatch", engine.requestHistory.single { it.url.encodedPath.endsWith("/matches") }.url.parameters["matchType"])
             assertEquals(original, ActiveClub.current)
             assertEquals(catalog, ClubCatalog.all)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun fallsBackToTheAllTimeTopHundredRankWhenTheClubIsNotRankedThisSeason() = runTest {
+        val client = HttpClient(
+            MockEngine { request ->
+                when {
+                    request.url.encodedPath.endsWith("/overallStats") -> respond("""{"900":{"wins":1}}""")
+                    request.url.encodedPath.endsWith("/members/stats") -> respond("[]")
+                    request.url.encodedPath.endsWith("/matches") -> respond("[]")
+                    request.url.encodedPath.endsWith("/currentSeasonLeaderboard/search") ->
+                        respond("""[{"clubId":"900","currentDivision":"3"}]""")
+                    request.url.encodedPath.endsWith("/allTimeLeaderboard/search") ->
+                        respond("""[{"clubId":"900","bestDivision":"1"}]""")
+                    request.url.encodedPath.endsWith("/currentSeasonLeaderboard") -> respond("[]")
+                    request.url.encodedPath.endsWith("/allTimeLeaderboard") ->
+                        respond("""[{"clubId":"900","rank":"79"}]""")
+                    else -> error("Unexpected endpoint: ${request.url}")
+                }
+            },
+        )
+        try {
+            val stats = EaClubStatsRepository(client).loadStats(external).getOrThrow()
+
+            assertEquals(79, stats.leaderboardRank)
+            assertEquals(ClubDivision.ELITE, stats.bestDivision)
         } finally {
             client.close()
         }
@@ -372,12 +428,14 @@ class EaClubStatsRepositoryTest {
         val client = HttpClient(engine)
         try {
             EaClubStatsRepository(client).loadStats().getOrThrow()
-            assertEquals(5, engine.requestHistory.size)
+            assertEquals(7, engine.requestHistory.size)
             engine.requestHistory.forEach { request ->
                 assertEquals(external.platform, request.url.parameters["platform"])
                 if (request.url.encodedPath.endsWith("/search")) {
                     assertEquals(external.displayName, request.url.parameters["clubName"])
-                } else {
+                } else if (!request.url.encodedPath.endsWith("/currentSeasonLeaderboard") &&
+                    !request.url.encodedPath.endsWith("/allTimeLeaderboard")
+                ) {
                     assertEquals(external.eaClubId, request.url.parameters["clubIds"] ?: request.url.parameters["clubId"])
                 }
             }

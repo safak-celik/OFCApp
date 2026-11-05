@@ -154,6 +154,7 @@
     <string name="club_stats_unavailable_title">Live statistics currently unavailable.</string>
     <string name="club_stats_unavailable_desc">EA data could not be loaded. Check your connection or try again in a moment.</string>
     <string name="club_stats_stat_matches">Matches</string>
+    <string name="club_stats_stat_rank">Top</string>
     <string name="club_stats_current_division">Current league</string>
     <string name="club_stats_best_division">Highest league reached</string>
     <string name="club_stats_division_elite">Elite</string>

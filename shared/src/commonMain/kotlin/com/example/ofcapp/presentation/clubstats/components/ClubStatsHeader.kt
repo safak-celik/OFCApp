@@ -1,5 +1,6 @@
 package com.example.ofcapp.presentation.clubstats.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,6 +52,7 @@ import ofcapp.composeapp.generated.resources.club_stats_division_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_stat_goals_conceded
 import ofcapp.composeapp.generated.resources.club_stats_stat_goals_scored
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
+import ofcapp.composeapp.generated.resources.club_stats_stat_rank
 import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_stat_win_rate
 import ofcapp.composeapp.generated.resources.ea_clubs_division_1
@@ -83,7 +85,10 @@ internal fun ClubStatsHeader(
                 ClubDivisionEmblem(
                     current = stats?.currentDivision,
                     best = stats?.bestDivision,
-                    currentError = stats?.currentDivisionError,
+                    currentError = listOfNotNull(stats?.currentDivisionError, stats?.leaderboardRankError)
+                        .distinct()
+                        .joinToString("\n")
+                        .ifBlank { null },
                     bestError = stats?.bestDivisionError,
                 )
                 if (stats != null) {
@@ -92,17 +97,31 @@ internal fun ClubStatsHeader(
                         value = stats.winRatePercent()?.let { "$it%" } ?: stringResource(Res.string.club_stats_stat_unavailable),
                         modifier = Modifier.weight(1f),
                     )
-                    HeaderMetric(
-                        label = stringResource(Res.string.club_stats_stat_matches),
-                        value = stats.totalMatches.toString(),
-                        modifier = Modifier.weight(1f),
-                    )
+                    if (stats.leaderboardRank != null) {
+                        HeaderMetric(
+                            label = stringResource(Res.string.club_stats_stat_rank),
+                            value = stats.leaderboardRank.toString(),
+                            topRanking = true,
+                            modifier = Modifier.weight(1f),
+                        )
+                    } else {
+                        HeaderMetric(
+                            label = stringResource(Res.string.club_stats_stat_matches),
+                            value = stats.totalMatches.toString(),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
                 }
             }
             if (stats != null) {
                 HeaderMetricCard(modifier = Modifier.fillMaxWidth()) {
                     Box(modifier = Modifier.padding(12.dp)) {
-                        WinDrawLossPieChart(wins = stats.wins, draws = stats.draws, losses = stats.losses)
+                        WinDrawLossPieChart(
+                            wins = stats.wins,
+                            draws = stats.draws,
+                            losses = stats.losses,
+                            centerLabel = stats.totalMatches.toString().takeIf { stats.leaderboardRank != null },
+                        )
                     }
                 }
                 Row(
@@ -205,21 +224,25 @@ internal fun divisionCrest(division: ClubDivision?): DrawableResource = when (di
 internal fun HeaderMetric(
     label: String,
     value: String,
+    topRanking: Boolean = false,
     modifier: Modifier,
 ) {
-    HeaderMetricCard(modifier = modifier) {
+    HeaderMetricCard(
+        topRanking = topRanking,
+        modifier = modifier,
+    ) {
         Column(
             modifier = Modifier.padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             BasicText(
                 text = value,
                 style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.primary),
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = MaterialTheme.typography.titleLarge.fontSize),
             )
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -227,12 +250,14 @@ internal fun HeaderMetric(
 @Composable
 private fun HeaderMetricCard(
     modifier: Modifier,
+    topRanking: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Surface(
         modifier = modifier.semantics(mergeDescendants = true) {},
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = if (topRanking) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)) else null,
+        color = if (topRanking) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         content()
     }

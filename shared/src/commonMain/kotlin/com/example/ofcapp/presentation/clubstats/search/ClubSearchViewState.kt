@@ -25,4 +25,5 @@ data class ClubSearchSummaryUi(
     val totalMatches: Int? = null,
     val errors: List<String> = emptyList(),
     val lastActivity: ClubLastActivity? = null,
+    val leaderboardRank: Int? = null,
 )

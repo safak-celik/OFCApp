@@ -18,6 +18,8 @@ data class ClubStats(
     val recentResultsError: String? = null,
     val playerStatsUnavailable: Boolean = false,
     val currentDivision: ClubDivision? = null,
+    val leaderboardRank: Int? = null,
+    val leaderboardRankError: String? = null,
     val currentDivisionError: String? = null,
     val bestDivision: ClubDivision? = null,
     val bestDivisionError: String? = null,

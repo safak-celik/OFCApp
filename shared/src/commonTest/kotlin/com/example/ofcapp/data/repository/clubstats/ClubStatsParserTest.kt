@@ -55,6 +55,17 @@ class ClubStatsParserTest {
     }
 
     @Test
+    fun readsOnlyTopHundredRanksForTheExactClub() {
+        val json = """[{"clubId":"999","rank":"1"},{"clubId":"100","rank":"100"}]"""
+
+        assertEquals(100, ClubStatsParser.parseTopHundredRank(json, "100"))
+        assertEquals(1, ClubStatsParser.parseTopHundredRank(json, "999"))
+        assertNull(ClubStatsParser.parseTopHundredRank(json, "200"))
+        assertNull(ClubStatsParser.parseTopHundredRank("""[{"clubId":"100","rank":"101"}]""", "100"))
+        assertNull(ClubStatsParser.parseTopHundredRank("""[{"clubId":"100","rank":"invalid"}]""", "100"))
+    }
+
+    @Test
     fun mapsEaDivisionIdsToEliteAndDivisionsOneThroughFive() {
         val divisions = listOf(
             ClubDivision.ELITE,

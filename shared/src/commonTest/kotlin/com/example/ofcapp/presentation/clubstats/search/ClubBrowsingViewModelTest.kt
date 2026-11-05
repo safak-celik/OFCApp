@@ -157,7 +157,7 @@ class ClubBrowsingViewModelTest {
             if (target == club && repository.summaryRequests.count { it == club } == 1) {
                 Result.failure(IllegalStateException("EA 403"))
             } else {
-                Result.success(ClubSearchSummary(ClubDivision.DIVISION_2, ClubDivision.ELITE, 60))
+                Result.success(ClubSearchSummary(ClubDivision.DIVISION_2, ClubDivision.ELITE, 60, leaderboardRank = 79))
             }
         }
         viewModel.onEvent(ClubSearchEvent.LoadClubSummary(club))
@@ -171,6 +171,7 @@ class ClubBrowsingViewModelTest {
         advanceUntilIdle()
         assertEquals(listOf(club, club, otherPlatform), repository.summaryRequests)
         assertEquals(60, viewModel.state.summaries[club.platform to club.eaClubId]?.getOrNull()?.winRatePercent)
+        assertEquals(79, viewModel.state.summaries[club.platform to club.eaClubId]?.getOrNull()?.leaderboardRank)
         assertEquals(ClubDivision.ELITE, viewModel.state.summaries[otherPlatform.platform to otherPlatform.eaClubId]?.getOrNull()?.bestDivision)
         assertTrue(repository.statsRequests.isEmpty())
         viewModel.cancelRequests()

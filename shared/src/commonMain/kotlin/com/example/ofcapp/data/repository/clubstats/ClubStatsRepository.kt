@@ -33,6 +33,7 @@ data class ClubSearchSummary(
     val errors: List<String> = emptyList(),
     val lastActivityAt: Instant? = null,
     val totalMatches: Int? = null,
+    val leaderboardRank: Int? = null,
 )
 
 interface ClubStatsRepository {
@@ -64,6 +65,8 @@ interface ClubStatsRepository {
 
     suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats>
 }
+
+private data class LeaderboardInfo(val division: ClubDivision, val rank: Int?)
 
 class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepository {
     private val club get() = ActiveClub.current
@@ -131,11 +134,27 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
         coroutineScope {
             val membersDeferred = async { loadMembersStatsPayload(club) }
             val resultsDeferred = async { loadRecentResults(club, matchType) }
-            val currentDivisionDeferred = async {
-                loadDivision(club, Endpoint.EA_CURRENT_SEASON_LEADERBOARD_SEARCH, "aktuelle Liga", ClubStatsParser::parseCurrentDivision)
+            val currentSeasonLeaderboardDeferred = async {
+                loadLeaderboard(
+                    club = club,
+                    endpoint = Endpoint.EA_CURRENT_SEASON_LEADERBOARD_SEARCH,
+                    label = "aktuelle Liga",
+                    parseDivision = ClubStatsParser::parseCurrentDivision,
+                )
             }
-            val bestDivisionDeferred = async {
-                loadDivision(club, Endpoint.EA_ALL_TIME_LEADERBOARD_SEARCH, "höchste Liga", ClubStatsParser::parseBestDivision)
+            val allTimeLeaderboardDeferred = async {
+                loadLeaderboard(
+                    club = club,
+                    endpoint = Endpoint.EA_ALL_TIME_LEADERBOARD_SEARCH,
+                    label = "höchste Liga",
+                    parseDivision = ClubStatsParser::parseBestDivision,
+                )
+            }
+            val currentSeasonRankDeferred = async {
+                loadLeaderboardRank(club, Endpoint.EA_CURRENT_SEASON_LEADERBOARD, "Rangliste der laufenden Saison")
+            }
+            val allTimeRankDeferred = async {
+                loadLeaderboardRank(club, Endpoint.EA_ALL_TIME_LEADERBOARD, "Gesamtrangliste")
             }
 
             val membersPayload = membersDeferred.await()
@@ -143,8 +162,11 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
             val playerStats = membersPayload?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
             val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
             val recentResults = resultsDeferred.await()
-            val currentDivision = currentDivisionDeferred.await()
-            val bestDivision = bestDivisionDeferred.await()
+            val currentSeasonLeaderboard = currentSeasonLeaderboardDeferred.await()
+            val allTimeLeaderboard = allTimeLeaderboardDeferred.await()
+            val currentSeasonRank = currentSeasonRankDeferred.await()
+            val allTimeRank = allTimeRankDeferred.await()
+            val leaderboardRank = currentSeasonRank.getOrNull() ?: allTimeRank.getOrNull()
 
             baseStats.copy(
                 players = playerNames,
@@ -153,10 +175,20 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
                 recentResults = recentResults.getOrDefault(emptyList()),
                 recentResultsError = recentResults.exceptionOrNull()?.let { it.message.orEmpty() },
                 playerStatsUnavailable = membersPayload == null,
-                currentDivision = currentDivision.getOrNull(),
-                currentDivisionError = currentDivision.exceptionOrNull()?.message,
-                bestDivision = bestDivision.getOrNull(),
-                bestDivisionError = bestDivision.exceptionOrNull()?.message,
+                currentDivision = currentSeasonLeaderboard.getOrNull()?.division,
+                leaderboardRank = leaderboardRank,
+                leaderboardRankError = if (leaderboardRank == null) {
+                    listOfNotNull(currentSeasonRank.exceptionOrNull(), allTimeRank.exceptionOrNull())
+                        .map { it.message ?: it.toString() }
+                        .distinct()
+                        .takeIf { it.isNotEmpty() }
+                        ?.joinToString("\n")
+                } else {
+                    null
+                },
+                currentDivisionError = currentSeasonLeaderboard.exceptionOrNull()?.message,
+                bestDivision = allTimeLeaderboard.getOrNull()?.division,
+                bestDivisionError = allTimeLeaderboard.exceptionOrNull()?.message,
             )
         }
     }.onFailure { if (it is CancellationException) throw it }
@@ -170,25 +202,41 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
             val best = async {
                 loadDivision(club, Endpoint.EA_ALL_TIME_LEADERBOARD_SEARCH, "höchste Liga", ClubStatsParser::parseBestDivision)
             }
+            val currentRank = async {
+                loadLeaderboardRank(club, Endpoint.EA_CURRENT_SEASON_LEADERBOARD, "Rangliste der laufenden Saison")
+            }
+            val allTimeRank = async {
+                loadLeaderboardRank(club, Endpoint.EA_ALL_TIME_LEADERBOARD, "Gesamtrangliste")
+            }
             val matches = ProClubMatchType.entries.map { matchType ->
                 async { loadRecentResults(club, matchType) }
             }.awaitAll()
             val overallResult = overall.await()
             val currentResult = current.await()
             val bestResult = best.await()
+            val currentRankResult = currentRank.await()
+            val allTimeRankResult = allTimeRank.await()
+            val leaderboardRank = currentRankResult.getOrNull() ?: allTimeRankResult.getOrNull()
             val errors =
                 (
-                    listOf(overallResult.exceptionOrNull(), currentResult.exceptionOrNull(), bestResult.exceptionOrNull()) +
+                    listOf(
+                        overallResult.exceptionOrNull(),
+                        currentResult.exceptionOrNull(),
+                        bestResult.exceptionOrNull(),
+                        currentRankResult.exceptionOrNull(),
+                        allTimeRankResult.exceptionOrNull(),
+                    ) +
                         matches.map { it.exceptionOrNull() }
                     )
                     .filterNotNull()
                     .map { error -> error.message ?: error.toString() }
-            if (errors.size == 3 + matches.size) throw IllegalStateException(errors.joinToString("\n"))
+            if (errors.size == 5 + matches.size) throw IllegalStateException(errors.joinToString("\n"))
             ClubSearchSummary(
                 currentDivision = currentResult.getOrNull(),
                 bestDivision = bestResult.getOrNull(),
                 winRatePercent = overallResult.getOrNull()?.winRatePercent(),
                 totalMatches = overallResult.getOrNull()?.totalMatches,
+                leaderboardRank = leaderboardRank,
                 lastActivityAt = matches
                     .asSequence()
                     .mapNotNull { it.getOrNull()?.mapNotNull(ClubMatchResult::playedAt)?.maxOrNull() }
@@ -232,6 +280,42 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
         ) { status -> "Die $label konnte nicht geladen werden (HTTP $status)." }
         parse(rawJson, club.eaClubId)
             ?: throw IllegalStateException("EA liefert keine $label für diese Mannschaft.")
+    }.onFailure { if (it is CancellationException) throw it }
+
+    private suspend fun loadLeaderboard(
+        club: ClubDefinition,
+        endpoint: String,
+        label: String,
+        parseDivision: (String, String) -> ClubDivision?,
+    ): Result<LeaderboardInfo> = runCatching {
+        val rawJson = requestEaText(
+            endpoint = endpoint,
+            queryParameters = mapOf(
+                "platform" to club.platform,
+                "clubName" to club.displayName,
+            ),
+            targetClub = club,
+        ) { status -> "Die $label konnte nicht geladen werden (HTTP $status)." }
+        val division = parseDivision(rawJson, club.eaClubId)
+            ?: throw IllegalStateException("EA liefert keine $label für diese Mannschaft.")
+        LeaderboardInfo(
+            division = division,
+            rank = ClubStatsParser.parseTopHundredRank(rawJson, club.eaClubId),
+        )
+    }.onFailure { if (it is CancellationException) throw it }
+
+    private suspend fun loadLeaderboardRank(
+        club: ClubDefinition,
+        endpoint: String,
+        label: String,
+    ): Result<Int?> = runCatching {
+        val rawJson = requestEaText(
+            endpoint = endpoint,
+            queryParameters = mapOf("platform" to club.platform),
+            targetClub = club,
+            referrer = Endpoint.EA_CLUBS_RANKINGS_PAGE_REFERRER,
+        ) { status -> "Die $label konnte nicht geladen werden (HTTP $status)." }
+        ClubStatsParser.parseTopHundredRank(rawJson, club.eaClubId)
     }.onFailure { if (it is CancellationException) throw it }
 
     override suspend fun loadRecentResults(
@@ -330,9 +414,10 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
         endpoint: String,
         queryParameters: Map<String, String>,
         targetClub: ClubDefinition? = club,
+        referrer: String? = null,
         errorMessage: (Int) -> String,
     ): String {
-        val response = requestEa(endpoint, queryParameters, targetClub)
+        val response = requestEa(endpoint, queryParameters, targetClub, referrer)
         if (!response.status.isSuccess()) {
             throw IllegalStateException(errorMessage(response.status.value))
         }
@@ -352,19 +437,23 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
         endpoint: String,
         queryParameters: Map<String, String>,
         targetClub: ClubDefinition?,
+        referrer: String? = null,
     ) = httpClient.get(endpoint) {
         url {
             queryParameters.forEach { (name, value) -> parameters.append(name, value) }
         }
-        applyEaHeaders(targetClub)
+        applyEaHeaders(targetClub, referrer)
     }
 
-    private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders(targetClub: ClubDefinition? = club) {
+    private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders(
+        targetClub: ClubDefinition? = club,
+        referrer: String? = null,
+    ) {
         accept(ContentType.Application.Json)
         header(HttpHeaders.UserAgent, "Mozilla/5.0 (OFCApp)")
         header(
             HttpHeaders.Referrer,
-            if (targetClub == null) {
+            referrer ?: if (targetClub == null) {
                 Endpoint.EA_CLUBS_PAGE_REFERRER
             } else {
                 Endpoint.eaClubOverviewReferrer(targetClub.eaClubId, targetClub.platform)
