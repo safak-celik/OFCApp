@@ -152,6 +152,7 @@ class RegisterTeamScreenViewModel(
                     }
                 }
                 .onFailure { throwable ->
+                    AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_FAILED)
                     updateState {
                         copy(
                             isRegistering = false,

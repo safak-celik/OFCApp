@@ -50,6 +50,7 @@ import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarScreenViewModel
 import com.example.ofcapp.presentation.whatsnew.NewInTheAppViewModel
 import com.russhwolf.settings.Settings
+import io.ktor.client.HttpClient
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository as DataClubStatsRepository
@@ -104,6 +105,7 @@ val appModule: Module =
         // Persistenter Key-Value-Speicher (SharedPrefs / NSUserDefaults / Preferences)
         single<Settings> { Settings() }
         single { PlayerRosterCache(settings = get()) }
+        single { HttpClient() }
 
         // Repositories
         single<com.example.ofcapp.auth.LoginRepository> { DemoLoginRepository(FirebaseLoginRepository()) }
@@ -113,7 +115,7 @@ val appModule: Module =
         single<DomainPollRepositoryContract> { RoutedPollRepository(DomainPollRepository(), DemoPollRepository()) }
         single<DomainPotdRepositoryContract> { RoutedPotdRepository(DomainPotdRepository(), DemoPotdRepository()) }
         single<DomainFeedbackRepositoryContract> { DomainFeedbackRepository() }
-        single<DataClubStatsRepository> { DemoClubStatsRepository(EaClubStatsRepository()) }
+        single<DataClubStatsRepository> { DemoClubStatsRepository(EaClubStatsRepository(httpClient = get())) }
         single<PlayerMatchHistoryRepository> { EaPlayerMatchHistoryRepository(get<DomainClubStatsRepositoryContract>()) }
         single { RecentClubsRepository(settings = get()) }
         single<DomainTeamRegistrationRepositoryContract> { DataTeamRegistrationRepository() }

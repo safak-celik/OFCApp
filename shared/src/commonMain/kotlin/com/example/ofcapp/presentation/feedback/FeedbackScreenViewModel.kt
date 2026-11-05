@@ -97,6 +97,7 @@ class FeedbackScreenViewModel(
                     }
                 }
                 .onFailure { throwable ->
+                    AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_FAILED)
                     updateState {
                         copy(
                             isSubmitting = false,

@@ -26,6 +26,8 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AnalyticsSource
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackClubFilter
+import com.example.ofcapp.analytics.trackClubPlayerDetailOpened
+import com.example.ofcapp.analytics.trackClubSelected
 import com.example.ofcapp.analytics.trackMatchDetails
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
@@ -81,11 +83,16 @@ fun ClubDetailsScreen(
                 is ClubDetailsEvent.ChangeFilter -> if (it.filter != state.selectedFilter) {
                     trackClubFilter(AnalyticsSource.CLUB_DETAILS, AnalyticsFilter.TOP_PERFORMER, it.filter)
                 }
+                is ClubDetailsEvent.OpenTopPerformerMatchStats ->
+                    trackClubPlayerDetailOpened(AnalyticsSource.CLUB_DETAILS)
                 else -> Unit
             }
             viewModel.onEvent(it)
         },
-        onOpponentSelected = onOpponentSelected,
+        onOpponentSelected = { opponent ->
+            trackClubSelected(AnalyticsSource.CLUB_DETAILS)
+            onOpponentSelected(opponent)
+        },
         snackbarHostState = snackbarHostState,
         onMatchDetailsOpened = { trackMatchDetails(AnalyticsSource.CLUB_DETAILS) },
     )

@@ -64,6 +64,7 @@ import com.example.ofcapp.analytics.AnalyticsParamValue
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AnalyticsSource
 import com.example.ofcapp.analytics.BannerAnalyticsEvent
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.analytics.PollAnalyticsEvent
 import com.example.ofcapp.analytics.PotdAnalyticsEvent
 import com.example.ofcapp.analytics.TrackInvitationVisibility
@@ -178,7 +179,13 @@ fun HomeScreen(
             trackInvitation(BannerAnalyticsEvent.DISMISSED, AnalyticsInvitation.CALENDAR, AnalyticsSource.HOME, pendingCalendarEventCount)
             onDismissCalendarInvitation()
         },
-        onUpcomingCalendarEventClick = onNavigateToTeamCalendar,
+        onUpcomingCalendarEventClick = {
+            AnalyticsManager.logEvent(
+                FeatureAnalyticsEvent.HOME_UPCOMING_CALENDAR_EVENT_CLICKED,
+                mapOf(AnalyticsParamKey.SOURCE to AnalyticsSource.HOME.value),
+            )
+            onNavigateToTeamCalendar()
+        },
         onMatchStatMetricSelected = { viewModel.onEvent(HomeScreenEvent.SelectMatchStatMetric(it)) },
         onPollClick = {
             val pollEvent =

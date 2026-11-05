@@ -80,19 +80,22 @@ class RegistrationAnalyticsTest {
             assertFalse(viewModel.state.isRegistrationComplete)
             assertEquals(originalClub, ActiveClub.current)
             assertEquals(originalHosts.getValue(club.key), PlayerDirectory.hostContactsForClub(club.key))
-            assertTrue(recorder.events.isEmpty())
+            assertEquals(listOf(AuthAnalyticsEvent.REGISTER_FAILED.value), recorder.events.map { it.first })
             accepted = true
             viewModel.onEvent(RegisterTeamScreenEvent.SubmitRegistration)
             advanceUntilIdle()
             assertTrue(viewModel.state.isRegistrationComplete, viewModel.state.registrationError)
             assertEquals(club, ActiveClub.current)
             assertEquals(listOf("Alex"), PlayerDirectory.hostContactsForClub(club.key))
-            assertEquals(listOf(AuthAnalyticsEvent.REGISTER_SUCCEEDED.value), recorder.events.map { it.first })
-            assertNull(recorder.events.single().second)
+            assertEquals(
+                listOf(AuthAnalyticsEvent.REGISTER_FAILED.value, AuthAnalyticsEvent.REGISTER_SUCCEEDED.value),
+                recorder.events.map { it.first },
+            )
+            assertNull(recorder.events.last().second)
             RegisterTeamScreenViewModel(searchClubs, loadPlayerNames, registerTeam, cache, viewModel.state)
                 .also { store.put("restored", it) }
             advanceUntilIdle()
-            assertEquals(1, recorder.events.size)
+            assertEquals(2, recorder.events.size)
         } finally {
             store.clear()
             client.close()

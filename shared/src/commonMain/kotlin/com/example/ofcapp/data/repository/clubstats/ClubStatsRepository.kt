@@ -65,7 +65,7 @@ interface ClubStatsRepository {
     suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats>
 }
 
-class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) : ClubStatsRepository {
+class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepository {
     private val club get() = ActiveClub.current
     private val searchRequestSlots = Semaphore(SEARCH_REQUEST_CONCURRENCY)
 
@@ -82,27 +82,21 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
                         async {
                             searchRequestSlots.withPermit {
                                 runCatching {
-                                    val response =
-                                        httpClient.get(endpoint) {
-                                            url {
-                                                parameters.append("platform", platform)
-                                                parameters.append("clubName", normalizedQuery)
-                                            }
-                                            applyEaHeaders(null)
-                                        }
-
-                                    if (!response.status.isSuccess()) {
-                                        throw IllegalStateException(
-                                            if (response.status.value == 403) {
+                                    ClubStatsParser.parseClubSearchResults(
+                                        rawJson = requestEaText(
+                                            endpoint = endpoint,
+                                            queryParameters = mapOf(
+                                                "platform" to platform,
+                                                "clubName" to normalizedQuery,
+                                            ),
+                                            targetClub = null,
+                                        ) { status ->
+                                            if (status == 403) {
                                                 "EA blockiert den direkten Suchabruf aktuell. Bitte spaeter erneut versuchen."
                                             } else {
-                                                "EA-Mannschaftssuche fehlgeschlagen (HTTP ${response.status.value})."
-                                            },
-                                        )
-                                    }
-
-                                    ClubStatsParser.parseClubSearchResults(
-                                        rawJson = response.bodyAsText(),
+                                                "EA-Mannschaftssuche fehlgeschlagen (HTTP $status)."
+                                            }
+                                        },
                                         platform = platform,
                                     )
                                 }
@@ -205,23 +199,21 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
     }.onFailure { if (it is CancellationException) throw it }
 
     private suspend fun loadOverallStats(club: ClubDefinition): ClubStats {
-        val response = httpClient.get(Endpoint.EA_CLUBS_OVERALL_STATS) {
-            url {
-                parameters.append("platform", club.platform)
-                parameters.append("clubIds", club.eaClubId)
+        val rawJson = requestEaText(
+            endpoint = Endpoint.EA_CLUBS_OVERALL_STATS,
+            queryParameters = mapOf(
+                "platform" to club.platform,
+                "clubIds" to club.eaClubId,
+            ),
+            targetClub = club,
+        ) { status ->
+            if (status == 403) {
+                "EA blockiert den direkten Abruf aktuell. Für stabile Live-Daten brauchst du wahrscheinlich einen kleinen Proxy/Backend-Service."
+            } else {
+                "EA-Statistiken konnten nicht geladen werden (HTTP $status)."
             }
-            applyEaHeaders(club)
         }
-        if (!response.status.isSuccess()) {
-            throw IllegalStateException(
-                if (response.status.value == 403) {
-                    "EA blockiert den direkten Abruf aktuell. Für stabile Live-Daten brauchst du wahrscheinlich einen kleinen Proxy/Backend-Service."
-                } else {
-                    "EA-Statistiken konnten nicht geladen werden (HTTP ${response.status.value})."
-                },
-            )
-        }
-        return ClubStatsParser.parse(response.bodyAsText(), club.eaClubId, club.displayName)
+        return ClubStatsParser.parse(rawJson, club.eaClubId, club.displayName)
     }
 
     private suspend fun loadDivision(
@@ -230,17 +222,15 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         label: String,
         parse: (String, String) -> ClubDivision?,
     ): Result<ClubDivision> = runCatching {
-        val response = httpClient.get(endpoint) {
-            url {
-                parameters.append("platform", club.platform)
-                parameters.append("clubName", club.displayName)
-            }
-            applyEaHeaders(club)
-        }
-        check(response.status.isSuccess()) {
-            "Die $label konnte nicht geladen werden (HTTP ${response.status.value})."
-        }
-        parse(response.bodyAsText(), club.eaClubId)
+        val rawJson = requestEaText(
+            endpoint = endpoint,
+            queryParameters = mapOf(
+                "platform" to club.platform,
+                "clubName" to club.displayName,
+            ),
+            targetClub = club,
+        ) { status -> "Die $label konnte nicht geladen werden (HTTP $status)." }
+        parse(rawJson, club.eaClubId)
             ?: throw IllegalStateException("EA liefert keine $label für diese Mannschaft.")
     }.onFailure { if (it is CancellationException) throw it }
 
@@ -250,22 +240,18 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         maxResults: Int,
     ): Result<List<ClubMatchResult>> = runCatching {
         require(maxResults > 0) { "Die Anzahl der Spiele muss groesser als 0 sein." }
-        val response =
-            httpClient.get(Endpoint.EA_CLUB_MATCHES) {
-                url {
-                    parameters.append("platform", club.platform)
-                    parameters.append("clubIds", club.eaClubId)
-                    parameters.append("matchType", matchType.apiValue)
-                }
-                applyEaHeaders(club)
-            }
-
-        if (!response.status.isSuccess()) {
-            throw IllegalStateException("Match-History konnte nicht geladen werden (HTTP ${response.status.value}).")
-        }
+        val rawJson = requestEaText(
+            endpoint = Endpoint.EA_CLUB_MATCHES,
+            queryParameters = mapOf(
+                "platform" to club.platform,
+                "clubIds" to club.eaClubId,
+                "matchType" to matchType.apiValue,
+            ),
+            targetClub = club,
+        ) { status -> "Match-History konnte nicht geladen werden (HTTP $status)." }
 
         ClubStatsParser.parseRecentResults(
-            rawJson = response.bodyAsText(),
+            rawJson = rawJson,
             clubId = club.eaClubId,
             maxResults = maxResults,
         )
@@ -282,22 +268,23 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
         targetClub: ClubDefinition = club,
         requireSuccess: Boolean = false,
     ): String? {
-        val membersResponse =
-            httpClient.get(Endpoint.EA_MEMBERS_STATS) {
-                url {
-                    parameters.append("platform", targetClub.platform)
-                    parameters.append("clubId", targetClub.eaClubId)
-                }
-                applyEaHeaders(targetClub)
-            }
-
-        if (!membersResponse.status.isSuccess()) {
-            if (requireSuccess) {
-                throw IllegalStateException("EA-Spielerliste konnte nicht geladen werden (HTTP ${membersResponse.status.value}).")
-            }
-            return null
+        val queryParameters = mapOf(
+            "platform" to targetClub.platform,
+            "clubId" to targetClub.eaClubId,
+        )
+        return if (requireSuccess) {
+            requestEaText(
+                endpoint = Endpoint.EA_MEMBERS_STATS,
+                queryParameters = queryParameters,
+                targetClub = targetClub,
+            ) { status -> "EA-Spielerliste konnte nicht geladen werden (HTTP $status)." }
+        } else {
+            requestEaTextOrNull(
+                endpoint = Endpoint.EA_MEMBERS_STATS,
+                queryParameters = queryParameters,
+                targetClub = targetClub,
+            )
         }
-        return membersResponse.bodyAsText()
     }
 
     override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = runCatching {
@@ -306,20 +293,15 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
 
         val jsonStats =
             runCatching {
-                val membersResponse =
-                    httpClient.get(Endpoint.EA_MEMBERS_STATS) {
-                        url {
-                            parameters.append("platform", club.platform)
-                            parameters.append("clubId", club.eaClubId)
-                        }
-                        applyEaHeaders()
-                    }
-
-                if (!membersResponse.status.isSuccess()) {
-                    null
-                } else {
+                requestEaTextOrNull(
+                    endpoint = Endpoint.EA_MEMBERS_STATS,
+                    queryParameters = mapOf(
+                        "platform" to club.platform,
+                        "clubId" to club.eaClubId,
+                    ),
+                )?.let { rawJson ->
                     ClubStatsParser.parsePlayerStats(
-                        rawJson = membersResponse.bodyAsText(),
+                        rawJson = rawJson,
                         playerName = normalizedPlayerName,
                     )
                 }
@@ -329,24 +311,52 @@ class EaClubStatsRepository(private val httpClient: HttpClient = HttpClient()) :
             return@runCatching jsonStats
         }
 
-        val htmlResponse =
-            httpClient.get(Endpoint.EA_MEMBER_LIST_PAGE) {
-                url {
-                    parameters.append("clubId", club.eaClubId)
-                    parameters.append("platform", club.platform)
-                }
-                applyEaHeaders()
-            }
-
-        if (!htmlResponse.status.isSuccess()) {
-            throw IllegalStateException("Spielerstatistiken konnten nicht geladen werden (HTTP ${htmlResponse.status.value}).")
-        }
+        val rawHtml = requestEaText(
+            endpoint = Endpoint.EA_MEMBER_LIST_PAGE,
+            queryParameters = mapOf(
+                "clubId" to club.eaClubId,
+                "platform" to club.platform,
+            ),
+        ) { status -> "Spielerstatistiken konnten nicht geladen werden (HTTP $status)." }
 
         ClubStatsParser.parsePlayerStatsFromHtml(
-            rawHtml = htmlResponse.bodyAsText(),
+            rawHtml = rawHtml,
             playerName = normalizedPlayerName,
         )
             ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
+    }
+
+    private suspend fun requestEaText(
+        endpoint: String,
+        queryParameters: Map<String, String>,
+        targetClub: ClubDefinition? = club,
+        errorMessage: (Int) -> String,
+    ): String {
+        val response = requestEa(endpoint, queryParameters, targetClub)
+        if (!response.status.isSuccess()) {
+            throw IllegalStateException(errorMessage(response.status.value))
+        }
+        return response.bodyAsText()
+    }
+
+    private suspend fun requestEaTextOrNull(
+        endpoint: String,
+        queryParameters: Map<String, String>,
+        targetClub: ClubDefinition? = club,
+    ): String? {
+        val response = requestEa(endpoint, queryParameters, targetClub)
+        return if (response.status.isSuccess()) response.bodyAsText() else null
+    }
+
+    private suspend fun requestEa(
+        endpoint: String,
+        queryParameters: Map<String, String>,
+        targetClub: ClubDefinition?,
+    ) = httpClient.get(endpoint) {
+        url {
+            queryParameters.forEach { (name, value) -> parameters.append(name, value) }
+        }
+        applyEaHeaders(targetClub)
     }
 
     private fun io.ktor.client.request.HttpRequestBuilder.applyEaHeaders(targetClub: ClubDefinition? = club) {

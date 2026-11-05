@@ -68,6 +68,8 @@ import com.example.ofcapp.analytics.AnalyticsSource
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackClubFilter
+import com.example.ofcapp.analytics.trackClubPlayerDetailOpened
+import com.example.ofcapp.analytics.trackClubSelected
 import com.example.ofcapp.analytics.trackMatchDetails
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.PlayerDetailTopBarTrendUi
@@ -166,6 +168,9 @@ fun ProClubStatsScreen(
                 is ClubStatsEvent.ChangeTopPerformerFilter -> if (it.filter != state.selectedTopPerformerFilter) {
                     trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.TOP_PERFORMER, it.filter)
                 }
+                is ClubStatsEvent.OpenLineupPlayerStats,
+                is ClubStatsEvent.OpenTopPerformerMatchStats,
+                -> trackClubPlayerDetailOpened(AnalyticsSource.OWN_CLUB)
 
                 else -> Unit
             }
@@ -179,7 +184,10 @@ fun ProClubStatsScreen(
             }
             lineupViewModel.onEvent(it)
         },
-        onOpponentSelected = onOpponentSelected,
+        onOpponentSelected = { opponent ->
+            trackClubSelected(AnalyticsSource.OWN_CLUB)
+            onOpponentSelected(opponent)
+        },
         snackbarHostState = snackbarHostState,
         onMatchDetailsOpened = { trackMatchDetails(AnalyticsSource.OWN_CLUB) },
     )

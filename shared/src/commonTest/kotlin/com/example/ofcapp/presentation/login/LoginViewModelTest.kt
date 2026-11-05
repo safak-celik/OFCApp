@@ -1,5 +1,7 @@
 package com.example.ofcapp.presentation.login
 
+import com.example.ofcapp.analytics.AnalyticsRecorder
+import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.config.ActiveClub
@@ -34,6 +36,7 @@ import kotlinx.coroutines.test.setMain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -210,11 +213,56 @@ class LoginViewModelTest {
         }
     }
 
+    @Test
+    fun failedLoginIsTrackedWithoutSensitiveParameters() = runTest {
+        val originalClub = ActiveClub.current
+        val originalClubs = ClubCatalog.all
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val recorder = AnalyticsRecorder()
+        try {
+            val names = FakeNamesRepository()
+            val pendingNames = CompletableDeferred<Result<List<String>>>()
+            names.pending[clubA.key] = pendingNames
+            val login = object : LoginRepository {
+                override suspend fun restoreSession(): Result<LoginSession?> = Result.success(null)
+
+                override suspend fun login(
+                    playerName: String,
+                    password: String,
+                ): Result<LoginSession> = Result.failure(IllegalStateException("private login error"))
+
+                override suspend fun logout(): Result<Unit> = Result.success(Unit)
+            }
+            val model = createViewModel(names, PlayerRosterCache(MapSettings()), login)
+            advanceUntilIdle()
+
+            model.onEvent(LoginEvent.SelectClub(clubA.key))
+            runCurrent()
+            pendingNames.complete(Result.success(listOf("Alex")))
+            advanceUntilIdle()
+            model.onEvent(LoginEvent.SelectPlayer("Alex"))
+            model.onEvent(LoginEvent.UpdatePassword("123456"))
+            model.onEvent(LoginEvent.SubmitLogin)
+            advanceUntilIdle()
+
+            assertEquals(listOf(AuthAnalyticsEvent.LOGIN_FAILED.value), recorder.events.map { it.first })
+            assertNull(recorder.events.single().second)
+        } finally {
+            recorder.restore()
+            ClubCatalog.applyRemoteClubs(originalClubs)
+            ActiveClub.setCurrent(originalClub)
+            PlayerDirectory.applyHostOverrides(emptyMap())
+            PlayerDirectory.applyPasswordOverrides(emptyMap())
+            Dispatchers.resetMain()
+        }
+    }
+
     private fun createViewModel(
         names: ClubStatsRepository,
         cache: PlayerRosterCache,
+        loginRepository: LoginRepository? = null,
     ): LoginViewModel {
-        val login = object : LoginRepository {
+        val login = loginRepository ?: object : LoginRepository {
             override suspend fun restoreSession(): Result<LoginSession?> = Result.success(null)
             override suspend fun login(
                 playerName: String,

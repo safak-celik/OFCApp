@@ -4,6 +4,8 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.text.TextRange
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.base.BaseViewModel
@@ -359,6 +361,7 @@ class LoginViewModel(
                     }
                 }
                 .onFailure { throwable ->
+                    AnalyticsManager.logEvent(AuthAnalyticsEvent.LOGIN_FAILED)
                     if (isWrongPasswordFailure(throwable)) {
                         handleWrongPasswordAttempt()
                         return@onFailure

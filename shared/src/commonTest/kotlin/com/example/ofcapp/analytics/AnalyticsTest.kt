@@ -49,6 +49,17 @@ class AnalyticsTest {
             assertEquals(mapOf("kind" to "poll", "source" to "navigation"), recorder.events.last().second)
             trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.MATCH_TYPE, ProClubMatchType.LEAGUE)
             assertEquals(mapOf("source" to "own_club", "filter" to "match_type", "value" to "league"), recorder.events.last().second)
+            trackClubSelected(AnalyticsSource.CLUB_DETAILS)
+            assertEquals(
+                mapOf("source" to "club_details"),
+                recorder.events.last().second,
+            )
+            trackClubPlayerDetailOpened(AnalyticsSource.OWN_CLUB)
+            assertEquals(
+                FeatureAnalyticsEvent.CLUB_PLAYER_DETAIL_OPENED.value,
+                recorder.events.last().first,
+            )
+            assertEquals(mapOf("source" to "own_club"), recorder.events.last().second)
         } finally {
             recorder.restore()
         }

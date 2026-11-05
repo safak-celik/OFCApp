@@ -66,6 +66,7 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AnalyticsSource
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.analytics.trackClubSelected
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
@@ -156,7 +157,7 @@ fun ClubSearchScreen(
                 club in state.favoriteClubs -> AnalyticsSource.FAVORITES
                 else -> AnalyticsSource.HISTORY
             }
-            AnalyticsManager.logEvent(FeatureAnalyticsEvent.CLUB_SELECTED, mapOf(AnalyticsParamKey.SOURCE to source.value))
+            trackClubSelected(source)
             onClubSelected(club)
         },
     )

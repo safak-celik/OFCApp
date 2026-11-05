@@ -16,7 +16,6 @@ enum class AnalyticsScreen(val value: String) {
     SUMMARY("summary_screen"),
     CLUB_STATS("club_stats_screen"),
     SEARCH_TEAM("search_team_screen"),
-    CLUB_PLAYER_DETAIL("club_player_detail_screen"),
     FEEDBACK("feedback_screen"),
     HOST_PASSWORD_OVERVIEW("host_password_overview_screen"),
     PLAYER_RATINGS_DETAIL("player_ratings_detail_screen"),
@@ -34,9 +33,11 @@ enum class AuthAnalyticsEvent(override val value: String) : AnalyticsEventName {
     EXISTING_TEAM_CLICKED("auth_existing_team_clicked"),
     REGISTER_SUBMIT_CLICKED("auth_register_submit_clicked"),
     REGISTER_SUCCEEDED("auth_register_succeeded"),
+    REGISTER_FAILED("auth_register_failed"),
     SUPPORT_MAIL_CLICKED("auth_support_mail_clicked"),
     LOGIN_SUBMIT_CLICKED("auth_login_submit_clicked"),
     LOGIN_SUCCEEDED("auth_login_succeeded"),
+    LOGIN_FAILED("auth_login_failed"),
 }
 
 enum class PollAnalyticsEvent(override val value: String) : AnalyticsEventName {
@@ -74,6 +75,9 @@ enum class TeamCalendarAnalyticsEvent(override val value: String) : AnalyticsEve
     EVENT_DELETED("team_calendar_event_deleted"),
     REACTION_TOGGLED("team_calendar_reaction_toggled"),
     PARTICIPANTS_DIALOG_OPENED("team_calendar_participants_dialog_opened"),
+    EXPORT_CLICKED("team_calendar_export_clicked"),
+    EXPORT_SUCCEEDED("team_calendar_export_succeeded"),
+    EXPORT_FAILED("team_calendar_export_failed"),
 }
 
 enum class BannerAnalyticsEvent(override val value: String) : AnalyticsEventName {
@@ -85,6 +89,8 @@ enum class BannerAnalyticsEvent(override val value: String) : AnalyticsEventName
 enum class FeatureAnalyticsEvent(override val value: String) : AnalyticsEventName {
     CLUB_SEARCH_EXECUTED("club_search_executed"),
     CLUB_SELECTED("club_selected"),
+    CLUB_PLAYER_DETAIL_OPENED("club_player_detail_opened"),
+    HOME_UPCOMING_CALENDAR_EVENT_CLICKED("home_upcoming_calendar_event_clicked"),
     FAVORITE_TOGGLED("club_favorite_toggled"),
     HISTORY_CLEARED("club_history_cleared"),
     MATCH_DETAILS_OPENED("match_details_opened"),
@@ -96,6 +102,7 @@ enum class FeatureAnalyticsEvent(override val value: String) : AnalyticsEventNam
     LINEUP_SHARE_INVOKED("lineup_share_invoked"),
     FEEDBACK_SUBMIT_CLICKED("feedback_submit_clicked"),
     FEEDBACK_SUCCEEDED("feedback_succeeded"),
+    FEEDBACK_FAILED("feedback_failed"),
     WHATS_NEW_DISMISSED("whats_new_dismissed"),
 }
 

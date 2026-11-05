@@ -52,6 +52,7 @@ import com.example.ofcapp.presentation.teamcalendar.components.TeamCalendarParti
 import com.example.ofcapp.presentation.teamcalendar.components.TeamCreateEventBottomSheet
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
+import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.LocalDate
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.button_cancel
@@ -89,12 +90,17 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
         val request = state.calendarExportRequest ?: return@LaunchedEffect
         val currentExporter = exporter
         if (currentExporter == null) {
+            AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_FAILED)
             viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportFailed(CalendarExportFailure.UNAVAILABLE))
         } else {
             try {
                 currentExporter(request)
+                AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_SUCCEEDED)
                 viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportCompleted)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
             } catch (_: Exception) {
+                AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_FAILED)
                 viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportFailed(CalendarExportFailure.PLATFORM_ERROR))
             }
         }
@@ -112,6 +118,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
         snackbarHostState = snackbarHostState,
         isExportAvailable = exporter != null,
         onExport = { id, title ->
+            AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_CLICKED)
             viewModel.onEvent(TeamCalendarScreenEvent.RequestCalendarExport(id, title))
         },
         onDetailsOpened = { AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DETAILS_OPENED) },

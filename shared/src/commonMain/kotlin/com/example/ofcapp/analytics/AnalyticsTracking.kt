@@ -55,3 +55,14 @@ internal fun trackClubFilter(
 internal fun trackMatchDetails(source: AnalyticsSource) {
     AnalyticsManager.logEvent(FeatureAnalyticsEvent.MATCH_DETAILS_OPENED, mapOf(AnalyticsParamKey.SOURCE to source.value))
 }
+
+internal fun trackClubSelected(source: AnalyticsSource) {
+    AnalyticsManager.logEvent(FeatureAnalyticsEvent.CLUB_SELECTED, mapOf(AnalyticsParamKey.SOURCE to source.value))
+}
+
+internal fun trackClubPlayerDetailOpened(source: AnalyticsSource) {
+    AnalyticsManager.logEvent(
+        FeatureAnalyticsEvent.CLUB_PLAYER_DETAIL_OPENED,
+        mapOf(AnalyticsParamKey.SOURCE to source.value),
+    )
+}
