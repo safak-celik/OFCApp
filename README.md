@@ -2,6 +2,8 @@ This is a Kotlin Multiplatform project targeting Android and iOS.
 
 Die Voraussetzungen, offenen Blocker und Checklisten für die Veröffentlichung
 im Google Play Store und Apple App Store stehen in [RELEASE_README.md](./RELEASE_README.md).
+Der Plan zur Reduzierung unnötiger EA-, Firestore- und Firebase-Aufrufe steht in
+[REQUEST_OPTIMIZATION_README.md](./REQUEST_OPTIMIZATION_README.md).
 
 * [/shared](./shared/src) contains code shared across the Compose Multiplatform applications.
   It contains several subfolders:
