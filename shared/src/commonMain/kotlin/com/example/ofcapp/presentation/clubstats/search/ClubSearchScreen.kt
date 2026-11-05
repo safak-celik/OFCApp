@@ -451,11 +451,6 @@ private fun ClubSearchResultCard(
                             isBest = true,
                         )
                     }
-                    HeaderMetric(
-                        label = stringResource(Res.string.club_stats_stat_win_rate),
-                        value = summary.winRatePercent?.let { "$it%" } ?: stringResource(Res.string.club_stats_stat_unavailable),
-                        modifier = Modifier.weight(1f),
-                    )
                     if (summary.leaderboardRank != null) {
                         HeaderMetric(
                             label = stringResource(Res.string.club_stats_stat_rank),
@@ -463,7 +458,13 @@ private fun ClubSearchResultCard(
                             topRanking = true,
                             modifier = Modifier.weight(1f),
                         )
-                    } else {
+                    }
+                    HeaderMetric(
+                        label = stringResource(Res.string.club_stats_stat_win_rate),
+                        value = summary.winRatePercent?.let { "$it%" } ?: stringResource(Res.string.club_stats_stat_unavailable),
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (summary.leaderboardRank == null) {
                         HeaderMetric(
                             label = stringResource(Res.string.club_stats_stat_matches),
                             value = summary.totalMatches?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),

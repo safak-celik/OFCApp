@@ -92,11 +92,6 @@ internal fun ClubStatsHeader(
                     bestError = stats?.bestDivisionError,
                 )
                 if (stats != null) {
-                    HeaderMetric(
-                        label = stringResource(Res.string.club_stats_stat_win_rate),
-                        value = stats.winRatePercent()?.let { "$it%" } ?: stringResource(Res.string.club_stats_stat_unavailable),
-                        modifier = Modifier.weight(1f),
-                    )
                     if (stats.leaderboardRank != null) {
                         HeaderMetric(
                             label = stringResource(Res.string.club_stats_stat_rank),
@@ -104,7 +99,13 @@ internal fun ClubStatsHeader(
                             topRanking = true,
                             modifier = Modifier.weight(1f),
                         )
-                    } else {
+                    }
+                    HeaderMetric(
+                        label = stringResource(Res.string.club_stats_stat_win_rate),
+                        value = stats.winRatePercent()?.let { "$it%" } ?: stringResource(Res.string.club_stats_stat_unavailable),
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (stats.leaderboardRank == null) {
                         HeaderMetric(
                             label = stringResource(Res.string.club_stats_stat_matches),
                             value = stats.totalMatches.toString(),
