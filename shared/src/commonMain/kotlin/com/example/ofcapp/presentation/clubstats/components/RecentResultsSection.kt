@@ -1,6 +1,9 @@
 package com.example.ofcapp.presentation.clubstats.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.buttons.FilterButton
@@ -124,6 +128,8 @@ fun RecentResultsSection(
         Column(modifier = Modifier.fillMaxWidth()) {
             val visibleResults = results.take(10)
             visibleResults.forEachIndexed { index, match ->
+                val detailsInteractionSource = remember(match) { MutableInteractionSource() }
+                val isDetailsPressed by detailsInteractionSource.collectIsPressedAsState()
                 val opponentName = match.opponentName
                     ?: stringResource(Res.string.club_stats_match_unknown_opponent, match.opponentClubId)
                 Column(
@@ -167,20 +173,35 @@ fun RecentResultsSection(
                             )
                         }
                     }
-                    TextButton(
-                        onClick = {
-                            onMatchDetailsOpened()
-                            selectedMatch = match
+                    Text(
+                        stringResource(
+                            if (match.details == null) Res.string.club_match_details_unavailable else Res.string.club_match_details,
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        textAlign = TextAlign.End,
+                        color = when {
+                            match.details == null -> MaterialTheme.colorScheme.onSurfaceVariant
+                            isDetailsPressed -> AppColors.PrimaryDarkColor
+                            else -> AppColors.PrimaryColor
                         },
-                        enabled = match.details != null,
-                        modifier = Modifier.align(Alignment.End),
-                    ) {
-                        Text(
-                            stringResource(
-                                if (match.details == null) Res.string.club_match_details_unavailable else Res.string.club_match_details,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = DimensionsImplementation.spacing.spacingS,
+                                end = DimensionsImplementation.spacing.spacingS,
+                                top = DimensionsImplementation.spacing.spacingXS,
+                                bottom = DimensionsImplementation.spacing.spacingXS,
+                            )
+                            .clickable(
+                                interactionSource = detailsInteractionSource,
+                                indication = null,
+                                enabled = match.details != null,
+                                onClick = {
+                                    onMatchDetailsOpened()
+                                    selectedMatch = match
+                                },
                             ),
-                        )
-                    }
+                    )
                 }
                 if (index < visibleResults.lastIndex) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

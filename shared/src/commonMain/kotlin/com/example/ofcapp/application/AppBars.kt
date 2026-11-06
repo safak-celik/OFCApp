@@ -378,7 +378,6 @@ fun AppBottomBar(
             modifier = Modifier
                 .width(barWidth)
                 .navigationBarsPadding()
-                .padding(bottom = FloatingBottomBarBottomSpacing)
                 .clip(barShape)
                 .height(FloatingBottomBarHeight)
                 .drawBackdrop(
