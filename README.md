@@ -208,7 +208,8 @@ npm run collector                    # foreground service, two-minute cycles
 ```
 
 Run the foreground command through the host's service manager with automatic restart, not an
-unmanaged terminal. No daemon, system service or production collector is installed automatically.
+unmanaged terminal. These host commands do not install a service automatically; the separately
+configured Mac LaunchAgent is documented below.
 SIGTERM/SIGINT finish the current cycle and stop; overlapping cycles are prevented by a renewable
 Firestore lease. An operator can stop new processing by setting
 `favorite_match_control/collector.enabled` to `false`; this control document is server-only.
@@ -275,6 +276,58 @@ After stopping the service, update its source by copying
 Revoke or rotate the dedicated service-account key in Google Cloud IAM when removing or
 replacing this installation; deleting the local key alone does not revoke its cloud access.
 Never commit the credential or include it in an app build.
+
+**Prepare a Raspberry Pi 4 while the Mac keeps running**
+
+Use Raspberry Pi Imager to install Raspberry Pi OS Lite (64-bit), set a hostname, configure
+Wi-Fi, create a user, and enable SSH. Once the Pi is online, run this from the repository root
+on the Mac:
+
+```shell
+./functions/raspberry-pi/prepare-from-mac.sh YOUR_PI_USER@raspberrypi.local
+```
+
+The script transfers the collector and its pinned dependencies over SSH, securely copies the
+existing `ofcapp` service-account credential, installs Node.js 22 ARM64, and prepares a
+least-privilege system user plus a hardened `systemd` unit. The credential is removed from the
+Pi's staging directory and stored under `/etc` with service-user-only read access. The service
+is deliberately left **disabled**; this preparation does not stop or change the running Mac
+collector. Do not copy the credential into the repository or a public image.
+
+Before switching hosts, test EA access and a read-only collector pass on the Pi:
+
+```shell
+sudo -u ofcapp-collector env \
+  GOOGLE_CLOUD_PROJECT=ofcapp \
+  GOOGLE_APPLICATION_CREDENTIALS=/etc/ofcapp-favorite-match-collector/service-account.json \
+  /opt/ofcapp/node-v22/bin/node \
+  /opt/ofcapp/favorite-match-collector/favorite-match-collector.js \
+  --probe YOUR_EA_CLUB_ID common-gen5
+
+sudo -u ofcapp-collector env \
+  GOOGLE_CLOUD_PROJECT=ofcapp \
+  GOOGLE_APPLICATION_CREDENTIALS=/etc/ofcapp-favorite-match-collector/service-account.json \
+  /opt/ofcapp/node-v22/bin/node \
+  /opt/ofcapp/favorite-match-collector/favorite-match-collector.js \
+  --once --dry-run
+```
+
+When the Pi passes those checks and is ready to take over, stop the Mac service first, then
+enable the Pi service. This avoids two hosts polling the same subscriptions:
+
+```shell
+# On the Mac:
+launchctl disable "gui/$(id -u)/com.ofcapp.favorite-match-collector"
+launchctl bootout "gui/$(id -u)/com.ofcapp.favorite-match-collector"
+
+# On the Pi over SSH:
+sudo systemctl enable --now ofcapp-favorite-match-collector
+sudo systemctl status ofcapp-favorite-match-collector
+sudo journalctl -u ofcapp-favorite-match-collector -n 30 --no-pager
+```
+
+Keep the Mac connected until the Pi service reports a fresh Firestore heartbeat. If activation
+fails, stop the Pi service and re-enable/restart the Mac LaunchAgent.
 
 Poll participant selection rechecks host permission on entry and whenever the login session or host
 directory changes. Pending checks disable selection; failed checks show a retry action

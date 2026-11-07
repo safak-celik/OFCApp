@@ -1,0 +1,10 @@
+{
+  "name": "ofcapp-favorite-match-collector",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "firebase-admin": "13.8.0"
+  }
+}
