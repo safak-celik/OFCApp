@@ -2,11 +2,14 @@ package com.example.ofcapp.presentation.clubstats.search
 
 import com.example.ofcapp.analytics.AnalyticsRecorder
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
+import com.example.ofcapp.auth.LoginSession
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
+import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
@@ -14,6 +17,7 @@ import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStats
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
+import com.example.ofcapp.domain.repository.FavoriteMatchSubscriptionsRepository
 import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
@@ -56,6 +60,26 @@ class ClubBrowsingViewModelTest {
     @AfterTest
     fun tearDown() {
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun demoFavoritesDoNotOfferResultNotifications() = runTest {
+        val previousSession = LoginSessionStore.currentSession
+        val wasDemoEnabled = DemoTeam.enabled
+        try {
+            DemoTeam.enabled = true
+            LoginSessionStore.currentSession = LoginSession(DemoTeam.HOST, true, DemoTeam.club.key)
+            val viewModel = searchViewModel(FakeRepository())
+            viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
+            advanceUntilIdle()
+            assertFalse(viewModel.state.matchNotificationsAvailable)
+            assertNull(viewModel.state.notificationPromptClub)
+            assertEquals(listOf(club.eaClubId), viewModel.state.favoriteClubs.map { it.eaClubId })
+            viewModel.cancelRequests()
+        } finally {
+            LoginSessionStore.currentSession = previousSession
+            DemoTeam.enabled = wasDemoEnabled
+        }
     }
 
     @Test
@@ -202,7 +226,7 @@ class ClubBrowsingViewModelTest {
     @Test
     fun favoritingAClubKeepsItAfterHistoryIsClearedAndDoesNotChangeSearchResults() = runTest {
         val repository = FakeRepository().apply { search = { Result.success(listOf(club)) } }
-        val viewModel = ClubSearchViewModel(repository, RecentClubsRepository(MapSettings()))
+        val viewModel = ClubSearchViewModel(repository, RecentClubsRepository(MapSettings()), FakeSubscriptions())
         viewModel.onEvent(ClubSearchEvent.LoadHistory)
         viewModel.onEvent(ClubSearchEvent.UpdateQuery("External"))
         advanceUntilIdle()
@@ -242,7 +266,7 @@ class ClubBrowsingViewModelTest {
                     )
                 }
             }
-        val viewModel = ClubSearchViewModel(repository, recentClubsRepository)
+        val viewModel = ClubSearchViewModel(repository, recentClubsRepository, FakeSubscriptions())
         viewModel.onEvent(ClubSearchEvent.LoadHistory)
         viewModel.onEvent(ClubSearchEvent.UpdateQuery("External"))
         advanceUntilIdle()
@@ -463,11 +487,50 @@ class ClubBrowsingViewModelTest {
         viewModel.cancelRequests()
     }
 
+    @Test
+    fun favoriteNotificationOptInAndSyncFailuresRemainExplicitAndRetryable() = runTest {
+        val recent = RecentClubsRepository(MapSettings())
+        val subscriptions = FakeSubscriptions()
+        val viewModel = ClubSearchViewModel(FakeRepository(), recent, subscriptions)
+        viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
+        assertEquals(club, viewModel.state.notificationPromptClub)
+        assertTrue(viewModel.state.matchNotificationKeys.isEmpty())
+        viewModel.onEvent(ClubSearchEvent.DismissNotificationPrompt)
+        assertNull(viewModel.state.notificationPromptClub)
+        subscriptions.result = Result.failure(IllegalStateException("offline"))
+        viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(club, true))
+        assertTrue(viewModel.state.isSyncingMatchNotifications)
+        advanceUntilIdle()
+        assertEquals(setOf("ea_common-gen4_900"), viewModel.state.matchNotificationKeys)
+        assertEquals("offline", viewModel.state.matchNotificationsError?.message)
+        assertFalse(viewModel.state.isSyncingMatchNotifications)
+        assertEquals(listOf(club), viewModel.state.favoriteClubs)
+        subscriptions.result = Result.success(Unit)
+        viewModel.onEvent(ClubSearchEvent.RetryMatchNotifications)
+        advanceUntilIdle()
+        assertNull(viewModel.state.matchNotificationsError)
+        viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
+        advanceUntilIdle()
+        assertTrue(viewModel.state.matchNotificationKeys.isEmpty())
+        assertTrue(recent.loadMatchSubscriptions().getOrThrow().isEmpty())
+        viewModel.cancelRequests()
+    }
+
     private fun emptyRecentPlayerMatchStatsUseCase() = LoadRecentPlayerMatchStatsUseCase(
         PlayerMatchHistoryRepository { RecentPlayerMatchStatsResult(emptyList(), emptyList()) },
     )
 
-    private fun searchViewModel(repository: FakeRepository) = ClubSearchViewModel(repository, RecentClubsRepository(MapSettings()))
+    private fun searchViewModel(repository: FakeRepository) =
+        ClubSearchViewModel(repository, RecentClubsRepository(MapSettings()), FakeSubscriptions())
+
+    private class FakeSubscriptions : FavoriteMatchSubscriptionsRepository {
+        var result: Result<Unit> = Result.success(Unit)
+        var calls = 0
+        override suspend fun synchronize(): Result<Unit> {
+            calls++
+            return result
+        }
+    }
 
     private class FakeRepository : ClubStatsRepository {
         val queries = mutableListOf<String>()

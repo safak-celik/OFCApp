@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -26,11 +27,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.SearchOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -104,6 +108,15 @@ import ofcapp.composeapp.generated.resources.club_search_last_activity_minutes
 import ofcapp.composeapp.generated.resources.club_search_last_activity_unavailable
 import ofcapp.composeapp.generated.resources.club_search_last_activity_yesterday
 import ofcapp.composeapp.generated.resources.club_search_loading
+import ofcapp.composeapp.generated.resources.club_search_match_notifications_description
+import ofcapp.composeapp.generated.resources.club_search_match_notifications_disable
+import ofcapp.composeapp.generated.resources.club_search_match_notifications_enable
+import ofcapp.composeapp.generated.resources.club_search_match_notifications_error
+import ofcapp.composeapp.generated.resources.club_search_match_notifications_error_desc
+import ofcapp.composeapp.generated.resources.club_search_match_notifications_hint
+import ofcapp.composeapp.generated.resources.club_search_match_notifications_later
+import ofcapp.composeapp.generated.resources.club_search_match_notifications_syncing
+import ofcapp.composeapp.generated.resources.club_search_match_notifications_title
 import ofcapp.composeapp.generated.resources.club_search_new_query
 import ofcapp.composeapp.generated.resources.club_search_recent_clear
 import ofcapp.composeapp.generated.resources.club_search_recent_title
@@ -180,6 +193,24 @@ internal fun ClubSearchScreenContent(
         state.recentClubs.filterNot { (it.platform.lowercase() to it.eaClubId) in favoriteIds }
     }
     val canAddFavorite = state.favoriteClubs.size < RecentClubsRepository.FAVORITES_LIMIT
+    state.notificationPromptClub?.let { club ->
+        AlertDialog(
+            onDismissRequest = { onEvent(ClubSearchEvent.DismissNotificationPrompt) },
+            icon = { Icon(Icons.Outlined.NotificationsNone, contentDescription = null) },
+            title = { Text(stringResource(Res.string.club_search_match_notifications_title)) },
+            text = { Text(stringResource(Res.string.club_search_match_notifications_description, club.displayName)) },
+            confirmButton = {
+                TextButton(onClick = { onEvent(ClubSearchEvent.SetMatchNotifications(club, true)) }) {
+                    Text(stringResource(Res.string.club_search_match_notifications_enable))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { onEvent(ClubSearchEvent.DismissNotificationPrompt) }) {
+                    Text(stringResource(Res.string.club_search_match_notifications_later))
+                }
+            },
+        )
+    }
     Column(
         modifier = Modifier.fillMaxSize().imePadding(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -219,6 +250,26 @@ internal fun ClubSearchScreenContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                if (state.isSyncingMatchNotifications) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(Res.string.club_search_match_notifications_syncing), style = MaterialTheme.typography.bodySmall)
+                            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+                if (state.matchNotificationsError != null) {
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        ClubStatsStateCard(
+                            title = stringResource(Res.string.club_search_match_notifications_error),
+                            description = stringResource(Res.string.club_search_match_notifications_error_desc),
+                            icon = Icons.Outlined.CloudOff,
+                            actionLabel = stringResource(Res.string.common_retry),
+                            onAction = { onEvent(ClubSearchEvent.RetryMatchNotifications) },
+                            details = state.matchNotificationsError.message,
+                        )
+                    }
+                }
                 if (state.historyError != null) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         ClubStatsStateCard(
@@ -256,6 +307,14 @@ internal fun ClubSearchScreenContent(
                                 Icon(Icons.Default.Favorite, contentDescription = null, tint = Color(0xFFFF3B5C))
                                 Text(stringResource(Res.string.club_search_favorites_title), style = MaterialTheme.typography.titleMedium)
                             }
+                            if (state.matchNotificationsAvailable) {
+                                Text(
+                                    stringResource(Res.string.club_search_match_notifications_hint),
+                                    modifier = Modifier.padding(top = 32.dp),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                             if (!canAddFavorite) {
                                 Text(
                                     stringResource(Res.string.club_search_favorites_limit),
@@ -271,6 +330,16 @@ internal fun ClubSearchScreenContent(
                                 isFavorite = true,
                                 canAddFavorite = canAddFavorite,
                                 onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                                matchNotificationsAvailable = state.matchNotificationsAvailable,
+                                matchNotificationsEnabled = ClubDefinition.eaSearchKey(club.platform, club.eaClubId) in state.matchNotificationKeys,
+                                onMatchNotificationsToggle = {
+                                    onEvent(
+                                        ClubSearchEvent.SetMatchNotifications(
+                                            club,
+                                            ClubDefinition.eaSearchKey(club.platform, club.eaClubId) !in state.matchNotificationKeys,
+                                        ),
+                                    )
+                                },
                                 summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
                                 onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
                             ) {
@@ -316,6 +385,7 @@ internal fun ClubSearchScreenContent(
                             isFavorite = false,
                             canAddFavorite = canAddFavorite,
                             onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                            matchNotificationsAvailable = state.matchNotificationsAvailable,
                             summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
                             onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
                         ) {
@@ -366,6 +436,16 @@ internal fun ClubSearchScreenContent(
                             isFavorite = (club.platform.lowercase() to club.eaClubId) in favoriteIds,
                             canAddFavorite = canAddFavorite,
                             onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
+                            matchNotificationsAvailable = state.matchNotificationsAvailable,
+                            matchNotificationsEnabled = ClubDefinition.eaSearchKey(club.platform, club.eaClubId) in state.matchNotificationKeys,
+                            onMatchNotificationsToggle = {
+                                onEvent(
+                                    ClubSearchEvent.SetMatchNotifications(
+                                        club,
+                                        ClubDefinition.eaSearchKey(club.platform, club.eaClubId) !in state.matchNotificationKeys,
+                                    ),
+                                )
+                            },
                             summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
                             onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
                         ) {
@@ -388,6 +468,9 @@ private fun ClubSearchResultCard(
     onFavoriteToggle: () -> Unit,
     summaryResult: Result<ClubSearchSummaryUi>?,
     onSummaryLoad: (Boolean) -> Unit,
+    matchNotificationsAvailable: Boolean = true,
+    matchNotificationsEnabled: Boolean = false,
+    onMatchNotificationsToggle: () -> Unit = {},
     onClick: () -> Unit,
 ) {
     LaunchedEffect(club.platform, club.eaClubId) { onSummaryLoad(false) }
@@ -401,19 +484,19 @@ private fun ClubSearchResultCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically) {
                 Row(
                     modifier = Modifier.weight(1f).clickable(onClick = onClick).padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(club.displayName, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 2)
-                    Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 }
                 IconButton(
                     onClick = onFavoriteToggle,
                     enabled = isFavorite || canAddFavorite,
-                    modifier = Modifier.padding(end = 8.dp),
                 ) {
                     Icon(
                         if (isFavorite) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
@@ -426,6 +509,21 @@ private fun ClubSearchResultCard(
                         ),
                         tint = if (isFavorite) Color(0xFFFF3B5C) else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                }
+                if (isFavorite && matchNotificationsAvailable) {
+                    IconButton(onClick = onMatchNotificationsToggle) {
+                        Icon(
+                            if (matchNotificationsEnabled) Icons.Default.NotificationsActive else Icons.Outlined.NotificationsNone,
+                            contentDescription = stringResource(
+                                if (matchNotificationsEnabled) {
+                                    Res.string.club_search_match_notifications_disable
+                                } else {
+                                    Res.string.club_search_match_notifications_enable
+                                },
+                            ),
+                            tint = if (matchNotificationsEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
             if (summary != null) {

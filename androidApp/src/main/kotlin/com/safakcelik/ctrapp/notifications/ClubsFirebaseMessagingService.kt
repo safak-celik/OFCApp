@@ -8,6 +8,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -25,6 +27,7 @@ private const val CHANNEL_ID = "availability_updates"
 private const val CHANNEL_NAME = "Team-Updates"
 private const val CHANNEL_DESCRIPTION = "Benachrichtigungen zu Availability-Umfragen deines Teams."
 private const val NOTIFICATION_ID = 1001
+private const val FAVORITE_MATCH_CHANNEL_ID = "favorite_match_updates"
 
 class ClubsFirebaseMessagingService : FirebaseMessagingService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -37,6 +40,7 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         serviceScope.launch {
             runCatching { PushNotificationsBridge.syncDeviceTokenToSession() }
+                .onFailure { Log.w("PushNotifications", "Device token synchronization failed", it) }
         }
     }
 
@@ -45,13 +49,20 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
         val body = message.notification?.body ?: message.data["body"]
             ?: "Senin Amk."
         val openAvailabilityTab = message.data["type"] == "availability_started"
-        showNotification(title = title, body = body, openAvailabilityTab = openAvailabilityTab)
+        val favoriteMatch = message.data["type"] == FAVORITE_MATCH_TYPE
+        showNotification(
+            title = title,
+            body = body,
+            openAvailabilityTab = openAvailabilityTab,
+            favoriteMatchData = if (favoriteMatch) message.data else null,
+        )
     }
 
     private fun showNotification(
         title: String,
         body: String,
         openAvailabilityTab: Boolean,
+        favoriteMatchData: Map<String, String>?,
     ) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             return
@@ -63,6 +74,10 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
                 if (openAvailabilityTab) {
                     putExtra(EXTRA_OPEN_AVAILABILITY, true)
                 }
+                favoriteMatchData?.let { payload ->
+                    listOf("type", "clubId", "platform", "displayName").forEach { key -> putExtra(key, payload[key]) }
+                    data = Uri.parse("ofcapp://favorite-match/${payload["notificationId"].orEmpty()}")
+                }
             }
         val pendingIntent =
             PendingIntent.getActivity(
@@ -73,7 +88,7 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
             )
 
         val notification =
-            NotificationCompat.Builder(this, CHANNEL_ID)
+            NotificationCompat.Builder(this, if (favoriteMatchData == null) CHANNEL_ID else FAVORITE_MATCH_CHANNEL_ID)
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(title)
                 .setContentText(body)
@@ -84,7 +99,11 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
                 .build()
 
         @SuppressLint("MissingPermission")
-        NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notification)
+        if (favoriteMatchData == null) {
+            NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notification)
+        } else {
+            NotificationManagerCompat.from(this).notify(favoriteMatchData["notificationId"], 0, notification)
+        }
     }
 }
 
@@ -95,4 +114,13 @@ fun ensureAvailabilityNotificationChannel(context: Context) {
             description = CHANNEL_DESCRIPTION
         }
     manager.createNotificationChannel(channel)
+    manager.createNotificationChannel(
+        NotificationChannel(
+            FAVORITE_MATCH_CHANNEL_ID,
+            context.getString(R.string.favorite_match_channel_name),
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = context.getString(R.string.favorite_match_channel_description)
+        },
+    )
 }

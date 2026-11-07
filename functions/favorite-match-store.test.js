@@ -1,0 +1,238 @@
+const { test, before, beforeEach, after } = require("node:test");
+const assert = require("node:assert/strict");
+const { FirestoreMatchStore, runOnce, parseMatches } = require("./favorite-match-collector");
+
+const host = process.env.FIRESTORE_EMULATOR_HOST;
+const projectId = "demo-favorite-matches";
+const now = 1800000000000;
+const club = { clubId: "100", platform: "common-gen5", displayName: "First FC", activationId: "activation-1" };
+const otherClub = { ...club, clubId: "200", displayName: "Second FC" };
+let db;
+let app;
+let store;
+const log = { info() {}, error() {} };
+
+before(async () => {
+  if (!host) return;
+  assert.match(host, /^(127\.0\.0\.1|localhost):8089$/);
+  const admin = require("firebase-admin");
+  app = admin.initializeApp({ projectId }, "favorite-match-integration-tests");
+  db = app.firestore();
+});
+beforeEach(async () => {
+  if (!host) return;
+  const response = await fetch(`http://${host}/emulator/v1/projects/${projectId}/databases/(default)/documents`, { method: "DELETE" });
+  assert.equal(response.ok, true);
+  store = new FirestoreMatchStore(db, "collector-1");
+});
+after(async () => {
+  if (app) await app.delete();
+});
+
+function integration(name, callback) {
+  test(name, { skip: !host }, callback);
+}
+function rawMatch(id) {
+  return {
+    matchId: id, timestamp: (now - 1000) / 1000,
+    clubs: { "100": { goals: "3", details: { name: "First FC" } }, "200": { goals: "1", details: { name: "Second FC" } } },
+  };
+}
+function values(...clubs) {
+  return { clubs: Object.fromEntries(clubs.map((entry) => [`ea_${entry.platform}_${entry.clubId}`, entry])) };
+}
+async function seed(clubs = [club]) {
+  await db.doc("app_sessions/user").set({ playerName: "Player", clubId: "own-team", updatedAt: 123, fcmToken: "token-1" });
+  await db.doc("favorite_match_subscriptions/user").set(values(...clubs));
+}
+function jwt(uid) {
+  const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
+  return `${encode({ alg: "none", typ: "JWT" })}.${encode({
+    sub: uid, user_id: uid, aud: projectId, iss: `https://securetoken.google.com/${projectId}`,
+    iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600,
+    firebase: { sign_in_provider: "anonymous", identities: {} },
+  })}.`;
+}
+function field(value) {
+  if (typeof value === "string") return { stringValue: value };
+  if (typeof value === "number") return { integerValue: String(value) };
+  if (typeof value === "boolean") return { booleanValue: value };
+  return { mapValue: { fields: Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, field(entry)])) } };
+}
+async function writeAs(path, data, uid = "user") {
+  return fetch(`http://${host}/v1/projects/${projectId}/databases/(default)/documents/${path}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${jwt(uid)}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: Object.fromEntries(Object.entries(data).map(([key, value]) => [key, field(value)])) }),
+  });
+}
+
+integration("rules permit only own subscriptions with an active app session", async () => {
+  assert.equal((await writeAs("favorite_match_subscriptions/user", values(club))).status, 403);
+  await seed();
+  assert.equal((await writeAs("favorite_match_subscriptions/user", values(club))).status, 200);
+  assert.equal((await writeAs("favorite_match_subscriptions/another-user", values(club))).status, 403);
+  assert.equal((await writeAs("favorite_match_subscriptions/user", values())).status, 200);
+});
+
+integration("rules validate every entry, exact club key and the ten-favorite limit", async () => {
+  await seed();
+  const ten = Array.from({ length: 10 }, (_, index) => ({ ...club, clubId: String(index + 1) }));
+  assert.equal((await writeAs("favorite_match_subscriptions/user", values(...ten))).status, 200);
+  assert.equal((await writeAs("favorite_match_subscriptions/user", values(...ten, { ...club, clubId: "11" }))).status, 403);
+  for (const change of [
+    { clubId: "../100" }, { clubId: 100 }, { platform: "unknown" }, { platform: true },
+    { activationId: "" }, { activationId: 1 }, { displayName: "" }, { displayName: true }, { displayName: "a".repeat(121) },
+    { extra: "invalid" },
+  ]) {
+    assert.equal((await writeAs("favorite_match_subscriptions/user", values({ ...club, ...change }))).status, 403);
+    assert.equal((await writeAs("favorite_match_subscriptions/user", values(...ten.slice(0, 9), { ...ten[9], ...change }))).status, 403);
+  }
+  assert.equal((await writeAs("favorite_match_subscriptions/user", { clubs: { wrong_key: club } })).status, 403);
+  assert.equal((await writeAs("favorite_match_subscriptions/user", { ...values(club), uid: "another-user" })).status, 403);
+});
+
+integration("checkpoint, outbox and collector control are inaccessible to clients", async () => {
+  await seed();
+  for (const collection of ["favorite_match_tracking", "favorite_match_deliveries", "favorite_match_control"]) {
+    assert.equal((await writeAs(`${collection}/test`, { enabled: true })).status, 403);
+    await db.doc(`${collection}/test`).set({ enabled: true });
+    const response = await fetch(`http://${host}/v1/projects/${projectId}/databases/(default)/documents/${collection}/test`, {
+      headers: { Authorization: `Bearer ${jwt("user")}` },
+    });
+    assert.equal(response.status, 403);
+  }
+});
+
+integration("complete collector cycle baselines history then sends only unseen results", async () => {
+  await seed();
+  let ids = ["1"];
+  const sent = [];
+  const options = {
+    store, now: () => now, log,
+    messaging: { async send(message) { sent.push(message); } },
+    fetcher: async (url) => ({ ok: true, json: async () => url.searchParams.get("matchType") === "leagueMatch" ? ids.map(rawMatch) : [] }),
+  };
+  await runOnce(options);
+  assert.equal(sent.length, 0);
+  ids = ["1", "2", "3"];
+  await runOnce(options);
+  assert.equal(sent.length, 2);
+  assert.deepEqual(sent.map((message) => message.data.matchId).sort(), ["2", "3"]);
+  await runOnce(options);
+  assert.equal(sent.length, 2);
+  const deliveries = await db.collection("favorite_match_deliveries").get();
+  assert.equal(deliveries.size, 2);
+  assert.ok(deliveries.docs.every((doc) => doc.data().status === "sent" && doc.data().purgeAfter));
+});
+
+integration("two favorited opponents create one queue entry with both authorizations", async () => {
+  await seed([club, otherClub]);
+  await store.acquireLease(now);
+  const watchers = await store.loadWatchers();
+  const parsed = parseMatches([rawMatch("1")], "100", "common-gen5", "leagueMatch");
+  for (const watcher of watchers) await store.commitPoll(`${watcher.key}_leagueMatch`, [], [watcher], now);
+  for (const watcher of watchers) await store.commitPoll(`${watcher.key}_leagueMatch`, parsed, [watcher], now);
+  const deliveries = await store.pendingDeliveries(now);
+  assert.equal(deliveries.length, 1);
+  assert.equal(deliveries[0].subscriptions.length, 2);
+  await db.doc("favorite_match_subscriptions/user").set(values(otherClub));
+  const claimed = await store.claimDelivery(deliveries[0].id, now);
+  assert.equal(claimed.subscription.key, "ea_common-gen5_200");
+});
+
+async function queueResult() {
+  await seed();
+  await store.acquireLease(now);
+  const watchers = await store.loadWatchers();
+  await store.commitPoll("ea_common-gen5_100_leagueMatch", [], watchers, now);
+  await store.commitPoll("ea_common-gen5_100_leagueMatch", parseMatches([rawMatch("1")], "100", "common-gen5", "leagueMatch"), watchers, now);
+  return (await store.pendingDeliveries(now))[0];
+}
+
+integration("removed favorites and logout cancel already queued deliveries", async () => {
+  for (const logout of [false, true]) {
+    const result = await queueResult();
+    if (logout) await db.doc("app_sessions/user").delete();
+    else await db.doc("favorite_match_subscriptions/user").set(values());
+    assert.equal(await store.claimDelivery(result.id, now), null);
+    assert.equal((await db.doc(`favorite_match_deliveries/${result.id}`).get()).data().status, "cancelled");
+    await db.doc(`favorite_match_deliveries/${result.id}`).delete();
+    await db.doc("favorite_match_tracking/ea_common-gen5_100_leagueMatch").delete();
+  }
+});
+
+integration("delivery uses the current token and old-token failures cannot erase a rotated token", async () => {
+  const result = await queueResult();
+  await db.doc("app_sessions/user").update({ fcmToken: "token-2" });
+  const delivery = await store.claimDelivery(result.id, now);
+  assert.equal(delivery.token, "token-2");
+  await db.doc("app_sessions/user").update({ fcmToken: "token-3" });
+  await store.completeDelivery(delivery, "cancelled", now, "messaging/registration-token-not-registered");
+  assert.equal((await db.doc("app_sessions/user").get()).data().fcmToken, "token-3");
+});
+
+integration("unregistered current tokens are cleared and transient failures get a retry time", async () => {
+  const result = await queueResult();
+  const delivery = await store.claimDelivery(result.id, now);
+  await store.completeDelivery(delivery, "pending", now, "messaging/server-unavailable");
+  assert.ok((await db.doc(`favorite_match_deliveries/${result.id}`).get()).data().nextAttemptAt > now);
+  await db.doc(`favorite_match_deliveries/${result.id}`).update({ nextAttemptAt: now });
+  const retry = await store.claimDelivery(result.id, now);
+  await store.completeDelivery(retry, "cancelled", now, "messaging/registration-token-not-registered");
+  assert.equal((await db.doc("app_sessions/user").get()).data().fcmToken, "");
+  await db.doc("app_sessions/user").update({ fcmToken: "invalid-token" });
+  await db.doc(`favorite_match_deliveries/${result.id}`).update({ status: "pending", nextAttemptAt: now });
+  const invalid = await store.claimDelivery(result.id, now);
+  await store.completeDelivery(invalid, "cancelled", now, "messaging/invalid-registration-token");
+  assert.equal((await db.doc("app_sessions/user").get()).data().fcmToken, "");
+});
+
+integration("malformed subscriptions are logged and do not stop valid subscribers", async (context) => {
+  await seed();
+  await db.doc("app_sessions/invalid-user").set({ playerName: "Player", clubId: "own-team", updatedAt: 123 });
+  const errors = [];
+  context.mock.method(console, "error", (...args) => errors.push(args));
+  for (const malformed of [{}, { clubs: [] }, values({ ...club, platform: "unknown" })]) {
+    await db.doc("favorite_match_subscriptions/invalid-user").set(malformed);
+    const watchers = await store.loadWatchers();
+    assert.equal(watchers.length, 1);
+    assert.equal(watchers[0].uid, "user");
+  }
+  assert.equal(errors.length, 3);
+});
+
+integration("leases exclude other collectors and expired send claims can be recovered", async () => {
+  const result = await queueResult();
+  const second = new FirestoreMatchStore(db, "collector-2");
+  assert.equal(await second.acquireLease(now), false);
+  const claimed = await store.claimDelivery(result.id, now);
+  assert.ok(claimed);
+  assert.equal(await store.claimDelivery(result.id, now), null);
+  await store.releaseLease();
+  assert.equal(await second.acquireLease(now + 61000), true);
+  const recovered = await second.claimDelivery(result.id, now + 61000);
+  assert.equal(recovered.attempts, 2);
+  await store.completeDelivery(claimed, "sent", now + 61000);
+  assert.equal((await db.doc(`favorite_match_deliveries/${result.id}`).get()).data().status, "pending");
+  await second.completeDelivery(recovered, "sent", now + 61000);
+  assert.equal((await db.doc(`favorite_match_deliveries/${result.id}`).get()).data().status, "sent");
+});
+
+integration("disabled collector and dry run never poll or send", async () => {
+  await seed();
+  await db.doc("favorite_match_control/collector").set({ enabled: false });
+  await runOnce({
+    store, now: () => now, log,
+    messaging: { async send() { assert.fail("disabled"); } },
+    fetcher: async () => { assert.fail("disabled"); },
+  });
+  await runOnce({
+    store, now: () => now, log, dryRun: true,
+    messaging: { async send() { assert.fail("dry run"); } },
+    fetcher: async () => ({ ok: true, json: async () => [] }),
+  });
+  assert.equal((await db.collection("favorite_match_tracking").get()).size, 0);
+  assert.equal((await db.collection("favorite_match_deliveries").get()).size, 0);
+  assert.deepEqual((await db.doc("favorite_match_control/collector").get()).data(), { enabled: false });
+});

@@ -401,6 +401,47 @@ service cloud.firestore {
             }
         }
 
+        function validFavoriteMatchClub(clubs, index) {
+            let key = index < clubs.size() ? clubs.keys()[index] : "";
+            let club = clubs.get(key, {});
+            return index >= clubs.size() || (
+                club.keys().hasOnly(['clubId', 'platform', 'displayName', 'activationId'])
+                && club.clubId.matches('[0-9]{1,20}')
+                && club.platform in ['common-gen5', 'common-gen4', 'nx']
+                && key == 'ea_' + club.platform + '_' + club.clubId
+                && club.displayName.matches('[\\s\\S]{1,120}')
+                && club.activationId.matches('[a-zA-Z0-9-]{1,64}')
+            );
+        }
+
+        match /favorite_match_subscriptions/{uid} {
+            allow read, delete: if request.auth != null && request.auth.uid == uid;
+            allow create, update: if request.auth != null && request.auth.uid == uid
+                && exists(/databases/$(database)/documents/app_sessions/$(uid))
+                && request.resource.data.keys().hasOnly(['clubs'])
+                && request.resource.data.clubs is map && request.resource.data.clubs.size() <= 10
+                && validFavoriteMatchClub(request.resource.data.clubs, 0)
+                && validFavoriteMatchClub(request.resource.data.clubs, 1)
+                && validFavoriteMatchClub(request.resource.data.clubs, 2)
+                && validFavoriteMatchClub(request.resource.data.clubs, 3)
+                && validFavoriteMatchClub(request.resource.data.clubs, 4)
+                && validFavoriteMatchClub(request.resource.data.clubs, 5)
+                && validFavoriteMatchClub(request.resource.data.clubs, 6)
+                && validFavoriteMatchClub(request.resource.data.clubs, 7)
+                && validFavoriteMatchClub(request.resource.data.clubs, 8)
+                && validFavoriteMatchClub(request.resource.data.clubs, 9);
+        }
+
+        match /favorite_match_tracking/{id} {
+            allow read, write: if false;
+        }
+        match /favorite_match_deliveries/{id} {
+            allow read, write: if false;
+        }
+        match /favorite_match_control/{id} {
+            allow read, write: if false;
+        }
+
         // Login-Session pro App-User
         match /app_sessions/{uid} {
             allow read, delete: if request.auth != null

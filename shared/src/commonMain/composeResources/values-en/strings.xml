@@ -222,6 +222,15 @@
     <string name="club_search_favorites_title">Favorites</string>
     <string name="club_search_favorite_add">Add to favorites</string>
     <string name="club_search_favorite_remove">Remove from favorites</string>
+    <string name="club_search_match_notifications_enable">Enable result notifications</string>
+    <string name="club_search_match_notifications_disable">Disable result notifications</string>
+    <string name="club_search_match_notifications_title">Notify you about new matches?</string>
+    <string name="club_search_match_notifications_description">Receive opponents and final scores for new matches played by %1$s, even when the app is closed. Monitoring starts after the first successful server fetch. EA delays and notification settings may affect delivery.</string>
+    <string name="club_search_match_notifications_later">Not now</string>
+    <string name="club_search_match_notifications_hint">Use the bell to enable or mute result notifications. System notifications must be allowed.</string>
+    <string name="club_search_match_notifications_syncing">Synchronizing notification settings …</string>
+    <string name="club_search_match_notifications_error">Result notifications not synchronized yet</string>
+    <string name="club_search_match_notifications_error_desc">Your change is saved locally but has not been confirmed by the server. The previous setting remains in effect there until synchronization succeeds.</string>
     <string name="club_search_favorites_limit">Up to 10 favorites</string>
     <string name="club_search_favorites_error">Favorites unavailable</string>
     <string name="club_search_favorites_error_desc">Favorites could not be loaded or saved. Please try again.</string>

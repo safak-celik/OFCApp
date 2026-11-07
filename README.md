@@ -142,6 +142,140 @@ separately on the device, survive app restarts and deduplicate by platform and c
 "Clear history" removes only recently viewed teams, never favorites. Opening a team never
 changes the active club.
 
+### Favorite match notifications and external collector
+
+Favorites remain local and do not enable push automatically. Adding a favorite offers result
+notifications; the bell beside each favorite enables or mutes them. Removing a favorite removes
+its result subscription too. Settings survive restarts and history clearing. Local changes are
+uploaded to the signed-in installation's `favorite_match_subscriptions/{uid}` document; failed
+uploads are shown in Search and retried there, on login, and when the app resumes. Until an upload
+is confirmed, the server's previous setting still applies. Demo sessions never upload real subscriptions.
+
+The external Node.js collector in `functions/favorite-match-collector.js` reads active subscriptions,
+queries each unique EA club/platform once per match type every two minutes, and saves compact
+results to a Firestore outbox before requesting FCM delivery. It does not run inside Firebase Functions:
+the ordinary EA request must work from the chosen host. No EA credentials, cookies, browser
+impersonation or rotating proxies are used. Confirm the applicable EA permissions before operating it.
+Android and iOS receive alert pushes with club, opponent and final score while the app is closed;
+tapping opens the existing club-details page without changing the active club. System notification
+permission is required. Result push text currently follows the existing German backend notifications.
+
+The first successful fetch for each subscription generation and match type is a baseline and
+never sends existing history. Re-enabling or logging in again creates a new baseline. Subsequent
+unseen matches from the preceding 24 hours are queued, including multiple games between polls.
+Favoriting both opponents produces only one queued notification per installation/platform/match.
+Before claiming a delivery, the collector rechecks the current subscriptions, login generation and
+FCM token. Removed subscriptions and logged-out sessions cannot claim new deliveries; an alert
+already accepted by FCM cannot be recalled. Failed/invalid EA responses never advance checkpoints.
+Transient delivery errors retry with backoff; unregistered current tokens are cleared without
+erasing a newer token. A crash after FCM acceptance but before acknowledgement can still cause a
+retry: tags/collapse IDs mitigate duplicates but cannot guarantee exactly-once visible delivery.
+
+**Operating the collector**
+
+Use Node.js 22 or newer on a permanently available host where the following probe succeeds:
+
+```shell
+cd functions
+npm ci
+npm run collector -- --probe YOUR_EA_CLUB_ID common-gen5
+```
+
+The probe is read-only and needs no Firebase credentials. HTTP 403 is a failed prerequisite,
+not an empty match history. A successful probe is not a guarantee of long-term EA availability.
+Firebase's tested hosting environment returned 403; a local ordinary Node request returned valid
+JSON. Choose and test the actual production host rather than assuming another cloud host works.
+
+For Firestore/FCM access, use Application Default Credentials from a dedicated service account
+with Firestore data access (`roles/datastore.user`) and FCM send permission
+(`roles/firebasecloudmessaging.admin`). Prefer an attached/workload identity; if a service-account
+file is unavoidable, keep it outside the repository and container image and restrict file permissions.
+Never use a Firebase CLI login token or commit a credential file.
+
+Deploy the new subscription rules, queue index and TTL policies before distributing the app:
+
+```shell
+firebase deploy --only firestore:rules,firestore:indexes --project YOUR_FIREBASE_PROJECT
+```
+
+Then set `GOOGLE_CLOUD_PROJECT` and, if needed, `GOOGLE_APPLICATION_CREDENTIALS` in the host's
+service configuration and run:
+
+```shell
+npm run collector -- --once --dry-run  # live reads only; no checkpoints, leases or pushes
+npm run collector -- --once           # one real cycle, initially baselines existing matches
+npm run collector                    # foreground service, two-minute cycles
+```
+
+Run the foreground command through the host's service manager with automatic restart, not an
+unmanaged terminal. No daemon, system service or production collector is installed automatically.
+SIGTERM/SIGINT finish the current cycle and stop; overlapping cycles are prevented by a renewable
+Firestore lease. An operator can stop new processing by setting
+`favorite_match_control/collector.enabled` to `false`; this control document is server-only.
+Monitor cycle errors, `lastHeartbeatAt`, each checkpoint's `lastSuccessfulPollAt`, and outbox
+`status`/`lastError`. Do not log device tokens or credentials. EA exposes a limited recent-history
+window: outages or too many games between polls can cause missed results that cannot be recovered.
+EA publication delays, delivery delays and downtime prevent an exact two-minute delivery promise.
+
+Outbox entries expire for sending after at most 24 hours and are TTL-deleted after seven days.
+Inactive club checkpoints are TTL-deleted after 30 days. Subscription documents are retained to
+support relogin; without an active `app_sessions` document they are not polled or sent to.
+The collector processes up to 100 pending deliveries per cycle. An atomic club/type poll is
+limited to 400 new recipient deliveries; exceeding it is an explicit error with no checkpoint
+advance. Review capacity before expanding to large audiences. Existing team topics and the app's
+direct personal-match-history loads are unchanged.
+
+Collector and subscription-rule checks:
+
+```shell
+cd functions
+npm test
+npm run lint
+npm run test:integration  # isolated local Firestore emulator; never production data or real FCM
+```
+
+**macOS background service**
+
+The installed user service is `com.ofcapp.favorite-match-collector`. Its LaunchAgent is
+`~/Library/LaunchAgents/com.ofcapp.favorite-match-collector.plist`; its isolated runtime,
+dependencies, logs and service-account credential are under
+`~/Library/Application Support/OFCAppFavoriteMatchCollector/`. The directory is private
+to the macOS user and the credential file has mode `0600`. The configured Firebase project
+is `ofcapp`, not `ofcapp-debug`; use an app build connected to the same project.
+
+The agent starts when the macOS user logs in, stays running without Android Studio or a
+terminal, and automatically restarts after exiting. Screen locking is fine, but sleep,
+shutdown and loss of network interrupt polling. The installation does not change the
+Mac's sleep settings. Changes to this checkout do not update the installed source copy.
+
+Inspect status and the latest cycle output:
+
+```shell
+launchctl print "gui/$(id -u)/com.ofcapp.favorite-match-collector"
+tail -n 20 "$HOME/Library/Application Support/OFCAppFavoriteMatchCollector/collector.log"
+tail -n 20 "$HOME/Library/Application Support/OFCAppFavoriteMatchCollector/collector-error.log"
+```
+
+To stop it and keep it disabled after the next login:
+
+```shell
+launchctl disable "gui/$(id -u)/com.ofcapp.favorite-match-collector"
+launchctl bootout "gui/$(id -u)/com.ofcapp.favorite-match-collector"
+```
+
+To resume a stopped service:
+
+```shell
+launchctl enable "gui/$(id -u)/com.ofcapp.favorite-match-collector"
+launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/com.ofcapp.favorite-match-collector.plist"
+```
+
+After stopping the service, update its source by copying
+`functions/favorite-match-collector.js` into the runtime directory, then resume it.
+Revoke or rotate the dedicated service-account key in Google Cloud IAM when removing or
+replacing this installation; deleting the local key alone does not revoke its cloud access.
+Never commit the credential or include it in an app build.
+
 Poll participant selection rechecks host permission on entry and whenever the login session or host
 directory changes. Pending checks disable selection; failed checks show a retry action
 instead of silently treating the user as a non-host. The same editability state controls individual

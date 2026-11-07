@@ -222,6 +222,15 @@
     <string name="club_search_favorites_title">Favoriler</string>
     <string name="club_search_favorite_add">Favorilere ekle</string>
     <string name="club_search_favorite_remove">Favorilerden çıkar</string>
+    <string name="club_search_match_notifications_enable">Sonuç bildirimlerini aç</string>
+    <string name="club_search_match_notifications_disable">Sonuç bildirimlerini kapat</string>
+    <string name="club_search_match_notifications_title">Yeni maçlar için bildirim ister misin?</string>
+    <string name="club_search_match_notifications_description">%1$s takımının yeni maçlarında rakibi ve maç sonucunu, uygulama kapalıyken de öğren. Takip, sunucunun ilk başarılı sorgusundan sonra başlar. EA gecikmeleri ve bildirim ayarları teslimatı etkileyebilir.</string>
+    <string name="club_search_match_notifications_later">Şimdi değil</string>
+    <string name="club_search_match_notifications_hint">Sonuç bildirimlerini açmak veya sessize almak için zile dokun. Sistem bildirimlerine izin verilmelidir.</string>
+    <string name="club_search_match_notifications_syncing">Bildirim ayarları eşitleniyor …</string>
+    <string name="club_search_match_notifications_error">Sonuç bildirimleri henüz eşitlenmedi</string>
+    <string name="club_search_match_notifications_error_desc">Değişiklik cihazda kaydedildi, ancak sunucu henüz onaylamadı. Eşitleme tamamlanana kadar sunucuda önceki ayar geçerlidir.</string>
     <string name="club_search_favorites_limit">En fazla 10 favori</string>
     <string name="club_search_favorites_error">Favoriler kullanılamıyor</string>
     <string name="club_search_favorites_error_desc">Favoriler yüklenemedi veya kaydedilemedi. Tekrar dene.</string>

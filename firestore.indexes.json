@@ -1,6 +1,14 @@
 {
   "indexes": [
     {
+      "collectionGroup": "favorite_match_deliveries",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "status", "order": "ASCENDING" },
+        { "fieldPath": "nextAttemptAt", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "sessions",
       "queryScope": "COLLECTION_GROUP",
       "fields": [
@@ -10,5 +18,8 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    { "collectionGroup": "favorite_match_deliveries", "fieldPath": "purgeAfter", "ttl": true, "indexes": [] },
+    { "collectionGroup": "favorite_match_tracking", "fieldPath": "purgeAfter", "ttl": true, "indexes": [] }
+  ]
 }
