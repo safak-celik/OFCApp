@@ -7,6 +7,8 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
+import com.example.ofcapp.demo.DemoTeam
+import com.example.ofcapp.domain.repository.FavoriteMatchSubscriptionsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -18,13 +20,15 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class ClubSearchViewModel(
     private val repository: ClubStatsRepository,
-    private val recentClubsRepository: RecentClubsRepository = RecentClubsRepository(),
-) : BaseViewModel<ClubSearchViewState, ClubSearchEvent>(ClubSearchViewState()) {
+    private val recentClubsRepository: RecentClubsRepository,
+    private val matchSubscriptionsRepository: FavoriteMatchSubscriptionsRepository,
+) : BaseViewModel<ClubSearchViewState, ClubSearchEvent>(ClubSearchViewState(matchNotificationsAvailable = !DemoTeam.isSession)) {
     private var searchJob: Job? = null
     private var refreshJob: Job? = null
     private val summaryJobs = mutableMapOf<Pair<String, String>, Job>()
     private val summarySlots = Semaphore(3)
     private var pendingHistoryClub: ClubDefinition? = null
+    private var matchNotificationsJob: Job? = null
 
     override fun onEvent(event: ClubSearchEvent) {
         when (event) {
@@ -46,7 +50,28 @@ class ClubSearchViewModel(
                 pendingHistoryClub = event.club
                 updateHistory(recentClubsRepository.record(event.club))
             }
-            is ClubSearchEvent.ToggleFavorite -> updateFavorites(recentClubsRepository.toggleFavorite(event.club))
+            is ClubSearchEvent.ToggleFavorite -> {
+                val wasFavorite = state.favoriteClubs.any {
+                    it.eaClubId == event.club.eaClubId && it.platform.equals(event.club.platform, ignoreCase = true)
+                }
+                val result = recentClubsRepository.toggleFavorite(event.club)
+                updateFavorites(result)
+                if (result.isSuccess) {
+                    updateState { copy(notificationPromptClub = if (wasFavorite || !matchNotificationsAvailable) null else event.club) }
+                }
+            }
+            is ClubSearchEvent.SetMatchNotifications -> {
+                recentClubsRepository.setMatchNotifications(event.club, event.enabled)
+                    .onSuccess {
+                        updateState {
+                            copy(notificationPromptClub = null, matchNotificationKeys = it.map { subscription -> subscription.key }.toSet())
+                        }
+                        synchronizeMatchNotifications()
+                    }
+                    .onFailure { error -> updateState { copy(matchNotificationsError = error) } }
+            }
+            ClubSearchEvent.DismissNotificationPrompt -> updateState { copy(notificationPromptClub = null) }
+            ClubSearchEvent.RetryMatchNotifications -> loadMatchNotifications()
             is ClubSearchEvent.LoadClubSummary -> loadClubSummary(event.club, event.retry)
         }
     }
@@ -184,7 +209,29 @@ class ClubSearchViewModel(
 
     private fun updateFavorites(result: Result<List<ClubDefinition>>) {
         result
-            .onSuccess { updateState { copy(favoriteClubs = it, favoritesError = null) } }
+            .onSuccess {
+                updateState { copy(favoriteClubs = it, favoritesError = null) }
+                loadMatchNotifications()
+            }
             .onFailure { updateState { copy(favoritesError = it) } }
+    }
+
+    private fun loadMatchNotifications() {
+        recentClubsRepository.loadMatchSubscriptions()
+            .onSuccess {
+                updateState { copy(matchNotificationKeys = it.map { subscription -> subscription.key }.toSet()) }
+                synchronizeMatchNotifications()
+            }
+            .onFailure { error -> updateState { copy(matchNotificationsError = error) } }
+    }
+
+    private fun synchronizeMatchNotifications() {
+        matchNotificationsJob?.cancel()
+        updateState { copy(isSyncingMatchNotifications = true, matchNotificationsError = null) }
+        matchNotificationsJob = viewModelScope.launch {
+            val result = matchSubscriptionsRepository.synchronize()
+            ensureActive()
+            updateState { copy(isSyncingMatchNotifications = false, matchNotificationsError = result.exceptionOrNull()) }
+        }
     }
 }

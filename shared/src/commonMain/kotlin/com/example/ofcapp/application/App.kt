@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import com.example.ofcapp.analytics.AnalyticsInvitation
@@ -60,6 +61,8 @@ import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.demo.DemoTeam
+import com.example.ofcapp.notifications.FavoriteMatchNotificationNavigation
+import com.example.ofcapp.notifications.SyncFavoriteMatchSubscriptions
 import com.example.ofcapp.presentation.feedback.FeedbackScreen
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.components.calendarInvitationCount
@@ -185,6 +188,7 @@ private fun AppMainContent(
 
     val loginViewModel: LoginViewModel = rememberKoinGet()
     val loginState = loginViewModel.state
+    SyncFavoriteMatchSubscriptions(loginState.isLoggedIn, loginState.selectedClubKey, loginState.selectedPlayer)
     val registerTeamViewModel: RegisterTeamScreenViewModel = rememberKoinGet()
     var authEntryScreen by rememberSaveable { mutableStateOf(AuthEntryScreen.WELCOME) }
 
@@ -518,6 +522,17 @@ private fun MainTabs(
     LaunchedEffect(openAvailabilitySignal) {
         if (openAvailabilitySignal > 0) {
             navigateToTabRoot(2)
+        }
+    }
+
+    val pendingFavoriteMatch by FavoriteMatchNotificationNavigation.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingFavoriteMatch?.requestId) {
+        pendingFavoriteMatch?.let { target ->
+            if (!DemoTeam.isSession) {
+                navigateToTabRoot(3)
+                clubStatsBackStack.add(ClubDetailsRoute(target.clubId, target.platform, target.displayName))
+                FavoriteMatchNotificationNavigation.consume(target.requestId)
+            }
         }
     }
 

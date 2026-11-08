@@ -96,6 +96,22 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
     ) async {
+        let payload = response.notification.request.content.userInfo
+        if payload["type"] as? String == "favorite_match_finished" {
+            guard let clubId = payload["clubId"] as? String,
+                  let platform = payload["platform"] as? String,
+                  let displayName = payload["displayName"] as? String
+            else {
+                print("Invalid favorite match notification payload")
+                clearBadgeAndDeliveredNotifications()
+                return
+            }
+            await MainActor.run {
+                _ = FavoriteMatchNotificationNavigation.shared.openClub(
+                    clubId: clubId, platform: platform, displayName: displayName,
+                )
+            }
+        }
         clearBadgeAndDeliveredNotifications()
     }
 

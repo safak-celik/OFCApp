@@ -1,0 +1,4 @@
+<resources>
+    <string name="favorite_match_channel_name">Favori takım sonuçları</string>
+    <string name="favorite_match_channel_description">Takip ettiğin favori takımların yeni maçlarında rakip ve maç sonucu.</string>
+</resources>

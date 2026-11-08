@@ -5,10 +5,82 @@ import com.example.ofcapp.demo.DemoTeam
 import com.russhwolf.settings.Settings
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
+
+@Serializable
+data class FavoriteMatchSubscription(val clubId: String, val platform: String, val displayName: String, val activationId: String) {
+    val key: String get() = ClubDefinition.eaSearchKey(platform, clubId)
+}
 
 class RecentClubsRepository(private val settings: Settings = Settings()) {
     private val json = Json { ignoreUnknownKeys = true }
     private val demoClubs = mutableMapOf<String, List<ClubDefinition>>()
+    private var demoMatchSubscriptions = emptyList<FavoriteMatchSubscription>()
+
+    fun loadMatchSubscriptions(): Result<List<FavoriteMatchSubscription>> = runCatching {
+        val subscriptions = if (DemoTeam.isSession) {
+            demoMatchSubscriptions
+        } else {
+            settings.getStringOrNull(MATCH_SUBSCRIPTIONS_KEY)?.let { json.decodeFromString<List<FavoriteMatchSubscription>>(it) }.orEmpty()
+        }
+        require(subscriptions.size <= FAVORITES_LIMIT && subscriptions.distinctBy { it.key }.size == subscriptions.size) {
+            "Invalid saved match subscriptions"
+        }
+        subscriptions.forEach {
+            require(
+                it.clubId.matches(Regex("[0-9]{1,20}")) &&
+                    it.platform in listOf("common-gen5", "common-gen4", "nx") &&
+                    it.displayName.isNotBlank() &&
+                    it.displayName.length <= 120 &&
+                    it.activationId.matches(Regex("[a-zA-Z0-9-]{1,64}")),
+            ) {
+                "Invalid saved match subscription"
+            }
+        }
+        val favorites = loadFavorites().getOrThrow().map { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) }.toSet()
+        subscriptions.filter { it.key in favorites }
+    }
+
+    @OptIn(ExperimentalUuidApi::class)
+    fun setMatchNotifications(
+        club: ClubDefinition,
+        enabled: Boolean,
+    ): Result<List<FavoriteMatchSubscription>> = runCatching {
+        val key = ClubDefinition.eaSearchKey(club.platform, club.eaClubId)
+        val subscriptions = loadMatchSubscriptions().getOrThrow()
+        val updated = if (enabled) {
+            require(loadFavorites().getOrThrow().any { it.sameClubAs(club) }) { "Nur Favoriten können abonniert werden." }
+            require(
+                club.eaClubId.matches(Regex("[0-9]{1,20}")) &&
+                    club.platform.lowercase() in listOf("common-gen5", "common-gen4", "nx") &&
+                    club.displayName.isNotBlank() &&
+                    club.displayName.length <= 120,
+            ) { "Ungültige Mannschaft für Ergebnis-Benachrichtigungen." }
+            if (subscriptions.any { it.key == key }) {
+                subscriptions
+            } else {
+                subscriptions + FavoriteMatchSubscription(
+                    clubId = club.eaClubId,
+                    platform = club.platform.lowercase(),
+                    displayName = club.displayName,
+                    activationId = Uuid.random().toString(),
+                )
+            }
+        } else {
+            subscriptions.filterNot { it.key == key }
+        }
+        saveMatchSubscriptions(updated)
+        updated
+    }
+
+    private fun saveMatchSubscriptions(subscriptions: List<FavoriteMatchSubscription>) {
+        if (DemoTeam.isSession) {
+            demoMatchSubscriptions = subscriptions
+        } else {
+            settings.putString(MATCH_SUBSCRIPTIONS_KEY, json.encodeToString(subscriptions))
+        }
+    }
 
     fun load(): Result<List<ClubDefinition>> = runCatching { readClubs(RECENT_KEY).take(RECENT_LIMIT) }
 
@@ -40,6 +112,7 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
     fun toggleFavorite(club: ClubDefinition): Result<List<ClubDefinition>> = runCatching {
         val favorites = loadFavorites().getOrThrow()
         val updated = if (favorites.any { it.sameClubAs(club) }) {
+            setMatchNotifications(club, false).getOrThrow()
             favorites.filterNot { it.sameClubAs(club) }
         } else {
             check(favorites.size < FAVORITES_LIMIT) { "Maximal $FAVORITES_LIMIT Favoriten möglich." }
@@ -76,6 +149,7 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
     companion object {
         const val FAVORITES_LIMIT = 10
         private const val FAVORITES_KEY = "favorite_browsed_clubs_v1"
+        private const val MATCH_SUBSCRIPTIONS_KEY = "favorite_match_subscriptions_v1"
         private const val RECENT_KEY = "recent_browsed_clubs_v1"
         private const val RECENT_LIMIT = 10
     }

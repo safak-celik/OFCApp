@@ -9,6 +9,7 @@ import com.example.ofcapp.data.repository.auth.DomainLoginRepository
 import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.EaClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.EaPlayerMatchHistoryRepository
+import com.example.ofcapp.data.repository.clubstats.FirestoreFavoriteMatchSubscriptionsRepository
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.data.repository.config.DomainAppConfigRepository
 import com.example.ofcapp.data.repository.feedback.DomainFeedbackRepository
@@ -25,6 +26,7 @@ import com.example.ofcapp.demo.DemoPotdRepository
 import com.example.ofcapp.demo.RoutedCalendarRepository
 import com.example.ofcapp.demo.RoutedPollRepository
 import com.example.ofcapp.demo.RoutedPotdRepository
+import com.example.ofcapp.domain.repository.FavoriteMatchSubscriptionsRepository
 import com.example.ofcapp.domain.repository.LineupRepository
 import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.domain.repository.TeamRegistrationSuccessHandler
@@ -118,6 +120,7 @@ val appModule: Module =
         single<DataClubStatsRepository> { DemoClubStatsRepository(EaClubStatsRepository(httpClient = get())) }
         single<PlayerMatchHistoryRepository> { EaPlayerMatchHistoryRepository(get<DomainClubStatsRepositoryContract>()) }
         single { RecentClubsRepository(settings = get()) }
+        single<FavoriteMatchSubscriptionsRepository> { FirestoreFavoriteMatchSubscriptionsRepository(recentClubsRepository = get()) }
         single<DomainTeamRegistrationRepositoryContract> { DataTeamRegistrationRepository() }
         single<TeamRegistrationSuccessHandler> { TeamRegistrationSuccessHandlerAdapter() }
         single<DomainClubStatsRepositoryContract> {
@@ -266,7 +269,7 @@ val appModule: Module =
             )
         }
         factory { LineupViewModel(repository = get()) }
-        factory { ClubSearchViewModel(repository = get(), recentClubsRepository = get()) }
+        factory { ClubSearchViewModel(repository = get(), recentClubsRepository = get(), matchSubscriptionsRepository = get()) }
         factory { params ->
             ClubDetailsViewModel(
                 club = params.get(),

@@ -14,6 +14,11 @@ data class ClubSearchViewState(
     val favoriteClubs: List<ClubDefinition> = emptyList(),
     val historyError: Throwable? = null,
     val favoritesError: Throwable? = null,
+    val matchNotificationsAvailable: Boolean = true,
+    val matchNotificationKeys: Set<String> = emptySet(),
+    val isSyncingMatchNotifications: Boolean = false,
+    val matchNotificationsError: Throwable? = null,
+    val notificationPromptClub: ClubDefinition? = null,
     val summaries: Map<Pair<String, String>, Result<ClubSearchSummaryUi>> = emptyMap(),
     val loadingSummaryKeys: Set<Pair<String, String>> = emptySet(),
 ) : BaseViewState

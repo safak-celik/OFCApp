@@ -6,8 +6,10 @@
   },
   "main": "index.js",
   "scripts": {
-    "lint": "node --check index.js",
+    "lint": "node --check index.js && node --check favorite-match-collector.js",
     "test": "node --test",
+    "test:integration": "firebase emulators:exec --only firestore --project demo-favorite-matches --config ../firebase.collector-emulator.json \"node --test favorite-match-store.test.js\"",
+    "collector": "node favorite-match-collector.js",
     "deploy": "firebase deploy --only functions"
   },
   "dependencies": {

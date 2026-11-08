@@ -17,8 +17,10 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.ofcapp.application.App
+import com.example.ofcapp.notifications.FavoriteMatchNotificationNavigation
 import com.example.ofcapp.notifications.PushNotificationsBridge
 import com.safakcelik.ctrapp.notifications.EXTRA_OPEN_AVAILABILITY
+import com.safakcelik.ctrapp.notifications.openFavoriteMatchFromIntent
 import com.safakcelik.ctrapp.notifications.shouldOpenAvailabilityFromIntent
 import kotlinx.coroutines.launch
 
@@ -34,6 +36,15 @@ class MainActivity : ComponentActivity() {
 
         clearLauncherBadgeNotifications()
         consumeNotificationNavigationIntent(intent)
+        savedInstanceState?.getString("pending_favorite_club_id")?.takeIf {
+            FavoriteMatchNotificationNavigation.pending.value == null
+        }?.let { clubId ->
+            FavoriteMatchNotificationNavigation.openClub(
+                clubId,
+                savedInstanceState.getString("pending_favorite_platform").orEmpty(),
+                savedInstanceState.getString("pending_favorite_name").orEmpty(),
+            )
+        }
 
         requestNotificationPermissionIfNeeded()
         lifecycleScope.launch {
@@ -57,7 +68,19 @@ class MainActivity : ComponentActivity() {
         consumeNotificationNavigationIntent(intent)
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        FavoriteMatchNotificationNavigation.pending.value?.let { target ->
+            outState.putString("pending_favorite_club_id", target.clubId)
+            outState.putString("pending_favorite_platform", target.platform)
+            outState.putString("pending_favorite_name", target.displayName)
+        }
+        super.onSaveInstanceState(outState)
+    }
+
     private fun consumeNotificationNavigationIntent(intent: Intent?) {
+        if (openFavoriteMatchFromIntent(intent)) {
+            listOf("type", "clubId", "platform", "displayName").forEach { intent?.removeExtra(it) }
+        }
         if (!shouldOpenAvailabilityFromIntent(intent)) return
 
         openAvailabilitySignal += 1
