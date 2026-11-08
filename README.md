@@ -142,23 +142,39 @@ separately on the device, survive app restarts and deduplicate by platform and c
 "Clear history" removes only recently viewed teams, never favorites. Opening a team never
 changes the active club.
 
-### Favorite match notifications and external collector
+### Favorite team notifications and external collector
 
-Favorites remain local and do not enable push automatically. Adding a favorite offers result
-notifications; the bell beside each favorite enables or mutes them. Removing a favorite removes
-its result subscription too. Settings survive restarts and history clearing. Local changes are
+Favorites remain local and do not enable push automatically. Adding a favorite offers match-result
+and division-change notifications; the same bell beside each favorite enables or mutes both.
+At most **two teams** can have an enabled bell per installation; the ten-favorite limit is unchanged.
+The app, Firestore rules and collector enforce the subscription limit. Removing a favorite removes
+its subscription too. Settings survive restarts and history clearing. Local changes are
 uploaded to the signed-in installation's `favorite_match_subscriptions/{uid}` document; failed
 uploads are shown in Search and retried there, on login, and when the app resumes. Until an upload
 is confirmed, the server's previous setting still applies. Demo sessions never upload real subscriptions.
 
 The external Node.js collector in `functions/favorite-match-collector.js` reads active subscriptions,
-queries each unique EA club/platform once per match type every two minutes, and saves compact
+queries each unique EA club/platform once per match type and once for its current division every ten minutes, and saves compact
 results to a Firestore outbox before requesting FCM delivery. It does not run inside Firebase Functions:
 the ordinary EA request must work from the chosen host. No EA credentials, cookies, browser
 impersonation or rotating proxies are used. Confirm the applicable EA permissions before operating it.
 Android and iOS receive alert pushes with club, opponent and final score while the app is closed;
 tapping opens the existing club-details page without changing the active club. System notification
-permission is required. Result push text currently follows the existing German backend notifications.
+permission is required. Push text currently follows the existing German backend notifications.
+
+Division tracking uses EA's `currentSeasonLeaderboard/search` endpoint with the saved club name
+and platform, matching the club by its exact ID. EA IDs 1–6 mean Elite and Divisions 1–5.
+The first successful division fetch is a baseline; only subsequent observed changes notify existing
+subscribers: promotion, relegation or “X hat Elite erreicht. Herzlichen Glückwunsch”.
+A new activation or login gets its own baseline. Division checkpoints and transitions use the same
+tracking collection, transactional outbox, authorization rechecks, lease and retries as match results.
+Persisted transition revisions distinguish later repeated promotions from retries. Missing clubs,
+unsupported divisions, malformed responses and failed requests retain the last successful checkpoint.
+Changes not visible between polls cannot be reconstructed; season-reset changes are treated as
+observed division changes too. This is not a real-time EA event feed.
+Android/iOS route `favorite_division_changed` to the same club page as `favorite_match_finished`.
+The Mac LaunchAgent and Raspberry Pi systemd setup use the same collector file; no second service
+or additional Firebase Function is required.
 
 The first successful fetch for each subscription generation and match type is a baseline and
 never sends existing history. Re-enabling or logging in again creates a new baseline. Subsequent
@@ -204,8 +220,11 @@ service configuration and run:
 ```shell
 npm run collector -- --once --dry-run  # live reads only; no checkpoints, leases or pushes
 npm run collector -- --once           # one real cycle, initially baselines existing matches
-npm run collector                    # foreground service, two-minute cycles
+npm run collector                    # foreground service, ten-minute cycles
 ```
+
+The dry run also verifies division access for actual subscribed club names; the credential-free
+`--probe` only checks match-history access.
 
 Run the foreground command through the host's service manager with automatic restart, not an
 unmanaged terminal. These host commands do not install a service automatically; the separately
@@ -216,7 +235,7 @@ Firestore lease. An operator can stop new processing by setting
 Monitor cycle errors, `lastHeartbeatAt`, each checkpoint's `lastSuccessfulPollAt`, and outbox
 `status`/`lastError`. Do not log device tokens or credentials. EA exposes a limited recent-history
 window: outages or too many games between polls can cause missed results that cannot be recovered.
-EA publication delays, delivery delays and downtime prevent an exact two-minute delivery promise.
+EA publication delays, delivery delays and downtime prevent an exact ten-minute delivery promise.
 
 Outbox entries expire for sending after at most 24 hours and are TTL-deleted after seven days.
 Inactive club checkpoints are TTL-deleted after 30 days. Subscription documents are retained to

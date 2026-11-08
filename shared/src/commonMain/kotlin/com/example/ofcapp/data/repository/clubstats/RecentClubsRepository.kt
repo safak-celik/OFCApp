@@ -24,7 +24,7 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
         } else {
             settings.getStringOrNull(MATCH_SUBSCRIPTIONS_KEY)?.let { json.decodeFromString<List<FavoriteMatchSubscription>>(it) }.orEmpty()
         }
-        require(subscriptions.size <= FAVORITES_LIMIT && subscriptions.distinctBy { it.key }.size == subscriptions.size) {
+        require(subscriptions.size <= MATCH_NOTIFICATIONS_LIMIT && subscriptions.distinctBy { it.key }.size == subscriptions.size) {
             "Invalid saved match subscriptions"
         }
         subscriptions.forEach {
@@ -56,10 +56,11 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
                     club.platform.lowercase() in listOf("common-gen5", "common-gen4", "nx") &&
                     club.displayName.isNotBlank() &&
                     club.displayName.length <= 120,
-            ) { "Ungültige Mannschaft für Ergebnis-Benachrichtigungen." }
+            ) { "Ungültige Mannschaft für Team-Benachrichtigungen." }
             if (subscriptions.any { it.key == key }) {
                 subscriptions
             } else {
+                check(subscriptions.size < MATCH_NOTIFICATIONS_LIMIT) { "Benachrichtigungen sind für maximal zwei Mannschaften möglich." }
                 subscriptions + FavoriteMatchSubscription(
                     clubId = club.eaClubId,
                     platform = club.platform.lowercase(),
@@ -148,6 +149,7 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
 
     companion object {
         const val FAVORITES_LIMIT = 10
+        const val MATCH_NOTIFICATIONS_LIMIT = 2
         private const val FAVORITES_KEY = "favorite_browsed_clubs_v1"
         private const val MATCH_SUBSCRIPTIONS_KEY = "favorite_match_subscriptions_v1"
         private const val RECENT_KEY = "recent_browsed_clubs_v1"

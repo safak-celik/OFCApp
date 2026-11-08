@@ -115,6 +115,7 @@ import ofcapp.composeapp.generated.resources.club_search_match_notifications_err
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_error_desc
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_hint
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_later
+import ofcapp.composeapp.generated.resources.club_search_match_notifications_limit
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_syncing
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_title
 import ofcapp.composeapp.generated.resources.club_search_new_query
@@ -200,8 +201,19 @@ internal fun ClubSearchScreenContent(
             title = { Text(stringResource(Res.string.club_search_match_notifications_title)) },
             text = { Text(stringResource(Res.string.club_search_match_notifications_description, club.displayName)) },
             confirmButton = {
-                TextButton(onClick = { onEvent(ClubSearchEvent.SetMatchNotifications(club, true)) }) {
-                    Text(stringResource(Res.string.club_search_match_notifications_enable))
+                TextButton(
+                    onClick = { onEvent(ClubSearchEvent.SetMatchNotifications(club, true)) },
+                    enabled = state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
+                ) {
+                    Text(
+                        stringResource(
+                            if (state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT) {
+                                Res.string.club_search_match_notifications_enable
+                            } else {
+                                Res.string.club_search_match_notifications_limit
+                            },
+                        ),
+                    )
                 }
             },
             dismissButton = {
@@ -331,6 +343,7 @@ internal fun ClubSearchScreenContent(
                                 canAddFavorite = canAddFavorite,
                                 onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
                                 matchNotificationsAvailable = state.matchNotificationsAvailable,
+                                canEnableMatchNotifications = state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
                                 matchNotificationsEnabled = ClubDefinition.eaSearchKey(club.platform, club.eaClubId) in state.matchNotificationKeys,
                                 onMatchNotificationsToggle = {
                                     onEvent(
@@ -437,6 +450,7 @@ internal fun ClubSearchScreenContent(
                             canAddFavorite = canAddFavorite,
                             onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
                             matchNotificationsAvailable = state.matchNotificationsAvailable,
+                            canEnableMatchNotifications = state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
                             matchNotificationsEnabled = ClubDefinition.eaSearchKey(club.platform, club.eaClubId) in state.matchNotificationKeys,
                             onMatchNotificationsToggle = {
                                 onEvent(
@@ -469,6 +483,7 @@ private fun ClubSearchResultCard(
     summaryResult: Result<ClubSearchSummaryUi>?,
     onSummaryLoad: (Boolean) -> Unit,
     matchNotificationsAvailable: Boolean = true,
+    canEnableMatchNotifications: Boolean = true,
     matchNotificationsEnabled: Boolean = false,
     onMatchNotificationsToggle: () -> Unit = {},
     onClick: () -> Unit,
@@ -511,12 +526,17 @@ private fun ClubSearchResultCard(
                     )
                 }
                 if (isFavorite && matchNotificationsAvailable) {
-                    IconButton(onClick = onMatchNotificationsToggle) {
+                    IconButton(
+                        onClick = onMatchNotificationsToggle,
+                        enabled = matchNotificationsEnabled || canEnableMatchNotifications,
+                    ) {
                         Icon(
                             if (matchNotificationsEnabled) Icons.Default.NotificationsActive else Icons.Outlined.NotificationsNone,
                             contentDescription = stringResource(
                                 if (matchNotificationsEnabled) {
                                     Res.string.club_search_match_notifications_disable
+                                } else if (!canEnableMatchNotifications) {
+                                    Res.string.club_search_match_notifications_limit
                                 } else {
                                     Res.string.club_search_match_notifications_enable
                                 },

@@ -25,7 +25,7 @@ class FirestoreFavoriteMatchSubscriptionsRepository(private val recentClubsRepos
             if (lastSyncedUserId == uid && lastSyncedSubscriptions == subscriptions) return@withLock Result.success(Unit)
             withTimeout(15_000) {
                 check(Firebase.firestore.collection("app_sessions").document(uid).get().exists) {
-                    "Bitte anmelden, um Ergebnis-Benachrichtigungen zu synchronisieren."
+                    "Bitte anmelden, um Team-Benachrichtigungen zu synchronisieren."
                 }
                 Firebase.firestore.collection("favorite_match_subscriptions").document(uid).set(
                     mapOf(
@@ -44,7 +44,7 @@ class FirestoreFavoriteMatchSubscriptionsRepository(private val recentClubsRepos
             lastSyncedSubscriptions = subscriptions
             Result.success(Unit)
         } catch (error: TimeoutCancellationException) {
-            Result.failure(IllegalStateException("Ergebnis-Benachrichtigungen konnten nicht synchronisiert werden. Bitte erneut versuchen.", error))
+            Result.failure(IllegalStateException("Team-Benachrichtigungen konnten nicht synchronisiert werden. Bitte erneut versuchen.", error))
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {

@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const {
   POLL_INTERVAL_MS, MATCH_TYPES, validateSubscriptions, parseMatches, planPoll,
   eligibleSubscription, buildMessage, fetchMatches, runOnce,
+  MAX_SUBSCRIPTIONS, parseDivision, fetchDivision, planDivisionPoll,
 } = require("./favorite-match-collector");
 
 const now = 1800000000000;
@@ -21,14 +22,76 @@ function matches(...entries) {
 }
 const log = { info() {}, error() {} };
 
-test("poll interval is exactly two minutes and all three match types are included", () => {
-  assert.equal(POLL_INTERVAL_MS, 120000);
+function eaResponse(url, entries = []) {
+  return url.pathname.endsWith("/currentSeasonLeaderboard/search")
+    ? { clubs: [{ clubId: "100", currentDivision: "4" }] } : entries;
+}
+
+test("division parser matches exact club IDs and EA division mapping without guessing", () => {
+  for (let division = 1; division <= 6; division++) {
+    assert.equal(parseDivision({ clubs: [{ clubId: "other", currentDivision: "1" }, { clubId: "100", currentDivision: String(division) }] }, "100"), division);
+    assert.equal(parseDivision({ "100": { currentDivision: division } }, "100"), division);
+  }
+  for (const value of [0, 7, null, "", true, "2.0"]) {
+    assert.throws(() => parseDivision([{ clubId: "100", currentDivision: value }], "100"));
+  }
+  assert.throws(() => parseDivision([{ clubId: "200", currentDivision: 2 }], "100"));
+});
+
+test("division baseline, unchanged results, and new subscribers never generate historical pushes", () => {
+  const baseline = planDivisionPoll(null, 4, [watcher], now);
+  assert.equal(baseline.deliveries.length, 0);
+  assert.equal(planDivisionPoll(baseline.checkpoint, 4, [watcher], now + 1).deliveries.length, 0);
+  for (const change of [{ uid: "new" }, { activationId: "new" }, { loginEpoch: "new" }]) {
+    assert.equal(planDivisionPoll(baseline.checkpoint, 3, [{ ...watcher, ...change }], now + 1).deliveries.length, 0);
+  }
+});
+
+test("promotion, relegation and Elite use requested text and separate repeatable event IDs", () => {
+  let checkpoint = planDivisionPoll(null, 4, [watcher], now).checkpoint;
+  const texts = [
+    [3, "First FC ist in die Division 2 aufgestiegen"],
+    [4, "First FC ist in die Division 3 abgestiegen"],
+    [3, "First FC ist in die Division 2 aufgestiegen"],
+    [1, "First FC hat Elite erreicht. Herzlichen Glückwunsch"],
+    [2, "First FC ist in die Division 1 abgestiegen"],
+  ];
+  const ids = new Set();
+  for (const [division, text] of texts) {
+    const plan = planDivisionPoll(checkpoint, division, [watcher], checkpoint.lastSuccessfulPollAt + 1);
+    const delivery = plan.deliveries[0];
+    assert.equal(plan.deliveries.length, 1);
+    assert.equal(buildMessage(delivery, delivery.subscription, "token").notification.body, text);
+    assert.equal(buildMessage(delivery, delivery.subscription, "token").data.type, "favorite_division_changed");
+    assert.equal(buildMessage(delivery, delivery.subscription, "token").data.clubId, "100");
+    assert.equal(ids.has(delivery.id), false);
+    ids.add(delivery.id);
+    assert.equal(planDivisionPoll(plan.checkpoint, division, [watcher], now + 10).deliveries.length, 0);
+    checkpoint = plan.checkpoint;
+  }
+});
+
+test("division request uses the existing leaderboard search and explicit club name/platform", async () => {
+  await fetchDivision(watcher, async (url, options) => {
+    assert.equal(url.pathname, "/api/fc/currentSeasonLeaderboard/search");
+    assert.equal(url.searchParams.get("clubName"), watcher.displayName);
+    assert.equal(url.searchParams.get("platform"), watcher.platform);
+    assert.equal(options.headers.Cookie, undefined);
+    return { ok: true, json: async () => eaResponse(url) };
+  });
+});
+
+test("poll interval is exactly ten minutes and all three match types are included", () => {
+  assert.equal(POLL_INTERVAL_MS, 600000);
   assert.deepEqual(MATCH_TYPES, ["leagueMatch", "playoffMatch", "friendlyMatch"]);
 });
 
 test("subscriptions validate IDs, platforms, activation IDs, uniqueness and limit", () => {
   assert.equal(validateSubscriptions([watcher])[0].key, watcher.key);
-  assert.throws(() => validateSubscriptions(Array(11).fill(watcher)));
+  assert.equal(MAX_SUBSCRIPTIONS, 2);
+  assert.throws(() => validateSubscriptions([
+    watcher, { ...watcher, clubId: "200" }, { ...watcher, clubId: "300" },
+  ]));
   assert.throws(() => validateSubscriptions([watcher, watcher]));
   for (const change of [{ clubId: "../100" }, { platform: "other" }, { displayName: "" }, { activationId: "" }]) {
     assert.throws(() => validateSubscriptions([{ ...watcher, ...change }]));
@@ -130,6 +193,7 @@ function fakeStore() {
     async releaseLease() { this.released++; },
     async loadWatchers() { return [watcher, { ...watcher, uid: "second" }]; },
     async commitPoll(...args) { this.committed.push(args); },
+    async commitDivisionPoll(...args) { this.divisionCommitted = args; },
     async pendingDeliveries() { return [{ id: "delivery" }]; },
     async claimDelivery() {
       const entry = planPoll(planPoll(null, [], [watcher], now).checkpoint, matches(rawMatch()), [watcher], now).deliveries[0];
@@ -144,10 +208,11 @@ test("collector fetches once per unique club/type, commits before sending, and r
   let requests = 0;
   await runOnce({
     store, now: () => now, log,
-    fetcher: async () => { requests++; return { ok: true, json: async () => [rawMatch()] }; },
+    fetcher: async (url) => { requests++; return { ok: true, json: async () => eaResponse(url, [rawMatch()]) }; },
     messaging: { async send(message) { assert.equal(store.committed.length, 3); assert.equal(message.token, "current-token"); } },
   });
-  assert.equal(requests, 3);
+  assert.equal(requests, 4);
+  assert.equal(store.divisionCommitted[1], 4);
   assert.equal(store.completed[0][1], "sent");
   assert.equal(store.released, 1);
 });
@@ -158,7 +223,7 @@ test("blocked EA requests retain checkpoints but do not prevent queued push deli
     store, now: () => now, log,
     fetcher: async () => ({ ok: false, status: 403 }),
     messaging: { async send() {} },
-  }), /3 favorite match/);
+  }), /4 favorite match/);
   assert.equal(store.committed.length, 0);
   assert.equal(store.completed[0][1], "sent");
   assert.equal(store.released, 1);
@@ -169,7 +234,7 @@ test("transient push errors remain pending; unregistered tokens are terminal", a
     const store = fakeStore();
     await assert.rejects(runOnce({
       store, now: () => now, log,
-      fetcher: async () => ({ ok: true, json: async () => [] }),
+      fetcher: async (url) => ({ ok: true, json: async () => eaResponse(url) }),
       messaging: { async send() { throw Object.assign(new Error("failure"), { code }); } },
     }));
     assert.equal(store.completed[0][1], status);
@@ -182,7 +247,7 @@ test("dry run performs no writes, leases or sends", async () => {
   const store = fakeStore();
   await runOnce({
     store, now: () => now, log, dryRun: true,
-    fetcher: async () => ({ ok: true, json: async () => [] }),
+    fetcher: async (url) => ({ ok: true, json: async () => eaResponse(url) }),
     messaging: { async send() { assert.fail("dry run must not send"); } },
   });
   assert.equal(store.acquired, 0);

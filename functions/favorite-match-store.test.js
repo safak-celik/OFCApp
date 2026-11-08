@@ -75,18 +75,18 @@ integration("rules permit only own subscriptions with an active app session", as
   assert.equal((await writeAs("favorite_match_subscriptions/user", values())).status, 200);
 });
 
-integration("rules validate every entry, exact club key and the ten-favorite limit", async () => {
+integration("rules validate every entry, exact club key and the two-subscription limit", async () => {
   await seed();
-  const ten = Array.from({ length: 10 }, (_, index) => ({ ...club, clubId: String(index + 1) }));
-  assert.equal((await writeAs("favorite_match_subscriptions/user", values(...ten))).status, 200);
-  assert.equal((await writeAs("favorite_match_subscriptions/user", values(...ten, { ...club, clubId: "11" }))).status, 403);
+  const two = Array.from({ length: 2 }, (_, index) => ({ ...club, clubId: String(index + 1) }));
+  assert.equal((await writeAs("favorite_match_subscriptions/user", values(...two))).status, 200);
+  assert.equal((await writeAs("favorite_match_subscriptions/user", values(...two, { ...club, clubId: "3" }))).status, 403);
   for (const change of [
     { clubId: "../100" }, { clubId: 100 }, { platform: "unknown" }, { platform: true },
     { activationId: "" }, { activationId: 1 }, { displayName: "" }, { displayName: true }, { displayName: "a".repeat(121) },
     { extra: "invalid" },
   ]) {
     assert.equal((await writeAs("favorite_match_subscriptions/user", values({ ...club, ...change }))).status, 403);
-    assert.equal((await writeAs("favorite_match_subscriptions/user", values(...ten.slice(0, 9), { ...ten[9], ...change }))).status, 403);
+    assert.equal((await writeAs("favorite_match_subscriptions/user", values(two[0], { ...two[1], ...change }))).status, 403);
   }
   assert.equal((await writeAs("favorite_match_subscriptions/user", { clubs: { wrong_key: club } })).status, 403);
   assert.equal((await writeAs("favorite_match_subscriptions/user", { ...values(club), uid: "another-user" })).status, 403);
@@ -111,7 +111,12 @@ integration("complete collector cycle baselines history then sends only unseen r
   const options = {
     store, now: () => now, log,
     messaging: { async send(message) { sent.push(message); } },
-    fetcher: async (url) => ({ ok: true, json: async () => url.searchParams.get("matchType") === "leagueMatch" ? ids.map(rawMatch) : [] }),
+    fetcher: async (url) => ({
+      ok: true,
+      json: async () => url.pathname.endsWith("/currentSeasonLeaderboard/search")
+        ? [{ clubId: "100", currentDivision: 4 }]
+        : url.searchParams.get("matchType") === "leagueMatch" ? ids.map(rawMatch) : [],
+    }),
   };
   await runOnce(options);
   assert.equal(sent.length, 0);
@@ -139,6 +144,72 @@ integration("two favorited opponents create one queue entry with both authorizat
   await db.doc("favorite_match_subscriptions/user").set(values(otherClub));
   const claimed = await store.claimDelivery(deliveries[0].id, now);
   assert.equal(claimed.subscription.key, "ea_common-gen5_200");
+});
+
+integration("division changes share the durable outbox, survive retries and cancel after muting", async () => {
+  await seed();
+  await store.acquireLease(now);
+  const watchers = await store.loadWatchers();
+  await store.commitDivisionPoll(watchers[0].key, 4, watchers, now);
+  assert.equal((await store.pendingDeliveries(now)).length, 0);
+  await store.commitDivisionPoll(watchers[0].key, 3, watchers, now + 1);
+  await store.commitDivisionPoll(watchers[0].key, 3, watchers, now + 2);
+  const queued = await store.pendingDeliveries(now + 2);
+  assert.equal(queued.length, 1);
+  assert.equal(queued[0].divisionChange.previousDivision, 4);
+  const claimed = await store.claimDelivery(queued[0].id, now + 2);
+  assert.equal(claimed.token, "token-1");
+  await store.completeDelivery(claimed, "pending", now + 2, "messaging/server-unavailable");
+  const retryAt = (await db.doc(`favorite_match_deliveries/${queued[0].id}`).get()).data().nextAttemptAt;
+  await store.acquireLease(retryAt);
+  assert.ok(await store.claimDelivery(queued[0].id, retryAt));
+  await store.commitDivisionPoll(watchers[0].key, 1, watchers, retryAt);
+  await db.doc("favorite_match_subscriptions/user").set(values());
+  const elite = (await store.pendingDeliveries(retryAt)).find(entry => entry.divisionChange.currentDivision === 1);
+  assert.equal(await store.claimDelivery(elite.id, retryAt), null);
+  assert.equal((await db.doc(`favorite_match_deliveries/${elite.id}`).get()).data().status, "cancelled");
+});
+
+integration("invalid division responses preserve checkpoints while match processing continues", async () => {
+  await seed();
+  await store.acquireLease(now);
+  const watchers = await store.loadWatchers();
+  await store.commitDivisionPoll(watchers[0].key, 4, watchers, now);
+  await store.releaseLease();
+  await assert.rejects(runOnce({
+    store, now: () => now + 1, log,
+    messaging: { async send() { assert.fail("No event should be sent"); } },
+    fetcher: async () => ({ ok: true, json: async () => [] }),
+  }), /1 favorite match operation/);
+  const checkpoint = (await db.doc(`favorite_match_tracking/${watchers[0].key}_division`).get()).data();
+  assert.equal(checkpoint.currentDivision, 4);
+  assert.equal(checkpoint.lastSuccessfulPollAt, now);
+  assert.ok((await db.doc(`favorite_match_tracking/${watchers[0].key}_leagueMatch`).get()).exists);
+});
+
+integration("division collector cycle sends promotion and Elite once using the existing message pipeline", async () => {
+  await seed();
+  let division = 4;
+  const sent = [];
+  const options = {
+    store, now: () => now, log,
+    messaging: { async send(message) { sent.push(message); } },
+    fetcher: async url => ({
+      ok: true, json: async () => url.pathname.endsWith("/currentSeasonLeaderboard/search")
+        ? [{ clubId: "100", currentDivision: division }] : [],
+    }),
+  };
+  await runOnce(options);
+  assert.equal(sent.length, 0);
+  division = 3;
+  await runOnce(options);
+  await runOnce(options);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].notification.body, "First FC ist in die Division 2 aufgestiegen");
+  division = 1;
+  await runOnce(options);
+  assert.equal(sent.length, 2);
+  assert.equal(sent[1].notification.body, "First FC hat Elite erreicht. Herzlichen Glückwunsch");
 });
 
 async function queueResult() {
@@ -230,7 +301,9 @@ integration("disabled collector and dry run never poll or send", async () => {
   await runOnce({
     store, now: () => now, log, dryRun: true,
     messaging: { async send() { assert.fail("dry run"); } },
-    fetcher: async () => ({ ok: true, json: async () => [] }),
+    fetcher: async (url) => ({
+      ok: true, json: async () => url.pathname.endsWith("/currentSeasonLeaderboard/search") ? [{ clubId: "100", currentDivision: 4 }] : [],
+    }),
   });
   assert.equal((await db.collection("favorite_match_tracking").get()).size, 0);
   assert.equal((await db.collection("favorite_match_deliveries").get()).size, 0);

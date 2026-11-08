@@ -1,6 +1,7 @@
 const { createHash, randomUUID } = require("node:crypto");
 
-const POLL_INTERVAL_MS = 2 * 60 * 1000;
+const POLL_INTERVAL_MS = 10 * 60 * 1000;
+const MAX_SUBSCRIPTIONS = 2;
 const MAX_RESULT_AGE_MS = 24 * 60 * 60 * 1000;
 const DELIVERY_LEASE_MS = 60 * 1000;
 const MATCH_TYPES = ["leagueMatch", "playoffMatch", "friendlyMatch"];
@@ -18,7 +19,7 @@ function clubKey(platform, clubId) {
 }
 
 function validateSubscriptions(entries) {
-  if (!Array.isArray(entries) || entries.length > 10) {
+  if (!Array.isArray(entries) || entries.length > MAX_SUBSCRIPTIONS) {
     throw new Error("Invalid favorite subscriptions");
   }
   const seen = new Set();
@@ -107,29 +108,50 @@ function eligibleSubscription(delivery, subscriptions, session) {
 }
 
 function buildMessage(delivery, subscription, token) {
+  if (delivery.divisionChange) {
+    const change = delivery.divisionChange;
+    const body = change.currentDivision === 1
+      ? `${change.displayName} hat Elite erreicht. Herzlichen Glückwunsch`
+      : `${change.displayName} ist in die Division ${change.currentDivision - 1} ${change.currentDivision < change.previousDivision ? "aufgestiegen" : "abgestiegen"}`;
+    return buildAlert(delivery, token, {
+      type: "favorite_division_changed",
+      clubId: change.clubId,
+      platform: change.platform,
+      displayName: change.displayName,
+      previousDivision: String(change.previousDivision),
+      currentDivision: String(change.currentDivision),
+      title: `${change.displayName} – Liga-Update`,
+      body,
+      notificationId: delivery.id,
+    });
+  }
   const ourTeam = delivery.match.teams.find((team) =>
     clubKey(delivery.match.platform, team.clubId) === subscription.key);
   const opponent = delivery.match.teams.find((team) => team !== ourTeam);
   if (!ourTeam || !opponent) throw new Error("Delivery does not contain the subscribed team");
   const title = `${ourTeam.name} – Spiel beendet`;
   const body = `${ourTeam.name} ${ourTeam.goals}:${opponent.goals} ${opponent.name}`;
+  return buildAlert(delivery, token, {
+    type: "favorite_match_finished",
+    clubId: ourTeam.clubId,
+    platform: delivery.match.platform,
+    displayName: ourTeam.name,
+    matchId: delivery.match.matchId,
+    matchType: delivery.match.matchType,
+    opponentClubId: opponent.clubId,
+    opponentName: opponent.name,
+    score: `${ourTeam.goals}:${opponent.goals}`,
+    title,
+    body,
+    notificationId: delivery.id,
+  });
+}
+
+function buildAlert(delivery, token, data) {
   return {
     token,
-    notification: { title, body },
-    data: {
-      type: "favorite_match_finished",
-      clubId: ourTeam.clubId,
-      platform: delivery.match.platform,
-      displayName: ourTeam.name,
-      matchId: delivery.match.matchId,
-      matchType: delivery.match.matchType,
-      opponentClubId: opponent.clubId,
-      opponentName: opponent.name,
-      score: `${ourTeam.goals}:${opponent.goals}`,
-      title,
-      body,
-      notificationId: delivery.id,
-    },
+    notification: { title: data.title, body: data.body },
+    data,
     android: {
       priority: "high",
       ttl: Math.max(0, delivery.expiresAt - Date.now()),
@@ -155,6 +177,10 @@ async function fetchMatches(watcher, matchType, fetcher = fetch) {
     matchType,
     maxResultCount: "50",
   });
+  return parseMatches(await fetchEaJson(url, watcher, fetcher), watcher.clubId, watcher.platform, matchType);
+}
+
+async function fetchEaJson(url, watcher, fetcher) {
   const response = await fetcher(url, {
     headers: {
       Accept: "application/json",
@@ -165,8 +191,68 @@ async function fetchMatches(watcher, matchType, fetcher = fetch) {
     },
     signal: AbortSignal.timeout(20000),
   });
-  if (!response.ok) throw new Error(`EA match history: HTTP ${response.status}`);
-  return parseMatches(await response.json(), watcher.clubId, watcher.platform, matchType);
+  if (!response.ok) throw new Error(`EA request: HTTP ${response.status}`);
+  return response.json();
+}
+
+function parseDivision(payload, clubId) {
+  function findClub(value) {
+    if (!value || typeof value !== "object") return null;
+    if (!Array.isArray(value)) {
+      if (String(value.clubId) === clubId) return value;
+      if (value[clubId] && typeof value[clubId] === "object") return value[clubId];
+    }
+    for (const child of Object.values(value)) {
+      const found = findClub(child);
+      if (found) return found;
+    }
+    return null;
+  }
+  const club = findClub(payload);
+  const raw = club?.currentDivision;
+  const division = typeof raw === "number" || typeof raw === "string" && /^[1-6]$/.test(raw) ? Number(raw) : NaN;
+  if (!Number.isInteger(division) || division < 1 || division > 6) {
+    throw new Error("EA returned no valid current division for the watched club; checkpoint retained");
+  }
+  return division;
+}
+
+async function fetchDivision(watcher, fetcher = fetch) {
+  const url = new URL("https://proclubs.ea.com/api/fc/currentSeasonLeaderboard/search");
+  url.search = new URLSearchParams({ platform: watcher.platform, clubName: watcher.displayName });
+  return parseDivision(await fetchEaJson(url, watcher, fetcher), watcher.clubId);
+}
+
+function planDivisionPoll(previous, currentDivision, watchers, now) {
+  if (!Number.isInteger(currentDivision) || currentDivision < 1 || currentDivision > 6) throw new Error("Invalid division");
+  const initialized = Number.isInteger(previous?.currentDivision) && previous.currentDivision >= 1 && previous.currentDivision <= 6;
+  const changed = initialized && previous.currentDivision !== currentDivision;
+  const revision = (previous?.revision || 0) + (changed ? 1 : 0);
+  const deliveries = [];
+  if (changed) {
+    for (const watcher of watchers) {
+      if (previous.subscriberGenerations?.[watcher.uid] !== generation(watcher)) continue;
+      deliveries.push({
+        id: digest(`${watcher.uid}:${watcher.key}:division:${revision}:${previous.lastSuccessfulPollAt}:${currentDivision}`),
+        uid: watcher.uid,
+        divisionChange: {
+          clubId: watcher.clubId, platform: watcher.platform, displayName: watcher.displayName,
+          previousDivision: previous.currentDivision, currentDivision,
+        },
+        subscription: { key: watcher.key, activationId: watcher.activationId, loginEpoch: watcher.loginEpoch },
+        createdAt: now,
+        expiresAt: now + MAX_RESULT_AGE_MS,
+      });
+    }
+  }
+  return {
+    checkpoint: {
+      currentDivision, revision,
+      subscriberGenerations: Object.fromEntries(watchers.map(watcher => [watcher.uid, generation(watcher)])),
+      lastSuccessfulPollAt: now,
+    },
+    deliveries,
+  };
 }
 
 class FirestoreMatchStore {
@@ -227,11 +313,19 @@ class FirestoreMatchStore {
   }
 
   async commitPoll(key, matches, watchers, now) {
+    return this.commitObservation(key, previous => planPoll(previous, matches, watchers, now), now);
+  }
+
+  async commitDivisionPoll(key, division, watchers, now) {
+    return this.commitObservation(`${key}_division`, previous => planDivisionPoll(previous, division, watchers, now), now);
+  }
+
+  async commitObservation(key, planner, now) {
     await this.db.runTransaction(async (transaction) => {
       await this.assertLease(transaction, now);
       const ref = this.db.doc(`${TRACKING}/${key}`);
       const previous = (await transaction.get(ref)).data();
-      const plan = planPoll(previous, matches, watchers, now);
+      const plan = planner(previous);
       const grouped = new Map();
       for (const delivery of plan.deliveries) {
         const existing = grouped.get(delivery.id);
@@ -319,6 +413,15 @@ async function runOnce({ store, messaging, fetcher = fetch, now = Date.now, log 
     const watchers = await store.loadWatchers();
     const groups = Map.groupBy(watchers, (watcher) => watcher.key);
     for (const [key, subscribers] of groups) {
+      if (!dryRun && !await store.acquireLease(now())) throw new Error("Collector lease lost");
+      try {
+        const division = await fetchDivision(subscribers[0], fetcher);
+        if (!dryRun) await store.commitDivisionPoll(key, division, subscribers, now());
+        log.info("Favorite division fetched", { key, division, dryRun });
+      } catch (error) {
+        failures++;
+        log.error("Favorite division poll failed; checkpoint retained", { key, error: error.message });
+      }
       for (const type of MATCH_TYPES) {
         if (!dryRun && !await store.acquireLease(now())) throw new Error("Collector lease lost");
         try {
@@ -409,7 +512,8 @@ async function main() {
 }
 
 module.exports = {
-  POLL_INTERVAL_MS, MATCH_TYPES, validateSubscriptions, parseMatches, planPoll,
+  POLL_INTERVAL_MS, MAX_SUBSCRIPTIONS, MATCH_TYPES, validateSubscriptions, parseMatches, planPoll,
+  parseDivision, fetchDivision, planDivisionPoll,
   eligibleSubscription, buildMessage, fetchMatches, FirestoreMatchStore, runOnce,
 };
 

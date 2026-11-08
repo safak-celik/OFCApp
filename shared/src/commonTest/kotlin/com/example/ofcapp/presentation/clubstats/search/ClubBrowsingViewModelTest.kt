@@ -488,6 +488,33 @@ class ClubBrowsingViewModelTest {
     }
 
     @Test
+    fun thirdBellIsRejectedWithoutChangingSubscriptionsAndMutingFreesASlot() = runTest {
+        val recent = RecentClubsRepository(MapSettings())
+        val subscriptions = FakeSubscriptions()
+        val viewModel = ClubSearchViewModel(FakeRepository(), recent, subscriptions)
+        val clubs = (1..3).map { club.copy(eaClubId = "$it") }
+        clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleFavorite(it)) }
+        advanceUntilIdle()
+        viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(clubs[0], true))
+        viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(clubs[1], true))
+        advanceUntilIdle()
+        val syncCalls = subscriptions.calls
+        val enabled = viewModel.state.matchNotificationKeys
+        viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(clubs[2], true))
+        advanceUntilIdle()
+        assertEquals(enabled, viewModel.state.matchNotificationKeys)
+        assertEquals(syncCalls, subscriptions.calls)
+        assertNotNull(viewModel.state.matchNotificationsError)
+        assertEquals(3, viewModel.state.favoriteClubs.size)
+        viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(clubs[0], false))
+        viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(clubs[2], true))
+        advanceUntilIdle()
+        assertNull(viewModel.state.matchNotificationsError)
+        assertEquals(setOf("ea_common-gen4_2", "ea_common-gen4_3"), viewModel.state.matchNotificationKeys)
+        viewModel.cancelRequests()
+    }
+
+    @Test
     fun favoriteNotificationOptInAndSyncFailuresRemainExplicitAndRetryable() = runTest {
         val recent = RecentClubsRepository(MapSettings())
         val subscriptions = FakeSubscriptions()

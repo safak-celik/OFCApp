@@ -419,17 +419,9 @@ service cloud.firestore {
             allow create, update: if request.auth != null && request.auth.uid == uid
                 && exists(/databases/$(database)/documents/app_sessions/$(uid))
                 && request.resource.data.keys().hasOnly(['clubs'])
-                && request.resource.data.clubs is map && request.resource.data.clubs.size() <= 10
+                && request.resource.data.clubs is map && request.resource.data.clubs.size() <= 2
                 && validFavoriteMatchClub(request.resource.data.clubs, 0)
-                && validFavoriteMatchClub(request.resource.data.clubs, 1)
-                && validFavoriteMatchClub(request.resource.data.clubs, 2)
-                && validFavoriteMatchClub(request.resource.data.clubs, 3)
-                && validFavoriteMatchClub(request.resource.data.clubs, 4)
-                && validFavoriteMatchClub(request.resource.data.clubs, 5)
-                && validFavoriteMatchClub(request.resource.data.clubs, 6)
-                && validFavoriteMatchClub(request.resource.data.clubs, 7)
-                && validFavoriteMatchClub(request.resource.data.clubs, 8)
-                && validFavoriteMatchClub(request.resource.data.clubs, 9);
+                && validFavoriteMatchClub(request.resource.data.clubs, 1);
         }
 
         match /favorite_match_tracking/{id} {

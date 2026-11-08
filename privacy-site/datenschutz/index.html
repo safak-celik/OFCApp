@@ -124,18 +124,19 @@
     PLATTFORMEN VERIFIZIEREN]</span>
   </p>
 
-  <h3>Ergebnis-Benachrichtigungen für Favoriten</h3>
+  <h3>Spiel- und Liga-Benachrichtigungen für Favoriten</h3>
   <p>
-    Favoriten werden zunächst lokal auf deinem Gerät gespeichert. Wenn du Ergebnis-Pushs
+    Favoriten werden zunächst lokal auf deinem Gerät gespeichert. Wenn du Team-Pushs
     für einen Favoriten ausdrücklich aktivierst, werden EA-Clubkennung, Plattform, Clubname
     und eine technische Aktivierungskennung deiner anonymen Firebase-Kennung zugeordnet in
     Firestore gespeichert. Ein separat betriebener Dienst fragt die öffentlichen Spieldaten
-    der abonnierten Mannschaften regelmäßig bei EA ab und verarbeitet Spielkennung,
-    Mannschaftsnamen, Gegner, Endstand und Spielzeit für die Benachrichtigung über FCM bzw. APNs.
+    der maximal zwei abonnierten Mannschaften regelmäßig bei EA ab und verarbeitet Spielkennung,
+    Mannschaftsnamen, Gegner, Endstand, Spielzeit sowie aktuelle und vorherige Division
+    für die Benachrichtigung über FCM bzw. APNs. Liga-Wechsel umfassen Aufstieg, Abstieg und Elite.
     Spielerstatistiken und vollständige EA-Antworten werden dafür nicht archiviert.
   </p>
   <p>
-    Du kannst Ergebnis-Pushs mit der Glocke deaktivieren oder den Favoriten entfernen.
+    Du kannst Spiel- und Liga-Pushs gemeinsam mit der Glocke deaktivieren oder den Favoriten entfernen.
     Änderungen werden nach erfolgreicher Synchronisierung wirksam; bereits versendete Pushs
     können nicht zurückgerufen werden. Ohne aktive App-Sitzung werden keine neuen Pushs
     angefordert. Versanddatensätze werden nach sieben Tagen und nicht mehr aktualisierte

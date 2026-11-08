@@ -1,5 +1,5 @@
 <resources>
     <string name="app_name">Clubs Rating</string>
-    <string name="favorite_match_channel_name">Favoriten-Ergebnisse</string>
-    <string name="favorite_match_channel_description">Gegner und Endstände neuer Spiele deiner abonnierten Favoriten.</string>
+    <string name="favorite_match_channel_name">Favoriten-Updates</string>
+    <string name="favorite_match_channel_description">Spielstände und Liga-Wechsel deiner abonnierten Favoriten.</string>
 </resources>

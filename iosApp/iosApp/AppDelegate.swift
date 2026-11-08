@@ -97,7 +97,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         didReceive response: UNNotificationResponse,
     ) async {
         let payload = response.notification.request.content.userInfo
-        if payload["type"] as? String == "favorite_match_finished" {
+        let type = payload["type"] as? String
+        if type == "favorite_match_finished" || type == "favorite_division_changed" {
             guard let clubId = payload["clubId"] as? String,
                   let platform = payload["platform"] as? String,
                   let displayName = payload["displayName"] as? String

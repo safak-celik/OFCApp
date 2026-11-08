@@ -1,4 +1,4 @@
 <resources>
-    <string name="favorite_match_channel_name">Favorite team results</string>
-    <string name="favorite_match_channel_description">Opponents and final scores for new matches played by your subscribed favorites.</string>
+    <string name="favorite_match_channel_name">Favorite team updates</string>
+    <string name="favorite_match_channel_description">Match results and division changes for your subscribed favorites.</string>
 </resources>

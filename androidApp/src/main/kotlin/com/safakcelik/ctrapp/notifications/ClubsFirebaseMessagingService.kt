@@ -49,7 +49,7 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
         val body = message.notification?.body ?: message.data["body"]
             ?: "Senin Amk."
         val openAvailabilityTab = message.data["type"] == "availability_started"
-        val favoriteMatch = message.data["type"] == FAVORITE_MATCH_TYPE
+        val favoriteMatch = isFavoriteNotificationType(message.data["type"])
         showNotification(
             title = title,
             body = body,

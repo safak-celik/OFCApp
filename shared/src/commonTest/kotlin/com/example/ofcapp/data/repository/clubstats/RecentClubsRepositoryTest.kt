@@ -11,6 +11,23 @@ class RecentClubsRepositoryTest {
     private val club = ClubDefinition("first", "900", "common-gen5", "First FC")
 
     @Test
+    fun onlyTwoBellsCanBeEnabledWhileTenFavoritesRemainAvailable() {
+        val settings = MapSettings()
+        val repository = RecentClubsRepository(settings)
+        val clubs = (1..10).map { club.copy(eaClubId = "$it") }
+        clubs.forEach { repository.toggleFavorite(it).getOrThrow() }
+        repository.setMatchNotifications(clubs[0], true).getOrThrow()
+        repository.setMatchNotifications(clubs[1], true).getOrThrow()
+        assertTrue(repository.setMatchNotifications(clubs[2], true).isFailure)
+        assertEquals(2, repository.loadMatchSubscriptions().getOrThrow().size)
+        assertEquals(10, repository.loadFavorites().getOrThrow().size)
+        assertEquals(2, repository.setMatchNotifications(clubs[0], true).getOrThrow().size)
+        repository.setMatchNotifications(clubs[0], false).getOrThrow()
+        repository.setMatchNotifications(clubs[2], true).getOrThrow()
+        assertEquals(listOf("2", "3"), RecentClubsRepository(settings).loadMatchSubscriptions().getOrThrow().map { it.clubId })
+    }
+
+    @Test
     fun favoritesSurviveClearingHistoryAndReloadingTheRepository() {
         val settings = MapSettings()
         val repository = RecentClubsRepository(settings)
