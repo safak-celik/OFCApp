@@ -69,6 +69,7 @@ import com.example.ofcapp.analytics.AnalyticsSource
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackClubSelected
+import com.example.ofcapp.analytics.trackMatchNotificationsToggled
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
@@ -159,6 +160,7 @@ fun ClubSearchScreen(
                         },
                     ),
                 )
+                is ClubSearchEvent.SetMatchNotifications -> trackMatchNotificationsToggled(it.enabled)
                 ClubSearchEvent.ClearHistory -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.HISTORY_CLEARED)
                 else -> Unit
             }

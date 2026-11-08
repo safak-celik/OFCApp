@@ -60,6 +60,11 @@ class AnalyticsTest {
                 recorder.events.last().first,
             )
             assertEquals(mapOf("source" to "own_club"), recorder.events.last().second)
+            trackMatchNotificationsToggled(enabled = true)
+            assertEquals(
+                FeatureAnalyticsEvent.MATCH_NOTIFICATIONS_TOGGLED.value to mapOf("enabled" to true),
+                recorder.events.last(),
+            )
         } finally {
             recorder.restore()
         }

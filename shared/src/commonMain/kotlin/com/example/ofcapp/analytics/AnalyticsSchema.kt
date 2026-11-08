@@ -92,6 +92,7 @@ enum class FeatureAnalyticsEvent(override val value: String) : AnalyticsEventNam
     CLUB_PLAYER_DETAIL_OPENED("club_player_detail_opened"),
     HOME_UPCOMING_CALENDAR_EVENT_CLICKED("home_upcoming_calendar_event_clicked"),
     FAVORITE_TOGGLED("club_favorite_toggled"),
+    MATCH_NOTIFICATIONS_TOGGLED("club_match_notifications_toggled"),
     HISTORY_CLEARED("club_history_cleared"),
     MATCH_DETAILS_OPENED("match_details_opened"),
     CLUB_FILTER_CHANGED("club_filter_changed"),

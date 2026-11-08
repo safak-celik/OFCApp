@@ -66,3 +66,10 @@ internal fun trackClubPlayerDetailOpened(source: AnalyticsSource) {
         mapOf(AnalyticsParamKey.SOURCE to source.value),
     )
 }
+
+internal fun trackMatchNotificationsToggled(enabled: Boolean) {
+    AnalyticsManager.logEvent(
+        FeatureAnalyticsEvent.MATCH_NOTIFICATIONS_TOGGLED,
+        mapOf(AnalyticsParamKey.ENABLED to enabled),
+    )
+}
