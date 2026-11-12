@@ -14,11 +14,13 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class EaClubStatsCacheTest {
@@ -38,16 +40,16 @@ class EaClubStatsCacheTest {
             assertEquals(7, engine.requestHistory.size)
             elapsed = 5.minutes
             repository.loadStats(club).getOrThrow()
-            assertEquals(12, engine.requestHistory.size)
-            assertEquals(1, engine.requestHistory.count { it.url.encodedPath.endsWith("/allTimeLeaderboard/search") })
+            assertEquals(13, engine.requestHistory.size)
+            assertEquals(2, engine.requestHistory.count { it.url.encodedPath.endsWith("/allTimeLeaderboard/search") })
             assertEquals(1, engine.requestHistory.count { it.url.encodedPath.endsWith("/allTimeLeaderboard") })
             elapsed = 30.minutes - 1.milliseconds
             repository.loadStats(club).getOrThrow()
-            assertEquals(17, engine.requestHistory.size)
+            assertEquals(19, engine.requestHistory.size)
             elapsed = 30.minutes
             repository.loadStats(club).getOrThrow()
-            assertEquals(19, engine.requestHistory.size)
-            assertEquals(2, engine.requestHistory.count { it.url.encodedPath.endsWith("/allTimeLeaderboard/search") })
+            assertEquals(20, engine.requestHistory.size)
+            assertEquals(3, engine.requestHistory.count { it.url.encodedPath.endsWith("/allTimeLeaderboard/search") })
             assertEquals(2, engine.requestHistory.count { it.url.encodedPath.endsWith("/allTimeLeaderboard") })
         } finally {
             client.close()
@@ -190,6 +192,45 @@ class EaClubStatsCacheTest {
             assertEquals(5, first.await().getOrThrow().size)
             assertEquals(10, second.await().getOrThrow().size)
             assertEquals(1, requests)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun statsAndSearchSummariesExposeRetainedDataOnlyAfterRefreshFails() = runTest {
+        var elapsed = Duration.ZERO
+        var now = Instant.parse("2026-01-01T10:00:00Z")
+        var offline = false
+        val engine = MockEngine { request ->
+            if (offline) respond("Blocked", HttpStatusCode.Forbidden) else respond(payload(request.url.encodedPath))
+        }
+        val client = HttpClient(engine)
+        try {
+            val repository = EaClubStatsRepository(client, elapsedTime = { elapsed }, now = { now })
+            assertNull(repository.loadStats(club).getOrThrow().staleStatsSince)
+            assertNull(repository.loadClubSummary(club).getOrThrow().staleSince)
+            elapsed = 5.minutes
+            now = Instant.parse("2026-01-01T10:05:00Z")
+            offline = true
+            val stats = repository.loadStats(club).getOrThrow()
+            val fetchedAt = Instant.parse("2026-01-01T10:00:00Z")
+            assertEquals(fetchedAt, stats.staleStatsSince)
+            assertEquals(fetchedAt, stats.staleResultsSince)
+            assertEquals(5, stats.recentResults.size)
+            assertEquals(ClubDivision.DIVISION_2, stats.currentDivision)
+            assertEquals(fetchedAt, repository.loadClubSummary(club).getOrThrow().staleSince)
+            assertEquals(fetchedAt, repository.loadRecentResultsWithFallback(club).getOrThrow().staleSince)
+            val personal = EaPlayerMatchHistoryRepository(DomainClubStatsRepository(repository)).loadRecentMatches(club, "Alex")
+            assertEquals(fetchedAt, personal.staleSince)
+            assertTrue(personal.errors.isEmpty())
+            assertTrue(repository.loadRecentResults(club).isFailure)
+            assertTrue(repository.loadPlayerNames(club).isFailure)
+            assertTrue(repository.loadRecentResultsWithFallback(club.copy(eaClubId = "999")).isFailure)
+            offline = false
+            val refreshed = repository.loadStats(club).getOrThrow()
+            assertNull(refreshed.staleStatsSince)
+            assertNull(refreshed.staleResultsSince)
         } finally {
             client.close()
         }

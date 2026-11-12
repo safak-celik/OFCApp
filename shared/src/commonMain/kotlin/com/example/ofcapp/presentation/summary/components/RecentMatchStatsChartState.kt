@@ -2,6 +2,7 @@ package com.example.ofcapp.presentation.summary.components
 
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStats
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
+import kotlin.time.Instant
 
 enum class RecentMatchStatMetric {
     EA_RATING,
@@ -20,6 +21,7 @@ data class RecentMatchStatsChartState(
     val axisMaximum: Double = 0.1,
     val axisLabels: List<String> = listOf("0"),
     val errorMessage: String? = null,
+    val staleSince: Instant? = null,
 ) {
     val hasEnoughDataPoints: Boolean
         get() = values.size >= 2
@@ -33,7 +35,7 @@ data class RecentMatchStatsChartState(
         }
 
     fun selectMetric(metric: RecentMatchStatMetric): RecentMatchStatsChartState =
-        fromResult(RecentPlayerMatchStatsResult(matches, listOfNotNull(errorMessage)), metric)
+        fromResult(RecentPlayerMatchStatsResult(matches, listOfNotNull(errorMessage), staleSince), metric)
 
     companion object {
         fun fromResult(
@@ -71,6 +73,7 @@ data class RecentMatchStatsChartState(
                     else -> (maximum.toInt() downTo 0).map { it.toString() }
                 },
                 errorMessage = result.errors.takeIf { it.isNotEmpty() }?.joinToString("\n"),
+                staleSince = result.staleSince,
             )
         }
     }

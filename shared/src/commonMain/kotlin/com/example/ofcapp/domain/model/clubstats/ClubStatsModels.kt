@@ -23,6 +23,8 @@ data class ClubStats(
     val currentDivisionError: String? = null,
     val bestDivision: ClubDivision? = null,
     val bestDivisionError: String? = null,
+    val staleStatsSince: Instant? = null,
+    val staleResultsSince: Instant? = null,
 )
 
 fun ClubStats.winRatePercent(): Int? = if (totalMatches > 0) {
@@ -57,6 +59,8 @@ data class ClubMatchResult(
 ) {
     val score: String get() = "$ourGoals:$opponentGoals"
 }
+
+data class CachedClubResults(val results: List<ClubMatchResult>, val staleSince: Instant? = null)
 
 data class ClubMatchDetails(
     val ourTeam: ClubMatchTeamStats?,

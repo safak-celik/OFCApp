@@ -14,6 +14,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class EaResponseCacheTest {
@@ -100,6 +101,65 @@ class EaResponseCacheTest {
             cache.getOrLoad(key, 5.minutes, String::toInt) { error("network failed") }
         }
         assertEquals(42, cache.getOrLoad(key, 5.minutes, String::toInt) { "42" })
+    }
+
+    @Test
+    fun staleFallbackKeepsOriginalFetchTimeAndRetriesUntilFreshDataArrives() = runTest {
+        var elapsed = Duration.ZERO
+        var now = Instant.parse("2026-01-01T10:00:00Z")
+        val cache = EaResponseCache(EaCacheConfig(), { now }, { elapsed })
+        assertEquals(EaCachedValue(42), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { "42" })
+        elapsed = 5.minutes
+        now = Instant.parse("2026-01-01T10:05:00Z")
+        val fetchedAt = Instant.parse("2026-01-01T10:00:00Z")
+        assertEquals(EaCachedValue(42, fetchedAt), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { error("offline") })
+        assertEquals(EaCachedValue(42, fetchedAt), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { "invalid" })
+        assertFailsWith<IllegalStateException> { cache.getOrLoad(key, 5.minutes, String::toInt) { error("offline") } }
+        assertEquals(EaCachedValue(43), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { "43" })
+        elapsed = 10.minutes
+        assertEquals(EaCachedValue(43, now), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { error("offline") })
+    }
+
+    @Test
+    fun staleFallbackDoesNotMaskMissingEvictedOrDisabledEntriesOrCancellation() = runTest {
+        val cache = EaResponseCache(EaCacheConfig(maxEntries = 1)) { Duration.ZERO }
+        assertFailsWith<IllegalStateException> {
+            cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { error("offline") }
+        }
+        cache.getOrLoad(key, 5.minutes, String::toInt) { "42" }
+        assertFailsWith<IllegalStateException> {
+            cache.getOrLoadWithFallback(key, Duration.ZERO, String::toInt) { error("offline") }
+        }
+        cache.getOrLoad(key.copy(endpoint = "other"), 5.minutes, String::toInt) { "1" }
+        assertFailsWith<IllegalStateException> {
+            cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { error("offline") }
+        }
+        var elapsed = Duration.ZERO
+        val expiredCache = EaResponseCache(EaCacheConfig(), { Instant.parse("2026-01-01T10:00:00Z") }, { elapsed })
+        expiredCache.getOrLoad(key, 5.minutes, String::toInt) { "42" }
+        elapsed = 5.minutes
+        assertFailsWith<kotlinx.coroutines.CancellationException> {
+            expiredCache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { throw kotlinx.coroutines.CancellationException() }
+        }
+    }
+
+    @Test
+    fun concurrentFailedRefreshSharesRequestWithoutGivingStrictCallersStaleData() = runTest {
+        var elapsed = Duration.ZERO
+        val fetchedAt = Instant.parse("2026-01-01T10:00:00Z")
+        val cache = EaResponseCache(EaCacheConfig(), { fetchedAt }, { elapsed })
+        cache.getOrLoad(key, 5.minutes, String::toInt) { "42" }
+        elapsed = 5.minutes
+        supervisorScope {
+            val response = CompletableDeferred<String>()
+            val owner = async { cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { response.await() } }
+            runCurrent()
+            val strict = async { cache.getOrLoad(key, 5.minutes, String::toInt) { error("Duplicate request") } }
+            runCurrent()
+            response.completeExceptionally(IllegalStateException("offline"))
+            assertEquals(EaCachedValue(42, fetchedAt), owner.await())
+            assertFailsWith<IllegalStateException> { strict.await() }
+        }
     }
 
     @Test

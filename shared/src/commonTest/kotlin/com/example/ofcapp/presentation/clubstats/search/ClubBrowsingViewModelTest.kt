@@ -10,6 +10,7 @@ import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.demo.DemoTeam
+import com.example.ofcapp.domain.model.clubstats.CachedClubResults
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
@@ -47,6 +48,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ClubBrowsingViewModelTest {
@@ -261,6 +263,32 @@ class ClubBrowsingViewModelTest {
         viewModel.onEvent(ClubSearchEvent.LoadHistory)
         assertEquals(listOf("5", "4", "3", "2"), viewModel.state.recentClubs.map { it.eaClubId })
         viewModel.cancelRequests()
+    }
+
+    @Test
+    fun staleWarningsFollowSearchSummariesAndSelectedMatchType() = runTest {
+        val fetchedAt = Instant.parse("2026-01-01T10:00:00Z")
+        val repository = FakeRepository().apply {
+            summary = { Result.success(ClubSearchSummary(null, null, null, staleSince = fetchedAt)) }
+            fallbackResults = { _, _ -> Result.success(CachedClubResults(listOf(match("1")), fetchedAt)) }
+        }
+        val search = searchViewModel(repository)
+        search.onEvent(ClubSearchEvent.LoadClubSummary(club))
+        val details = ClubDetailsViewModel(club, repository, emptyRecentPlayerMatchStatsUseCase())
+        advanceUntilIdle()
+        assertEquals(fetchedAt, search.state.summaries[club.platform to club.eaClubId]?.getOrThrow()?.staleSince)
+
+        details.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.FRIENDLIES))
+        advanceUntilIdle()
+        assertEquals(fetchedAt, details.state.stats?.staleResultsSince)
+        assertEquals("1", details.state.stats?.recentResults?.single()?.matchId)
+        repository.fallbackResults = { _, _ -> Result.success(CachedClubResults(listOf(match("2")))) }
+        details.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.PLAYOFFS))
+        advanceUntilIdle()
+        assertNull(details.state.stats?.staleResultsSince)
+        assertEquals("2", details.state.stats?.recentResults?.single()?.matchId)
+        details.cancelRequests()
+        search.cancelRequests()
     }
 
     @Test
@@ -585,6 +613,7 @@ class ClubBrowsingViewModelTest {
         var search: suspend (String) -> Result<List<ClubDefinition>> = { Result.success(emptyList()) }
         var stats: suspend (ClubDefinition, ProClubMatchType) -> Result<ClubStats> = { club, _ -> Result.success(statsFor(club)) }
         var results: suspend (ClubDefinition, ProClubMatchType) -> Result<List<ClubMatchResult>> = { _, _ -> Result.success(emptyList()) }
+        var fallbackResults: (suspend (ClubDefinition, ProClubMatchType) -> Result<CachedClubResults>)? = null
         var summary: suspend (ClubDefinition) -> Result<ClubSearchSummary> = { Result.success(ClubSearchSummary(null, null, null)) }
 
         override suspend fun searchClubs(query: String): Result<List<ClubDefinition>> {
@@ -613,6 +642,13 @@ class ClubBrowsingViewModelTest {
             resultsRequests += club to matchType
             return results(club, matchType)
         }
+
+        override suspend fun loadRecentResultsWithFallback(
+            club: ClubDefinition,
+            matchType: ProClubMatchType,
+            maxResults: Int,
+        ): Result<CachedClubResults> = fallbackResults?.invoke(club, matchType)
+            ?: loadRecentResults(club, matchType, maxResults).map { CachedClubResults(it) }
 
         override suspend fun loadPlayerNames(): Result<List<String>> = error("Browsing must not load the active club's players")
         override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = error("Unexpected separate player request")

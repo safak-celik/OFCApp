@@ -3,6 +3,7 @@ package com.example.ofcapp.presentation.clubstats.search
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
+import kotlin.time.Instant
 
 data class ClubSearchViewState(
     val query: String = "",
@@ -31,4 +32,5 @@ data class ClubSearchSummaryUi(
     val errors: List<String> = emptyList(),
     val lastActivity: ClubLastActivity? = null,
     val leaderboardRank: Int? = null,
+    val staleSince: Instant? = null,
 )

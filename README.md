@@ -103,7 +103,7 @@ All durations and limits are centralized in
 | `overallStats` | 5 minutes | Wins, losses, goals and total games |
 | `memberStats` | 5 minutes | Member/player statistics, including HTML fallback |
 | `currentSeasonRank` | 5 minutes | Current-season ranking |
-| `bestDivision` | 30 minutes | Highest historical division |
+| `bestDivision` | 5 minutes | Highest historical division |
 | `allTimeRank` | 30 minutes | All-time ranking |
 
 Change the defaults in that file to adjust both platforms; alternatively pass an `EaCacheConfig`
@@ -118,7 +118,12 @@ response, so a five-game preview does not truncate a later ten-game request. Ide
 loads share one request. Cancelling one waiting screen does not cancel the loader; if the loading
 screen is cancelled, another active waiter can retry. HTTP errors, malformed payloads and division
 responses missing the requested club/valid division are not retained. Errors continue through the
-existing UI error handling; expired responses are not silently presented as fresh data.
+existing UI error handling. When a refresh fails, club statistics, match results and search-card
+summaries can display the last retained response with its fetch date and a retry action. The
+oldest fetch date is shown when a section combines multiple stale responses. Expired entries remain
+subject to the same eviction limits; after eviction or a process restart there is no fallback.
+Personal match-history charts also show the fetch date for retained data. Login/player-name lookups
+do not use expired responses.
 
 Typed club-name searches remain uncached. This cache does not impose a global rate limit or a
 403 cooldown and cannot guarantee that EA accepts requests. The external notification collector,

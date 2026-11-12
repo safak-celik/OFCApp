@@ -2,6 +2,7 @@ package com.example.ofcapp.presentation.clubstats
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
@@ -92,14 +93,18 @@ class ClubStatsViewModel(
     private fun loadRecentResults(matchType: ProClubMatchType) {
         updateState { copy(isLoadingResults = true) }
         viewModelScope.launch {
-            repository.loadRecentResults(matchType)
-                .onSuccess { results ->
+            repository.loadRecentResultsWithFallback(ActiveClub.current, matchType)
+                .onSuccess { cached ->
                     updateState {
                         if (selectedMatchType != matchType) {
                             this
                         } else {
                             copy(
-                                stats = stats?.copy(recentResults = results, recentResultsError = null),
+                                stats = stats?.copy(
+                                    recentResults = cached.results,
+                                    recentResultsError = null,
+                                    staleResultsSince = cached.staleSince,
+                                ),
                                 isLoadingResults = false,
                             )
                         }
@@ -114,6 +119,7 @@ class ClubStatsViewModel(
                                 stats = stats?.copy(
                                     recentResults = emptyList(),
                                     recentResultsError = throwable.message ?: "Match-History konnte nicht geladen werden.",
+                                    staleResultsSince = null,
                                 ),
                                 isLoadingResults = false,
                                 errorMessage = throwable.message ?: "Match-History konnte nicht geladen werden.",
@@ -140,6 +146,7 @@ class ClubStatsViewModel(
                                 refreshedStats.copy(
                                     recentResults = stats?.recentResults.orEmpty(),
                                     recentResultsError = stats?.recentResultsError,
+                                    staleResultsSince = stats?.staleResultsSince,
                                 )
                             },
                             isLoading = false,

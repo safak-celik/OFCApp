@@ -4,6 +4,7 @@ import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.domain.model.clubstats.CachedClubResults
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
@@ -86,6 +87,16 @@ class DemoClubStatsRepository(private val real: ClubStatsRepository) : ClubStats
         Result.failure(IllegalStateException("Diese Mannschaft ist offline nicht verfügbar."))
     } else {
         real.loadRecentResults(club, matchType, maxResults)
+    }
+
+    override suspend fun loadRecentResultsWithFallback(
+        club: ClubDefinition,
+        matchType: ProClubMatchType,
+        maxResults: Int,
+    ): Result<CachedClubResults> = if (DemoTeam.isSession || DemoTeam.isClub(club.key)) {
+        loadRecentResults(club, matchType, maxResults).map { CachedClubResults(it) }
+    } else {
+        real.loadRecentResultsWithFallback(club, matchType, maxResults)
     }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = loadPlayerNames(ActiveClub.current)

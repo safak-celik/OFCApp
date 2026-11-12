@@ -8,8 +8,12 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlin.time.TimeSource
+
+internal data class EaCachedValue<T>(val value: T, val staleSince: Instant? = null)
 
 internal data class EaRequestKey(val endpoint: String, val parameters: Map<String, String>, val validationTarget: String? = null) {
     val textBytes: Long
@@ -21,8 +25,12 @@ internal fun monotonicElapsedTime(): () -> Duration {
     return { origin.elapsedNow() }
 }
 
-internal class EaResponseCache(private val config: EaCacheConfig, private val elapsedTime: () -> Duration) {
-    private data class Entry(val body: String, val expiresAt: Duration, val textBytes: Long)
+internal class EaResponseCache(
+    private val config: EaCacheConfig,
+    private val now: () -> Instant = { Clock.System.now() },
+    private val elapsedTime: () -> Duration,
+) {
+    private data class Entry(val body: String, val expiresAt: Duration, val fetchedAt: Instant, val textBytes: Long)
 
     private val mutex = Mutex()
     private val entries = linkedMapOf<EaRequestKey, Entry>()
@@ -40,8 +48,10 @@ internal class EaResponseCache(private val config: EaCacheConfig, private val el
             var owner = false
             val pending = mutex.withLock {
                 val now = elapsedTime()
-                entries.keys.filter { entries.getValue(it).expiresAt <= now }.forEach(::remove)
-                cached = entries.remove(key)?.also { entries[key] = it }
+                cached = entries[key]?.takeIf { lifetime > Duration.ZERO && it.expiresAt > now }?.also {
+                    entries.remove(key)
+                    entries[key] = it
+                }
                 if (cached != null) {
                     null
                 } else {
@@ -75,7 +85,7 @@ internal class EaResponseCache(private val config: EaCacheConfig, private val el
                             while (entries.isNotEmpty() && (entries.size >= config.maxEntries || textBytes + size > config.maxTextBytes)) {
                                 remove(entries.keys.first())
                             }
-                            entries[key] = Entry(body, elapsedTime() + lifetime, size)
+                            entries[key] = Entry(body, elapsedTime() + lifetime, now(), size)
                             textBytes += size
                         }
                         inFlight.remove(key)
@@ -93,6 +103,26 @@ internal class EaResponseCache(private val config: EaCacheConfig, private val el
                 throw error
             }
         }
+    }
+
+    suspend fun <T> getOrLoadWithFallback(
+        key: EaRequestKey,
+        lifetime: Duration,
+        parse: (String) -> T,
+        load: suspend () -> String,
+    ): EaCachedValue<T> = try {
+        EaCachedValue(getOrLoad(key, lifetime, parse, load))
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        val stale = mutex.withLock {
+            if (lifetime <= Duration.ZERO) {
+                null
+            } else {
+                entries.remove(key)?.also { entries[key] = it }
+            }
+        } ?: throw error
+        EaCachedValue(parse(stale.body), stale.fetchedAt.takeIf { stale.expiresAt <= elapsedTime() })
     }
 
     private fun remove(key: EaRequestKey) {

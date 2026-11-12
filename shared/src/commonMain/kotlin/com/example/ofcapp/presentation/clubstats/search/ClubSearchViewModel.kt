@@ -113,6 +113,7 @@ class ClubSearchViewModel(
                     errors = summary.errors,
                     lastActivity = summary.lastActivityAt?.let(::getClubLastActivity),
                     leaderboardRank = summary.leaderboardRank,
+                    staleSince = summary.staleSince,
                 )
             }
 

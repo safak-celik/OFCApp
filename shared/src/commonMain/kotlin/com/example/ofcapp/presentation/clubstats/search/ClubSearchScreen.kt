@@ -3,6 +3,8 @@ package com.example.ofcapp.presentation.clubstats.search
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,16 +22,20 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.AlertDialog
@@ -55,6 +61,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -79,6 +86,7 @@ import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.components.ClubListSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
 import com.example.ofcapp.presentation.clubstats.components.DivisionTrophyBadge
+import com.example.ofcapp.presentation.clubstats.components.EaStaleDataNotice
 import com.example.ofcapp.presentation.clubstats.components.HeaderMetric
 import com.example.ofcapp.presentation.clubstats.components.divisionCrest
 import com.example.ofcapp.presentation.clubstats.components.divisionName
@@ -87,6 +95,7 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.button_close
 import ofcapp.composeapp.generated.resources.club_search_empty
 import ofcapp.composeapp.generated.resources.club_search_empty_desc
 import ofcapp.composeapp.generated.resources.club_search_error
@@ -95,6 +104,14 @@ import ofcapp.composeapp.generated.resources.club_search_favorite_add
 import ofcapp.composeapp.generated.resources.club_search_favorite_remove
 import ofcapp.composeapp.generated.resources.club_search_favorites_error
 import ofcapp.composeapp.generated.resources.club_search_favorites_error_desc
+import ofcapp.composeapp.generated.resources.club_search_favorites_info_description
+import ofcapp.composeapp.generated.resources.club_search_favorites_info_history
+import ofcapp.composeapp.generated.resources.club_search_favorites_info_history_title
+import ofcapp.composeapp.generated.resources.club_search_favorites_info_notifications
+import ofcapp.composeapp.generated.resources.club_search_favorites_info_notifications_demo
+import ofcapp.composeapp.generated.resources.club_search_favorites_info_notifications_title
+import ofcapp.composeapp.generated.resources.club_search_favorites_info_open
+import ofcapp.composeapp.generated.resources.club_search_favorites_info_title
 import ofcapp.composeapp.generated.resources.club_search_favorites_limit
 import ofcapp.composeapp.generated.resources.club_search_favorites_title
 import ofcapp.composeapp.generated.resources.club_search_history_error
@@ -112,7 +129,6 @@ import ofcapp.composeapp.generated.resources.club_search_match_notifications_dis
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_enable
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_error
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_error_desc
-import ofcapp.composeapp.generated.resources.club_search_match_notifications_hint
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_later
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_limit
 import ofcapp.composeapp.generated.resources.club_search_match_notifications_syncing
@@ -160,6 +176,7 @@ fun ClubSearchScreen(
                         },
                     ),
                 )
+
                 is ClubSearchEvent.SetMatchNotifications -> trackMatchNotificationsToggled(it.enabled)
                 ClubSearchEvent.ClearHistory -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.HISTORY_CLEARED)
                 else -> Unit
@@ -187,6 +204,7 @@ internal fun ClubSearchScreenContent(
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
+    var showFavoritesInfo by rememberSaveable { mutableStateOf(false) }
     val favoriteIds = remember(state.favoriteClubs) {
         state.favoriteClubs.map { it.platform.lowercase() to it.eaClubId }.toSet()
     }
@@ -194,6 +212,12 @@ internal fun ClubSearchScreenContent(
         state.recentClubs.filterNot { (it.platform.lowercase() to it.eaClubId) in favoriteIds }
     }
     val canAddFavorite = state.favoriteClubs.size < RecentClubsRepository.FAVORITES_LIMIT
+    if (showFavoritesInfo) {
+        FavoritesInfoDialog(
+            matchNotificationsAvailable = state.matchNotificationsAvailable,
+            onDismiss = { showFavoritesInfo = false },
+        )
+    }
     state.notificationPromptClub?.let { club ->
         AlertDialog(
             onDismissRequest = { onEvent(ClubSearchEvent.DismissNotificationPrompt) },
@@ -316,22 +340,25 @@ internal fun ClubSearchScreenContent(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
+                                val interactionSource = remember { MutableInteractionSource() }
+                                val pressed by interactionSource.collectIsPressedAsState()
                                 Icon(Icons.Default.Favorite, contentDescription = null, tint = Color(0xFFFF3B5C))
                                 Text(stringResource(Res.string.club_search_favorites_title), style = MaterialTheme.typography.titleMedium)
-                            }
-                            if (state.matchNotificationsAvailable) {
-                                Text(
-                                    stringResource(Res.string.club_search_match_notifications_hint),
-                                    modifier = Modifier.padding(top = 32.dp),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            if (!canAddFavorite) {
-                                Text(
-                                    stringResource(Res.string.club_search_favorites_limit),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                Icon(
+                                    imageVector = Icons.Outlined.Info,
+                                    contentDescription = stringResource(Res.string.club_search_favorites_info_open),
+                                    tint =
+                                        if (pressed)
+                                            MaterialTheme.colorScheme.onSurface
+                                        else
+                                            MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp).clickable(
+                                        interactionSource = interactionSource,
+                                        indication = null,
+                                        onClick = {
+                                            showFavoritesInfo = true
+                                        },
+                                    ),
                                 )
                             }
                         }
@@ -474,6 +501,71 @@ internal fun ClubSearchScreenContent(
 }
 
 @Composable
+private fun FavoritesInfoDialog(
+    matchNotificationsAvailable: Boolean,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+        title = { Text(stringResource(Res.string.club_search_favorites_info_title)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                FavoritesInfoItem(
+                    icon = Icons.Outlined.FavoriteBorder,
+                    title = stringResource(Res.string.club_search_favorites_title),
+                    description = stringResource(Res.string.club_search_favorites_info_description, RecentClubsRepository.FAVORITES_LIMIT),
+                )
+                FavoritesInfoItem(
+                    icon = Icons.Outlined.History,
+                    title = stringResource(Res.string.club_search_favorites_info_history_title),
+                    description = stringResource(Res.string.club_search_favorites_info_history),
+                )
+                FavoritesInfoItem(
+                    icon = Icons.Outlined.NotificationsNone,
+                    title = stringResource(Res.string.club_search_favorites_info_notifications_title),
+                    description = if (matchNotificationsAvailable) {
+                        stringResource(
+                            Res.string.club_search_favorites_info_notifications,
+                            RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
+                        )
+                    } else {
+                        stringResource(Res.string.club_search_favorites_info_notifications_demo)
+                    },
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.button_close)) }
+        },
+    )
+}
+
+@Composable
+private fun FavoritesInfoItem(
+    icon: ImageVector,
+    title: String,
+    description: String,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun FavoritesInfoDialogPreview() {
+    AppPreview { FavoritesInfoDialog(matchNotificationsAvailable = true, onDismiss = {}) }
+}
+
+@Composable
 private fun ClubSearchResultCard(
     club: ClubDefinition,
     modifier: Modifier = Modifier,
@@ -606,11 +698,14 @@ private fun ClubSearchResultCard(
                         text = when (val activity = summary.lastActivity) {
                             is ClubLastActivity.Minutes ->
                                 pluralStringResource(Res.plurals.club_search_last_activity_minutes, activity.count, activity.count)
+
                             is ClubLastActivity.Hours ->
                                 pluralStringResource(Res.plurals.club_search_last_activity_hours, activity.count, activity.count)
+
                             ClubLastActivity.Yesterday -> stringResource(Res.string.club_search_last_activity_yesterday)
                             is ClubLastActivity.Days ->
                                 pluralStringResource(Res.plurals.club_search_last_activity_days, activity.count, activity.count)
+
                             null -> stringResource(Res.string.club_search_last_activity_unavailable)
                         },
                         style = MaterialTheme.typography.bodySmall,
@@ -632,6 +727,13 @@ private fun ClubSearchResultCard(
                 TextButton(onClick = { onSummaryLoad(true) }, modifier = Modifier.padding(start = 12.dp)) {
                     Text(stringResource(Res.string.common_retry))
                 }
+            }
+            summary?.staleSince?.let {
+                EaStaleDataNotice(
+                    it,
+                    onRetry = if (summaryError == null) ({ onSummaryLoad(true) }) else null,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                )
             }
         }
     }
@@ -663,7 +765,7 @@ private fun ClubSearchDivision(
 private fun ClubSearchHistoryPreview() {
     AppPreview {
         ClubSearchScreenContent(
-            ClubSearchViewState(recentClubs = ClubStatsPreviewData.clubs, favoriteClubs = ClubStatsPreviewData.clubs.take(1)),
+            ClubSearchViewState(recentClubs = ClubStatsPreviewData.clubs, favoriteClubs = ClubStatsPreviewData.clubs.take(3)),
             {},
             {},
         )
