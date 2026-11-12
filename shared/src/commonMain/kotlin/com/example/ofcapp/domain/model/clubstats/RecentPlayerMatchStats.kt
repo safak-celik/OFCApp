@@ -12,7 +12,7 @@ data class RecentPlayerMatchStats(
     val interceptions: Int? = null,
 )
 
-data class RecentPlayerMatchStatsResult(val matches: List<RecentPlayerMatchStats>, val errors: List<String>)
+data class RecentPlayerMatchStatsResult(val matches: List<RecentPlayerMatchStats>, val errors: List<String>, val staleSince: Instant? = null)
 
 internal fun mergeRecentPlayerMatchStats(
     playerName: String,

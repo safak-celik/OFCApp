@@ -395,7 +395,7 @@ fun ClubStatsTabNavigation(
                 DisposableEffect(viewModel) {
                     onDispose { viewModel.cancelRequests() }
                 }
-                ClubDetailsScreen(viewModel, onOpponentSelected = { navigateToClub(it, route) })
+                ClubDetailsScreen(viewModel)
             }
         }
 

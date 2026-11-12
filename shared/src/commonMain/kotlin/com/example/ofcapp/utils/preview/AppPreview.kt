@@ -21,13 +21,13 @@ import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 import com.example.ofcapp.utils.AppTheme
 
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.ANNOTATION_CLASS)
-@Preview(name = "Light", widthDp = 390, heightDp = 844, uiMode = 0x10)
-@Preview(name = "Dark", widthDp = 390, heightDp = 844, uiMode = 0x20)
+@Preview(name = "Light", widthDp = 390, heightDp = 844, uiMode = 0x10, locale = "de")
+@Preview(name = "Dark", widthDp = 390, heightDp = 844, uiMode = 0x20, locale = "de")
 internal annotation class ScreenPreviews
 
 @Target(AnnotationTarget.FUNCTION, AnnotationTarget.ANNOTATION_CLASS)
-@Preview(name = "Light", widthDp = 360, uiMode = 0x10)
-@Preview(name = "Dark", widthDp = 360, uiMode = 0x20)
+@Preview(name = "Light", widthDp = 360, uiMode = 0x10, locale = "de")
+@Preview(name = "Dark", widthDp = 360, uiMode = 0x20, locale = "de")
 internal annotation class ComponentPreviews
 
 @Composable

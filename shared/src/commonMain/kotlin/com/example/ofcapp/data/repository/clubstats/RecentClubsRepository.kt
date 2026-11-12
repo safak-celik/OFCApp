@@ -18,7 +18,7 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
     private val demoClubs = mutableMapOf<String, List<ClubDefinition>>()
     private var demoMatchSubscriptions = emptyList<FavoriteMatchSubscription>()
 
-    fun loadMatchSubscriptions(): Result<List<FavoriteMatchSubscription>> = runCatching {
+    private fun readMatchSubscriptions(): List<FavoriteMatchSubscription> {
         val subscriptions = if (DemoTeam.isSession) {
             demoMatchSubscriptions
         } else {
@@ -38,8 +38,12 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
                 "Invalid saved match subscription"
             }
         }
+        return subscriptions
+    }
+
+    fun loadMatchSubscriptions(): Result<List<FavoriteMatchSubscription>> = runCatching {
         val favorites = loadFavorites().getOrThrow().map { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) }.toSet()
-        subscriptions.filter { it.key in favorites }
+        readMatchSubscriptions().filter { it.key in favorites }
     }
 
     @OptIn(ExperimentalUuidApi::class)
@@ -83,10 +87,29 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
         }
     }
 
-    fun load(): Result<List<ClubDefinition>> = runCatching { readClubs(RECENT_KEY).take(RECENT_LIMIT) }
+    fun load(): Result<List<ClubDefinition>> = runCatching {
+        val favorites = loadFavorites().getOrThrow()
+        val stored = readClubs(RECENT_KEY)
+        val recent = limitHistory(stored, favorites)
+        if (recent != stored) saveClubs(RECENT_KEY, recent)
+        recent
+    }
 
     fun loadFavorites(): Result<List<ClubDefinition>> = runCatching {
-        readClubs(FAVORITES_KEY).also { check(it.size <= FAVORITES_LIMIT) { "Too many saved favorites" } }
+        val favorites = readClubs(FAVORITES_KEY)
+        if (favorites.size <= FAVORITES_LIMIT) {
+            favorites
+        } else {
+            val subscriptions = readMatchSubscriptions()
+            val subscribedKeys = subscriptions.map { it.key }.toSet()
+            val priority = favorites.filter { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) in subscribedKeys }
+            val retainedKeys = (priority + favorites).distinctBy { it.platform.lowercase() to it.eaClubId }
+                .take(FAVORITES_LIMIT).map { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) }.toSet()
+            val retained = favorites.filter { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) in retainedKeys }
+            saveMatchSubscriptions(subscriptions.filter { it.key in retainedKeys })
+            saveClubs(FAVORITES_KEY, retained)
+            retained
+        }
     }
 
     private fun readClubs(key: String): List<ClubDefinition> {
@@ -103,15 +126,15 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
     }
 
     fun record(club: ClubDefinition): Result<List<ClubDefinition>> = runCatching {
-        val clubs = (listOf(club) + load().getOrThrow())
-            .distinctBy { it.platform.lowercase() to it.eaClubId }
-            .take(RECENT_LIMIT)
+        val favorites = loadFavorites().getOrThrow()
+        val clubs = limitHistory(listOf(club) + readClubs(RECENT_KEY), favorites)
         saveClubs(RECENT_KEY, clubs)
         clubs
     }
 
     fun toggleFavorite(club: ClubDefinition): Result<List<ClubDefinition>> = runCatching {
         val favorites = loadFavorites().getOrThrow()
+        val history = readClubs(RECENT_KEY)
         val updated = if (favorites.any { it.sameClubAs(club) }) {
             setMatchNotifications(club, false).getOrThrow()
             favorites.filterNot { it.sameClubAs(club) }
@@ -119,11 +142,21 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
             check(favorites.size < FAVORITES_LIMIT) { "Maximal $FAVORITES_LIMIT Favoriten möglich." }
             listOf(club) + favorites
         }
+        val updatedHistory = limitHistory(history, updated)
         saveClubs(FAVORITES_KEY, updated)
+        saveClubs(RECENT_KEY, updatedHistory)
         updated
     }
 
     private fun ClubDefinition.sameClubAs(other: ClubDefinition) = platform.equals(other.platform, ignoreCase = true) && eaClubId == other.eaClubId
+
+    private fun limitHistory(
+        clubs: List<ClubDefinition>,
+        favorites: List<ClubDefinition>,
+    ): List<ClubDefinition> = clubs
+        .distinctBy { it.platform.lowercase() to it.eaClubId }
+        .filterNot { recent -> favorites.any { it.sameClubAs(recent) } }
+        .take((BROWSING_LIMIT - favorites.size).coerceAtLeast(0))
 
     private fun saveClubs(
         key: String,
@@ -148,11 +181,11 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
     private data class StoredClub(val key: String, val clubId: String, val platform: String, val name: String)
 
     companion object {
-        const val FAVORITES_LIMIT = 10
+        const val FAVORITES_LIMIT = 3
         const val MATCH_NOTIFICATIONS_LIMIT = 2
         private const val FAVORITES_KEY = "favorite_browsed_clubs_v1"
         private const val MATCH_SUBSCRIPTIONS_KEY = "favorite_match_subscriptions_v1"
         private const val RECENT_KEY = "recent_browsed_clubs_v1"
-        private const val RECENT_LIMIT = 10
+        private const val BROWSING_LIMIT = 5
     }
 }

@@ -87,6 +87,7 @@ class ClubDetailsViewModel(
                                 loadedStats.copy(
                                     recentResults = stats?.recentResults.orEmpty(),
                                     recentResultsError = stats?.recentResultsError,
+                                    staleResultsSince = stats?.staleResultsSince,
                                 )
                             },
                             isLoading = false,
@@ -108,15 +109,24 @@ class ClubDetailsViewModel(
             copy(
                 selectedMatchType = matchType,
                 isLoadingResults = true,
-                stats = stats?.copy(recentResults = emptyList(), recentResultsError = null),
+                stats = stats?.copy(recentResults = emptyList(), recentResultsError = null, staleResultsSince = null),
             )
         }
         resultsJob = viewModelScope.launch {
-            val result = repository.loadRecentResults(club, matchType)
+            val result = repository.loadRecentResultsWithFallback(club, matchType)
             ensureActive()
             result
-                .onSuccess { results ->
-                    updateState { copy(stats = stats?.copy(recentResults = results, recentResultsError = null), isLoadingResults = false) }
+                .onSuccess { cached ->
+                    updateState {
+                        copy(
+                            stats = stats?.copy(
+                                recentResults = cached.results,
+                                recentResultsError = null,
+                                staleResultsSince = cached.staleSince,
+                            ),
+                            isLoadingResults = false,
+                        )
+                    }
                 }
                 .onFailure { error ->
                     updateState {

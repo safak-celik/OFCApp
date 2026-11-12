@@ -3,6 +3,7 @@ package com.example.ofcapp.data.repository.clubstats
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.network.Endpoint
+import com.example.ofcapp.domain.model.clubstats.CachedClubResults
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
@@ -24,6 +25,11 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 data class ClubSearchSummary(
@@ -34,6 +40,7 @@ data class ClubSearchSummary(
     val lastActivityAt: Instant? = null,
     val totalMatches: Int? = null,
     val leaderboardRank: Int? = null,
+    val staleSince: Instant? = null,
 )
 
 interface ClubStatsRepository {
@@ -59,6 +66,12 @@ interface ClubStatsRepository {
         maxResults: Int = 5,
     ): Result<List<ClubMatchResult>>
 
+    suspend fun loadRecentResultsWithFallback(
+        club: ClubDefinition,
+        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+        maxResults: Int = 5,
+    ): Result<CachedClubResults> = loadRecentResults(club, matchType, maxResults).map { CachedClubResults(it) }
+
     suspend fun loadPlayerNames(): Result<List<String>>
 
     suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>>
@@ -68,9 +81,17 @@ interface ClubStatsRepository {
 
 private data class LeaderboardInfo(val division: ClubDivision, val rank: Int?)
 
-class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepository {
+private class EaHttpException(message: String) : IllegalStateException(message)
+
+class EaClubStatsRepository(
+    private val httpClient: HttpClient,
+    private val cacheConfig: EaCacheConfig = EaCacheConfig(),
+    elapsedTime: () -> Duration = monotonicElapsedTime(),
+    now: () -> Instant = { Clock.System.now() },
+) : ClubStatsRepository {
     private val club get() = ActiveClub.current
     private val searchRequestSlots = Semaphore(SEARCH_REQUEST_CONCURRENCY)
+    private val responseCache = EaResponseCache(cacheConfig, now, elapsedTime)
 
     override suspend fun searchClubs(query: String): Result<List<ClubDefinition>> = runCatching {
         val normalizedQuery = query.trim()
@@ -129,11 +150,11 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
         club: ClubDefinition,
         matchType: ProClubMatchType,
     ): Result<ClubStats> = runCatching {
-        val baseStats = loadOverallStats(club)
+        val baseStats = loadOverallStats(club, allowStale = true)
 
         coroutineScope {
-            val membersDeferred = async { loadMembersStatsPayload(club) }
-            val resultsDeferred = async { loadRecentResults(club, matchType) }
+            val membersDeferred = async { loadMembersStatsPayload(club, allowStale = true) }
+            val resultsDeferred = async { loadRecentResultsWithFallback(club, matchType) }
             val currentSeasonLeaderboardDeferred = async {
                 loadLeaderboard(
                     club = club,
@@ -158,24 +179,26 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
             }
 
             val membersPayload = membersDeferred.await()
-            val playerNames = membersPayload?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
-            val playerStats = membersPayload?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
-            val playersByCategory = membersPayload?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
+            val playerNames = membersPayload?.value?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
+            val playerStats = membersPayload?.value?.let { ClubStatsParser.parseAllPlayerStats(it) }.orEmpty()
+            val playersByCategory = membersPayload?.value?.let { ClubStatsParser.parsePlayersByCategory(it) } ?: ClubPlayerCategory.emptyMap()
             val recentResults = resultsDeferred.await()
             val currentSeasonLeaderboard = currentSeasonLeaderboardDeferred.await()
             val allTimeLeaderboard = allTimeLeaderboardDeferred.await()
             val currentSeasonRank = currentSeasonRankDeferred.await()
             val allTimeRank = allTimeRankDeferred.await()
-            val leaderboardRank = currentSeasonRank.getOrNull() ?: allTimeRank.getOrNull()
+            val selectedRank = currentSeasonRank.getOrNull()?.takeIf { it.value != null } ?: allTimeRank.getOrNull()
+            val leaderboardRank = selectedRank?.value
 
-            baseStats.copy(
+            baseStats.value.copy(
                 players = playerNames,
                 playerStats = playerStats,
                 playersByCategory = playersByCategory,
-                recentResults = recentResults.getOrDefault(emptyList()),
+                recentResults = recentResults.getOrNull()?.results.orEmpty(),
                 recentResultsError = recentResults.exceptionOrNull()?.let { it.message.orEmpty() },
+                staleResultsSince = recentResults.getOrNull()?.staleSince,
                 playerStatsUnavailable = membersPayload == null,
-                currentDivision = currentSeasonLeaderboard.getOrNull()?.division,
+                currentDivision = currentSeasonLeaderboard.getOrNull()?.value?.division,
                 leaderboardRank = leaderboardRank,
                 leaderboardRankError = if (leaderboardRank == null) {
                     listOfNotNull(currentSeasonRank.exceptionOrNull(), allTimeRank.exceptionOrNull())
@@ -187,15 +210,22 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
                     null
                 },
                 currentDivisionError = currentSeasonLeaderboard.exceptionOrNull()?.message,
-                bestDivision = allTimeLeaderboard.getOrNull()?.division,
+                bestDivision = allTimeLeaderboard.getOrNull()?.value?.division,
                 bestDivisionError = allTimeLeaderboard.exceptionOrNull()?.message,
+                staleStatsSince = listOfNotNull(
+                    baseStats.staleSince,
+                    membersPayload?.staleSince,
+                    currentSeasonLeaderboard.getOrNull()?.staleSince,
+                    allTimeLeaderboard.getOrNull()?.staleSince,
+                    selectedRank?.staleSince,
+                ).minOrNull(),
             )
         }
     }.onFailure { if (it is CancellationException) throw it }
 
     override suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary> = runCatching {
         coroutineScope {
-            val overall = async { runCatching { loadOverallStats(club) }.onFailure { if (it is CancellationException) throw it } }
+            val overall = async { runCatching { loadOverallStats(club, allowStale = true) }.onFailure { if (it is CancellationException) throw it } }
             val current = async {
                 loadDivision(club, Endpoint.EA_CURRENT_SEASON_LEADERBOARD_SEARCH, "aktuelle Liga", ClubStatsParser::parseCurrentDivision)
             }
@@ -209,14 +239,15 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
                 loadLeaderboardRank(club, Endpoint.EA_ALL_TIME_LEADERBOARD, "Gesamtrangliste")
             }
             val matches = ProClubMatchType.entries.map { matchType ->
-                async { loadRecentResults(club, matchType) }
+                async { loadRecentResultsWithFallback(club, matchType) }
             }.awaitAll()
             val overallResult = overall.await()
             val currentResult = current.await()
             val bestResult = best.await()
             val currentRankResult = currentRank.await()
             val allTimeRankResult = allTimeRank.await()
-            val leaderboardRank = currentRankResult.getOrNull() ?: allTimeRankResult.getOrNull()
+            val selectedRank = currentRankResult.getOrNull()?.takeIf { it.value != null } ?: allTimeRankResult.getOrNull()
+            val leaderboardRank = selectedRank?.value
             val errors =
                 (
                     listOf(
@@ -232,36 +263,47 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
                     .map { error -> error.message ?: error.toString() }
             if (errors.size == 5 + matches.size) throw IllegalStateException(errors.joinToString("\n"))
             ClubSearchSummary(
-                currentDivision = currentResult.getOrNull(),
-                bestDivision = bestResult.getOrNull(),
-                winRatePercent = overallResult.getOrNull()?.winRatePercent(),
-                totalMatches = overallResult.getOrNull()?.totalMatches,
+                currentDivision = currentResult.getOrNull()?.value,
+                bestDivision = bestResult.getOrNull()?.value,
+                winRatePercent = overallResult.getOrNull()?.value?.winRatePercent(),
+                totalMatches = overallResult.getOrNull()?.value?.totalMatches,
                 leaderboardRank = leaderboardRank,
                 lastActivityAt = matches
                     .asSequence()
-                    .mapNotNull { it.getOrNull()?.mapNotNull(ClubMatchResult::playedAt)?.maxOrNull() }
+                    .mapNotNull { it.getOrNull()?.results?.mapNotNull(ClubMatchResult::playedAt)?.maxOrNull() }
                     .maxOrNull(),
                 errors = errors,
+                staleSince = (
+                    listOfNotNull(
+                        overallResult.getOrNull()?.staleSince,
+                        currentResult.getOrNull()?.staleSince,
+                        bestResult.getOrNull()?.staleSince,
+                        selectedRank?.staleSince,
+                    ) + matches.mapNotNull { it.getOrNull()?.staleSince }
+                    ).minOrNull(),
             )
         }
     }.onFailure { if (it is CancellationException) throw it }
 
-    private suspend fun loadOverallStats(club: ClubDefinition): ClubStats {
-        val rawJson = requestEaText(
-            endpoint = Endpoint.EA_CLUBS_OVERALL_STATS,
-            queryParameters = mapOf(
-                "platform" to club.platform,
-                "clubIds" to club.eaClubId,
-            ),
-            targetClub = club,
-        ) { status ->
-            if (status == 403) {
-                "EA blockiert den direkten Abruf aktuell. Für stabile Live-Daten brauchst du wahrscheinlich einen kleinen Proxy/Backend-Service."
-            } else {
-                "EA-Statistiken konnten nicht geladen werden (HTTP $status)."
-            }
+    private suspend fun loadOverallStats(
+        club: ClubDefinition,
+        allowStale: Boolean,
+    ): EaCachedValue<ClubStats> = requestCachedEaData(
+        endpoint = Endpoint.EA_CLUBS_OVERALL_STATS,
+        queryParameters = mapOf(
+            "platform" to club.platform,
+            "clubIds" to club.eaClubId,
+        ),
+        targetClub = club,
+        lifetime = cacheConfig.overallStats,
+        allowStale = allowStale,
+        parse = { ClubStatsParser.parse(it, club.eaClubId, club.displayName) },
+    ) { status ->
+        if (status == 403) {
+            "EA blockiert den direkten Abruf aktuell. Für stabile Live-Daten brauchst du wahrscheinlich einen kleinen Proxy/Backend-Service."
+        } else {
+            "EA-Statistiken konnten nicht geladen werden (HTTP $status)."
         }
-        return ClubStatsParser.parse(rawJson, club.eaClubId, club.displayName)
     }
 
     private suspend fun loadDivision(
@@ -269,17 +311,9 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
         endpoint: String,
         label: String,
         parse: (String, String) -> ClubDivision?,
-    ): Result<ClubDivision> = runCatching {
-        val rawJson = requestEaText(
-            endpoint = endpoint,
-            queryParameters = mapOf(
-                "platform" to club.platform,
-                "clubName" to club.displayName,
-            ),
-            targetClub = club,
-        ) { status -> "Die $label konnte nicht geladen werden (HTTP $status)." }
-        parse(rawJson, club.eaClubId)
-            ?: throw IllegalStateException("EA liefert keine $label für diese Mannschaft.")
+    ): Result<EaCachedValue<ClubDivision>> = runCatching {
+        val result = loadLeaderboard(club, endpoint, label, parse).getOrThrow()
+        EaCachedValue(result.value.division, result.staleSince)
     }.onFailure { if (it is CancellationException) throw it }
 
     private suspend fun loadLeaderboard(
@@ -287,44 +321,65 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
         endpoint: String,
         label: String,
         parseDivision: (String, String) -> ClubDivision?,
-    ): Result<LeaderboardInfo> = runCatching {
-        val rawJson = requestEaText(
+    ): Result<EaCachedValue<LeaderboardInfo>> = runCatching {
+        requestCachedEaData(
             endpoint = endpoint,
             queryParameters = mapOf(
                 "platform" to club.platform,
                 "clubName" to club.displayName,
             ),
             targetClub = club,
+            lifetime = if (endpoint == Endpoint.EA_CURRENT_SEASON_LEADERBOARD_SEARCH) cacheConfig.currentDivision else cacheConfig.bestDivision,
+            allowStale = true,
+            parse = { rawJson ->
+                val division = parseDivision(rawJson, club.eaClubId)
+                    ?: throw IllegalStateException("EA liefert keine $label für diese Mannschaft.")
+                LeaderboardInfo(division, ClubStatsParser.parseTopHundredRank(rawJson, club.eaClubId))
+            },
         ) { status -> "Die $label konnte nicht geladen werden (HTTP $status)." }
-        val division = parseDivision(rawJson, club.eaClubId)
-            ?: throw IllegalStateException("EA liefert keine $label für diese Mannschaft.")
-        LeaderboardInfo(
-            division = division,
-            rank = ClubStatsParser.parseTopHundredRank(rawJson, club.eaClubId),
-        )
     }.onFailure { if (it is CancellationException) throw it }
 
     private suspend fun loadLeaderboardRank(
         club: ClubDefinition,
         endpoint: String,
         label: String,
-    ): Result<Int?> = runCatching {
-        val rawJson = requestEaText(
+    ): Result<EaCachedValue<Int?>> = runCatching {
+        requestCachedEaData(
             endpoint = endpoint,
             queryParameters = mapOf("platform" to club.platform),
             targetClub = club,
             referrer = Endpoint.EA_CLUBS_RANKINGS_PAGE_REFERRER,
+            validationTarget = null,
+            lifetime = if (endpoint == Endpoint.EA_CURRENT_SEASON_LEADERBOARD) cacheConfig.currentSeasonRank else cacheConfig.allTimeRank,
+            allowStale = true,
+            parse = { rawJson ->
+                validateJsonContainer(rawJson)
+                ClubStatsParser.parseTopHundredRank(rawJson, club.eaClubId)
+            },
         ) { status -> "Die $label konnte nicht geladen werden (HTTP $status)." }
-        ClubStatsParser.parseTopHundredRank(rawJson, club.eaClubId)
     }.onFailure { if (it is CancellationException) throw it }
 
     override suspend fun loadRecentResults(
         club: ClubDefinition,
         matchType: ProClubMatchType,
         maxResults: Int,
-    ): Result<List<ClubMatchResult>> = runCatching {
+    ): Result<List<ClubMatchResult>> = loadRecentResultsInternal(club, matchType, maxResults, allowStale = false).map { it.value }
+
+    override suspend fun loadRecentResultsWithFallback(
+        club: ClubDefinition,
+        matchType: ProClubMatchType,
+        maxResults: Int,
+    ): Result<CachedClubResults> = loadRecentResultsInternal(club, matchType, maxResults, allowStale = true)
+        .map { CachedClubResults(it.value, it.staleSince) }
+
+    private suspend fun loadRecentResultsInternal(
+        club: ClubDefinition,
+        matchType: ProClubMatchType,
+        maxResults: Int,
+        allowStale: Boolean,
+    ): Result<EaCachedValue<List<ClubMatchResult>>> = runCatching {
         require(maxResults > 0) { "Die Anzahl der Spiele muss groesser als 0 sein." }
-        val rawJson = requestEaText(
+        requestCachedEaData(
             endpoint = Endpoint.EA_CLUB_MATCHES,
             queryParameters = mapOf(
                 "platform" to club.platform,
@@ -332,83 +387,87 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
                 "matchType" to matchType.apiValue,
             ),
             targetClub = club,
+            lifetime = cacheConfig.matches,
+            allowStale = allowStale,
+            parse = { rawJson ->
+                validateJsonContainer(rawJson)
+                ClubStatsParser.parseRecentResults(rawJson, club.eaClubId, maxResults)
+            },
         ) { status -> "Match-History konnte nicht geladen werden (HTTP $status)." }
-
-        ClubStatsParser.parseRecentResults(
-            rawJson = rawJson,
-            clubId = club.eaClubId,
-            maxResults = maxResults,
-        )
     }.onFailure { if (it is CancellationException) throw it }
 
     override suspend fun loadPlayerNames(): Result<List<String>> = loadPlayerNames(club)
 
     override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = runCatching {
         val membersPayload = loadMembersStatsPayload(club, requireSuccess = true)
-        ClubStatsParser.parseMemberNames(checkNotNull(membersPayload)).distinct()
+        ClubStatsParser.parseMemberNames(checkNotNull(membersPayload).value).distinct()
     }.onFailure { if (it is CancellationException) throw it }
 
     private suspend fun loadMembersStatsPayload(
         targetClub: ClubDefinition = club,
         requireSuccess: Boolean = false,
-    ): String? {
+        allowStale: Boolean = false,
+    ): EaCachedValue<String>? {
         val queryParameters = mapOf(
             "platform" to targetClub.platform,
             "clubId" to targetClub.eaClubId,
         )
-        return if (requireSuccess) {
-            requestEaText(
+        return try {
+            requestCachedEaData(
                 endpoint = Endpoint.EA_MEMBERS_STATS,
                 queryParameters = queryParameters,
                 targetClub = targetClub,
+                lifetime = cacheConfig.memberStats,
+                allowStale = allowStale,
+                parse = { rawJson ->
+                    validateJsonContainer(rawJson)
+                    ClubStatsParser.parseMemberNames(rawJson)
+                    ClubStatsParser.parseAllPlayerStats(rawJson)
+                    ClubStatsParser.parsePlayersByCategory(rawJson)
+                    rawJson
+                },
             ) { status -> "EA-Spielerliste konnte nicht geladen werden (HTTP $status)." }
-        } else {
-            requestEaTextOrNull(
-                endpoint = Endpoint.EA_MEMBERS_STATS,
-                queryParameters = queryParameters,
-                targetClub = targetClub,
-            )
+        } catch (error: EaHttpException) {
+            if (requireSuccess) throw error
+            null
         }
     }
 
     override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = runCatching {
+        val targetClub = club
         val normalizedPlayerName = playerName.trim()
         require(normalizedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
 
         val jsonStats =
             runCatching {
-                requestEaTextOrNull(
-                    endpoint = Endpoint.EA_MEMBERS_STATS,
-                    queryParameters = mapOf(
-                        "platform" to club.platform,
-                        "clubId" to club.eaClubId,
-                    ),
-                )?.let { rawJson ->
+                loadMembersStatsPayload(targetClub)?.value?.let { rawJson ->
                     ClubStatsParser.parsePlayerStats(
                         rawJson = rawJson,
                         playerName = normalizedPlayerName,
                     )
                 }
-            }.getOrNull()
+            }.onFailure { if (it is CancellationException) throw it }.getOrNull()
 
         if (jsonStats != null) {
             return@runCatching jsonStats
         }
 
-        val rawHtml = requestEaText(
+        requestCachedEaData(
             endpoint = Endpoint.EA_MEMBER_LIST_PAGE,
             queryParameters = mapOf(
-                "clubId" to club.eaClubId,
-                "platform" to club.platform,
+                "clubId" to targetClub.eaClubId,
+                "platform" to targetClub.platform,
             ),
-        ) { status -> "Spielerstatistiken konnten nicht geladen werden (HTTP $status)." }
-
-        ClubStatsParser.parsePlayerStatsFromHtml(
-            rawHtml = rawHtml,
-            playerName = normalizedPlayerName,
-        )
-            ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
-    }
+            targetClub = targetClub,
+            validationTarget = "${targetClub.eaClubId}:$normalizedPlayerName",
+            lifetime = cacheConfig.memberStats,
+            allowStale = false,
+            parse = { rawHtml ->
+                ClubStatsParser.parsePlayerStatsFromHtml(rawHtml, normalizedPlayerName)
+                    ?: throw IllegalStateException("Fuer $normalizedPlayerName wurden keine Spielerstatistiken gefunden.")
+            },
+        ) { status -> "Spielerstatistiken konnten nicht geladen werden (HTTP $status)." }.value
+    }.onFailure { if (it is CancellationException) throw it }
 
     private suspend fun requestEaText(
         endpoint: String,
@@ -419,18 +478,34 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
     ): String {
         val response = requestEa(endpoint, queryParameters, targetClub, referrer)
         if (!response.status.isSuccess()) {
-            throw IllegalStateException(errorMessage(response.status.value))
+            throw EaHttpException(errorMessage(response.status.value))
         }
         return response.bodyAsText()
     }
 
-    private suspend fun requestEaTextOrNull(
+    private suspend fun <T> requestCachedEaData(
         endpoint: String,
         queryParameters: Map<String, String>,
         targetClub: ClubDefinition? = club,
-    ): String? {
-        val response = requestEa(endpoint, queryParameters, targetClub)
-        return if (response.status.isSuccess()) response.bodyAsText() else null
+        referrer: String? = null,
+        validationTarget: String? = targetClub?.eaClubId,
+        lifetime: Duration,
+        allowStale: Boolean,
+        parse: (String) -> T,
+        errorMessage: (Int) -> String,
+    ): EaCachedValue<T> {
+        val key = EaRequestKey(endpoint, queryParameters, validationTarget)
+        val load: suspend () -> String = { requestEaText(endpoint, queryParameters, targetClub, referrer, errorMessage) }
+        return if (allowStale) {
+            responseCache.getOrLoadWithFallback(key, lifetime, parse, load)
+        } else {
+            EaCachedValue(responseCache.getOrLoad(key, lifetime, parse, load))
+        }
+    }
+
+    private fun validateJsonContainer(rawJson: String) {
+        val root = Json.parseToJsonElement(rawJson)
+        require(root is JsonObject || root is JsonArray) { "EA liefert keine gültigen Mannschaftsdaten." }
     }
 
     private suspend fun requestEa(
@@ -465,7 +540,7 @@ class EaClubStatsRepository(private val httpClient: HttpClient) : ClubStatsRepos
 
     private companion object {
         const val MIN_CLUB_SEARCH_LENGTH = 3
-        const val MAX_CLUB_SEARCH_RESULTS = 10
+        const val MAX_CLUB_SEARCH_RESULTS = 5
         const val SEARCH_REQUEST_CONCURRENCY = 3
         val SEARCH_PLATFORMS = listOf("common-gen5", "common-gen4", "nx")
     }

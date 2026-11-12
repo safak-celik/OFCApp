@@ -46,7 +46,7 @@ class EaClubStatsRepositoryTest {
             val matches = domain.loadRecentResults(external, ProClubMatchType.LEAGUE, maxResults = 10).getOrThrow()
             assertEquals((12 downTo 3).map { "m$it" }, matches.map { it.matchId })
             assertTrue(domain.loadRecentResults(external, maxResults = 0).isFailure)
-            assertEquals(2, engine.requestHistory.size)
+            assertEquals(1, engine.requestHistory.size)
         } finally {
             client.close()
         }
@@ -442,6 +442,24 @@ class EaClubStatsRepositoryTest {
         } finally {
             client.close()
             ActiveClub.setCurrent(original)
+        }
+    }
+
+    @Test
+    fun searchShowsAtMostFiveSortedResultsAcrossAllPlatformsAfterDeduplication() = runTest {
+        val payload = (6 downTo 1).joinToString(prefix = "[", postfix = "]") {
+            """{"clubId":"$it","name":"Club $it"}"""
+        }
+        val engine = MockEngine { respond(payload) }
+        val client = HttpClient(engine)
+        try {
+            val results = EaClubStatsRepository(client).searchClubs("Club").getOrThrow()
+            assertEquals(5, results.size)
+            assertEquals(listOf("Club 1", "Club 1", "Club 1", "Club 2", "Club 2"), results.map { it.displayName })
+            assertEquals(setOf("common-gen5", "common-gen4", "nx"), results.take(3).map { it.platform }.toSet())
+            assertEquals(6, engine.requestHistory.size)
+        } finally {
+            client.close()
         }
     }
 

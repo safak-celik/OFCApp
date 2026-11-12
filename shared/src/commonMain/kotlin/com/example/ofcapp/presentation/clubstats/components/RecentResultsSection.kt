@@ -57,6 +57,7 @@ import ofcapp.composeapp.generated.resources.club_stats_unavailable_desc
 import ofcapp.composeapp.generated.resources.common_retry
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 @Composable
 fun RecentResultsSection(
@@ -65,10 +66,11 @@ fun RecentResultsSection(
     selectedMatchType: ProClubMatchType,
     isLoadingResults: Boolean,
     onMatchTypeChange: (ProClubMatchType) -> Unit,
-    onOpponentSelected: (ClubDefinition) -> Unit,
+    onOpponentSelected: ((ClubDefinition) -> Unit)?,
     onRetry: () -> Unit,
     errorMessage: String? = null,
     onMatchDetailsOpened: () -> Unit = {},
+    staleSince: Instant? = null,
 ) {
     var selectedMatch by remember(results) { mutableStateOf<ClubMatchResult?>(null) }
     selectedMatch?.let { match ->
@@ -115,6 +117,8 @@ fun RecentResultsSection(
         return
     }
 
+    staleSince?.let { EaStaleDataNotice(it, onRetry) }
+
     if (results.isEmpty()) {
         EmptyLastResultComponent(onRetry)
         return
@@ -130,11 +134,16 @@ fun RecentResultsSection(
                 val isDetailsPressed by detailsInteractionSource.collectIsPressedAsState()
                 val opponentName = match.opponentName
                     ?: stringResource(Res.string.club_stats_match_unknown_opponent, match.opponentClubId)
+                val opponentClickModifier = if (onOpponentSelected != null && match.opponentClubId.isNotBlank()) {
+                    Modifier.clickable {
+                        onOpponentSelected(match.toOpponentClub(club.platform, opponentName))
+                    }
+                } else {
+                    Modifier
+                }
                 Column(
                     modifier = Modifier.fillMaxWidth()
-                        .clickable(enabled = match.opponentClubId.isNotBlank()) {
-                            onOpponentSelected(match.toOpponentClub(club.platform, opponentName))
-                        },
+                        .then(opponentClickModifier),
                 ) {
                     Row(
                         modifier = Modifier.fillMaxWidth()

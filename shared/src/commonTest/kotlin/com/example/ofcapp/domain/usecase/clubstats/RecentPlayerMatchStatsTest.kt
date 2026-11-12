@@ -48,6 +48,16 @@ class RecentPlayerMatchStatsTest {
     }
 
     @Test
+    fun staleFetchDateSurvivesChartMetricChanges() {
+        val fetchedAt = Instant.parse("2026-01-01T10:00:00Z")
+        val state = RecentMatchStatsChartState.fromResult(
+            RecentPlayerMatchStatsResult(listOf(RecentPlayerMatchStats(null, 1, 2, 80)), emptyList(), fetchedAt),
+        )
+        assertEquals(fetchedAt, state.staleSince)
+        assertEquals(fetchedAt, state.selectMetric(RecentMatchStatMetric.ASSISTS).staleSince)
+    }
+
+    @Test
     fun eaRepositoryScansRecentMatchesAndShowsTenPointsForEveryAvailableMetric() = runTest {
         val ea = FakeMatchRepository(
             mapOf(

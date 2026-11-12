@@ -2,6 +2,8 @@ package com.example.ofcapp.presentation.clubstats
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -85,6 +88,7 @@ import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
+import com.example.ofcapp.presentation.clubstats.components.EaStaleDataNotice
 import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
 import com.example.ofcapp.presentation.clubstats.components.TopPerformerMatchStatsDialog
 import com.example.ofcapp.presentation.lineup.LineupEvent
@@ -232,7 +236,7 @@ internal fun ProClubStatsScreenContent(
             )
         }
         if (lineupState.isPublic && showLineupInfo) {
-            PublicLineupInfoSheet(onDismiss = { showLineupInfo = false })
+            PublicLineupInfoDialog(onDismiss = { showLineupInfo = false })
         }
 
         when {
@@ -360,15 +364,18 @@ private fun ClubLineupSection(
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val interactionSource = remember { MutableInteractionSource() }
+                val pressed by interactionSource.collectIsPressedAsState()
+
                 Text(
                     text = stringResource(Res.string.lineup_public_notice),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                IconButton(onClick = onShowInfo) {
+                IconButton(onClick = onShowInfo, interactionSource = interactionSource) {
                     Icon(
                         imageVector = Icons.Outlined.Info,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = if (pressed) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
                         contentDescription = stringResource(Res.string.lineup_public_info_action),
                     )
                 }
@@ -425,30 +432,29 @@ private fun ClubLineupHeader(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PublicLineupInfoSheet(onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-        ) {
-            Text(
-                text = stringResource(Res.string.lineup_public_info_title),
-                style = AppTextStyles.headlineSmall(),
-            )
+private fun PublicLineupInfoDialog(onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+        title = { Text(stringResource(Res.string.lineup_public_info_title)) },
+        text = {
             Text(
                 text = stringResource(Res.string.lineup_public_info_description),
                 style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.verticalScroll(rememberScrollState()),
             )
-            TextButton(
-                onClick = onDismiss,
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(Res.string.button_close))
-            }
-        }
-    }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.button_close)) }
+        },
+    )
+}
+
+@ComponentPreviews
+@Composable
+private fun PublicLineupInfoDialogPreview() {
+    AppPreview { PublicLineupInfoDialog(onDismiss = {}) }
 }
 
 @Composable
@@ -461,11 +467,12 @@ internal fun ClubStatsContent(
     selectedFilter: ClubTopPerformerFilter,
     onFilterChange: (ClubTopPerformerFilter) -> Unit,
     onRefresh: () -> Unit,
-    onOpponentSelected: (ClubDefinition) -> Unit,
+    onOpponentSelected: ((ClubDefinition) -> Unit)?,
     onMatchDetailsOpened: () -> Unit = {},
     onTopPerformerClick: ((String) -> Unit)? = null,
 ) {
     ClubStatsHeader(club = club, stats = stats)
+    stats.staleStatsSince?.let { EaStaleDataNotice(it, onRefresh) }
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
     RecentResultsSection(
         results = stats.recentResults,
@@ -477,6 +484,7 @@ internal fun ClubStatsContent(
         errorMessage = stats.recentResultsError,
         onRetry = onRefresh,
         onMatchDetailsOpened = onMatchDetailsOpened,
+        staleSince = stats.staleResultsSince,
     )
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
     if (stats.playerStatsUnavailable) {

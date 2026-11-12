@@ -1,6 +1,7 @@
 package com.example.ofcapp.domain.repository
 
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.CachedClubResults
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -27,6 +28,17 @@ interface ClubStatsRepository {
         matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
         maxResults: Int = 10,
     ): Result<List<ClubMatchResult>>
+
+    suspend fun loadRecentResultsWithFallback(
+        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+        maxResults: Int = 10,
+    ): Result<CachedClubResults> = loadRecentResults(matchType, maxResults).map { CachedClubResults(it) }
+
+    suspend fun loadRecentResultsWithFallback(
+        club: ClubDefinition,
+        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
+        maxResults: Int = 10,
+    ): Result<CachedClubResults> = loadRecentResults(club, matchType, maxResults).map { CachedClubResults(it) }
 
     suspend fun loadPlayerNames(): Result<List<String>>
 
