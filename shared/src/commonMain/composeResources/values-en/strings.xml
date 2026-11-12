@@ -232,11 +232,11 @@
     <string name="club_search_match_notifications_syncing">Synchronizing notification settings …</string>
     <string name="club_search_match_notifications_error">Team notifications not synchronized yet</string>
     <string name="club_search_match_notifications_error_desc">Your change is saved locally but has not been confirmed by the server. The previous setting remains in effect there until synchronization succeeds.</string>
-    <string name="club_search_favorites_limit">Up to 10 favorites</string>
+    <string name="club_search_favorites_limit">Up to 3 favorites</string>
     <string name="club_search_favorites_error">Favorites unavailable</string>
     <string name="club_search_favorites_error_desc">Favorites could not be loaded or saved. Please try again.</string>
     <string name="club_search_intro_title">Discover teams</string>
-    <string name="club_search_intro_desc">Search for a team and explore its statistics. Save up to ten favorites or revisit teams from your history.</string>
+    <string name="club_search_intro_desc">Search for a team and explore its statistics. Save up to three favorites or revisit teams from your history.</string>
     <string name="club_search_error_desc">EA search is currently unreachable. Check your connection and try again.</string>
     <string name="club_search_history_error">History unavailable</string>
     <string name="club_search_history_error_desc">Local history could not be loaded or saved. Try again or clear the history.</string>

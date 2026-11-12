@@ -199,7 +199,7 @@ class DemoTeamTest {
         val clubs = RecentClubsRepository(settings)
         clubs.record(DemoTeam.club).getOrThrow()
         clubs.toggleFavorite(DemoTeam.club).getOrThrow()
-        assertEquals(listOf(DemoTeam.club), clubs.load().getOrThrow())
+        assertTrue(clubs.load().getOrThrow().isEmpty())
         assertEquals(listOf(DemoTeam.club), clubs.loadFavorites().getOrThrow())
         LoginSessionStore.clear()
         assertTrue(clubs.load().getOrThrow().isEmpty())

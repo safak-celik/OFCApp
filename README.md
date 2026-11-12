@@ -54,7 +54,7 @@ The header shows the current division crest prominently, with a smaller best-div
 and trophy when they differ; matching divisions use a single crest with a trophy. If only one
 rank is available, its crest sits at the top right beside the club name. Full league
 names are available through a tooltip (long press/hover) and accessibility. Statistics loads and
-pull-to-refresh query `currentSeasonLeaderboard/search` for `currentDivision` and
+pull-to-refresh use the shared EA cache and query `currentSeasonLeaderboard/search` for `currentDivision` and
 `allTimeLeaderboard/search` for the historical `bestDivision`, using the selected club's name
 and platform and matching its exact club ID in each response. Neither endpoint substitutes
 for the other: all-time `currentDivision` and seasonal `bestDivision` may differ from the
@@ -84,6 +84,45 @@ the players and, when both teams have comparable data, shots and completed passe
 already-loaded EA match response. Individual player rows expand to show available match
 metrics, including tackle success rate. EA fields that are absent are not displayed as zero; matches without these details
 show an unavailable action instead of an empty statistics view.
+
+### EA response cache
+
+Android and iOS share a bounded in-memory cache in the singleton `EaClubStatsRepository`.
+Search-card summaries, club details, Home/player match history and member statistics reuse the
+same EA responses. Pull-to-refresh and reopening a screen do not bypass unexpired entries.
+Expiry is measured monotonically from a successful fetch; reads do not extend it. Expired data
+is fetched on demand, not on a background timer. A full app-process restart clears the cache.
+
+All durations and limits are centralized in
+`shared/src/commonMain/kotlin/com/example/ofcapp/data/repository/clubstats/EaCacheConfig.kt`:
+
+| Setting | Default | Data |
+| --- | --- | --- |
+| `matches` | 5 minutes | League, playoffs and friendlies |
+| `currentDivision` | 5 minutes | Current division |
+| `overallStats` | 5 minutes | Wins, losses, goals and total games |
+| `memberStats` | 5 minutes | Member/player statistics, including HTML fallback |
+| `currentSeasonRank` | 5 minutes | Current-season ranking |
+| `bestDivision` | 30 minutes | Highest historical division |
+| `allTimeRank` | 30 minutes | All-time ranking |
+
+Change the defaults in that file to adjust both platforms; alternatively pass an `EaCacheConfig`
+to the repository constructor. `Duration.ZERO` disables retention for a category. The cache keeps
+at most `maxEntries` (256) and `maxTextBytes` (8 MiB of estimated UTF-16 response/key text), evicting
+least recently used entries; this is a text budget, not an exact process-memory limit. Oversized
+responses are returned but not retained. No new dependencies or version-catalog changes are needed.
+
+Keys distinguish endpoints, query parameters, platforms and club-specific validation targets.
+Platform-wide rankings are shared across clubs. Match limits are applied when parsing the cached
+response, so a five-game preview does not truncate a later ten-game request. Identical concurrent
+loads share one request. Cancelling one waiting screen does not cancel the loader; if the loading
+screen is cancelled, another active waiter can retry. HTTP errors, malformed payloads and division
+responses missing the requested club/valid division are not retained. Errors continue through the
+existing UI error handling; expired responses are not silently presented as fresh data.
+
+Typed club-name searches remain uncached. This cache does not impose a global rate limit or a
+403 cooldown and cannot guarantee that EA accepts requests. The external notification collector,
+its ten-minute interval, Firebase rules and Raspberry Pi setup are unchanged.
 
 Home and the bottom of player Summary details show up to ten personal appearances loaded directly
 from EA across league, playoffs and friendlies, rather than the team's latest games. The app scans
@@ -135,10 +174,15 @@ immediately hides it from other teams. Internal player ratings remain private.
 Returning to search preserves the query, results and scroll position. Browsing uses explicit club ID
 and platform parameters; it never changes the active club, session or club catalog. EA request failures
 are distinguished from empty results; unavailable match/player sections are reported explicitly.
-Below the search field, short/empty queries show up to ten favorite teams above the ten most
-recently viewed teams. A heart beside search results and saved teams adds or removes a favorite;
-already-favorited teams are not repeated in the recent section. Favorites and history are stored
-separately on the device, survive app restarts and deduplicate by platform and club ID.
+Below the search field, short/empty queries show up to three favorites and enough recently viewed
+teams to reach a combined maximum of five. Search returns up to five teams across all platforms.
+A heart beside search results and saved teams adds or removes a favorite; favorited teams are not
+repeated in history. New views replace the oldest history entry when full. Adding a favorite
+permanently removes excess history entries; removing one frees a slot for future views, not deleted
+history. Favorites and history are stored separately on the device, survive app restarts and
+deduplicate by platform and club ID. When upgrading from more than three favorites, subscribed
+teams are kept first, then the most recently favorited; any removed subscriptions are synchronized
+on the next successful server update.
 "Clear history" removes only recently viewed teams, never favorites. Opening a team never
 changes the active club.
 
@@ -146,7 +190,7 @@ changes the active club.
 
 Favorites remain local and do not enable push automatically. Adding a favorite offers match-result
 and division-change notifications; the same bell beside each favorite enables or mutes both.
-At most **two teams** can have an enabled bell per installation; the ten-favorite limit is unchanged.
+At most **two teams** can have an enabled bell per installation; the favorite limit is three.
 The app, Firestore rules and collector enforce the subscription limit. Removing a favorite removes
 its subscription too. Settings survive restarts and history clearing. Local changes are
 uploaded to the signed-in installation's `favorite_match_subscriptions/{uid}` document; failed

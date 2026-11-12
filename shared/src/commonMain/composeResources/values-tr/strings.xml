@@ -232,11 +232,11 @@
     <string name="club_search_match_notifications_syncing">Bildirim ayarları eşitleniyor …</string>
     <string name="club_search_match_notifications_error">Takım bildirimleri henüz eşitlenmedi</string>
     <string name="club_search_match_notifications_error_desc">Değişiklik cihazda kaydedildi, ancak sunucu henüz onaylamadı. Eşitleme tamamlanana kadar sunucuda önceki ayar geçerlidir.</string>
-    <string name="club_search_favorites_limit">En fazla 10 favori</string>
+    <string name="club_search_favorites_limit">En fazla 3 favori</string>
     <string name="club_search_favorites_error">Favoriler kullanılamıyor</string>
     <string name="club_search_favorites_error_desc">Favoriler yüklenemedi veya kaydedilemedi. Tekrar dene.</string>
     <string name="club_search_intro_title">Takımları keşfet</string>
-    <string name="club_search_intro_desc">Bir takım ara ve istatistiklerini keşfet. On takıma kadar favori kaydet veya geçmişinden takımları yeniden aç.</string>
+    <string name="club_search_intro_desc">Bir takım ara ve istatistiklerini keşfet. Üç takıma kadar favori kaydet veya geçmişinden takımları yeniden aç.</string>
     <string name="club_search_error_desc">EA aramasına şu anda ulaşılamıyor. Bağlantını kontrol et ve tekrar dene.</string>
     <string name="club_search_history_error">Geçmiş kullanılamıyor</string>
     <string name="club_search_history_error_desc">Yerel geçmiş yüklenemedi veya kaydedilemedi. Tekrar dene veya geçmişi temizle.</string>

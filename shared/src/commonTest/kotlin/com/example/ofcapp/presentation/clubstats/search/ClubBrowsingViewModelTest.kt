@@ -246,6 +246,24 @@ class ClubBrowsingViewModelTest {
     }
 
     @Test
+    fun favoritingUpdatesHistoryImmediatelyAndRemovalDoesNotRestoreEvictedTeams() = runTest {
+        val saved = RecentClubsRepository(MapSettings())
+        val clubs = (1..6).map { club.copy(eaClubId = "$it") }
+        clubs.take(5).forEach { saved.record(it).getOrThrow() }
+        val viewModel = ClubSearchViewModel(FakeRepository(), saved, FakeSubscriptions())
+        viewModel.onEvent(ClubSearchEvent.LoadHistory)
+        viewModel.onEvent(ClubSearchEvent.ToggleFavorite(clubs[5]))
+        assertEquals(listOf("5", "4", "3", "2"), viewModel.state.recentClubs.map { it.eaClubId })
+        assertEquals(listOf("6"), viewModel.state.favoriteClubs.map { it.eaClubId })
+        viewModel.onEvent(ClubSearchEvent.ToggleFavorite(clubs[5]))
+        assertEquals(listOf("5", "4", "3", "2"), viewModel.state.recentClubs.map { it.eaClubId })
+        assertTrue(viewModel.state.favoriteClubs.isEmpty())
+        viewModel.onEvent(ClubSearchEvent.LoadHistory)
+        assertEquals(listOf("5", "4", "3", "2"), viewModel.state.recentClubs.map { it.eaClubId })
+        viewModel.cancelRequests()
+    }
+
+    @Test
     fun refreshingReloadsSearchFavoritesAndVisibleSummaries() = runTest {
         val settings = MapSettings()
         val recentClubsRepository = RecentClubsRepository(settings)

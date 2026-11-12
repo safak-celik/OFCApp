@@ -57,6 +57,7 @@ class ClubSearchViewModel(
                 val result = recentClubsRepository.toggleFavorite(event.club)
                 updateFavorites(result)
                 if (result.isSuccess) {
+                    updateHistory(recentClubsRepository.load())
                     updateState { copy(notificationPromptClub = if (wasFavorite || !matchNotificationsAvailable) null else event.club) }
                 }
             }

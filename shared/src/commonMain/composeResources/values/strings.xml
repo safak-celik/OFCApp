@@ -242,11 +242,11 @@
     <string name="club_search_match_notifications_syncing">Benachrichtigungs-Einstellungen werden synchronisiert …</string>
     <string name="club_search_match_notifications_error">Team-Push noch nicht synchronisiert</string>
     <string name="club_search_match_notifications_error_desc">Die Änderung ist lokal gespeichert, aber noch nicht auf dem Server bestätigt. Bis zur Synchronisierung gilt dort die vorherige Einstellung.</string>
-    <string name="club_search_favorites_limit">Maximal 10 Favoriten</string>
+    <string name="club_search_favorites_limit">Maximal 3 Favoriten</string>
     <string name="club_search_favorites_error">Favoriten nicht verfügbar</string>
     <string name="club_search_favorites_error_desc">Favoriten konnten nicht geladen oder gespeichert werden. Versuche es erneut.</string>
     <string name="club_search_intro_title">Mannschaften entdecken</string>
-    <string name="club_search_intro_desc">Suche nach einem Team und entdecke seine Statistiken. Markiere bis zu zehn Mannschaften als Favoriten oder öffne sie aus deinem Verlauf.</string>
+    <string name="club_search_intro_desc">Suche nach einem Team und entdecke seine Statistiken. Markiere bis zu drei Mannschaften als Favoriten oder öffne sie aus deinem Verlauf.</string>
     <string name="club_search_error_desc">Die EA-Suche ist gerade nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="club_search_history_error">Verlauf nicht verfügbar</string>
     <string name="club_search_history_error_desc">Der lokale Verlauf konnte nicht geladen oder gespeichert werden. Versuche es erneut oder lösche den Verlauf.</string>
