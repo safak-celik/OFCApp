@@ -27,7 +27,6 @@ import com.example.ofcapp.analytics.AnalyticsSource
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackClubFilter
 import com.example.ofcapp.analytics.trackClubPlayerDetailOpened
-import com.example.ofcapp.analytics.trackClubSelected
 import com.example.ofcapp.analytics.trackMatchDetails
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
@@ -49,10 +48,7 @@ import ofcapp.composeapp.generated.resources.lineup_builder_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun ClubDetailsScreen(
-    viewModel: ClubDetailsViewModel,
-    onOpponentSelected: (ClubDefinition) -> Unit,
-) {
+fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
     val state = viewModel.state
     val snackbarHostState = remember { SnackbarHostState() }
     val unavailableMessage = stringResource(Res.string.club_stats_unavailable_title)
@@ -89,10 +85,6 @@ fun ClubDetailsScreen(
             }
             viewModel.onEvent(it)
         },
-        onOpponentSelected = { opponent ->
-            trackClubSelected(AnalyticsSource.CLUB_DETAILS)
-            onOpponentSelected(opponent)
-        },
         snackbarHostState = snackbarHostState,
         onMatchDetailsOpened = { trackMatchDetails(AnalyticsSource.CLUB_DETAILS) },
     )
@@ -103,7 +95,6 @@ internal fun ClubDetailsScreenContent(
     club: ClubDefinition,
     state: ClubDetailsViewState,
     onEvent: (ClubDetailsEvent) -> Unit,
-    onOpponentSelected: (ClubDefinition) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onMatchDetailsOpened: () -> Unit = {},
 ) {
@@ -140,7 +131,7 @@ internal fun ClubDetailsScreenContent(
                         selectedFilter = state.selectedFilter,
                         onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
                         onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
-                        onOpponentSelected = onOpponentSelected,
+                        onOpponentSelected = null,
                         onMatchDetailsOpened = onMatchDetailsOpened,
                         onTopPerformerClick = { onEvent(ClubDetailsEvent.OpenTopPerformerMatchStats(it)) },
                     )
@@ -191,7 +182,6 @@ private fun ClubDetailsPreview() {
             ClubStatsPreviewData.club,
             ClubDetailsViewState(stats = ClubStatsPreviewData.stats),
             {},
-            {},
         )
     }
 }
@@ -204,7 +194,6 @@ private fun ClubDetailsLoadingPreview() {
             ClubStatsPreviewData.club,
             ClubDetailsViewState(isLoading = true),
             {},
-            {},
         )
     }
 }
@@ -216,7 +205,6 @@ private fun ClubDetailsErrorPreview() {
         ClubDetailsScreenContent(
             ClubStatsPreviewData.club,
             ClubDetailsViewState(error = IllegalStateException("EA HTTP 403")),
-            {},
             {},
         )
     }

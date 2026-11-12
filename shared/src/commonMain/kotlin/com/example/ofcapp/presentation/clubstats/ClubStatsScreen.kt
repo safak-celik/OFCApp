@@ -461,7 +461,7 @@ internal fun ClubStatsContent(
     selectedFilter: ClubTopPerformerFilter,
     onFilterChange: (ClubTopPerformerFilter) -> Unit,
     onRefresh: () -> Unit,
-    onOpponentSelected: (ClubDefinition) -> Unit,
+    onOpponentSelected: ((ClubDefinition) -> Unit)?,
     onMatchDetailsOpened: () -> Unit = {},
     onTopPerformerClick: ((String) -> Unit)? = null,
 ) {

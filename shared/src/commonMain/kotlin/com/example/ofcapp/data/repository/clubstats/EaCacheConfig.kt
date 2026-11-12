@@ -9,7 +9,7 @@ data class EaCacheConfig(
     val overallStats: Duration = 5.minutes,
     val memberStats: Duration = 5.minutes,
     val currentSeasonRank: Duration = 5.minutes,
-    val bestDivision: Duration = 30.minutes,
+    val bestDivision: Duration = 5.minutes,
     val allTimeRank: Duration = 30.minutes,
     val maxEntries: Int = 256,
     val maxTextBytes: Long = 8L * 1024 * 1024,
