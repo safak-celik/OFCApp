@@ -79,7 +79,7 @@ data class ClubMatchDetails(
             val ours = ourTeam ?: return false
             val theirs = opponentTeam ?: return false
             return (ours.shots != null && theirs.shots != null) ||
-                    (ours.passesMade != null && theirs.passesMade != null)
+                (ours.passesMade != null && theirs.passesMade != null)
         }
 }
 

@@ -348,10 +348,11 @@ internal fun ClubSearchScreenContent(
                                     imageVector = Icons.Outlined.Info,
                                     contentDescription = stringResource(Res.string.club_search_favorites_info_open),
                                     tint =
-                                        if (pressed)
-                                            MaterialTheme.colorScheme.onSurface
-                                        else
-                                            MaterialTheme.colorScheme.onSurfaceVariant,
+                                    if (pressed) {
+                                        MaterialTheme.colorScheme.onSurface
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
                                     modifier = Modifier.size(20.dp).clickable(
                                         interactionSource = interactionSource,
                                         indication = null,
