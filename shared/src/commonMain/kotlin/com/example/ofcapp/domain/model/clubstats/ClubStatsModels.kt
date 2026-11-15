@@ -25,7 +25,13 @@ data class ClubStats(
     val bestDivisionError: String? = null,
     val staleStatsSince: Instant? = null,
     val staleResultsSince: Instant? = null,
-)
+) {
+    val averageGoalsPerMatch = if (goalsScored != null && totalMatches > 0) {
+        goalsScored.toDouble() / totalMatches
+    } else {
+        null
+    }
+}
 
 fun ClubStats.winRatePercent(): Int? = if (totalMatches > 0) {
     (wins.toDouble() / totalMatches * 100).roundToInt()
@@ -68,12 +74,13 @@ data class ClubMatchDetails(
     val ourPlayers: List<ClubMatchPlayerStats>,
     val opponentPlayers: List<ClubMatchPlayerStats>,
 ) {
-    val hasComparableTeamStats: Boolean get() {
-        val ours = ourTeam ?: return false
-        val theirs = opponentTeam ?: return false
-        return (ours.shots != null && theirs.shots != null) ||
-            (ours.passesMade != null && theirs.passesMade != null)
-    }
+    val hasComparableTeamStats: Boolean
+        get() {
+            val ours = ourTeam ?: return false
+            val theirs = opponentTeam ?: return false
+            return (ours.shots != null && theirs.shots != null) ||
+                    (ours.passesMade != null && theirs.passesMade != null)
+        }
 }
 
 data class ClubMatchTeamStats(val shots: Int?, val passesMade: Int?)
@@ -97,12 +104,13 @@ data class ClubMatchPlayerStats(
 ) {
     val tackleSuccessRate: Int? get() = calculateTackleSuccessRate(tacklesMade, tackleAttempts)
 
-    val passSuccessRate: Int? get() {
-        val completed = passesMade ?: return null
-        val attempted = passAttempts ?: return null
-        if (attempted <= 0 || completed !in 0..attempted) return null
-        return (completed.toDouble() / attempted * 100).roundToInt()
-    }
+    val passSuccessRate: Int?
+        get() {
+            val completed = passesMade ?: return null
+            val attempted = passAttempts ?: return null
+            if (attempted <= 0 || completed !in 0..attempted) return null
+            return (completed.toDouble() / attempted * 100).roundToInt()
+        }
 }
 
 enum class ProClubMatchType(val apiValue: String) {

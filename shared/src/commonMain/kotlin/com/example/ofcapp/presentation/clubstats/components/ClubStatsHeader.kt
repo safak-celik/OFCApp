@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.components.AppCard
@@ -50,6 +51,7 @@ import ofcapp.composeapp.generated.resources.club_stats_division_elite
 import ofcapp.composeapp.generated.resources.club_stats_division_number
 import ofcapp.composeapp.generated.resources.club_stats_division_unavailable
 import ofcapp.composeapp.generated.resources.club_stats_stat_goals_conceded
+import ofcapp.composeapp.generated.resources.club_stats_stat_goals_per_match
 import ofcapp.composeapp.generated.resources.club_stats_stat_goals_scored
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
 import ofcapp.composeapp.generated.resources.club_stats_stat_rank
@@ -65,6 +67,8 @@ import ofcapp.composeapp.generated.resources.ea_clubs_division_unavailable
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.math.roundToLong
 
 @Composable
 internal fun ClubStatsHeader(
@@ -139,10 +143,32 @@ internal fun ClubStatsHeader(
                         value = stats.goalsConceded?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
                         modifier = Modifier.weight(1f),
                     )
+                    HeaderMetric(
+                        label = stringResource(Res.string.club_stats_stat_goals_per_match),
+                        value = "\u00D8 ${
+                            stats.averageGoalsPerMatch?.formatTwoDecimals()
+                                ?: stringResource(Res.string.club_stats_stat_unavailable)
+                        }",
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }
     }
+}
+
+fun Double.formatTwoDecimals(useComma: Boolean = true): String {
+    if (isNaN() || isInfinite()) return "-"
+
+    val rounded = (this * 100).roundToLong()
+    val sign = if (rounded < 0) "-" else ""
+    val absValue = abs(rounded)
+
+    val integerPart = absValue / 100
+    val fractionPart = (absValue % 100).toString().padStart(2, '0')
+    val separator = if (useComma) "," else "."
+
+    return "$sign$integerPart$separator$fractionPart"
 }
 
 @Composable

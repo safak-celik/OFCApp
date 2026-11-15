@@ -173,6 +173,7 @@
     <string name="club_stats_stat_win_rate">Winrate</string>
     <string name="club_stats_stat_goals_scored">Tore</string>
     <string name="club_stats_stat_goals_conceded">Gegentore</string>
+    <string name="club_stats_stat_goals_per_match">Tore / Spiel</string>
     <string name="club_stats_stat_unavailable">—</string>
     <string name="club_stats_stat_wins">Siege</string>
     <string name="club_stats_stat_draws">Remis</string>
