@@ -246,25 +246,27 @@ private fun FootballField(
 ) {
     BoxWithConstraints(
         modifier =
-        modifier
-            .fillMaxWidth()
-            .height(520.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(
-                Brush.verticalGradient(
-                    listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), MaterialTheme.colorScheme.surfaceContainerLow),
-                ),
-            ).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
-            .padding(DimensionsImplementation.spacing.spacingXXS),
+            modifier
+                .fillMaxWidth()
+                .height(520.dp)
+                .clip(MaterialTheme.shapes.large)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), MaterialTheme.colorScheme.surfaceContainerLow),
+                    ),
+                ).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+                .padding(DimensionsImplementation.spacing.spacingXXS),
     ) {
         FieldLines(modifier = Modifier.fillMaxSize())
 
         Text(
             text = state.selectedFormation.label,
-            style = AppTextStyles.bodyLargeSemiBold(),
+            textAlign = TextAlign.Center,
+            style = AppTextStyles.bodyMediumSemiBold(),
             color = MaterialTheme.colorScheme.primary,
-            modifier =
-            Modifier
+            maxLines = 2,
+            modifier = Modifier
+                .widthIn(max = 100.dp)
                 .align(Alignment.TopStart)
                 .padding(DimensionsImplementation.spacing.spacingXS),
         )
@@ -279,13 +281,13 @@ private fun FootballField(
                 isEditable = state.isEditable,
                 isCurrentPlayerPosition = state.isCurrentPlayer(assignedPlayer),
                 modifier =
-                Modifier
-                    .offset {
-                        IntOffset(
-                            x = (constraints.maxWidth * fieldPosition.x - itemSize.toPx() / 2f).roundToInt(),
-                            y = (constraints.maxHeight * fieldPosition.y - itemSize.toPx() / 2f).roundToInt(),
-                        )
-                    }.size(itemSize),
+                    Modifier
+                        .offset {
+                            IntOffset(
+                                x = (constraints.maxWidth * fieldPosition.x - itemSize.toPx() / 2f).roundToInt(),
+                                y = (constraints.maxHeight * fieldPosition.y - itemSize.toPx() / 2f).roundToInt(),
+                            )
+                        }.size(itemSize),
                 onClick = { onPositionClick(fieldPosition.positionId) },
                 onReadOnlyClick = {
                     assignedPlayer?.let(onReadOnlyPlayerClick)
@@ -349,30 +351,30 @@ private fun FieldPositionItem(
 
     Column(
         modifier =
-        modifier
-            .clip(RoundedCornerShape(18.dp))
-            .clickable(
-                enabled = isClickable,
-                onClick = {
-                    if (isEditable) {
-                        onClick()
-                    } else {
-                        onReadOnlyClick()
-                    }
-                },
-            ).background(
-                color = if (isAssigned) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                shape = RoundedCornerShape(18.dp),
-            ).border(
-                width = if (isCurrentPlayerPosition) 2.dp else 1.dp,
-                shape = RoundedCornerShape(18.dp),
-                color =
-                if (isCurrentPlayerPosition) {
-                    AppColors.PrimaryColor
-                } else {
-                    MaterialTheme.colorScheme.outlineVariant
-                },
-            ).padding(DimensionsImplementation.spacing.spacing3XS),
+            modifier
+                .clip(RoundedCornerShape(18.dp))
+                .clickable(
+                    enabled = isClickable,
+                    onClick = {
+                        if (isEditable) {
+                            onClick()
+                        } else {
+                            onReadOnlyClick()
+                        }
+                    },
+                ).background(
+                    color = if (isAssigned) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                    shape = RoundedCornerShape(18.dp),
+                ).border(
+                    width = if (isCurrentPlayerPosition) 2.dp else 1.dp,
+                    shape = RoundedCornerShape(18.dp),
+                    color =
+                        if (isCurrentPlayerPosition) {
+                            AppColors.PrimaryColor
+                        } else {
+                            MaterialTheme.colorScheme.outlineVariant
+                        },
+                ).padding(DimensionsImplementation.spacing.spacing3XS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
