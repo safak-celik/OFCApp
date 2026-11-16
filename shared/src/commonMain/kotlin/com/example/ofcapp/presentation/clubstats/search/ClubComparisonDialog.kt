@@ -250,7 +250,12 @@ private fun ColumnScope.ComparisonContent(
                 )
             }
         }
-        DivisionRow(stringResource(Res.string.club_stats_current_division), first?.currentDivision, second?.currentDivision, comparison?.currentDivision)
+        DivisionRow(
+            stringResource(Res.string.club_stats_current_division),
+            first?.currentDivision,
+            second?.currentDivision,
+            comparison?.currentDivision,
+        )
         DivisionRow(stringResource(Res.string.club_stats_best_division), first?.bestDivision, second?.bestDivision, comparison?.bestDivision)
         ComparisonRow(
             stringResource(Res.string.club_stats_stat_rank),
