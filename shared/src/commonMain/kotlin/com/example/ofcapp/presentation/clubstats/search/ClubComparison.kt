@@ -24,7 +24,11 @@ internal fun compareClubStats(
 ): ClubComparison = ClubComparison(
     currentDivision = compareValues(first.currentDivision?.eaId, second.currentDivision?.eaId, lowerIsBetter = true),
     bestDivision = compareValues(first.bestDivision?.eaId, second.bestDivision?.eaId, lowerIsBetter = true),
-    rank = compareValues(first.leaderboardRank, second.leaderboardRank, lowerIsBetter = true),
+    rank = when {
+        first.leaderboardRank != null && second.leaderboardRank == null -> ComparisonWinner.FIRST
+        first.leaderboardRank == null && second.leaderboardRank != null -> ComparisonWinner.SECOND
+        else -> compareValues(first.leaderboardRank, second.leaderboardRank, lowerIsBetter = true)
+    },
     winRate = compareValues(
         comparisonWinRate(first)?.let { (it * 100).roundToLong() },
         comparisonWinRate(second)?.let { (it * 100).roundToLong() },

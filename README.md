@@ -194,8 +194,8 @@ The comparison action in team search lets users select two favorites and compare
 side by side. Better current and best divisions, ranks, win rates, goals per match and goals conceded per match are
 highlighted; match counts are shown without highlighting. Recent win rate uses up to the five latest
 league, playoff and friendly matches, with the actual number played as the denominator. Ties and
-unavailable values are not highlighted. Cached statistics and match results are marked, and either
-team can be retried independently.
+unavailable values are not highlighted; if only one team has a leaderboard rank, that rank is
+highlighted. Cached statistics and match results are marked, and either team can be retried independently.
 
 ### Favorite team notifications and external collector
 

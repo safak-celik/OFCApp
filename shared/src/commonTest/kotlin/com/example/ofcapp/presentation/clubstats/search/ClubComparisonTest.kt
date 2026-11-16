@@ -65,8 +65,12 @@ class ClubComparisonTest {
         val comparison = compareClubStats(first, second)
         assertEquals(ComparisonWinner.SECOND, comparison.rank)
         assertEquals(ComparisonWinner.NEITHER, compareClubStats(first, first.copy()).rank)
-        assertEquals(ComparisonWinner.NEITHER, compareClubStats(first, second.copy(leaderboardRank = null)).rank)
-        assertEquals(ComparisonWinner.NEITHER, compareClubStats(first.copy(leaderboardRank = null), second).rank)
+        assertEquals(ComparisonWinner.FIRST, compareClubStats(first, second.copy(leaderboardRank = null)).rank)
+        assertEquals(ComparisonWinner.SECOND, compareClubStats(first.copy(leaderboardRank = null), second).rank)
+        assertEquals(
+            ComparisonWinner.NEITHER,
+            compareClubStats(first.copy(leaderboardRank = null), second.copy(leaderboardRank = null)).rank,
+        )
     }
 
     @Test
