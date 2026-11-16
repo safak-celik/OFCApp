@@ -63,8 +63,6 @@
     <string name="home_voting_actions">Oy Ver</string>
     <string name="home_start_potd_host">POTD Oylamasını Başlat</string>
     <!-- Katılımcı: Bekliyor (Gri) -->
-    <string name="home_join_poll_waiting">Değerlendirme bekleniyor...</string>
-    <string name="home_join_potd_waiting">POTD oylaması bekleniyor...</string>
     <!-- Katılımcı: Aktif (Tıklanabilir) -->
     <string name="home_join_poll_active">Takımı değerlendir</string>
     <string name="home_join_potd_active">Günün Oyuncusunu seç</string>
@@ -141,7 +139,6 @@
 
     <!-- Summary -->
     <string name="summary_title">Değerlendirme Özeti</string>
-    <string name="summary_loading">Sonuçlar yükleniyor…</string>
     <string name="summary_empty_title">Henüz değerlendirme yok.</string>
     <string name="summary_empty_desc">Oylar kullanıldıktan sonra sonuçlar burada görünecek.</string>
     <string name="summary_info">Burada her oyuncunun kaç değerlendirme aldığını ve güncel puan ortalamasını görebilirsin.</string>
@@ -161,9 +158,12 @@
     <string name="club_stats_division_number">%1$d. Lig</string>
     <string name="club_stats_division_unavailable">Kullanılamıyor</string>
     <string name="club_stats_stat_win_rate">Galibiyet oranı</string>
+    <string name="club_compare_recent_win_rate">Son 5 maç galibiyet oranı</string>
+    <string name="club_compare_recent_results_error">Son maçlar yüklenemedi.</string>
     <string name="club_stats_stat_goals_scored">Atılan gol</string>
     <string name="club_stats_stat_goals_conceded">Yenilen gol</string>
     <string name="club_stats_stat_goals_per_match">Maç başına gol</string>
+    <string name="club_stats_stat_goals_conceded_per_match">Maç başına yenilen gol</string>
     <string name="club_stats_stat_unavailable">—</string>
     <string name="club_stats_stat_wins">Galibiyetler</string>
     <string name="club_stats_stat_draws">Beraberlikler</string>
@@ -198,7 +198,6 @@
     <string name="club_stats_top_performers">En iyi oyuncular</string>
     <string name="club_stats_match_type_friendlies">Hazırlık</string>
     <string name="club_search_title">Takım ara</string>
-    <string name="club_search_hint">En az 3 karakter girin. Tüm platformlarda arama yapılır.</string>
     <string name="club_search_loading">Takımlar aranıyor…</string>
     <string name="club_search_empty">Eşleşen takım bulunamadı.</string>
     <string name="club_search_empty_desc">Yazımı kontrol et veya başka bir takım adı dene.</string>
@@ -228,24 +227,29 @@
     <string name="club_search_match_notifications_title">Maçlar ve lig değişiklikleri için bildirim ister misin?</string>
     <string name="club_search_match_notifications_description">%1$s takımının maç sonuçlarını, üst lige çıkışını, alt lige düşüşünü ve Elite başarısını uygulama kapalıyken de öğren. En fazla iki takım takip edilebilir. Takip, sunucunun ilk başarılı sorgusundan sonra başlar. EA gecikmeleri ve bildirim ayarları teslimatı etkileyebilir.</string>
     <string name="club_search_match_notifications_later">Şimdi değil</string>
-    <string name="club_search_match_notifications_hint">En fazla iki takımın maç ve lig değişikliklerini takip etmek için zile dokun. Sistem bildirimlerine izin verilmelidir.</string>
     <string name="club_search_match_notifications_limit">En fazla iki takım takip edilebilir</string>
     <string name="club_search_match_notifications_syncing">Bildirim ayarları eşitleniyor …</string>
     <string name="club_search_match_notifications_error">Takım bildirimleri henüz eşitlenmedi</string>
     <string name="club_search_match_notifications_error_desc">Değişiklik cihazda kaydedildi, ancak sunucu henüz onaylamadı. Eşitleme tamamlanana kadar sunucuda önceki ayar geçerlidir.</string>
-    <string name="club_search_favorites_limit">En fazla 3 favori</string>
+    <string name="club_search_favorites_limit">En fazla 5 favori</string>
+    <string name="club_compare_title">Takımları karşılaştır</string>
+    <string name="club_compare_select">Karşılaştırmak için iki takim seç.</string>
+    <string name="club_compare_start">Karşılaştır</string>
+    <string name="club_compare_leading">Önde</string>
+    <string name="club_compare_load_error">İstatistikler yüklenemedi.</string>
+    <string name="club_compare_loading">İstatistikler yükleniyor…</string>
     <string name="club_search_favorites_info_open">Favoriler hakkında bilgi aç</string>
     <string name="club_search_favorites_info_title">Favorilerin</string>
     <string name="club_search_favorites_info_description">Takımları kolayca bulmak için kalple en fazla %1$d takım kaydet. Bir favoriyi kaldırmak için kalbe tekrar dokun.</string>
     <string name="club_search_favorites_info_history_title">Favoriler ve geçmiş</string>
-    <string name="club_search_favorites_info_history">Favoriler ve son görüntülenen takımlar toplam beş yeri paylaşır. Yer kalmadığında en eski geçmiş kayıtları kalıcı olarak silinir.</string>
+    <string name="club_search_favorites_info_history">Favorilerine ek olarak son görüntülediğin en fazla beş takım kaydedilir. Favoriler geçmişte tekrar gösterilmez.</string>
     <string name="club_search_favorites_info_notifications_title">Takım bildirimleri</string>
     <string name="club_search_favorites_info_notifications">En fazla %1$d favori için zili aç. Yeni maçların rakiplerini ve skorlarını, lig yükselme ve düşmelerini ve Elite başarısını öğren. Cihaz ayarlarında bildirimlere izin ver. Takip ilk başarılı sunucu sorgusundan sonra başlar; EA gecikmeleri bildirimi etkileyebilir.</string>
     <string name="club_search_favorites_info_notifications_demo">Test takımında takım bildirimleri kullanılamaz.</string>
     <string name="club_search_favorites_error">Favoriler kullanılamıyor</string>
     <string name="club_search_favorites_error_desc">Favoriler yüklenemedi veya kaydedilemedi. Tekrar dene.</string>
     <string name="club_search_intro_title">Takımları keşfet</string>
-    <string name="club_search_intro_desc">Bir takım ara ve istatistiklerini keşfet. Üç takıma kadar favori kaydet veya geçmişinden takımları yeniden aç.</string>
+    <string name="club_search_intro_desc">Bir takım ara ve istatistiklerini keşfet. Beş takıma kadar favori kaydet veya geçmişinden takımları yeniden aç.</string>
     <string name="club_search_error_desc">EA aramasına şu anda ulaşılamıyor. Bağlantını kontrol et ve tekrar dene.</string>
     <string name="club_search_history_error">Geçmiş kullanılamıyor</string>
     <string name="club_stats_cached_data_notice">EA verileri güncellenemedi. %1$s tarihli kayıtlı veriler gösteriliyor.</string>
@@ -313,7 +317,6 @@
     <string name="lineup_cancel">Iptal</string>
     <string name="lineup_edit_tactic">Taktigi duzenle</string>
     <string name="lineup_save_formation">Formasyonu kaydet</string>
-    <string name="lineup_current_player_nomination_missing">Maalesef mevcut kadroya aday gösterilmedin</string>
     <string name="lineup_player_stats_dialog_title">%1$s istatistikleri</string>
     <string name="lineup_player_stats_current_rating">Güncel puan</string>
     <string name="lineup_player_stats_no_rating">Henüz puan yok</string>
@@ -328,7 +331,6 @@
     <string name="player_detail_pass_success_rate">Pas oranı</string>
     <string name="player_detail_tackle_success_rate">Top kapma başarı oranı</string>
     <string name="player_detail_interceptions">Pas arası</string>
-    <string name="player_detail_interceptions_note">EA maç olaylarının topluluk tarafından yorumlanmasıdır, resmi olarak belgelenmemiştir. Olay verileri eksik olabilir; eksik veya geçersiz veriler – olarak gösterilir.</string>
     <string name="recent_match_stats_interceptions_unavailable">Bu grafik için kullanılabilir ve geçerli EA olay verileri olan en az iki maç gerekir.</string>
     <string name="player_detail_ea_rating">EA puanı</string>
     <string name="player_ratings_overview">Genel Bakış</string>
@@ -421,12 +423,10 @@
     <string name="privacy_consent_legal_text">Bu veriler yalnızca uygulamayı başlatırken bize tek seferlik onayını verdiğinde işlenir (GDPR Madde 6(1)(a) uyarınca).</string>
     <string name="privacy_consent_accept">Kabul Et</string>
     <string name="privacy_consent_decline">Reddet</string>
-    <string name="calendar_title">Takım takvimi</string>
     <string name="calendar_pending_title">Açık oylamalar</string>
     <string name="calendar_upcoming_title">Yaklaşan etkinlikler</string>
     <string name="calendar_declined_title">Reddedilen etkinlikler</string>
     <string name="calendar_event_details">Etkinlik ayrıntılarını aç</string>
-    <string name="calendar_description">Yaklaşan etkinliklerinize genel bakış.</string>
     <plurals name="calendar_pending_count">
         <item quantity="one">%1$d yanıt bekleniyor</item>
         <item quantity="other">%1$d yanıt bekleniyor</item>
@@ -443,7 +443,6 @@
     <string name="calendar_reaction_error">Yanıtın kaydedilemedi.</string>
     <string name="calendar_invalid_date">Bugün ile altı ay sonrası arasında bir gün seç.</string>
     <string name="calendar_choose_date">Gün seç</string>
-    <string name="calendar_date_hint">Altı ay sonrasına kadar planla.</string>
     <string name="calendar_creating">Oluşturuluyor …</string>
     <string name="calendar_create_action">Etkinlik oluştur</string>
     <string name="calendar_delete_title">Etkinlik silinsin mi?</string>
@@ -457,7 +456,6 @@
     <string name="calendar_tomorrow">Yarın</string>
     <string name="calendar_time">%1$s</string>
     <string name="calendar_date">%1$d %2$s %3$d</string>
-    <string name="calendar_dated_day">%1$s, %2$s</string>
     <string name="calendar_day_monday">Pzt</string>
     <string name="calendar_day_tuesday">Sal</string>
     <string name="calendar_day_wednesday">Çar</string>

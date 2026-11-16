@@ -11,16 +11,16 @@ class RecentClubsRepositoryTest {
     private val club = ClubDefinition("first", "900", "common-gen5", "First FC")
 
     @Test
-    fun onlyTwoBellsCanBeEnabledWhileThreeFavoritesRemainAvailable() {
+    fun onlyTwoBellsCanBeEnabledWhileFiveFavoritesRemainAvailable() {
         val settings = MapSettings()
         val repository = RecentClubsRepository(settings)
-        val clubs = (1..3).map { club.copy(eaClubId = "$it") }
+        val clubs = (1..5).map { club.copy(eaClubId = "$it") }
         clubs.forEach { repository.toggleFavorite(it).getOrThrow() }
         repository.setMatchNotifications(clubs[0], true).getOrThrow()
         repository.setMatchNotifications(clubs[1], true).getOrThrow()
         assertTrue(repository.setMatchNotifications(clubs[2], true).isFailure)
         assertEquals(2, repository.loadMatchSubscriptions().getOrThrow().size)
-        assertEquals(3, repository.loadFavorites().getOrThrow().size)
+        assertEquals(5, repository.loadFavorites().getOrThrow().size)
         assertEquals(2, repository.setMatchNotifications(clubs[0], true).getOrThrow().size)
         repository.setMatchNotifications(clubs[0], false).getOrThrow()
         repository.setMatchNotifications(clubs[2], true).getOrThrow()
@@ -43,24 +43,24 @@ class RecentClubsRepositoryTest {
     }
 
     @Test
-    fun favoritesAreDistinctByPlatformAndIdAndLimitedToThreeWithoutLosingSavedEntries() {
+    fun favoritesAreDistinctByPlatformAndIdAndLimitedToFiveWithoutLosingSavedEntries() {
         val repository = RecentClubsRepository(MapSettings())
-        val clubs = (1..3).map { id -> club.copy(key = "$id", eaClubId = "$id", displayName = "Club $id") }
+        val clubs = (1..5).map { id -> club.copy(key = "$id", eaClubId = "$id", displayName = "Club $id") }
         clubs.forEach { assertTrue(repository.toggleFavorite(it).isSuccess) }
         assertEquals(clubs.reversed(), repository.loadFavorites().getOrThrow())
 
-        assertEquals(repository.toggleFavorite(clubs.first().copy(displayName = "Renamed")).getOrThrow().size, 2)
-        assertEquals(3, repository.toggleFavorite(clubs.first()).getOrThrow().size)
-        assertFalse(repository.toggleFavorite(club.copy(eaClubId = "4")).isSuccess)
+        assertEquals(4, repository.toggleFavorite(clubs.first().copy(displayName = "Renamed")).getOrThrow().size)
+        assertEquals(5, repository.toggleFavorite(clubs.first()).getOrThrow().size)
+        assertFalse(repository.toggleFavorite(club.copy(eaClubId = "6")).isSuccess)
         val reordered = listOf(clubs.first()) + clubs.drop(1).reversed()
         assertEquals(reordered, repository.loadFavorites().getOrThrow())
         (1..12).forEach { id -> repository.record(club.copy(eaClubId = "$id")).getOrThrow() }
-        assertEquals(2, repository.load().getOrThrow().size)
+        assertEquals(5, repository.load().getOrThrow().size)
         assertEquals(reordered, repository.loadFavorites().getOrThrow())
     }
 
     @Test
-    fun historyEvictsOldestAndRespectsFavoriteCapacityPermanently() {
+    fun historyEvictsOldestIndependentlyOfFavoriteCapacity() {
         val settings = MapSettings()
         val repository = RecentClubsRepository(settings)
         val clubs = (1..9).map { club.copy(eaClubId = "$it") }
@@ -69,20 +69,20 @@ class RecentClubsRepositoryTest {
         repository.record(clubs[2]).getOrThrow()
         assertEquals(listOf("3", "6", "5", "4", "2"), repository.load().getOrThrow().map { it.eaClubId })
         repository.toggleFavorite(clubs[6]).getOrThrow()
-        assertEquals(listOf("3", "6", "5", "4"), repository.load().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("3", "6", "5", "4", "2"), repository.load().getOrThrow().map { it.eaClubId })
         repository.toggleFavorite(clubs[7]).getOrThrow()
-        assertEquals(listOf("3", "6", "5"), repository.load().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("3", "6", "5", "4", "2"), repository.load().getOrThrow().map { it.eaClubId })
         repository.toggleFavorite(clubs[8]).getOrThrow()
-        assertEquals(listOf("3", "6"), repository.load().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("3", "6", "5", "4", "2"), repository.load().getOrThrow().map { it.eaClubId })
         repository.record(clubs[6]).getOrThrow()
-        assertEquals(listOf("3", "6"), repository.load().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("3", "6", "5", "4", "2"), repository.load().getOrThrow().map { it.eaClubId })
         repository.record(clubs[0]).getOrThrow()
-        assertEquals(listOf("1", "3"), repository.load().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("1", "3", "6", "5", "4"), repository.load().getOrThrow().map { it.eaClubId })
         repository.toggleFavorite(clubs[6]).getOrThrow()
         val reloaded = RecentClubsRepository(settings)
-        assertEquals(listOf("1", "3"), reloaded.load().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("1", "3", "6", "5", "4"), reloaded.load().getOrThrow().map { it.eaClubId })
         reloaded.record(clubs[3]).getOrThrow()
-        assertEquals(listOf("4", "1", "3"), reloaded.load().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("4", "1", "3", "6", "5"), reloaded.load().getOrThrow().map { it.eaClubId })
     }
 
     @Test
@@ -99,7 +99,7 @@ class RecentClubsRepositoryTest {
         val settings = MapSettings()
         settings.putString(
             "favorite_browsed_clubs_v1",
-            (5 downTo 1).joinToString(prefix = "[", postfix = "]") {
+            (7 downTo 1).joinToString(prefix = "[", postfix = "]") {
                 """{"key":"$it","clubId":"$it","platform":"common-gen5","name":"Club $it"}"""
             },
         )
@@ -115,13 +115,13 @@ class RecentClubsRepositoryTest {
             },
         )
         val repository = RecentClubsRepository(settings)
-        assertEquals(listOf("5", "2", "1"), repository.loadFavorites().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("7", "6", "5", "2", "1"), repository.loadFavorites().getOrThrow().map { it.eaClubId })
         assertEquals(listOf("one", "two"), repository.loadMatchSubscriptions().getOrThrow().map { it.activationId })
-        assertEquals(listOf("10", "9"), repository.load().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("10", "9", "8", "4", "3"), repository.load().getOrThrow().map { it.eaClubId })
         val reloaded = RecentClubsRepository(settings)
-        assertEquals(listOf("5", "2", "1"), reloaded.loadFavorites().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("7", "6", "5", "2", "1"), reloaded.loadFavorites().getOrThrow().map { it.eaClubId })
         assertEquals(listOf("one", "two"), reloaded.loadMatchSubscriptions().getOrThrow().map { it.activationId })
-        assertEquals(listOf("10", "9"), reloaded.load().getOrThrow().map { it.eaClubId })
+        assertEquals(listOf("10", "9", "8", "4", "3"), reloaded.load().getOrThrow().map { it.eaClubId })
     }
 
     @Test

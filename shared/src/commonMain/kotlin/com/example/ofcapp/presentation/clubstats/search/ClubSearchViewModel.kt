@@ -8,8 +8,13 @@ import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.demo.DemoTeam
+import com.example.ofcapp.domain.model.clubstats.CachedClubResults
+import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.repository.FavoriteMatchSubscriptionsRepository
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.joinAll
@@ -29,6 +34,7 @@ class ClubSearchViewModel(
     private val summarySlots = Semaphore(3)
     private var pendingHistoryClub: ClubDefinition? = null
     private var matchNotificationsJob: Job? = null
+    private val comparisonJobs = mutableMapOf<String, Job>()
 
     override fun onEvent(event: ClubSearchEvent) {
         when (event) {
@@ -74,7 +80,94 @@ class ClubSearchViewModel(
             ClubSearchEvent.DismissNotificationPrompt -> updateState { copy(notificationPromptClub = null) }
             ClubSearchEvent.RetryMatchNotifications -> loadMatchNotifications()
             is ClubSearchEvent.LoadClubSummary -> loadClubSummary(event.club, event.retry)
+            ClubSearchEvent.OpenComparison -> updateState {
+                copy(showComparison = true, comparisonStarted = false, comparisonClubs = emptyList())
+            }
+            ClubSearchEvent.CloseComparison -> {
+                cancelComparison()
+                updateState { copy(showComparison = false, comparisonStarted = false, comparisonClubs = emptyList()) }
+            }
+            is ClubSearchEvent.ToggleComparisonClub -> {
+                if (!state.showComparison || state.comparisonStarted) return
+                val key = ClubDefinition.eaSearchKey(event.club.platform, event.club.eaClubId)
+                updateState {
+                    val selected = comparisonClubs.any { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) == key }
+                    val isFavorite = favoriteClubs.any { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) == key }
+                    copy(
+                        comparisonClubs = when {
+                            selected -> comparisonClubs.filterNot { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) == key }
+                            isFavorite && comparisonClubs.size < 2 -> comparisonClubs + event.club
+                            else -> comparisonClubs
+                        },
+                    )
+                }
+            }
+            ClubSearchEvent.StartComparison -> {
+                if (state.showComparison && !state.comparisonStarted && state.comparisonClubs.size == 2) {
+                    updateState { copy(comparisonStarted = true) }
+                    state.comparisonClubs.forEach(::loadComparisonClub)
+                }
+            }
+            is ClubSearchEvent.RetryComparisonClub -> {
+                if (state.comparisonStarted && event.club in state.comparisonClubs) loadComparisonClub(event.club)
+            }
+            ClubSearchEvent.EditComparison -> {
+                cancelComparison()
+                updateState { copy(comparisonStarted = false) }
+            }
         }
+    }
+
+    private fun loadComparisonClub(club: ClubDefinition) {
+        val key = ClubDefinition.eaSearchKey(club.platform, club.eaClubId)
+        comparisonJobs.remove(key)?.cancel()
+        updateState {
+            copy(
+                comparisonLoadingKeys = comparisonLoadingKeys + key,
+                comparisonResults = comparisonResults - key,
+                comparisonRecentResults = comparisonRecentResults - key,
+            )
+        }
+        comparisonJobs[key] = viewModelScope.launch {
+            val (result, recentResults) = coroutineScope {
+                val additionalResults = ProClubMatchType.entries.filter { it != ProClubMatchType.LEAGUE }
+                    .map { type -> async { repository.loadRecentResultsWithFallback(club, type, maxResults = 5) } }
+                val stats = repository.loadStats(club)
+                val others = additionalResults.awaitAll()
+                val league = stats.mapCatching {
+                    if (it.recentResultsError != null) error(it.recentResultsError)
+                    CachedClubResults(it.recentResults, it.staleResultsSince)
+                }
+                val all = listOf(league) + others
+                val error = all.firstNotNullOfOrNull { it.exceptionOrNull() }
+                val recent = if (error != null) {
+                    Result.failure(error)
+                } else {
+                    val histories = all.map { it.getOrThrow() }
+                    Result.success(
+                        CachedClubResults(
+                            histories.flatMap { it.results },
+                            histories.mapNotNull { it.staleSince }.minOrNull(),
+                        ),
+                    )
+                }
+                stats to recent
+            }
+            ensureActive()
+            updateState {
+                copy(
+                    comparisonResults = comparisonResults + (key to result),
+                    comparisonRecentResults = comparisonRecentResults + (key to recentResults),
+                    comparisonLoadingKeys = comparisonLoadingKeys - key,
+                )
+            }
+        }
+    }
+
+    private fun cancelComparison() {
+        comparisonJobs.values.forEach(Job::cancel)
+        comparisonJobs.clear()
+        updateState { copy(comparisonResults = emptyMap(), comparisonRecentResults = emptyMap(), comparisonLoadingKeys = emptySet()) }
     }
 
     private fun loadClubSummary(
@@ -193,6 +286,7 @@ class ClubSearchViewModel(
     }
 
     fun cancelRequests() {
+        cancelComparison()
         refreshJob?.cancel()
         searchJob?.cancel()
         summaryJobs.values.forEach { it.cancel() }

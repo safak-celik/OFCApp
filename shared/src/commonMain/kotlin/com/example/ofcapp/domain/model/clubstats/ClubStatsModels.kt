@@ -31,6 +31,12 @@ data class ClubStats(
     } else {
         null
     }
+
+    val averageGoalsConcededPerMatch = if (goalsConceded != null && totalMatches > 0) {
+        goalsConceded.toDouble() / totalMatches
+    } else {
+        null
+    }
 }
 
 fun ClubStats.winRatePercent(): Int? = if (totalMatches > 0) {
