@@ -96,6 +96,7 @@ import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.button_close
+import ofcapp.composeapp.generated.resources.club_compare_title
 import ofcapp.composeapp.generated.resources.club_search_empty
 import ofcapp.composeapp.generated.resources.club_search_empty_desc
 import ofcapp.composeapp.generated.resources.club_search_error
@@ -212,6 +213,9 @@ internal fun ClubSearchScreenContent(
         state.recentClubs.filterNot { (it.platform.lowercase() to it.eaClubId) in favoriteIds }
     }
     val canAddFavorite = state.favoriteClubs.size < RecentClubsRepository.FAVORITES_LIMIT
+    if (state.showComparison) {
+        ClubComparisonDialog(state = state, onEvent = onEvent)
+    }
     if (showFavoritesInfo) {
         FavoritesInfoDialog(
             matchNotificationsAvailable = state.matchNotificationsAvailable,
@@ -334,6 +338,13 @@ internal fun ClubSearchScreenContent(
                     }
                 }
                 if (state.query.trim().length < 3) {
+                    if (state.favoriteClubs.size >= 2) {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            TextButton(onClick = { onEvent(ClubSearchEvent.OpenComparison) }) {
+                                Text(stringResource(Res.string.club_compare_title))
+                            }
+                        }
+                    }
                     if (state.favoriteClubs.isNotEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Row(

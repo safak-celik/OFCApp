@@ -2,7 +2,9 @@ package com.example.ofcapp.presentation.clubstats.search
 
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.domain.model.clubstats.CachedClubResults
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
+import com.example.ofcapp.domain.model.clubstats.ClubStats
 import kotlin.time.Instant
 
 data class ClubSearchViewState(
@@ -22,6 +24,12 @@ data class ClubSearchViewState(
     val notificationPromptClub: ClubDefinition? = null,
     val summaries: Map<Pair<String, String>, Result<ClubSearchSummaryUi>> = emptyMap(),
     val loadingSummaryKeys: Set<Pair<String, String>> = emptySet(),
+    val showComparison: Boolean = false,
+    val comparisonStarted: Boolean = false,
+    val comparisonClubs: List<ClubDefinition> = emptyList(),
+    val comparisonResults: Map<String, Result<ClubStats>> = emptyMap(),
+    val comparisonRecentResults: Map<String, Result<CachedClubResults>> = emptyMap(),
+    val comparisonLoadingKeys: Set<String> = emptySet(),
 ) : BaseViewState
 
 data class ClubSearchSummaryUi(

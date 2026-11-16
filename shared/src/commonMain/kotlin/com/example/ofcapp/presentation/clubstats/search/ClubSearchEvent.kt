@@ -15,4 +15,10 @@ sealed interface ClubSearchEvent : BaseEvent {
     data object DismissNotificationPrompt : ClubSearchEvent
     data object RetryMatchNotifications : ClubSearchEvent
     data class LoadClubSummary(val club: ClubDefinition, val retry: Boolean = false) : ClubSearchEvent
+    data object OpenComparison : ClubSearchEvent
+    data object CloseComparison : ClubSearchEvent
+    data class ToggleComparisonClub(val club: ClubDefinition) : ClubSearchEvent
+    data object StartComparison : ClubSearchEvent
+    data class RetryComparisonClub(val club: ClubDefinition) : ClubSearchEvent
+    data object EditComparison : ClubSearchEvent
 }

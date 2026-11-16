@@ -248,20 +248,114 @@ class ClubBrowsingViewModelTest {
     }
 
     @Test
-    fun favoritingUpdatesHistoryImmediatelyAndRemovalDoesNotRestoreEvictedTeams() = runTest {
+    fun favoritingDoesNotEvictUnrelatedHistory() = runTest {
         val saved = RecentClubsRepository(MapSettings())
         val clubs = (1..6).map { club.copy(eaClubId = "$it") }
         clubs.take(5).forEach { saved.record(it).getOrThrow() }
         val viewModel = ClubSearchViewModel(FakeRepository(), saved, FakeSubscriptions())
         viewModel.onEvent(ClubSearchEvent.LoadHistory)
         viewModel.onEvent(ClubSearchEvent.ToggleFavorite(clubs[5]))
-        assertEquals(listOf("5", "4", "3", "2"), viewModel.state.recentClubs.map { it.eaClubId })
+        assertEquals(listOf("5", "4", "3", "2", "1"), viewModel.state.recentClubs.map { it.eaClubId })
         assertEquals(listOf("6"), viewModel.state.favoriteClubs.map { it.eaClubId })
         viewModel.onEvent(ClubSearchEvent.ToggleFavorite(clubs[5]))
-        assertEquals(listOf("5", "4", "3", "2"), viewModel.state.recentClubs.map { it.eaClubId })
+        assertEquals(listOf("5", "4", "3", "2", "1"), viewModel.state.recentClubs.map { it.eaClubId })
         assertTrue(viewModel.state.favoriteClubs.isEmpty())
         viewModel.onEvent(ClubSearchEvent.LoadHistory)
-        assertEquals(listOf("5", "4", "3", "2"), viewModel.state.recentClubs.map { it.eaClubId })
+        assertEquals(listOf("5", "4", "3", "2", "1"), viewModel.state.recentClubs.map { it.eaClubId })
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun comparisonSelectsTwoFavoritesAndRetriesEachClubIndependently() = runTest {
+        val repository = FakeRepository()
+        val viewModel = searchViewModel(repository)
+        val clubs = (1..3).map { club.copy(eaClubId = "$it") }
+        clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleFavorite(it)) }
+        repository.stats = { target, _ ->
+            if (target == clubs[1]) Result.failure(IllegalStateException("EA 403")) else Result.success(statsFor(target))
+        }
+        viewModel.onEvent(ClubSearchEvent.OpenComparison)
+        clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleComparisonClub(it)) }
+        assertEquals(clubs.take(2), viewModel.state.comparisonClubs)
+        viewModel.onEvent(ClubSearchEvent.StartComparison)
+        advanceUntilIdle()
+        val firstKey = ClubDefinition.eaSearchKey(clubs[0].platform, clubs[0].eaClubId)
+        val secondKey = ClubDefinition.eaSearchKey(clubs[1].platform, clubs[1].eaClubId)
+        assertTrue(viewModel.state.comparisonResults.getValue(firstKey).isSuccess)
+        assertEquals("EA 403", viewModel.state.comparisonResults.getValue(secondKey).exceptionOrNull()?.message)
+        assertTrue(viewModel.state.comparisonLoadingKeys.isEmpty())
+        repository.stats = { target, _ -> Result.success(statsFor(target)) }
+        viewModel.onEvent(ClubSearchEvent.RetryComparisonClub(clubs[1]))
+        advanceUntilIdle()
+        assertTrue(viewModel.state.comparisonResults.getValue(secondKey).isSuccess)
+        assertEquals(listOf(clubs[0], clubs[1], clubs[1]), repository.statsRequests.map { it.first })
+        viewModel.onEvent(ClubSearchEvent.CloseComparison)
+        assertFalse(viewModel.state.showComparison)
+        assertTrue(viewModel.state.comparisonResults.isEmpty())
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun cancelledComparisonDoesNotPublishLateResults() = runTest {
+        val repository = FakeRepository().apply {
+            stats = { target, _ ->
+                withContext(NonCancellable) { delay(1_000.milliseconds) }
+                Result.success(statsFor(target))
+            }
+        }
+        val viewModel = searchViewModel(repository)
+        val clubs = (1..2).map { club.copy(eaClubId = "$it") }
+        clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleFavorite(it)) }
+        viewModel.onEvent(ClubSearchEvent.OpenComparison)
+        clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleComparisonClub(it)) }
+        viewModel.onEvent(ClubSearchEvent.StartComparison)
+        runCurrent()
+        viewModel.onEvent(ClubSearchEvent.CloseComparison)
+        advanceUntilIdle()
+        assertTrue(viewModel.state.comparisonResults.isEmpty())
+        assertTrue(viewModel.state.comparisonRecentResults.isEmpty())
+        assertTrue(viewModel.state.comparisonLoadingKeys.isEmpty())
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun comparisonLoadsAllMatchTypesAndRetriesUnavailableHistory() = runTest {
+        val timestamp = Instant.parse("2026-01-01T10:00:00Z")
+        val repository = FakeRepository().apply {
+            stats = { target, _ -> Result.success(statsFor(target).copy(recentResults = listOf(match("league")))) }
+            fallbackResults = { _, type ->
+                if (type == ProClubMatchType.PLAYOFFS) {
+                    Result.failure(IllegalStateException("History unavailable"))
+                } else {
+                    Result.success(CachedClubResults(listOf(match("friendly")), timestamp))
+                }
+            }
+        }
+        val viewModel = searchViewModel(repository)
+        val clubs = (1..2).map { club.copy(eaClubId = "$it") }
+        clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleFavorite(it)) }
+        viewModel.onEvent(ClubSearchEvent.OpenComparison)
+        clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleComparisonClub(it)) }
+        viewModel.onEvent(ClubSearchEvent.StartComparison)
+        advanceUntilIdle()
+        val key = ClubDefinition.eaSearchKey(clubs[0].platform, clubs[0].eaClubId)
+        assertTrue(viewModel.state.comparisonResults.getValue(key).isSuccess)
+        assertEquals("History unavailable", viewModel.state.comparisonRecentResults.getValue(key).exceptionOrNull()?.message)
+        repository.fallbackResults = { _, type -> Result.success(CachedClubResults(listOf(match(type.apiValue)), timestamp)) }
+        viewModel.onEvent(ClubSearchEvent.RetryComparisonClub(clubs[0]))
+        advanceUntilIdle()
+        val results = viewModel.state.comparisonRecentResults.getValue(key).getOrThrow()
+        assertEquals(
+            setOf("league", ProClubMatchType.PLAYOFFS.apiValue, ProClubMatchType.FRIENDLIES.apiValue),
+            results.results.mapNotNull { it.matchId }.toSet(),
+        )
+        assertEquals(timestamp, results.staleSince)
+        repository.stats = { target, _ -> Result.success(statsFor(target).copy(recentResultsError = "League unavailable")) }
+        viewModel.onEvent(ClubSearchEvent.RetryComparisonClub(clubs[0]))
+        advanceUntilIdle()
+        assertEquals("League unavailable", viewModel.state.comparisonRecentResults.getValue(key).exceptionOrNull()?.message)
+        viewModel.onEvent(ClubSearchEvent.CloseComparison)
+        assertTrue(viewModel.state.comparisonRecentResults.isEmpty())
         viewModel.cancelRequests()
     }
 

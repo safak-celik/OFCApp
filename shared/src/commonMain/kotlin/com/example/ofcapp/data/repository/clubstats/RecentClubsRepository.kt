@@ -156,7 +156,7 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
     ): List<ClubDefinition> = clubs
         .distinctBy { it.platform.lowercase() to it.eaClubId }
         .filterNot { recent -> favorites.any { it.sameClubAs(recent) } }
-        .take((BROWSING_LIMIT - favorites.size).coerceAtLeast(0))
+        .take(HISTORY_LIMIT)
 
     private fun saveClubs(
         key: String,
@@ -181,11 +181,11 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
     private data class StoredClub(val key: String, val clubId: String, val platform: String, val name: String)
 
     companion object {
-        const val FAVORITES_LIMIT = 3
+        const val FAVORITES_LIMIT = 5
         const val MATCH_NOTIFICATIONS_LIMIT = 2
         private const val FAVORITES_KEY = "favorite_browsed_clubs_v1"
         private const val MATCH_SUBSCRIPTIONS_KEY = "favorite_match_subscriptions_v1"
         private const val RECENT_KEY = "recent_browsed_clubs_v1"
-        private const val BROWSING_LIMIT = 5
+        private const val HISTORY_LIMIT = 5
     }
 }

@@ -179,23 +179,29 @@ immediately hides it from other teams. Internal player ratings remain private.
 Returning to search preserves the query, results and scroll position. Browsing uses explicit club ID
 and platform parameters; it never changes the active club, session or club catalog. EA request failures
 are distinguished from empty results; unavailable match/player sections are reported explicitly.
-Below the search field, short/empty queries show up to three favorites and enough recently viewed
-teams to reach a combined maximum of five. Search returns up to five teams across all platforms.
+Below the search field, short/empty queries show up to five favorites and up to five separately
+stored recently viewed teams. Search returns up to five teams across all platforms.
 A heart beside search results and saved teams adds or removes a favorite; favorited teams are not
-repeated in history. New views replace the oldest history entry when full. Adding a favorite
-permanently removes excess history entries; removing one frees a slot for future views, not deleted
-history. Favorites and history are stored separately on the device, survive app restarts and
-deduplicate by platform and club ID. When upgrading from more than three favorites, subscribed
+repeated in history. New views replace the oldest history entry when full. Favorites and history
+are stored separately on the device, survive app restarts and
+deduplicate by platform and club ID. When upgrading from more than five favorites, subscribed
 teams are kept first, then the most recently favorited; any removed subscriptions are synchronized
 on the next successful server update.
 "Clear history" removes only recently viewed teams, never favorites. Opening a team never
 changes the active club.
 
+The comparison action in team search lets users select two favorites and compare their EA statistics
+side by side. Better current and best divisions, ranks, win rates, goals per match and goals conceded per match are
+highlighted; match counts are shown without highlighting. Recent win rate uses up to the five latest
+league, playoff and friendly matches, with the actual number played as the denominator. Ties and
+unavailable values are not highlighted. Cached statistics and match results are marked, and either
+team can be retried independently.
+
 ### Favorite team notifications and external collector
 
 Favorites remain local and do not enable push automatically. Adding a favorite offers match-result
 and division-change notifications; the same bell beside each favorite enables or mutes both.
-At most **two teams** can have an enabled bell per installation; the favorite limit is three.
+At most **two teams** can have an enabled bell per installation; the favorite limit is five.
 The app, Firestore rules and collector enforce the subscription limit. Removing a favorite removes
 its subscription too. Settings survive restarts and history clearing. Local changes are
 uploaded to the signed-in installation's `favorite_match_subscriptions/{uid}` document; failed
