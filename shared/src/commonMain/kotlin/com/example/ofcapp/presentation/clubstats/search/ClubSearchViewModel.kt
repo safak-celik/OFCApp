@@ -80,8 +80,9 @@ class ClubSearchViewModel(
             ClubSearchEvent.DismissNotificationPrompt -> updateState { copy(notificationPromptClub = null) }
             ClubSearchEvent.RetryMatchNotifications -> loadMatchNotifications()
             is ClubSearchEvent.LoadClubSummary -> loadClubSummary(event.club, event.retry)
-            ClubSearchEvent.OpenComparison -> updateState {
-                copy(showComparison = true, comparisonStarted = false, comparisonClubs = emptyList())
+            ClubSearchEvent.OpenComparison -> {
+                AnalyticsManager.logEvent(FeatureAnalyticsEvent.CLUB_COMPARISON_OPENED)
+                updateState { copy(showComparison = true, comparisonStarted = false, comparisonClubs = emptyList()) }
             }
             ClubSearchEvent.CloseComparison -> {
                 cancelComparison()
@@ -104,6 +105,7 @@ class ClubSearchViewModel(
             }
             ClubSearchEvent.StartComparison -> {
                 if (state.showComparison && !state.comparisonStarted && state.comparisonClubs.size == 2) {
+                    AnalyticsManager.logEvent(FeatureAnalyticsEvent.CLUB_COMPARISON_STARTED)
                     updateState { copy(comparisonStarted = true) }
                     state.comparisonClubs.forEach(::loadComparisonClub)
                 }

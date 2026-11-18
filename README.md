@@ -481,6 +481,8 @@ categories are defined centrally. Existing event names remain unchanged.
   retries), not keystrokes or canceled debounce jobs. Selection sources distinguish
   `search`, `favorites` and `history`; favorite toggles carry the intended `enabled` value.
   History clear/toggle events describe user intent, not confirmed persistence.
+  Club comparison tracks opening the selection dialog and starting a comparison with two
+  selected favorites, without club identifiers; retries do not count as new comparisons.
 - Voting invitations track shown/join/dismiss with `kind=poll|potd`, `source=navigation`.
   Home calendar invitations use `kind=calendar`, `source=home` and a pending `count`
   capped at 100. Impressions occur once per visibility episode, not on countdown,

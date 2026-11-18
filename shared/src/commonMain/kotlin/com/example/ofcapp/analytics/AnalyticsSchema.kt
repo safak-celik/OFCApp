@@ -88,6 +88,8 @@ enum class BannerAnalyticsEvent(override val value: String) : AnalyticsEventName
 
 enum class FeatureAnalyticsEvent(override val value: String) : AnalyticsEventName {
     CLUB_SEARCH_EXECUTED("club_search_executed"),
+    CLUB_COMPARISON_OPENED("club_comparison_opened"),
+    CLUB_COMPARISON_STARTED("club_comparison_started"),
     CLUB_SELECTED("club_selected"),
     CLUB_PLAYER_DETAIL_OPENED("club_player_detail_opened"),
     HOME_UPCOMING_CALENDAR_EVENT_CLICKED("home_upcoming_calendar_event_clicked"),

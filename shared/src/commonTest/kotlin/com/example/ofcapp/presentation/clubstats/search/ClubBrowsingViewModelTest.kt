@@ -1,5 +1,6 @@
 package com.example.ofcapp.presentation.clubstats.search
 
+import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsRecorder
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.auth.LoginSession
@@ -263,6 +264,40 @@ class ClubBrowsingViewModelTest {
         viewModel.onEvent(ClubSearchEvent.LoadHistory)
         assertEquals(listOf("5", "4", "3", "2", "1"), viewModel.state.recentClubs.map { it.eaClubId })
         viewModel.cancelRequests()
+    }
+
+    @Test
+    fun comparisonAnalyticsTracksOpeningAndValidStartsWithoutClubData() = runTest {
+        val recorder = AnalyticsRecorder()
+        val viewModel = searchViewModel(FakeRepository())
+        try {
+            val clubs = (1..2).map { club.copy(eaClubId = "$it") }
+            clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleFavorite(it)) }
+            viewModel.onEvent(ClubSearchEvent.StartComparison)
+            viewModel.onEvent(ClubSearchEvent.OpenComparison)
+            viewModel.onEvent(ClubSearchEvent.StartComparison)
+            clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleComparisonClub(it)) }
+            viewModel.onEvent(ClubSearchEvent.StartComparison)
+            viewModel.onEvent(ClubSearchEvent.StartComparison)
+            viewModel.onEvent(ClubSearchEvent.RetryComparisonClub(clubs[0]))
+            assertEquals(
+                listOf<Pair<String, Map<String, Any>?>>(
+                    FeatureAnalyticsEvent.CLUB_COMPARISON_OPENED.value to null,
+                    FeatureAnalyticsEvent.CLUB_COMPARISON_STARTED.value to null,
+                ),
+                recorder.events,
+            )
+            viewModel.onEvent(ClubSearchEvent.EditComparison)
+            recorder.events.clear()
+            AnalyticsManager.setTrackingEnabled(false)
+            viewModel.onEvent(ClubSearchEvent.StartComparison)
+            viewModel.onEvent(ClubSearchEvent.CloseComparison)
+            viewModel.onEvent(ClubSearchEvent.OpenComparison)
+            assertTrue(recorder.events.isEmpty())
+        } finally {
+            viewModel.cancelRequests()
+            recorder.restore()
+        }
     }
 
     @Test
