@@ -1,7 +1,7 @@
 [versions]
 # Build tools
-agp = "9.5.1"
-composeMultiplatform = "1.13.0-beta02"
+agp = "9.5.2"
+composeMultiplatform = "1.13.0-rc01"
 kotlin = "2.4.21"
 ktlint = "14.2.0"
 
