@@ -113,8 +113,8 @@ class FeedbackScreenViewModel(
         const val KEY_INSTALLED_AT_MS = "feedback_installed_at_ms"
         const val KEY_FEEDBACK_SUBMITTED = "feedback_submitted"
 
-        /** TODO Set the time, when the Feedback Screen should be shown.
-         *  For Now 7 days after Installation
+        /**
+         *  For Now 14 days after Installation
          **/
         const val FEEDBACK_DELAY_MS = 14L * 24L * 60L * 60L * 1000L
     }

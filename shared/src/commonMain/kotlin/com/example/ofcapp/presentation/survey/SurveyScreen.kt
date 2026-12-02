@@ -97,7 +97,6 @@ internal fun SurveyScreenContent(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun SurveyComponent(
     state: SurveyScreenViewState,

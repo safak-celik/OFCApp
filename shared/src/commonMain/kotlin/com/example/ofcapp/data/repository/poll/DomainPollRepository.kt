@@ -223,7 +223,7 @@ class DomainPollRepository : PollRepository {
         ratingSnapshots.documents.forEach { document ->
             val ratings = extractRatings(document)
             val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
-            ratings.forEach { (playerName, rating) ->
+            ratings.forEach { [playerName, rating] ->
                 allEntries +=
                     PlayerRatingEntry(
                         playerName = playerName,
@@ -247,7 +247,7 @@ class DomainPollRepository : PollRepository {
             val pollId = extractRoundIdFromPath(document.reference.path)
             val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
 
-            ratings.forEach { (playerName, rating) ->
+            ratings.forEach { [playerName, rating] ->
                 allEntries +=
                     PlayerRatingEntry(
                         playerName = playerName,
@@ -264,14 +264,14 @@ class DomainPollRepository : PollRepository {
 
     private fun extractValidEntriesByPlayer(entries: List<PlayerRatingEntry>): Map<String, List<PlayerRatingEntry>> = entries
         .groupBy { it.playerName }
-        .mapValues { (_, playerEntries) ->
+        .mapValues { [_, playerEntries] ->
             val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries)
             playerEntries.filter { RatingOutlierPolicy.entryKey(it) !in invalidKeys }
         }
 
     private fun aggregatePlayerSummaries(validEntriesByPlayer: Map<String, List<PlayerRatingEntry>>): List<PlayerSummary> = validEntriesByPlayer
         .filterValues { it.isNotEmpty() }
-        .map { (playerName, aggregate) ->
+        .map { [playerName, aggregate] ->
             val count = aggregate.size
             val sum = aggregate.sumOf { it.rating }
             PlayerSummary(

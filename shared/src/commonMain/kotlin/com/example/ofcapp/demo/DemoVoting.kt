@@ -20,7 +20,7 @@ import kotlin.time.Clock
 class DemoPollRepository : PollRepository {
     private val now = Clock.System.now().toEpochMilliseconds()
     private val random = Random(1347)
-    private val entries = DemoTeam.players.withIndex().flatMap { (playerIndex, player) ->
+    private val entries = DemoTeam.players.withIndex().flatMap { [playerIndex, player] ->
         val ratingRange = when (playerIndex) {
             in 0..1 -> 6..10
             in 2..3 -> 1..10
@@ -64,12 +64,12 @@ class DemoPollRepository : PollRepository {
         require(voter in poll.selectedParticipants && voter !in voters) { "Abstimmung nicht möglich." }
         require(
             ratingsMap.isNotEmpty() &&
-                ratingsMap.all { (name, rating) ->
+                ratingsMap.all { [name, rating] ->
                     name in poll.selectedParticipants && name != voter && rating in 1..30
                 },
         ) { "Ungültige Bewertungen." }
         val timestamp = Clock.System.now().toEpochMilliseconds()
-        ratingsMap.forEach { (player, rating) ->
+        ratingsMap.forEach { [player, rating] ->
             entries += PlayerRatingEntry(player, rating, voter, poll.pollId, timestamp)
         }
         voters += voter
@@ -93,7 +93,7 @@ class DemoPollRepository : PollRepository {
     override suspend fun isCurrentUserHost(): Result<Boolean> = Result.success(LoginSessionStore.isCurrentUserHost)
 
     override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
-        entries.groupBy { it.playerName }.mapNotNull { (name, playerEntries) ->
+        entries.groupBy { it.playerName }.mapNotNull { [name, playerEntries] ->
             val invalid = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries)
             val valid = playerEntries.filter { RatingOutlierPolicy.entryKey(it) !in invalid }
             if (valid.isEmpty()) null else PlayerSummary(name, ratingCount = valid.size, averageRating = valid.map { it.rating }.average())
@@ -170,7 +170,7 @@ class DemoPotdRepository : PotdRepository {
 
 private const val DAY_MS = 86_400_000L
 
-private fun currentPlayer(): String = LoginSessionStore.currentSession?.takeIf { DemoTeam.isSession }?.playerName
+internal fun currentPlayer(): String = LoginSessionStore.currentSession?.takeIf { DemoTeam.isSession }?.playerName
     ?: error("Keine aktive Session vorhanden.")
 
 internal fun requireHost() {

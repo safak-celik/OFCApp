@@ -157,7 +157,7 @@ class PlayerRatingsDetailViewModel(
         val pollRatingsByPollId =
             entries
                 .groupBy { it.entry.pollId }
-                .mapValues { (_, pollEntries) ->
+                .mapValues { [_, pollEntries] ->
                     val pollRatings =
                         pollEntries
                             .map { pollEntry ->
@@ -181,7 +181,7 @@ class PlayerRatingsDetailViewModel(
 
         return entries
             .groupBy { resolveMonthKey(it.entry.createdAtMs) }
-            .map { (monthKey, monthEntries) ->
+            .map { [monthKey, monthEntries] ->
                 val sortedEntries = monthEntries.sortedByDescending { it.entry.createdAtMs }
                 val validMonthEntries = monthEntries.filter { it.isValid }
                 val avg =

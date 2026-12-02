@@ -515,7 +515,7 @@ class EaClubStatsRepository(
         referrer: String? = null,
     ) = httpClient.get(endpoint) {
         url {
-            queryParameters.forEach { (name, value) -> parameters.append(name, value) }
+            queryParameters.forEach { [name, value] -> parameters.append(name, value) }
         }
         applyEaHeaders(targetClub, referrer)
     }

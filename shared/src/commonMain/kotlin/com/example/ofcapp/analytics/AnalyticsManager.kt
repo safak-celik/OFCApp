@@ -41,7 +41,7 @@ object AnalyticsManager {
         val normalizedParams =
             params
                 ?.filterKeys { it.isNotBlank() }
-                ?.mapValues { (_, value) ->
+                ?.mapValues { [_, value] ->
                     when (value) {
                         is String,
                         is Long,

@@ -157,7 +157,7 @@ class FirebaseAppConfigService : AppConfigService {
                     .orEmpty()
             }.getOrDefault(emptyMap())
 
-        return hostsNode.mapValues { (_, value) ->
+        return hostsNode.mapValues { [_, value] ->
             (value as? JsonArray)
                 .orEmpty()
                 .mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim() }
@@ -179,10 +179,10 @@ class FirebaseAppConfigService : AppConfigService {
                     .orEmpty()
             }.getOrDefault(emptyMap())
 
-        return passwordNode.mapValues { (_, clubPasswordsNode) ->
+        return passwordNode.mapValues { [_, clubPasswordsNode] ->
             (clubPasswordsNode as? JsonObject)
                 .orEmpty()
-                .mapNotNull { (playerName, passwordNode) ->
+                .mapNotNull { [playerName, passwordNode] ->
                     val player = playerName.trim()
                     val password = (passwordNode as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
                     if (player.isEmpty() || password.isEmpty()) null else player to password

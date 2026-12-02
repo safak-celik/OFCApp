@@ -470,7 +470,7 @@ class LoginViewModel(
                 selectedPlayer = if (selectedClub == null) "" else selectedPlayer,
                 playerSearchQuery = if (selectedClub == null) "" else playerSearchQuery,
                 passwordInput = if (selectedClub == null) "" else passwordInput,
-                isPlayersLoading = if (selectedClub == null) false else isPlayersLoading,
+                isPlayersLoading = selectedClub != null && isPlayersLoading,
                 playerNamesError = if (selectedClub == null) null else playerNamesError,
             )
         }

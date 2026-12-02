@@ -251,7 +251,7 @@ fun PollAverageLineChart(
                                     )
 
                                 onDrawBehind {
-                                    gridLines.forEach { (start, end) ->
+                                    gridLines.forEach { [start, end] ->
                                         drawLine(
                                             color = chartGridColor,
                                             start = start,
@@ -293,7 +293,7 @@ fun PollAverageLineChart(
                                         }
 
                                         segmentCurves.forEachIndexed { index, segment ->
-                                            segment.zipWithNext().forEach { (start, end) ->
+                                            segment.zipWithNext().forEach { [start, end] ->
                                                 drawLine(
                                                     color = segmentColors[index],
                                                     start = start,

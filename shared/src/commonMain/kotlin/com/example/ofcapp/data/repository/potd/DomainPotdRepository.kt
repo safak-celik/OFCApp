@@ -226,7 +226,7 @@ class DomainPotdRepository : PotdRepository {
         val winnerByVotes =
             votes
                 .groupBy { it.first }
-                .map { (playerName, playerVotes) ->
+                .map { [playerName, playerVotes] ->
                     val earliestVoteAt = playerVotes.minOfOrNull { it.second } ?: Long.MAX_VALUE
                     val tieBreakLexicographic = playerVotes.minOfOrNull { it.third } ?: ""
                     WinnerCandidate(

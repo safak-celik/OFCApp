@@ -48,7 +48,7 @@ class DomainLineupRepository : LineupRepository {
                 LineupPositionId.RM,
                 LineupPositionId.LCB,
                 LineupPositionId.GK,
-            ).zip(DemoTeam.players).associate { (position, name) ->
+            ).zip(DemoTeam.players).associate { [position, name] ->
                 position to LineupPlayer(name.trim().lowercase(), name, position.label)
             },
         ),
@@ -270,7 +270,7 @@ private suspend fun <T> lineupResult(block: suspend () -> T): Result<T> = try {
 
 private fun SavedLineup.storageValues(structured: Boolean = false): Map<String, Any> = mapOf(
     "formation" to formation.name,
-    "assignments" to assignments.mapKeys { it.key.name }.mapValues { (_, player) ->
+    "assignments" to assignments.mapKeys { it.key.name }.mapValues { [_, player] ->
         if (structured) mapOf("id" to player.id, "name" to player.name, "position" to player.position) else player.toStorageValue()
     },
 )
@@ -279,7 +279,7 @@ private fun DocumentSnapshot.readPreset(): LineupPreset {
     val formationName = get<String>("formation")
     val formation = LineupFormation.entries.firstOrNull { it.name == formationName }
         ?: throw LineupException(LineupFailure.INVALID_DATA)
-    val assignments = get<Map<String, Map<String, String>>>("assignments").map { (key, player) ->
+    val assignments = get<Map<String, Map<String, String>>>("assignments").map { [key, player] ->
         val position = LineupPositionId.entries.firstOrNull { it.name == key } ?: throw LineupException(LineupFailure.INVALID_DATA)
         position to LineupPlayer(player.getValue("id"), player.getValue("name"), player.getValue("position"))
     }.toMap()
@@ -316,7 +316,7 @@ private fun DocumentSnapshot.readAssignments(): Map<LineupPositionId, LineupPlay
 }
 
 private fun <T> Map<String, T>.mapAssignments(readPlayer: (T) -> LineupPlayer?): Map<LineupPositionId, LineupPlayer> =
-    mapNotNull { (positionName, playerValue) ->
+    mapNotNull { [positionName, playerValue] ->
         val positionId = LineupPositionId.entries.firstOrNull { it.name == positionName } ?: return@mapNotNull null
         val player = readPlayer(playerValue) ?: return@mapNotNull null
         val playerId = player.id.trim()

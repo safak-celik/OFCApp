@@ -46,7 +46,6 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
         readMatchSubscriptions().filter { it.key in favorites }
     }
 
-    @OptIn(ExperimentalUuidApi::class)
     fun setMatchNotifications(
         club: ClubDefinition,
         enabled: Boolean,

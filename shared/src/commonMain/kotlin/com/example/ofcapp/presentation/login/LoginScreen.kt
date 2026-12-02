@@ -149,7 +149,6 @@ fun LoginScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LoginScreenContent(
     state: LoginViewState,

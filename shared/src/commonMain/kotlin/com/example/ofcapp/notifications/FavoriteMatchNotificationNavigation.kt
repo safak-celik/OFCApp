@@ -11,7 +11,6 @@ object FavoriteMatchNotificationNavigation {
     private val pendingTarget = MutableStateFlow<FavoriteMatchNotificationTarget?>(null)
     val pending = pendingTarget.asStateFlow()
 
-    @OptIn(ExperimentalUuidApi::class)
     fun openClub(
         clubId: String,
         platform: String,

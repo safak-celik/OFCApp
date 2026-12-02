@@ -76,7 +76,7 @@ fun WinDrawLossPieChart(
                     chartData.lossesSweep to lossColor,
                 ).filter { it.first > 0f }
                 var startAngle = -90f
-                segments.forEach { (sweep, color) ->
+                segments.forEach { [sweep, color] ->
                     val gap = if (segments.size > 1) minOf(3f, sweep / 2) else 0f
                     drawArc(color, startAngle + gap / 2, sweep - gap, false, topLeft, arcSize, style = stroke)
                     startAngle += sweep

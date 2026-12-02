@@ -32,10 +32,11 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -289,7 +290,10 @@ private fun LineupEditorSheet(
     val panel = state.editorPanel ?: return
     ModalBottomSheet(
         onDismissRequest = { onEvent(LineupEvent.CloseEditorPanel) },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        sheetState = rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+        ),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         LineupEditorPanelContent(state, panel, onEvent)
@@ -387,11 +391,12 @@ private fun LineupSelectionRow(
     onClick: () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(label) },
         leadingContent = { RadioButton(selected = selected, onClick = null) },
         modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-    )
+    ) {
+        Text(label)
+    }
 }
 
 @Composable
@@ -401,11 +406,12 @@ private fun LineupSheetAction(
     onClick: () -> Unit,
 ) {
     ListItem(
-        headlineContent = { Text(title, fontWeight = FontWeight.SemiBold) },
         supportingContent = { Text(description) },
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface),
-    )
+    ) {
+        Text(title, fontWeight = FontWeight.SemiBold)
+    }
 }
 
 @Composable

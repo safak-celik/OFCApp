@@ -43,7 +43,7 @@ object PlayerDirectory {
      */
     fun applyHostOverrides(hostPlayersByClub: Map<String, List<String>>) {
         runtimeHostPlayersByClub.clear()
-        hostPlayersByClub.forEach { (clubKey, players) ->
+        hostPlayersByClub.forEach { [clubKey, players] ->
             val normalizedClubKey = clubKey.trim().lowercase()
             if (normalizedClubKey.isEmpty()) return@forEach
             val normalizedPlayers =
@@ -83,13 +83,13 @@ object PlayerDirectory {
      */
     fun applyPasswordOverrides(passwordsByClub: Map<String, Map<String, String>>) {
         runtimePasswordOverridesByClub.clear()
-        passwordsByClub.forEach { (clubKey, playerPasswords) ->
+        passwordsByClub.forEach { [clubKey, playerPasswords] ->
             val normalizedClubKey = clubKey.trim().lowercase()
             if (normalizedClubKey.isEmpty()) return@forEach
 
             val sanitized =
                 playerPasswords
-                    .mapNotNull { (playerName, password) ->
+                    .mapNotNull { [playerName, password] ->
                         val normalizedPlayer = playerName.trim()
                         val normalizedPassword = password.trim()
                         if (normalizedPlayer.isEmpty() || normalizedPassword.isEmpty()) {
@@ -250,7 +250,7 @@ object PlayerDirectory {
     }
 
     private fun normalizedPasswordMapForClub(clubKey: String): Map<String, String> = passwordMapForClub(clubKey)
-        .mapKeys { (playerName, _) -> normalizePlayerName(playerName) }
+        .mapKeys { [playerName, _] -> normalizePlayerName(playerName) }
 
     private fun normalizedServerPlayerSetForClub(clubKey: String): Set<String> = serverPlayersByClub[clubKey]
         .orEmpty()

@@ -77,7 +77,7 @@ class RegisterTeamScreenViewModel(
         loadPlayersForSelectedTeam(selectedClub)
     }
 
-    private fun loadPlayersForSelectedTeam(club: com.example.ofcapp.config.ClubDefinition) {
+    private fun loadPlayersForSelectedTeam(club: ClubDefinition) {
         viewModelScope.launch {
             loadClubPlayerNamesUseCase(club)
                 .onSuccess { loadedPlayers ->

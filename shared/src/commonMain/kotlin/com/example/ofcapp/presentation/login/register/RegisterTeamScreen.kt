@@ -128,7 +128,6 @@ fun RegisterTeamScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RegisterTeamScreenContent(
     state: RegisterTeamScreenViewState,

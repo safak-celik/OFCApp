@@ -10,6 +10,7 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.milliseconds
 
 class FirestoreFavoriteMatchSubscriptionsRepository(private val recentClubsRepository: RecentClubsRepository) :
     FavoriteMatchSubscriptionsRepository {
@@ -23,7 +24,7 @@ class FirestoreFavoriteMatchSubscriptionsRepository(private val recentClubsRepos
             val uid = Firebase.auth.currentUser?.uid ?: error("Keine angemeldete Firebase-Session.")
             val subscriptions = recentClubsRepository.loadMatchSubscriptions().getOrThrow()
             if (lastSyncedUserId == uid && lastSyncedSubscriptions == subscriptions) return@withLock Result.success(Unit)
-            withTimeout(15_000) {
+            withTimeout(15_000.milliseconds) {
                 check(Firebase.firestore.collection("app_sessions").document(uid).get().exists) {
                     "Bitte anmelden, um Team-Benachrichtigungen zu synchronisieren."
                 }

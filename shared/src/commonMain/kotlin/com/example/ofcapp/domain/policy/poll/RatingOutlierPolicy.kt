@@ -14,7 +14,7 @@ object RatingOutlierPolicy {
 
         return entries
             .groupBy { it.pollId }
-            .flatMap { (_, pollEntries) -> detectInvalidEntriesForPoll(pollEntries) }
+            .flatMap { [_, pollEntries] -> detectInvalidEntriesForPoll(pollEntries) }
             .toSet()
     }
 

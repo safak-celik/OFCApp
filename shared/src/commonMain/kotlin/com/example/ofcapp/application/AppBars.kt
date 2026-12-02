@@ -182,7 +182,6 @@ fun AppTopBar(
 }
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 internal fun AppTopBarContent(
     currentRoute: AppRoute,
     title: String,

@@ -132,7 +132,7 @@ class DomainTeamCalendarRepository(private val loginRepository: LoginRepository)
         val mapLikes = runCatching { doc.get<Map<String, Any>>("likes") }.getOrNull()
         if (mapLikes != null) {
             return mapLikes.values
-                .mapNotNull { it as? String }
+                .filterIsInstance<String>()
                 .map { it.trim() }
                 .filter { it.isNotBlank() }
                 .distinct()
@@ -150,7 +150,7 @@ class DomainTeamCalendarRepository(private val loginRepository: LoginRepository)
         val mapDislikes = runCatching { doc.get<Map<String, Any>>("dislikes") }.getOrNull()
         if (mapDislikes != null) {
             return mapDislikes.values
-                .mapNotNull { it as? String }
+                .filterIsInstance<String>()
                 .map { it.trim() }
                 .filter { it.isNotBlank() }
                 .distinct()

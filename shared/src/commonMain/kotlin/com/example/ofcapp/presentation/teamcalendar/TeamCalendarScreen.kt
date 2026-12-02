@@ -45,7 +45,6 @@ import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.presentation.teamcalendar.CalendarExportFailure
 import com.example.ofcapp.presentation.teamcalendar.components.TeamCalendarEventCard
 import com.example.ofcapp.presentation.teamcalendar.components.TeamCalendarEventItem
 import com.example.ofcapp.presentation.teamcalendar.components.TeamCalendarParticipantsDialog
@@ -88,13 +87,12 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
 
     LaunchedEffect(state.calendarExportRequest) {
         val request = state.calendarExportRequest ?: return@LaunchedEffect
-        val currentExporter = exporter
-        if (currentExporter == null) {
+        if (exporter == null) {
             AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_FAILED)
             viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportFailed(CalendarExportFailure.UNAVAILABLE))
         } else {
             try {
-                currentExporter(request)
+                exporter(request)
                 AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_SUCCEEDED)
                 viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportCompleted)
             } catch (cancellation: CancellationException) {
@@ -343,7 +341,7 @@ private fun TeamCalendarEventList(
                 )
             }
         }
-        eventSections.forEach { (key, title, sectionEvents) ->
+        eventSections.forEach { [key, title, sectionEvents] ->
             if (sectionEvents.isNotEmpty()) {
                 item(key = "$key-header") {
                     Text(

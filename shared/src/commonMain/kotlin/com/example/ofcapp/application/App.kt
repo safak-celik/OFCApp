@@ -313,7 +313,6 @@ private data class CalendarHomeState(
 )
 
 @Composable
-@OptIn(ExperimentalMaterial3Api::class)
 private fun AuthEntryScaffold(
     currentScreen: AuthEntryScreen,
     onBackToWelcome: () -> Unit,

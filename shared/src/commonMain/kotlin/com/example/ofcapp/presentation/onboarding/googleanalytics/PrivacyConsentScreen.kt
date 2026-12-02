@@ -16,14 +16,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -52,8 +51,9 @@ fun PrivacyConsentSheet(
     onDecline: () -> Unit,
 ) {
     val sheetState =
-        rememberModalBottomSheetState(
-            skipPartiallyExpanded = true,
+        rememberBottomSheetState(
+            initialValue = SheetValue.Hidden,
+            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
             confirmValueChange = { it != SheetValue.Hidden },
         )
     val scope = rememberCoroutineScope()
@@ -72,7 +72,6 @@ fun PrivacyConsentSheet(
         scrimColor = Color.Black.copy(alpha = 0.5f),
         sheetState = sheetState,
         containerColor = sheetBackgroundColor,
-        tonalElevation = 32.dp,
         dragHandle = null,
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {

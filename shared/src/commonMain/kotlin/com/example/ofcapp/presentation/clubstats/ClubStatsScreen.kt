@@ -696,7 +696,7 @@ private fun PlayerDialogStat(
 
 private fun ClubStats.toLineupPlayers(): List<LineupPlayer> {
     val categorizedPlayers =
-        playersByCategory.flatMap { (category, names) ->
+        playersByCategory.flatMap { [category, names] ->
             names.map { name ->
                 LineupPlayer(
                     id = name.trim().lowercase(),
