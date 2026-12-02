@@ -63,6 +63,7 @@ enum class SettingsAnalyticsEvent(override val value: String) : AnalyticsEventNa
     THEME_MODE_CHANGED("settings_theme_mode_changed"),
     THEME_COLOR_MODE_CHANGED("settings_theme_color_mode_changed"),
     HOST_PASSWORD_OVERVIEW_OPENED("settings_host_password_overview_opened"),
+    FEEDBACK_OPENED("settings_feedback_opened"),
     LOGOUT_CLICKED("settings_logout_clicked"),
 }
 
@@ -103,6 +104,7 @@ enum class FeatureAnalyticsEvent(override val value: String) : AnalyticsEventNam
     LINEUP_SAVED("lineup_saved"),
     LINEUP_VISIBILITY_CHANGED("lineup_visibility_changed"),
     LINEUP_SHARE_INVOKED("lineup_share_invoked"),
+    FEEDBACK_CLOSE_CLICKED("feedback_close_clicked"),
     FEEDBACK_SUBMIT_CLICKED("feedback_submit_clicked"),
     FEEDBACK_SUCCEEDED("feedback_succeeded"),
     FEEDBACK_FAILED("feedback_failed"),

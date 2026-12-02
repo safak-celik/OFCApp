@@ -109,7 +109,10 @@ fun FeedbackScreen(
             if (it == FeedbackScreenEvent.SubmitFeedback) AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_SUBMIT_CLICKED)
             viewModel.onEvent(it)
         },
-        onDismiss = onDismiss,
+        onDismiss = {
+            AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_CLOSE_CLICKED)
+            onDismiss()
+        },
         modifier = modifier,
     )
 }

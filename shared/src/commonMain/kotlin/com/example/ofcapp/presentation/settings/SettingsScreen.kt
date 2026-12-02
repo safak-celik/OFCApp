@@ -139,7 +139,10 @@ fun SettingsScreen(
             AnalyticsManager.logEvent(SettingsAnalyticsEvent.HOST_PASSWORD_OVERVIEW_OPENED)
             onNavigateToHostPasswordOverview()
         },
-        onNavigateToFeedback = onNavigateToFeedback,
+        onNavigateToFeedback = {
+            AnalyticsManager.logEvent(SettingsAnalyticsEvent.FEEDBACK_OPENED)
+            onNavigateToFeedback()
+        },
         onLogout = {
             AnalyticsManager.logEvent(SettingsAnalyticsEvent.LOGOUT_CLICKED)
             onLogout()

@@ -37,6 +37,29 @@ class AnalyticsTest {
     }
 
     @Test
+    fun feedbackInteractionEventsRespectConsentAndDoNotIncludePayloads() {
+        val recorder = AnalyticsRecorder(enabled = false)
+        try {
+            AnalyticsManager.logEvent(SettingsAnalyticsEvent.FEEDBACK_OPENED)
+            AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_CLOSE_CLICKED)
+            assertTrue(recorder.events.isEmpty())
+
+            AnalyticsManager.setTrackingEnabled(true)
+            AnalyticsManager.logEvent(SettingsAnalyticsEvent.FEEDBACK_OPENED)
+            AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_CLOSE_CLICKED)
+            assertEquals(
+                listOf<Pair<String, Map<String, Any>?>>(
+                    "settings_feedback_opened" to null,
+                    "feedback_close_clicked" to null,
+                ),
+                recorder.events,
+            )
+        } finally {
+            recorder.restore()
+        }
+    }
+
+    @Test
     fun invitationAndFilterPayloadsContainOnlyBoundedMetadata() {
         val recorder = AnalyticsRecorder()
         try {
