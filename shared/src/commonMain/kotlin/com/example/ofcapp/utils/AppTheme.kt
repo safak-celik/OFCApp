@@ -29,16 +29,8 @@ internal fun buildAppColorScheme(
     val lightPalette = AppColors.palette(colorMode, false)
     val secondaryFixed = lerp(Color.White, lightPalette.accentColor, 0.18f)
     val secondaryFixedDim = lerp(Color.White, lightPalette.accentColor, 0.35f)
-    val background = lerp(
-        if (darkTheme) Color(0xFF101114) else Color(0xFFF6F7F9),
-        palette.primary,
-        if (darkTheme) 0.025f else 0.015f,
-    )
-    val surface = lerp(
-        if (darkTheme) Color(0xFF191B20) else Color.White,
-        palette.primary,
-        if (darkTheme) 0.025f else 0.006f,
-    )
+    val background = if (darkTheme) Color(0xFF191B1F) else Color(0xFFEEF0F3)
+    val surface = if (darkTheme) Color(0xFF212429) else Color(0xFFF8F9FB)
     val onSurface = if (darkTheme) Color(0xFFF0F1F4) else Color(0xFF1B1D23)
     val onSurfaceVariant = if (darkTheme) Color(0xFFBFC3CD) else Color(0xFF535966)
     val primaryContainer = palette.primaryContainer.compositeOver(surface)

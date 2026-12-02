@@ -562,7 +562,6 @@ private fun MainTabs(
                     currentRoute = currentRoute,
                     title = title,
                     showBackButton = showBackButton,
-                    appBackgroundColor = appBackgroundColor,
                     playerDetailTopBarTrendUi = playerDetailTopBarTrendUiState.value,
                     loginViewModel = loginViewModel,
                     pollViewModel = pollViewModel,

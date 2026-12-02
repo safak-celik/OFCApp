@@ -21,8 +21,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.disabled
@@ -71,6 +73,7 @@ data class ButtonColors(
     val borderColor: Color? = null,
     val innerFocusedBorderColor: Color = Color.Transparent,
     val disabledBorderColor: Color? = null,
+    val glossBrush: Brush? = null,
 ) {
     companion object {
         val Default = @Composable {
@@ -163,6 +166,11 @@ internal fun BasicButton(
         .defaultMinSize(minHeight = 52.dp)
         .background(
             color = backgroundColor,
+        )
+        .then(
+            buttonColors.glossBrush?.let { brush ->
+                Modifier.drawBehind { drawRect(brush = brush) }
+            } ?: Modifier,
         )
         .then(
             if (borderColor != null) {

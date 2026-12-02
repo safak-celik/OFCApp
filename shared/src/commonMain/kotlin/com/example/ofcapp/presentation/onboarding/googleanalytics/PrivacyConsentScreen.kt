@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
@@ -23,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
+import com.example.ofcapp.components.AppModalBottomSheet
+import com.example.ofcapp.components.appGlassPalette
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -65,13 +66,12 @@ fun PrivacyConsentSheet(
         }
     }
 
-    val sheetBackgroundColor = MaterialTheme.colorScheme.surface
+    val sheetBackgroundColor = appGlassPalette().containerColor
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = {},
         scrimColor = Color.Black.copy(alpha = 0.5f),
         sheetState = sheetState,
-        containerColor = sheetBackgroundColor,
         dragHandle = null,
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {

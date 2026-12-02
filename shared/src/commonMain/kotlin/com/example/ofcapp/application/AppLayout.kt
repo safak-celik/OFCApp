@@ -10,9 +10,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.appGlassPalette
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
@@ -29,12 +29,9 @@ fun AppScreenContainer(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val glass = appGlassPalette()
     Box(
-        modifier = modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                listOf(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.background),
-            ),
-        ),
+        modifier = modifier.fillMaxSize().background(glass.backgroundBrush),
         contentAlignment = Alignment.TopCenter,
     ) {
         BoxWithConstraints(
