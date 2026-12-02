@@ -327,20 +327,20 @@ private fun AuthEntryScaffold(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            CenterAlignedTopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                title = { Text(text = title) },
-                navigationIcon = {
-                    if (currentScreen != AuthEntryScreen.WELCOME) {
+            if (currentScreen != AuthEntryScreen.WELCOME) {
+                CenterAlignedTopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                    title = { Text(text = title) },
+                    navigationIcon = {
                         IconButton(onClick = onBackToWelcome) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                                 contentDescription = stringResource(Res.string.register_team_back),
                             )
                         }
-                    }
-                },
-            )
+                    },
+                )
+            }
         },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
