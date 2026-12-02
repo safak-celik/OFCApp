@@ -97,15 +97,17 @@ fun AppGlassSurface(
     legacyTonalElevation: Dp = 0.dp,
     legacyBorder: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    glassContainerColor: Color? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val glass = appGlassPalette()
+    val glassFillColor = glassContainerColor ?: glass.containerColor
     Surface(
         modifier = modifier,
         shape = shape,
-        color = if (glass.isEnabled) glass.containerColor else legacyContainerColor,
+        color = if (glass.isEnabled) glassFillColor else legacyContainerColor,
         contentColor = contentColor,
-        border = if (glass.isEnabled) BorderStroke(1.dp, glass.borderColor) else legacyBorder,
+        border = if (glass.isEnabled) BorderStroke(1.dp, glassFillColor) else legacyBorder,
         shadowElevation = if (glass.isEnabled) shadowElevation else 0.dp,
         tonalElevation = if (glass.isEnabled) 0.dp else legacyTonalElevation,
     ) {

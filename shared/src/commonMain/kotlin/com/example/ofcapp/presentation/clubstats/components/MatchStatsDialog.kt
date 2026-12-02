@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,7 +27,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppDialog
+import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.components.AppDialogSurface
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
@@ -172,9 +173,10 @@ private fun MatchHeader(
     matchType: ProClubMatchType,
     onDismiss: () -> Unit,
 ) {
-    Surface(
+    AppGlassSurface(
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
+        legacyContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        legacyBorder = null,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Column(
@@ -254,10 +256,11 @@ private fun ComparisonRow(
     ours: String,
     theirs: String,
 ) {
-    Surface(
+    AppGlassSurface(
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.medium,
+        legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        legacyBorder = null,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -302,10 +305,11 @@ private fun PlayerSection(
 @Composable
 private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
     var expanded by remember(player) { mutableStateOf(false) }
-    Surface(
+    AppGlassSurface(
         modifier = Modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = MaterialTheme.shapes.medium,
+        legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        legacyBorder = null,
     ) {
         Column(
             modifier = Modifier.clickable { expanded = !expanded }.padding(14.dp),
@@ -319,13 +323,17 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
                     Res.string.club_match_rating,
                     player.rating?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
                 )
-                Surface(
+                AppGlassSurface(
                     modifier = Modifier.size(44.dp).clearAndSetSemantics { contentDescription = ratingLabel },
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                    legacyContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    legacyBorder = null,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    glassContainerColor = MaterialTheme.colorScheme.primaryContainer,
                 ) {
-                    Box(contentAlignment = Alignment.Center) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center) {
                         Text(
                             player.rating?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
                             style = MaterialTheme.typography.titleSmall,
@@ -429,10 +437,11 @@ private fun StatBadge(
     label: String,
     tint: Color = MaterialTheme.colorScheme.primary,
 ) {
-    Surface(
+    AppGlassSurface(
         modifier = Modifier.clearAndSetSemantics { contentDescription = label },
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        legacyBorder = null,
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
@@ -452,10 +461,11 @@ private fun DetailMetric(
     value: String,
     modifier: Modifier = Modifier,
 ) {
-    Surface(
+    AppGlassSurface(
         modifier = modifier,
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        legacyBorder = null,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),

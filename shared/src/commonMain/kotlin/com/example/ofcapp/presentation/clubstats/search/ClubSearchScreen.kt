@@ -77,6 +77,7 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackClubSelected
 import com.example.ofcapp.analytics.trackMatchNotificationsToggled
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
@@ -594,12 +595,8 @@ private fun ClubSearchResultCard(
     LaunchedEffect(club.platform, club.eaClubId) { onSummaryLoad(false) }
     val summary = summaryResult?.getOrNull()
     val summaryError = summaryResult?.exceptionOrNull()?.message ?: summary?.errors?.joinToString("\n")?.takeIf { it.isNotEmpty() }
-    Surface(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = cardContainerColor(),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    AppCard(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
         Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
             Row(
