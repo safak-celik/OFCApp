@@ -40,7 +40,6 @@ private fun ClubPlayerStats.topPerformerValue(filter: ClubTopPerformerFilter): I
     ClubTopPerformerFilter.TACKLE -> tackleSuccessRate
 }
 
-data class ClubPlayerCategorySectionUi(val category: ClubPlayerCategory, val players: List<String>)
 
 enum class MatchResult { WIN, DRAW, LOSS, UNKNOWN }
 

@@ -2,7 +2,6 @@ package com.example.ofcapp.notifications
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 data class FavoriteMatchNotificationTarget(val clubId: String, val platform: String, val displayName: String, val requestId: String)

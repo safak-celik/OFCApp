@@ -15,7 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -44,7 +43,6 @@ import ofcapp.composeapp.generated.resources.poll_not_eligible_title
 import ofcapp.composeapp.generated.resources.survey_submit_button
 import ofcapp.composeapp.generated.resources.survey_timer_info
 import org.jetbrains.compose.resources.stringResource
-import kotlin.collections.sortedBy
 
 @Composable
 fun SurveyScreen(
