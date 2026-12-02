@@ -88,7 +88,7 @@ fun PlayerSummaryBar(
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         color = if (isHighlighted) MaterialTheme.colorScheme.surfaceContainerHigh else cardContainerColor(),
         border = if (isHighlighted) {
             BorderStroke(1.dp, MaterialTheme.colorScheme.primary)

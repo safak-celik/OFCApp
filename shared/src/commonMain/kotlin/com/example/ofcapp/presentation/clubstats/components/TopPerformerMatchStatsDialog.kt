@@ -53,7 +53,7 @@ internal fun TopPerformerMatchStatsDialog(
                 modifier = Modifier.fillMaxWidth(if (isWideLayout) 0.65f else 0.94f)
                     .widthIn(max = if (isWideLayout) 1_000.dp else 520.dp)
                     .heightIn(max = maxHeight * 0.88f),
-                shape = MaterialTheme.shapes.large,
+                shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 6.dp,
             ) {

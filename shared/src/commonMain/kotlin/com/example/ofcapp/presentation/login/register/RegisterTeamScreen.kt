@@ -428,7 +428,7 @@ private fun RegistrationStepCard(
         Modifier
             .fillMaxWidth()
             .alpha(contentAlpha),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         border = BorderStroke(1.dp, if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(containerColor = cardColor),
     ) {

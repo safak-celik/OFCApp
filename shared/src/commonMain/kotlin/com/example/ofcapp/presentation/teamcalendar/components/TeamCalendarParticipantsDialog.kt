@@ -74,7 +74,7 @@ internal fun TeamCalendarParticipantsContent(
             modifier = Modifier.widthIn(max = minOf(maxWidth * 0.94f, 520.dp)).fillMaxWidth()
                 .heightIn(max = maxHeight * 0.88f).then(modifier)
                 .semantics { paneTitle = title },
-            shape = MaterialTheme.shapes.large,
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
         ) {
@@ -116,7 +116,7 @@ private fun ParticipantsHeader(
     onDismiss: () -> Unit,
 ) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {

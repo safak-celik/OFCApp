@@ -549,7 +549,7 @@ private fun LineupPlayerStatsDialog(
             } else {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = MaterialTheme.shapes.large,
+                    shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                     Column(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)) {

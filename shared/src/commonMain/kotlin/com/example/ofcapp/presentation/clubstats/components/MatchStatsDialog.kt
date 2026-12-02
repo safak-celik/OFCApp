@@ -118,7 +118,7 @@ internal fun MatchStatsContent(
                 .heightIn(max = maxHeight * 0.88f)
                 .then(modifier)
                 .semantics { paneTitle = title },
-            shape = MaterialTheme.shapes.large,
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
         ) {
@@ -181,7 +181,7 @@ private fun MatchHeader(
     onDismiss: () -> Unit,
 ) {
     Surface(
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
@@ -313,7 +313,7 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
     ) {
         Column(
             modifier = Modifier.clickable { expanded = !expanded }.padding(14.dp),

@@ -103,7 +103,7 @@ private fun ClubComparisonContent(
                 .widthIn(max = if (isWideLayout) 1_000.dp else 520.dp)
                 .heightIn(max = maxHeight * 0.88f)
                 .semantics { paneTitle = title },
-            shape = MaterialTheme.shapes.large,
+            shape = MaterialTheme.shapes.medium,
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
         ) {
@@ -131,7 +131,7 @@ private fun ComparisonHeader(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.primaryContainer,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
