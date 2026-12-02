@@ -194,7 +194,7 @@ private fun EventTypePicker(
             onDismissRequest = { expanded = false },
             containerColor = MaterialTheme.colorScheme.surface,
         ) {
-            CalendarEventType.entries.forEach { option ->
+            CalendarEventType.entries.sortedBy { it.name }.forEach { option ->
                 DropdownMenuItem(
                     text = { Text(calendarEventTypeLabel(option)) },
                     leadingIcon = { Icon(option.icon(), contentDescription = null) },
