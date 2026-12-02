@@ -191,7 +191,9 @@ private fun LoginScreenContent(
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            val glassContainerColor = appGlassPalette().containerColor
+            val glass = appGlassPalette()
+            val glassContainerColor =
+                if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
             OutlinedTextField(
                 value = state.clubSearchQuery,
                 onValueChange = {
@@ -323,7 +325,9 @@ private fun LoginScreenContent(
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            val glassContainerColor = appGlassPalette().containerColor
+            val glass = appGlassPalette()
+            val glassContainerColor =
+                if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
             OutlinedTextField(
                 maxLines = 1,
                 value = state.playerSearchQuery,

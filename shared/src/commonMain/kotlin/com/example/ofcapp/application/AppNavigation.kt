@@ -74,6 +74,9 @@ data class ClubDetailsRoute(val clubId: String, val platform: String, val displa
 data object ProfileRoute : AppRoute
 
 @Serializable
+data object ExperimentalSettingsRoute : AppRoute
+
+@Serializable
 data object FeedbackRoute : AppRoute
 
 internal val appNav3SerializersModule =
@@ -94,6 +97,7 @@ internal val appNav3SerializersModule =
             subclass(ClubSearchRoute::class, ClubSearchRoute.serializer())
             subclass(ClubDetailsRoute::class, ClubDetailsRoute.serializer())
             subclass(ProfileRoute::class, ProfileRoute.serializer())
+            subclass(ExperimentalSettingsRoute::class, ExperimentalSettingsRoute.serializer())
             subclass(FeedbackRoute::class, FeedbackRoute.serializer())
         }
     }

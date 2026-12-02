@@ -50,6 +50,7 @@ import com.example.ofcapp.presentation.poll.playeroftheday.PotdParticipantSelect
 import com.example.ofcapp.presentation.poll.playeroftheday.PotdScreen
 import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.poll.playeroftheday.PotdVoteScreen
+import com.example.ofcapp.presentation.settings.ExperimentalSettingsScreen
 import com.example.ofcapp.presentation.settings.SettingsScreen
 import com.example.ofcapp.presentation.settings.SettingsScreenEvent
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
@@ -211,6 +212,7 @@ fun HomeTabNavigation(
                     isCurrentUserHost = isCurrentUserHost,
                     selectedThemeMode = profileSettingsState.themeMode,
                     selectedThemeColorMode = profileSettingsState.themeColorMode,
+                    onNavigateToExperimental = { backStack.add(ExperimentalSettingsRoute) },
                     onAnalyticsChanged = { enabled ->
                         privacyConsentViewModel.onEvent(
                             if (enabled) {
@@ -229,6 +231,14 @@ fun HomeTabNavigation(
                     onNavigateToHostPasswordOverview = { backStack.add(HostPasswordOverviewRoute) },
                     onNavigateToFeedback = { backStack.add(FeedbackRoute) },
                     onLogout = { loginViewModel.onEvent(LoginEvent.Logout) },
+                )
+            }
+            entry<ExperimentalSettingsRoute> {
+                ExperimentalSettingsScreen(
+                    isLiquidGlassEnabled = profileSettingsState.isLiquidGlassEnabled,
+                    onLiquidGlassEnabledChanged = { enabled ->
+                        settingsScreenViewModel.onEvent(SettingsScreenEvent.SetLiquidGlassEnabled(enabled))
+                    },
                 )
             }
             entry<FeedbackRoute> {

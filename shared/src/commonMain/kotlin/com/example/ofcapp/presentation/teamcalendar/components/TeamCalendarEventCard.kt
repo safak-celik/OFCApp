@@ -162,7 +162,8 @@ fun TeamCalendarEventCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                val glassContainerColor = appGlassPalette().containerColor.copy(alpha = 0.48f)
+                val glass = appGlassPalette()
+                val glassContainerColor = glass.containerColor.copy(alpha = 0.48f)
                 FlowRow(
                     modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -172,7 +173,11 @@ fun TeamCalendarEventCard(
                         selected = response == CalendarResponse.ACCEPTED,
                         onClick = onAgree,
                         enabled = !currentUserId.isNullOrBlank() && !isResponding,
-                        colors = FilterChipDefaults.filterChipColors(containerColor = glassContainerColor),
+                        colors = if (glass.isEnabled) {
+                            FilterChipDefaults.filterChipColors(containerColor = glassContainerColor)
+                        } else {
+                            FilterChipDefaults.filterChipColors()
+                        },
                         label = {
                             Text(
                                 "${stringResource(Res.string.agree)} · ${event.likes.size}",
@@ -185,12 +190,20 @@ fun TeamCalendarEventCard(
                         selected = response == CalendarResponse.DECLINED,
                         onClick = onDecline,
                         enabled = !currentUserId.isNullOrBlank() && !isResponding,
-                        colors = FilterChipDefaults.filterChipColors(
-                            containerColor = glassContainerColor,
-                            selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
-                            selectedLeadingIconColor = MaterialTheme.colorScheme.onErrorContainer,
-                        ),
+                        colors = if (glass.isEnabled) {
+                            FilterChipDefaults.filterChipColors(
+                                containerColor = glassContainerColor,
+                                selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
+                                selectedLeadingIconColor = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        } else {
+                            FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
+                                selectedLeadingIconColor = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                        },
                         label = {
                             Text(
                                 "${stringResource(Res.string.disagree)} · ${event.dislikes.size}",

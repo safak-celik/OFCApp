@@ -375,6 +375,10 @@
     <string name="settings_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
     <string name="settings_feedback_title">App-Feedback</string>
     <string name="settings_feedback_description">Teile uns deine Meinung mit und hilf uns, die App zu verbessern.</string>
+    <string name="settings_experimental_title">Experimentell</string>
+    <string name="settings_experimental_description">Neue Funktionen ausprobieren und testen.</string>
+    <string name="settings_experimental_liquid_glass_title">Liquid Glass</string>
+    <string name="settings_experimental_liquid_glass_description">Aktiviere das neue Liquid-Glass-Design. Wenn es deaktiviert ist, werden die bisherigen Farbflächen verwendet.</string>
     <string name="privacy_policy_title">Datenschutzerklärung</string>
     <string name="privacy_policy_description">Informationen zur Verarbeitung deiner Daten.</string>
     <string name="privacy_policy_link">Vollständige Datenschutzerklärung lesen</string>

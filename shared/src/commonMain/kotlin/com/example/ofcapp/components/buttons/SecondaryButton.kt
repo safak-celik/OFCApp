@@ -20,13 +20,21 @@ fun SecondaryButton(
     val glass = appGlassPalette()
     val buttonColors = ButtonColors(
         contentColor = MaterialTheme.colorScheme.primary,
-        backgroundColor = glass.containerColor.copy(alpha = 0.76f),
+        backgroundColor = if (glass.isEnabled) {
+            glass.containerColor.copy(alpha = 0.76f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        },
         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
         disabledBackgroundColor = MaterialTheme.colorScheme.surface,
-        pressedBackgroundColor = glass.containerColor.copy(alpha = 0.9f),
+        pressedBackgroundColor = if (glass.isEnabled) {
+            glass.containerColor.copy(alpha = 0.9f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        },
         borderColor = glass.borderColor,
         disabledBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
-        glossBrush = glass.glossBrush,
+        glossBrush = glass.glossBrush.takeIf { glass.isEnabled },
     )
 
     Box(

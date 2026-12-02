@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
@@ -90,16 +91,20 @@ fun PlayerSummaryBar(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = glass.containerColor,
+        color = when {
+            glass.isEnabled -> glass.containerColor
+            isHighlighted -> MaterialTheme.colorScheme.surfaceContainerHigh
+            else -> cardContainerColor()
+        },
         border = if (isHighlighted) {
             BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
         } else {
-            BorderStroke(width = 1.dp, color = glass.containerColor)
+            BorderStroke(width = 1.dp, color = glass.borderColor)
         },
     ) {
         Column(
             modifier = Modifier
-                .drawBehind { drawRect(brush = glass.glossBrush) }
+                .then(if (glass.isEnabled) Modifier.drawBehind { drawRect(brush = glass.glossBrush) } else Modifier)
                 .padding(DimensionsImplementation.spacing.spacingS),
         ) {
             Row(

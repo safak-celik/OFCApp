@@ -31,7 +31,7 @@ fun AppModalBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        containerColor = glass.containerColor,
+        containerColor = if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 0.dp,
         scrimColor = scrimColor,
@@ -44,24 +44,28 @@ fun AppModalBottomSheet(
 @Composable
 private fun AppGlassBottomSheetDragHandle() {
     val glass = appGlassPalette()
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            Color.Transparent,
-                            glass.borderColor.copy(alpha = 0.6f),
-                            Color.Transparent,
+    if (glass.isEnabled) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                Color.Transparent,
+                                glass.borderColor.copy(alpha = 0.6f),
+                                Color.Transparent,
+                            ),
                         ),
                     ),
-                ),
-        )
-        BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f))
+            )
+            BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f))
+        }
+    } else {
+        BottomSheetDefaults.DragHandle()
     }
 }

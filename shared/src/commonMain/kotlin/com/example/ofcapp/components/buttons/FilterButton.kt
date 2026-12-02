@@ -81,11 +81,19 @@ fun <T> FilterButton(
                     enabled = enabled,
                     label = { Text(label(option)) },
                     modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description },
-                    colors = FilterChipDefaults.filterChipColors(
-                        containerColor = glass.containerColor.copy(alpha = 0.48f),
-                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    ),
+                    colors =
+                        if (glass.isEnabled) {
+                            FilterChipDefaults.filterChipColors(
+                                containerColor = glass.containerColor.copy(alpha = 0.48f),
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        } else {
+                            FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            )
+                        },
                 )
             }
         }

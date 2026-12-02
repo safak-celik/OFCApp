@@ -175,7 +175,9 @@ private fun EventTypePicker(
     onTypeChange: (CalendarEventType) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val glassContainerColor = appGlassPalette().containerColor
+    val glass = appGlassPalette()
+    val glassContainerColor =
+        if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { if (enabled) expanded = it },

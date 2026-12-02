@@ -66,7 +66,8 @@ fun PrivacyConsentSheet(
         }
     }
 
-    val sheetBackgroundColor = appGlassPalette().containerColor
+    val glass = appGlassPalette()
+    val sheetBackgroundColor = if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
 
     AppModalBottomSheet(
         onDismissRequest = {},

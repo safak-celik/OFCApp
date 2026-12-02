@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -67,7 +68,9 @@ fun PollAverageLineChart(
     fillToZeroLine: Boolean = false,
     emptyMessage: String? = stringResource(Res.string.player_ratings_no_poll_values),
 ) {
-    val chartSurfaceColor = appGlassPalette().containerColor
+    val glass = appGlassPalette()
+    val chartSurfaceColor = glass.containerColor
+    val chartPlotBackgroundColor = if (glass.isEnabled) Color.Transparent else glass.containerColor
     val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val chartLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val yAxisFractions = remember(yAxisLabels, yAxisValues, axisMinimum, axisMaximum) {
@@ -157,7 +160,8 @@ fun PollAverageLineChart(
                     modifier =
                     Modifier
                         .fillMaxWidth()
-                        .height(chartContainerHeight),
+                        .height(chartContainerHeight)
+                        .background(chartPlotBackgroundColor),
                 ) {
                     Canvas(
                         modifier =
@@ -386,6 +390,7 @@ fun PollAverageLineChart(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
+                                            .background(chartPlotBackgroundColor)
                                             .padding(
                                                 bottom = DimensionsImplementation.spacing.spacingXXS,
                                                 start = chartLeftPadding,
@@ -404,6 +409,7 @@ fun PollAverageLineChart(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
+                                            .background(chartPlotBackgroundColor)
                                             .padding(
                                                 bottom = DimensionsImplementation.spacing.spacingXXS,
                                                 start = chartLeftPadding,

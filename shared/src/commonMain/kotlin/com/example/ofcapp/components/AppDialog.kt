@@ -63,6 +63,8 @@ internal fun AppDialogSurface(
             modifier = surfaceModifier,
             shape = MaterialTheme.shapes.medium,
             shadowElevation = 6.dp,
+            legacyContainerColor = MaterialTheme.colorScheme.surface,
+            legacyTonalElevation = 6.dp,
         ) {
             Column(
                 modifier = Modifier.padding(if (isWideLayout) 24.dp else 16.dp),

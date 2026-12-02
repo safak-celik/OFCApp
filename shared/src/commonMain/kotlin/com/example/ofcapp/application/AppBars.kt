@@ -51,11 +51,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.appGlassBackground
 import com.example.ofcapp.components.appGlassPalette
@@ -71,6 +73,7 @@ import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
+import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.kashif_e.backdrop.backdrops.LayerBackdrop
@@ -83,12 +86,19 @@ import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.poll_end_action
 import org.jetbrains.compose.resources.stringResource
 
-internal val FloatingBottomBarHeight = 76.dp
+private val LiquidGlassBottomBarHeight = 76.dp
+private val ClassicBottomBarHeight = 84.dp
 internal val FloatingBottomBarBottomSpacing = 8.dp
 private val FloatingBottomBarContentClearance = 32.dp
 private val FloatingBottomBarMaxWidth = 800.dp
-internal val FloatingBottomBarReservedSpace =
-    FloatingBottomBarHeight + FloatingBottomBarBottomSpacing + FloatingBottomBarContentClearance
+
+@Composable
+internal fun floatingBottomBarHeight(): Dp =
+    if (appGlassPalette().isEnabled) LiquidGlassBottomBarHeight else ClassicBottomBarHeight
+
+@Composable
+internal fun floatingBottomBarReservedSpace(): Dp =
+    floatingBottomBarHeight() + FloatingBottomBarBottomSpacing + FloatingBottomBarContentClearance
 
 @Composable
 fun AppNavigationRail(
@@ -102,15 +112,19 @@ fun AppNavigationRail(
     val glass = appGlassPalette()
 
     NavigationRail(
-        modifier = modifier.fillMaxHeight().appGlassBackground().drawBehind {
-            drawLine(
-                color = glass.borderColor.copy(alpha = 0.5f),
-                start = Offset(size.width, 0f),
-                end = Offset(size.width, size.height),
-                strokeWidth = 1.dp.toPx(),
-            )
+        modifier = if (glass.isEnabled) {
+            modifier.fillMaxHeight().appGlassBackground().drawBehind {
+                drawLine(
+                    color = glass.borderColor.copy(alpha = 0.5f),
+                    start = Offset(size.width, 0f),
+                    end = Offset(size.width, size.height),
+                    strokeWidth = 1.dp.toPx(),
+                )
+            }
+        } else {
+            modifier.fillMaxHeight()
         },
-        containerColor = Color.Transparent,
+        containerColor = if (glass.isEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
         windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         Spacer(modifier = Modifier.weight(1f))
@@ -205,9 +219,12 @@ internal fun AppTopBarContent(
     onEndPoll: () -> Unit,
     onEndPotd: () -> Unit,
 ) {
+    val glass = appGlassPalette()
     CenterAlignedTopAppBar(
-        modifier = Modifier.appGlassBackground(),
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+        modifier = if (glass.isEnabled) Modifier.appGlassBackground() else Modifier,
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = if (glass.isEnabled) Color.Transparent else MaterialTheme.colorScheme.background,
+        ),
         title = {
             when (currentRoute) {
                 is PlayerRatingsDetailRoute -> {
@@ -365,6 +382,17 @@ fun AppBottomBar(
     val glass = appGlassPalette()
     val selectedColor = MaterialTheme.colorScheme.primary
     val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val navBarContainerBrush = if (glass.isEnabled) {
+        glass.fillBrush
+    } else {
+        Brush.verticalGradient(
+            colors = listOf(
+                cardContainerColor().copy(alpha = 0.97f),
+                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
+            ),
+        )
+    }
+    val navBarBorderColor = if (glass.isEnabled) glass.borderColor else MaterialTheme.colorScheme.outlineVariant
 
     BoxWithConstraints(
         modifier = modifier.fillMaxWidth(),
@@ -378,20 +406,22 @@ fun AppBottomBar(
                 .width(barWidth)
                 .navigationBarsPadding()
                 .clip(barShape)
-                .height(FloatingBottomBarHeight)
+                .height(floatingBottomBarHeight())
                 .drawBackdrop(
                     backdrop = backdrop,
                     shape = { barShape },
-                    effects = { blur(radius = 40f) },
+                    effects = { blur(radius = if (glass.isEnabled) 40f else 32f) },
                     onDrawSurface = {
                         val cornerRadiusPx = CornerRadius(28.dp.toPx(), 28.dp.toPx())
                         drawRoundRect(
-                            brush = glass.fillBrush,
+                            brush = navBarContainerBrush,
                             cornerRadius = cornerRadiusPx,
                         )
-                        drawRoundRect(brush = glass.glossBrush, cornerRadius = cornerRadiusPx)
+                        if (glass.isEnabled) {
+                            drawRoundRect(brush = glass.glossBrush, cornerRadius = cornerRadiusPx)
+                        }
                         drawRoundRect(
-                            color = glass.borderColor,
+                            color = navBarBorderColor,
                             style = Stroke(width = 1.dp.toPx()),
                             cornerRadius = cornerRadiusPx,
                         )

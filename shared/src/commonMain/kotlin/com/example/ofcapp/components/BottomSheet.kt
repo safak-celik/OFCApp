@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -45,7 +46,8 @@ fun BottomSheet(
         }
     }
 
-    val sheetBackgroundColor = appGlassPalette().containerColor
+    val glass = appGlassPalette()
+    val sheetBackgroundColor = if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
 
     AppModalBottomSheet(
         onDismissRequest = { dismissWithAnimation() },

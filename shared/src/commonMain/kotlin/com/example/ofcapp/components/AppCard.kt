@@ -24,7 +24,7 @@ fun AppCard(
 fun Modifier.appCardSurface(): Modifier {
     val shape = MaterialTheme.shapes.medium
     return appGlassBackground(shape)
-        .border(1.dp, appGlassPalette().containerColor, shape)
+        .border(1.dp, appGlassPalette().borderColor, shape)
 }
 
 @ComponentPreviews

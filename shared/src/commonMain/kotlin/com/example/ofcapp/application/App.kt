@@ -116,6 +116,7 @@ import ofcapp.composeapp.generated.resources.potd_participants_title
 import ofcapp.composeapp.generated.resources.potd_title
 import ofcapp.composeapp.generated.resources.register_team_back
 import ofcapp.composeapp.generated.resources.register_team_title
+import ofcapp.composeapp.generated.resources.settings_experimental_title
 import ofcapp.composeapp.generated.resources.settings_title
 import ofcapp.composeapp.generated.resources.summary_title
 import org.jetbrains.compose.resources.stringResource
@@ -136,6 +137,7 @@ fun App(openAvailabilitySignal: Int = 0) {
     AppTheme(
         themeColorMode = profileSettingsState.themeColorMode,
         darkTheme = resolvedDarkTheme,
+        liquidGlassEnabled = profileSettingsState.isLiquidGlassEnabled,
     ) {
         SyncSystemBarAppearance(
             darkTheme = resolvedDarkTheme,
@@ -485,6 +487,7 @@ private fun MainTabs(
             TeamCalenderScreenRoute -> "Team-Calender"
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
             ProfileRoute -> stringResource(Res.string.settings_title)
+            ExperimentalSettingsRoute -> stringResource(Res.string.settings_experimental_title)
             FeedbackRoute -> stringResource(Res.string.feedback_prompt_title)
             null -> ""
         }
@@ -584,7 +587,7 @@ private fun MainTabs(
                 val useNavigationRail = maxWidth >= 840.dp && maxHeight >= 600.dp
 
                 CompositionLocalProvider(
-                    LocalFloatingBottomBarInset provides if (useNavigationRail) 0.dp else FloatingBottomBarReservedSpace,
+                    LocalFloatingBottomBarInset provides if (useNavigationRail) 0.dp else floatingBottomBarReservedSpace(),
                 ) {
                     Row(modifier = Modifier.fillMaxSize()) {
                         if (useNavigationRail && currentRoute != FeedbackRoute) {
