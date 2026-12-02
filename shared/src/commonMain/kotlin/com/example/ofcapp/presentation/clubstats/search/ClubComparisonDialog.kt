@@ -4,19 +4,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -35,15 +31,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import com.example.ofcapp.components.AppDialog
+import com.example.ofcapp.components.AppDialogSurface
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.CachedClubResults
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
@@ -82,11 +78,12 @@ internal fun ClubComparisonDialog(
     state: ClubSearchViewState,
     onEvent: (ClubSearchEvent) -> Unit,
 ) {
-    Dialog(
+    val title = stringResource(Res.string.club_compare_title)
+    AppDialog(
         onDismissRequest = { onEvent(ClubSearchEvent.CloseComparison) },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-    ) {
-        ClubComparisonContent(state, onEvent)
+        paneTitle = title,
+    ) { _ ->
+        ClubComparisonDialogContent(state, onEvent)
     }
 }
 
@@ -96,39 +93,28 @@ private fun ClubComparisonContent(
     onEvent: (ClubSearchEvent) -> Unit,
 ) {
     val title = stringResource(Res.string.club_compare_title)
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding(), contentAlignment = Alignment.Center) {
-        val isWideLayout = maxWidth >= 720.dp
-        Surface(
-            modifier = Modifier.fillMaxWidth(if (isWideLayout) 0.65f else 0.94f)
-                .widthIn(max = if (isWideLayout) 1_000.dp else 520.dp)
-                .heightIn(max = maxHeight * 0.88f)
-                .semantics { paneTitle = title },
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-        ) {
-            Column(
-                modifier = Modifier.padding(if (isWideLayout) 24.dp else 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                ComparisonHeader(state.comparisonClubs.takeIf { state.comparisonStarted }.orEmpty()) {
-                    onEvent(ClubSearchEvent.CloseComparison)
-                }
-                if (state.comparisonStarted && state.comparisonClubs.size == 2) {
-                    ComparisonContent(state, onEvent)
-                } else {
-                    ComparisonSelection(state, onEvent)
-                }
-            }
-        }
+    AppDialogSurface(paneTitle = title) { _ ->
+        ClubComparisonDialogContent(state, onEvent)
     }
 }
 
 @Composable
-private fun ComparisonHeader(
-    clubs: List<ClubDefinition>,
-    onDismiss: () -> Unit,
+private fun ColumnScope.ClubComparisonDialogContent(
+    state: ClubSearchViewState,
+    onEvent: (ClubSearchEvent) -> Unit,
 ) {
+    ComparisonHeader(state.comparisonClubs.takeIf { state.comparisonStarted }.orEmpty()) {
+        onEvent(ClubSearchEvent.CloseComparison)
+    }
+    if (state.comparisonStarted && state.comparisonClubs.size == 2) {
+        ComparisonContent(state, onEvent)
+    } else {
+        ComparisonSelection(state, onEvent)
+    }
+}
+
+@Composable
+private fun ComparisonHeader(clubs: List<ClubDefinition>, onDismiss: () -> Unit) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,

@@ -3,16 +3,13 @@ package com.example.ofcapp.presentation.clubstats.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -42,14 +39,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import com.example.ofcapp.components.AppDialog
+import com.example.ofcapp.components.AppDialogSurface
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
 import com.example.ofcapp.domain.model.clubstats.ClubMatchPlayerStats
@@ -93,9 +88,10 @@ internal fun MatchStatsDialog(
     matchType: ProClubMatchType,
     onDismiss: () -> Unit,
 ) {
-    if (match.details == null) return
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        MatchStatsContent(match, club, opponentName, matchType, onDismiss)
+    val details = match.details ?: return
+    val title = stringResource(Res.string.club_match_details)
+    AppDialog(onDismissRequest = onDismiss, paneTitle = title) { isWideLayout ->
+        MatchStatsDialogContent(match, club, opponentName, matchType, onDismiss, isWideLayout, details)
     }
 }
 
@@ -110,63 +106,59 @@ internal fun MatchStatsContent(
 ) {
     val details = match.details ?: return
     val title = stringResource(Res.string.club_match_details)
-    BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        val isWideLayout = maxWidth >= 720.dp
-        Surface(
-            modifier = Modifier.fillMaxWidth(if (isWideLayout) 0.65f else 0.94f)
-                .widthIn(max = if (isWideLayout) 1_000.dp else 520.dp)
-                .heightIn(max = maxHeight * 0.88f)
-                .then(modifier)
-                .semantics { paneTitle = title },
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-        ) {
-            Column(
-                modifier = Modifier.padding(if (isWideLayout) 20.dp else 12.dp),
-                verticalArrangement = Arrangement.spacedBy(if (isWideLayout) 16.dp else 12.dp),
-            ) {
-                MatchHeader(match, club.displayName, opponentName, matchType, onDismiss)
-                Column(
-                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
-                        .padding(horizontal = if (isWideLayout) 0.dp else 4.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(if (isWideLayout) 24.dp else 20.dp),
-                ) {
-                    val ours = details.ourTeam
-                    val theirs = details.opponentTeam
-                    if (ours != null && theirs != null && details.hasComparableTeamStats) {
-                        TeamComparison(ours, theirs)
-                    }
-                    val hasOurPlayers = details.ourPlayers.isNotEmpty()
-                    val hasOpponentPlayers = details.opponentPlayers.isNotEmpty()
-                    if (isWideLayout && hasOurPlayers && hasOpponentPlayers) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                            PlayerSection(
-                                stringResource(Res.string.club_match_our_players, club.displayName),
-                                details.ourPlayers,
-                                modifier = Modifier.weight(1f),
-                            )
-                            PlayerSection(
-                                stringResource(Res.string.club_match_opponent_players, opponentName),
-                                details.opponentPlayers,
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
-                    } else {
-                        if (hasOurPlayers) {
-                            PlayerSection(
-                                stringResource(Res.string.club_match_our_players, club.displayName),
-                                details.ourPlayers,
-                            )
-                        }
-                        if (hasOpponentPlayers) {
-                            PlayerSection(
-                                stringResource(Res.string.club_match_opponent_players, opponentName),
-                                details.opponentPlayers,
-                            )
-                        }
-                    }
-                }
+    AppDialogSurface(modifier = modifier, paneTitle = title) { isWideLayout ->
+        MatchStatsDialogContent(match, club, opponentName, matchType, onDismiss, isWideLayout, details)
+    }
+}
+
+@Composable
+private fun ColumnScope.MatchStatsDialogContent(
+    match: ClubMatchResult,
+    club: ClubDefinition,
+    opponentName: String,
+    matchType: ProClubMatchType,
+    onDismiss: () -> Unit,
+    isWideLayout: Boolean,
+    details: ClubMatchDetails,
+) {
+    MatchHeader(match, club.displayName, opponentName, matchType, onDismiss)
+    Column(
+        modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
+            .padding(horizontal = if (isWideLayout) 0.dp else 4.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(if (isWideLayout) 24.dp else 20.dp),
+    ) {
+        val ours = details.ourTeam
+        val theirs = details.opponentTeam
+        if (ours != null && theirs != null && details.hasComparableTeamStats) {
+            TeamComparison(ours, theirs)
+        }
+        val hasOurPlayers = details.ourPlayers.isNotEmpty()
+        val hasOpponentPlayers = details.opponentPlayers.isNotEmpty()
+        if (isWideLayout && hasOurPlayers && hasOpponentPlayers) {
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                PlayerSection(
+                    stringResource(Res.string.club_match_our_players, club.displayName),
+                    details.ourPlayers,
+                    modifier = Modifier.weight(1f),
+                )
+                PlayerSection(
+                    stringResource(Res.string.club_match_opponent_players, opponentName),
+                    details.opponentPlayers,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else {
+            if (hasOurPlayers) {
+                PlayerSection(
+                    stringResource(Res.string.club_match_our_players, club.displayName),
+                    details.ourPlayers,
+                )
+            }
+            if (hasOpponentPlayers) {
+                PlayerSection(
+                    stringResource(Res.string.club_match_opponent_players, opponentName),
+                    details.opponentPlayers,
+                )
             }
         }
     }

@@ -3,15 +3,12 @@ package com.example.ofcapp.presentation.teamcalendar.components
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -28,11 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.paneTitle
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
+import com.example.ofcapp.components.AppDialog
+import com.example.ofcapp.components.AppDialogSurface
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventParticipantUiModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventType
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
@@ -55,8 +50,9 @@ internal fun TeamCalendarParticipantsDialog(
     onDismiss: () -> Unit,
     today: LocalDate = TeamCalendarPreviewData.today,
 ) {
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-        TeamCalendarParticipantsContent(event = event, onDismiss = onDismiss, today = today)
+    val title = stringResource(Res.string.calendar_participants)
+    AppDialog(onDismissRequest = onDismiss, paneTitle = title) { _ ->
+        ParticipantsDialogContent(event = event, onDismiss = onDismiss, today = today)
     }
 }
 
@@ -69,41 +65,41 @@ internal fun TeamCalendarParticipantsContent(
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val title = stringResource(Res.string.calendar_participants)
-    BoxWithConstraints(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Surface(
-            modifier = Modifier.widthIn(max = minOf(maxWidth * 0.94f, 520.dp)).fillMaxWidth()
-                .heightIn(max = maxHeight * 0.88f).then(modifier)
-                .semantics { paneTitle = title },
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-        ) {
-            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ParticipantsHeader(
-                    type = event.type,
-                    dateLabel = calendarEventDateLabel(event.date, today),
-                    timeLabel = stringResource(Res.string.calendar_time, event.time.toString()),
-                    title = title,
-                    onDismiss = onDismiss,
-                )
-                Column(
-                    modifier = Modifier.weight(1f, fill = false).verticalScroll(scrollState)
-                        .padding(horizontal = 4.dp, vertical = 4.dp),
-                    verticalArrangement = Arrangement.spacedBy(20.dp),
-                ) {
-                    ParticipantsSection(
-                        title = stringResource(Res.string.calendar_accepted_count, event.likes.size),
-                        participants = event.likes,
-                        accepted = true,
-                    )
-                    ParticipantsSection(
-                        title = stringResource(Res.string.calendar_declined_count, event.dislikes.size),
-                        participants = event.dislikes,
-                        accepted = false,
-                    )
-                }
-            }
-        }
+    AppDialogSurface(modifier = modifier, paneTitle = title) { _ ->
+        ParticipantsDialogContent(event = event, onDismiss = onDismiss, today = today, scrollState = scrollState)
+    }
+}
+
+@Composable
+private fun ColumnScope.ParticipantsDialogContent(
+    event: CalendarEventUiModel,
+    onDismiss: () -> Unit,
+    today: LocalDate,
+    scrollState: ScrollState = rememberScrollState(),
+) {
+    val title = stringResource(Res.string.calendar_participants)
+    ParticipantsHeader(
+        type = event.type,
+        dateLabel = calendarEventDateLabel(event.date, today),
+        timeLabel = stringResource(Res.string.calendar_time, event.time.toString()),
+        title = title,
+        onDismiss = onDismiss,
+    )
+    Column(
+        modifier = Modifier.weight(1f, fill = false).verticalScroll(scrollState)
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
+    ) {
+        ParticipantsSection(
+            title = stringResource(Res.string.calendar_accepted_count, event.likes.size),
+            participants = event.likes,
+            accepted = true,
+        )
+        ParticipantsSection(
+            title = stringResource(Res.string.calendar_declined_count, event.dislikes.size),
+            participants = event.dislikes,
+            accepted = false,
+        )
     }
 }
 
