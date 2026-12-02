@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
@@ -34,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.utils.AppColors
-import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
@@ -84,20 +84,23 @@ fun PlayerSummaryBar(
         }
 
     val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
+    val glass = appGlassPalette()
 
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = if (isHighlighted) MaterialTheme.colorScheme.surfaceContainerHigh else cardContainerColor(),
+        color = glass.containerColor,
         border = if (isHighlighted) {
             BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
         } else {
-            BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            BorderStroke(width = 1.dp, color = glass.containerColor)
         },
     ) {
         Column(
-            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier
+                .drawBehind { drawRect(brush = glass.glossBrush) }
+                .padding(DimensionsImplementation.spacing.spacingS),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
