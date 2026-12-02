@@ -36,7 +36,7 @@ internal fun buildAppColorScheme(
     val secondaryFixedDim = lerp(Color.White, lightPalette.accentColor, 0.35f)
     val background =
         if (liquidGlassEnabled) {
-            if (darkTheme) Color(0xFF191B1F) else Color(0xFFEEF0F3)
+            if (darkTheme) Color(0xFF191B1F) else Color(0xFFF4F6F9)
         } else {
             lerp(
                 if (darkTheme) Color(0xFF101114) else Color(0xFFF6F7F9),

@@ -76,7 +76,7 @@ internal fun appGlassPalette(): AppGlassPalette {
                 if (isDarkTheme) {
                     listOf(Color(0xFF202227), Color(0xFF181A1D))
                 } else {
-                    listOf(Color(0xFFF1F2F4), Color(0xFFE8EAED))
+                    listOf(Color(0xFFF8F9FB), Color(0xFFF1F3F6))
                 },
             )
         } else {
