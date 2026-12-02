@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.BottomSheet
+import com.example.ofcapp.components.StatsSectionHeader
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
 import com.example.ofcapp.presentation.previewRatingEntries
@@ -47,6 +49,8 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.player_ratings_ea_section_description
+import ofcapp.composeapp.generated.resources.player_ratings_ea_section_title
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_message
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_title
 import ofcapp.composeapp.generated.resources.player_ratings_last_match
@@ -55,6 +59,8 @@ import ofcapp.composeapp.generated.resources.player_ratings_no_data
 import ofcapp.composeapp.generated.resources.player_ratings_overview
 import ofcapp.composeapp.generated.resources.player_ratings_potd
 import ofcapp.composeapp.generated.resources.player_ratings_potd_subtitle
+import ofcapp.composeapp.generated.resources.player_ratings_team_section_description
+import ofcapp.composeapp.generated.resources.player_ratings_team_section_title
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 
@@ -94,6 +100,12 @@ private fun PlayerRatingsDetailScreenContent(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
+                item {
+                    StatsSectionHeader(
+                        title = stringResource(Res.string.player_ratings_team_section_title),
+                        description = stringResource(Res.string.player_ratings_team_section_description),
+                    )
+                }
                 // 1. STATS DASHBOARD (Zwei Karten nebeneinander)
                 item {
                     Column {
@@ -101,7 +113,7 @@ private fun PlayerRatingsDetailScreenContent(
                             modifier = Modifier.fillMaxWidth(),
                             text = stringResource(Res.string.player_ratings_overview),
                             textAlign = TextAlign.Start,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
@@ -134,7 +146,7 @@ private fun PlayerRatingsDetailScreenContent(
                             modifier = Modifier.fillMaxWidth(),
                             text = stringResource(Res.string.player_ratings_last_match),
                             textAlign = TextAlign.Start,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
@@ -198,6 +210,17 @@ private fun PlayerRatingsDetailScreenContent(
                 item {
                     Column {
                         PollAverageLineChart(entries = allEntries)
+                    }
+                }
+                item {
+                    Column {
+                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingM))
+                        StatsSectionHeader(
+                            title = stringResource(Res.string.player_ratings_ea_section_title),
+                            description = stringResource(Res.string.player_ratings_ea_section_description),
+                        )
                     }
                 }
                 item(key = "recent-match-stats") {

@@ -77,7 +77,8 @@
     <string name="home_join_poll_active">Team bewerten</string>
     <string name="home_join_potd_active">Player of the Day wählen</string>
 
-    <string name="home_last_performance">Deine Formkurve</string>
+    <string name="home_last_performance">Bewertungsverlauf</string>
+    <string name="home_team_ratings_description">Bewertungen aus den Abstimmungen deines Teams.</string>
 
     <!-- Poll -->
     <string name="poll_title">Umfrage</string>
@@ -343,13 +344,17 @@
     <string name="player_detail_interceptions">Abgefangene Bälle</string>
     <string name="recent_match_stats_interceptions_unavailable">Für dieses Chart werden mindestens zwei Spiele mit verfügbaren, gültigen EA-Eventdaten benötigt.</string>
     <string name="player_detail_ea_rating">Rating</string>
+    <string name="player_ratings_team_section_title">Teambewertungen</string>
+    <string name="player_ratings_team_section_description">Bewertungen und Auszeichnungen aus den Abstimmungen deines Teams.</string>
+    <string name="player_ratings_ea_section_title">EA-Spielstatistiken</string>
+    <string name="player_ratings_ea_section_description">Spieldaten und Form aus EA SPORTS FC.</string>
     <string name="player_ratings_overview">Übersicht</string>
     <string name="player_ratings_rating_rounds">Bewertungen</string>
     <string name="player_ratings_potd">Player of the Day</string>
     <string name="player_ratings_potd_subtitle">Gewonnene Titel</string>
-    <string name="player_ratings_last_match">Deine erhaltenen Bewertungen im Detail</string>
+    <string name="player_ratings_last_match">Erhaltene Bewertungen im Detail</string>
     <string name="player_ratings_no_data">Keine Daten</string>
-    <string name="player_ratings_chart_title">Deine Bewertungsverlauf</string>
+    <string name="player_ratings_chart_title">Bewertungsverlauf</string>
     <string name="player_ratings_match_average">DEIN MATCH-SCHNITT</string>
     <string name="player_ratings_individual_votes">Einzelstimmen (Anonym)</string>
     <string name="player_ratings_no_poll_values">Keine Umfragewerte verfügbar.</string>

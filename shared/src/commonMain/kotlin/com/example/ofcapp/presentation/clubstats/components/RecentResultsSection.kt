@@ -89,7 +89,7 @@ fun RecentResultsSection(
     ) {
         Text(
             text = stringResource(Res.string.club_stats_recent_results_title),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FilterButton(

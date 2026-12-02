@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -72,6 +73,7 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackInvitation
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.StatsCard
+import com.example.ofcapp.components.StatsSectionHeader
 import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.home.components.TeamCalendarInvitationBanner
@@ -100,6 +102,7 @@ import ofcapp.composeapp.generated.resources.calendar_upcoming_title
 import ofcapp.composeapp.generated.resources.home_join_poll_active
 import ofcapp.composeapp.generated.resources.home_join_potd_active
 import ofcapp.composeapp.generated.resources.home_last_performance
+import ofcapp.composeapp.generated.resources.home_team_ratings_description
 import ofcapp.composeapp.generated.resources.home_start_poll_host
 import ofcapp.composeapp.generated.resources.home_start_potd_host
 import ofcapp.composeapp.generated.resources.home_voting_actions
@@ -107,6 +110,9 @@ import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
 import ofcapp.composeapp.generated.resources.player_detail_tackle_success_rate
+import ofcapp.composeapp.generated.resources.player_ratings_ea_section_description
+import ofcapp.composeapp.generated.resources.player_ratings_ea_section_title
+import ofcapp.composeapp.generated.resources.player_ratings_team_section_title
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -334,7 +340,7 @@ internal fun HomeScreenContent(
                         item(key = "home-calendar-upcoming-header") {
                             Text(
                                 text = stringResource(Res.string.calendar_upcoming_title),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -353,9 +359,14 @@ internal fun HomeScreenContent(
                     }
                     item(key = "performance") {
                         if (state.chartEntries.isNotEmpty()) {
+                            StatsSectionHeader(
+                                title = stringResource(Res.string.player_ratings_team_section_title),
+                                description = stringResource(Res.string.home_team_ratings_description),
+                            )
+                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                             Text(
                                 text = stringResource(Res.string.home_last_performance),
-                                style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -363,6 +374,19 @@ internal fun HomeScreenContent(
                             PollAverageLineChart(
                                 entries = state.chartEntries,
                                 titleAndSelectorsAreVisible = false,
+                            )
+                        }
+                    }
+                    item(key = "ea-section-header") {
+                        Column {
+                            if (state.chartEntries.isNotEmpty()) {
+                                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingM))
+                            }
+                            StatsSectionHeader(
+                                title = stringResource(Res.string.player_ratings_ea_section_title),
+                                description = stringResource(Res.string.player_ratings_ea_section_description),
                             )
                         }
                     }

@@ -317,7 +317,7 @@ internal fun LineupEditorPanelContent(
                     },
                 ),
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
             )
             IconButton(onClick = { onEvent(LineupEvent.CloseEditorPanel) }) {
                 Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.lineup_cancel))

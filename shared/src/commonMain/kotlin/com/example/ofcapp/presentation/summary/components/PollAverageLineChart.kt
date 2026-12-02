@@ -51,7 +51,7 @@ import ofcapp.composeapp.generated.resources.player_ratings_no_poll_values
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
-private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20, 30, 50, 100)
+private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20, 30, 50)
 
 @Composable
 fun PollAverageLineChart(
@@ -94,6 +94,7 @@ fun PollAverageLineChart(
                 selectedLimit = selectedPointLimit,
             )
         }
+    val displayPointMarkers = shouldShowChartPointMarkers(points.size, showPointMarkers)
     val revealProgress = remember(points, axisMinimum, axisMaximum) { Animatable(0f) }
     LaunchedEffect(revealProgress) {
         revealProgress.animateTo(
@@ -135,7 +136,7 @@ fun PollAverageLineChart(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.player_ratings_chart_title),
                 textAlign = TextAlign.Start,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
@@ -282,16 +283,6 @@ fun PollAverageLineChart(
                                             }
                                         }
 
-                                        if (pointOffsets.size == 1 && !showPointMarkers) {
-                                            val point = pointOffsets.first()
-                                            val pointRadius = 4.dp.toPx()
-                                            drawCircle(
-                                                color = AppColors.PrimaryColor,
-                                                radius = pointRadius,
-                                                center = point,
-                                            )
-                                        }
-
                                         segmentCurves.forEachIndexed { index, segment ->
                                             segment.zipWithNext().forEach { [start, end] ->
                                                 drawLine(
@@ -303,7 +294,7 @@ fun PollAverageLineChart(
                                                 )
                                             }
                                         }
-                                        if (showPointMarkers) {
+                                        if (displayPointMarkers) {
                                             pointOffsets.forEach { point ->
                                                 drawCircle(
                                                     color = chartPlotBackgroundColor,
@@ -497,10 +488,12 @@ private fun evenlyDistributedIndices(
         }.distinct()
 }
 
-private fun applyChartPointLimit(
-    points: List<PollAveragePointUi>,
+internal fun shouldShowChartPointMarkers(pointCount: Int, alwaysShow: Boolean): Boolean = alwaysShow || pointCount <= 20
+
+internal fun <T> applyChartPointLimit(
+    points: List<T>,
     selectedLimit: Int?,
-): List<PollAveragePointUi> {
+): List<T> {
     val effectiveLimit =
         selectedLimit
             ?.coerceAtLeast(1)

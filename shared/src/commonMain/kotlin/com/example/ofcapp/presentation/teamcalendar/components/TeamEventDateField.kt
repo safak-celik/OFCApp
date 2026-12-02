@@ -88,7 +88,8 @@ internal fun TeamEventDateField(
                 Text(
                     stringResource(Res.string.calendar_choose_date),
                     modifier = Modifier.padding(bottom = 12.dp),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 TeamEventDatePicker(
                     today = today,

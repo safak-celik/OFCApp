@@ -67,7 +67,8 @@
     <string name="home_join_poll_active">Takımı değerlendir</string>
     <string name="home_join_potd_active">Günün Oyuncusunu seç</string>
 
-    <string name="home_last_performance">Şu anki performansın</string>
+    <string name="home_last_performance">Değerlendirme geçmişi</string>
+    <string name="home_team_ratings_description">Takımının oylamalarından gelen değerlendirmeler.</string>
 
     <!-- Poll -->
     <string name="poll_title">Anket</string>
@@ -333,13 +334,17 @@
     <string name="player_detail_interceptions">Pas arası</string>
     <string name="recent_match_stats_interceptions_unavailable">Bu grafik için kullanılabilir ve geçerli EA olay verileri olan en az iki maç gerekir.</string>
     <string name="player_detail_ea_rating">EA puanı</string>
+    <string name="player_ratings_team_section_title">Takım değerlendirmeleri</string>
+    <string name="player_ratings_team_section_description">Takımının oylamalarından gelen değerlendirmeler ve ödüller.</string>
+    <string name="player_ratings_ea_section_title">EA maç istatistikleri</string>
+    <string name="player_ratings_ea_section_description">EA SPORTS FC maç verileri ve form durumu.</string>
     <string name="player_ratings_overview">Genel Bakış</string>
     <string name="player_ratings_rating_rounds">Değerlendirmeler</string>
     <string name="player_ratings_potd">Günün Oyuncusu</string>
     <string name="player_ratings_potd_subtitle">Kazanılan unvanlar</string>
-    <string name="player_ratings_last_match">Aldığın puanlar detaylı</string>
+    <string name="player_ratings_last_match">Alınan değerlendirmelerin detayları</string>
     <string name="player_ratings_no_data">Veri yok</string>
-    <string name="player_ratings_chart_title">Ankete göre değerlendirme geçmişin</string>
+    <string name="player_ratings_chart_title">Değerlendirme geçmişi</string>
     <string name="player_ratings_match_average">MAÇ ORTALAMANIZ</string>
     <string name="player_ratings_individual_votes">Bireysel oylar (anonim)</string>
     <string name="player_ratings_no_poll_values">Anket değeri mevcut değil.</string>

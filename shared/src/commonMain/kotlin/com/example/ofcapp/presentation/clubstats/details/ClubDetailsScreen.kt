@@ -138,7 +138,7 @@ internal fun ClubDetailsScreenContent(
                     state.publicLineup?.let { lineup ->
                         Text(
                             text = stringResource(Res.string.lineup_builder_title),
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         LineupScreen(

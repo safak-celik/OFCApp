@@ -400,7 +400,7 @@ private fun ClubLineupHeader(
             modifier = Modifier.weight(1f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (state.isHost) {
@@ -751,7 +751,7 @@ private fun TopPerformerSection(
     ) {
         Text(
             text = stringResource(Res.string.club_stats_top_performers),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FilterButton(

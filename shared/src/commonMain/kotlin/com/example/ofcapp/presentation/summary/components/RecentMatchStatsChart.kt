@@ -45,7 +45,7 @@ fun RecentMatchStatsChart(
     ) {
         Text(
             text = stringResource(Res.string.recent_match_stats_chart_title),
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FilterButton(
