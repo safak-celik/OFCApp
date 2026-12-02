@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.lerp
+import com.example.ofcapp.components.appGlassPalette
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 
@@ -17,6 +18,7 @@ fun PrimaryButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    val glass = appGlassPalette()
     val buttonColors =
         ButtonColors(
             contentColor = MaterialTheme.colorScheme.onPrimary,
@@ -24,6 +26,9 @@ fun PrimaryButton(
             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             disabledBackgroundColor = MaterialTheme.colorScheme.surfaceVariant,
             pressedBackgroundColor = lerp(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, 0.08f),
+            borderColor = if (glass.isEnabled) MaterialTheme.colorScheme.primary else null,
+            disabledBorderColor = if (glass.isEnabled) MaterialTheme.colorScheme.surfaceVariant else null,
+            glossBrush = glass.glossBrush.takeIf { glass.isEnabled },
         )
 
     Box(

@@ -17,7 +17,6 @@ import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.FilterButton
@@ -113,9 +113,11 @@ internal fun PotdParticipantSelectionScreenContent(
 
             if (!state.isHostStatusResolved || !state.isCurrentUserHost || state.isVotingActive) {
                 item {
-                    Surface(
+                    AppGlassSurface(
                         shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        legacyContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        legacyBorder = null,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     ) {
                         if (!state.isHostStatusResolved) {
                             Row(

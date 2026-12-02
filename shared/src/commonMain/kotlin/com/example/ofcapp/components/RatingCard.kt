@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,7 @@ fun RatingCard(
     rating: Int,
     onRatingChange: (Int) -> Unit,
 ) {
+    val glass = appGlassPalette()
     AppCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -69,8 +71,15 @@ fun RatingCard(
                     modifier = Modifier
                         .clip(MaterialTheme.shapes.small)
                         .background(
-                            if (rating in 1..10) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            when {
+                                rating in 1..10 -> MaterialTheme.colorScheme.primaryContainer
+                                glass.isEnabled -> glass.containerColor.copy(alpha = 0.48f)
+                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                            },
                         )
+                        .drawBehind {
+                            if (glass.isEnabled && rating !in 1..10) drawRect(glass.glossBrush)
+                        }
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                     color = if (rating in 1..10) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelLarge,
@@ -90,6 +99,7 @@ fun NumberRatingBar(
     selectedRating: Int,
     onRatingSelected: (Int) -> Unit,
 ) {
+    val glass = appGlassPalette()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val availableColumns = ((maxWidth - 8.dp + 2.dp) / 50.dp).toInt().coerceIn(1, 10)
         val columns = if (availableColumns in 5..9) 5 else availableColumns
@@ -97,7 +107,13 @@ fun NumberRatingBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                .then(
+                    if (glass.isEnabled) {
+                        Modifier
+                    } else {
+                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                    },
+                )
                 .selectableGroup()
                 .padding(4.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -110,7 +126,9 @@ fun NumberRatingBar(
                     numbers.forEach { number ->
                         val isSelected = number == selectedRating
                         val background by animateColorAsState(
-                            if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            if (isSelected) MaterialTheme.colorScheme.primary
+                            else if (glass.isEnabled) glass.containerColor.copy(alpha = 0.48f)
+                            else MaterialTheme.colorScheme.surfaceContainerHigh,
                             label = "RatingBackground",
                         )
                         Box(
@@ -120,9 +138,14 @@ fun NumberRatingBar(
                                 .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(background)
+                                .drawBehind {
+                                    if (glass.isEnabled) drawRect(glass.glossBrush)
+                                }
                                 .border(
                                     1.dp,
-                                    if (isSelected) {
+                                    if (glass.isEnabled) {
+                                        background
+                                    } else if (isSelected) {
                                         MaterialTheme.colorScheme.onPrimary.copy(
                                             alpha = 0.3f,
                                         )

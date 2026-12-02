@@ -20,6 +20,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.utils.cardContainerColor
@@ -34,12 +36,19 @@ fun PlayerSelectionCard(
     singleSelection: Boolean = false,
     enabled: Boolean = true,
 ) {
+    val glass = appGlassPalette()
     val background by animateColorAsState(
-        if (isSelected) MaterialTheme.colorScheme.surfaceContainerHighest else cardContainerColor(),
+        when {
+            isSelected && glass.isEnabled ->
+                lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.14f)
+            isSelected -> MaterialTheme.colorScheme.surfaceContainerHighest
+            glass.isEnabled -> glass.containerColor
+            else -> cardContainerColor()
+        },
         label = "PlayerSelectionBackground",
     )
     val border by animateColorAsState(
-        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        if (glass.isEnabled) background else if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
         label = "PlayerSelectionBorder",
     )
     Surface(
@@ -47,9 +56,13 @@ fun PlayerSelectionCard(
         shape = MaterialTheme.shapes.medium,
         color = background,
         border = BorderStroke(1.dp, border),
+        shadowElevation = if (glass.isEnabled) 2.dp else 0.dp,
     ) {
         Row(
             modifier = Modifier
+                .drawBehind {
+                    if (glass.isEnabled) drawRect(glass.glossBrush)
+                }
                 .then(
                     if (singleSelection) {
                         Modifier.selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
