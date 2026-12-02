@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -71,6 +73,7 @@ import com.example.ofcapp.analytics.TrackInvitationVisibility
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackInvitation
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.appGlassPalette
 import com.example.ofcapp.components.buttons.AppFloatingActionButton
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.StatsSectionHeader
@@ -539,18 +542,24 @@ private fun HomeVotingActionChip(
     text: String,
     onClick: () -> Unit,
 ) {
+    val glass = appGlassPalette()
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = if (glass.isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSecondaryContainer,
+        border = if (glass.isEnabled) BorderStroke(1.dp, glass.containerColor) else null,
         shadowElevation = 4.dp,
     ) {
         Row(
-            modifier = Modifier.padding(
-                horizontal = DimensionsImplementation.spacing.spacingM,
-                vertical = DimensionsImplementation.spacing.spacingS,
-            ),
+            modifier = Modifier
+                .drawBehind {
+                    if (glass.isEnabled) drawRect(glass.glossBrush)
+                }
+                .padding(
+                    horizontal = DimensionsImplementation.spacing.spacingM,
+                    vertical = DimensionsImplementation.spacing.spacingS,
+                ),
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
         ) {
