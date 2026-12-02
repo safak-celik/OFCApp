@@ -16,7 +16,9 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FeedbackAnalyticsTest {
@@ -43,17 +45,21 @@ class FeedbackAnalyticsTest {
             ).also { store.put("feedback", it) }
             viewModel.onEvent(FeedbackScreenEvent.SubmitFeedback)
             advanceUntilIdle()
+            assertFalse(viewModel.state.submissionSucceeded)
             assertEquals(listOf(FeatureAnalyticsEvent.FEEDBACK_FAILED.value), recorder.events.map { it.first })
             result = Result.success(Unit)
             viewModel.onEvent(FeedbackScreenEvent.SubmitFeedback)
             advanceUntilIdle()
+            assertTrue(viewModel.state.submissionSucceeded)
             assertEquals(
                 listOf(FeatureAnalyticsEvent.FEEDBACK_FAILED.value, FeatureAnalyticsEvent.FEEDBACK_SUCCEEDED.value),
                 recorder.events.map { it.first },
             )
             assertNull(recorder.events.last().second)
             viewModel.onEvent(FeedbackScreenEvent.ConsumeErrorMessage)
-            FeedbackScreenViewModel(settings, useCase).also { store.put("restored", it) }
+            val restored = FeedbackScreenViewModel(settings, useCase).also { store.put("restored", it) }
+            assertTrue(restored.state.hasSubmitted)
+            assertFalse(restored.state.submissionSucceeded)
             advanceUntilIdle()
             assertEquals(2, recorder.events.size)
         } finally {

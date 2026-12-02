@@ -22,7 +22,7 @@ fun AppCard(
 ) {
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.large,
+        shape = MaterialTheme.shapes.medium,
         color = cardContainerColor(),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         content = content,
@@ -30,9 +30,9 @@ fun AppCard(
 }
 
 @Composable
-fun Modifier.appCardSurface(): Modifier = clip(MaterialTheme.shapes.large)
+fun Modifier.appCardSurface(): Modifier = clip(MaterialTheme.shapes.medium)
     .background(cardContainerColor())
-    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.medium)
 
 @ComponentPreviews
 @Composable

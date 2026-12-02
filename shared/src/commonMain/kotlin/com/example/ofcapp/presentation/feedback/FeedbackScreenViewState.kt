@@ -11,6 +11,7 @@ data class FeedbackScreenViewState(
     val isSubmitting: Boolean,
     val hasSubmitted: Boolean,
     val errorMessage: String?,
+    val submissionSucceeded: Boolean = false,
 ) : BaseViewState {
     val wishesLength: Int get() = wishes.length
 

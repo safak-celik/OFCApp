@@ -93,6 +93,7 @@ class FeedbackScreenViewModel(
                             isSubmitting = false,
                             hasSubmitted = true,
                             shouldShowPrompt = false,
+                            submissionSucceeded = true,
                         )
                     }
                 }

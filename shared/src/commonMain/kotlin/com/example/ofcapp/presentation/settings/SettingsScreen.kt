@@ -64,6 +64,8 @@ import ofcapp.composeapp.generated.resources.privacy_policy_title
 import ofcapp.composeapp.generated.resources.settings_analytics_description
 import ofcapp.composeapp.generated.resources.settings_analytics_title
 import ofcapp.composeapp.generated.resources.settings_app_version
+import ofcapp.composeapp.generated.resources.settings_feedback_description
+import ofcapp.composeapp.generated.resources.settings_feedback_title
 import ofcapp.composeapp.generated.resources.settings_host_password_overview_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_title
@@ -99,6 +101,7 @@ fun SettingsScreen(
     onThemeModeChanged: (ProfileThemeMode) -> Unit,
     onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
     onNavigateToHostPasswordOverview: () -> Unit = {},
+    onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
 ) {
     TrackScreenView(AnalyticsScreen.SETTINGS)
@@ -136,6 +139,7 @@ fun SettingsScreen(
             AnalyticsManager.logEvent(SettingsAnalyticsEvent.HOST_PASSWORD_OVERVIEW_OPENED)
             onNavigateToHostPasswordOverview()
         },
+        onNavigateToFeedback = onNavigateToFeedback,
         onLogout = {
             AnalyticsManager.logEvent(SettingsAnalyticsEvent.LOGOUT_CLICKED)
             onLogout()
@@ -153,6 +157,7 @@ private fun SettingsScreenContent(
     onThemeModeChanged: (ProfileThemeMode) -> Unit,
     onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
     onNavigateToHostPasswordOverview: () -> Unit,
+    onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
     appVersionName: String,
     onConsentSheetOpened: () -> Unit = {},
@@ -184,11 +189,11 @@ private fun SettingsScreenContent(
         item {
             Row(
                 modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .appCardSurface()
-                    .clickable { uriHandler.openUri(PRIVACY_POLICY_URL) }
-                    .padding(20.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .appCardSurface()
+                        .clickable { uriHandler.openUri(PRIVACY_POLICY_URL) }
+                        .padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
@@ -199,11 +204,12 @@ private fun SettingsScreenContent(
                         color = MaterialTheme.colorScheme.onSurface,
                         fontWeight = FontWeight.Medium,
                     )
-                    Spacer(modifier = Modifier.height(2.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = stringResource(Res.string.privacy_policy_description),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
                     )
                 }
                 Icon(
@@ -230,9 +236,8 @@ private fun SettingsScreenContent(
                 onModeChanged = onThemeColorModeChanged,
             )
         }
-
-        item {
-            if (isCurrentUserHost) {
+        if (isCurrentUserHost) {
+            item {
                 ProfileHostPasswordOverviewItem(
                     title = stringResource(Res.string.login_host_password_overview),
                     description = stringResource(Res.string.settings_host_password_overview_description),
@@ -240,6 +245,15 @@ private fun SettingsScreenContent(
                 )
             }
         }
+
+        item {
+            AppFeedBack(
+                title = stringResource(Res.string.settings_feedback_title),
+                description = stringResource(Res.string.settings_feedback_description),
+                onClick = onNavigateToFeedback,
+            )
+        }
+
         item {
             Text(
                 style = AppTextStyles.bodySmall(),
@@ -283,11 +297,11 @@ private fun ProfileThemeModeItem(
 
     Row(
         modifier =
-        Modifier
-            .fillMaxWidth()
-            .appCardSurface()
-            .clickable { showThemeDialog = true }
-            .padding(20.dp),
+            Modifier
+                .fillMaxWidth()
+                .appCardSurface()
+                .clickable { showThemeDialog = true }
+                .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -298,11 +312,12 @@ private fun ProfileThemeModeItem(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium,
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(Res.string.settings_theme_card_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
             )
         }
         Icon(
@@ -327,13 +342,13 @@ private fun ProfileThemeModeItem(
                     ProfileThemeMode.entries.forEach { mode ->
                         Row(
                             modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable {
-                                    showThemeDialog = false
-                                    onModeChanged(mode)
-                                }.padding(horizontal = 12.dp, vertical = 10.dp),
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        showThemeDialog = false
+                                        onModeChanged(mode)
+                                    }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -343,13 +358,13 @@ private fun ProfileThemeModeItem(
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (mode == selectedMode) FontWeight.SemiBold else FontWeight.Normal,
                                     color =
-                                    if (mode ==
-                                        selectedMode
-                                    ) {
-                                        AppColors.PrimaryColor
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
+                                        if (mode ==
+                                            selectedMode
+                                        ) {
+                                            AppColors.PrimaryColor
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -393,11 +408,11 @@ private fun ProfileThemeColorModeItem(
 
     Row(
         modifier =
-        Modifier
-            .fillMaxWidth()
-            .appCardSurface()
-            .clickable { showThemeDialog = true }
-            .padding(20.dp),
+            Modifier
+                .fillMaxWidth()
+                .appCardSurface()
+                .clickable { showThemeDialog = true }
+                .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -408,10 +423,11 @@ private fun ProfileThemeColorModeItem(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium,
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(Res.string.settings_theme_color_card_description),
                 style = MaterialTheme.typography.bodyMedium,
+                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -446,13 +462,13 @@ private fun ProfileThemeColorModeItem(
                     ProfileThemeColorMode.entries.forEach { mode ->
                         Row(
                             modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable {
-                                    showThemeDialog = false
-                                    onModeChanged(mode)
-                                }.padding(horizontal = 12.dp, vertical = 10.dp),
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        showThemeDialog = false
+                                        onModeChanged(mode)
+                                    }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -472,10 +488,10 @@ private fun ProfileThemeColorModeItem(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 ThemePalettePreviewRow(
                                     palette =
-                                    AppColors.previewPalette(
-                                        colorMode = mode,
-                                        darkTheme = useDarkPalette,
-                                    ),
+                                        AppColors.previewPalette(
+                                            colorMode = mode,
+                                            darkTheme = useDarkPalette,
+                                        ),
                                 )
                             }
                             if (mode == selectedMode) {
@@ -512,10 +528,10 @@ private fun ThemePalettePreviewRow(palette: AppColors.ThemePalettePreview) {
 private fun ThemePalettePreviewDot(color: Color) {
     Box(
         modifier =
-        Modifier
-            .size(16.dp)
-            .clip(CircleShape)
-            .background(color),
+            Modifier
+                .size(16.dp)
+                .clip(CircleShape)
+                .background(color),
     )
 }
 
@@ -565,9 +581,11 @@ private fun ProfileToggleItem(
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
+                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -586,11 +604,11 @@ private fun ProfileHostPasswordOverviewItem(
 ) {
     Row(
         modifier =
-        Modifier
-            .fillMaxWidth()
-            .appCardSurface()
-            .clickable { onClick() }
-            .padding(20.dp),
+            Modifier
+                .fillMaxWidth()
+                .appCardSurface()
+                .clickable { onClick() }
+                .padding(20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -601,11 +619,52 @@ private fun ProfileHostPasswordOverviewItem(
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Medium,
             )
-            Spacer(modifier = Modifier.height(2.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+            )
+        }
+        Icon(
+            imageVector = Icons.Default.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+
+@Composable
+private fun AppFeedBack(
+    title: String,
+    description: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .appCardSurface()
+                .clickable { onClick() }
+                .padding(20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Medium,
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
             )
         }
         Icon(
@@ -629,6 +688,7 @@ private fun SettingsScreenHostPreview() {
             onThemeModeChanged = {},
             onThemeColorModeChanged = {},
             onNavigateToHostPasswordOverview = {},
+            onNavigateToFeedback = {},
             onLogout = {},
             appVersionName = "1.0.0",
         )
@@ -648,6 +708,7 @@ private fun SettingsScreenPlayerPreview() {
             onThemeModeChanged = {},
             onThemeColorModeChanged = {},
             onNavigateToHostPasswordOverview = {},
+            onNavigateToFeedback = {},
             onLogout = {},
             appVersionName = "1.0.0",
         )

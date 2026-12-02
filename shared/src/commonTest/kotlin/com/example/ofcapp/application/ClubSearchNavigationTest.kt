@@ -13,7 +13,7 @@ class ClubSearchNavigationTest {
     fun searchAndDetailsRoutesRoundTripUsingTheAppNavigationSerializerModule() {
         val serializer = PolymorphicSerializer(NavKey::class)
         val json = Json { serializersModule = appNav3SerializersModule }
-        val routes = listOf(ClubSearchRoute, ClubDetailsRoute("900", "common-gen4", "External FC"))
+        val routes = listOf(ClubSearchRoute, ClubDetailsRoute("900", "common-gen4", "External FC"), FeedbackRoute)
         routes.forEach { route ->
             val encoded = json.encodeToString(serializer, route)
             assertEquals(route, json.decodeFromString(serializer, encoded))

@@ -358,6 +358,8 @@
     <string name="settings_title">Settings</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Enable or disable anonymous usage analytics.</string>
+    <string name="settings_feedback_title">App Feedback</string>
+    <string name="settings_feedback_description">Share your thoughts and help us improve the app.</string>
     <string name="privacy_policy_title">Privacy policy</string>
     <string name="privacy_policy_description">Information about how your data is processed.</string>
     <string name="privacy_policy_link">Read the full privacy policy</string>

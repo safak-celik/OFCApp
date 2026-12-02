@@ -3,6 +3,7 @@ package com.example.ofcapp.application
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
@@ -63,7 +64,8 @@ import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.notifications.FavoriteMatchNotificationNavigation
 import com.example.ofcapp.notifications.SyncFavoriteMatchSubscriptions
-import com.example.ofcapp.presentation.feedback.FeedbackScreen
+import com.example.ofcapp.presentation.feedback.AnimatedFeedbackScreen
+import com.example.ofcapp.presentation.feedback.FeedbackScreenEvent
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.components.calendarInvitationCount
 import com.example.ofcapp.presentation.home.components.pendingCalendarEventIds
@@ -106,6 +108,7 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.club_search_title
+import ofcapp.composeapp.generated.resources.feedback_prompt_title
 import ofcapp.composeapp.generated.resources.login_host_password_gate_title
 import ofcapp.composeapp.generated.resources.login_title
 import ofcapp.composeapp.generated.resources.poll_participant_selection_title
@@ -484,6 +487,7 @@ private fun MainTabs(
             TeamCalenderScreenRoute -> "Team-Calender"
             HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
             ProfileRoute -> stringResource(Res.string.settings_title)
+            FeedbackRoute -> stringResource(Res.string.feedback_prompt_title)
             null -> ""
         }
 
@@ -539,9 +543,14 @@ private fun MainTabs(
     val appBackgroundColor = MaterialTheme.colorScheme.background
     val bottomBarBackdrop = rememberLayerBackdrop()
 
-    if (feedbackState.shouldShowPrompt) {
-        FeedbackScreen(
+    val feedbackPromptVisibility = remember { MutableTransitionState(false) }
+    feedbackPromptVisibility.targetState = feedbackState.shouldShowPrompt
+
+    if (feedbackPromptVisibility.currentState || feedbackPromptVisibility.targetState || !feedbackPromptVisibility.isIdle) {
+        AnimatedFeedbackScreen(
+            visibleState = feedbackPromptVisibility,
             viewModel = feedbackScreenViewModel,
+            onDismiss = { feedbackScreenViewModel.onEvent(FeedbackScreenEvent.DismissPrompt) },
         )
         return
     }
@@ -551,7 +560,7 @@ private fun MainTabs(
             containerColor = appBackgroundColor,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                AppTopBar(
+                if (currentRoute != FeedbackRoute) AppTopBar(
                     currentRoute = currentRoute,
                     title = title,
                     showBackButton = showBackButton,
@@ -581,7 +590,7 @@ private fun MainTabs(
                     LocalFloatingBottomBarInset provides if (useNavigationRail) 0.dp else FloatingBottomBarReservedSpace,
                 ) {
                     Row(modifier = Modifier.fillMaxSize()) {
-                        if (useNavigationRail) {
+                        if (useNavigationRail && currentRoute != FeedbackRoute) {
                             AppNavigationRail(
                                 selectedTabIndex = selectedTabIndex,
                                 hasPendingEventVote = hasPendingAvailabilityVote,
@@ -640,7 +649,7 @@ private fun MainTabs(
                                 }
                             }
 
-                            if (!useNavigationRail) {
+                            if (!useNavigationRail && currentRoute != FeedbackRoute) {
                                 AppBottomBar(
                                     selectedTabIndex = selectedTabIndex,
                                     hasPendingEventVote = hasPendingAvailabilityVote,
@@ -654,7 +663,7 @@ private fun MainTabs(
                 }
             }
         }
-        VotingInvitationOverlay(
+        if (currentRoute != FeedbackRoute) VotingInvitationOverlay(
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding(),
             pollViewModel = pollViewModel,
             potdViewModel = potdViewModel,

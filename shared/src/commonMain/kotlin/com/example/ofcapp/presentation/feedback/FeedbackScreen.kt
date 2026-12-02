@@ -1,6 +1,14 @@
 package com.example.ofcapp.presentation.feedback
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,23 +17,30 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -43,6 +58,7 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.button_close
 import ofcapp.composeapp.generated.resources.feedback_design_question
 import ofcapp.composeapp.generated.resources.feedback_functionality_question
 import ofcapp.composeapp.generated.resources.feedback_overall_question
@@ -55,11 +71,37 @@ import ofcapp.composeapp.generated.resources.feedback_text_label
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
+fun AnimatedFeedbackScreen(
+    visibleState: MutableTransitionState<Boolean>,
+    viewModel: FeedbackScreenViewModel,
+    onDismiss: () -> Unit,
+    onSubmitted: () -> Unit = {},
+) {
+    AnimatedVisibility(
+        visibleState = visibleState,
+        enter = slideInVertically(tween(300, easing = FastOutSlowInEasing)) { it },
+        exit = slideOutVertically(tween(300, easing = FastOutSlowInEasing)) { it },
+    ) {
+        FeedbackScreen(
+            viewModel = viewModel,
+            onDismiss = onDismiss,
+            onSubmitted = onSubmitted,
+        )
+    }
+}
+
+@Composable
 fun FeedbackScreen(
     viewModel: FeedbackScreenViewModel,
+    onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    onSubmitted: () -> Unit = {},
 ) {
     TrackScreenView(AnalyticsScreen.FEEDBACK)
+
+    LaunchedEffect(viewModel.state.submissionSucceeded) {
+        if (viewModel.state.submissionSucceeded) onSubmitted()
+    }
 
     FeedbackScreenContent(
         viewModel.state,
@@ -67,6 +109,7 @@ fun FeedbackScreen(
             if (it == FeedbackScreenEvent.SubmitFeedback) AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_SUBMIT_CLICKED)
             viewModel.onEvent(it)
         },
+        onDismiss = onDismiss,
         modifier = modifier,
     )
 }
@@ -75,21 +118,31 @@ fun FeedbackScreen(
 private fun FeedbackScreenContent(
     state: FeedbackScreenViewState,
     onEvent: (FeedbackScreenEvent) -> Unit,
+    onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (!state.shouldShowPrompt) return
-
     val spacing = DimensionsImplementation.spacing
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Row(
+                modifier = Modifier.fillMaxWidth().statusBarsPadding(),
+                horizontalArrangement = Arrangement.End,
+            ) {
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.button_close))
+                }
+            }
+        },
     ) { paddingValues ->
         Column(
             modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .imePadding(),
+                Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = spacing.spacingS)
+                    .imePadding(),
         ) {
             FeedbackDialogContent(
                 state = state,
@@ -128,10 +181,10 @@ private fun FeedbackDialogContent(
     val spacing = DimensionsImplementation.spacing
     Column(
         modifier =
-        modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = spacing.spacingXXS),
+            modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(vertical = spacing.spacingXXS),
         verticalArrangement = Arrangement.spacedBy(spacing.spacingS),
     ) {
         AppStateHeader(
@@ -142,15 +195,14 @@ private fun FeedbackDialogContent(
         )
 
         FeedbackRatingQuestion(
-            title = stringResource(Res.string.feedback_design_question),
-            selectedRating = state.designRating,
-            onRatingSelected = { onEvent(FeedbackScreenEvent.OnDesignRatingChanged(it)) },
-        )
-
-        FeedbackRatingQuestion(
             title = stringResource(Res.string.feedback_functionality_question),
             selectedRating = state.functionalityRating,
             onRatingSelected = { onEvent(FeedbackScreenEvent.OnFunctionalityRatingChanged(it)) },
+        )
+        FeedbackRatingQuestion(
+            title = stringResource(Res.string.feedback_design_question),
+            selectedRating = state.designRating,
+            onRatingSelected = { onEvent(FeedbackScreenEvent.OnDesignRatingChanged(it)) },
         )
 
         FeedbackRatingQuestion(
@@ -215,16 +267,24 @@ private fun FeedbackRatingQuestion(
             ) {
                 for (rating in 1..5) {
                     val selected = rating <= selectedRating
+                    val interactionSource = remember { MutableInteractionSource() }
+                    val isPressed by interactionSource.collectIsPressedAsState()
                     val ratingDescription = "$title: ${stringResource(Res.string.feedback_rating_value, rating)}"
                     Icon(
                         imageVector = if (selected) Icons.Filled.Star else Icons.Outlined.StarOutline,
                         contentDescription = null,
-                        tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = when {
+                            isPressed -> lerp(MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary, 0.3f)
+                            selected -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        },
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
                             .selectable(
                                 selected = rating == selectedRating,
+                                interactionSource = interactionSource,
+                                indication = null,
                                 role = Role.RadioButton,
                                 onClick = { onRatingSelected(rating) },
                             )
@@ -249,7 +309,7 @@ private fun FeedbackScreenPreview() {
             wishes = "Ein Dark-Mode-Toggle und schnellere Ladezeiten waeren super.",
         )
 
-    AppPreview { FeedbackScreenContent(previewState, {}) }
+    AppPreview { FeedbackScreenContent(previewState, {}, {}) }
 }
 
 @ComponentPreviews
@@ -271,6 +331,7 @@ private fun FeedbackSubmittingScreenPreview() {
                 isSubmitting = true,
             ),
             {},
+            {},
         )
     }
 }
@@ -287,6 +348,7 @@ private fun FeedbackErrorScreenPreview() {
                 overallRating = 4,
                 errorMessage = "Keine Verbindung. Bitte versuche es erneut.",
             ),
+            {},
             {},
         )
     }

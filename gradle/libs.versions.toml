@@ -1,8 +1,8 @@
 [versions]
 # Build tools
-agp = "9.5.2"
-composeMultiplatform = "1.13.0-rc01"
-kotlin = "2.4.21"
+agp = "9.5.3"
+composeMultiplatform = "1.13.0"
+kotlin = "2.5.0"
 ktlint = "14.2.0"
 
 # Android SDK
@@ -20,7 +20,7 @@ androidx-lifecycle = "2.11.0"
 
 # Compose
 compose-navigation3 = "1.2.0"
-material3 = "1.10.0-alpha05"
+material3 = "1.13.0"
 materialIconsExtended = "1.7.3"
 backdrop = "0.0.1-alpha02"
 
@@ -37,7 +37,7 @@ multiplatform-settings = "1.3.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-datetime = "0.8.0"
 kotlinx-serialization = "1.13.0"
-ktor = "3.6.1"
+ktor = "3.6.2"
 
 # Firebase
 firebase-bom = "35.2.0"

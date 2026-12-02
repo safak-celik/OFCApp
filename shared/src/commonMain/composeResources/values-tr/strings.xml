@@ -359,6 +359,8 @@
     <string name="settings_title">Ayarlar</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Anonim kullanım analizini aç veya kapat.</string>
+    <string name="settings_feedback_title">Uygulama Geri Bildirimi</string>
+    <string name="settings_feedback_description">Düşüncelerini bizimle paylaş ve uygulamayı geliştirmemize yardımcı ol.</string>
     <string name="privacy_policy_title">Gizlilik politikası</string>
     <string name="privacy_policy_description">Verilerinin nasıl işlendiği hakkında bilgi.</string>
     <string name="privacy_policy_link">Gizlilik politikasının tamamını oku</string>

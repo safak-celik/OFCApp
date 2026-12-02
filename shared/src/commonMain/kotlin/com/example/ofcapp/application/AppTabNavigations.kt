@@ -1,12 +1,16 @@
 package com.example.ofcapp.application
 
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntryDecorator
@@ -26,6 +30,8 @@ import com.example.ofcapp.presentation.clubstats.details.ClubDetailsViewModel
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchEvent
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchScreen
 import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewModel
+import com.example.ofcapp.presentation.feedback.AnimatedFeedbackScreen
+import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeScreen
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.lineup.LineupViewModel
@@ -84,6 +90,7 @@ fun HomeTabNavigation(
     val loginState = loginViewModel.state
     val profileSettingsState = settingsScreenViewModel.state
     val privacyConsentState = privacyConsentViewModel.state
+    var feedbackClosing by remember { mutableStateOf(false) }
 
     val decorators =
         listOf<NavEntryDecorator<NavKey>>(
@@ -220,7 +227,25 @@ fun HomeTabNavigation(
                         settingsScreenViewModel.onEvent(SettingsScreenEvent.SetThemeColorMode(mode))
                     },
                     onNavigateToHostPasswordOverview = { backStack.add(HostPasswordOverviewRoute) },
+                    onNavigateToFeedback = { backStack.add(FeedbackRoute) },
                     onLogout = { loginViewModel.onEvent(LoginEvent.Logout) },
+                )
+            }
+            entry<FeedbackRoute> {
+                val feedbackViewModel: FeedbackScreenViewModel = rememberKoinGet()
+                val visibility = remember { MutableTransitionState(false).apply { targetState = true } }
+                if (feedbackClosing) visibility.targetState = false
+                LaunchedEffect(feedbackClosing, visibility.isIdle, visibility.currentState) {
+                    if (feedbackClosing && visibility.isIdle && !visibility.currentState) {
+                        if (backStack.lastOrNull() == FeedbackRoute) backStack.removeLastOrNull()
+                        feedbackClosing = false
+                    }
+                }
+                AnimatedFeedbackScreen(
+                    visibleState = visibility,
+                    viewModel = feedbackViewModel,
+                    onDismiss = { feedbackClosing = true },
+                    onSubmitted = { feedbackClosing = true },
                 )
             }
             entry<HostPasswordOverviewRoute> {
@@ -235,17 +260,28 @@ fun HomeTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+    val navigationContent: @Composable () -> Unit = {
         NavDisplay(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
             onBack = {
-                backStack.removeLastOrNull()
+                if (backStack.lastOrNull() == FeedbackRoute) {
+                    feedbackClosing = true
+                } else {
+                    backStack.removeLastOrNull()
+                }
             },
             transitionSpec = { appScreenTransition() },
             popTransitionSpec = { appScreenTransition(forward = false) },
             predictivePopTransitionSpec = { _ -> appScreenTransition(forward = false) },
         )
+    }
+    if (backStack.lastOrNull() == FeedbackRoute) {
+        navigationContent()
+    } else {
+        AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+            navigationContent()
+        }
     }
 }
 
