@@ -121,7 +121,7 @@ fun PollAverageLineChart(
         emptyMessage?.let { message ->
             Text(
                 text = message,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }

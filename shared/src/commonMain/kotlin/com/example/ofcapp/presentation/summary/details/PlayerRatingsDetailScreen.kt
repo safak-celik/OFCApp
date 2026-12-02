@@ -2,6 +2,7 @@ package com.example.ofcapp.presentation.summary.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,7 +24,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
@@ -45,12 +50,13 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_message
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_title
 import ofcapp.composeapp.generated.resources.player_ratings_last_match
-import ofcapp.composeapp.generated.resources.player_ratings_matches
+import ofcapp.composeapp.generated.resources.player_ratings_rating_rounds
 import ofcapp.composeapp.generated.resources.player_ratings_no_data
 import ofcapp.composeapp.generated.resources.player_ratings_overview
 import ofcapp.composeapp.generated.resources.player_ratings_potd
 import ofcapp.composeapp.generated.resources.player_ratings_potd_subtitle
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 
 @Composable
 fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
@@ -107,7 +113,7 @@ private fun PlayerRatingsDetailScreenContent(
                             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                         ) {
                             StatCard(
-                                title = stringResource(Res.string.player_ratings_matches),
+                                title = stringResource(Res.string.player_ratings_rating_rounds),
                                 value = state.statistics.pollCount.toString(),
                                 modifier = Modifier.weight(1f),
                             )
@@ -142,22 +148,41 @@ private fun PlayerRatingsDetailScreenContent(
                             )
                         } else {
                             val pagerState = rememberPagerState { recentMatches.size }
+                            val hasMultipleMatches = recentMatches.size > 1
+                            val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
                             Column(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
-                                HorizontalPager(
-                                    pageSpacing = DimensionsImplementation.spacing.spacingL,
-                                    state = pagerState,
-                                    modifier = Modifier.fillMaxWidth(),
-                                ) { pageIndex ->
-                                    val entry = recentMatches[pageIndex]
-                                    PlayerMatchSummaryCard(
-                                        matchDate = entry.createdAtLabel,
-                                        matchAverage = entry.average,
-                                        individualRatings = entry.ratings,
-                                        onInfoClick = { onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
-                                    )
+                                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                                    HorizontalPager(
+                                        contentPadding = PaddingValues(horizontal = if (hasMultipleMatches) maxWidth * 0.095f else 0.dp),
+                                        pageSpacing = DimensionsImplementation.spacing.spacingS,
+                                        state = pagerState,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) { pageIndex ->
+                                        val entry = recentMatches[pageIndex]
+                                        Box(
+                                            modifier = Modifier.graphicsLayer {
+                                                val offset = pageIndex - pagerState.currentPage - pagerState.currentPageOffsetFraction
+                                                val distance = if (hasMultipleMatches) abs(offset).coerceIn(0f, 1f) else 0f
+                                                val scale = 1f - (1f - 0.6f / 0.75f) * distance
+                                                scaleX = scale
+                                                scaleY = scale
+                                                transformOrigin = TransformOrigin(
+                                                    pivotFractionX = if ((offset > 0f) == isLtr) 0f else 1f,
+                                                    pivotFractionY = 0.5f,
+                                                )
+                                            },
+                                        ) {
+                                            PlayerMatchSummaryCard(
+                                                matchDate = entry.createdAtLabel,
+                                                matchAverage = entry.average,
+                                                individualRatings = entry.ratings,
+                                                onInfoClick = { onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
+                                            )
+                                        }
+                                    }
                                 }
                                 // Seite Indikator Dots
                                 Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))

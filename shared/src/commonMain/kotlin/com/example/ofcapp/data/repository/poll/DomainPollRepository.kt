@@ -6,7 +6,7 @@ import com.example.ofcapp.domain.model.VotingEndOption
 import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.domain.model.poll.PollSession
-import com.example.ofcapp.domain.policy.poll.RatingOutlierPolicy
+import com.example.ofcapp.domain.policy.poll.aggregatePlayerSummaries
 import com.example.ofcapp.domain.repository.PollRepository
 import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
@@ -235,7 +235,7 @@ class DomainPollRepository : PollRepository {
             }
         }
 
-        return aggregatePlayerSummaries(extractValidEntriesByPlayer(allEntries))
+        return aggregatePlayerSummaries(allEntries)
     }
 
     override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
@@ -259,32 +259,8 @@ class DomainPollRepository : PollRepository {
             }
         }
 
-        aggregatePlayerSummaries(extractValidEntriesByPlayer(allEntries))
+        aggregatePlayerSummaries(allEntries)
     }
-
-    private fun extractValidEntriesByPlayer(entries: List<PlayerRatingEntry>): Map<String, List<PlayerRatingEntry>> = entries
-        .groupBy { it.playerName }
-        .mapValues { [_, playerEntries] ->
-            val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries)
-            playerEntries.filter { RatingOutlierPolicy.entryKey(it) !in invalidKeys }
-        }
-
-    private fun aggregatePlayerSummaries(validEntriesByPlayer: Map<String, List<PlayerRatingEntry>>): List<PlayerSummary> = validEntriesByPlayer
-        .filterValues { it.isNotEmpty() }
-        .map { [playerName, aggregate] ->
-            val count = aggregate.size
-            val sum = aggregate.sumOf { it.rating }
-            PlayerSummary(
-                playerName = playerName,
-                ratingCount = count,
-                averageRating = if (count == 0) 0.0 else sum.toDouble() / count.toDouble(),
-            )
-        }
-        .sortedWith(
-            compareByDescending<PlayerSummary> { it.averageRating }
-                .thenByDescending { it.ratingCount }
-                .thenBy { it.playerName },
-        )
 
     override suspend fun hasUserVoted(): Result<Boolean> = runCatching {
         val voterId = currentVoterId()

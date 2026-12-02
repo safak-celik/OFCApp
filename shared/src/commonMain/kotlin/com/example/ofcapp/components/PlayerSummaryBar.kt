@@ -38,7 +38,7 @@ import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.summary_votes_label
+import ofcapp.composeapp.generated.resources.summary_ratings_label
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -130,8 +130,9 @@ fun PlayerSummaryBar(
                         fontWeight = FontWeight.Black,
                         color = progressBarColor,
                     )
+                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
                     Text(
-                        text = stringResource(Res.string.summary_votes_label, summary.ratingCount),
+                        text = stringResource(Res.string.summary_ratings_label, summary.totalRatingCount),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

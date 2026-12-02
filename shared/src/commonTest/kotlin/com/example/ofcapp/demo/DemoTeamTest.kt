@@ -109,6 +109,7 @@ class DemoTeamTest {
                 RatingOutlierPolicy.entryKey(it) !in invalidEntryKeys
             }
             assertEquals(validEntries.size, summary.getValue(player).ratingCount)
+            assertEquals(entries.size, summary.getValue(player).totalRatingCount)
             assertEquals(validEntries.map { it.rating }.average(), summary.getValue(player).averageRating)
         }
         DemoTeam.players.take(2).forEach { player ->

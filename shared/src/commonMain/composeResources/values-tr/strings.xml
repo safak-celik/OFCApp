@@ -141,10 +141,10 @@
     <string name="summary_title">Değerlendirme Özeti</string>
     <string name="summary_empty_title">Henüz değerlendirme yok.</string>
     <string name="summary_empty_desc">Oylar kullanıldıktan sonra sonuçlar burada görünecek.</string>
-    <string name="summary_info">Burada her oyuncunun kaç değerlendirme aldığını ve güncel puan ortalamasını görebilirsin.</string>
+    <string name="summary_info">Her oyuncunun aldığı tüm değerlendirmeleri ve ortalamasını görebilirsin. Aykırı değerlendirmeler ortalamaya dahil edilmez.</string>
     <string name="summary_potd_title">Günün Oyuncusu</string>
     <string name="summary_potd_none">Henüz kazanan belirlenmedi</string>
-    <string name="summary_votes_label">OY: %1$d</string>
+    <string name="summary_ratings_label">DEĞERLENDİRME: %1$d</string>
 
     <!-- Club Stats -->
     <string name="club_stats_loading">Resmi Pro Club istatistikleri yükleniyor…</string>
@@ -334,12 +334,12 @@
     <string name="recent_match_stats_interceptions_unavailable">Bu grafik için kullanılabilir ve geçerli EA olay verileri olan en az iki maç gerekir.</string>
     <string name="player_detail_ea_rating">EA puanı</string>
     <string name="player_ratings_overview">Genel Bakış</string>
-    <string name="player_ratings_matches">Maçlar</string>
+    <string name="player_ratings_rating_rounds">Değerlendirmeler</string>
     <string name="player_ratings_potd">Günün Oyuncusu</string>
     <string name="player_ratings_potd_subtitle">Kazanılan unvanlar</string>
     <string name="player_ratings_last_match">Aldığın puanlar detaylı</string>
     <string name="player_ratings_no_data">Veri yok</string>
-    <string name="player_ratings_chart_title">Ankete göre değerlendirme geçmişin (ortalama)</string>
+    <string name="player_ratings_chart_title">Ankete göre değerlendirme geçmişin</string>
     <string name="player_ratings_match_average">MAÇ ORTALAMANIZ</string>
     <string name="player_ratings_individual_votes">Bireysel oylar (anonim)</string>
     <string name="player_ratings_no_poll_values">Anket değeri mevcut değil.</string>

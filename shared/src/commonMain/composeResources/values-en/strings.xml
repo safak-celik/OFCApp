@@ -141,10 +141,10 @@
     <string name="summary_title">Ratings Overview</string>
     <string name="summary_empty_title">No ratings available yet.</string>
     <string name="summary_empty_desc">Once votes have been submitted, the results will appear here.</string>
-    <string name="summary_info">Here you can see how many ratings each player has received and their current average rating.</string>
+    <string name="summary_info">See all ratings each player has received and their average. Outliers are excluded from the average.</string>
     <string name="summary_potd_title">Player of the Day</string>
     <string name="summary_potd_none">No winner determined yet</string>
-    <string name="summary_votes_label">VOTES: %1$d</string>
+    <string name="summary_ratings_label">RATINGS: %1$d</string>
 
     <!-- Club Stats -->
     <string name="club_stats_loading">Loading official Pro Club statistics…</string>
@@ -334,12 +334,12 @@
     <string name="recent_match_stats_interceptions_unavailable">This chart requires at least two matches with available, valid EA event data.</string>
     <string name="player_detail_ea_rating">Rating</string>
     <string name="player_ratings_overview">Overview</string>
-    <string name="player_ratings_matches">Matches</string>
+    <string name="player_ratings_rating_rounds">Ratings</string>
     <string name="player_ratings_potd">Player of the Day</string>
     <string name="player_ratings_potd_subtitle">Titles won</string>
     <string name="player_ratings_last_match">Your received ratings in detail</string>
     <string name="player_ratings_no_data">No data</string>
-    <string name="player_ratings_chart_title">Your rating history per poll (average)</string>
+    <string name="player_ratings_chart_title">Your rating history)</string>
     <string name="player_ratings_match_average">YOUR MATCH AVERAGE</string>
     <string name="player_ratings_individual_votes">Individual votes (anonymous)</string>
     <string name="player_ratings_no_poll_values">No poll values available.</string>

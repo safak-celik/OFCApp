@@ -8,7 +8,7 @@ import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.domain.model.poll.PollSession
 import com.example.ofcapp.domain.model.potd.PotdSession
 import com.example.ofcapp.domain.model.potd.PotdWinner
-import com.example.ofcapp.domain.policy.poll.RatingOutlierPolicy
+import com.example.ofcapp.domain.policy.poll.aggregatePlayerSummaries
 import com.example.ofcapp.domain.repository.PollRepository
 import com.example.ofcapp.domain.repository.PotdRepository
 import kotlinx.coroutines.flow.Flow
@@ -93,15 +93,7 @@ class DemoPollRepository : PollRepository {
     override suspend fun isCurrentUserHost(): Result<Boolean> = Result.success(LoginSessionStore.isCurrentUserHost)
 
     override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
-        entries.groupBy { it.playerName }.mapNotNull { [name, playerEntries] ->
-            val invalid = RatingOutlierPolicy.detectInvalidEntryKeys(playerEntries)
-            val valid = playerEntries.filter { RatingOutlierPolicy.entryKey(it) !in invalid }
-            if (valid.isEmpty()) null else PlayerSummary(name, ratingCount = valid.size, averageRating = valid.map { it.rating }.average())
-        }.sortedWith(
-            compareByDescending<PlayerSummary> { it.averageRating }
-                .thenByDescending { it.ratingCount }
-                .thenBy { it.playerName },
-        )
+        aggregatePlayerSummaries(entries)
     }
 
     override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = runCatching {
