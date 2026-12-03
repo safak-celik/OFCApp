@@ -69,7 +69,7 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.auth.PlayerDirectory
-import com.example.ofcapp.components.appGlassPalette
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -191,9 +191,7 @@ private fun LoginScreenContent(
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            val glass = appGlassPalette()
-            val glassContainerColor =
-                if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
+            val glassContainerColor = appDesignStyle().surfaceColor
             OutlinedTextField(
                 value = state.clubSearchQuery,
                 onValueChange = {
@@ -325,9 +323,7 @@ private fun LoginScreenContent(
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
-            val glass = appGlassPalette()
-            val glassContainerColor =
-                if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
+            val glassContainerColor = appDesignStyle().surfaceColor
             OutlinedTextField(
                 maxLines = 1,
                 value = state.playerSearchQuery,

@@ -38,8 +38,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppGlassSurface
-import com.example.ofcapp.components.appGlassCardContainerColor
-import com.example.ofcapp.components.appGlassPalette
+import com.example.ofcapp.components.appCardContainerColor
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -283,7 +283,7 @@ private fun HeaderMetricCard(
     topRanking: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     AppGlassSurface(
         modifier = modifier.semantics(mergeDescendants = true) {},
         shape = MaterialTheme.shapes.medium,
@@ -301,9 +301,9 @@ private fun HeaderMetricCard(
             MaterialTheme.colorScheme.surfaceContainerHigh
         },
         glassContainerColor = if (topRanking) {
-            lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.12f)
+            lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.12f)
         } else {
-            appGlassCardContainerColor()
+            appCardContainerColor()
         },
     ) {
         content()

@@ -41,9 +41,9 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppDialog
 import com.example.ofcapp.components.AppDialogSurface
 import com.example.ofcapp.components.AppGlassSurface
-import com.example.ofcapp.components.appGlassCardContainerColor
-import com.example.ofcapp.components.appGlassPalette
-import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.components.appCardContainerColor
+import com.example.ofcapp.components.appDesignStyle
+import com.example.ofcapp.components.buttons.AppAdaptivePrimaryButton
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.CachedClubResults
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
@@ -171,7 +171,7 @@ private fun ColumnScope.ComparisonSelection(
     state: ClubSearchViewState,
     onEvent: (ClubSearchEvent) -> Unit,
 ) {
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     val startComparisonText = stringResource(Res.string.club_compare_start)
     Text(
         stringResource(Res.string.club_compare_select),
@@ -199,15 +199,11 @@ private fun ColumnScope.ComparisonSelection(
                     cardContainerColor()
                 },
                 legacyBorder = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
-                contentColor = if (glass.isEnabled || !selected) {
-                    MaterialTheme.colorScheme.onSurface
-                } else {
-                    MaterialTheme.colorScheme.onSecondaryContainer
-                },
+                contentColor = if (selected) style.comparisonSelectedContentColor else MaterialTheme.colorScheme.onSurface,
                 glassContainerColor = if (selected) {
-                    lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.12f)
+                    lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.12f)
                 } else {
-                    appGlassCardContainerColor()
+                    appCardContainerColor()
                 },
             ) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -222,22 +218,12 @@ private fun ColumnScope.ComparisonSelection(
         }
     }
     Spacer(modifier = Modifier.height(8.dp))
-    if (glass.isEnabled) {
-        PrimaryButton(
-            text = startComparisonText,
-            enabled = state.comparisonClubs.size == 2,
-            modifier = Modifier.fillMaxWidth(),
-            onClick = { onEvent(ClubSearchEvent.StartComparison) },
-        )
-    } else {
-        Button(
-            onClick = { onEvent(ClubSearchEvent.StartComparison) },
-            enabled = state.comparisonClubs.size == 2,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Text(startComparisonText)
-        }
-    }
+    AppAdaptivePrimaryButton(
+        text = startComparisonText,
+        enabled = state.comparisonClubs.size == 2,
+        modifier = Modifier.fillMaxWidth(),
+        onClick = { onEvent(ClubSearchEvent.StartComparison) },
+    )
 }
 
 @Composable
@@ -365,7 +351,7 @@ private fun DivisionRow(
         shape = MaterialTheme.shapes.medium,
         legacyContainerColor = cardContainerColor(),
         legacyBorder = null,
-        glassContainerColor = appGlassCardContainerColor(),
+        glassContainerColor = appCardContainerColor(),
     ) {
         Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             DivisionValue(label, first, winner == ComparisonWinner.FIRST, Alignment.Center, Modifier.weight(0.75f))
@@ -390,7 +376,7 @@ private fun DivisionValue(
     modifier: Modifier = Modifier,
 ) {
     val leadingDescription = stringResource(Res.string.club_compare_leading)
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     AppGlassSurface(
         modifier = modifier.semantics { if (highlight) stateDescription = leadingDescription },
         shape = MaterialTheme.shapes.medium,
@@ -405,9 +391,9 @@ private fun DivisionValue(
             null
         },
         glassContainerColor = if (highlight) {
-            lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
+            lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
         } else {
-            appGlassCardContainerColor()
+            appCardContainerColor()
         },
     ) {
         Box(modifier = Modifier.fillMaxSize().padding(4.dp), contentAlignment = alignment) {
@@ -443,7 +429,7 @@ private fun ComparisonRow(
         shape = MaterialTheme.shapes.medium,
         legacyContainerColor = cardContainerColor(),
         legacyBorder = null,
-        glassContainerColor = appGlassCardContainerColor(),
+        glassContainerColor = appCardContainerColor(),
     ) {
         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             ComparisonValue(first, winner == ComparisonWinner.FIRST, Modifier.weight(1f))
@@ -466,7 +452,7 @@ private fun ComparisonValue(
     modifier: Modifier = Modifier,
 ) {
     val leadingDescription = stringResource(Res.string.club_compare_leading)
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     AppGlassSurface(
         modifier = modifier.semantics { if (highlight) stateDescription = leadingDescription },
         shape = MaterialTheme.shapes.medium,
@@ -481,9 +467,9 @@ private fun ComparisonValue(
             null
         },
         glassContainerColor = if (highlight) {
-            lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
+            lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
         } else {
-            appGlassCardContainerColor()
+            appCardContainerColor()
         },
     ) {
         Text(

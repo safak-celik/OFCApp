@@ -85,26 +85,22 @@ fun PlayerSummaryBar(
         }
 
     val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
 
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = when {
-            glass.isEnabled -> glass.containerColor
-            isHighlighted -> MaterialTheme.colorScheme.surfaceContainerHigh
-            else -> cardContainerColor()
-        },
+        color = if (isHighlighted) style.highlightedSummaryContainerColor else style.summaryContainerColor,
         border = if (isHighlighted) {
             BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
         } else {
-            BorderStroke(width = 1.dp, color = glass.borderColor)
+            BorderStroke(width = 1.dp, color = style.borderColor)
         },
     ) {
         Column(
             modifier = Modifier
-                .then(if (glass.isEnabled) Modifier.drawBehind { drawRect(brush = glass.glossBrush) } else Modifier)
+                .drawBehind { drawRect(brush = style.glossBrush) }
                 .padding(DimensionsImplementation.spacing.spacingS),
         ) {
             Row(

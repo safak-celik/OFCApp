@@ -2,7 +2,6 @@ package com.example.ofcapp.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,11 +26,11 @@ fun AppModalBottomSheet(
     dragHandle: @Composable (() -> Unit)? = { AppGlassBottomSheetDragHandle() },
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        containerColor = if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface,
+        containerColor = style.surfaceColor,
         contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 0.dp,
         scrimColor = scrimColor,
@@ -43,29 +42,23 @@ fun AppModalBottomSheet(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppGlassBottomSheetDragHandle() {
-    val glass = appGlassPalette()
-    if (glass.isEnabled) {
-        Column(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(1.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(
-                                Color.Transparent,
-                                glass.borderColor.copy(alpha = 0.6f),
-                                Color.Transparent,
-                            ),
+    val style = appDesignStyle()
+    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .align(Alignment.TopCenter)
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.Transparent,
+                            style.bottomSheetDragHandleLineColor,
+                            Color.Transparent,
                         ),
                     ),
-            )
-            BottomSheetDefaults.DragHandle(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f))
-        }
-    } else {
-        BottomSheetDefaults.DragHandle()
+                ),
+        )
+        BottomSheetDefaults.DragHandle(color = style.bottomSheetDragHandleColor)
     }
 }

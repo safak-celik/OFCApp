@@ -37,7 +37,7 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
-import com.example.ofcapp.components.appGlassPalette
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
@@ -68,9 +68,9 @@ fun PollAverageLineChart(
     fillToZeroLine: Boolean = false,
     emptyMessage: String? = stringResource(Res.string.player_ratings_no_poll_values),
 ) {
-    val glass = appGlassPalette()
-    val chartSurfaceColor = glass.containerColor
-    val chartPlotBackgroundColor = if (glass.isEnabled) Color.Transparent else glass.containerColor
+    val style = appDesignStyle()
+    val chartSurfaceColor = style.containerColor
+    val chartPlotBackgroundColor = style.chartPlotBackgroundColor
     val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val chartLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val yAxisFractions = remember(yAxisLabels, yAxisValues, axisMinimum, axisMaximum) {

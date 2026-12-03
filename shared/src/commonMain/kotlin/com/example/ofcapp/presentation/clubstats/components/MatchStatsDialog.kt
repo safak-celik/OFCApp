@@ -46,7 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppDialog
 import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.components.AppDialogSurface
-import com.example.ofcapp.components.appGlassCardContainerColor
+import com.example.ofcapp.components.appCardContainerColor
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
 import com.example.ofcapp.domain.model.clubstats.ClubMatchPlayerStats
@@ -264,7 +264,7 @@ private fun ComparisonRow(
         shape = MaterialTheme.shapes.medium,
         legacyContainerColor = cardContainerColor(),
         legacyBorder = null,
-        glassContainerColor = appGlassCardContainerColor(),
+        glassContainerColor = appCardContainerColor(),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -314,7 +314,7 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
         shape = MaterialTheme.shapes.medium,
         legacyContainerColor = cardContainerColor(),
         legacyBorder = null,
-        glassContainerColor = appGlassCardContainerColor(),
+        glassContainerColor = appCardContainerColor(),
     ) {
         Column(
             modifier = Modifier.clickable { expanded = !expanded }.padding(14.dp),
@@ -447,7 +447,7 @@ private fun StatBadge(
         shape = CircleShape,
         legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         legacyBorder = null,
-        glassContainerColor = appGlassCardContainerColor(),
+        glassContainerColor = appCardContainerColor(),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
@@ -472,7 +472,7 @@ private fun DetailMetric(
         shape = MaterialTheme.shapes.medium,
         legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         legacyBorder = null,
-        glassContainerColor = appGlassCardContainerColor(),
+        glassContainerColor = appCardContainerColor(),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),

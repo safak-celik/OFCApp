@@ -60,7 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.appGlassBackground
-import com.example.ofcapp.components.appGlassPalette
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.poll.PollAction
@@ -86,14 +86,13 @@ import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.poll_end_action
 import org.jetbrains.compose.resources.stringResource
 
-private val LiquidGlassBottomBarHeight = 76.dp
 private val ClassicBottomBarHeight = 76.dp
 private val FloatingBottomBarContentClearance = 24.dp
 private val FloatingBottomBarMaxWidth = 800.dp
 
 @Composable
 internal fun floatingBottomBarHeight(): Dp =
-    if (appGlassPalette().isEnabled) LiquidGlassBottomBarHeight else ClassicBottomBarHeight
+    ClassicBottomBarHeight
 
 @Composable
 internal fun floatingBottomBarReservedSpace(): Dp =
@@ -108,22 +107,18 @@ fun AppNavigationRail(
 ) {
     val selectedColor = MaterialTheme.colorScheme.primary
     val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
 
     NavigationRail(
-        modifier = if (glass.isEnabled) {
-            modifier.fillMaxHeight().appGlassBackground().drawBehind {
-                drawLine(
-                    color = glass.borderColor.copy(alpha = 0.5f),
-                    start = Offset(size.width, 0f),
-                    end = Offset(size.width, size.height),
-                    strokeWidth = 1.dp.toPx(),
-                )
-            }
-        } else {
-            modifier.fillMaxHeight()
+        modifier = modifier.fillMaxHeight().appGlassBackground().drawBehind {
+            drawLine(
+                color = style.navigationRailDividerColor,
+                start = Offset(size.width, 0f),
+                end = Offset(size.width, size.height),
+                strokeWidth = 1.dp.toPx(),
+            )
         },
-        containerColor = if (glass.isEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
+        containerColor = style.navigationRailContainerColor,
         windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         Spacer(modifier = Modifier.weight(1f))
@@ -218,11 +213,11 @@ internal fun AppTopBarContent(
     onEndPoll: () -> Unit,
     onEndPotd: () -> Unit,
 ) {
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     CenterAlignedTopAppBar(
-        modifier = if (glass.isEnabled) Modifier.appGlassBackground() else Modifier,
+        modifier = Modifier.appGlassBackground(),
         colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = if (glass.isEnabled) Color.Transparent else MaterialTheme.colorScheme.background,
+            containerColor = style.topBarContainerColor,
         ),
         title = {
             when (currentRoute) {
@@ -378,20 +373,9 @@ fun AppBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val barShape = RoundedCornerShape(28.dp)
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     val selectedColor = MaterialTheme.colorScheme.primary
     val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val navBarContainerBrush = if (glass.isEnabled) {
-        glass.fillBrush
-    } else {
-        Brush.verticalGradient(
-            colors = listOf(
-                cardContainerColor().copy(alpha = 0.97f),
-                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
-            ),
-        )
-    }
-    val navBarBorderColor = if (glass.isEnabled) glass.borderColor else MaterialTheme.colorScheme.outlineVariant
 
     BoxWithConstraints(
         modifier = modifier.fillMaxWidth(),
@@ -410,18 +394,16 @@ fun AppBottomBar(
                 .drawBackdrop(
                     backdrop = backdrop,
                     shape = { barShape },
-                    effects = { blur(radius = if (glass.isEnabled) 40f else 32f) },
+                    effects = { blur(radius = style.navigationBarBlurRadius) },
                     onDrawSurface = {
                         val cornerRadiusPx = CornerRadius(28.dp.toPx(), 28.dp.toPx())
                         drawRoundRect(
-                            brush = navBarContainerBrush,
+                            brush = style.navigationBarContainerBrush,
                             cornerRadius = cornerRadiusPx,
                         )
-                        if (glass.isEnabled) {
-                            drawRoundRect(brush = glass.glossBrush, cornerRadius = cornerRadiusPx)
-                        }
+                        drawRoundRect(brush = style.glossBrush, cornerRadius = cornerRadiusPx)
                         drawRoundRect(
-                            color = navBarBorderColor,
+                            color = style.navigationBarBorderColor,
                             style = Stroke(width = 1.dp.toPx()),
                             cornerRadius = cornerRadiusPx,
                         )

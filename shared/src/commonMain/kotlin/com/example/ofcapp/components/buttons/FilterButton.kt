@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.components.appGlassPalette
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import kotlinx.coroutines.flow.first
@@ -46,7 +46,7 @@ fun <T> FilterButton(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val selectedIndex = options.indexOf(selected)
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     BoxWithConstraints(modifier = modifier.selectableGroup()) {
         val viewportWidthPx = with(density) { maxWidth.roundToPx() }
 
@@ -81,19 +81,11 @@ fun <T> FilterButton(
                     enabled = enabled,
                     label = { Text(label(option)) },
                     modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description },
-                    colors =
-                        if (glass.isEnabled) {
-                            FilterChipDefaults.filterChipColors(
-                                containerColor = glass.containerColor.copy(alpha = 0.48f),
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
-                        } else {
-                            FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
-                        },
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = style.filterChipContainerColor,
+                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    ),
                 )
             }
         }

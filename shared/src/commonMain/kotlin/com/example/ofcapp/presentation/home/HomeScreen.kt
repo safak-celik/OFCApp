@@ -73,7 +73,7 @@ import com.example.ofcapp.analytics.TrackInvitationVisibility
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackInvitation
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
-import com.example.ofcapp.components.appGlassPalette
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.AppFloatingActionButton
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.StatsSectionHeader
@@ -540,20 +540,18 @@ private fun HomeVotingActionChip(
     text: String,
     onClick: () -> Unit,
 ) {
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
-        color = if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = if (glass.isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSecondaryContainer,
-        border = if (glass.isEnabled) BorderStroke(1.dp, glass.containerColor) else null,
+        color = style.homeVotingActionContainerColor,
+        contentColor = style.homeVotingActionContentColor,
+        border = style.homeVotingActionBorder,
         shadowElevation = 4.dp,
     ) {
         Row(
             modifier = Modifier
-                .drawBehind {
-                    if (glass.isEnabled) drawRect(glass.glossBrush)
-                }
+                .drawBehind { drawRect(style.glossBrush) }
                 .padding(
                     horizontal = DimensionsImplementation.spacing.spacingM,
                     vertical = DimensionsImplementation.spacing.spacingS,

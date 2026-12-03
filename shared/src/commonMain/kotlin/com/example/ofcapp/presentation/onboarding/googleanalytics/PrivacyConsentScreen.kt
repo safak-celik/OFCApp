@@ -23,7 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import com.example.ofcapp.components.AppModalBottomSheet
-import com.example.ofcapp.components.appGlassPalette
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -66,8 +66,7 @@ fun PrivacyConsentSheet(
         }
     }
 
-    val glass = appGlassPalette()
-    val sheetBackgroundColor = if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
+    val sheetBackgroundColor = appDesignStyle().surfaceColor
 
     AppModalBottomSheet(
         onDismissRequest = {},

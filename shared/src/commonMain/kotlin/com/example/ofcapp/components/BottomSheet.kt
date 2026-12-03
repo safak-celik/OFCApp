@@ -46,8 +46,7 @@ fun BottomSheet(
         }
     }
 
-    val glass = appGlassPalette()
-    val sheetBackgroundColor = if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
+    val sheetBackgroundColor = appDesignStyle().surfaceColor
 
     AppModalBottomSheet(
         onDismissRequest = { dismissWithAnimation() },

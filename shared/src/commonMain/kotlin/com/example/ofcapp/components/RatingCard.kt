@@ -40,7 +40,7 @@ fun RatingCard(
     rating: Int,
     onRatingChange: (Int) -> Unit,
 ) {
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     AppCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -73,12 +73,11 @@ fun RatingCard(
                         .background(
                             when {
                                 rating in 1..10 -> MaterialTheme.colorScheme.primaryContainer
-                                glass.isEnabled -> glass.containerColor.copy(alpha = 0.48f)
-                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                                else -> style.ratingUnselectedColor
                             },
                         )
                         .drawBehind {
-                            if (glass.isEnabled && rating !in 1..10) drawRect(glass.glossBrush)
+                            if (rating !in 1..10) drawRect(style.glossBrush)
                         }
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                     color = if (rating in 1..10) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -99,7 +98,7 @@ fun NumberRatingBar(
     selectedRating: Int,
     onRatingSelected: (Int) -> Unit,
 ) {
-    val glass = appGlassPalette()
+    val style = appDesignStyle()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val availableColumns = ((maxWidth - 8.dp + 2.dp) / 50.dp).toInt().coerceIn(1, 10)
         val columns = if (availableColumns in 5..9) 5 else availableColumns
@@ -107,13 +106,7 @@ fun NumberRatingBar(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(MaterialTheme.shapes.medium)
-                .then(
-                    if (glass.isEnabled) {
-                        Modifier
-                    } else {
-                        Modifier.background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                    },
-                )
+                .background(style.ratingGridBackgroundColor)
                 .selectableGroup()
                 .padding(4.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -127,8 +120,7 @@ fun NumberRatingBar(
                         val isSelected = number == selectedRating
                         val background by animateColorAsState(
                             if (isSelected) MaterialTheme.colorScheme.primary
-                            else if (glass.isEnabled) glass.containerColor.copy(alpha = 0.48f)
-                            else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            else style.ratingUnselectedColor,
                             label = "RatingBackground",
                         )
                         Box(
@@ -138,20 +130,10 @@ fun NumberRatingBar(
                                 .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(background)
-                                .drawBehind {
-                                    if (glass.isEnabled) drawRect(glass.glossBrush)
-                                }
+                                .drawBehind { drawRect(style.glossBrush) }
                                 .border(
                                     1.dp,
-                                    if (glass.isEnabled) {
-                                        background
-                                    } else if (isSelected) {
-                                        MaterialTheme.colorScheme.onPrimary.copy(
-                                            alpha = 0.3f,
-                                        )
-                                    } else {
-                                        MaterialTheme.colorScheme.surfaceContainerHigh
-                                    },
+                                    if (isSelected) style.ratingSelectedBorderColor else style.ratingUnselectedBorderColor,
                                     RoundedCornerShape(8.dp),
                                 )
                                 .selectable(

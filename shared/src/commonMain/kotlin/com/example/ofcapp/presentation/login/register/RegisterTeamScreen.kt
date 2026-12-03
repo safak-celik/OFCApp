@@ -62,7 +62,7 @@ import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
-import com.example.ofcapp.components.appGlassPalette
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.ClubDefinition
@@ -165,9 +165,7 @@ private fun RegisterTeamScreenContent(
                 onExpandedChange = { shouldExpand -> expanded = shouldExpand },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                val glass = appGlassPalette()
-                val glassContainerColor =
-                    if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
+                val glassContainerColor = appDesignStyle().surfaceColor
                 OutlinedTextField(
                     value = state.teamSearchQuery,
                     onValueChange = {

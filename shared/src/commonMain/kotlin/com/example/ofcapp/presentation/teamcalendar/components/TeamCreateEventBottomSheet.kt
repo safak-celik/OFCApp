@@ -33,7 +33,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppModalBottomSheet
-import com.example.ofcapp.components.appGlassPalette
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -175,9 +175,7 @@ private fun EventTypePicker(
     onTypeChange: (CalendarEventType) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val glass = appGlassPalette()
-    val glassContainerColor =
-        if (glass.isEnabled) glass.containerColor else MaterialTheme.colorScheme.surface
+    val glassContainerColor = appDesignStyle().surfaceColor
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { if (enabled) expanded = it },

@@ -42,8 +42,8 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppGlassSurface
-import com.example.ofcapp.components.appGlassCardContainerColor
-import com.example.ofcapp.components.appGlassPalette
+import com.example.ofcapp.components.appCardContainerColor
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -168,7 +168,7 @@ private fun HostPasswordOverviewScreenContent(
                     contentType = { "password_item" },
                 ) { item ->
                     val justCopied = state.copiedPlayerName == item.playerName
-                    val glass = appGlassPalette()
+                    val style = appDesignStyle()
                     AppGlassSurface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.medium,
@@ -189,9 +189,9 @@ private fun HostPasswordOverviewScreenContent(
                         ),
                         glassContainerColor =
                             if (justCopied) {
-                                lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
+                                lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
                             } else {
-                                appGlassCardContainerColor()
+                                appCardContainerColor()
                             },
                     ) {
                         Row(
