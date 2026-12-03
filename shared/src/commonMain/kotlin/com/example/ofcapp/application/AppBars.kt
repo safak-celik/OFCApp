@@ -87,9 +87,8 @@ import ofcapp.composeapp.generated.resources.poll_end_action
 import org.jetbrains.compose.resources.stringResource
 
 private val LiquidGlassBottomBarHeight = 76.dp
-private val ClassicBottomBarHeight = 84.dp
-internal val FloatingBottomBarBottomSpacing = 8.dp
-private val FloatingBottomBarContentClearance = 32.dp
+private val ClassicBottomBarHeight = 76.dp
+private val FloatingBottomBarContentClearance = 24.dp
 private val FloatingBottomBarMaxWidth = 800.dp
 
 @Composable
@@ -98,7 +97,7 @@ internal fun floatingBottomBarHeight(): Dp =
 
 @Composable
 internal fun floatingBottomBarReservedSpace(): Dp =
-    floatingBottomBarHeight() + FloatingBottomBarBottomSpacing + FloatingBottomBarContentClearance
+    floatingBottomBarHeight()  + FloatingBottomBarContentClearance
 
 @Composable
 fun AppNavigationRail(
@@ -405,6 +404,7 @@ fun AppBottomBar(
             modifier = Modifier
                 .width(barWidth)
                 .navigationBarsPadding()
+                .padding(bottom = 8.dp)
                 .clip(barShape)
                 .height(floatingBottomBarHeight())
                 .drawBackdrop(

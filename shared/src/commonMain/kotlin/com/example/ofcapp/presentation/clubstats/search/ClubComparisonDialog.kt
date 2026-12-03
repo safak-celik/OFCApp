@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppDialog
 import com.example.ofcapp.components.AppDialogSurface
 import com.example.ofcapp.components.AppGlassSurface
+import com.example.ofcapp.components.appGlassCardContainerColor
 import com.example.ofcapp.components.appGlassPalette
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.config.ClubDefinition
@@ -52,6 +53,7 @@ import com.example.ofcapp.presentation.clubstats.components.EaStaleDataNotice
 import com.example.ofcapp.presentation.clubstats.components.divisionCrest
 import com.example.ofcapp.presentation.clubstats.components.divisionName
 import com.example.ofcapp.presentation.clubstats.components.formatTwoDecimals
+import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
@@ -124,6 +126,7 @@ private fun ComparisonHeader(clubs: List<ClubDefinition>, onDismiss: () -> Unit)
         legacyContainerColor = MaterialTheme.colorScheme.primaryContainer,
         legacyBorder = null,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        glassContainerColor = MaterialTheme.colorScheme.primaryContainer,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -193,7 +196,7 @@ private fun ColumnScope.ComparisonSelection(
                 legacyContainerColor = if (selected) {
                     MaterialTheme.colorScheme.secondaryContainer
                 } else {
-                    MaterialTheme.colorScheme.surfaceContainerLow
+                    cardContainerColor()
                 },
                 legacyBorder = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
                 contentColor = if (glass.isEnabled || !selected) {
@@ -204,7 +207,7 @@ private fun ColumnScope.ComparisonSelection(
                 glassContainerColor = if (selected) {
                     lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.12f)
                 } else {
-                    glass.containerColor
+                    appGlassCardContainerColor()
                 },
             ) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -360,8 +363,9 @@ private fun DivisionRow(
     AppGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        legacyContainerColor = cardContainerColor(),
         legacyBorder = null,
+        glassContainerColor = appGlassCardContainerColor(),
     ) {
         Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             DivisionValue(label, first, winner == ComparisonWinner.FIRST, Alignment.Center, Modifier.weight(0.75f))
@@ -391,19 +395,19 @@ private fun DivisionValue(
         modifier = modifier.semantics { if (highlight) stateDescription = leadingDescription },
         shape = MaterialTheme.shapes.medium,
         legacyContainerColor = if (highlight) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+            cardContainerColor()
         },
         legacyBorder = if (highlight) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.40f))
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
         } else {
             null
         },
         glassContainerColor = if (highlight) {
-            lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.12f)
+            lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
         } else {
-            glass.containerColor
+            appGlassCardContainerColor()
         },
     ) {
         Box(modifier = Modifier.fillMaxSize().padding(4.dp), contentAlignment = alignment) {
@@ -437,8 +441,9 @@ private fun ComparisonRow(
     AppGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        legacyContainerColor = cardContainerColor(),
         legacyBorder = null,
+        glassContainerColor = appGlassCardContainerColor(),
     ) {
         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             ComparisonValue(first, winner == ComparisonWinner.FIRST, Modifier.weight(1f))
@@ -466,19 +471,19 @@ private fun ComparisonValue(
         modifier = modifier.semantics { if (highlight) stateDescription = leadingDescription },
         shape = MaterialTheme.shapes.medium,
         legacyContainerColor = if (highlight) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
+            cardContainerColor()
         },
         legacyBorder = if (highlight) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.40f))
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
         } else {
             null
         },
         glassContainerColor = if (highlight) {
-            lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.12f)
+            lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
         } else {
-            glass.containerColor
+            appGlassCardContainerColor()
         },
     ) {
         Text(
@@ -486,6 +491,7 @@ private fun ComparisonValue(
             modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 8.dp),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleSmall,
+            color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             fontWeight = if (highlight) FontWeight.Bold else FontWeight.Normal,
         )
     }

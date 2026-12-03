@@ -89,6 +89,16 @@ internal fun appGlassPalette(): AppGlassPalette {
 }
 
 @Composable
+internal fun appGlassCardContainerColor(): Color {
+    val glass = appGlassPalette()
+    return if (glass.isEnabled) {
+        lerp(glass.containerColor, MaterialTheme.colorScheme.primary, 0.12f)
+    } else {
+        cardContainerColor()
+    }
+}
+
+@Composable
 fun AppGlassSurface(
     modifier: Modifier = Modifier,
     shape: Shape = MaterialTheme.shapes.medium,

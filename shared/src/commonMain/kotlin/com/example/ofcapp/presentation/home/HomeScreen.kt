@@ -105,7 +105,6 @@ import ofcapp.composeapp.generated.resources.calendar_upcoming_title
 import ofcapp.composeapp.generated.resources.home_join_poll_active
 import ofcapp.composeapp.generated.resources.home_join_potd_active
 import ofcapp.composeapp.generated.resources.home_last_performance
-import ofcapp.composeapp.generated.resources.home_team_ratings_description
 import ofcapp.composeapp.generated.resources.home_start_poll_host
 import ofcapp.composeapp.generated.resources.home_start_potd_host
 import ofcapp.composeapp.generated.resources.home_voting_actions
@@ -113,7 +112,6 @@ import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
 import ofcapp.composeapp.generated.resources.player_detail_tackle_success_rate
-import ofcapp.composeapp.generated.resources.player_ratings_ea_section_description
 import ofcapp.composeapp.generated.resources.player_ratings_ea_section_title
 import ofcapp.composeapp.generated.resources.player_ratings_team_section_title
 import org.jetbrains.compose.resources.stringResource
@@ -364,7 +362,7 @@ internal fun HomeScreenContent(
                         if (state.chartEntries.isNotEmpty()) {
                             StatsSectionHeader(
                                 title = stringResource(Res.string.player_ratings_team_section_title),
-                                description = stringResource(Res.string.home_team_ratings_description),
+                                icon = Icons.Rounded.HowToVote,
                             )
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                             Text(
@@ -389,7 +387,7 @@ internal fun HomeScreenContent(
                             }
                             StatsSectionHeader(
                                 title = stringResource(Res.string.player_ratings_ea_section_title),
-                                description = stringResource(Res.string.player_ratings_ea_section_description),
+                                icon = Icons.Filled.SportsSoccer,
                             )
                         }
                     }

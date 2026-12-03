@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -49,7 +52,6 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.player_ratings_ea_section_description
 import ofcapp.composeapp.generated.resources.player_ratings_ea_section_title
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_message
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_title
@@ -59,7 +61,6 @@ import ofcapp.composeapp.generated.resources.player_ratings_no_data
 import ofcapp.composeapp.generated.resources.player_ratings_overview
 import ofcapp.composeapp.generated.resources.player_ratings_potd
 import ofcapp.composeapp.generated.resources.player_ratings_potd_subtitle
-import ofcapp.composeapp.generated.resources.player_ratings_team_section_description
 import ofcapp.composeapp.generated.resources.player_ratings_team_section_title
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
@@ -103,7 +104,7 @@ private fun PlayerRatingsDetailScreenContent(
                 item {
                     StatsSectionHeader(
                         title = stringResource(Res.string.player_ratings_team_section_title),
-                        description = stringResource(Res.string.player_ratings_team_section_description),
+                        icon = Icons.Rounded.HowToVote,
                     )
                 }
                 // 1. STATS DASHBOARD (Zwei Karten nebeneinander)
@@ -219,7 +220,7 @@ private fun PlayerRatingsDetailScreenContent(
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacingM))
                         StatsSectionHeader(
                             title = stringResource(Res.string.player_ratings_ea_section_title),
-                            description = stringResource(Res.string.player_ratings_ea_section_description),
+                            icon = Icons.Filled.SportsSoccer,
                         )
                     }
                 }

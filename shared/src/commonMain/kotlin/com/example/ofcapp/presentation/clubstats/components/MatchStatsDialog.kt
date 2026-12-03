@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppDialog
 import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.components.AppDialogSurface
+import com.example.ofcapp.components.appGlassCardContainerColor
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
 import com.example.ofcapp.domain.model.clubstats.ClubMatchPlayerStats
@@ -53,6 +54,7 @@ import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubMatchTeamStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
+import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.formatLocalDateTime
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
@@ -178,6 +180,7 @@ private fun MatchHeader(
         legacyContainerColor = MaterialTheme.colorScheme.primaryContainer,
         legacyBorder = null,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        glassContainerColor = MaterialTheme.colorScheme.primaryContainer,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
@@ -259,8 +262,9 @@ private fun ComparisonRow(
     AppGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        legacyContainerColor = cardContainerColor(),
         legacyBorder = null,
+        glassContainerColor = appGlassCardContainerColor(),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
@@ -308,8 +312,9 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
     AppGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        legacyContainerColor = cardContainerColor(),
         legacyBorder = null,
+        glassContainerColor = appGlassCardContainerColor(),
     ) {
         Column(
             modifier = Modifier.clickable { expanded = !expanded }.padding(14.dp),
@@ -442,6 +447,7 @@ private fun StatBadge(
         shape = CircleShape,
         legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         legacyBorder = null,
+        glassContainerColor = appGlassCardContainerColor(),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
@@ -466,6 +472,7 @@ private fun DetailMetric(
         shape = MaterialTheme.shapes.medium,
         legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         legacyBorder = null,
+        glassContainerColor = appGlassCardContainerColor(),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
