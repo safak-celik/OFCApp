@@ -1,6 +1,6 @@
 package com.example.ofcapp.presentation.summary.components
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,13 +13,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.potd.PotdWinner
 import com.example.ofcapp.utils.AppColors
@@ -33,21 +33,18 @@ import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun PotdWinnerBanner(winner: PotdWinner?) {
-    Surface(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .border(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
-                shape = RoundedCornerShape(16.dp),
-            ),
+    AppGlassSurface(
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(DimensionsImplementation.spacing.spacingS),
-        color = AppColors.PrimaryColor.copy(alpha = 0.12f),
+        legacyContainerColor = AppColors.PrimaryColor.copy(alpha = 0.12f),
+        legacyBorder = BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+        ),
     ) {
         Column(
             modifier =
-            Modifier.padding(
+            Modifier.fillMaxWidth().padding(
                 horizontal = DimensionsImplementation.spacing.spacingS,
                 vertical = DimensionsImplementation.spacing.spacingXS,
             ),
@@ -66,7 +63,7 @@ fun PotdWinnerBanner(winner: PotdWinner?) {
                 Text(
                     text = stringResource(Res.string.summary_potd_title),
                     style = AppTextStyles.titleLargeSemiBold(),
-                    color = AppColors.PrimaryColor,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))

@@ -10,9 +10,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
@@ -29,18 +29,15 @@ fun AppScreenContainer(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val style = appDesignStyle()
     Box(
-        modifier = modifier.fillMaxSize().background(
-            Brush.verticalGradient(
-                listOf(MaterialTheme.colorScheme.surfaceContainerLow, MaterialTheme.colorScheme.background),
-            ),
-        ),
+        modifier = modifier.fillMaxSize().background(style.backgroundBrush),
         contentAlignment = Alignment.TopCenter,
     ) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize().padding(
                 top = DimensionsImplementation.spacing.spacingXS,
-                bottom = DimensionsImplementation.spacing.spacingS,
+                bottom = DimensionsImplementation.spacing.spacingM,
             ),
         ) {
             val horizontalPadding = adaptiveScreenHorizontalPadding(maxWidth)

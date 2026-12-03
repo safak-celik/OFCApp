@@ -29,6 +29,7 @@ import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -36,6 +37,9 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.components.AppGlassSurface
+import com.example.ofcapp.components.appCardContainerColor
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -279,10 +283,11 @@ private fun HeaderMetricCard(
     topRanking: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    Surface(
+    val style = appDesignStyle()
+    AppGlassSurface(
         modifier = modifier.semantics(mergeDescendants = true) {},
         shape = MaterialTheme.shapes.medium,
-        border = if (topRanking) {
+        legacyBorder = if (topRanking) {
             BorderStroke(
                 1.dp,
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.40f),
@@ -290,7 +295,16 @@ private fun HeaderMetricCard(
         } else {
             BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.1f))
         },
-        color = if (topRanking) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+        legacyContainerColor = if (topRanking) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        glassContainerColor = if (topRanking) {
+            lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.12f)
+        } else {
+            appCardContainerColor()
+        },
     ) {
         content()
     }

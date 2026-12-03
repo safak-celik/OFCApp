@@ -46,6 +46,7 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.SettingsAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.appCardSurface
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.getDisplayAppVersionName
@@ -66,6 +67,8 @@ import ofcapp.composeapp.generated.resources.settings_analytics_title
 import ofcapp.composeapp.generated.resources.settings_app_version
 import ofcapp.composeapp.generated.resources.settings_feedback_description
 import ofcapp.composeapp.generated.resources.settings_feedback_title
+import ofcapp.composeapp.generated.resources.settings_experimental_description
+import ofcapp.composeapp.generated.resources.settings_experimental_title
 import ofcapp.composeapp.generated.resources.settings_host_password_overview_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_title
@@ -97,6 +100,7 @@ fun SettingsScreen(
     isCurrentUserHost: Boolean,
     selectedThemeMode: ProfileThemeMode,
     selectedThemeColorMode: ProfileThemeColorMode,
+    onNavigateToExperimental: () -> Unit,
     onAnalyticsChanged: (Boolean) -> Unit,
     onThemeModeChanged: (ProfileThemeMode) -> Unit,
     onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
@@ -112,6 +116,7 @@ fun SettingsScreen(
         isCurrentUserHost = isCurrentUserHost,
         selectedThemeMode = selectedThemeMode,
         selectedThemeColorMode = selectedThemeColorMode,
+        onNavigateToExperimental = onNavigateToExperimental,
         appVersionName = appVersionName,
         onConsentSheetOpened = { AnalyticsManager.logEvent(SettingsAnalyticsEvent.ANALYTICS_CONSENT_SHEET_OPENED) },
         onAnalyticsChanged = { enabled ->
@@ -156,6 +161,7 @@ private fun SettingsScreenContent(
     isCurrentUserHost: Boolean,
     selectedThemeMode: ProfileThemeMode,
     selectedThemeColorMode: ProfileThemeColorMode,
+    onNavigateToExperimental: () -> Unit,
     onAnalyticsChanged: (Boolean) -> Unit,
     onThemeModeChanged: (ProfileThemeMode) -> Unit,
     onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
@@ -190,36 +196,35 @@ private fun SettingsScreenContent(
         }
 
         item {
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .appCardSurface()
-                        .clickable { uriHandler.openUri(PRIVACY_POLICY_URL) }
-                        .padding(20.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+            AppCard(
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                    Text(
-                        text = stringResource(Res.string.privacy_policy_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        fontWeight = FontWeight.Medium,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(Res.string.privacy_policy_description),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
+                Row(
+                    modifier = Modifier.clickable { uriHandler.openUri(PRIVACY_POLICY_URL) }.padding(20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                        Text(
+                            text = stringResource(Res.string.privacy_policy_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = stringResource(Res.string.privacy_policy_description),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Icon(
-                    imageVector = Icons.Default.ChevronRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
 
@@ -254,6 +259,14 @@ private fun SettingsScreenContent(
                 title = stringResource(Res.string.settings_feedback_title),
                 description = stringResource(Res.string.settings_feedback_description),
                 onClick = onNavigateToFeedback,
+            )
+        }
+
+        item {
+            ExperimentalSettingsItem(
+                title = stringResource(Res.string.settings_experimental_title),
+                description = stringResource(Res.string.settings_experimental_description),
+                onClick = onNavigateToExperimental,
             )
         }
 
@@ -297,37 +310,35 @@ private fun ProfileThemeModeItem(
     initialShowDialog: Boolean = false,
 ) {
     var showThemeDialog by remember { mutableStateOf(initialShowDialog) }
-
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .appCardSurface()
-                .clickable { showThemeDialog = true }
-                .padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(Res.string.settings_theme_card_description),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+        Row(
+            modifier = Modifier.clickable { showThemeDialog = true }.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(Res.string.settings_theme_card_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 
     if (showThemeDialog) {
@@ -409,41 +420,40 @@ private fun ProfileThemeColorModeItem(
             ProfileThemeMode.DARK -> true
         }
 
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .appCardSurface()
-                .clickable { showThemeDialog = true }
-                .padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = stringResource(Res.string.settings_theme_color_card_description),
-                style = MaterialTheme.typography.bodyMedium,
-                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Column(
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+        Row(
+            modifier = Modifier.clickable { showThemeDialog = true }.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            ThemePalettePreviewRow(AppColors.previewPalette(selectedMode, useDarkPalette))
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = stringResource(Res.string.settings_theme_color_card_description),
+                    style = MaterialTheme.typography.bodyMedium,
+                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                ThemePalettePreviewRow(AppColors.previewPalette(selectedMode, useDarkPalette))
+                Icon(
+                    imageVector = Icons.Default.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 
@@ -573,29 +583,33 @@ private fun ProfileToggleItem(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth().appCardSurface().padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Row(
+            modifier = Modifier.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = checked,
+                onCheckedChange = onCheckedChange,
             )
         }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-        )
     }
 }
 
@@ -605,36 +619,35 @@ private fun ProfileHostPasswordOverviewItem(
     description: String,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .appCardSurface()
-                .clickable { onClick() }
-                .padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+        Row(
+            modifier = Modifier.clickable { onClick() }.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -645,36 +658,73 @@ private fun AppFeedBack(
     description: String,
     onClick: () -> Unit,
 ) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .appCardSurface()
-                .clickable { onClick() }
-                .padding(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Medium,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+        Row(
+            modifier = Modifier.clickable { onClick() }.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Icon(
-            imageVector = Icons.Default.ChevronRight,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    }
+}
+
+@Composable
+private fun ExperimentalSettingsItem(
+    title: String,
+    description: String,
+    onClick: () -> Unit,
+) {
+    AppCard(
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.clickable { onClick() }.padding(20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Medium,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -687,6 +737,7 @@ private fun SettingsScreenHostPreview() {
             isCurrentUserHost = true,
             selectedThemeMode = ProfileThemeMode.SYSTEM,
             selectedThemeColorMode = ProfileThemeColorMode.GREEN,
+            onNavigateToExperimental = {},
             onAnalyticsChanged = {},
             onThemeModeChanged = {},
             onThemeColorModeChanged = {},
@@ -707,6 +758,7 @@ private fun SettingsScreenPlayerPreview() {
             isCurrentUserHost = false,
             selectedThemeMode = ProfileThemeMode.DARK,
             selectedThemeColorMode = ProfileThemeColorMode.CYBER,
+            onNavigateToExperimental = {},
             onAnalyticsChanged = {},
             onThemeModeChanged = {},
             onThemeColorModeChanged = {},

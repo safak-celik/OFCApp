@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,11 +59,12 @@ internal fun AppDialogSurface(
                 },
             )
 
-        Surface(
+        AppGlassSurface(
             modifier = surfaceModifier,
             shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
+            shadowElevation = 6.dp,
+            legacyContainerColor = MaterialTheme.colorScheme.surface,
+            legacyTonalElevation = 6.dp,
         ) {
             Column(
                 modifier = Modifier.padding(if (isWideLayout) 24.dp else 16.dp),

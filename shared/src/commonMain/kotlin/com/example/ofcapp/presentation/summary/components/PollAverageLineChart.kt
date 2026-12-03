@@ -37,12 +37,12 @@ import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 import com.example.ofcapp.utils.AppColors
-import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
@@ -68,7 +68,9 @@ fun PollAverageLineChart(
     fillToZeroLine: Boolean = false,
     emptyMessage: String? = stringResource(Res.string.player_ratings_no_poll_values),
 ) {
-    val chartPlotBackgroundColor = cardContainerColor()
+    val style = appDesignStyle()
+    val chartSurfaceColor = style.containerColor
+    val chartPlotBackgroundColor = style.chartPlotBackgroundColor
     val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
     val chartLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val yAxisFractions = remember(yAxisLabels, yAxisValues, axisMinimum, axisMaximum) {
@@ -297,7 +299,7 @@ fun PollAverageLineChart(
                                         if (displayPointMarkers) {
                                             pointOffsets.forEach { point ->
                                                 drawCircle(
-                                                    color = chartPlotBackgroundColor,
+                                                    color = chartSurfaceColor,
                                                     radius = markerOutlineRadius,
                                                     center = point,
                                                 )
@@ -386,14 +388,14 @@ fun PollAverageLineChart(
                             if (xAxisLabels.size == 1) {
                                 Box(
                                     modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .background(chartPlotBackgroundColor)
-                                        .padding(
-                                            bottom = DimensionsImplementation.spacing.spacingXXS,
-                                            start = chartLeftPadding,
-                                            end = DimensionsImplementation.spacing.spacingS,
-                                        ),
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .background(chartPlotBackgroundColor)
+                                            .padding(
+                                                bottom = DimensionsImplementation.spacing.spacingXXS,
+                                                start = chartLeftPadding,
+                                                end = DimensionsImplementation.spacing.spacingS,
+                                            ),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
@@ -405,14 +407,14 @@ fun PollAverageLineChart(
                             } else {
                                 Row(
                                     modifier =
-                                    Modifier
-                                        .fillMaxWidth()
-                                        .background(MaterialTheme.colorScheme.surface)
-                                        .padding(
-                                            bottom = DimensionsImplementation.spacing.spacingXXS,
-                                            start = chartLeftPadding,
-                                            end = DimensionsImplementation.spacing.spacingS,
-                                        ),
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .background(chartPlotBackgroundColor)
+                                            .padding(
+                                                bottom = DimensionsImplementation.spacing.spacingXXS,
+                                                start = chartLeftPadding,
+                                                end = DimensionsImplementation.spacing.spacingS,
+                                            ),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
                                     xAxisLabels.forEach { label ->

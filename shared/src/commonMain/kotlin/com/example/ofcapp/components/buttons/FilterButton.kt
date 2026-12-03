@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import kotlinx.coroutines.flow.first
@@ -45,6 +46,7 @@ fun <T> FilterButton(
     val density = LocalDensity.current
     val layoutDirection = LocalLayoutDirection.current
     val selectedIndex = options.indexOf(selected)
+    val style = appDesignStyle()
     BoxWithConstraints(modifier = modifier.selectableGroup()) {
         val viewportWidthPx = with(density) { maxWidth.roundToPx() }
 
@@ -80,6 +82,7 @@ fun <T> FilterButton(
                     label = { Text(label(option)) },
                     modifier = if (description == null) Modifier else Modifier.semantics { contentDescription = description },
                     colors = FilterChipDefaults.filterChipColors(
+                        containerColor = style.filterChipContainerColor,
                         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                         selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     ),

@@ -6,6 +6,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 
@@ -16,14 +17,16 @@ fun SecondaryButton(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
+    val style = appDesignStyle()
     val buttonColors = ButtonColors(
         contentColor = MaterialTheme.colorScheme.primary,
-        backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        backgroundColor = style.secondaryButtonBackgroundColor,
         disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
         disabledBackgroundColor = MaterialTheme.colorScheme.surface,
-        pressedBackgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        borderColor = MaterialTheme.colorScheme.outlineVariant,
+        pressedBackgroundColor = style.secondaryButtonPressedBackgroundColor,
+        borderColor = style.borderColor,
         disabledBorderColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+        glossBrush = style.secondaryButtonGlossBrush,
     )
 
     Box(

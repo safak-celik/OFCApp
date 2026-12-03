@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
@@ -84,20 +85,23 @@ fun PlayerSummaryBar(
         }
 
     val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
+    val style = appDesignStyle()
 
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = if (isHighlighted) MaterialTheme.colorScheme.surfaceContainerHigh else cardContainerColor(),
+        color = if (isHighlighted) style.highlightedSummaryContainerColor else style.summaryContainerColor,
         border = if (isHighlighted) {
             BorderStroke(1.dp, MaterialTheme.colorScheme.primary)
         } else {
-            BorderStroke(width = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            BorderStroke(width = 1.dp, color = style.borderColor)
         },
     ) {
         Column(
-            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier
+                .drawBehind { drawRect(brush = style.glossBrush) }
+                .padding(DimensionsImplementation.spacing.spacingS),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

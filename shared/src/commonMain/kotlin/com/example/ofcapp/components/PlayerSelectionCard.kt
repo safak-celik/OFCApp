@@ -20,9 +20,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 
@@ -34,12 +34,13 @@ fun PlayerSelectionCard(
     singleSelection: Boolean = false,
     enabled: Boolean = true,
 ) {
+    val style = appDesignStyle()
     val background by animateColorAsState(
-        if (isSelected) MaterialTheme.colorScheme.surfaceContainerHighest else cardContainerColor(),
+        if (isSelected) style.selectionCardSelectedColor else style.containerColor,
         label = "PlayerSelectionBackground",
     )
     val border by animateColorAsState(
-        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        if (isSelected) style.selectionCardSelectedBorderColor else style.selectionCardBorderColor,
         label = "PlayerSelectionBorder",
     )
     Surface(
@@ -47,9 +48,11 @@ fun PlayerSelectionCard(
         shape = MaterialTheme.shapes.medium,
         color = background,
         border = BorderStroke(1.dp, border),
+        shadowElevation = style.selectionCardShadowElevation,
     ) {
         Row(
             modifier = Modifier
+                .drawBehind { drawRect(style.glossBrush) }
                 .then(
                     if (singleSelection) {
                         Modifier.selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)

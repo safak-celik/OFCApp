@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -24,15 +25,14 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -40,6 +40,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppDialog
 import com.example.ofcapp.components.AppDialogSurface
+import com.example.ofcapp.components.AppGlassSurface
+import com.example.ofcapp.components.appCardContainerColor
+import com.example.ofcapp.components.appDesignStyle
+import com.example.ofcapp.components.buttons.AppAdaptivePrimaryButton
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.CachedClubResults
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
@@ -49,6 +53,7 @@ import com.example.ofcapp.presentation.clubstats.components.EaStaleDataNotice
 import com.example.ofcapp.presentation.clubstats.components.divisionCrest
 import com.example.ofcapp.presentation.clubstats.components.divisionName
 import com.example.ofcapp.presentation.clubstats.components.formatTwoDecimals
+import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
@@ -115,11 +120,13 @@ private fun ColumnScope.ClubComparisonDialogContent(
 
 @Composable
 private fun ComparisonHeader(clubs: List<ClubDefinition>, onDismiss: () -> Unit) {
-    Surface(
+    AppGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.primaryContainer,
+        legacyContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        legacyBorder = null,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        glassContainerColor = MaterialTheme.colorScheme.primaryContainer,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -164,6 +171,8 @@ private fun ColumnScope.ComparisonSelection(
     state: ClubSearchViewState,
     onEvent: (ClubSearchEvent) -> Unit,
 ) {
+    val style = appDesignStyle()
+    val startComparisonText = stringResource(Res.string.club_compare_start)
     Text(
         stringResource(Res.string.club_compare_select),
         style = MaterialTheme.typography.titleMedium,
@@ -176,7 +185,7 @@ private fun ColumnScope.ComparisonSelection(
     ) {
         state.favoriteClubs.forEach { club ->
             val selected = state.comparisonClubs.any { it.comparisonKey() == club.comparisonKey() }
-            Surface(
+            AppGlassSurface(
                 modifier = Modifier.fillMaxWidth().toggleable(
                     value = selected,
                     enabled = selected || state.comparisonClubs.size < 2,
@@ -184,8 +193,18 @@ private fun ColumnScope.ComparisonSelection(
                     onValueChange = { onEvent(ClubSearchEvent.ToggleComparisonClub(club)) },
                 ),
                 shape = MaterialTheme.shapes.medium,
-                color = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                border = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+                legacyContainerColor = if (selected) {
+                    MaterialTheme.colorScheme.secondaryContainer
+                } else {
+                    cardContainerColor()
+                },
+                legacyBorder = if (selected) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null,
+                contentColor = if (selected) style.comparisonSelectedContentColor else MaterialTheme.colorScheme.onSurface,
+                glassContainerColor = if (selected) {
+                    lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.12f)
+                } else {
+                    appCardContainerColor()
+                },
             ) {
                 Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = selected, onCheckedChange = null)
@@ -199,13 +218,12 @@ private fun ColumnScope.ComparisonSelection(
         }
     }
     Spacer(modifier = Modifier.height(8.dp))
-    Button(
-        onClick = { onEvent(ClubSearchEvent.StartComparison) },
+    AppAdaptivePrimaryButton(
+        text = startComparisonText,
         enabled = state.comparisonClubs.size == 2,
         modifier = Modifier.fillMaxWidth(),
-    ) {
-        Text(stringResource(Res.string.club_compare_start))
-    }
+        onClick = { onEvent(ClubSearchEvent.StartComparison) },
+    )
 }
 
 @Composable
@@ -328,7 +346,13 @@ private fun DivisionRow(
     second: ClubDivision?,
     winner: ComparisonWinner?,
 ) {
-    Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
+    AppGlassSurface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        legacyContainerColor = cardContainerColor(),
+        legacyBorder = null,
+        glassContainerColor = appCardContainerColor(),
+    ) {
         Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             DivisionValue(label, first, winner == ComparisonWinner.FIRST, Alignment.Center, Modifier.weight(0.75f))
             Text(
@@ -352,13 +376,27 @@ private fun DivisionValue(
     modifier: Modifier = Modifier,
 ) {
     val leadingDescription = stringResource(Res.string.club_compare_leading)
-    Surface(
+    val style = appDesignStyle()
+    AppGlassSurface(
         modifier = modifier.semantics { if (highlight) stateDescription = leadingDescription },
         shape = MaterialTheme.shapes.medium,
-        color = if (highlight) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceContainerLow,
-        border = if (highlight) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.40f)) else null,
+        legacyContainerColor = if (highlight) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+        } else {
+            cardContainerColor()
+        },
+        legacyBorder = if (highlight) {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
+        } else {
+            null
+        },
+        glassContainerColor = if (highlight) {
+            lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
+        } else {
+            appCardContainerColor()
+        },
     ) {
-        Box(modifier = Modifier.padding(4.dp), contentAlignment = alignment) {
+        Box(modifier = Modifier.fillMaxSize().padding(4.dp), contentAlignment = alignment) {
             Image(
                 painter = painterResource(divisionCrest(division)),
                 contentDescription = "$label: ${divisionName(division)}",
@@ -386,7 +424,13 @@ private fun ComparisonRow(
     second: String,
     winner: ComparisonWinner? = null,
 ) {
-    Surface(modifier = Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium) {
+    AppGlassSurface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        legacyContainerColor = cardContainerColor(),
+        legacyBorder = null,
+        glassContainerColor = appCardContainerColor(),
+    ) {
         Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             ComparisonValue(first, winner == ComparisonWinner.FIRST, Modifier.weight(1f))
             Text(
@@ -408,17 +452,32 @@ private fun ComparisonValue(
     modifier: Modifier = Modifier,
 ) {
     val leadingDescription = stringResource(Res.string.club_compare_leading)
-    Surface(
+    val style = appDesignStyle()
+    AppGlassSurface(
         modifier = modifier.semantics { if (highlight) stateDescription = leadingDescription },
         shape = MaterialTheme.shapes.medium,
-        color = if (highlight) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceContainerLow,
-        border = if (highlight) BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.40f)) else null,
+        legacyContainerColor = if (highlight) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.24f)
+        } else {
+            cardContainerColor()
+        },
+        legacyBorder = if (highlight) {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f))
+        } else {
+            null
+        },
+        glassContainerColor = if (highlight) {
+            lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
+        } else {
+            appCardContainerColor()
+        },
     ) {
         Text(
             value,
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 8.dp),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleSmall,
+            color = if (highlight) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
             fontWeight = if (highlight) FontWeight.Bold else FontWeight.Normal,
         )
     }

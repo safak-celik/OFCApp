@@ -17,7 +17,6 @@ import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.FilterButton
@@ -131,9 +131,11 @@ private fun ParticipantList(
                 state.votingStatus.isVotingActive
             ) {
                 item(key = "host_status") {
-                    Surface(
+                    AppGlassSurface(
                         shape = MaterialTheme.shapes.medium,
-                        color = MaterialTheme.colorScheme.secondaryContainer,
+                        legacyContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        legacyBorder = null,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     ) {
                         Column(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
                             when {

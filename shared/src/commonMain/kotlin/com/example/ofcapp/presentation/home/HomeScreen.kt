@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +35,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -72,6 +73,8 @@ import com.example.ofcapp.analytics.TrackInvitationVisibility
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackInvitation
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.appDesignStyle
+import com.example.ofcapp.components.buttons.AppFloatingActionButton
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.StatsSectionHeader
 import com.example.ofcapp.components.statsCardWidth
@@ -102,7 +105,6 @@ import ofcapp.composeapp.generated.resources.calendar_upcoming_title
 import ofcapp.composeapp.generated.resources.home_join_poll_active
 import ofcapp.composeapp.generated.resources.home_join_potd_active
 import ofcapp.composeapp.generated.resources.home_last_performance
-import ofcapp.composeapp.generated.resources.home_team_ratings_description
 import ofcapp.composeapp.generated.resources.home_start_poll_host
 import ofcapp.composeapp.generated.resources.home_start_potd_host
 import ofcapp.composeapp.generated.resources.home_voting_actions
@@ -110,7 +112,6 @@ import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
 import ofcapp.composeapp.generated.resources.player_detail_tackle_success_rate
-import ofcapp.composeapp.generated.resources.player_ratings_ea_section_description
 import ofcapp.composeapp.generated.resources.player_ratings_ea_section_title
 import ofcapp.composeapp.generated.resources.player_ratings_team_section_title
 import org.jetbrains.compose.resources.stringResource
@@ -361,7 +362,7 @@ internal fun HomeScreenContent(
                         if (state.chartEntries.isNotEmpty()) {
                             StatsSectionHeader(
                                 title = stringResource(Res.string.player_ratings_team_section_title),
-                                description = stringResource(Res.string.home_team_ratings_description),
+                                icon = Icons.Rounded.HowToVote,
                             )
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
                             Text(
@@ -386,7 +387,7 @@ internal fun HomeScreenContent(
                             }
                             StatsSectionHeader(
                                 title = stringResource(Res.string.player_ratings_ea_section_title),
-                                description = stringResource(Res.string.player_ratings_ea_section_description),
+                                icon = Icons.Filled.SportsSoccer,
                             )
                         }
                     }
@@ -513,7 +514,7 @@ private fun HomeVotingActions(
             }
         }
 
-        FloatingActionButton(
+        AppFloatingActionButton(
             modifier = Modifier.size(56.dp),
             onClick = {
                 when {
@@ -539,18 +540,22 @@ private fun HomeVotingActionChip(
     text: String,
     onClick: () -> Unit,
 ) {
+    val style = appDesignStyle()
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = style.homeVotingActionContainerColor,
+        contentColor = style.homeVotingActionContentColor,
+        border = style.homeVotingActionBorder,
         shadowElevation = 4.dp,
     ) {
         Row(
-            modifier = Modifier.padding(
-                horizontal = DimensionsImplementation.spacing.spacingM,
-                vertical = DimensionsImplementation.spacing.spacingS,
-            ),
+            modifier = Modifier
+                .drawBehind { drawRect(style.glossBrush) }
+                .padding(
+                    horizontal = DimensionsImplementation.spacing.spacingM,
+                    vertical = DimensionsImplementation.spacing.spacingS,
+                ),
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
         ) {

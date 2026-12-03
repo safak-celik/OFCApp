@@ -1,7 +1,6 @@
 package com.example.ofcapp.presentation.settings.hostpasswordoverview
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,7 +32,7 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +41,9 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.AppGlassSurface
+import com.example.ofcapp.components.appCardContainerColor
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -166,68 +168,76 @@ private fun HostPasswordOverviewScreenContent(
                     contentType = { "password_item" },
                 ) { item ->
                     val justCopied = state.copiedPlayerName == item.playerName
-                    Row(
-                        modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .clip(MaterialTheme.shapes.medium)
-                            .background(
-                                color =
-                                if (justCopied) {
-                                    AppColors.PrimaryColor.copy(alpha = 0.15f)
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerLow
-                                },
-                                shape = MaterialTheme.shapes.medium,
-                            ).border(
-                                width = 1.dp,
-                                color =
+                    val style = appDesignStyle()
+                    AppGlassSurface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.medium,
+                        legacyContainerColor =
+                            if (justCopied) {
+                                AppColors.PrimaryColor.copy(alpha = 0.15f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerLow
+                            },
+                        legacyBorder = BorderStroke(
+                            width = 1.dp,
+                            color =
                                 if (justCopied) {
                                     AppColors.PrimaryColor
                                 } else {
-                                    MaterialTheme.colorScheme.outlineVariant.copy(
-                                        alpha = 0.7f,
-                                    )
+                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
                                 },
-                                shape = MaterialTheme.shapes.medium,
-                            ).clickable {
+                        ),
+                        glassContainerColor =
+                            if (justCopied) {
+                                lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
+                            } else {
+                                appCardContainerColor()
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().clickable {
                                 onCopyPassword(item)
                             }.padding(
                                 horizontal = DimensionsImplementation.spacing.spacingS,
                                 vertical = DimensionsImplementation.spacing.spacingS,
                             ),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Row(
+                            horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.weight(1f),
                         ) {
-                            Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
-                            Text(
-                                text = item.playerName,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
-                        ) {
-                            Text(
-                                text = item.password,
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Icon(
-                                imageVector = if (justCopied) Icons.Default.Check else Icons.Default.ContentCopy,
-                                contentDescription =
-                                stringResource(
-                                    if (justCopied) Res.string.host_password_copy_copied else Res.string.host_password_copy_action,
-                                ),
-                                tint = if (justCopied) AppColors.PrimaryColor else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(16.dp),
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
+                                Text(
+                                    text = item.playerName,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                )
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+                            ) {
+                                Text(
+                                    text = item.password,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Icon(
+                                    imageVector = if (justCopied) Icons.Default.Check else Icons.Default.ContentCopy,
+                                    contentDescription =
+                                        stringResource(
+                                            if (justCopied) {
+                                                Res.string.host_password_copy_copied
+                                            } else {
+                                                Res.string.host_password_copy_action
+                                            },
+                                        ),
+                                    tint = if (justCopied) AppColors.PrimaryColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            }
                         }
                     }
                 }

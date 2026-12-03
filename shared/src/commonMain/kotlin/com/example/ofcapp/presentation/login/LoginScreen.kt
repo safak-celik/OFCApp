@@ -69,6 +69,7 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -190,6 +191,7 @@ private fun LoginScreenContent(
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
+            val glassContainerColor = appDesignStyle().surfaceColor
             OutlinedTextField(
                 value = state.clubSearchQuery,
                 onValueChange = {
@@ -201,8 +203,10 @@ private fun LoginScreenContent(
                 colors =
                 TextFieldDefaults.colors(
                     focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedContainerColor = glassContainerColor,
+                    unfocusedContainerColor = glassContainerColor,
+                    disabledContainerColor = glassContainerColor,
+                    errorContainerColor = glassContainerColor,
                     focusedLabelColor = MaterialTheme.colorScheme.primary,
                 ),
                 trailingIcon = {
@@ -234,7 +238,7 @@ private fun LoginScreenContent(
                 expanded = clubExpanded,
                 onDismissRequest = { clubExpanded = false },
                 properties = PopupProperties(focusable = false),
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = glassContainerColor,
                 shape = RoundedCornerShape(12.dp),
                 tonalElevation = DimensionsImplementation.spacing.spacing3XS,
                 shadowElevation = DimensionsImplementation.spacing.spacingXXS,
@@ -319,6 +323,7 @@ private fun LoginScreenContent(
             },
             modifier = Modifier.fillMaxWidth(),
         ) {
+            val glassContainerColor = appDesignStyle().surfaceColor
             OutlinedTextField(
                 maxLines = 1,
                 value = state.playerSearchQuery,
@@ -349,8 +354,10 @@ private fun LoginScreenContent(
                 colors =
                 TextFieldDefaults.colors(
                     focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedContainerColor = glassContainerColor,
+                    unfocusedContainerColor = glassContainerColor,
+                    disabledContainerColor = glassContainerColor,
+                    errorContainerColor = glassContainerColor,
                     focusedLabelColor = MaterialTheme.colorScheme.primary,
                 ),
                 modifier =
@@ -367,7 +374,7 @@ private fun LoginScreenContent(
                 expanded = expanded,
                 onDismissRequest = { expanded = false },
                 properties = PopupProperties(focusable = false),
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = glassContainerColor,
                 shape = RoundedCornerShape(12.dp),
                 tonalElevation = DimensionsImplementation.spacing.spacing3XS,
                 shadowElevation = DimensionsImplementation.spacing.spacingXXS,

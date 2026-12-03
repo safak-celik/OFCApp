@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarResponse
@@ -161,6 +162,7 @@ fun TeamCalendarEventCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val style = appDesignStyle()
                 FlowRow(
                     modifier = Modifier.weight(1f),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -170,6 +172,7 @@ fun TeamCalendarEventCard(
                         selected = response == CalendarResponse.ACCEPTED,
                         onClick = onAgree,
                         enabled = !currentUserId.isNullOrBlank() && !isResponding,
+                        colors = FilterChipDefaults.filterChipColors(containerColor = style.filterChipContainerColor),
                         label = {
                             Text(
                                 "${stringResource(Res.string.agree)} · ${event.likes.size}",
@@ -183,6 +186,7 @@ fun TeamCalendarEventCard(
                         onClick = onDecline,
                         enabled = !currentUserId.isNullOrBlank() && !isResponding,
                         colors = FilterChipDefaults.filterChipColors(
+                            containerColor = style.filterChipContainerColor,
                             selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
                             selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer,
                             selectedLeadingIconColor = MaterialTheme.colorScheme.onErrorContainer,

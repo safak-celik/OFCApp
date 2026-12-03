@@ -15,10 +15,10 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +32,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppModalBottomSheet
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -72,10 +74,9 @@ internal fun TeamCreateEventBottomSheet(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         confirmValueChange = { it != SheetValue.Hidden || !saving })
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = { if (!isCreating) onDismiss() },
         sheetState = sheetState,
-        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         TeamCreateEventContent(
             draft = draft,
@@ -174,6 +175,7 @@ private fun EventTypePicker(
     onTypeChange: (CalendarEventType) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val glassContainerColor = appDesignStyle().surfaceColor
     ExposedDropdownMenuBox(
         expanded = expanded,
         onExpandedChange = { if (enabled) expanded = it },
@@ -187,12 +189,23 @@ private fun EventTypePicker(
             leadingIcon = { Icon(type.icon(), contentDescription = null) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             shape = MaterialTheme.shapes.medium,
-            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = glassContainerColor,
+                unfocusedContainerColor = glassContainerColor,
+                disabledContainerColor = glassContainerColor,
+                errorContainerColor = glassContainerColor,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
         ExposedDropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            containerColor = MaterialTheme.colorScheme.surface,
+            containerColor = glassContainerColor,
+            shape = MaterialTheme.shapes.medium,
+            tonalElevation = DimensionsImplementation.spacing.spacing3XS,
+            shadowElevation = DimensionsImplementation.spacing.spacingXXS,
         ) {
             CalendarEventType.entries.sortedBy { it.name }.forEach { option ->
                 DropdownMenuItem(

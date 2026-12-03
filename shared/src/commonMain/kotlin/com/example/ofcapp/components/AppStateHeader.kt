@@ -1,8 +1,6 @@
 package com.example.ofcapp.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,17 +35,18 @@ fun AppStateHeader(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(if (compact) 56.dp else 80.dp)
-                .background(MaterialTheme.colorScheme.surfaceContainerHighest, MaterialTheme.shapes.extraLarge),
-            contentAlignment = Alignment.Center,
+        AppGlassSurface(
+            modifier = Modifier.size(if (compact) 56.dp else 80.dp),
+            shape = MaterialTheme.shapes.extraLarge,
+            shadowElevation = 2.dp,
+            legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            legacyBorder = null,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(if (compact) 28.dp else 36.dp),
+                modifier = Modifier.align(Alignment.Center).size(if (compact) 28.dp else 36.dp),
             )
         }
         Text(

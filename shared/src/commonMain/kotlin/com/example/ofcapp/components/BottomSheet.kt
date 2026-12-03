@@ -6,16 +6,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -49,23 +46,12 @@ fun BottomSheet(
         }
     }
 
-    val sheetBackgroundColor = MaterialTheme.colorScheme.surface
+    val sheetBackgroundColor = appDesignStyle().surfaceColor
 
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = { dismissWithAnimation() },
         sheetState = bottomSheetState,
-        containerColor = sheetBackgroundColor,
         scrimColor = Color.Black.copy(alpha = 0.5f),
-        dragHandle = {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(sheetBackgroundColor),
-                contentAlignment = Alignment.Center,
-            ) {
-                BottomSheetDefaults.DragHandle()
-            }
-        },
     ) {
         LazyColumn(
             modifier =

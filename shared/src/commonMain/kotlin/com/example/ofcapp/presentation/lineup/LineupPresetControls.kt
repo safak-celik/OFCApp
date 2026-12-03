@@ -28,7 +28,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -47,6 +46,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.AppModalBottomSheet
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.domain.repository.LineupFailure
 import com.example.ofcapp.domain.repository.LineupPreset
@@ -288,13 +288,12 @@ private fun LineupEditorSheet(
     onEvent: (LineupEvent) -> Unit,
 ) {
     val panel = state.editorPanel ?: return
-    ModalBottomSheet(
+    AppModalBottomSheet(
         onDismissRequest = { onEvent(LineupEvent.CloseEditorPanel) },
         sheetState = rememberBottomSheetState(
             initialValue = SheetValue.Hidden,
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         ),
-        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         LineupEditorPanelContent(state, panel, onEvent)
     }

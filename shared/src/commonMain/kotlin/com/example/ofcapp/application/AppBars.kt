@@ -48,14 +48,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.components.appGlassBackground
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.poll.PollAction
@@ -81,12 +86,17 @@ import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.poll_end_action
 import org.jetbrains.compose.resources.stringResource
 
-internal val FloatingBottomBarHeight = 84.dp
-internal val FloatingBottomBarBottomSpacing = 8.dp
-private val FloatingBottomBarContentClearance = 32.dp
+private val ClassicBottomBarHeight = 76.dp
+private val FloatingBottomBarContentClearance = 24.dp
 private val FloatingBottomBarMaxWidth = 800.dp
-internal val FloatingBottomBarReservedSpace =
-    FloatingBottomBarHeight + FloatingBottomBarBottomSpacing + FloatingBottomBarContentClearance
+
+@Composable
+internal fun floatingBottomBarHeight(): Dp =
+    ClassicBottomBarHeight
+
+@Composable
+internal fun floatingBottomBarReservedSpace(): Dp =
+    floatingBottomBarHeight()  + FloatingBottomBarContentClearance
 
 @Composable
 fun AppNavigationRail(
@@ -97,10 +107,18 @@ fun AppNavigationRail(
 ) {
     val selectedColor = MaterialTheme.colorScheme.primary
     val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val style = appDesignStyle()
 
     NavigationRail(
-        modifier = modifier.fillMaxHeight(),
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.fillMaxHeight().appGlassBackground().drawBehind {
+            drawLine(
+                color = style.navigationRailDividerColor,
+                start = Offset(size.width, 0f),
+                end = Offset(size.width, size.height),
+                strokeWidth = 1.dp.toPx(),
+            )
+        },
+        containerColor = style.navigationRailContainerColor,
         windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         Spacer(modifier = Modifier.weight(1f))
@@ -144,7 +162,6 @@ fun AppTopBar(
     currentRoute: AppRoute?,
     title: String,
     showBackButton: Boolean,
-    appBackgroundColor: Color,
     playerDetailTopBarTrendUi: PlayerDetailTopBarTrendUi?,
     loginViewModel: LoginViewModel,
     pollViewModel: PollViewModel,
@@ -161,7 +178,6 @@ fun AppTopBar(
         currentRoute = currentRoute,
         title = title,
         showBackButton = showBackButton,
-        appBackgroundColor = appBackgroundColor,
         playerDetailTopBarTrendUi = playerDetailTopBarTrendUi,
         currentPlayerName = loginViewModel.state.selectedPlayer,
         canEndPoll = pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive,
@@ -185,7 +201,6 @@ internal fun AppTopBarContent(
     currentRoute: AppRoute,
     title: String,
     showBackButton: Boolean,
-    appBackgroundColor: Color,
     playerDetailTopBarTrendUi: PlayerDetailTopBarTrendUi? = null,
     currentPlayerName: String = "",
     canEndPoll: Boolean = false,
@@ -198,8 +213,12 @@ internal fun AppTopBarContent(
     onEndPoll: () -> Unit,
     onEndPotd: () -> Unit,
 ) {
+    val style = appDesignStyle()
     CenterAlignedTopAppBar(
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = appBackgroundColor),
+        modifier = Modifier.appGlassBackground(),
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = style.topBarContainerColor,
+        ),
         title = {
             when (currentRoute) {
                 is PlayerRatingsDetailRoute -> {
@@ -354,16 +373,9 @@ fun AppBottomBar(
     modifier: Modifier = Modifier,
 ) {
     val barShape = RoundedCornerShape(28.dp)
-    val navBarContainerBrush =
-        Brush.verticalGradient(
-            colors = listOf(
-                cardContainerColor().copy(alpha = 0.97f),
-                MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f),
-            ),
-        )
+    val style = appDesignStyle()
     val selectedColor = MaterialTheme.colorScheme.primary
     val unselectedColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val borderColor = MaterialTheme.colorScheme.outlineVariant
 
     BoxWithConstraints(
         modifier = modifier.fillMaxWidth(),
@@ -376,20 +388,22 @@ fun AppBottomBar(
             modifier = Modifier
                 .width(barWidth)
                 .navigationBarsPadding()
+                .padding(bottom = 8.dp)
                 .clip(barShape)
-                .height(FloatingBottomBarHeight)
+                .height(floatingBottomBarHeight())
                 .drawBackdrop(
                     backdrop = backdrop,
                     shape = { barShape },
-                    effects = { blur(radius = 32f) },
+                    effects = { blur(radius = style.navigationBarBlurRadius) },
                     onDrawSurface = {
                         val cornerRadiusPx = CornerRadius(28.dp.toPx(), 28.dp.toPx())
                         drawRoundRect(
-                            brush = navBarContainerBrush,
+                            brush = style.navigationBarContainerBrush,
                             cornerRadius = cornerRadiusPx,
                         )
+                        drawRoundRect(brush = style.glossBrush, cornerRadius = cornerRadiusPx)
                         drawRoundRect(
-                            color = borderColor,
+                            color = style.navigationBarBorderColor,
                             style = Stroke(width = 1.dp.toPx()),
                             cornerRadius = cornerRadiusPx,
                         )
@@ -471,7 +485,6 @@ private fun AppTopBarPreview() {
             currentRoute = ClubStatsRoute,
             title = "Example United",
             showBackButton = false,
-            appBackgroundColor = MaterialTheme.colorScheme.background,
             onNavigateBack = {},
             onNavigateToProfile = {},
             onNavigateToClubSearch = {},
@@ -489,7 +502,6 @@ private fun AppClubDetailsTopBarPreview() {
             currentRoute = ClubDetailsRoute("100", "common-gen5", "Example United"),
             title = "Example United",
             showBackButton = true,
-            appBackgroundColor = MaterialTheme.colorScheme.background,
             onNavigateBack = {},
             onNavigateToProfile = {},
             onNavigateToClubSearch = {},
@@ -507,7 +519,6 @@ private fun AppPlayerTopBarPreview() {
             currentRoute = PlayerRatingsDetailRoute("Alex"),
             title = "Alex",
             showBackButton = true,
-            appBackgroundColor = MaterialTheme.colorScheme.background,
             playerDetailTopBarTrendUi = PlayerDetailTopBarTrendUi("8.2", MaterialTheme.colorScheme.primary, PlayerTrendDirection.UP),
             onNavigateBack = {},
             onNavigateToProfile = {},

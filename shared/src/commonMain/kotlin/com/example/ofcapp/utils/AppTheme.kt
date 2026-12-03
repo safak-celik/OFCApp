@@ -9,6 +9,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
@@ -21,24 +23,37 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 
+internal val LocalLiquidGlassEnabled = compositionLocalOf { true }
+
 internal fun buildAppColorScheme(
     colorMode: ProfileThemeColorMode,
     darkTheme: Boolean,
+    liquidGlassEnabled: Boolean = true,
 ): ColorScheme {
     val palette = AppColors.palette(colorMode, darkTheme)
     val lightPalette = AppColors.palette(colorMode, false)
     val secondaryFixed = lerp(Color.White, lightPalette.accentColor, 0.18f)
     val secondaryFixedDim = lerp(Color.White, lightPalette.accentColor, 0.35f)
-    val background = lerp(
-        if (darkTheme) Color(0xFF101114) else Color(0xFFF6F7F9),
-        palette.primary,
-        if (darkTheme) 0.025f else 0.015f,
-    )
-    val surface = lerp(
-        if (darkTheme) Color(0xFF191B20) else Color.White,
-        palette.primary,
-        if (darkTheme) 0.025f else 0.006f,
-    )
+    val background =
+        if (liquidGlassEnabled) {
+            if (darkTheme) Color(0xFF191B1F) else Color(0xFFF4F6F9)
+        } else {
+            lerp(
+                if (darkTheme) Color(0xFF101114) else Color(0xFFF6F7F9),
+                palette.primary,
+                if (darkTheme) 0.025f else 0.015f,
+            )
+        }
+    val surface =
+        if (liquidGlassEnabled) {
+            if (darkTheme) Color(0xFF212429) else Color(0xFFF8F9FB)
+        } else {
+            lerp(
+                if (darkTheme) Color(0xFF191B20) else Color.White,
+                palette.primary,
+                if (darkTheme) 0.025f else 0.006f,
+            )
+        }
     val onSurface = if (darkTheme) Color(0xFFF0F1F4) else Color(0xFF1B1D23)
     val onSurfaceVariant = if (darkTheme) Color(0xFFBFC3CD) else Color(0xFF535966)
     val primaryContainer = palette.primaryContainer.compositeOver(surface)
@@ -136,18 +151,21 @@ private val AppShapes = Shapes(
 fun AppTheme(
     themeColorMode: ProfileThemeColorMode,
     darkTheme: Boolean = isSystemInDarkTheme(),
+    liquidGlassEnabled: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     AppColors.applyTheme(themeColorMode, darkTheme)
-    val colorScheme = remember(themeColorMode, darkTheme) {
-        buildAppColorScheme(themeColorMode, darkTheme)
+    val colorScheme = remember(themeColorMode, darkTheme, liquidGlassEnabled) {
+        buildAppColorScheme(themeColorMode, darkTheme, liquidGlassEnabled)
     }
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = AppTypography,
-        shapes = AppShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalLiquidGlassEnabled provides liquidGlassEnabled) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = AppTypography,
+            shapes = AppShapes,
+            content = content,
+        )
+    }
 }
 
 @Composable

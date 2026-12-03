@@ -18,7 +18,6 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -43,6 +42,7 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
+import com.example.ofcapp.components.buttons.AppFloatingActionButton
 import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.teamcalendar.components.TeamCalendarEventCard
@@ -199,7 +199,7 @@ internal fun TeamCalendarScreenContent(
         snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.padding(bottom = bottomInset)) },
         floatingActionButton = {
             if (state.isCurrentUserHost) {
-                FloatingActionButton(
+                AppFloatingActionButton(
                     modifier = Modifier.padding(bottom = (bottomInset - 32.dp).coerceAtLeast(0.dp)),
                     onClick = { onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today)) },
                 ) {

@@ -62,6 +62,7 @@ import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.ClubDefinition
@@ -164,6 +165,7 @@ private fun RegisterTeamScreenContent(
                 onExpandedChange = { shouldExpand -> expanded = shouldExpand },
                 modifier = Modifier.fillMaxWidth(),
             ) {
+                val glassContainerColor = appDesignStyle().surfaceColor
                 OutlinedTextField(
                     value = state.teamSearchQuery,
                     onValueChange = {
@@ -175,8 +177,10 @@ private fun RegisterTeamScreenContent(
                     colors =
                     TextFieldDefaults.colors(
                         focusedIndicatorColor = AppColors.PrimaryDarkColor,
-                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                        focusedContainerColor = glassContainerColor,
+                        unfocusedContainerColor = glassContainerColor,
+                        disabledContainerColor = glassContainerColor,
+                        errorContainerColor = glassContainerColor,
                         focusedLabelColor = AppColors.PrimaryDarkColor,
                     ),
                     trailingIcon = {
@@ -214,7 +218,7 @@ private fun RegisterTeamScreenContent(
                     expanded = expanded,
                     onDismissRequest = { expanded = false },
                     properties = PopupProperties(focusable = false),
-                    containerColor = MaterialTheme.colorScheme.surface,
+                    containerColor = glassContainerColor,
                     shape = RoundedCornerShape(12.dp),
                     tonalElevation = DimensionsImplementation.spacing.spacing3XS,
                     shadowElevation = DimensionsImplementation.spacing.spacingXXS,
