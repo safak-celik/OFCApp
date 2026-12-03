@@ -5,11 +5,7 @@ import com.russhwolf.settings.Settings
 
 class SettingsScreenViewModel(
     private val settings: Settings,
-    initialState: ProfileSettingsViewState = ProfileSettingsViewState.initial(
-        themeMode = settings.getString(KEY_THEME_MODE, ProfileThemeMode.SYSTEM.name).toThemeMode(),
-        themeColorMode = settings.getString(KEY_THEME_COLOR_MODE, ProfileThemeColorMode.GREEN.name).toThemeColorMode(),
-        isLiquidGlassEnabled = settings.getBoolean(KEY_LIQUID_GLASS_ENABLED, true),
-    ),
+    initialState: ProfileSettingsViewState = loadInitialState(settings),
 ) : BaseViewModel<ProfileSettingsViewState, SettingsScreenEvent>(initialState = initialState) {
     override fun onEvent(event: SettingsScreenEvent) {
         when (event) {
@@ -38,6 +34,20 @@ class SettingsScreenViewModel(
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_THEME_COLOR_MODE = "theme_color_mode"
         const val KEY_LIQUID_GLASS_ENABLED = "liquid_glass_enabled"
+        const val KEY_LIQUID_GLASS_DEFAULT_MIGRATION_APPLIED = "liquid_glass_default_migration_applied"
+
+        fun loadInitialState(settings: Settings): ProfileSettingsViewState {
+            if (!settings.getBoolean(KEY_LIQUID_GLASS_DEFAULT_MIGRATION_APPLIED, false)) {
+                settings.putBoolean(KEY_LIQUID_GLASS_ENABLED, false)
+                settings.putBoolean(KEY_LIQUID_GLASS_DEFAULT_MIGRATION_APPLIED, true)
+            }
+
+            return ProfileSettingsViewState.initial(
+                themeMode = settings.getString(KEY_THEME_MODE, ProfileThemeMode.SYSTEM.name).toThemeMode(),
+                themeColorMode = settings.getString(KEY_THEME_COLOR_MODE, ProfileThemeColorMode.GREEN.name).toThemeColorMode(),
+                isLiquidGlassEnabled = settings.getBoolean(KEY_LIQUID_GLASS_ENABLED, false),
+            )
+        }
 
         fun String.toThemeMode(): ProfileThemeMode = ProfileThemeMode.entries.firstOrNull { it.name == this } ?: ProfileThemeMode.SYSTEM
 

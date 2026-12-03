@@ -23,12 +23,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 
-internal val LocalLiquidGlassEnabled = compositionLocalOf { true }
+internal val LocalLiquidGlassEnabled = compositionLocalOf { false }
 
 internal fun buildAppColorScheme(
     colorMode: ProfileThemeColorMode,
     darkTheme: Boolean,
-    liquidGlassEnabled: Boolean = true,
+    liquidGlassEnabled: Boolean = false,
 ): ColorScheme {
     val palette = AppColors.palette(colorMode, darkTheme)
     val lightPalette = AppColors.palette(colorMode, false)
@@ -151,7 +151,7 @@ private val AppShapes = Shapes(
 fun AppTheme(
     themeColorMode: ProfileThemeColorMode,
     darkTheme: Boolean = isSystemInDarkTheme(),
-    liquidGlassEnabled: Boolean = true,
+    liquidGlassEnabled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     AppColors.applyTheme(themeColorMode, darkTheme)
