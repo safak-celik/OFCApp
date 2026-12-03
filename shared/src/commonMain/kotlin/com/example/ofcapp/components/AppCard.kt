@@ -20,13 +20,6 @@ fun AppCard(
     ) { content() }
 }
 
-@Composable
-fun Modifier.appCardSurface(): Modifier {
-    val shape = MaterialTheme.shapes.medium
-    return appGlassBackground(shape)
-        .border(1.dp, appDesignStyle().borderColor, shape)
-}
-
 @ComponentPreviews
 @Composable
 private fun AppCardPreview() {

@@ -27,9 +27,6 @@ object LoginSessionStore {
     val currentClubKey: String
         get() = currentSession?.clubKey.orEmpty()
 
-    val currentClub: ClubDefinition?
-        get() = ClubCatalog.findByKey(currentClubKey) ?: currentSession?.let { ActiveClub.current }
-
     val isCurrentUserHost: Boolean
         get() = currentSession?.isHost == true
 
