@@ -6,7 +6,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
-import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 
@@ -39,7 +38,6 @@ private fun ClubPlayerStats.topPerformerValue(filter: ClubTopPerformerFilter): I
     ClubTopPerformerFilter.PASS -> passSuccessRate
     ClubTopPerformerFilter.TACKLE -> tackleSuccessRate
 }
-
 
 enum class MatchResult { WIN, DRAW, LOSS, UNKNOWN }
 

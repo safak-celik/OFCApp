@@ -19,7 +19,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -119,7 +118,10 @@ private fun ColumnScope.ClubComparisonDialogContent(
 }
 
 @Composable
-private fun ComparisonHeader(clubs: List<ClubDefinition>, onDismiss: () -> Unit) {
+private fun ComparisonHeader(
+    clubs: List<ClubDefinition>,
+    onDismiss: () -> Unit,
+) {
     AppGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,

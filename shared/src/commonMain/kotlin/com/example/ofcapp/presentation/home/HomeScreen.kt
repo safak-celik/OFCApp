@@ -7,7 +7,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -73,10 +72,10 @@ import com.example.ofcapp.analytics.TrackInvitationVisibility
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackInvitation
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
-import com.example.ofcapp.components.appDesignStyle
-import com.example.ofcapp.components.buttons.AppFloatingActionButton
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.StatsSectionHeader
+import com.example.ofcapp.components.appDesignStyle
+import com.example.ofcapp.components.buttons.AppFloatingActionButton
 import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.home.components.TeamCalendarInvitationBanner

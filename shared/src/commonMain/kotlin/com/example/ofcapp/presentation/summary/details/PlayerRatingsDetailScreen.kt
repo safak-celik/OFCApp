@@ -56,11 +56,11 @@ import ofcapp.composeapp.generated.resources.player_ratings_ea_section_title
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_message
 import ofcapp.composeapp.generated.resources.player_ratings_invalid_info_title
 import ofcapp.composeapp.generated.resources.player_ratings_last_match
-import ofcapp.composeapp.generated.resources.player_ratings_rating_rounds
 import ofcapp.composeapp.generated.resources.player_ratings_no_data
 import ofcapp.composeapp.generated.resources.player_ratings_overview
 import ofcapp.composeapp.generated.resources.player_ratings_potd
 import ofcapp.composeapp.generated.resources.player_ratings_potd_subtitle
+import ofcapp.composeapp.generated.resources.player_ratings_rating_rounds
 import ofcapp.composeapp.generated.resources.player_ratings_team_section_title
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs

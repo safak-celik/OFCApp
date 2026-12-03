@@ -44,8 +44,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppDialog
-import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.components.AppDialogSurface
+import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.components.appCardContainerColor
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubMatchDetails
@@ -338,7 +338,8 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
                 ) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center) {
+                        contentAlignment = Alignment.Center,
+                    ) {
                         Text(
                             player.rating?.toString() ?: stringResource(Res.string.club_stats_stat_unavailable),
                             style = MaterialTheme.typography.titleSmall,

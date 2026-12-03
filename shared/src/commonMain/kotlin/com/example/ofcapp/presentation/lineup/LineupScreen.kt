@@ -75,8 +75,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
-import com.example.ofcapp.components.AppModalBottomSheet
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
+import com.example.ofcapp.components.AppModalBottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -247,16 +247,16 @@ private fun FootballField(
 ) {
     BoxWithConstraints(
         modifier =
-            modifier
-                .fillMaxWidth()
-                .height(520.dp)
-                .clip(MaterialTheme.shapes.large)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), MaterialTheme.colorScheme.surfaceContainerLow),
-                    ),
-                ).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
-                .padding(DimensionsImplementation.spacing.spacingXXS),
+        modifier
+            .fillMaxWidth()
+            .height(520.dp)
+            .clip(MaterialTheme.shapes.large)
+            .background(
+                Brush.verticalGradient(
+                    listOf(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f), MaterialTheme.colorScheme.surfaceContainerLow),
+                ),
+            ).border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.large)
+            .padding(DimensionsImplementation.spacing.spacingXXS),
     ) {
         FieldLines(modifier = Modifier.fillMaxSize())
 
@@ -282,13 +282,13 @@ private fun FootballField(
                 isEditable = state.isEditable,
                 isCurrentPlayerPosition = state.isCurrentPlayer(assignedPlayer),
                 modifier =
-                    Modifier
-                        .offset {
-                            IntOffset(
-                                x = (constraints.maxWidth * fieldPosition.x - itemSize.toPx() / 2f).roundToInt(),
-                                y = (constraints.maxHeight * fieldPosition.y - itemSize.toPx() / 2f).roundToInt(),
-                            )
-                        }.size(itemSize),
+                Modifier
+                    .offset {
+                        IntOffset(
+                            x = (constraints.maxWidth * fieldPosition.x - itemSize.toPx() / 2f).roundToInt(),
+                            y = (constraints.maxHeight * fieldPosition.y - itemSize.toPx() / 2f).roundToInt(),
+                        )
+                    }.size(itemSize),
                 onClick = { onPositionClick(fieldPosition.positionId) },
                 onReadOnlyClick = {
                     assignedPlayer?.let(onReadOnlyPlayerClick)
@@ -352,30 +352,30 @@ private fun FieldPositionItem(
 
     Column(
         modifier =
-            modifier
-                .clip(RoundedCornerShape(18.dp))
-                .clickable(
-                    enabled = isClickable,
-                    onClick = {
-                        if (isEditable) {
-                            onClick()
-                        } else {
-                            onReadOnlyClick()
-                        }
-                    },
-                ).background(
-                    color = if (isAssigned) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-                    shape = RoundedCornerShape(18.dp),
-                ).border(
-                    width = if (isCurrentPlayerPosition) 2.dp else 1.dp,
-                    shape = RoundedCornerShape(18.dp),
-                    color =
-                        if (isCurrentPlayerPosition) {
-                            AppColors.PrimaryColor
-                        } else {
-                            MaterialTheme.colorScheme.outlineVariant
-                        },
-                ).padding(DimensionsImplementation.spacing.spacing3XS),
+        modifier
+            .clip(RoundedCornerShape(18.dp))
+            .clickable(
+                enabled = isClickable,
+                onClick = {
+                    if (isEditable) {
+                        onClick()
+                    } else {
+                        onReadOnlyClick()
+                    }
+                },
+            ).background(
+                color = if (isAssigned) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
+                shape = RoundedCornerShape(18.dp),
+            ).border(
+                width = if (isCurrentPlayerPosition) 2.dp else 1.dp,
+                shape = RoundedCornerShape(18.dp),
+                color =
+                if (isCurrentPlayerPosition) {
+                    AppColors.PrimaryColor
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant
+                },
+            ).padding(DimensionsImplementation.spacing.spacing3XS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -418,7 +418,7 @@ private fun PlayerSelectionDialog(
         }
     }
     val positionByPlayerId = remember(assignments) {
-        assignments.entries.associate { [position, player] -> player.id to position }
+        assignments.entries.associate { (position, player) -> player.id to position }
     }
 
     AppModalBottomSheet(

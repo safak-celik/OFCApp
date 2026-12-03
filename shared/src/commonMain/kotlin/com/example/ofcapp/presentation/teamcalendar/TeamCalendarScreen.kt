@@ -42,8 +42,8 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
-import com.example.ofcapp.components.buttons.AppFloatingActionButton
 import com.example.ofcapp.components.BottomSheet
+import com.example.ofcapp.components.buttons.AppFloatingActionButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.teamcalendar.components.TeamCalendarEventCard
 import com.example.ofcapp.presentation.teamcalendar.components.TeamCalendarEventItem
@@ -341,7 +341,7 @@ private fun TeamCalendarEventList(
                 )
             }
         }
-        eventSections.forEach { [key, title, sectionEvents] ->
+        eventSections.forEach { (key, title, sectionEvents) ->
             if (sectionEvents.isNotEmpty()) {
                 item(key = "$key-header") {
                     Text(

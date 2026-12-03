@@ -223,7 +223,7 @@ class DomainPollRepository : PollRepository {
         ratingSnapshots.documents.forEach { document ->
             val ratings = extractRatings(document)
             val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
-            ratings.forEach { [playerName, rating] ->
+            ratings.forEach { (playerName, rating) ->
                 allEntries +=
                     PlayerRatingEntry(
                         playerName = playerName,
@@ -247,7 +247,7 @@ class DomainPollRepository : PollRepository {
             val pollId = extractRoundIdFromPath(document.reference.path)
             val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
 
-            ratings.forEach { [playerName, rating] ->
+            ratings.forEach { (playerName, rating) ->
                 allEntries +=
                     PlayerRatingEntry(
                         playerName = playerName,

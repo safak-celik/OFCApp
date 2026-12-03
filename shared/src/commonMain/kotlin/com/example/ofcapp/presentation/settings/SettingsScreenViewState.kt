@@ -16,11 +16,8 @@ enum class ProfileThemeColorMode {
     STEALTH,
 }
 
-data class ProfileSettingsViewState(
-    val themeMode: ProfileThemeMode,
-    val themeColorMode: ProfileThemeColorMode,
-    val isLiquidGlassEnabled: Boolean,
-) : BaseViewState {
+data class ProfileSettingsViewState(val themeMode: ProfileThemeMode, val themeColorMode: ProfileThemeColorMode, val isLiquidGlassEnabled: Boolean) :
+    BaseViewState {
     companion object {
         fun initial(
             themeMode: ProfileThemeMode,

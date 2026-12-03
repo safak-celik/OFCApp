@@ -119,8 +119,11 @@ fun NumberRatingBar(
                     numbers.forEach { number ->
                         val isSelected = number == selectedRating
                         val background by animateColorAsState(
-                            if (isSelected) MaterialTheme.colorScheme.primary
-                            else style.ratingUnselectedColor,
+                            if (isSelected) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                style.ratingUnselectedColor
+                            },
                             label = "RatingBackground",
                         )
                         Box(

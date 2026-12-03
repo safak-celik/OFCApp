@@ -141,11 +141,11 @@ private fun FeedbackScreenContent(
     ) { paddingValues ->
         Column(
             modifier =
-                Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(horizontal = spacing.spacingS)
-                    .imePadding(),
+            Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(horizontal = spacing.spacingS)
+                .imePadding(),
         ) {
             FeedbackDialogContent(
                 state = state,
@@ -184,10 +184,10 @@ private fun FeedbackDialogContent(
     val spacing = DimensionsImplementation.spacing
     Column(
         modifier =
-            modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(vertical = spacing.spacingXXS),
+        modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = spacing.spacingXXS),
         verticalArrangement = Arrangement.spacedBy(spacing.spacingS),
     ) {
         AppStateHeader(

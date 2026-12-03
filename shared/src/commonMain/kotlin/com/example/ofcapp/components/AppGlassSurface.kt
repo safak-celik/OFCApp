@@ -13,8 +13,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -137,15 +137,15 @@ internal fun appDesignStyle(): AppDesignStyle {
         borderColor = if (isEnabled) containerColor else MaterialTheme.colorScheme.outlineVariant,
         containerColor = containerColor,
         tintedCardContainerColor =
-            if (isEnabled) lerp(containerColor, primary, 0.12f) else cardContainerColor(),
+        if (isEnabled) lerp(containerColor, primary, 0.12f) else cardContainerColor(),
         backgroundBrush = backgroundBrush,
         glassBackgroundColor = if (isEnabled) containerColor else Color.Transparent,
         surfaceColor = if (isEnabled) containerColor else MaterialTheme.colorScheme.surface,
         topBarContainerColor = if (isEnabled) Color.Transparent else MaterialTheme.colorScheme.background,
         navigationRailContainerColor =
-            if (isEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
+        if (isEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
         navigationRailDividerColor =
-            if (isEnabled) containerColor.copy(alpha = 0.5f) else Color.Transparent,
+        if (isEnabled) containerColor.copy(alpha = 0.5f) else Color.Transparent,
         navigationBarContainerBrush = navigationBarContainerBrush,
         navigationBarBorderColor = if (isEnabled) containerColor else MaterialTheme.colorScheme.outlineVariant,
         navigationBarBlurRadius = if (isEnabled) 40f else 32f,
@@ -155,55 +155,56 @@ internal fun appDesignStyle(): AppDesignStyle {
             0.12f,
         ),
         secondaryButtonPressedBackgroundColor =
-            if (isEnabled) containerColor.copy(alpha = 0.9f) else MaterialTheme.colorScheme.surfaceContainerHighest,
+        if (isEnabled) containerColor.copy(alpha = 0.9f) else MaterialTheme.colorScheme.surfaceContainerHighest,
         primaryButtonBorderColor = MaterialTheme.colorScheme.primary.takeIf { isEnabled },
         primaryButtonDisabledBorderColor = MaterialTheme.colorScheme.surfaceVariant.takeIf { isEnabled },
         primaryButtonGlossBrush = glossBrush.takeIf { isEnabled },
         secondaryButtonGlossBrush = glossBrush.takeIf { isEnabled },
         filterChipContainerColor =
-            if (isEnabled) containerColor.copy(alpha = 0.48f) else MaterialTheme.colorScheme.surfaceContainerLow,
+        if (isEnabled) containerColor.copy(alpha = 0.48f) else MaterialTheme.colorScheme.surfaceContainerLow,
         chartPlotBackgroundColor = if (isEnabled) Color.Transparent else containerColor,
         ratingGridBackgroundColor = if (isEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
         ratingUnselectedColor =
-            if (isEnabled) containerColor.copy(alpha = 0.48f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+        if (isEnabled) containerColor.copy(alpha = 0.48f) else MaterialTheme.colorScheme.surfaceContainerHigh,
         ratingSelectedBorderColor =
-            if (isEnabled) primary else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
+        if (isEnabled) primary else MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.3f),
         ratingUnselectedBorderColor =
-            if (isEnabled) containerColor.copy(alpha = 0.48f) else MaterialTheme.colorScheme.surfaceContainerHigh,
+        if (isEnabled) containerColor.copy(alpha = 0.48f) else MaterialTheme.colorScheme.surfaceContainerHigh,
         selectionCardSelectedColor =
-            if (isEnabled) lerp(containerColor, primary, 0.14f) else MaterialTheme.colorScheme.surfaceContainerHighest,
+        if (isEnabled) lerp(containerColor, primary, 0.14f) else MaterialTheme.colorScheme.surfaceContainerHighest,
         selectionCardBorderColor = if (isEnabled) containerColor else MaterialTheme.colorScheme.outlineVariant,
         selectionCardSelectedBorderColor = if (isEnabled) lerp(containerColor, primary, 0.14f) else primary,
         selectionCardShadowElevation = if (isEnabled) 2.dp else 0.dp,
         summaryContainerColor = containerColor,
         highlightedSummaryContainerColor =
-            if (isEnabled) containerColor else MaterialTheme.colorScheme.surfaceContainerHigh,
+        if (isEnabled) containerColor else MaterialTheme.colorScheme.surfaceContainerHigh,
         homeVotingActionContainerColor =
-            if (isEnabled) containerColor else MaterialTheme.colorScheme.secondaryContainer,
+        if (isEnabled) containerColor else MaterialTheme.colorScheme.secondaryContainer,
         homeVotingActionContentColor =
-            if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSecondaryContainer,
+        if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSecondaryContainer,
         homeVotingActionBorder = BorderStroke(1.dp, containerColor).takeIf { isEnabled },
         comparisonSelectedContentColor =
-            if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSecondaryContainer,
+        if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSecondaryContainer,
         floatingActionButtonContainerColor =
-            if (isEnabled) containerColor else MaterialTheme.colorScheme.primaryContainer,
+        if (isEnabled) containerColor else MaterialTheme.colorScheme.primaryContainer,
         floatingActionButtonContentColor =
-            if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimaryContainer,
+        if (isEnabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimaryContainer,
         floatingActionButtonBorderColor = if (isEnabled) containerColor else Color.Transparent,
         floatingActionButtonShape =
-            if (isEnabled) MaterialTheme.shapes.large else CircleShape,
+        if (isEnabled) MaterialTheme.shapes.large else CircleShape,
         bottomSheetDragHandleColor =
-            if (isEnabled) MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f)
-            else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+        if (isEnabled) {
+            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.28f)
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
+        },
         bottomSheetDragHandleLineColor =
-            if (isEnabled) containerColor.copy(alpha = 0.6f) else Color.Transparent,
+        if (isEnabled) containerColor.copy(alpha = 0.6f) else Color.Transparent,
     )
 }
 
 @Composable
-internal fun appCardContainerColor(): Color {
-    return appDesignStyle().tintedCardContainerColor
-}
+internal fun appCardContainerColor(): Color = appDesignStyle().tintedCardContainerColor
 
 @Composable
 fun AppGlassSurface(

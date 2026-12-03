@@ -73,7 +73,8 @@ internal fun TeamCreateEventBottomSheet(
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        confirmValueChange = { it != SheetValue.Hidden || !saving })
+        confirmValueChange = { it != SheetValue.Hidden || !saving },
+    )
     AppModalBottomSheet(
         onDismissRequest = { if (!isCreating) onDismiss() },
         sheetState = sheetState,

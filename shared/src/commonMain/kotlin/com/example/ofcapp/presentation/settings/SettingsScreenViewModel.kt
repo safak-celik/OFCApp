@@ -3,10 +3,8 @@ package com.example.ofcapp.presentation.settings
 import com.example.ofcapp.base.BaseViewModel
 import com.russhwolf.settings.Settings
 
-class SettingsScreenViewModel(
-    private val settings: Settings,
-    initialState: ProfileSettingsViewState = loadInitialState(settings),
-) : BaseViewModel<ProfileSettingsViewState, SettingsScreenEvent>(initialState = initialState) {
+class SettingsScreenViewModel(private val settings: Settings, initialState: ProfileSettingsViewState = loadInitialState(settings)) :
+    BaseViewModel<ProfileSettingsViewState, SettingsScreenEvent>(initialState = initialState) {
     override fun onEvent(event: SettingsScreenEvent) {
         when (event) {
             is SettingsScreenEvent.SetThemeMode -> updateThemeMode(event.mode)

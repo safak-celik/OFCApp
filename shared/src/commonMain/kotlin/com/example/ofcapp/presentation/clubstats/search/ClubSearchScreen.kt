@@ -1,6 +1,5 @@
 package com.example.ofcapp.presentation.clubstats.search
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -43,7 +42,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -90,7 +88,6 @@ import com.example.ofcapp.presentation.clubstats.components.EaStaleDataNotice
 import com.example.ofcapp.presentation.clubstats.components.HeaderMetric
 import com.example.ofcapp.presentation.clubstats.components.divisionCrest
 import com.example.ofcapp.presentation.clubstats.components.divisionName
-import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews

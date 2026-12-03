@@ -254,7 +254,7 @@ fun PollAverageLineChart(
                                     )
 
                                 onDrawBehind {
-                                    gridLines.forEach { [start, end] ->
+                                    gridLines.forEach { (start, end) ->
                                         drawLine(
                                             color = chartGridColor,
                                             start = start,
@@ -286,7 +286,7 @@ fun PollAverageLineChart(
                                         }
 
                                         segmentCurves.forEachIndexed { index, segment ->
-                                            segment.zipWithNext().forEach { [start, end] ->
+                                            segment.zipWithNext().forEach { (start, end) ->
                                                 drawLine(
                                                     color = segmentColors[index],
                                                     start = start,
@@ -388,14 +388,14 @@ fun PollAverageLineChart(
                             if (xAxisLabels.size == 1) {
                                 Box(
                                     modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .background(chartPlotBackgroundColor)
-                                            .padding(
-                                                bottom = DimensionsImplementation.spacing.spacingXXS,
-                                                start = chartLeftPadding,
-                                                end = DimensionsImplementation.spacing.spacingS,
-                                            ),
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .background(chartPlotBackgroundColor)
+                                        .padding(
+                                            bottom = DimensionsImplementation.spacing.spacingXXS,
+                                            start = chartLeftPadding,
+                                            end = DimensionsImplementation.spacing.spacingS,
+                                        ),
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Text(
@@ -407,14 +407,14 @@ fun PollAverageLineChart(
                             } else {
                                 Row(
                                     modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .background(chartPlotBackgroundColor)
-                                            .padding(
-                                                bottom = DimensionsImplementation.spacing.spacingXXS,
-                                                start = chartLeftPadding,
-                                                end = DimensionsImplementation.spacing.spacingS,
-                                            ),
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .background(chartPlotBackgroundColor)
+                                        .padding(
+                                            bottom = DimensionsImplementation.spacing.spacingXXS,
+                                            start = chartLeftPadding,
+                                            end = DimensionsImplementation.spacing.spacingS,
+                                        ),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                 ) {
                                     xAxisLabels.forEach { label ->
@@ -490,7 +490,10 @@ private fun evenlyDistributedIndices(
         }.distinct()
 }
 
-internal fun shouldShowChartPointMarkers(pointCount: Int, alwaysShow: Boolean): Boolean = alwaysShow || pointCount <= 20
+internal fun shouldShowChartPointMarkers(
+    pointCount: Int,
+    alwaysShow: Boolean,
+): Boolean = alwaysShow || pointCount <= 20
 
 internal fun <T> applyChartPointLimit(
     points: List<T>,

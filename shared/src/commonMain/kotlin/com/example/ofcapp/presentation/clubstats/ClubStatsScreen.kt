@@ -49,9 +49,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -65,7 +65,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ofcapp.components.AppModalBottomSheet
 import com.example.ofcapp.analytics.AnalyticsFilter
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
@@ -78,6 +77,7 @@ import com.example.ofcapp.analytics.trackClubSelected
 import com.example.ofcapp.analytics.trackMatchDetails
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.application.PlayerDetailTopBarTrendUi
+import com.example.ofcapp.components.AppModalBottomSheet
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.components.statsCardWidth
@@ -702,7 +702,7 @@ private fun PlayerDialogStat(
 
 private fun ClubStats.toLineupPlayers(): List<LineupPlayer> {
     val categorizedPlayers =
-        playersByCategory.flatMap { [category, names] ->
+        playersByCategory.flatMap { (category, names) ->
             names.map { name ->
                 LineupPlayer(
                     id = name.trim().lowercase(),

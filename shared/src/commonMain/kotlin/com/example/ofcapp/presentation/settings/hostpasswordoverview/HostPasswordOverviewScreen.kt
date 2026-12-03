@@ -173,26 +173,26 @@ private fun HostPasswordOverviewScreenContent(
                         modifier = Modifier.fillMaxWidth(),
                         shape = MaterialTheme.shapes.medium,
                         legacyContainerColor =
-                            if (justCopied) {
-                                AppColors.PrimaryColor.copy(alpha = 0.15f)
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerLow
-                            },
+                        if (justCopied) {
+                            AppColors.PrimaryColor.copy(alpha = 0.15f)
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLow
+                        },
                         legacyBorder = BorderStroke(
                             width = 1.dp,
                             color =
-                                if (justCopied) {
-                                    AppColors.PrimaryColor
-                                } else {
-                                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
-                                },
+                            if (justCopied) {
+                                AppColors.PrimaryColor
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
+                            },
                         ),
                         glassContainerColor =
-                            if (justCopied) {
-                                lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
-                            } else {
-                                appCardContainerColor()
-                            },
+                        if (justCopied) {
+                            lerp(style.containerColor, MaterialTheme.colorScheme.primary, 0.30f)
+                        } else {
+                            appCardContainerColor()
+                        },
                     ) {
                         Row(
                             modifier = Modifier.fillMaxWidth().clickable {
@@ -227,13 +227,13 @@ private fun HostPasswordOverviewScreenContent(
                                 Icon(
                                     imageVector = if (justCopied) Icons.Default.Check else Icons.Default.ContentCopy,
                                     contentDescription =
-                                        stringResource(
-                                            if (justCopied) {
-                                                Res.string.host_password_copy_copied
-                                            } else {
-                                                Res.string.host_password_copy_action
-                                            },
-                                        ),
+                                    stringResource(
+                                        if (justCopied) {
+                                            Res.string.host_password_copy_copied
+                                        } else {
+                                            Res.string.host_password_copy_action
+                                        },
+                                    ),
                                     tint = if (justCopied) AppColors.PrimaryColor else MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(16.dp),
                                 )

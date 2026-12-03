@@ -51,7 +51,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -59,8 +58,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.components.appGlassBackground
 import com.example.ofcapp.components.appDesignStyle
+import com.example.ofcapp.components.appGlassBackground
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.poll.PollAction
@@ -73,7 +72,6 @@ import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
-import com.example.ofcapp.utils.cardContainerColor
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.kashif_e.backdrop.backdrops.LayerBackdrop
@@ -91,12 +89,10 @@ private val FloatingBottomBarContentClearance = 24.dp
 private val FloatingBottomBarMaxWidth = 800.dp
 
 @Composable
-internal fun floatingBottomBarHeight(): Dp =
-    ClassicBottomBarHeight
+internal fun floatingBottomBarHeight(): Dp = ClassicBottomBarHeight
 
 @Composable
-internal fun floatingBottomBarReservedSpace(): Dp =
-    floatingBottomBarHeight()  + FloatingBottomBarContentClearance
+internal fun floatingBottomBarReservedSpace(): Dp = floatingBottomBarHeight() + FloatingBottomBarContentClearance
 
 @Composable
 fun AppNavigationRail(

@@ -561,26 +561,28 @@ private fun MainTabs(
             containerColor = appBackgroundColor,
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             topBar = {
-                if (currentRoute != FeedbackRoute) AppTopBar(
-                    currentRoute = currentRoute,
-                    title = title,
-                    showBackButton = showBackButton,
-                    playerDetailTopBarTrendUi = playerDetailTopBarTrendUiState.value,
-                    loginViewModel = loginViewModel,
-                    pollViewModel = pollViewModel,
-                    potdViewModel = potdViewModel,
-                    onNavigateBack = { selectedBackStack.removeLastOrNull() },
-                    onNavigateToHomeScreen = {
-                        homeBackStack.clear()
-                        homeBackStack.add(HomeScreenRoute)
-                    },
-                    onNavigateToProfile = {
-                        if (homeBackStack.lastOrNull() != ProfileRoute) {
-                            homeBackStack.add(ProfileRoute)
-                        }
-                    },
-                    onNavigateToClubSearch = { openClubSearch(clubStatsBackStack) },
-                )
+                if (currentRoute != FeedbackRoute) {
+                    AppTopBar(
+                        currentRoute = currentRoute,
+                        title = title,
+                        showBackButton = showBackButton,
+                        playerDetailTopBarTrendUi = playerDetailTopBarTrendUiState.value,
+                        loginViewModel = loginViewModel,
+                        pollViewModel = pollViewModel,
+                        potdViewModel = potdViewModel,
+                        onNavigateBack = { selectedBackStack.removeLastOrNull() },
+                        onNavigateToHomeScreen = {
+                            homeBackStack.clear()
+                            homeBackStack.add(HomeScreenRoute)
+                        },
+                        onNavigateToProfile = {
+                            if (homeBackStack.lastOrNull() != ProfileRoute) {
+                                homeBackStack.add(ProfileRoute)
+                            }
+                        },
+                        onNavigateToClubSearch = { openClubSearch(clubStatsBackStack) },
+                    )
+                }
             },
         ) { rootPadding ->
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -663,36 +665,38 @@ private fun MainTabs(
                 }
             }
         }
-        if (currentRoute != FeedbackRoute) VotingInvitationOverlay(
-            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding(),
-            pollViewModel = pollViewModel,
-            potdViewModel = potdViewModel,
-            playerName = loginState.selectedPlayer,
-            selectedTabIndex = selectedTabIndex,
-            isOnPollVoteScreen = currentRoute == SurveyScreenRoute,
-            isOnPotdVoteScreen = currentRoute == PotdVoteRoute,
-            dismissedPollId = dismissedPollId,
-            dismissedPotdId = dismissedPotdId,
-            onDismiss = { type, dismissalId ->
-                when (type) {
-                    VotingInvitationType.POLL -> dismissedPollId = dismissalId
-                    VotingInvitationType.POTD -> dismissedPotdId = dismissalId
-                }
-            },
-            onJoin = { type, dismissalId ->
-                when (type) {
-                    VotingInvitationType.POLL -> {
-                        dismissedPollId = dismissalId
-                        navigateToVote(homeBackStack, SurveyScreenRoute)
+        if (currentRoute != FeedbackRoute) {
+            VotingInvitationOverlay(
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding(),
+                pollViewModel = pollViewModel,
+                potdViewModel = potdViewModel,
+                playerName = loginState.selectedPlayer,
+                selectedTabIndex = selectedTabIndex,
+                isOnPollVoteScreen = currentRoute == SurveyScreenRoute,
+                isOnPotdVoteScreen = currentRoute == PotdVoteRoute,
+                dismissedPollId = dismissedPollId,
+                dismissedPotdId = dismissedPotdId,
+                onDismiss = { type, dismissalId ->
+                    when (type) {
+                        VotingInvitationType.POLL -> dismissedPollId = dismissalId
+                        VotingInvitationType.POTD -> dismissedPotdId = dismissalId
                     }
-                    VotingInvitationType.POTD -> {
-                        dismissedPotdId = dismissalId
-                        navigateToVote(homeBackStack, PotdVoteRoute)
+                },
+                onJoin = { type, dismissalId ->
+                    when (type) {
+                        VotingInvitationType.POLL -> {
+                            dismissedPollId = dismissalId
+                            navigateToVote(homeBackStack, SurveyScreenRoute)
+                        }
+                        VotingInvitationType.POTD -> {
+                            dismissedPotdId = dismissalId
+                            navigateToVote(homeBackStack, PotdVoteRoute)
+                        }
                     }
-                }
-                selectedTabIndex = 0
-            },
-        )
+                    selectedTabIndex = 0
+                },
+            )
+        }
     }
 }
 

@@ -131,7 +131,7 @@ class ClubSearchViewModel(
             )
         }
         comparisonJobs[key] = viewModelScope.launch {
-            val [result, recentResults] = coroutineScope {
+            val (result, recentResults) = coroutineScope {
                 val additionalResults = ProClubMatchType.entries.filter { it != ProClubMatchType.LEAGUE }
                     .map { type -> async { repository.loadRecentResultsWithFallback(club, type, maxResults = 5) } }
                 val stats = repository.loadStats(club)

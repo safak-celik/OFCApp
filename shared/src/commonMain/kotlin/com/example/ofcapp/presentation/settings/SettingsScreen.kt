@@ -47,7 +47,6 @@ import com.example.ofcapp.analytics.SettingsAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppCard
-import com.example.ofcapp.components.appCardSurface
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.getDisplayAppVersionName
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
@@ -65,10 +64,10 @@ import ofcapp.composeapp.generated.resources.privacy_policy_title
 import ofcapp.composeapp.generated.resources.settings_analytics_description
 import ofcapp.composeapp.generated.resources.settings_analytics_title
 import ofcapp.composeapp.generated.resources.settings_app_version
-import ofcapp.composeapp.generated.resources.settings_feedback_description
-import ofcapp.composeapp.generated.resources.settings_feedback_title
 import ofcapp.composeapp.generated.resources.settings_experimental_description
 import ofcapp.composeapp.generated.resources.settings_experimental_title
+import ofcapp.composeapp.generated.resources.settings_feedback_description
+import ofcapp.composeapp.generated.resources.settings_feedback_title
 import ofcapp.composeapp.generated.resources.settings_host_password_overview_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_title
@@ -356,13 +355,13 @@ private fun ProfileThemeModeItem(
                     ProfileThemeMode.entries.forEach { mode ->
                         Row(
                             modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        showThemeDialog = false
-                                        onModeChanged(mode)
-                                    }.padding(horizontal = 12.dp, vertical = 10.dp),
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    showThemeDialog = false
+                                    onModeChanged(mode)
+                                }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -372,13 +371,13 @@ private fun ProfileThemeModeItem(
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (mode == selectedMode) FontWeight.SemiBold else FontWeight.Normal,
                                     color =
-                                        if (mode ==
-                                            selectedMode
-                                        ) {
-                                            AppColors.PrimaryColor
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        },
+                                    if (mode ==
+                                        selectedMode
+                                    ) {
+                                        AppColors.PrimaryColor
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -475,13 +474,13 @@ private fun ProfileThemeColorModeItem(
                     ProfileThemeColorMode.entries.forEach { mode ->
                         Row(
                             modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        showThemeDialog = false
-                                        onModeChanged(mode)
-                                    }.padding(horizontal = 12.dp, vertical = 10.dp),
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    showThemeDialog = false
+                                    onModeChanged(mode)
+                                }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -501,10 +500,10 @@ private fun ProfileThemeColorModeItem(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 ThemePalettePreviewRow(
                                     palette =
-                                        AppColors.previewPalette(
-                                            colorMode = mode,
-                                            darkTheme = useDarkPalette,
-                                        ),
+                                    AppColors.previewPalette(
+                                        colorMode = mode,
+                                        darkTheme = useDarkPalette,
+                                    ),
                                 )
                             }
                             if (mode == selectedMode) {
@@ -541,10 +540,10 @@ private fun ThemePalettePreviewRow(palette: AppColors.ThemePalettePreview) {
 private fun ThemePalettePreviewDot(color: Color) {
     Box(
         modifier =
-            Modifier
-                .size(16.dp)
-                .clip(CircleShape)
-                .background(color),
+        Modifier
+            .size(16.dp)
+            .clip(CircleShape)
+            .background(color),
     )
 }
 
@@ -650,7 +649,6 @@ private fun ProfileHostPasswordOverviewItem(
         }
     }
 }
-
 
 @Composable
 private fun AppFeedBack(
