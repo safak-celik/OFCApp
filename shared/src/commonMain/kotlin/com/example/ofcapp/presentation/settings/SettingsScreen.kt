@@ -197,10 +197,10 @@ private fun SettingsScreenContent(
 
         item {
             AppCard(
-                modifier = Modifier.fillMaxWidth().clickable { uriHandler.openUri(PRIVACY_POLICY_URL) },
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.clickable { uriHandler.openUri(PRIVACY_POLICY_URL) }.padding(20.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -311,14 +311,14 @@ private fun ProfileThemeModeItem(
 ) {
     var showThemeDialog by remember { mutableStateOf(initialShowDialog) }
     AppCard(
-        modifier = Modifier.fillMaxWidth().clickable { showThemeDialog = true },
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.clickable { showThemeDialog = true }.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              Column(Modifier.weight(1f).padding(end = 16.dp)) {
+        ) {
+            Column(Modifier.weight(1f).padding(end = 16.dp)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
@@ -421,10 +421,10 @@ private fun ProfileThemeColorModeItem(
         }
 
     AppCard(
-        modifier = Modifier.fillMaxWidth().clickable { showThemeDialog = true },
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.clickable { showThemeDialog = true }.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -620,10 +620,10 @@ private fun ProfileHostPasswordOverviewItem(
     onClick: () -> Unit,
 ) {
     AppCard(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.clickable { onClick() }.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -659,10 +659,10 @@ private fun AppFeedBack(
     onClick: () -> Unit,
 ) {
     AppCard(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.clickable { onClick() }.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -697,10 +697,10 @@ private fun ExperimentalSettingsItem(
     onClick: () -> Unit,
 ) {
     AppCard(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.clickable { onClick() }.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
