@@ -4,6 +4,7 @@ import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
+import com.example.ofcapp.domain.model.clubstats.ClubPlayoffSeason
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import kotlin.time.Instant
 
@@ -25,6 +26,11 @@ internal object ClubStatsPreviewData {
         currentDivision = ClubDivision.DIVISION_1,
         leaderboardRank = 42,
         bestDivision = ClubDivision.ELITE,
+        playoffSeasons = listOf(
+            ClubPlayoffSeason("4", ClubDivision.ELITE),
+            ClubPlayoffSeason("4", ClubDivision.ELITE),
+            ClubPlayoffSeason("4", ClubDivision.ELITE),
+        ),
         players = listOf("Alex", "Sam", "Jordan"),
         playerStats = listOf(
             ClubPlayerStats("Alex", 24, 18, 8, 87, tackleSuccessRate = 67),

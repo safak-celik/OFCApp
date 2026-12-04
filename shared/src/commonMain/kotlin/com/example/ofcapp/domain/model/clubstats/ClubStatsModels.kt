@@ -25,6 +25,8 @@ data class ClubStats(
     val bestDivisionError: String? = null,
     val staleStatsSince: Instant? = null,
     val staleResultsSince: Instant? = null,
+    val playoffSeasons: List<ClubPlayoffSeason>? = null,
+    val playoffSeasonsError: String? = null,
 ) {
     val averageGoalsPerMatch = if (goalsScored != null && totalMatches > 0) {
         goalsScored.toDouble() / totalMatches
@@ -38,6 +40,8 @@ data class ClubStats(
         null
     }
 }
+
+data class ClubPlayoffSeason(val season: String, val division: ClubDivision?)
 
 fun ClubStats.winRatePercent(): Int? = if (totalMatches > 0) {
     (wins.toDouble() / totalMatches * 100).roundToInt()

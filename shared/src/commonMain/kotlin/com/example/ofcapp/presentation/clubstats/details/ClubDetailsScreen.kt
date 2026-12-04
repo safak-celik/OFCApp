@@ -76,11 +76,14 @@ fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
                 is ClubDetailsEvent.ChangeMatchType -> if (it.type != state.selectedMatchType) {
                     trackClubFilter(AnalyticsSource.CLUB_DETAILS, AnalyticsFilter.MATCH_TYPE, it.type)
                 }
+
                 is ClubDetailsEvent.ChangeFilter -> if (it.filter != state.selectedFilter) {
                     trackClubFilter(AnalyticsSource.CLUB_DETAILS, AnalyticsFilter.TOP_PERFORMER, it.filter)
                 }
+
                 is ClubDetailsEvent.OpenTopPerformerMatchStats ->
                     trackClubPlayerDetailOpened(AnalyticsSource.CLUB_DETAILS)
+
                 else -> Unit
             }
             viewModel.onEvent(it)
@@ -118,7 +121,10 @@ internal fun ClubDetailsScreenContent(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (state.stats == null && !state.isLoading && (state.error != null || !state.isLoadingLineup)) {
-                ClubStatsHeader(club = club)
+                ClubStatsHeader(
+                    club = club,
+                    stats = state.stats,
+                )
             }
             when {
                 state.stats != null && !state.isLoadingLineup -> {
@@ -154,6 +160,7 @@ internal fun ClubDetailsScreenContent(
                         Text(message, color = MaterialTheme.colorScheme.error)
                     }
                 }
+
                 state.isLoading || (state.isLoadingLineup && state.error == null) -> ClubStatsSkeleton()
                 else -> {
                     ClubStatsStateCard(

@@ -11,11 +11,28 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
 class ClubStatsParserTest {
+    @Test
+    fun readsPlayoffSeasonsAndPreservesUnknownDivisions() {
+        val seasons = ClubStatsParser.parsePlayoffSeasons(
+            """[{"seasonId":"5","seasonName":"CLUBS_LEAGUE_SEASON_04","bestDivision":"3"},
+                {"seasonId":3,"seasonName":"CLUBS_LEAGUE_SEASON_02","bestDivision":1},
+                {"seasonId":"2","seasonName":"TXT_WEEKLYF_NAME","bestDivision":99},
+                {"seasonId":"7","bestDivision":null}]""",
+        )
+        assertEquals(listOf("4", "2", "C", "7"), seasons.map { it.season })
+        assertEquals(listOf(ClubDivision.DIVISION_2, ClubDivision.ELITE, null, null), seasons.map { it.division })
+        assertTrue(ClubStatsParser.parsePlayoffSeasons("[]").isEmpty())
+        listOf("{}", "null", """[{"bestDivision":1}]""", "[null]").forEach { invalid ->
+            assertFailsWith<IllegalArgumentException> { ClubStatsParser.parsePlayoffSeasons(invalid) }
+        }
+    }
+
     @Test
     fun readsGoalBalanceFromTheSelectedClubsOverallStats() {
         val stats = ClubStatsParser.parse(

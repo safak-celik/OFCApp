@@ -9,6 +9,7 @@ import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
+import com.example.ofcapp.domain.model.clubstats.ClubPlayoffSeason
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import kotlin.time.Clock
@@ -47,6 +48,7 @@ class DemoClubStatsRepository(private val real: ClubStatsRepository) : ClubStats
         recentResults = results(),
         currentDivision = ClubDivision.DIVISION_1,
         bestDivision = ClubDivision.ELITE,
+        playoffSeasons = listOf(ClubPlayoffSeason("1", ClubDivision.ELITE)),
     )
 
     private fun demoOrUnavailable(club: ClubDefinition): Result<ClubStats> = if (DemoTeam.isClub(club.key)) {

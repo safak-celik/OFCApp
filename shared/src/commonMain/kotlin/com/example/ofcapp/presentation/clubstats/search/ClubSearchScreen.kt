@@ -64,7 +64,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsParamKey
@@ -134,9 +133,8 @@ import ofcapp.composeapp.generated.resources.club_search_match_notifications_tit
 import ofcapp.composeapp.generated.resources.club_search_new_query
 import ofcapp.composeapp.generated.resources.club_search_recent_clear
 import ofcapp.composeapp.generated.resources.club_search_recent_title
-import ofcapp.composeapp.generated.resources.club_search_stats_error
 import ofcapp.composeapp.generated.resources.club_search_title
-import ofcapp.composeapp.generated.resources.club_stats_best_division
+import ofcapp.composeapp.generated.resources.club_stats_best_playoff_division
 import ofcapp.composeapp.generated.resources.club_stats_current_division
 import ofcapp.composeapp.generated.resources.club_stats_stat_matches
 import ofcapp.composeapp.generated.resources.club_stats_stat_rank
@@ -650,18 +648,14 @@ private fun ClubSearchResultCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    if (summary.currentDivision != summary.bestDivision) {
-                        summary.currentDivision?.let { division ->
-                            ClubSearchDivision(
-                                stringResource(Res.string.club_stats_current_division),
-                                division,
-                                Modifier.weight(1f),
-                            )
-                        }
-                    }
+                    ClubSearchDivision(
+                        stringResource(Res.string.club_stats_current_division),
+                        summary.currentDivision ?: ClubDivision.DIVISION_5,
+                        Modifier.weight(1f),
+                    )
                     summary.bestDivision?.let { division ->
                         ClubSearchDivision(
-                            stringResource(Res.string.club_stats_best_division),
+                            stringResource(Res.string.club_stats_best_playoff_division),
                             division,
                             Modifier.weight(1f),
                             isBest = true,
@@ -720,19 +714,6 @@ private fun ClubSearchResultCard(
             } else if (summaryResult == null) {
                 LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
             }
-            if (summaryError != null) {
-                Text(
-                    stringResource(Res.string.club_search_stats_error, summaryError),
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                TextButton(onClick = { onSummaryLoad(true) }, modifier = Modifier.padding(start = 12.dp)) {
-                    Text(stringResource(Res.string.common_retry))
-                }
-            }
             summary?.staleSince?.let {
                 EaStaleDataNotice(
                     it,
@@ -747,7 +728,7 @@ private fun ClubSearchResultCard(
 @Composable
 private fun ClubSearchDivision(
     label: String,
-    division: ClubDivision,
+    division: ClubDivision?,
     modifier: Modifier,
     isBest: Boolean = false,
 ) {

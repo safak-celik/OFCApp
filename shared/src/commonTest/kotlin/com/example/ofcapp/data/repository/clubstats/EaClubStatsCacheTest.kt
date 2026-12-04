@@ -34,21 +34,21 @@ class EaClubStatsCacheTest {
         try {
             val repository = EaClubStatsRepository(client, elapsedTime = { elapsed })
             repository.loadStats(club).getOrThrow()
-            assertEquals(7, engine.requestHistory.size)
+            assertEquals(8, engine.requestHistory.size)
             elapsed = 5.minutes - 1.milliseconds
             repeat(10) { repository.loadStats(club).getOrThrow() }
-            assertEquals(7, engine.requestHistory.size)
+            assertEquals(8, engine.requestHistory.size)
             elapsed = 5.minutes
             repository.loadStats(club).getOrThrow()
-            assertEquals(13, engine.requestHistory.size)
+            assertEquals(15, engine.requestHistory.size)
             assertEquals(2, engine.requestHistory.count { it.url.encodedPath.endsWith("/allTimeLeaderboard/search") })
             assertEquals(1, engine.requestHistory.count { it.url.encodedPath.endsWith("/allTimeLeaderboard") })
             elapsed = 30.minutes - 1.milliseconds
             repository.loadStats(club).getOrThrow()
-            assertEquals(19, engine.requestHistory.size)
+            assertEquals(22, engine.requestHistory.size)
             elapsed = 30.minutes
             repository.loadStats(club).getOrThrow()
-            assertEquals(20, engine.requestHistory.size)
+            assertEquals(23, engine.requestHistory.size)
             assertEquals(3, engine.requestHistory.count { it.url.encodedPath.endsWith("/allTimeLeaderboard/search") })
             assertEquals(2, engine.requestHistory.count { it.url.encodedPath.endsWith("/allTimeLeaderboard") })
         } finally {
@@ -64,16 +64,19 @@ class EaClubStatsCacheTest {
         val client = HttpClient(engine)
         try {
             val repository = EaClubStatsRepository(client)
-            assertEquals(ClubDivision.DIVISION_2, repository.loadClubSummary(club).getOrThrow().currentDivision)
+            val summary = repository.loadClubSummary(club).getOrThrow()
+            assertEquals(ClubDivision.DIVISION_2, summary.currentDivision)
+            assertEquals(ClubDivision.DIVISION_1, summary.bestDivision)
             assertEquals(8, engine.requestHistory.size)
             assertEquals(ClubDivision.DIVISION_2, repository.loadStats(club).getOrThrow().currentDivision)
-            assertEquals(9, engine.requestHistory.size)
+            assertEquals(10, engine.requestHistory.size)
+            assertEquals(1, engine.requestHistory.count { it.url.encodedPath.endsWith("/playoffAchievements") })
             assertEquals(listOf("Alex"), repository.loadPlayerNames(club).getOrThrow())
             assertEquals("Alex", repository.loadPlayerStats("Alex").getOrThrow().playerName)
-            assertEquals(9, engine.requestHistory.size)
+            assertEquals(10, engine.requestHistory.size)
             assertEquals(5, repository.loadRecentResults(club).getOrThrow().size)
             assertEquals(10, repository.loadRecentResults(club, maxResults = 10).getOrThrow().size)
-            assertEquals(9, engine.requestHistory.size)
+            assertEquals(10, engine.requestHistory.size)
             assertEquals("Renamed", repository.loadStats(club.copy(displayName = "Renamed")).getOrThrow().clubName)
         } finally {
             client.close()
@@ -118,13 +121,13 @@ class EaClubStatsCacheTest {
             )
             repository.loadStats(club).getOrThrow()
             repository.loadStats(club).getOrThrow()
-            assertEquals(8, engine.requestHistory.size)
+            assertEquals(9, engine.requestHistory.size)
             elapsed = 2.seconds
             repository.loadStats(club).getOrThrow()
-            assertEquals(10, engine.requestHistory.size)
+            assertEquals(11, engine.requestHistory.size)
             elapsed = 3.seconds
             repository.loadStats(club).getOrThrow()
-            assertEquals(12, engine.requestHistory.size)
+            assertEquals(14, engine.requestHistory.size)
         } finally {
             client.close()
         }
@@ -163,7 +166,7 @@ class EaClubStatsCacheTest {
             assertNotNull(repository.loadStats(club).getOrThrow().currentDivisionError)
             division = """[{"clubId":"900","currentDivision":"2"}]"""
             assertEquals(ClubDivision.DIVISION_1, repository.loadStats(club).getOrThrow().currentDivision)
-            assertEquals(8, divisionsEngine.requestHistory.size)
+            assertEquals(9, divisionsEngine.requestHistory.size)
         } finally {
             divisionsClient.close()
         }
@@ -219,6 +222,7 @@ class EaClubStatsCacheTest {
             assertEquals(fetchedAt, stats.staleResultsSince)
             assertEquals(5, stats.recentResults.size)
             assertEquals(ClubDivision.DIVISION_2, stats.currentDivision)
+            assertEquals(ClubDivision.DIVISION_1, stats.playoffSeasons?.single()?.division)
             assertEquals(fetchedAt, repository.loadClubSummary(club).getOrThrow().staleSince)
             assertEquals(fetchedAt, repository.loadRecentResultsWithFallback(club).getOrThrow().staleSince)
             val personal = EaPlayerMatchHistoryRepository(DomainClubStatsRepository(repository)).loadRecentMatches(club, "Alex")
@@ -236,6 +240,34 @@ class EaClubStatsCacheTest {
         }
     }
 
+    @Test
+    fun playoffHistoryUsesStaleDataWhenOnlyItsRefreshFails() = runTest {
+        var elapsed = Duration.ZERO
+        val fetchedAt = Instant.parse("2026-01-01T10:00:00Z")
+        val engine = MockEngine { request ->
+            if (elapsed >= 5.minutes && request.url.encodedPath.endsWith("/playoffAchievements")) {
+                respond("Blocked", HttpStatusCode.Forbidden)
+            } else {
+                respond(payload(request.url.encodedPath))
+            }
+        }
+        val client = HttpClient(engine)
+        try {
+            val repository = EaClubStatsRepository(client, elapsedTime = { elapsed }, now = { fetchedAt })
+            assertNull(repository.loadStats(club).getOrThrow().staleStatsSince)
+            elapsed = 5.minutes
+            val stats = repository.loadStats(club).getOrThrow()
+            assertEquals(ClubDivision.DIVISION_1, stats.playoffSeasons?.single()?.division)
+            assertNull(stats.playoffSeasonsError)
+            assertEquals(fetchedAt, stats.staleStatsSince)
+            val summary = repository.loadClubSummary(club).getOrThrow()
+            assertEquals(ClubDivision.DIVISION_1, summary.bestDivision)
+            assertEquals(fetchedAt, summary.staleSince)
+        } finally {
+            client.close()
+        }
+    }
+
     private fun payload(path: String): String = when {
         path.endsWith("/overallStats") -> """{"900":{"wins":2},"901":{"wins":3}}"""
         path.endsWith("/members/stats") -> """[{"name":"Alex","goals":7,"gamesPlayed":4}]"""
@@ -245,6 +277,7 @@ class EaClubStatsCacheTest {
             """[{"clubId":"900","bestDivision":"1"},{"clubId":"901","bestDivision":"2"}]"""
         path.endsWith("/currentSeasonLeaderboard") -> """[{"clubId":"900","rank":"42"},{"clubId":"901","rank":"43"}]"""
         path.endsWith("/allTimeLeaderboard") -> """[{"clubId":"900","rank":"79"},{"clubId":"901","rank":"80"}]"""
+        path.endsWith("/playoffAchievements") -> """[{"seasonId":"2","seasonName":"CLUBS_LEAGUE_SEASON_01","bestDivision":"2"}]"""
         path.endsWith("/matches") -> (1..12).joinToString(prefix = "[", postfix = "]") {
             """{"matchId":"$it","timestamp":${1760000000 + it},"clubs":{"900":{"goals":1},"901":{"goals":0}}}"""
         }

@@ -6,6 +6,7 @@ internal object Endpoint {
 
     const val EA_CLUBS_OVERALL_STATS = "$EA_PRO_CLUBS_API_BASE_URL/clubs/overallStats"
     const val EA_CLUB_MATCHES = "$EA_PRO_CLUBS_API_BASE_URL/clubs/matches"
+    const val EA_PLAYOFF_ACHIEVEMENTS = "$EA_PRO_CLUBS_API_BASE_URL/club/playoffAchievements"
     const val EA_MEMBERS_STATS = "$EA_PRO_CLUBS_API_BASE_URL/members/stats"
     const val EA_CURRENT_SEASON_LEADERBOARD = "$EA_PRO_CLUBS_API_BASE_URL/currentSeasonLeaderboard"
     const val EA_ALL_TIME_LEADERBOARD = "$EA_PRO_CLUBS_API_BASE_URL/allTimeLeaderboard"

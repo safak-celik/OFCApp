@@ -8,6 +8,7 @@ import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
 import com.example.ofcapp.domain.model.clubstats.ClubMatchTeamStats
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
+import com.example.ofcapp.domain.model.clubstats.ClubPlayoffSeason
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.calculateTackleSuccessRate
 import kotlinx.serialization.json.JsonArray
@@ -22,6 +23,26 @@ import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 internal object ClubStatsParser {
+    fun parsePlayoffSeasons(rawJson: String): List<ClubPlayoffSeason> {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(rawJson)
+        require(root is JsonArray) { "EA liefert keine gültige Playoff-Historie." }
+        return root.map { entry ->
+            require(entry is JsonObject) { "EA liefert einen ungültigen Playoff-Eintrag." }
+            val name = (entry["seasonName"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+            val seasonId = (entry["seasonId"] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
+            val numberedSeason = Regex("(?:^|_)SEASON_(\\d+)$", RegexOption.IGNORE_CASE).find(name)?.groupValues?.get(1)
+            val weeklySeason = Regex("^TXT_WEEKLY([ABFG])_NAME$", RegexOption.IGNORE_CASE).matchEntire(name)
+                ?.groupValues?.get(1)?.uppercase()?.let { mapOf("A" to "A", "B" to "B", "F" to "C", "G" to "D")[it] }
+            val season = numberedSeason?.trimStart('0')?.ifEmpty { "0" }
+                ?: weeklySeason
+                ?: seasonId.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }?.trimStart('0')?.ifEmpty { "0" }
+                ?: name.takeIf { it.isNotEmpty() }
+                ?: throw IllegalArgumentException("EA liefert eine Playoff-Saison ohne Kennung.")
+            val divisionId = (entry["bestDivision"] as? JsonPrimitive)?.intOrNull
+            ClubPlayoffSeason(season = season, division = divisionId?.let(ClubDivision::fromEaId))
+        }
+    }
+
     fun parseCurrentDivision(
         rawJson: String,
         clubId: String,

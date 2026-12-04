@@ -177,6 +177,7 @@ class EaClubStatsRepository(
             val allTimeRankDeferred = async {
                 loadLeaderboardRank(club, Endpoint.EA_ALL_TIME_LEADERBOARD, "Gesamtrangliste")
             }
+            val playoffSeasonsDeferred = async { loadPlayoffSeasons(club) }
 
             val membersPayload = membersDeferred.await()
             val playerNames = membersPayload?.value?.let { ClubStatsParser.parseMemberNames(it).distinct() }.orEmpty()
@@ -187,6 +188,7 @@ class EaClubStatsRepository(
             val allTimeLeaderboard = allTimeLeaderboardDeferred.await()
             val currentSeasonRank = currentSeasonRankDeferred.await()
             val allTimeRank = allTimeRankDeferred.await()
+            val playoffSeasons = playoffSeasonsDeferred.await()
             val selectedRank = currentSeasonRank.getOrNull()?.takeIf { it.value != null } ?: allTimeRank.getOrNull()
             val leaderboardRank = selectedRank?.value
 
@@ -212,12 +214,15 @@ class EaClubStatsRepository(
                 currentDivisionError = currentSeasonLeaderboard.exceptionOrNull()?.message,
                 bestDivision = allTimeLeaderboard.getOrNull()?.value?.division,
                 bestDivisionError = allTimeLeaderboard.exceptionOrNull()?.message,
+                playoffSeasons = playoffSeasons.getOrNull()?.value,
+                playoffSeasonsError = playoffSeasons.exceptionOrNull()?.let { it.message ?: it.toString() },
                 staleStatsSince = listOfNotNull(
                     baseStats.staleSince,
                     membersPayload?.staleSince,
                     currentSeasonLeaderboard.getOrNull()?.staleSince,
                     allTimeLeaderboard.getOrNull()?.staleSince,
                     selectedRank?.staleSince,
+                    playoffSeasons.getOrNull()?.staleSince,
                 ).minOrNull(),
             )
         }
@@ -229,9 +234,7 @@ class EaClubStatsRepository(
             val current = async {
                 loadDivision(club, Endpoint.EA_CURRENT_SEASON_LEADERBOARD_SEARCH, "aktuelle Liga", ClubStatsParser::parseCurrentDivision)
             }
-            val best = async {
-                loadDivision(club, Endpoint.EA_ALL_TIME_LEADERBOARD_SEARCH, "höchste Liga", ClubStatsParser::parseBestDivision)
-            }
+            val best = async { loadPlayoffSeasons(club) }
             val currentRank = async {
                 loadLeaderboardRank(club, Endpoint.EA_CURRENT_SEASON_LEADERBOARD, "Rangliste der laufenden Saison")
             }
@@ -264,7 +267,7 @@ class EaClubStatsRepository(
             if (errors.size == 5 + matches.size) throw IllegalStateException(errors.joinToString("\n"))
             ClubSearchSummary(
                 currentDivision = currentResult.getOrNull()?.value,
-                bestDivision = bestResult.getOrNull()?.value,
+                bestDivision = bestResult.getOrNull()?.value?.mapNotNull { it.division }?.minByOrNull { it.eaId },
                 winRatePercent = overallResult.getOrNull()?.value?.winRatePercent(),
                 totalMatches = overallResult.getOrNull()?.value?.totalMatches,
                 leaderboardRank = leaderboardRank,
@@ -305,6 +308,17 @@ class EaClubStatsRepository(
             "EA-Statistiken konnten nicht geladen werden (HTTP $status)."
         }
     }
+
+    private suspend fun loadPlayoffSeasons(club: ClubDefinition) = runCatching {
+        requestCachedEaData(
+            endpoint = Endpoint.EA_PLAYOFF_ACHIEVEMENTS,
+            queryParameters = mapOf("platform" to club.platform, "clubId" to club.eaClubId),
+            targetClub = club,
+            lifetime = cacheConfig.bestDivision,
+            allowStale = true,
+            parse = ClubStatsParser::parsePlayoffSeasons,
+        ) { status -> "Die Playoff-Historie konnte nicht geladen werden (HTTP $status)." }
+    }.onFailure { if (it is CancellationException) throw it }
 
     private suspend fun loadDivision(
         club: ClubDefinition,

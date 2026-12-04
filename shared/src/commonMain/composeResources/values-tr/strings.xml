@@ -154,10 +154,16 @@
     <string name="club_stats_stat_matches">Maçlar</string>
     <string name="club_stats_stat_rank">Top rank</string>
     <string name="club_stats_current_division">Mevcut lig</string>
+    <string name="club_stats_current_season">Mevcut sezon</string>
     <string name="club_stats_best_division">Ulaşılan en yüksek lig</string>
+    <string name="club_stats_best_playoff_division">En iyi playoff ligi</string>
     <string name="club_stats_division_elite">Elit</string>
     <string name="club_stats_division_number">%1$d. Lig</string>
     <string name="club_stats_division_unavailable">Kullanılamıyor</string>
+    <string name="club_stats_playoff_title">Playoff ligleri</string>
+    <string name="club_stats_playoff_season">%1$s. sezon</string>
+    <string name="club_stats_playoff_empty">Henüz tamamlanmış playoff sezonu yok.</string>
+    <string name="club_stats_playoff_error">Playoff ligleri yüklenemedi.</string>
     <string name="club_stats_stat_win_rate">Galibiyet oranı</string>
     <string name="club_compare_recent_win_rate">Son 5 maç galibiyet oranı</string>
     <string name="club_compare_recent_results_error">Son maçlar yüklenemedi.</string>

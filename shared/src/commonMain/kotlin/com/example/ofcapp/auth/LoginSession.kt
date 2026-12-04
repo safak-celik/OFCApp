@@ -3,9 +3,6 @@ package com.example.ofcapp.auth
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.example.ofcapp.config.ActiveClub
-import com.example.ofcapp.config.ClubCatalog
-import com.example.ofcapp.config.ClubDefinition
 
 data class LoginSession(val playerName: String, val isHost: Boolean, val clubKey: String)
 
