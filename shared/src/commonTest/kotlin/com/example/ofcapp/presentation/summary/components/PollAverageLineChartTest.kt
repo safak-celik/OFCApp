@@ -9,10 +9,10 @@ import kotlin.test.assertTrue
 
 class PollAverageLineChartTest {
     @Test
-    fun pointMarkersUseVisibleCountAndStrictTwentyPointThreshold() {
+    fun pointMarkersUseVisibleCountAndInclusiveTwentyPointThreshold() {
         assertTrue(shouldShowChartPointMarkers(1, alwaysShow = false))
         assertTrue(shouldShowChartPointMarkers(19, alwaysShow = false))
-        assertFalse(shouldShowChartPointMarkers(20, alwaysShow = false))
+        assertTrue(shouldShowChartPointMarkers(20, alwaysShow = false))
         assertFalse(shouldShowChartPointMarkers(21, alwaysShow = false))
         assertTrue(shouldShowChartPointMarkers(20, alwaysShow = true))
     }
@@ -27,7 +27,7 @@ class PollAverageLineChartTest {
         assertEquals((21..25).toList(), fivePoints)
         assertTrue(shouldShowChartPointMarkers(fivePoints.size, alwaysShow = false))
         assertEquals((6..25).toList(), twentyPoints)
-        assertFalse(shouldShowChartPointMarkers(twentyPoints.size, alwaysShow = false))
+        assertTrue(shouldShowChartPointMarkers(twentyPoints.size, alwaysShow = false))
         assertEquals(allPoints, restoredPoints)
         assertFalse(shouldShowChartPointMarkers(restoredPoints.size, alwaysShow = false))
     }
