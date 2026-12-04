@@ -268,10 +268,11 @@ fun LineChart(
                                 val lineGlow =
                                     if (linePath != null) {
                                         val curvePoints = listOf(pointOffsets.first()) + segmentCurves.flatMap { it.drop(1) }
+                                        val zeroY = yToPx(0.0)
                                         val glowStops = listOf(
-                                            0f to primaryColor.copy(alpha = 0.45f),
-                                            3.5.dp.toPx() to primaryColor.copy(alpha = 0.25f),
-                                            7.dp.toPx() to primaryColor.copy(alpha = 0.01f),
+                                            primaryColor.copy(alpha = 0.35f),
+                                            primaryColor.copy(alpha = 0.25f),
+                                            primaryColor.copy(alpha = 0.01f),
                                         )
                                         buildList {
                                             var start = 0
@@ -279,14 +280,14 @@ fun LineChart(
                                                 // Share an endpoint between chunks while keeping indices within 16 bits.
                                                 val end = (start + 4095).coerceAtMost(curvePoints.lastIndex)
                                                 val chunk = curvePoints.subList(start, end + 1)
-                                                glowStops.zipWithNext().forEach { (upper, lower) ->
-                                                    val positions = chunk.flatMap { point ->
-                                                        listOf(
-                                                            point + Offset(0f, upper.first),
-                                                            point + Offset(0f, lower.first),
-                                                        )
+                                                val stopPositions = chunk.map { point ->
+                                                    lineGlowStopPositions(point, zeroY, 3.5.dp.toPx())
+                                                }
+                                                glowStops.zipWithNext().forEachIndexed { index, (upper, lower) ->
+                                                    val positions = stopPositions.flatMap { stops ->
+                                                        listOf(stops[index], stops[index + 1])
                                                     }
-                                                    val colors = chunk.flatMap { listOf(upper.second, lower.second) }
+                                                    val colors = chunk.flatMap { listOf(upper, lower) }
                                                     add(
                                                         Vertices(
                                                             vertexMode = VertexMode.TriangleStrip,
@@ -372,9 +373,11 @@ fun LineChart(
 
                                         if (isGlassEnabled && linePath != null && belowLinePath != null) {
                                             clipPath(belowLinePath) {
-                                                drawIntoCanvas { canvas ->
-                                                    lineGlow.forEach { vertices ->
-                                                        canvas.drawVertices(vertices, BlendMode.Modulate, lineGlowPaint)
+                                                clipRect(bottom = yToPx(0.0)) {
+                                                    drawIntoCanvas { canvas ->
+                                                        lineGlow.forEach { vertices ->
+                                                            canvas.drawVertices(vertices, BlendMode.Modulate, lineGlowPaint)
+                                                        }
                                                     }
                                                 }
                                                 translate(top = 1.dp.toPx()) {
@@ -674,6 +677,15 @@ private fun buildPollAveragePoints(entries: List<PlayerRatingEntryUi>): List<Pol
             }
 
     return latestUniquePolls.reversed()
+}
+
+internal fun lineGlowStopPositions(point: Offset, zeroY: Float, highlightHeight: Float): List<Offset> {
+    val distance = (zeroY - point.y).coerceAtLeast(0f)
+    return listOf(
+        point,
+        point + Offset(0f, minOf(highlightHeight, distance / 2f)),
+        point + Offset(0f, distance),
+    )
 }
 
 private data class PollAveragePointUi(val label: String, val average: Double, val validCount: Int, val totalCount: Int)
