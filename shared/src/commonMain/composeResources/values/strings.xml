@@ -371,6 +371,10 @@
 
     <!-- Settings -->
     <string name="settings_title">Einstellungen</string>
+    <string name="settings_section_privacy">Datenschutz</string>
+    <string name="settings_section_appearance">Darstellung</string>
+    <string name="settings_section_team">Teamverwaltung</string>
+    <string name="settings_section_app">App</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
     <string name="settings_feedback_title">App-Feedback</string>

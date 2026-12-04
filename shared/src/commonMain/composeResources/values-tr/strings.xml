@@ -362,6 +362,10 @@
 
     <!-- Settings -->
     <string name="settings_title">Ayarlar</string>
+    <string name="settings_section_privacy">Gizlilik</string>
+    <string name="settings_section_appearance">Görünüm</string>
+    <string name="settings_section_team">Takım yönetimi</string>
+    <string name="settings_section_app">Uygulama</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Anonim kullanım analizini aç veya kapat.</string>
     <string name="settings_feedback_title">Uygulama Geri Bildirimi</string>

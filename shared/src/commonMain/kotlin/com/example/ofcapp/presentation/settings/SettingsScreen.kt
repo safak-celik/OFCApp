@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -69,6 +71,10 @@ import ofcapp.composeapp.generated.resources.settings_experimental_title
 import ofcapp.composeapp.generated.resources.settings_feedback_description
 import ofcapp.composeapp.generated.resources.settings_feedback_title
 import ofcapp.composeapp.generated.resources.settings_host_password_overview_description
+import ofcapp.composeapp.generated.resources.settings_section_app
+import ofcapp.composeapp.generated.resources.settings_section_appearance
+import ofcapp.composeapp.generated.resources.settings_section_privacy
+import ofcapp.composeapp.generated.resources.settings_section_team
 import ofcapp.composeapp.generated.resources.settings_theme_card_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_title
 import ofcapp.composeapp.generated.resources.settings_theme_color_card_description
@@ -183,6 +189,10 @@ private fun SettingsScreenContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
+            SettingsSectionHeader(stringResource(Res.string.settings_section_privacy))
+        }
+
+        item {
             ProfileToggleItem(
                 title = stringResource(Res.string.settings_analytics_title),
                 description = stringResource(Res.string.settings_analytics_description),
@@ -228,6 +238,10 @@ private fun SettingsScreenContent(
         }
 
         item {
+            SettingsSectionHeader(stringResource(Res.string.settings_section_appearance))
+        }
+
+        item {
             ProfileThemeModeItem(
                 title = stringResource(Res.string.settings_theme_card_title),
                 selectedMode = selectedThemeMode,
@@ -245,12 +259,20 @@ private fun SettingsScreenContent(
         }
         if (isCurrentUserHost) {
             item {
+                SettingsSectionHeader(stringResource(Res.string.settings_section_team))
+            }
+
+            item {
                 ProfileHostPasswordOverviewItem(
                     title = stringResource(Res.string.login_host_password_overview),
                     description = stringResource(Res.string.settings_host_password_overview_description),
                     onClick = onNavigateToHostPasswordOverview,
                 )
             }
+        }
+
+        item {
+            SettingsSectionHeader(stringResource(Res.string.settings_section_app))
         }
 
         item {
@@ -278,7 +300,6 @@ private fun SettingsScreenContent(
         }
 
         item {
-            Spacer(modifier = Modifier.height(16.dp))
             SecondaryButton(
                 text = stringResource(Res.string.common_logout),
                 onClick = onLogout,
@@ -299,6 +320,16 @@ private fun SettingsScreenContent(
             },
         )
     }
+}
+
+@Composable
+private fun SettingsSectionHeader(title: String) {
+    Text(
+        text = title,
+        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp).semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
