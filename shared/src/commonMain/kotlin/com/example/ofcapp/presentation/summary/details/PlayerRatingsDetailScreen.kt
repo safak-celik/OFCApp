@@ -44,7 +44,7 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
 import com.example.ofcapp.presentation.previewRatingEntries
 import com.example.ofcapp.presentation.summary.components.PlayerMatchSummaryCard
-import com.example.ofcapp.presentation.summary.components.PollAverageLineChart
+import com.example.ofcapp.components.LineChart
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChart
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -210,7 +210,7 @@ private fun PlayerRatingsDetailScreenContent(
                 // 3. CHART (fest eingebunden)
                 item {
                     Column {
-                        PollAverageLineChart(entries = allEntries)
+                        LineChart(entries = allEntries)
                     }
                 }
                 item {

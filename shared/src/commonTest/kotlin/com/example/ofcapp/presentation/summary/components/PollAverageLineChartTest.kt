@@ -1,5 +1,7 @@
 package com.example.ofcapp.presentation.summary.components
 
+import com.example.ofcapp.components.applyChartPointLimit
+import com.example.ofcapp.components.shouldShowChartPointMarkers
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

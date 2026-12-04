@@ -1,4 +1,4 @@
-package com.example.ofcapp.presentation.summary.components
+package com.example.ofcapp.components
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,20 +30,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.VertexMode
+import androidx.compose.ui.graphics.Vertices
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.components.AppCard
-import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 import com.example.ofcapp.utils.AppColors
+import com.example.ofcapp.utils.LocalLiquidGlassEnabled
+import com.example.ofcapp.utils.isAppInDarkTheme
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
@@ -54,7 +65,7 @@ import kotlin.math.roundToInt
 private val CHART_POINT_FILTER_OPTIONS = listOf(null, 5, 10, 20, 30, 50)
 
 @Composable
-fun PollAverageLineChart(
+fun LineChart(
     titleAndSelectorsAreVisible: Boolean = true,
     entries: List<PlayerRatingEntryUi> = emptyList(),
     values: List<Double>? = null,
@@ -69,6 +80,8 @@ fun PollAverageLineChart(
     emptyMessage: String? = stringResource(Res.string.player_ratings_no_poll_values),
 ) {
     val style = appDesignStyle()
+    val isGlassEnabled = LocalLiquidGlassEnabled.current
+    val isDarkTheme = isAppInDarkTheme()
     val chartSurfaceColor = style.containerColor
     val chartPlotBackgroundColor = style.chartPlotBackgroundColor
     val chartGridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
@@ -230,6 +243,68 @@ fun PollAverageLineChart(
                                         }
                                     }
 
+                                val linePath =
+                                    if (isGlassEnabled && pointOffsets.size >= 2) {
+                                        Path().apply {
+                                            moveTo(pointOffsets.first().x, pointOffsets.first().y)
+                                            segmentCurves.forEach { segment ->
+                                                segment.drop(1).forEach { point -> lineTo(point.x, point.y) }
+                                            }
+                                        }
+                                    } else {
+                                        null
+                                    }
+
+                                val belowLinePath = linePath?.let { path ->
+                                    Path().apply {
+                                        addPath(path)
+                                        lineTo(pointOffsets.last().x, size.height)
+                                        lineTo(pointOffsets.first().x, size.height)
+                                        close()
+                                    }
+                                }
+
+                                // Vertex colors keep the fade vertical relative to the curve, not the canvas.
+                                val lineGlow =
+                                    if (linePath != null) {
+                                        val curvePoints = listOf(pointOffsets.first()) + segmentCurves.flatMap { it.drop(1) }
+                                        val glowStops = listOf(
+                                            0f to primaryColor.copy(alpha = 0.45f),
+                                            3.5.dp.toPx() to primaryColor.copy(alpha = 0.25f),
+                                            7.dp.toPx() to primaryColor.copy(alpha = 0.01f),
+                                        )
+                                        buildList {
+                                            var start = 0
+                                            while (start < curvePoints.lastIndex) {
+                                                // Share an endpoint between chunks while keeping indices within 16 bits.
+                                                val end = (start + 4095).coerceAtMost(curvePoints.lastIndex)
+                                                val chunk = curvePoints.subList(start, end + 1)
+                                                glowStops.zipWithNext().forEach { (upper, lower) ->
+                                                    val positions = chunk.flatMap { point ->
+                                                        listOf(
+                                                            point + Offset(0f, upper.first),
+                                                            point + Offset(0f, lower.first),
+                                                        )
+                                                    }
+                                                    val colors = chunk.flatMap { listOf(upper.second, lower.second) }
+                                                    add(
+                                                        Vertices(
+                                                            vertexMode = VertexMode.TriangleStrip,
+                                                            positions = positions,
+                                                            textureCoordinates = positions,
+                                                            colors = colors,
+                                                            indices = positions.indices.toList(),
+                                                        ),
+                                                    )
+                                                }
+                                                start = end
+                                            }
+                                        }
+                                    } else {
+                                        emptyList()
+                                    }
+                                val lineGlowPaint = Paint().apply { color = Color.White }
+
                                 val fillBaseline = if (fillToZeroLine) yToPx(0.0) else size.height - bottomPadding
                                 val fillPath =
                                     if (pointOffsets.size < 2) {
@@ -247,11 +322,21 @@ fun PollAverageLineChart(
                                     }
 
                                 val fillBrush =
-                                    Brush.verticalGradient(
-                                        colors = listOf(AppColors.PrimaryColor.copy(alpha = 0.20f), Color.Transparent),
-                                        startY = topPadding,
-                                        endY = fillBaseline,
-                                    )
+                                    if (isGlassEnabled) {
+                                        Brush.verticalGradient(
+                                            0f to lerp(primaryColor, Color.White, 0.3f).copy(alpha = if (isDarkTheme) 0.32f else 0.22f),
+                                            0.45f to primaryColor.copy(alpha = if (isDarkTheme) 0.18f else 0.12f),
+                                            1f to Color.Transparent,
+                                            startY = topPadding,
+                                            endY = fillBaseline,
+                                        )
+                                    } else {
+                                        Brush.verticalGradient(
+                                            colors = listOf(AppColors.PrimaryColor.copy(alpha = 0.20f), Color.Transparent),
+                                            startY = topPadding,
+                                            endY = fillBaseline,
+                                        )
+                                    }
 
                                 onDrawBehind {
                                     gridLines.forEach { (start, end) ->
@@ -285,15 +370,37 @@ fun PollAverageLineChart(
                                             }
                                         }
 
-                                        segmentCurves.forEachIndexed { index, segment ->
-                                            segment.zipWithNext().forEach { (start, end) ->
-                                                drawLine(
-                                                    color = segmentColors[index],
-                                                    start = start,
-                                                    end = end,
-                                                    strokeWidth = lineStrokeWidth,
-                                                    cap = StrokeCap.Round,
-                                                )
+                                        if (isGlassEnabled && linePath != null && belowLinePath != null) {
+                                            clipPath(belowLinePath) {
+                                                drawIntoCanvas { canvas ->
+                                                    lineGlow.forEach { vertices ->
+                                                        canvas.drawVertices(vertices, BlendMode.Modulate, lineGlowPaint)
+                                                    }
+                                                }
+                                                translate(top = 1.dp.toPx()) {
+                                                    drawPath(
+                                                        path = linePath,
+                                                        color = Color.White.copy(alpha = if (isDarkTheme) 0.14f else 0.1f),
+                                                        style = Stroke(width = 1.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+                                                    )
+                                                }
+                                            }
+                                            drawPath(
+                                                path = linePath,
+                                                color = primaryColor,
+                                                style = Stroke(width = lineStrokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round),
+                                            )
+                                        } else if (!isGlassEnabled) {
+                                            segmentCurves.forEachIndexed { index, segment ->
+                                                segment.zipWithNext().forEach { (start, end) ->
+                                                    drawLine(
+                                                        color = segmentColors[index],
+                                                        start = start,
+                                                        end = end,
+                                                        strokeWidth = lineStrokeWidth,
+                                                        cap = StrokeCap.Round,
+                                                    )
+                                                }
                                             }
                                         }
                                         if (displayPointMarkers) {
@@ -308,6 +415,14 @@ fun PollAverageLineChart(
                                                     radius = markerRadius,
                                                     center = point,
                                                 )
+                                                if (isGlassEnabled) {
+                                                    drawCircle(
+                                                        color = primaryColor.copy(alpha = 0.4f),
+                                                        radius = markerOutlineRadius + 0.5.dp.toPx(),
+                                                        center = point,
+                                                        style = Stroke(width = 1.dp.toPx()),
+                                                    )
+                                                }
                                             }
                                         }
                                     }
@@ -565,8 +680,21 @@ private data class PollAveragePointUi(val label: String, val average: Double, va
 
 @ComponentPreviews
 @Composable
-private fun PreviewPollAverageLineChart() = AppPreview {
-    PollAverageLineChart(
+private fun PreviewLiquidGlassLineChart() = AppPreview {
+    CompositionLocalProvider(LocalLiquidGlassEnabled provides true) {
+        LineChart(
+            titleAndSelectorsAreVisible = false,
+            values = listOf(3.0, 7.0, 5.0, 8.0, 6.0),
+            showXAxisLabels = false,
+            showPointMarkers = true,
+        )
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun PreviewLineChart() = AppPreview {
+    LineChart(
         entries =
         listOf(
             PlayerRatingEntryUi(
@@ -805,8 +933,8 @@ private fun PreviewPollAverageLineChart() = AppPreview {
 
 @ComponentPreviews
 @Composable
-private fun PreviewPollAverageWithOnePointLineChart() = AppPreview {
-    PollAverageLineChart(
+private fun PreviewWithOnePointLineChart() = AppPreview {
+    LineChart(
         entries =
         listOf(
             PlayerRatingEntryUi(

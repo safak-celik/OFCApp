@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
+import com.example.ofcapp.components.LineChart
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStats
@@ -71,7 +72,7 @@ fun RecentMatchStatsChart(
         state.staleSince?.let { EaStaleDataNotice(it, onRetry = null) }
 
         if (state.hasEnoughDataPoints) {
-            PollAverageLineChart(
+            LineChart(
                 titleAndSelectorsAreVisible = false,
                 values = state.values,
                 axisMinimum = state.axisMinimum,

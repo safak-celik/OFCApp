@@ -85,7 +85,7 @@ import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.presentation.previewRatingEntries
-import com.example.ofcapp.presentation.summary.components.PollAverageLineChart
+import com.example.ofcapp.components.LineChart
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatMetric
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChart
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
@@ -371,7 +371,7 @@ internal fun HomeScreenContent(
                                 modifier = Modifier.fillMaxWidth(),
                             )
                             Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
-                            PollAverageLineChart(
+                            LineChart(
                                 entries = state.chartEntries,
                                 titleAndSelectorsAreVisible = false,
                             )
