@@ -220,7 +220,7 @@ internal data class ThemeTokens(
             primaryContainer = Color(0xFFFFCDD2),
             accentColor = Color(0xFFFFAB00), // 🟡 Gold/Bernstein-Akzent als starker Kontrast zum Rot
             warningColor = Color(0xFFFFA000), // 🟡 Kräftiges Bernstein-Gelb, hebt sich klar vom roten Theme ab
-            errorColor = Color(0xFFD50000), // 🚨 Grelles Signalrot, damit Fehler auch im roten Theme sofort auffallen
+            errorColor = Color(0xff760000), // 🚨 Grelles Signalrot, damit Fehler auch im roten Theme sofort auffallen
         )
 
         fun crimsonDark() = ThemeTokens(
