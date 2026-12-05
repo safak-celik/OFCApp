@@ -26,6 +26,7 @@ object AppColors {
         ProfileThemeColorMode.ORANGE -> if (darkTheme) ThemeTokens.orangeDark() else ThemeTokens.orangeLight()
         ProfileThemeColorMode.CYBER -> if (darkTheme) ThemeTokens.cyberDark() else ThemeTokens.cyberLight()
         ProfileThemeColorMode.STEALTH -> if (darkTheme) ThemeTokens.stealthDark() else ThemeTokens.stealthLight()
+        ProfileThemeColorMode.CRIMSON -> if (darkTheme) ThemeTokens.crimsonDark() else ThemeTokens.crimsonLight()
     }
 
     val PrimaryColor: Color
@@ -206,6 +207,31 @@ internal data class ThemeTokens(
             accentColor = Color(0xFFFFFFFF), // 🤍 Reines Weiß
             warningColor = Color(0xFFFFB74D), // 🟠 Warning auf Orange geändert für bessere Trennung
             errorColor = Color(0xFFCF6679), // 🔴 Das typische softe Dark-Mode Rot (blendet auf tiefem Schwarz nicht)
+        )
+
+        // ==========================================
+        // 6. CRIMSON (Kraftvoll / Intensiv)
+        // ==========================================
+        fun crimsonLight() = ThemeTokens(
+            primary = Color(0xFFC62828),
+            primaryDark = Color(0xFF8E0000),
+            primaryDeep = Color(0xFF3E0A0A),
+            primaryLight = Color(0xFFEF5350),
+            primaryContainer = Color(0xFFFFCDD2),
+            accentColor = Color(0xFFFFAB00), // 🟡 Gold/Bernstein-Akzent als starker Kontrast zum Rot
+            warningColor = Color(0xFFFFA000), // 🟡 Kräftiges Bernstein-Gelb, hebt sich klar vom roten Theme ab
+            errorColor = Color(0xFFD50000), // 🚨 Grelles Signalrot, damit Fehler auch im roten Theme sofort auffallen
+        )
+
+        fun crimsonDark() = ThemeTokens(
+            primary = Color(0xFFEF9A9A),
+            primaryDark = Color(0xFFE53935),
+            primaryDeep = Color(0xFF2B0707),
+            primaryLight = Color(0xFFFFCDD2),
+            primaryContainer = Color(0xFF8E0000).copy(alpha = 0.55f),
+            accentColor = Color(0xFFFFD54F), // 🟡 Helles Gold
+            warningColor = Color(0xFFFFCA28), // 🟡 Helles Warn-Gelb
+            errorColor = Color(0xFFFF1744), // 🚨 Intensives Signalrot als Kontrast zum weicheren Primary-Rot
         )
     }
 }

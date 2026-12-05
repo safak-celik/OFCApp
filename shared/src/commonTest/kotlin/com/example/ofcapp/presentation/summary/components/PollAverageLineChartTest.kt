@@ -1,6 +1,8 @@
 package com.example.ofcapp.presentation.summary.components
 
+import androidx.compose.ui.geometry.Offset
 import com.example.ofcapp.components.applyChartPointLimit
+import com.example.ofcapp.components.findNearestLineChartPointIndex
 import com.example.ofcapp.components.shouldShowChartPointMarkers
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,5 +32,27 @@ class PollAverageLineChartTest {
         assertTrue(shouldShowChartPointMarkers(twentyPoints.size, alwaysShow = false))
         assertEquals(allPoints, restoredPoints)
         assertFalse(shouldShowChartPointMarkers(restoredPoints.size, alwaysShow = false))
+    }
+
+    @Test
+    fun tappingSelectsNearestPointOnlyWithinHitRadius() {
+        val pointOffsets = listOf(Offset(10f, 20f), Offset(80f, 20f))
+
+        assertEquals(
+            1,
+            findNearestLineChartPointIndex(
+                pointOffsets = pointOffsets,
+                tapOffset = Offset(65f, 20f),
+                hitRadius = 24f,
+            ),
+        )
+        assertEquals(
+            null,
+            findNearestLineChartPointIndex(
+                pointOffsets = pointOffsets,
+                tapOffset = Offset(40f, 20f),
+                hitRadius = 15f,
+            ),
+        )
     }
 }

@@ -351,6 +351,8 @@
     <string name="player_ratings_last_match">Alınan değerlendirmelerin detayları</string>
     <string name="player_ratings_no_data">Veri yok</string>
     <string name="player_ratings_chart_title">Değerlendirme geçmişi</string>
+    <string name="player_ratings_chart_point_rating">Değerlendirme: %1$s / 10</string>
+    <string name="player_ratings_chart_point_date">Tarih: %1$s</string>
     <string name="player_ratings_match_average">MAÇ ORTALAMANIZ</string>
     <string name="player_ratings_individual_votes">Bireysel oylar (anonim)</string>
     <string name="player_ratings_no_poll_values">Anket değeri mevcut değil.</string>
@@ -396,11 +398,13 @@
     <string name="settings_theme_color_mode_orange">Sunset</string>
     <string name="settings_theme_color_mode_cyber">Cyber</string>
     <string name="settings_theme_color_mode_stealth">Stealth</string>
+    <string name="settings_theme_color_mode_crimson">Crimson</string>
     <string name="settings_theme_color_mode_green_description">Klasik, sakin ve okunması kolay.</string>
     <string name="settings_theme_color_mode_blue_description">Temiz, modern ve biraz daha serin.</string>
     <string name="settings_theme_color_mode_orange_description">Sıcak, enerjik ve dikkat çekici.</string>
     <string name="settings_theme_color_mode_cyber_description">Parlak, yüksek kontrastlı ve fütüristik.</string>
     <string name="settings_theme_color_mode_stealth_description">Koyu, sade ve özellikle daha gizli bir görünüm.</string>
+    <string name="settings_theme_color_mode_crimson_description">Güçlü, yoğun ve dinamik.</string>
     <string name="settings_host_password_overview_description">Host olarak takım üyelerinin şifrelerini burada görüntüleyebilirsin.</string>
     <string name="settings_password_search_user">Oyuncu ara</string>
     <string name="settings_app_version">Uygulama sürümü: %1$s</string>

@@ -14,6 +14,7 @@ enum class ProfileThemeColorMode {
     ORANGE,
     CYBER,
     STEALTH,
+    CRIMSON,
 }
 
 data class ProfileSettingsViewState(val themeMode: ProfileThemeMode, val themeColorMode: ProfileThemeColorMode, val isLiquidGlassEnabled: Boolean) :

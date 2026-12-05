@@ -86,6 +86,8 @@ import ofcapp.composeapp.generated.resources.settings_theme_color_card_title
 import ofcapp.composeapp.generated.resources.settings_theme_color_dialog_title
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_blue
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_blue_description
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_crimson
+import ofcapp.composeapp.generated.resources.settings_theme_color_mode_crimson_description
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_cyber
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_cyber_description
 import ofcapp.composeapp.generated.resources.settings_theme_color_mode_green
@@ -577,6 +579,7 @@ private fun ProfileThemeColorMode.labelRes() = when (this) {
     ProfileThemeColorMode.ORANGE -> Res.string.settings_theme_color_mode_orange
     ProfileThemeColorMode.CYBER -> Res.string.settings_theme_color_mode_cyber
     ProfileThemeColorMode.STEALTH -> Res.string.settings_theme_color_mode_stealth
+    ProfileThemeColorMode.CRIMSON -> Res.string.settings_theme_color_mode_crimson
 }
 
 private fun ProfileThemeColorMode.descriptionRes() = when (this) {
@@ -585,6 +588,7 @@ private fun ProfileThemeColorMode.descriptionRes() = when (this) {
     ProfileThemeColorMode.ORANGE -> Res.string.settings_theme_color_mode_orange_description
     ProfileThemeColorMode.CYBER -> Res.string.settings_theme_color_mode_cyber_description
     ProfileThemeColorMode.STEALTH -> Res.string.settings_theme_color_mode_stealth_description
+    ProfileThemeColorMode.CRIMSON -> Res.string.settings_theme_color_mode_crimson_description
 }
 
 @Composable

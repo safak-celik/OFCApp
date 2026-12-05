@@ -351,6 +351,8 @@
     <string name="player_ratings_last_match">Received ratings in detail</string>
     <string name="player_ratings_no_data">No data</string>
     <string name="player_ratings_chart_title">Rating history</string>
+    <string name="player_ratings_chart_point_rating">Rating: %1$s / 10</string>
+    <string name="player_ratings_chart_point_date">Date: %1$s</string>
     <string name="player_ratings_match_average">YOUR MATCH AVERAGE</string>
     <string name="player_ratings_individual_votes">Individual votes (anonymous)</string>
     <string name="player_ratings_no_poll_values">No poll values available.</string>
@@ -395,11 +397,13 @@
     <string name="settings_theme_color_mode_orange">Sunset</string>
     <string name="settings_theme_color_mode_cyber">Cyber</string>
     <string name="settings_theme_color_mode_stealth">Stealth</string>
+    <string name="settings_theme_color_mode_crimson">Crimson</string>
     <string name="settings_theme_color_mode_green_description">Classic, calm and easy to read.</string>
     <string name="settings_theme_color_mode_blue_description">Clear, modern and slightly cooler.</string>
     <string name="settings_theme_color_mode_orange_description">Warm, active and attention-grabbing.</string>
     <string name="settings_theme_color_mode_cyber_description">Bright, high-contrast and futuristic.</string>
     <string name="settings_theme_color_mode_stealth_description">Dark, minimal and especially subtle.</string>
+    <string name="settings_theme_color_mode_crimson_description">Powerful, intense and dynamic.</string>
     <string name="settings_host_password_overview_description">As host, you can view your team members' passwords.</string>
     <string name="settings_password_search_user">Search player</string>
     <string name="settings_app_version">App version: %1$s</string>
