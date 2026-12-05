@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -41,6 +42,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsParamKey
@@ -49,6 +52,7 @@ import com.example.ofcapp.analytics.SettingsAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.getDisplayAppVersionName
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
@@ -205,36 +209,11 @@ private fun SettingsScreenContent(
         }
 
         item {
-            AppCard(
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier.clickable { uriHandler.openUri(PRIVACY_POLICY_URL) }.padding(20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                        Text(
-                            text = stringResource(Res.string.privacy_policy_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            fontWeight = FontWeight.Medium,
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = stringResource(Res.string.privacy_policy_description),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
+            ActionCard(
+                title = stringResource(Res.string.privacy_policy_title),
+                description = stringResource(Res.string.privacy_policy_description),
+                onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
+            )
         }
 
         item {
@@ -263,7 +242,7 @@ private fun SettingsScreenContent(
             }
 
             item {
-                ProfileHostPasswordOverviewItem(
+                ActionCard(
                     title = stringResource(Res.string.login_host_password_overview),
                     description = stringResource(Res.string.settings_host_password_overview_description),
                     onClick = onNavigateToHostPasswordOverview,
@@ -276,7 +255,7 @@ private fun SettingsScreenContent(
         }
 
         item {
-            AppFeedBack(
+            ActionCard(
                 title = stringResource(Res.string.settings_feedback_title),
                 description = stringResource(Res.string.settings_feedback_description),
                 onClick = onNavigateToFeedback,
@@ -284,7 +263,7 @@ private fun SettingsScreenContent(
         }
 
         item {
-            ExperimentalSettingsItem(
+            ActionCard(
                 title = stringResource(Res.string.settings_experimental_title),
                 description = stringResource(Res.string.settings_experimental_description),
                 onClick = onNavigateToExperimental,
@@ -386,13 +365,13 @@ private fun ProfileThemeModeItem(
                     ProfileThemeMode.entries.forEach { mode ->
                         Row(
                             modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable {
-                                    showThemeDialog = false
-                                    onModeChanged(mode)
-                                }.padding(horizontal = 12.dp, vertical = 10.dp),
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        showThemeDialog = false
+                                        onModeChanged(mode)
+                                    }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -402,13 +381,13 @@ private fun ProfileThemeModeItem(
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (mode == selectedMode) FontWeight.SemiBold else FontWeight.Normal,
                                     color =
-                                    if (mode ==
-                                        selectedMode
-                                    ) {
-                                        AppColors.PrimaryColor
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
+                                        if (mode ==
+                                            selectedMode
+                                        ) {
+                                            AppColors.PrimaryColor
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -505,13 +484,13 @@ private fun ProfileThemeColorModeItem(
                     ProfileThemeColorMode.entries.forEach { mode ->
                         Row(
                             modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .clickable {
-                                    showThemeDialog = false
-                                    onModeChanged(mode)
-                                }.padding(horizontal = 12.dp, vertical = 10.dp),
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .clickable {
+                                        showThemeDialog = false
+                                        onModeChanged(mode)
+                                    }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -531,10 +510,10 @@ private fun ProfileThemeColorModeItem(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 ThemePalettePreviewRow(
                                     palette =
-                                    AppColors.previewPalette(
-                                        colorMode = mode,
-                                        darkTheme = useDarkPalette,
-                                    ),
+                                        AppColors.previewPalette(
+                                            colorMode = mode,
+                                            darkTheme = useDarkPalette,
+                                        ),
                                 )
                             }
                             if (mode == selectedMode) {
@@ -557,7 +536,7 @@ private fun ProfileThemeColorModeItem(
 @Composable
 private fun ThemePalettePreviewRow(palette: AppColors.ThemePalettePreview) {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        horizontalArrangement = Arrangement.spacedBy((-4).dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ThemePalettePreviewDot(palette.primary)
@@ -569,10 +548,12 @@ private fun ThemePalettePreviewRow(palette: AppColors.ThemePalettePreview) {
 
 @Composable
 private fun ThemePalettePreviewDot(color: Color) {
+
     Box(
         modifier =
         Modifier
             .size(16.dp)
+            .border(1.dp, appDesignStyle().backgroundBrush, CircleShape)
             .clip(CircleShape)
             .background(color),
     )
@@ -643,8 +624,9 @@ private fun ProfileToggleItem(
     }
 }
 
+
 @Composable
-private fun ProfileHostPasswordOverviewItem(
+private fun ActionCard(
     title: String,
     description: String,
     onClick: () -> Unit,
@@ -681,81 +663,6 @@ private fun ProfileHostPasswordOverviewItem(
     }
 }
 
-@Composable
-private fun AppFeedBack(
-    title: String,
-    description: String,
-    onClick: () -> Unit,
-) {
-    AppCard(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.clickable { onClick() }.padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Medium,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
-                )
-            }
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ExperimentalSettingsItem(
-    title: String,
-    description: String,
-    onClick: () -> Unit,
-) {
-    AppCard(
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(
-            modifier = Modifier.clickable { onClick() }.padding(20.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Medium,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    lineHeight = MaterialTheme.typography.bodySmall.lineHeight,
-                )
-            }
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
 
 @ScreenPreviews
 @Composable
@@ -799,60 +706,17 @@ private fun SettingsScreenPlayerPreview() {
     }
 }
 
-@ComponentPreviews
+@PreviewLightDark
 @Composable
-fun ProfileHostPasswordOverviewItemPreview() {
-    AppPreview {
-        ProfileHostPasswordOverviewItem(
-            title = "Passwort-Übersicht",
-            description = "Als Host kannst du die Passwörter deiner Teamkollegen einsehen.",
-            onClick = {},
+private fun ThemePalettePreviewRowPreview() {
+    Box(Modifier.fillMaxWidth().padding(16.dp)) {
+        ThemePalettePreviewRow(
+            palette =
+                AppColors.previewPalette(
+                    colorMode = ProfileThemeColorMode.CYBER,
+                    darkTheme = true,
+                ),
         )
     }
 }
 
-@ComponentPreviews
-@Composable
-fun ProfileThemeModeItemPreview() {
-    AppPreview {
-        ProfileThemeModeItem(
-            title = "App-Design",
-            selectedMode = ProfileThemeMode.SYSTEM,
-            onModeChanged = {},
-        )
-    }
-}
-
-@ComponentPreviews
-@Composable
-private fun ProfileThemeColorModeItemPreview() {
-    AppPreview {
-        ProfileThemeColorModeItem("Akzentfarbe", ProfileThemeMode.SYSTEM, ProfileThemeColorMode.GREEN, {})
-    }
-}
-
-@ComponentPreviews
-@Composable
-private fun ProfileToggleItemPreview() {
-    AppPreview { ProfileToggleItem("Nutzungsdaten", "Hilf uns, die App zu verbessern.", true, {}) }
-}
-
-@ScreenPreviews
-@Composable
-private fun ProfileThemeModeDialogPreview() {
-    AppPreview { ProfileThemeModeItem("App-Design", ProfileThemeMode.SYSTEM, {}, initialShowDialog = true) }
-}
-
-@ScreenPreviews
-@Composable
-private fun ProfileThemeColorDialogPreview() {
-    AppPreview {
-        ProfileThemeColorModeItem(
-            "Akzentfarbe",
-            ProfileThemeMode.SYSTEM,
-            ProfileThemeColorMode.GREEN,
-            {},
-            initialShowDialog = true,
-        )
-    }
-}
