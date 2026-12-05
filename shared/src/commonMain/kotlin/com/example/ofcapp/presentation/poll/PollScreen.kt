@@ -3,9 +3,7 @@ package com.example.ofcapp.presentation.poll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.CircularProgressIndicator
@@ -20,7 +18,7 @@ import androidx.compose.ui.Modifier
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppStateHeader
-import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacerXXS
 import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
@@ -87,7 +85,7 @@ private fun PollScreenContent(state: PollScreenUiState) {
             when {
                 !state.isHostStatusResolved -> {
                     CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                    VerticalSpacerXXS()
                     Text(stringResource(Res.string.common_loading_check_host))
                 }
 
@@ -101,7 +99,7 @@ private fun PollScreenContent(state: PollScreenUiState) {
 
                 !state.isVoteStatusResolved -> {
                     CircularProgressIndicator()
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                    VerticalSpacerXXS()
                     Text(stringResource(Res.string.common_loading_check_vote_status))
                 }
 

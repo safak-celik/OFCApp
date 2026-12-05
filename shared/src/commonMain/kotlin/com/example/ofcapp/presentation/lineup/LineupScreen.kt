@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -78,6 +77,7 @@ import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.components.AppModalBottomSheet
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.HorizontalSpacerXXS
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
@@ -229,7 +229,7 @@ private fun LineupFieldShare(
                         .semantics { contentDescription = shareDescription },
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
+                    HorizontalSpacerXXS()
                     Text(stringResource(Res.string.lineup_share_button))
                 }
             }

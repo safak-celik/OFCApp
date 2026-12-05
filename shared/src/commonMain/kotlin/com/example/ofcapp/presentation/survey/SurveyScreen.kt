@@ -3,7 +3,6 @@ package com.example.ofcapp.presentation.survey
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +32,7 @@ import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.RatingCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacerXS
 import com.example.ofcapp.domain.model.user.User
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
@@ -151,7 +151,7 @@ private fun SurveyComponent(
                 )
             }
             item {
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                VerticalSpacerXS()
             }
             item {
                 if (state.isSubmitLoading) {

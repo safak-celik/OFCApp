@@ -12,12 +12,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -79,6 +77,10 @@ import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.AppFloatingActionButton
 import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacerM
+import com.example.ofcapp.dimensions.VerticalSpacerS
+import com.example.ofcapp.dimensions.VerticalSpacerXS
+import com.example.ofcapp.dimensions.VerticalSpacerXXS
 import com.example.ofcapp.presentation.home.components.TeamCalendarInvitationBanner
 import com.example.ofcapp.presentation.poll.PollEvent
 import com.example.ofcapp.presentation.poll.PollViewModel
@@ -334,7 +336,7 @@ internal fun HomeScreenContent(
                         ) {
                             Column {
                                 TeamCalendarInvitationBanner(lastPendingCalendarEventCount, onCalendarClick, onDismissCalendarInvitation)
-                                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                                VerticalSpacerXXS()
                             }
                         }
                     }
@@ -356,7 +358,7 @@ internal fun HomeScreenContent(
                                 onClick = onUpcomingCalendarEventClick,
                                 today = today,
                             )
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                            VerticalSpacerXXS()
                         }
                     }
                     item(key = "performance") {
@@ -365,14 +367,14 @@ internal fun HomeScreenContent(
                                 title = stringResource(Res.string.player_ratings_team_section_title),
                                 icon = Icons.Rounded.HowToVote,
                             )
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+                            VerticalSpacerS()
                             Text(
                                 text = stringResource(Res.string.home_last_performance),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                            VerticalSpacerXS()
                             LineChart(
                                 entries = state.chartEntries,
                                 titleAndSelectorsAreVisible = false,
@@ -382,9 +384,9 @@ internal fun HomeScreenContent(
                     item(key = "ea-section-header") {
                         Column {
                             if (state.chartEntries.isNotEmpty()) {
-                                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                                VerticalSpacerXS()
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingM))
+                                VerticalSpacerM()
                             }
                             StatsSectionHeader(
                                 title = stringResource(Res.string.player_ratings_ea_section_title),
@@ -468,7 +470,7 @@ internal fun HomeScreenContent(
                                 }
                             }
                         }
-                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                        VerticalSpacerXS()
                     }
                 }
             }

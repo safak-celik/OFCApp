@@ -8,12 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SportsSoccer
@@ -31,6 +28,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.HorizontalSpacerXXS
+import com.example.ofcapp.dimensions.VerticalSpacerS
+import com.example.ofcapp.dimensions.VerticalSpacerXXS
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -74,7 +74,7 @@ fun PlayerMatchSummaryCard(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(DimensionsImplementation.spacing.spacingS),
                 )
-                Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
+                HorizontalSpacerXXS()
                 Column {
                     Text(
                         matchDate,
@@ -82,9 +82,9 @@ fun PlayerMatchSummaryCard(
                     )
                 }
             }
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+            VerticalSpacerS()
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f))
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+            VerticalSpacerS()
             Text(
                 stringResource(Res.string.player_ratings_match_average),
                 style = MaterialTheme.typography.labelSmall,
@@ -96,14 +96,14 @@ fun PlayerMatchSummaryCard(
                 style = AppTextStyles.displaySmallBlack(),
                 color = matchColor,
             )
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+            VerticalSpacerXXS()
             Text(
                 stringResource(Res.string.player_ratings_individual_votes),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.align(Alignment.Start),
             )
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+            VerticalSpacerXXS()
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),

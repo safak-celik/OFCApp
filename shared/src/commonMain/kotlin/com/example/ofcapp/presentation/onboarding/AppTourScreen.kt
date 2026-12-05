@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,6 +30,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.HorizontalSpacer3XS
+import com.example.ofcapp.dimensions.VerticalSpacerS
+import com.example.ofcapp.dimensions.VerticalSpacerXS
 import com.example.ofcapp.presentation.storymode.StoryModeScreen
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
@@ -147,7 +149,7 @@ private fun TourPageContent(
             color = MaterialTheme.colorScheme.onBackground,
         )
 
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+        VerticalSpacerXS()
 
         // Beschreibung
         Text(
@@ -157,7 +159,7 @@ private fun TourPageContent(
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
         )
 
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+        VerticalSpacerS()
 
         // Screenshot-Bereich – nimmt den meisten verfügbaren Platz ein
         TourPageImage(
@@ -283,7 +285,7 @@ fun PagerDotIndicator(
                     .clip(CircleShape)
                     .background(color),
             )
-            if (index < pageCount - 1) Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacing3XS))
+            if (index < pageCount - 1) HorizontalSpacer3XS()
         }
     }
 }

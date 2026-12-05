@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -84,6 +82,7 @@ import com.example.ofcapp.components.statsCardWidth
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacerXS
 import com.example.ofcapp.domain.model.clubstats.ClubPlayerCategory
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
@@ -481,7 +480,7 @@ internal fun ClubStatsContent(
 ) {
     ClubStatsHeader(club = club, stats = stats)
     stats.staleStatsSince?.let { EaStaleDataNotice(it, onRefresh) }
-    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+    VerticalSpacerXS()
     RecentResultsSection(
         results = stats.recentResults,
         club = club,
@@ -494,7 +493,7 @@ internal fun ClubStatsContent(
         onMatchDetailsOpened = onMatchDetailsOpened,
         staleSince = stats.staleResultsSince,
     )
-    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+    VerticalSpacerXS()
     if (stats.playerStatsUnavailable) {
         ClubStatsStateCard(
             title = stringResource(Res.string.club_stats_top_performers),

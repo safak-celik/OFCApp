@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,6 +41,11 @@ import com.example.ofcapp.components.BottomSheet
 import com.example.ofcapp.components.LineChart
 import com.example.ofcapp.components.StatsSectionHeader
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacer4XS
+import com.example.ofcapp.dimensions.VerticalSpacerM
+import com.example.ofcapp.dimensions.VerticalSpacerS
+import com.example.ofcapp.dimensions.VerticalSpacerXS
+import com.example.ofcapp.dimensions.VerticalSpacerXXS
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
 import com.example.ofcapp.presentation.previewRatingEntries
 import com.example.ofcapp.presentation.summary.components.PlayerMatchSummaryCard
@@ -120,7 +124,7 @@ private fun PlayerRatingsDetailScreenContent(
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+                        VerticalSpacerS()
                         Row(
                             modifier =
                             Modifier
@@ -153,7 +157,7 @@ private fun PlayerRatingsDetailScreenContent(
                             style = MaterialTheme.typography.titleMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+                        VerticalSpacerS()
                         if (recentMatches.isEmpty()) {
                             // Fallback wenn keine Matches vorhanden sind
                             PlayerMatchSummaryCard(
@@ -201,7 +205,7 @@ private fun PlayerRatingsDetailScreenContent(
                                     }
                                 }
                                 // Seite Indikator Dots
-                                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+                                VerticalSpacerS()
                                 PagerDotIndicator(
                                     pagerState = pagerState,
                                     pageCount = recentMatches.size,
@@ -218,9 +222,9 @@ private fun PlayerRatingsDetailScreenContent(
                 }
                 item {
                     Column {
-                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                        VerticalSpacerXS()
                         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingM))
+                        VerticalSpacerM()
                         StatsSectionHeader(
                             title = stringResource(Res.string.player_ratings_ea_section_title),
                             icon = Icons.Filled.SportsSoccer,
@@ -249,14 +253,14 @@ private fun PlayerRatingsDetailScreenContent(
                     style = AppTextStyles.bodyLargeBold(),
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+                VerticalSpacerS()
                 Text(
                     text = stringResource(Res.string.player_ratings_invalid_info_message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+                VerticalSpacerS()
                 PlayerMatchSummaryCard(
                     matchDate = "Match Day",
                     matchAverage = 8.5,
@@ -333,14 +337,14 @@ fun StatCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             subtitle?.let {
-                Spacer(Modifier.height(DimensionsImplementation.spacing.spacing4XS))
+                VerticalSpacer4XS()
                 Text(
                     text = it,
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+            VerticalSpacerXXS()
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

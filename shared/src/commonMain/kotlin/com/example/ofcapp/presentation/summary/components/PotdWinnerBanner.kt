@@ -4,9 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -21,6 +19,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.HorizontalSpacerXXS
+import com.example.ofcapp.dimensions.VerticalSpacer3XS
 import com.example.ofcapp.domain.model.potd.PotdWinner
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -59,14 +59,14 @@ fun PotdWinnerBanner(winner: PotdWinner?) {
                     contentDescription = null,
                     tint = AppColors.AccentAmber,
                 )
-                Spacer(modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacing3XS))
+                HorizontalSpacerXXS()
                 Text(
                     text = stringResource(Res.string.summary_potd_title),
                     style = AppTextStyles.titleLargeSemiBold(),
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
+            VerticalSpacer3XS()
             Text(
                 text = winner?.playerName ?: stringResource(Res.string.summary_potd_none),
                 style = AppTextStyles.titleMediumBold(),

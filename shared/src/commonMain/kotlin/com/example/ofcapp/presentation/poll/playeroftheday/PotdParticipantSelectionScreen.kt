@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -34,6 +33,7 @@ import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacerS
 import com.example.ofcapp.presentation.poll.VotingEndOptionSelector
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.utils.AppTextStyles
@@ -205,7 +205,7 @@ internal fun PotdParticipantSelectionScreenContent(
                 )
             }
             item {
-                Spacer(modifier = Modifier.size(DimensionsImplementation.spacing.spacingS))
+                VerticalSpacerS()
                 PrimaryButton(
                     text =
                     if (isStartLoading) {

@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -24,6 +22,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacerXXS
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarResponse
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
@@ -80,7 +79,7 @@ fun AnsweredTeamCalendarEventCard(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                VerticalSpacerXXS()
                 Text(
                     "${calendarEventDateLabel(event.date, today)} · ${stringResource(Res.string.calendar_time, event.time.toString())}",
                     style = MaterialTheme.typography.bodyMedium,

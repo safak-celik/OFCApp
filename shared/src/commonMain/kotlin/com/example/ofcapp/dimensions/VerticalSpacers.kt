@@ -51,6 +51,16 @@ fun VerticalSpacerXXS() {
 }
 
 @Composable
+fun VerticalSpacer2XS() {
+    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing2XS))
+}
+
+@Composable
 fun VerticalSpacer3XS() {
     Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
+}
+
+@Composable
+fun VerticalSpacer4XS() {
+    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing4XS))
 }

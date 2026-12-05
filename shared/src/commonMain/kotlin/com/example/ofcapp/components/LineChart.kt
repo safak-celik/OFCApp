@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,6 +68,9 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacer3XS
+import com.example.ofcapp.dimensions.VerticalSpacerS
+import com.example.ofcapp.dimensions.VerticalSpacerXXS
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 import com.example.ofcapp.utils.AppColors
@@ -794,7 +796,7 @@ private fun LineChartHeader(
     selectedPointLimit: Int?,
     onPointLimitSelected: (Int?) -> Unit,
 ) {
-    Spacer(Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+    VerticalSpacerXXS()
     Text(
         modifier = Modifier.fillMaxWidth(),
         text = stringResource(Res.string.player_ratings_chart_title),
@@ -802,7 +804,7 @@ private fun LineChartHeader(
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+    VerticalSpacerS()
 
     FilterButton(
         options = filterOptions,
@@ -810,7 +812,7 @@ private fun LineChartHeader(
         label = { it?.toString() ?: "Alle" },
         onSelected = onPointLimitSelected,
     )
-    Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+    VerticalSpacerS()
 }
 
 @Composable
@@ -896,7 +898,7 @@ private fun LineChartXAxis(
             }
 
         if (xAxisLabels.isNotEmpty()) {
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacing3XS))
+            VerticalSpacer3XS()
             if (xAxisLabels.size == 1) {
                 Box(
                     modifier = Modifier
@@ -937,7 +939,7 @@ private fun LineChartXAxis(
                     }
                 }
             }
-            Spacer(Modifier.height(DimensionsImplementation.spacing.spacing3XS))
+            VerticalSpacer3XS()
         }
     }
 }

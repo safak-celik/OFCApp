@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -16,6 +15,7 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacerM
 import com.example.ofcapp.presentation.onboarding.TourPageImages
 import com.example.ofcapp.presentation.storymode.StoryModeScreen
 import com.example.ofcapp.utils.AppTextStyles
@@ -80,7 +80,7 @@ private fun NewFeaturePageContent(
                 modifier = Modifier.fillMaxSize(0.6f),
             )
         } else {
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingM))
+            VerticalSpacerM()
         }
 
         // Titel

@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,6 +43,8 @@ import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.components.appCardContainerColor
 import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.HorizontalSpacerXXS
+import com.example.ofcapp.dimensions.VerticalSpacerXXS
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
@@ -158,9 +158,9 @@ private fun HostPasswordOverviewScreenContent(
                     )
                 }
                 item {
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                    VerticalSpacerXXS()
                     HorizontalDivider()
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                    VerticalSpacerXXS()
                 }
 
                 items(
@@ -209,7 +209,7 @@ private fun HostPasswordOverviewScreenContent(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Spacer(Modifier.width(DimensionsImplementation.spacing.spacingXXS))
+                                HorizontalSpacerXXS()
                                 Text(
                                     text = item.playerName,
                                     style = MaterialTheme.typography.bodyMedium,

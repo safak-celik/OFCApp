@@ -24,6 +24,7 @@ data class SpacingDimension(
     val spacingS: Dp = 16.dp,
     val spacingXS: Dp = 12.dp,
     val spacingXXS: Dp = 8.dp,
+    val spacing2XS: Dp = 6.dp,
     val spacing3XS: Dp = 4.dp,
     val spacing4XS: Dp = 2.dp,
 )

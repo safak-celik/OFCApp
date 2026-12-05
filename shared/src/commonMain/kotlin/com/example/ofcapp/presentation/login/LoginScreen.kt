@@ -5,10 +5,8 @@ package com.example.ofcapp.presentation.login
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -73,6 +71,9 @@ import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacerS
+import com.example.ofcapp.dimensions.VerticalSpacerXS
+import com.example.ofcapp.dimensions.VerticalSpacerXXS
 import com.example.ofcapp.presentation.login.component.LoginDataLoadingAnimation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.preview.AppPreview
@@ -292,7 +293,7 @@ private fun LoginScreenContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+        VerticalSpacerXS()
 
         if (state.clubSearchQuery.isNotBlank() && state.filteredClubs.isEmpty()) {
             TextButton(
@@ -301,12 +302,12 @@ private fun LoginScreenContent(
             ) {
                 Text(stringResource(Res.string.login_register_team_not_found))
             }
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+            VerticalSpacerXS()
         }
 
         if (state.isPlayersLoading) {
             LoginDataLoadingAnimation(modifier = Modifier.fillMaxWidth())
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+            VerticalSpacerXS()
         }
         state.playerNamesError?.let { message ->
             Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
@@ -430,7 +431,7 @@ private fun LoginScreenContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+        VerticalSpacerXS()
 
         if (shouldShowHostContactHint) {
             val hostSeparator = stringResource(Res.string.login_host_names_separator)
@@ -473,7 +474,7 @@ private fun LoginScreenContent(
                     modifier = Modifier.weight(1f),
                 )
             }
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+            VerticalSpacerXS()
         }
 
         OutlinedTextField(
@@ -523,7 +524,7 @@ private fun LoginScreenContent(
         )
 
         if (state.isLockedOut) {
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+            VerticalSpacerXXS()
             Text(
                 text = stringResource(Res.string.login_locked_seconds, state.lockoutSecondsRemaining),
                 style = MaterialTheme.typography.bodyMedium,
@@ -531,11 +532,11 @@ private fun LoginScreenContent(
             )
         }
 
-        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
+        VerticalSpacerS()
 
         if (state.isLoading && !state.isLoggedIn) {
             CircularProgressIndicator()
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+            VerticalSpacerXS()
         }
 
         PrimaryButton(

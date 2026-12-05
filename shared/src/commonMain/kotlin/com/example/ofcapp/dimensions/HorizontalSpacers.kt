@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
-
 @Composable
 fun HorizontalSpacer4XL() {
     Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacing4XL))
@@ -52,6 +51,16 @@ fun HorizontalSpacerXXS() {
 }
 
 @Composable
+fun HorizontalSpacer2XS() {
+    Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacing2XS))
+}
+
+@Composable
 fun HorizontalSpacer3XS() {
-    Spacer(modifier = Modifier.width(SpacingDimension().spacing3XS))
+    Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacing3XS))
+}
+
+@Composable
+fun HorizontalSpacer4XS() {
+    Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacing4XS))
 }

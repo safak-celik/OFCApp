@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -55,6 +53,9 @@ import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.getDisplayAppVersionName
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacer2XS
+import com.example.ofcapp.dimensions.VerticalSpacer4XS
+import com.example.ofcapp.dimensions.VerticalSpacerXXS
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.presentation.privacy.PRIVACY_POLICY_URL
 import com.example.ofcapp.utils.AppColors
@@ -342,7 +343,7 @@ private fun ProfileThemeModeItem(
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Medium,
                 )
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                VerticalSpacerXXS()
                 Text(
                     text = stringResource(Res.string.settings_theme_card_description),
                     style = MaterialTheme.typography.bodyMedium,
@@ -397,7 +398,7 @@ private fun ProfileThemeModeItem(
                                         MaterialTheme.colorScheme.onSurface
                                     },
                                 )
-                                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing4XS))
+                                VerticalSpacer4XS()
                                 Text(
                                     text = stringResource(mode.descriptionRes()),
                                     style = MaterialTheme.typography.bodySmall,
@@ -452,7 +453,7 @@ private fun ProfileThemeColorModeItem(
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Medium,
                 )
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                VerticalSpacerXXS()
                 Text(
                     text = stringResource(Res.string.settings_theme_color_card_description),
                     style = MaterialTheme.typography.bodyMedium,
@@ -509,13 +510,13 @@ private fun ProfileThemeColorModeItem(
                                     fontWeight = if (mode == selectedMode) FontWeight.SemiBold else FontWeight.Normal,
                                     color = if (mode == selectedMode) AppColors.PrimaryColor else MaterialTheme.colorScheme.onSurface,
                                 )
-                                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing4XS))
+                                VerticalSpacer4XS()
                                 Text(
                                     text = stringResource(mode.descriptionRes()),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                Spacer(modifier = Modifier.height(6.dp))
+                                VerticalSpacer2XS()
                                 ThemePalettePreviewRow(
                                     palette =
                                     AppColors.previewPalette(
@@ -617,7 +618,7 @@ private fun ProfileToggleItem(
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                VerticalSpacerXXS()
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -654,7 +655,7 @@ private fun ActionCard(
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Medium,
                 )
-                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+                VerticalSpacerXXS()
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,

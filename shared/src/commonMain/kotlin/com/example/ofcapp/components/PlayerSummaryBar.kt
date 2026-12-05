@@ -8,7 +8,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -33,6 +32,9 @@ import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.HorizontalSpacerXXS
+import com.example.ofcapp.dimensions.VerticalSpacer3XS
+import com.example.ofcapp.dimensions.VerticalSpacerXS
 import com.example.ofcapp.domain.model.poll.PlayerSummary
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.preview.AppPreview
@@ -117,7 +119,7 @@ fun PlayerSummaryBar(
                         .background(barColor.copy(alpha = 0.1f))
                         .padding(horizontal = DimensionsImplementation.spacing.spacingXXS, vertical = DimensionsImplementation.spacing.spacing3XS),
                 )
-                Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
+                HorizontalSpacerXXS()
                 Text(
                     text = summary.playerName,
                     style = MaterialTheme.typography.titleMedium,
@@ -133,7 +135,7 @@ fun PlayerSummaryBar(
                         fontWeight = FontWeight.Black,
                         color = progressBarColor,
                     )
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing3XS))
+                    VerticalSpacer3XS()
                     Text(
                         text = stringResource(Res.string.summary_ratings_label, summary.totalRatingCount),
                         style = MaterialTheme.typography.labelSmall,
@@ -142,7 +144,7 @@ fun PlayerSummaryBar(
                 }
             }
 
-            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+            VerticalSpacerXS()
 
             // Moderne Progress Bar
             Box(

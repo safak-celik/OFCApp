@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -25,6 +23,7 @@ import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacerXS
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
@@ -126,12 +125,12 @@ private fun PotdVoteScreenContent(
                     )
                 }
                 item {
-                    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                    VerticalSpacerXS()
                 }
                 item {
                     if (isSubmitLoading) {
                         CircularProgressIndicator()
-                        Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXS))
+                        VerticalSpacerXS()
                     }
 
                     PrimaryButton(

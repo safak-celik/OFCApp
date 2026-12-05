@@ -7,10 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -45,6 +43,7 @@ import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.AppAdaptivePrimaryButton
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.dimensions.VerticalSpacerXXS
 import com.example.ofcapp.domain.model.clubstats.CachedClubResults
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubStats
@@ -185,7 +184,7 @@ private fun ColumnScope.ComparisonSelection(
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+    VerticalSpacerXXS()
     Column(
         modifier = Modifier.weight(1f, fill = false).heightIn(max = 360.dp).verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM),
@@ -224,7 +223,7 @@ private fun ColumnScope.ComparisonSelection(
             }
         }
     }
-    Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
+    VerticalSpacerXXS()
     AppAdaptivePrimaryButton(
         text = startComparisonText,
         enabled = state.comparisonClubs.size == 2,
