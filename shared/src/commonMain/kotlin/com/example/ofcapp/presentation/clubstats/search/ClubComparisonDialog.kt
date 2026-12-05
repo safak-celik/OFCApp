@@ -131,7 +131,10 @@ private fun ComparisonHeader(
         glassContainerColor = MaterialTheme.colorScheme.primaryContainer,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingS,
+                vertical = DimensionsImplementation.spacing.spacingXS,
+            ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -360,7 +363,10 @@ private fun DivisionRow(
         glassContainerColor = appCardContainerColor(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXXS),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingS,
+                vertical = DimensionsImplementation.spacing.spacingXXS,
+            ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             DivisionValue(label, first, winner == ComparisonWinner.FIRST, Alignment.Center, Modifier.weight(0.75f))
@@ -441,7 +447,10 @@ private fun ComparisonRow(
         glassContainerColor = appCardContainerColor(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXXS, vertical = DimensionsImplementation.spacing.spacingXXS),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingXXS,
+                vertical = DimensionsImplementation.spacing.spacingXXS,
+            ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ComparisonValue(first, winner == ComparisonWinner.FIRST, Modifier.weight(1f))

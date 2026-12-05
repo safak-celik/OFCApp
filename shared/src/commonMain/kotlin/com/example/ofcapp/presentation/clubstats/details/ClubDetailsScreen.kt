@@ -1,11 +1,11 @@
 package com.example.ofcapp.presentation.clubstats.details
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.MaterialTheme
@@ -30,11 +30,17 @@ import com.example.ofcapp.analytics.trackMatchDetails
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.presentation.clubstats.ClubStatsContent
+import com.example.ofcapp.domain.model.clubstats.ClubStats
+import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.domain.repository.SavedLineup
 import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
+import com.example.ofcapp.presentation.clubstats.ClubStatsTopPerformerContent
+import com.example.ofcapp.presentation.clubstats.ClubTopPerformerFilter
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsSkeleton
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsStateCard
+import com.example.ofcapp.presentation.clubstats.components.EaStaleDataNotice
+import com.example.ofcapp.presentation.clubstats.components.RecentResultsSection
 import com.example.ofcapp.presentation.clubstats.components.TopPerformerMatchStatsDialog
 import com.example.ofcapp.presentation.lineup.LineupScreen
 import com.example.ofcapp.presentation.lineup.LineupViewState
@@ -46,6 +52,7 @@ import ofcapp.composeapp.generated.resources.club_stats_unavailable_title
 import ofcapp.composeapp.generated.resources.common_retry
 import ofcapp.composeapp.generated.resources.lineup_builder_title
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 @Composable
 fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
@@ -103,6 +110,13 @@ internal fun ClubDetailsScreenContent(
 ) {
     val bottomInset = LocalFloatingBottomBarInset.current
     val unavailableMessage = stringResource(Res.string.club_stats_unavailable_title)
+    val listState = rememberLazyListState()
+    val loadedStats = state.stats?.takeIf { !state.isLoadingLineup }
+    val showHeaderWithoutStats =
+        state.stats == null &&
+            !state.isLoading &&
+            (state.error != null || !state.isLoadingLineup)
+
     PullToRefreshBox(
         state = rememberPullToRefreshState(),
         isRefreshing = state.isLoading && state.stats != null,
@@ -116,63 +130,80 @@ internal fun ClubDetailsScreenContent(
                 onDismiss = { onEvent(ClubDetailsEvent.CloseTopPerformerMatchStats) },
             )
         }
-        Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
                 top = DimensionsImplementation.spacing.spacingS,
                 bottom = bottomInset + DimensionsImplementation.spacing.spacingS,
             ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
-            if (state.stats == null && !state.isLoading && (state.error != null || !state.isLoadingLineup)) {
-                ClubStatsHeader(
-                    club = club,
-                    stats = state.stats,
-                )
+            if (showHeaderWithoutStats) {
+                item(key = "club-header") {
+                    ClubDetailsHeaderItem(club = club, stats = null)
+                }
             }
+
             when {
-                state.stats != null && !state.isLoadingLineup -> {
-                    ClubStatsContent(
-                        club = club,
-                        stats = state.stats,
-                        selectedMatchType = state.selectedMatchType,
-                        isLoadingResults = state.isLoadingResults,
-                        onMatchTypeChange = { onEvent(ClubDetailsEvent.ChangeMatchType(it)) },
-                        selectedFilter = state.selectedFilter,
-                        onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
-                        onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
-                        onOpponentSelected = null,
-                        onMatchDetailsOpened = onMatchDetailsOpened,
-                        onTopPerformerClick = { onEvent(ClubDetailsEvent.OpenTopPerformerMatchStats(it)) },
-                    )
-                    state.publicLineup?.let { lineup ->
-                        Text(
-                            text = stringResource(Res.string.lineup_builder_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        LineupScreen(
-                            state = LineupViewState.empty().copy(
-                                selectedFormation = lineup.formation,
-                                fieldPositions = lineup.assignments,
-                                isLoading = false,
-                            ),
-                            onEvent = {},
+                loadedStats != null -> {
+                    item(key = "club-header") {
+                        ClubDetailsHeaderItem(club = club, stats = loadedStats)
+                    }
+                    loadedStats.staleStatsSince?.let { fetchedAt ->
+                        item(key = "stats-stale-data") {
+                            ClubDetailsStaleDataItem(
+                                fetchedAt = fetchedAt,
+                                onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
+                            )
+                        }
+                    }
+                    item(key = "recent-results") {
+                        ClubDetailsRecentResultsItem(
+                            club = club,
+                            stats = loadedStats,
+                            selectedMatchType = state.selectedMatchType,
+                            isLoadingResults = state.isLoadingResults,
+                            onMatchTypeChange = { onEvent(ClubDetailsEvent.ChangeMatchType(it)) },
+                            onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
+                            onMatchDetailsOpened = onMatchDetailsOpened,
                         )
                     }
+                    item(key = "top-performers") {
+                        ClubDetailsTopPerformersItem(
+                            stats = loadedStats,
+                            selectedFilter = state.selectedFilter,
+                            onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
+                            onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
+                            onPlayerClick = { onEvent(ClubDetailsEvent.OpenTopPerformerMatchStats(it)) },
+                        )
+                    }
+                    state.publicLineup?.let { lineup ->
+                        item(key = "public-lineup-title") {
+                            ClubDetailsPublicLineupTitleItem()
+                        }
+                        item(key = "public-lineup") {
+                            ClubDetailsPublicLineupItem(lineup = lineup)
+                        }
+                    }
                     state.lineupError?.let { message ->
-                        Text(message, color = MaterialTheme.colorScheme.error)
+                        item(key = "lineup-error") {
+                            ClubDetailsLineupErrorItem(message = message)
+                        }
                     }
                 }
 
-                state.isLoading || (state.isLoadingLineup && state.error == null) -> ClubStatsSkeleton()
-                else -> {
-                    ClubStatsStateCard(
+                state.isLoading || (state.isLoadingLineup && state.error == null) -> {
+                    item(key = "stats-loading") {
+                        ClubDetailsLoadingItem()
+                    }
+                }
+
+                else -> item(key = "stats-unavailable") {
+                    ClubDetailsUnavailableItem(
                         title = unavailableMessage,
-                        description = stringResource(Res.string.club_stats_unavailable_desc),
-                        icon = Icons.Outlined.CloudOff,
-                        actionLabel = stringResource(Res.string.common_retry),
-                        onAction = { onEvent(ClubDetailsEvent.Refresh) },
                         details = state.error?.message,
+                        onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
                     )
                 }
             }
@@ -182,6 +213,110 @@ internal fun ClubDetailsScreenContent(
             modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset),
         )
     }
+}
+
+@Composable
+private fun ClubDetailsHeaderItem(
+    club: ClubDefinition,
+    stats: ClubStats?,
+) {
+    ClubStatsHeader(club = club, stats = stats)
+}
+
+@Composable
+private fun ClubDetailsStaleDataItem(
+    fetchedAt: Instant,
+    onRefresh: () -> Unit,
+) {
+    EaStaleDataNotice(fetchedAt = fetchedAt, onRetry = onRefresh)
+}
+
+@Composable
+private fun ClubDetailsRecentResultsItem(
+    club: ClubDefinition,
+    stats: ClubStats,
+    selectedMatchType: ProClubMatchType,
+    isLoadingResults: Boolean,
+    onMatchTypeChange: (ProClubMatchType) -> Unit,
+    onRefresh: () -> Unit,
+    onMatchDetailsOpened: () -> Unit,
+) {
+    RecentResultsSection(
+        results = stats.recentResults,
+        club = club,
+        selectedMatchType = selectedMatchType,
+        isLoadingResults = isLoadingResults,
+        onMatchTypeChange = onMatchTypeChange,
+        onOpponentSelected = null,
+        errorMessage = stats.recentResultsError,
+        onRetry = onRefresh,
+        onMatchDetailsOpened = onMatchDetailsOpened,
+        staleSince = stats.staleResultsSince,
+    )
+}
+
+@Composable
+private fun ClubDetailsTopPerformersItem(
+    stats: ClubStats,
+    selectedFilter: ClubTopPerformerFilter,
+    onFilterChange: (ClubTopPerformerFilter) -> Unit,
+    onRefresh: () -> Unit,
+    onPlayerClick: (String) -> Unit,
+) {
+    ClubStatsTopPerformerContent(
+        stats = stats,
+        selectedFilter = selectedFilter,
+        onFilterChange = onFilterChange,
+        onRefresh = onRefresh,
+        onPlayerClick = onPlayerClick,
+    )
+}
+
+@Composable
+private fun ClubDetailsPublicLineupTitleItem() {
+    Text(
+        text = stringResource(Res.string.lineup_builder_title),
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun ClubDetailsPublicLineupItem(lineup: SavedLineup) {
+    LineupScreen(
+        state = LineupViewState.empty().copy(
+            selectedFormation = lineup.formation,
+            fieldPositions = lineup.assignments,
+            isLoading = false,
+        ),
+        onEvent = {},
+    )
+}
+
+@Composable
+private fun ClubDetailsLineupErrorItem(message: String) {
+    Text(message, color = MaterialTheme.colorScheme.error)
+}
+
+@Composable
+private fun ClubDetailsLoadingItem() {
+    ClubStatsSkeleton()
+}
+
+@Composable
+private fun ClubDetailsUnavailableItem(
+    title: String,
+    details: String?,
+    onRefresh: () -> Unit,
+) {
+    ClubStatsStateCard(
+        title = title,
+        description = stringResource(Res.string.club_stats_unavailable_desc),
+        icon = Icons.Outlined.CloudOff,
+        actionLabel = stringResource(Res.string.common_retry),
+        onAction = onRefresh,
+        details = details,
+    )
 }
 
 @ScreenPreviews

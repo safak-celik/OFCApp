@@ -494,6 +494,23 @@ internal fun ClubStatsContent(
         staleSince = stats.staleResultsSince,
     )
     VerticalSpacerXS()
+    ClubStatsTopPerformerContent(
+        stats = stats,
+        selectedFilter = selectedFilter,
+        onFilterChange = onFilterChange,
+        onRefresh = onRefresh,
+        onPlayerClick = onTopPerformerClick,
+    )
+}
+
+@Composable
+internal fun ClubStatsTopPerformerContent(
+    stats: ClubStats,
+    selectedFilter: ClubTopPerformerFilter,
+    onFilterChange: (ClubTopPerformerFilter) -> Unit,
+    onRefresh: () -> Unit,
+    onPlayerClick: ((String) -> Unit)?,
+) {
     if (stats.playerStatsUnavailable) {
         ClubStatsStateCard(
             title = stringResource(Res.string.club_stats_top_performers),
@@ -510,7 +527,7 @@ internal fun ClubStatsContent(
             cards = topPerformerCards,
             selectedFilter = selectedFilter,
             onFilterChange = onFilterChange,
-            onPlayerClick = onTopPerformerClick,
+            onPlayerClick = onPlayerClick,
             emptyLabel = stringResource(Res.string.player_ratings_no_data),
         )
     }

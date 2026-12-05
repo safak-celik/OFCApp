@@ -95,7 +95,10 @@ internal fun ClubListSkeleton(label: String) {
 @Composable
 private fun SkeletonClubCard(color: Color) {
     AppCard {
-        Column(Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingM), verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
+        Column(
+            Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingM),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+        ) {
             SkeletonLine(color, Modifier.fillMaxWidth(0.7f).height(20.dp))
             SkeletonLine(color, Modifier.fillMaxWidth(0.9f).height(14.dp))
         }

@@ -380,7 +380,10 @@ private fun ProfileThemeModeItem(
                                 .clickable {
                                     showThemeDialog = false
                                     onModeChanged(mode)
-                                }.padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacingXS),
+                                }.padding(
+                                    horizontal = DimensionsImplementation.spacing.spacingXS,
+                                    vertical = DimensionsImplementation.spacing.spacingXS,
+                                ),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -499,7 +502,10 @@ private fun ProfileThemeColorModeItem(
                                 .clickable {
                                     showThemeDialog = false
                                     onModeChanged(mode)
-                                }.padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacingXS),
+                                }.padding(
+                                    horizontal = DimensionsImplementation.spacing.spacingXS,
+                                    vertical = DimensionsImplementation.spacing.spacingXS,
+                                ),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

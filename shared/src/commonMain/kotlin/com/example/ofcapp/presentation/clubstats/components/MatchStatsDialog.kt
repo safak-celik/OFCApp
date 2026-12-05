@@ -132,7 +132,9 @@ private fun ColumnScope.MatchStatsDialogContent(
                 horizontal = if (isWideLayout) 0.dp else DimensionsImplementation.spacing.spacing3XS,
                 vertical = DimensionsImplementation.spacing.spacing3XS,
             ),
-        verticalArrangement = Arrangement.spacedBy(if (isWideLayout) DimensionsImplementation.spacing.spacingM else DimensionsImplementation.spacing.spacingS),
+        verticalArrangement = Arrangement.spacedBy(
+            if (isWideLayout) DimensionsImplementation.spacing.spacingM else DimensionsImplementation.spacing.spacingS,
+        ),
     ) {
         val ours = details.ourTeam
         val theirs = details.opponentTeam
@@ -187,7 +189,10 @@ private fun MatchHeader(
         glassContainerColor = MaterialTheme.colorScheme.primaryContainer,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
+            modifier = Modifier.fillMaxWidth().padding(
+                horizontal = DimensionsImplementation.spacing.spacingS,
+                vertical = DimensionsImplementation.spacing.spacingXS,
+            ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -271,7 +276,10 @@ private fun ComparisonRow(
         glassContainerColor = appCardContainerColor(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingS,
+                vertical = DimensionsImplementation.spacing.spacingXS,
+            ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(ours, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall)
@@ -383,7 +391,10 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
                 )
             }
             if ((player.goals ?: 0) > 0 || (player.assists ?: 0) > 0 || (player.redCards ?: 0) > 0 || player.isManOfTheMatch) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS), verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                ) {
                     player.goals?.takeIf { it > 0 }?.let {
                         StatBadge(Icons.Default.SportsSoccer, it.toString(), stringResource(Res.string.club_match_goals, it))
                     }
@@ -455,7 +466,10 @@ private fun StatBadge(
         glassContainerColor = appCardContainerColor(),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacingXXS),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingXS,
+                vertical = DimensionsImplementation.spacing.spacingXXS,
+            ),
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -480,10 +494,16 @@ private fun DetailMetric(
         glassContainerColor = appCardContainerColor(),
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacingXS),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingXS,
+                vertical = DimensionsImplementation.spacing.spacingXS,
+            ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+            ) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                 Text(
                     label,

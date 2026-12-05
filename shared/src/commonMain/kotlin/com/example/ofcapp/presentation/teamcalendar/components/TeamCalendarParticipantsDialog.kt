@@ -118,7 +118,10 @@ private fun ParticipantsHeader(
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
+            modifier = Modifier.fillMaxWidth().padding(
+                horizontal = DimensionsImplementation.spacing.spacingS,
+                vertical = DimensionsImplementation.spacing.spacingXS,
+            ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
