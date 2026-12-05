@@ -68,7 +68,6 @@
     <string name="home_join_potd_active">Vote Player of the Day</string>
 
     <string name="home_last_performance">Rating history</string>
-    <string name="home_team_ratings_description">Ratings from your team’s votes.</string>
 
     <!-- Poll -->
     <string name="poll_title">Poll</string>
@@ -162,8 +161,6 @@
     <string name="club_stats_division_unavailable">Unavailable</string>
     <string name="club_stats_playoff_title">Playoff ranking</string>
     <string name="club_stats_playoff_season">Season %1$s</string>
-    <string name="club_stats_playoff_empty">No playoff seasons completed yet.</string>
-    <string name="club_stats_playoff_error">Playoff divisions could not be loaded.</string>
     <string name="club_stats_stat_win_rate">Win rate</string>
     <string name="club_compare_recent_win_rate">Win rate last 5 matches</string>
     <string name="club_compare_recent_results_error">Could not load recent matches.</string>
@@ -210,7 +207,6 @@
     <string name="club_search_empty_desc">Check the spelling or try a different team name.</string>
     <string name="club_search_new_query">New search</string>
     <string name="club_search_recent_title">Recently viewed</string>
-    <string name="club_search_stats_error">Failed to load statistics: %1$s</string>
     <string name="club_search_last_activity_yesterday">Last activity yesterday</string>
     <string name="club_search_last_activity_unavailable">Last activity unavailable</string>
     <plurals name="club_search_last_activity_minutes">
@@ -341,9 +337,7 @@
     <string name="recent_match_stats_interceptions_unavailable">This chart requires at least two matches with available, valid EA event data.</string>
     <string name="player_detail_ea_rating">Rating</string>
     <string name="player_ratings_team_section_title">Team ratings</string>
-    <string name="player_ratings_team_section_description">Ratings and awards from your team’s votes.</string>
     <string name="player_ratings_ea_section_title">EA match statistics</string>
-    <string name="player_ratings_ea_section_description">Match data and form from EA SPORTS FC.</string>
     <string name="player_ratings_overview">Overview</string>
     <string name="player_ratings_rating_rounds">Ratings</string>
     <string name="player_ratings_potd">Player of the Day</string>

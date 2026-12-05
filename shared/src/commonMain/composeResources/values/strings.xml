@@ -78,7 +78,6 @@
     <string name="home_join_potd_active">Player of the Day wählen</string>
 
     <string name="home_last_performance">Bewertungsverlauf</string>
-    <string name="home_team_ratings_description">Bewertungen aus den Abstimmungen deines Teams.</string>
 
     <!-- Poll -->
     <string name="poll_title">Umfrage</string>
@@ -172,8 +171,6 @@
     <string name="club_stats_division_unavailable">Nicht verfügbar</string>
     <string name="club_stats_playoff_title">Saison</string>
     <string name="club_stats_playoff_season">Saison %1$s</string>
-    <string name="club_stats_playoff_empty">Noch keine Playoff-Saisons abgeschlossen.</string>
-    <string name="club_stats_playoff_error">Playoff-Divisionen konnten nicht geladen werden.</string>
     <string name="club_stats_stat_win_rate">Winrate</string>
     <string name="club_compare_recent_win_rate">Winrate letzte 5 Spiele</string>
     <string name="club_compare_recent_results_error">Letzte Spiele konnten nicht geladen werden.</string>
@@ -220,7 +217,6 @@
     <string name="club_search_empty_desc">Prüfe die Schreibweise oder versuche einen anderen Mannschaftsnamen.</string>
     <string name="club_search_new_query">Neue Suche</string>
     <string name="club_search_recent_title">Zuletzt angesehen</string>
-    <string name="club_search_stats_error">Statistik-Abruf fehlgeschlagen: %1$s</string>
     <string name="club_search_last_activity_yesterday">Letzte Aktivität Gestern</string>
     <string name="club_search_last_activity_unavailable">Letzte Aktivität nicht verfügbar</string>
     <plurals name="club_search_last_activity_minutes">
@@ -351,9 +347,7 @@
     <string name="recent_match_stats_interceptions_unavailable">Für dieses Chart werden mindestens zwei Spiele mit verfügbaren, gültigen EA-Eventdaten benötigt.</string>
     <string name="player_detail_ea_rating">Rating</string>
     <string name="player_ratings_team_section_title">Teambewertungen</string>
-    <string name="player_ratings_team_section_description">Bewertungen und Auszeichnungen aus den Abstimmungen deines Teams.</string>
     <string name="player_ratings_ea_section_title">EA-Spielstatistiken</string>
-    <string name="player_ratings_ea_section_description">Spieldaten und Form aus EA SPORTS FC.</string>
     <string name="player_ratings_overview">Übersicht</string>
     <string name="player_ratings_rating_rounds">Bewertungen</string>
     <string name="player_ratings_potd">Player of the Day</string>
