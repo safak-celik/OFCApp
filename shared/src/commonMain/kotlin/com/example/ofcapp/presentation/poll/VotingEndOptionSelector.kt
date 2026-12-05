@@ -7,8 +7,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.buttons.FilterButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.VotingEndOption
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.voting_end_after_five_minutes
@@ -24,7 +24,7 @@ fun VotingEndOptionSelector(
 ) {
     Column(
         Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
     ) {
         Text(
             text = stringResource(Res.string.voting_end_option_title),

@@ -31,7 +31,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppModalBottomSheet
 import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -119,7 +118,7 @@ internal fun TeamCreateEventContent(
             verticalArrangement = Arrangement.spacedBy(spacing.spacingM),
         ) {
             Text(stringResource(Res.string.create_team_event), style = MaterialTheme.typography.headlineSmall)
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
                 Text(stringResource(Res.string.calendar_choose_date), style = MaterialTheme.typography.titleMedium)
             }
             TeamEventDateField(
@@ -145,12 +144,15 @@ internal fun TeamCreateEventContent(
         Column(
             modifier = Modifier.fillMaxWidth().padding(spacing.spacingM),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             if (errorMessage != null) {
                 Text(
                     errorMessage,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = DimensionsImplementation.spacing.spacingXXS)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )

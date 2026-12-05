@@ -25,8 +25,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.appDesignStyle
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import kotlinx.coroutines.flow.first
@@ -71,7 +71,7 @@ fun <T> FilterButton(
         LazyRow(
             state = state,
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
         ) {
             items(options) { option ->
                 val description = itemContentDescription?.invoke(option)

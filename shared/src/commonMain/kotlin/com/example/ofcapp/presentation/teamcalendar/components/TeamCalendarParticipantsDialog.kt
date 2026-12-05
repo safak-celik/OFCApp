@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppDialog
 import com.example.ofcapp.components.AppDialogSurface
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventParticipantUiModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventType
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel
@@ -87,8 +88,8 @@ private fun ColumnScope.ParticipantsDialogContent(
     )
     Column(
         modifier = Modifier.weight(1f, fill = false).verticalScroll(scrollState)
-            .padding(horizontal = 4.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp),
+            .padding(horizontal = DimensionsImplementation.spacing.spacing3XS, vertical = DimensionsImplementation.spacing.spacing3XS),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingL),
     ) {
         ParticipantsSection(
             title = stringResource(Res.string.calendar_accepted_count, event.likes.size),
@@ -117,8 +118,8 @@ private fun ParticipantsHeader(
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
@@ -128,7 +129,7 @@ private fun ParticipantsHeader(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
                 Icon(type.icon(), contentDescription = null, modifier = Modifier.size(24.dp))
                 Text(calendarEventTypeLabel(type), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -149,10 +150,10 @@ private fun ParticipantsSection(
 ) {
     val statusColor = if (accepted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
     val statusIcon = if (accepted) Icons.Rounded.Check else Icons.Rounded.Close
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
         ) {
             Icon(statusIcon, contentDescription = null, tint = statusColor, modifier = Modifier.size(20.dp))
             Text(title, style = MaterialTheme.typography.titleSmall, color = statusColor)
@@ -165,7 +166,7 @@ private fun ParticipantsSection(
             ) {
                 Text(
                     stringResource(Res.string.no_entries),
-                    modifier = Modifier.padding(14.dp),
+                    modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -191,9 +192,9 @@ private fun ParticipantRow(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Row(
-            modifier = Modifier.padding(12.dp),
+            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXS),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Surface(
                 modifier = Modifier.size(36.dp),

@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
@@ -47,9 +48,9 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_stats_stat_unavailable
 import org.jetbrains.compose.resources.stringResource
 
-private val CardHorizontalPadding = 24.dp
+private val CardHorizontalPadding = DimensionsImplementation.spacing.spacingM
 private val CardIconSize = 24.dp
-private val CardIconSpacing = 12.dp
+private val CardIconSpacing = DimensionsImplementation.spacing.spacingXS
 private val CardGaugeSize = 120.dp
 
 @Composable
@@ -121,7 +122,7 @@ fun StatsCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(
-                    vertical = 16.dp,
+                    vertical = DimensionsImplementation.spacing.spacingS,
                     horizontal = CardHorizontalPadding,
                 ),
         ) {
@@ -148,7 +149,7 @@ fun StatsCard(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingS))
 
             // --- TACHOMETER BEREICH ---
             Box(

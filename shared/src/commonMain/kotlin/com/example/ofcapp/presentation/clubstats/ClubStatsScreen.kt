@@ -759,7 +759,7 @@ private fun TopPerformerSection(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
     ) {
         Text(
             text = stringResource(Res.string.club_stats_top_performers),
@@ -798,7 +798,7 @@ private fun TopPerformerSection(
         state = lazyListState,
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-        contentPadding = PaddingValues(horizontal = 2.dp),
+        contentPadding = PaddingValues(horizontal = DimensionsImplementation.spacing.spacing4XS),
     ) {
         itemsIndexed(cards, key = { _, item -> item.playerName }) { index, item ->
             StatsCard(
@@ -942,7 +942,7 @@ private fun LineupPlayerStatsDialogPreview() {
 @Composable
 private fun PlayerRatingSummaryPreview() {
     AppPreview {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)) {
             PlayerRatingSummary(previewPlayerStats)
             PlayerRatingSummary(previewPlayerStats.copy(averageRating = 6.2, trend = PlayerTrendDirection.DOWN))
             PlayerRatingSummary(previewPlayerStats.copy(averageRating = null, trend = null))

@@ -6,6 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 
@@ -23,6 +24,6 @@ fun AppCard(
 @Composable
 private fun AppCardPreview() {
     AppPreview {
-        AppCard { Text("Example United", modifier = Modifier.padding(20.dp), style = MaterialTheme.typography.titleMedium) }
+        AppCard { Text("Example United", modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS), style = MaterialTheme.typography.titleMedium) }
     }
 }

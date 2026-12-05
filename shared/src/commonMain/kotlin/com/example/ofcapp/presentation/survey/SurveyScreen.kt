@@ -123,7 +123,7 @@ private fun SurveyComponent(
                         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
                     ) {
                         LinearWavyProgressIndicator(
-                            gapSize = 8.dp,
+                            gapSize = DimensionsImplementation.spacing.spacingXXS,
                             progress = {
                                 (state.timeLeftSeconds.toFloat() / state.timeLimitSeconds).coerceIn(0f, 1f)
                             },

@@ -85,7 +85,7 @@ fun RecentResultsSection(
     }
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
     ) {
         Text(
             text = stringResource(Res.string.club_stats_recent_results_title),
@@ -157,7 +157,7 @@ fun RecentResultsSection(
                     ) {
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
                         ) {
                             Text(text = opponentName, style = MaterialTheme.typography.titleMedium)
                             Text(
@@ -169,7 +169,7 @@ fun RecentResultsSection(
                         }
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
                         ) {
                             Text(text = match.score, style = MaterialTheme.typography.titleLarge)
                             Icon(
@@ -255,7 +255,7 @@ private fun RecentResultsSectionLoadingPreview() {
 @Composable
 private fun RecentResultsSectionPreview() {
     AppPreview {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
             RecentResultsSection(
                 results = ClubStatsPreviewData.stats.recentResults,
                 club = ClubStatsPreviewData.club,

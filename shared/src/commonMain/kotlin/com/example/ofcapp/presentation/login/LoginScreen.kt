@@ -180,7 +180,7 @@ private fun LoginScreenContent(
             .fillMaxSize()
             .imePadding()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp)
+            .padding(DimensionsImplementation.spacing.spacingS)
             .padding(top = DimensionsImplementation.spacing.spacingS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,

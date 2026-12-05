@@ -93,7 +93,7 @@ import ofcapp.composeapp.generated.resources.poll_end_action
 import org.jetbrains.compose.resources.stringResource
 
 private val ClassicBottomBarHeight = 76.dp
-private val FloatingBottomBarContentClearance = 24.dp
+private val FloatingBottomBarContentClearance = DimensionsImplementation.spacing.spacingM
 private val FloatingBottomBarMaxWidth = 800.dp
 
 @Composable
@@ -392,7 +392,7 @@ fun AppBottomBar(
             modifier = Modifier
                 .width(barWidth)
                 .navigationBarsPadding()
-                .padding(bottom = 8.dp)
+                .padding(bottom = DimensionsImplementation.spacing.spacingXXS)
                 .clip(barShape)
                 .height(floatingBottomBarHeight())
                 .drawBackdrop(

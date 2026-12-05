@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 
@@ -183,7 +184,7 @@ internal fun BasicButton(
                 Modifier
             },
         )
-        .padding(horizontal = 16.dp, vertical = 12.dp)
+        .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS)
 
     Box(
         modifier = buttonModifier,

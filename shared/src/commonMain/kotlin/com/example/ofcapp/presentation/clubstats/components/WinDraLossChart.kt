@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.clubstats.computePieChartData
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.preview.AppPreview
@@ -56,7 +57,7 @@ fun WinDrawLossPieChart(
     val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -111,7 +112,7 @@ private fun StatsLegendItem(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(6.dp).background(color, CircleShape))

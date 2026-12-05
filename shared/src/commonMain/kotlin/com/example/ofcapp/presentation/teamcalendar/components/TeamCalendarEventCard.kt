@@ -95,7 +95,7 @@ fun TeamCalendarEventCard(
                 ) {
                     Icon(event.type.icon(), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                 }
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
                     Text(
                         calendarEventDateLabel(event.date, today),
@@ -116,7 +116,7 @@ fun TeamCalendarEventCard(
             }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
             ) {
                 Icon(
                     Icons.Outlined.Schedule,
@@ -132,7 +132,7 @@ fun TeamCalendarEventCard(
             Row(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
             ) {
                 Icon(
                     when (response) {
@@ -159,14 +159,14 @@ fun TeamCalendarEventCard(
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val style = appDesignStyle()
                 FlowRow(
                     modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
                 ) {
                     FilterChip(
                         selected = response == CalendarResponse.ACCEPTED,
@@ -213,7 +213,10 @@ fun TeamCalendarEventCard(
                 )
                 OutlinedButton(onClick = { onExport(title) }, enabled = !isResponding, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text(stringResource(Res.string.calendar_export_action), modifier = Modifier.padding(start = 8.dp))
+                    Text(
+                        stringResource(Res.string.calendar_export_action),
+                        modifier = Modifier.padding(start = DimensionsImplementation.spacing.spacingXXS),
+                    )
                 }
             }
         }

@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.example.ofcapp.dimensions.DimensionsImplementation
 
 @Composable
 fun AppDialog(
@@ -67,8 +68,12 @@ internal fun AppDialogSurface(
             legacyTonalElevation = 6.dp,
         ) {
             Column(
-                modifier = Modifier.padding(if (isWideLayout) 24.dp else 16.dp),
-                verticalArrangement = Arrangement.spacedBy(if (isWideLayout) 16.dp else 12.dp),
+                modifier = Modifier.padding(
+                    if (isWideLayout) DimensionsImplementation.spacing.spacingM else DimensionsImplementation.spacing.spacingS,
+                ),
+                verticalArrangement = Arrangement.spacedBy(
+                    if (isWideLayout) DimensionsImplementation.spacing.spacingS else DimensionsImplementation.spacing.spacingXS,
+                ),
             ) {
                 content(isWideLayout)
             }

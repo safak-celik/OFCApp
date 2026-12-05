@@ -333,7 +333,7 @@ fun StatCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             subtitle?.let {
-                Spacer(Modifier.height(2.dp))
+                Spacer(Modifier.height(DimensionsImplementation.spacing.spacing4XS))
                 Text(
                     text = it,
                     style = MaterialTheme.typography.labelSmall,

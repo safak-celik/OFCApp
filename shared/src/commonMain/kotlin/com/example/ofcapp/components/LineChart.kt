@@ -295,7 +295,7 @@ fun LineChart(
                                 point = point,
                                 modifier = Modifier
                                     .offset {
-                                        val spacingPx = 8.dp.roundToPx()
+                                        val spacingPx = DimensionsImplementation.spacing.spacingXXS.roundToPx()
                                         val pointX = pointOffset.x.roundToInt()
                                         val pointY = pointOffset.y.roundToInt()
                                         val maxX = (canvasWidthIntPx - pointBubbleSize.width).coerceAtLeast(0)
@@ -601,7 +601,10 @@ private fun LineChartPointBubble(
         shadowElevation = 6.dp,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacingXS,
+                vertical = DimensionsImplementation.spacing.spacingXXS,
+            ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(

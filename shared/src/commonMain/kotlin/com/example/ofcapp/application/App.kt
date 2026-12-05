@@ -61,6 +61,7 @@ import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.demo.DemoTeam
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.notifications.FavoriteMatchNotificationNavigation
 import com.example.ofcapp.notifications.SyncFavoriteMatchSubscriptions
 import com.example.ofcapp.presentation.feedback.AnimatedFeedbackScreen
@@ -762,7 +763,7 @@ private fun VotingInvitationOverlay(
                     exit = slideOutVertically(animationSpec = tween(250), targetOffsetY = { -it }) +
                         shrinkVertically(animationSpec = tween(250), shrinkTowards = Alignment.Top),
                 ) {
-                    Box(modifier = Modifier.padding(bottom = 8.dp)) {
+                    Box(modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingXXS)) {
                         VotingInvitationBanner(
                             invitation = invitation,
                             onDismiss = {

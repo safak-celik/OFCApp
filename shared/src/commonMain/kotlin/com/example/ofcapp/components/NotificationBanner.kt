@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.button_close
 import org.jetbrains.compose.resources.stringResource
@@ -41,9 +42,16 @@ internal fun NotificationBanner(
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         shadowElevation = shadowElevation,
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(
+            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+        ) {
             Row(verticalAlignment = Alignment.Top) {
-                Text(message, modifier = Modifier.weight(1f).padding(end = 4.dp), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    message,
+                    modifier = Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacing3XS),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
                 IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.button_close))
                 }

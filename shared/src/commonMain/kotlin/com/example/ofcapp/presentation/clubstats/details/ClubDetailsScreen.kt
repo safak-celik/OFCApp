@@ -20,7 +20,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsFilter
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AnalyticsSource
@@ -120,9 +119,9 @@ internal fun ClubDetailsScreenContent(
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
                 top = DimensionsImplementation.spacing.spacingS,
-                bottom = bottomInset + 16.dp,
+                bottom = bottomInset + DimensionsImplementation.spacing.spacingS,
             ),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
         ) {
             if (state.stats == null && !state.isLoading && (state.error != null || !state.isLoadingLineup)) {
                 ClubStatsHeader(

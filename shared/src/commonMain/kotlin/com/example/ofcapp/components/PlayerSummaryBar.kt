@@ -115,7 +115,7 @@ fun PlayerSummaryBar(
                     modifier = Modifier
                         .clip(MaterialTheme.shapes.small)
                         .background(barColor.copy(alpha = 0.1f))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .padding(horizontal = DimensionsImplementation.spacing.spacingXXS, vertical = DimensionsImplementation.spacing.spacing3XS),
                 )
                 Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXXS))
                 Text(

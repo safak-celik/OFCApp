@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
@@ -58,8 +59,11 @@ internal fun TeamEventDateField(
         ),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(
+                horizontal = DimensionsImplementation.spacing.spacingS,
+                vertical = DimensionsImplementation.spacing.spacingS,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
@@ -84,10 +88,10 @@ internal fun TeamEventDateField(
                 }
             },
         ) {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(DimensionsImplementation.spacing.spacingS)) {
                 Text(
                     stringResource(Res.string.calendar_choose_date),
-                    modifier = Modifier.padding(bottom = 12.dp),
+                    modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacingXS),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

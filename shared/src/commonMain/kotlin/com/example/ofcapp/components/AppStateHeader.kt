@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 
@@ -29,11 +30,13 @@ fun AppStateHeader(
 ) {
     Column(
         modifier = modifier.fillMaxWidth().padding(
-            horizontal = if (compact) 0.dp else 16.dp,
-            vertical = if (compact) 8.dp else 24.dp,
+            horizontal = if (compact) 0.dp else DimensionsImplementation.spacing.spacingS,
+            vertical = if (compact) DimensionsImplementation.spacing.spacingXXS else DimensionsImplementation.spacing.spacingM,
         ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 16.dp),
+        verticalArrangement = Arrangement.spacedBy(
+            if (compact) DimensionsImplementation.spacing.spacingXS else DimensionsImplementation.spacing.spacingS,
+        ),
     ) {
         AppGlassSurface(
             modifier = Modifier.size(if (compact) 56.dp else 80.dp),

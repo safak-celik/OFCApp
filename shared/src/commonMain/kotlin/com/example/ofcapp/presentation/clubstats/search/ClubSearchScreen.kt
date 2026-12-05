@@ -249,7 +249,7 @@ internal fun ClubSearchScreenContent(
     }
     Column(
         modifier = Modifier.fillMaxSize().imePadding(),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
         OutlinedTextField(
             value = state.query,
@@ -284,14 +284,14 @@ internal fun ClubSearchScreenContent(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     top = DimensionsImplementation.spacing.spacingS,
-                    bottom = LocalFloatingBottomBarInset.current + 16.dp,
+                    bottom = LocalFloatingBottomBarInset.current + DimensionsImplementation.spacing.spacingS,
                 ),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             ) {
                 if (state.isSyncingMatchNotifications) {
                     item(span = { GridItemSpan(maxLineSpan) }) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
                             Text(stringResource(Res.string.club_search_match_notifications_syncing), style = MaterialTheme.typography.bodySmall)
                             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                         }
@@ -347,7 +347,7 @@ internal fun ClubSearchScreenContent(
                     if (state.favoriteClubs.isNotEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 val interactionSource = remember { MutableInteractionSource() }
@@ -406,7 +406,10 @@ internal fun ClubSearchScreenContent(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 itemVerticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
                                     Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                     Text(stringResource(Res.string.club_search_recent_title), style = MaterialTheme.typography.titleMedium)
                                 }
@@ -523,7 +526,7 @@ private fun FavoritesInfoDialog(
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM),
             ) {
                 FavoritesInfoItem(
                     icon = Icons.Outlined.FavoriteBorder,
@@ -561,9 +564,9 @@ private fun FavoritesInfoItem(
     title: String,
     description: String,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+    Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS), verticalAlignment = Alignment.Top) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
             Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -597,15 +600,22 @@ private fun ClubSearchResultCard(
     AppCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = DimensionsImplementation.spacing.spacingXS)) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(end = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(end = DimensionsImplementation.spacing.spacingXXS),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Row(
-                    modifier = Modifier.weight(1f).clickable(onClick = onClick).padding(start = 20.dp, top = 12.dp, bottom = 12.dp),
+                    modifier = Modifier
+                        .weight(1f)
+                        .clickable(onClick = onClick)
+                        .padding(
+                            start = DimensionsImplementation.spacing.spacingS,
+                            top = DimensionsImplementation.spacing.spacingXS,
+                            bottom = DimensionsImplementation.spacing.spacingXS,
+                        ),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                 ) {
                     Text(club.displayName, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 2)
                 }
@@ -648,8 +658,12 @@ private fun ClubSearchResultCard(
             }
             if (summary != null) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(start = 12.dp, end = 12.dp, bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(
+                        start = DimensionsImplementation.spacing.spacingXS,
+                        end = DimensionsImplementation.spacing.spacingXS,
+                        bottom = DimensionsImplementation.spacing.spacingXXS,
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     ClubSearchDivision(
@@ -687,8 +701,12 @@ private fun ClubSearchResultCard(
                     }
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 16.dp, bottom = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.fillMaxWidth().padding(
+                        start = DimensionsImplementation.spacing.spacingS,
+                        end = DimensionsImplementation.spacing.spacingS,
+                        bottom = DimensionsImplementation.spacing.spacingXXS,
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -716,13 +734,18 @@ private fun ClubSearchResultCard(
                     )
                 }
             } else if (summaryResult == null) {
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp))
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth().padding(
+                        horizontal = DimensionsImplementation.spacing.spacingM,
+                        vertical = DimensionsImplementation.spacing.spacingXXS,
+                    ),
+                )
             }
             summary?.staleSince?.let {
                 EaStaleDataNotice(
                     it,
                     onRetry = if (summaryError == null) ({ onSummaryLoad(true) }) else null,
-                    modifier = Modifier.padding(horizontal = 20.dp),
+                    modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingM),
                 )
             }
         }

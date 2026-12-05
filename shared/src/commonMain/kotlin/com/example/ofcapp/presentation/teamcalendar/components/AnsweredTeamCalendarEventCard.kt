@@ -62,10 +62,10 @@ fun AnsweredTeamCalendarEventCard(
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -80,7 +80,7 @@ fun AnsweredTeamCalendarEventCard(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                 Text(
                     "${calendarEventDateLabel(event.date, today)} · ${stringResource(Res.string.calendar_time, event.time.toString())}",
                     style = MaterialTheme.typography.bodyMedium,

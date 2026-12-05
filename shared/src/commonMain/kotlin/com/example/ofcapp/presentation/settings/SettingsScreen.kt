@@ -192,7 +192,7 @@ private fun SettingsScreenContent(
             bottom = floatingBottomBarInset,
         ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
         item {
             SettingsSectionHeader(stringResource(Res.string.settings_section_privacy))
@@ -307,7 +307,13 @@ private fun SettingsScreenContent(
 private fun SettingsSectionHeader(title: String) {
     Text(
         text = title,
-        modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp).semantics { heading() },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(
+                start = DimensionsImplementation.spacing.spacing3XS,
+                top = DimensionsImplementation.spacing.spacingXXS,
+            )
+            .semantics { heading() },
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -325,18 +331,18 @@ private fun ProfileThemeModeItem(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable { showThemeDialog = true }.padding(20.dp),
+            modifier = Modifier.clickable { showThemeDialog = true }.padding(DimensionsImplementation.spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Column(Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacingS)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Medium,
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                 Text(
                     text = stringResource(Res.string.settings_theme_card_description),
                     style = MaterialTheme.typography.bodyMedium,
@@ -363,7 +369,7 @@ private fun ProfileThemeModeItem(
                 )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
                     ProfileThemeMode.entries.forEach { mode ->
                         Row(
                             modifier =
@@ -373,11 +379,11 @@ private fun ProfileThemeModeItem(
                                 .clickable {
                                     showThemeDialog = false
                                     onModeChanged(mode)
-                                }.padding(horizontal = 12.dp, vertical = 10.dp),
+                                }.padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacingXS),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                            Column(Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacingXXS)) {
                                 Text(
                                     text = stringResource(mode.labelRes()),
                                     style = MaterialTheme.typography.bodyLarge,
@@ -391,7 +397,7 @@ private fun ProfileThemeModeItem(
                                         MaterialTheme.colorScheme.onSurface
                                     },
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing4XS))
                                 Text(
                                     text = stringResource(mode.descriptionRes()),
                                     style = MaterialTheme.typography.bodySmall,
@@ -435,18 +441,18 @@ private fun ProfileThemeColorModeItem(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable { showThemeDialog = true }.padding(20.dp),
+            modifier = Modifier.clickable { showThemeDialog = true }.padding(DimensionsImplementation.spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Column(Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacingS)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Medium,
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                 Text(
                     text = stringResource(Res.string.settings_theme_color_card_description),
                     style = MaterialTheme.typography.bodyMedium,
@@ -456,7 +462,7 @@ private fun ProfileThemeColorModeItem(
             }
             Column(
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
             ) {
                 ThemePalettePreviewRow(AppColors.previewPalette(selectedMode, useDarkPalette))
                 Icon(
@@ -481,7 +487,7 @@ private fun ProfileThemeColorModeItem(
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
                     ProfileThemeColorMode.entries.forEach { mode ->
                         Row(
@@ -492,18 +498,18 @@ private fun ProfileThemeColorModeItem(
                                 .clickable {
                                     showThemeDialog = false
                                     onModeChanged(mode)
-                                }.padding(horizontal = 12.dp, vertical = 10.dp),
+                                }.padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacingXS),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                            Column(Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacingXXS)) {
                                 Text(
                                     text = stringResource(mode.labelRes()),
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (mode == selectedMode) FontWeight.SemiBold else FontWeight.Normal,
                                     color = if (mode == selectedMode) AppColors.PrimaryColor else MaterialTheme.colorScheme.onSurface,
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacing4XS))
                                 Text(
                                     text = stringResource(mode.descriptionRes()),
                                     style = MaterialTheme.typography.bodySmall,
@@ -605,13 +611,13 @@ private fun ProfileToggleItem(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Column(Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacingS)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -641,14 +647,14 @@ private fun ActionCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Column(Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacingS)) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Medium,
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(DimensionsImplementation.spacing.spacingXXS))
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodyMedium,
@@ -710,7 +716,7 @@ private fun SettingsScreenPlayerPreview() {
 @PreviewLightDark
 @Composable
 private fun ThemePalettePreviewRowPreview() {
-    Box(Modifier.fillMaxWidth().padding(16.dp)) {
+    Box(Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS)) {
         ThemePalettePreviewRow(
             palette =
             AppColors.previewPalette(

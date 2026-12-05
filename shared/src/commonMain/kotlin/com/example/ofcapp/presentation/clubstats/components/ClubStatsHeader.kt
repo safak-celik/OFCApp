@@ -35,6 +35,7 @@ import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.components.appCardContainerColor
 import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.ClubStats
 import com.example.ofcapp.domain.model.clubstats.winRatePercent
@@ -76,8 +77,8 @@ internal fun ClubStatsHeader(
 ) {
     AppCard(modifier = modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             if (stats != null) {
                 ClubDivisionInfoComponent(
@@ -88,7 +89,7 @@ internal fun ClubStatsHeader(
                     clubStats = stats,
                 )
                 HeaderMetricCard(modifier = Modifier.fillMaxWidth()) {
-                    Box(modifier = Modifier.padding(12.dp)) {
+                    Box(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXS)) {
                         WinDrawLossPieChart(
                             wins = stats.wins,
                             draws = stats.draws,
@@ -99,7 +100,7 @@ internal fun ClubStatsHeader(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
                     HeaderMetric(
                         label = stringResource(Res.string.club_stats_stat_goals_scored),
@@ -146,7 +147,7 @@ private fun ClubDivisionEmblem(
 ) {
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Top),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS, Alignment.Top),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -177,7 +178,7 @@ private fun ClubDivisionPlayOffEmblem(
 
     Column(
         modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Top),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS, Alignment.Top),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -189,14 +190,14 @@ private fun ClubDivisionPlayOffEmblem(
             modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(
-                4.dp,
+                DimensionsImplementation.spacing.spacing3XS,
                 if (stats.playoffSeasons.size == 1) Alignment.CenterVertically else Alignment.Top,
             ),
         ) {
             stats.playoffSeasons.forEach { season ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Image(
@@ -221,7 +222,7 @@ private fun ClubDivisionInfoComponent(
 ) {
     Row(
         Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
         ClubDivisionEmblem(
             current = current,
@@ -240,7 +241,7 @@ private fun ClubDivisionInfoComponent(
 private fun ClubStatsOverAllStatsComponent(clubStats: ClubStats?) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM),
     ) {
         if (clubStats?.leaderboardRank != null) {
             HeaderMetric(
@@ -308,8 +309,8 @@ internal fun HeaderMetric(
         modifier = modifier,
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -405,7 +406,7 @@ private fun ClubStatsHeaderEmptyPreview() {
 @Composable
 private fun ClubDivisionBadgesPreview() {
     AppPreview {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
             ClubDivision.entries.forEach { ClubDivisionEmblem(it) }
             ClubDivisionEmblem(ClubDivision.DIVISION_2)
             ClubDivisionEmblem(ClubDivision.DIVISION_3)

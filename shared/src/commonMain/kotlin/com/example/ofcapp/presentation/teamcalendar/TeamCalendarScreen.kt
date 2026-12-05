@@ -200,7 +200,7 @@ internal fun TeamCalendarScreenContent(
         floatingActionButton = {
             if (state.isCurrentUserHost) {
                 AppFloatingActionButton(
-                    modifier = Modifier.padding(bottom = (bottomInset - 12.dp).coerceAtLeast(0.dp)),
+                    modifier = Modifier.padding(bottom = (bottomInset - DimensionsImplementation.spacing.spacingM).coerceAtLeast(0.dp)),
                     onClick = { onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today)) },
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.event_add))
@@ -217,7 +217,7 @@ internal fun TeamCalendarScreenContent(
             loadErrorMessage = state.loadErrorMessage,
             pendingReactionIds = state.pendingReactionIds,
             listState = listState,
-            bottomPadding = maxOf(bottomInset, padding.calculateBottomPadding()) + 96.dp,
+            bottomPadding = maxOf(bottomInset, padding.calculateBottomPadding()) + DimensionsImplementation.spacing.spacing4XL,
             onEvent = onEvent,
             onRespond = respond,
             onOpenDetails = {
@@ -311,7 +311,10 @@ private fun TeamCalendarEventList(
     ) {
         if (isLoading) {
             item(key = "loading") {
-                Row(modifier = Modifier.fillMaxWidth().padding(32.dp), horizontalArrangement = Arrangement.Center) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingL),
+                    horizontalArrangement = Arrangement.Center,
+                ) {
                     CircularProgressIndicator()
                 }
             }
@@ -349,7 +352,7 @@ private fun TeamCalendarEventList(
                 item(key = "$key-header") {
                     Text(
                         text = stringResource(title),
-                        modifier = Modifier.animateItem().padding(top = spacing.spacingXS, bottom = 4.dp),
+                        modifier = Modifier.animateItem().padding(top = spacing.spacingXS, bottom = DimensionsImplementation.spacing.spacing3XS),
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

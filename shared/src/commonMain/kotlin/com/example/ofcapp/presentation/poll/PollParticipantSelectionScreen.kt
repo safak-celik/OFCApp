@@ -143,7 +143,7 @@ private fun ParticipantList(
                         Column(modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
                             when {
                                 !state.isHostStatusResolved -> Row(
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)

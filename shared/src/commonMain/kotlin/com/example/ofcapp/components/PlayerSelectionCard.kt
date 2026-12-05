@@ -23,6 +23,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 
@@ -61,8 +62,8 @@ fun PlayerSelectionCard(
                     },
                 )
                 .defaultMinSize(minHeight = 64.dp)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXS),
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -84,7 +85,7 @@ fun PlayerSelectionCard(
 @Composable
 private fun PlayerSelectionCardPreview() {
     AppPreview {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
             PlayerSelectionCard("Alex", isSelected = true, onClick = {})
             PlayerSelectionCard("Sam", isSelected = false, onClick = {})
             PlayerSelectionCard("Jordan", isSelected = true, onClick = {}, singleSelection = true)

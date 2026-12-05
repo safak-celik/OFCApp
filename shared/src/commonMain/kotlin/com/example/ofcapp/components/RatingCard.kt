@@ -47,13 +47,13 @@ fun RatingCard(
         Column(
             modifier = Modifier.padding(
                 horizontal = DimensionsImplementation.spacing.spacingXS,
-                vertical = 12.dp,
+                vertical = DimensionsImplementation.spacing.spacingXS,
             ),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -79,7 +79,7 @@ fun RatingCard(
                         .drawBehind {
                             if (rating !in 1..10) drawRect(style.glossBrush)
                         }
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                        .padding(horizontal = DimensionsImplementation.spacing.spacingXS, vertical = DimensionsImplementation.spacing.spacing3XS),
                     color = if (rating in 1..10) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
@@ -100,7 +100,11 @@ fun NumberRatingBar(
 ) {
     val style = appDesignStyle()
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val availableColumns = ((maxWidth - 8.dp + 2.dp) / 50.dp).toInt().coerceIn(1, 10)
+        val availableWidth =
+            maxWidth -
+                DimensionsImplementation.spacing.spacingXXS +
+                DimensionsImplementation.spacing.spacing4XS
+        val availableColumns = (availableWidth / 50.dp).toInt().coerceIn(1, 10)
         val columns = if (availableColumns in 5..9) 5 else availableColumns
         Column(
             modifier = Modifier
@@ -108,13 +112,13 @@ fun NumberRatingBar(
                 .clip(MaterialTheme.shapes.medium)
                 .background(style.ratingGridBackgroundColor)
                 .selectableGroup()
-                .padding(4.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+                .padding(DimensionsImplementation.spacing.spacing3XS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
         ) {
             (1..10).toList().chunked(columns).forEach { numbers ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
                 ) {
                     numbers.forEach { number ->
                         val isSelected = number == selectedRating
@@ -144,7 +148,7 @@ fun NumberRatingBar(
                                     role = Role.RadioButton,
                                     onClick = { onRatingSelected(number) },
                                 )
-                                .padding(vertical = 8.dp),
+                                .padding(vertical = DimensionsImplementation.spacing.spacingXXS),
                         ) {
                             Text(
                                 text = number.toString(),

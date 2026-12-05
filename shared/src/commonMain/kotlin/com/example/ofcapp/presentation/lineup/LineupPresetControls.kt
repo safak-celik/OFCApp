@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppModalBottomSheet
 import com.example.ofcapp.components.buttons.FilterButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.repository.LineupFailure
 import com.example.ofcapp.domain.repository.LineupPreset
 import com.example.ofcapp.domain.repository.SavedLineup
@@ -102,14 +103,20 @@ internal fun LineupPresetControls(
     state: LineupViewState,
     onEvent: (LineupEvent) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
         if (state.isLoadingPresets || state.isSaving) LinearProgressIndicator(Modifier.fillMaxWidth())
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             OutlinedButton(
                 onClick = { onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.PRESETS)) },
                 enabled = !state.isSaving && !state.isLoading,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                contentPadding = PaddingValues(
+                    horizontal = DimensionsImplementation.spacing.spacingXS,
+                    vertical = DimensionsImplementation.spacing.spacingXXS,
+                ),
                 shape = MaterialTheme.shapes.medium,
             ) {
                 Text(
@@ -130,7 +137,10 @@ internal fun LineupPresetControls(
                         },
                         enabled = !state.isSaving,
                         modifier = Modifier.heightIn(min = 48.dp),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        contentPadding = PaddingValues(
+                            horizontal = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingXXS,
+                        ),
                     ) {
                         Text(stringResource(if (state.isEditing) Res.string.lineup_preset_save else Res.string.lineup_editor_activate))
                     }
@@ -167,7 +177,7 @@ internal fun LineupPresetControls(
                 Text(stringResource(if (dialog == LineupNameDialog.CREATE) Res.string.lineup_preset_create else Res.string.lineup_preset_rename))
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
                     OutlinedTextField(
                         value = state.presetName,
                         onValueChange = { onEvent(LineupEvent.ChangePresetName(it)) },
@@ -236,10 +246,10 @@ internal fun LineupFormationControls(
 ) {
     val strikersDescription = stringResource(Res.string.lineup_editor_strikers)
     val formationDescription = stringResource(Res.string.lineup_editor_formation)
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
         Row(
             Modifier.fillMaxWidth().selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -305,7 +315,12 @@ internal fun LineupEditorPanelContent(
     panel: LineupEditorPanel,
     onEvent: (LineupEvent) -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier.fillMaxWidth()
+            .padding(horizontal = DimensionsImplementation.spacing.spacingS)
+            .padding(bottom = DimensionsImplementation.spacing.spacingM),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(
@@ -355,7 +370,10 @@ internal fun LineupEditorPanelContent(
             }
             LineupEditorPanel.OPTIONS -> {
                 if (state.viewedPreset == null) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+                    ) {
                         Column(Modifier.weight(1f)) {
                             Text(stringResource(Res.string.lineup_public_toggle))
                             Text(stringResource(Res.string.lineup_public_hint), style = MaterialTheme.typography.bodySmall)

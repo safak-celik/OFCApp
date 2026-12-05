@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.settings.ProfileThemeColorMode
 import com.example.ofcapp.utils.AppTheme
 
@@ -56,7 +57,10 @@ private fun ThemePalettePreview() {
         ProfileThemeColorMode.entries.forEach { colorMode ->
             AppPreview(colorMode = colorMode) {
                 AppCard {
-                    Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(
+                        Modifier.padding(DimensionsImplementation.spacing.spacingXS),
+                        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                    ) {
                         Text(colorMode.name, style = MaterialTheme.typography.titleMedium)
                         PrimaryButton(text = "Weiter", onClick = {})
                     }

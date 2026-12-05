@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppDialog
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.clubstats.TopPerformerMatchStatsDialogUi
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatMetric
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChart
@@ -40,7 +41,9 @@ internal fun TopPerformerMatchStatsDialog(
     ) { isWideLayout ->
         Column(
             modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(if (isWideLayout) 16.dp else 12.dp),
+            verticalArrangement = Arrangement.spacedBy(
+                if (isWideLayout) DimensionsImplementation.spacing.spacingS else DimensionsImplementation.spacing.spacingXS,
+            ),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -63,7 +66,7 @@ internal fun TopPerformerMatchStatsDialog(
                 }
             } else {
                 RecentMatchStatsChart(
-                    modifier = Modifier.padding(bottom = 4.dp),
+                    modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS),
                     state = state.chartState,
                     onMetricSelected = onMetricSelected,
                 )

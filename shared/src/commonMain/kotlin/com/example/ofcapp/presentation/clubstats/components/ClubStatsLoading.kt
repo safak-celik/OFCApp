@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res
@@ -53,18 +54,21 @@ internal fun ClubStatsSkeleton() {
             contentDescription = label
             liveRegion = LiveRegionMode.Polite
         },
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
         AppCard {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+            ) {
                 SkeletonLine(color, Modifier.fillMaxWidth(0.7f).height(24.dp))
                 SkeletonLine(color, Modifier.fillMaxWidth(0.9f).height(14.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
                     repeat(3) { SkeletonLine(color, Modifier.weight(1f).height(64.dp)) }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
                     Box(Modifier.size(80.dp).background(color, CircleShape))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
                         repeat(3) { SkeletonLine(color, Modifier.fillMaxWidth().height(16.dp)) }
                     }
                 }
@@ -82,7 +86,7 @@ internal fun ClubListSkeleton(label: String) {
             contentDescription = label
             liveRegion = LiveRegionMode.Polite
         },
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
         repeat(3) { SkeletonClubCard(color) }
     }
@@ -91,7 +95,7 @@ internal fun ClubListSkeleton(label: String) {
 @Composable
 private fun SkeletonClubCard(color: Color) {
     AppCard {
-        Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingM), verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
             SkeletonLine(color, Modifier.fillMaxWidth(0.7f).height(20.dp))
             SkeletonLine(color, Modifier.fillMaxWidth(0.9f).height(14.dp))
         }

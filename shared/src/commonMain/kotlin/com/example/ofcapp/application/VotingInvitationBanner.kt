@@ -3,8 +3,8 @@ package com.example.ofcapp.application
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.NotificationBanner
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.poll.PollViewState
 import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewState
 import com.example.ofcapp.utils.preview.AppPreview
@@ -82,7 +82,7 @@ internal fun VotingInvitationBanner(
         }
 
     NotificationBanner(
-        modifier = Modifier.padding(16.dp),
+        modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
         message = message,
         actionLabel = stringResource(Res.string.voting_invitation_join),
         onAction = onJoin,

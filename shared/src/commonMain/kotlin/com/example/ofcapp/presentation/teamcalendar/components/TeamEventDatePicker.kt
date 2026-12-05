@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.teamcalendar.TeamCalendarPreviewData
 import com.example.ofcapp.presentation.teamcalendar.maxCalendarDate
 import com.example.ofcapp.utils.preview.AppPreview
@@ -63,7 +64,10 @@ internal fun TeamEventDatePicker(
     }
     val weeks = remember(month) { calendarMonthCells(month).chunked(7) }
     AppCard(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(
+            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXXS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+        ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(
                     onClick = {
@@ -94,7 +98,7 @@ internal fun TeamEventDatePicker(
                 DayOfWeek.entries.forEach { day ->
                     Text(
                         calendarDayLabel(day),
-                        modifier = Modifier.weight(1f).padding(vertical = 4.dp),
+                        modifier = Modifier.weight(1f).padding(vertical = DimensionsImplementation.spacing.spacing3XS),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -102,7 +106,7 @@ internal fun TeamEventDatePicker(
                 }
             }
             weeks.forEach { week ->
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS)) {
                     week.forEach { date ->
                         if (date == null) {
                             Box(modifier = Modifier.weight(1f).heightIn(min = 48.dp))
