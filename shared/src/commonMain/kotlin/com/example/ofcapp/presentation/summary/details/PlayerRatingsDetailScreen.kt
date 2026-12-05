@@ -97,7 +97,10 @@ private fun PlayerRatingsDetailScreenContent(
             }
         } else {
             LazyColumn(
-                contentPadding = PaddingValues(bottom = floatingBottomBarInset),
+                contentPadding = PaddingValues(
+                    top = DimensionsImplementation.spacing.spacingS,
+                    bottom = floatingBottomBarInset,
+                ),
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {

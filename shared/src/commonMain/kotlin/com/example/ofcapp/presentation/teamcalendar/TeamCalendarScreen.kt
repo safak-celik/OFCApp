@@ -200,7 +200,7 @@ internal fun TeamCalendarScreenContent(
         floatingActionButton = {
             if (state.isCurrentUserHost) {
                 AppFloatingActionButton(
-                    modifier = Modifier.padding(bottom = (bottomInset - 32.dp).coerceAtLeast(0.dp)),
+                    modifier = Modifier.padding(bottom = (bottomInset - 12.dp).coerceAtLeast(0.dp)),
                     onClick = { onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today)) },
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.event_add))
@@ -303,7 +303,10 @@ private fun TeamCalendarEventList(
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = bottomPadding),
+        contentPadding = PaddingValues(
+            top = spacing.spacingS,
+            bottom = bottomPadding,
+        ),
         verticalArrangement = Arrangement.spacedBy(spacing.spacingS),
     ) {
         if (isLoading) {

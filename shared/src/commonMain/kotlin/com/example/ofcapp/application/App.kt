@@ -104,7 +104,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
-import ofcapp.composeapp.generated.resources.app_name_full
 import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.feedback_prompt_title

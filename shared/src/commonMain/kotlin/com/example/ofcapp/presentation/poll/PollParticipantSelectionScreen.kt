@@ -112,7 +112,10 @@ private fun ParticipantList(
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(bottom = LocalFloatingBottomBarInset.current),
+            contentPadding = PaddingValues(
+                top = DimensionsImplementation.spacing.spacingS,
+                bottom = LocalFloatingBottomBarInset.current,
+            ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             item(key = "participant_selection_description") {

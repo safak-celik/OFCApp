@@ -78,7 +78,9 @@ private fun PollVoteSubmittedWaitingScreenContent(
         verticalArrangement = Arrangement.Top,
     ) {
         Box(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            modifier = Modifier.weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(top = DimensionsImplementation.spacing.spacingS),
             contentAlignment = Alignment.Center,
         ) {
             AppStateHeader(

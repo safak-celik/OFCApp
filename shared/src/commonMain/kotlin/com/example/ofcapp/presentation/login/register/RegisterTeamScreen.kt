@@ -148,7 +148,8 @@ private fun RegisterTeamScreenContent(
         modifier =
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            .padding(top = DimensionsImplementation.spacing.spacingS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
     ) {

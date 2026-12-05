@@ -54,6 +54,7 @@ import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.getDisplayAppVersionName
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.presentation.privacy.PRIVACY_POLICY_URL
 import com.example.ofcapp.utils.AppColors
@@ -187,6 +188,7 @@ private fun SettingsScreenContent(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
+            top = DimensionsImplementation.spacing.spacingS,
             bottom = floatingBottomBarInset,
         ),
         horizontalAlignment = Alignment.CenterHorizontally,

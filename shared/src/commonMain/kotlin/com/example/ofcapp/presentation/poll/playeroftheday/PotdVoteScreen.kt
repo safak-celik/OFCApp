@@ -108,7 +108,10 @@ private fun PotdVoteScreenContent(
         ) {
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(bottom = floatingBottomBarInset),
+                contentPadding = PaddingValues(
+                    top = DimensionsImplementation.spacing.spacingS,
+                    bottom = floatingBottomBarInset,
+                ),
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             ) {
                 items(

@@ -30,6 +30,7 @@ import com.example.ofcapp.analytics.trackClubPlayerDetailOpened
 import com.example.ofcapp.analytics.trackMatchDetails
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.clubstats.ClubStatsContent
 import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
 import com.example.ofcapp.presentation.clubstats.components.ClubStatsHeader
@@ -117,7 +118,10 @@ internal fun ClubDetailsScreenContent(
             )
         }
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = bottomInset + 16.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
+                top = DimensionsImplementation.spacing.spacingS,
+                bottom = bottomInset + 16.dp,
+            ),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (state.stats == null && !state.isLoading && (state.error != null || !state.isLoadingLineup)) {

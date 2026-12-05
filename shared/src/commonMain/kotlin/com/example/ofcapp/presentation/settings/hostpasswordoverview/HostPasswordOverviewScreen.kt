@@ -106,6 +106,7 @@ private fun HostPasswordOverviewScreenContent(
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                 contentPadding = PaddingValues(
+                    top = DimensionsImplementation.spacing.spacingS,
                     bottom = floatingBottomBarInset,
                 ),
                 modifier = Modifier.fillMaxSize(),

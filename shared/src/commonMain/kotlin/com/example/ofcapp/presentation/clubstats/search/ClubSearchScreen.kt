@@ -77,6 +77,7 @@ import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
+import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.domain.model.clubstats.ClubDivision
 import com.example.ofcapp.domain.model.clubstats.winRatePercent
 import com.example.ofcapp.presentation.clubstats.ClubStatsPreviewData
@@ -281,7 +282,10 @@ internal fun ClubSearchScreenContent(
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 320.dp),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = LocalFloatingBottomBarInset.current + 16.dp),
+                contentPadding = PaddingValues(
+                    top = DimensionsImplementation.spacing.spacingS,
+                    bottom = LocalFloatingBottomBarInset.current + 16.dp,
+                ),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {

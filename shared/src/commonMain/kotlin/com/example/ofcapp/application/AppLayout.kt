@@ -36,8 +36,7 @@ fun AppScreenContainer(
     ) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize().padding(
-                top = DimensionsImplementation.spacing.spacingXS,
-                bottom = DimensionsImplementation.spacing.spacingM,
+                top = DimensionsImplementation.spacing.spacing4XS,
             ),
         ) {
             val horizontalPadding = adaptiveScreenHorizontalPadding(maxWidth)

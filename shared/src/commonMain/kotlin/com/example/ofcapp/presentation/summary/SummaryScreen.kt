@@ -104,7 +104,10 @@ internal fun SummaryScreenContent(
                         LazyVerticalGrid(
                             columns = GridCells.Adaptive(minSize = 312.dp),
                             modifier = Modifier.fillMaxWidth(),
-                            contentPadding = PaddingValues(bottom = floatingBottomBarInset),
+                            contentPadding = PaddingValues(
+                                top = DimensionsImplementation.spacing.spacingS,
+                                bottom = floatingBottomBarInset,
+                            ),
                             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
                         ) {

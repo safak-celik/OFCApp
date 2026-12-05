@@ -111,6 +111,7 @@ private fun SurveyComponent(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
+                top = DimensionsImplementation.spacing.spacingS,
                 bottom = floatingBottomBarInset,
             ),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
@@ -179,7 +180,10 @@ private fun NotAllowedToParticipateComponent() {
         title = stringResource(Res.string.poll_not_eligible_title),
         description = stringResource(Res.string.poll_not_eligible_desc),
         icon = Icons.Rounded.HowToVote,
-        modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = LocalFloatingBottomBarInset.current),
+        modifier = Modifier.verticalScroll(rememberScrollState()).padding(
+            top = DimensionsImplementation.spacing.spacingS,
+            bottom = LocalFloatingBottomBarInset.current,
+        ),
     )
 }
 

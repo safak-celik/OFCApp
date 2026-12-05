@@ -250,7 +250,7 @@ internal fun HomeScreenContent(
     val showPotdAction = state.isHostUser || votingState.isPotdVotingActive
     val showVotingAction = showPollAction || showPotdAction
     val bottomInset = floatingBottomBarInset + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
-    val fabBottomPadding = (floatingBottomBarInset - 32.dp).coerceAtLeast(0.dp)
+    val fabBottomPadding = (floatingBottomBarInset - 12.dp).coerceAtLeast(0.dp)
     val fabSize = 56.dp
     var votingActionsExpanded by remember(showPollAction, showPotdAction) { mutableStateOf(false) }
     var lastPendingCalendarEventCount by remember { mutableIntStateOf(pendingCalendarEventCount) }
@@ -315,6 +315,7 @@ internal fun HomeScreenContent(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
+                        top = DimensionsImplementation.spacing.spacingS,
                         bottom = if (showVotingAction) {
                             fabBottomPadding + fabSize + 32.dp + padding.calculateBottomPadding()
                         } else {

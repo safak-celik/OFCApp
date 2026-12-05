@@ -100,7 +100,10 @@ internal fun PotdScreenContent(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset),
+                .padding(
+                    top = DimensionsImplementation.spacing.spacingS,
+                    bottom = DimensionsImplementation.spacing.spacingS + floatingBottomBarInset,
+                ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM, Alignment.Top),
         ) {

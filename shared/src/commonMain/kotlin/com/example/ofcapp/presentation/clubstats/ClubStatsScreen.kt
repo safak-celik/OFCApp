@@ -278,7 +278,10 @@ internal fun ProClubStatsScreenContent(
 private fun ClubStatsLoadingList(bottomInset: androidx.compose.ui.unit.Dp) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = bottomInset),
+        contentPadding = PaddingValues(
+            top = DimensionsImplementation.spacing.spacingS,
+            bottom = bottomInset,
+        ),
     ) {
         item { ClubStatsSkeleton() }
     }
@@ -301,7 +304,10 @@ private fun ClubStatsLoadedContent(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = bottomInset),
+        contentPadding = PaddingValues(
+            top = DimensionsImplementation.spacing.spacingS,
+            bottom = bottomInset,
+        ),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
     ) {
         item(key = "stats") {
@@ -843,7 +849,10 @@ fun EmptyClubStatsScreenComponent(
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(bottom = LocalFloatingBottomBarInset.current),
+            .padding(
+                top = DimensionsImplementation.spacing.spacingS,
+                bottom = LocalFloatingBottomBarInset.current,
+            ),
     ) {
         ClubStatsStateCard(
             title = stringResource(Res.string.club_stats_unavailable_title),
