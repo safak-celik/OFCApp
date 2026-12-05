@@ -1,6 +1,7 @@
 package com.example.ofcapp.application
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -38,10 +40,9 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRailItemDefaults
@@ -49,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -60,6 +62,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -186,7 +189,7 @@ fun AppTopBar(
         currentPlayerName = loginViewModel.state.selectedPlayer,
         canEndPoll = pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive,
         isEndingPoll = pollState.actionState is com.example.ofcapp.presentation.poll.PollActionState.Loading &&
-            pollState.actionState.action == PollAction.END_POLL,
+                pollState.actionState.action == PollAction.END_POLL,
         canEndPotd = potdState.isCurrentUserHost && potdState.isVotingActive,
         isEndingPotd = potdState.actionState is Loading && potdState.actionState.action == PotdAction.END_POTD,
         onNavigateBack = onNavigateBack,
@@ -252,18 +255,18 @@ internal fun AppTopBarContent(
                             )
                             Icon(
                                 imageVector =
-                                when (playerDetailTopBarTrendUi?.trend) {
-                                    PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                                    PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
-                                    else -> Icons.AutoMirrored.Filled.TrendingFlat
-                                },
+                                    when (playerDetailTopBarTrendUi?.trend) {
+                                        PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                                        PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                                        else -> Icons.AutoMirrored.Filled.TrendingFlat
+                                    },
                                 contentDescription = null,
                                 tint = iconColor,
                                 modifier =
-                                Modifier
-                                    .size(20.dp)
-                                    .background(iconColor.copy(alpha = 0.1f), CircleShape)
-                                    .padding(DimensionsImplementation.spacing.spacing3XS),
+                                    Modifier
+                                        .size(20.dp)
+                                        .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                                        .padding(DimensionsImplementation.spacing.spacing3XS),
                             )
                         }
                     }
@@ -327,11 +330,12 @@ internal fun AppTopBarContent(
             when (currentRoute) {
                 ClubStatsRoute,
                 is ClubDetailsRoute,
-                -> {
+                    -> {
                     IconButton(onClick = onNavigateToClubSearch) {
                         Icon(Icons.Default.Search, contentDescription = stringResource(Res.string.club_search_title))
                     }
                 }
+
                 SurveyScreenRoute -> {
                     if (canEndPoll) {
                         TextButton(
@@ -345,7 +349,7 @@ internal fun AppTopBarContent(
 
                 PotdScreenRoute,
                 PotdVoteRoute,
-                -> {
+                    -> {
                     if (canEndPotd) {
                         TextButton(
                             onClick = onEndPotd,
@@ -441,6 +445,11 @@ private fun RowScope.AppAnimatedBottomBarItem(
 ) {
     val iconBounce = remember(tab) { Animatable(1f) }
     val coroutineScope = rememberCoroutineScope()
+    val selectedIndicatorProgress = animateFloatAsState(
+        targetValue = if (selected) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.65f, stiffness = 420f),
+        label = "bottomBarSelectedIndicator",
+    )
     val selectedScale = animateFloatAsState(
         targetValue = if (selected) 1.05f else 1f,
         animationSpec = spring(dampingRatio = 0.65f, stiffness = 420f),
@@ -452,23 +461,54 @@ private fun RowScope.AppAnimatedBottomBarItem(
         label = "bottomBarSelectedOffset",
     )
 
-    NavigationBarItem(
-        selected = selected,
-        onClick = {
-            coroutineScope.launch {
-                iconBounce.snapTo(0.76f)
-                iconBounce.animateTo(
-                    targetValue = 1.1f,
-                    animationSpec = spring(dampingRatio = 0.38f, stiffness = 420f),
-                )
-                iconBounce.animateTo(
-                    targetValue = 1f,
-                    animationSpec = spring(dampingRatio = 0.48f, stiffness = 420f),
-                )
-            }
-            onClick()
-        },
-        icon = {
+    Box(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxHeight()
+            .selectable(
+                selected = selected,
+                role = Role.Tab,
+                onClick = {
+                    coroutineScope.launch {
+                        iconBounce.snapTo(0.8f)
+                        iconBounce.animateTo(
+                            targetValue = 1.25f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioLowBouncy,
+                                stiffness = Spring.StiffnessLow
+                            ),
+                        )
+                    }
+                    onClick()
+                },
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .graphicsLayer {
+                    alpha = selectedIndicatorProgress.value
+                    val scale = 0.55f + (0.45f * selectedIndicatorProgress.value)
+                    scaleX = scale + 0.25f
+                    scaleY = scale + 0.45f
+                    translationY = selectedOffsetY.value * density
+                }
+                .background(selectedColor.copy(alpha = 0.16f), CircleShape),
+        )
+        Column(
+            modifier = Modifier
+                .wrapContentWidth()
+                .graphicsLayer {
+                    translationY = selectedOffsetY.value * density
+                }
+                .padding(
+                    horizontal = DimensionsImplementation.spacing.spacingXXS,
+                    vertical = DimensionsImplementation.spacing.spacingXXS,
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
+        ) {
             AppTabIcon(
                 tab = tab,
                 hasPendingEventVote = hasPendingEventVote,
@@ -478,25 +518,19 @@ private fun RowScope.AppAnimatedBottomBarItem(
                     scaleX = scale
                     scaleY = scale
                     val bounceLift = (iconBounce.value - 1f).coerceAtLeast(0f) * 8f
-                    translationY = (selectedOffsetY.value - bounceLift) * density
+                    translationY = -bounceLift * density
                 },
             )
-        },
-        colors = NavigationBarItemDefaults.colors(
-            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-            selectedIconColor = selectedColor,
-            unselectedIconColor = unselectedColor,
-            selectedTextColor = selectedColor,
-            unselectedTextColor = unselectedColor,
-        ),
-        label = {
             Text(
                 text = stringResource(tab.labelRes),
                 style = MaterialTheme.typography.labelSmall,
+                color = if (selected) selectedColor else unselectedColor,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-        },
-    )
+        }
+    }
 }
 
 @Composable
@@ -531,7 +565,9 @@ private fun AppTabIcon(
                 )
             }
         } else {
-            tab.icon(contentDescription)
+            CompositionLocalProvider(LocalContentColor provides iconColor) {
+                tab.icon(contentDescription)
+            }
         }
     }
 }
