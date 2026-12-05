@@ -467,7 +467,7 @@ private fun MainTabs(
 
     val title =
         when (currentRoute) {
-            HomeScreenRoute -> stringResource(Res.string.app_name_full)
+            HomeScreenRoute -> ActiveClub.current.displayName
             PollScreenRoute,
             PollVoteSubmittedWaitingScreenRoute,
             SurveyScreenRoute,
