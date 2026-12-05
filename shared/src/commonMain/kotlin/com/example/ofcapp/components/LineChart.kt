@@ -25,6 +25,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -109,13 +110,33 @@ fun LineChart(
                 selectedLimit = selectedPointLimit,
             )
         }
+    val chartDataKey = remember(allAvailablePoints, axisMinimum, axisMaximum) {
+        buildString {
+            append(axisMinimum.toBits()).append(':').append(axisMaximum.toBits())
+            allAvailablePoints.forEach { point ->
+                append('|').append(point.label.length).append(':').append(point.label)
+                append(':').append(point.average.toBits())
+                append(':').append(point.validCount)
+                append(':').append(point.totalCount)
+            }
+        }
+    }
     val displayPointMarkers = shouldShowChartPointMarkers(points.size, showPointMarkers)
-    val revealProgress = remember(points, axisMinimum, axisMaximum) { Animatable(0f) }
-    LaunchedEffect(revealProgress) {
-        revealProgress.animateTo(
-            targetValue = 1f,
-            animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
-        )
+    var lastAnimatedDataKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val revealProgress = remember { Animatable(if (lastAnimatedDataKey == null) 0f else 1f) }
+    LaunchedEffect(chartDataKey, points.isNotEmpty()) {
+        if (points.isNotEmpty()) {
+            if (lastAnimatedDataKey == chartDataKey) {
+                revealProgress.snapTo(1f)
+            } else {
+                lastAnimatedDataKey = chartDataKey
+                revealProgress.snapTo(0f)
+                revealProgress.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = 500, easing = FastOutSlowInEasing),
+                )
+            }
+        }
     }
     val primaryColor = MaterialTheme.colorScheme.primary
     val segmentColors =

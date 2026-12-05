@@ -1,5 +1,8 @@
 package com.example.ofcapp.application
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -10,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -45,6 +49,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +59,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -79,6 +86,7 @@ import com.kashif_e.backdrop.backdrops.layerBackdrop
 import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
 import com.kashif_e.backdrop.drawBackdrop
 import com.kashif_e.backdrop.effects.blur
+import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.poll_end_action
@@ -409,30 +417,13 @@ fun AppBottomBar(
             windowInsets = WindowInsets(0, 0, 0, 0),
         ) {
             AppTab.entries.forEachIndexed { index, tab ->
-                NavigationBarItem(
+                AppAnimatedBottomBarItem(
+                    tab = tab,
                     selected = selectedTabIndex == index,
+                    hasPendingEventVote = hasPendingEventVote,
+                    selectedColor = selectedColor,
+                    unselectedColor = unselectedColor,
                     onClick = { onSelectTab(index) },
-                    icon = {
-                        AppTabIcon(
-                            tab = tab,
-                            hasPendingEventVote = hasPendingEventVote,
-                            iconColor = if (selectedTabIndex == index) selectedColor else unselectedColor,
-                        )
-                    },
-                    colors = NavigationBarItemDefaults.colors(
-                        indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
-                        selectedIconColor = selectedColor,
-                        unselectedIconColor = unselectedColor,
-                        selectedTextColor = selectedColor,
-                        unselectedTextColor = unselectedColor,
-                    ),
-                    label = {
-                        Text(
-                            text = stringResource(tab.labelRes),
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium,
-                        )
-                    },
                 )
             }
         }
@@ -440,36 +431,108 @@ fun AppBottomBar(
 }
 
 @Composable
+private fun RowScope.AppAnimatedBottomBarItem(
+    tab: AppTab,
+    selected: Boolean,
+    hasPendingEventVote: Boolean,
+    selectedColor: Color,
+    unselectedColor: Color,
+    onClick: () -> Unit,
+) {
+    val iconBounce = remember(tab) { Animatable(1f) }
+    val coroutineScope = rememberCoroutineScope()
+    val selectedScale = animateFloatAsState(
+        targetValue = if (selected) 1.05f else 1f,
+        animationSpec = spring(dampingRatio = 0.65f, stiffness = 420f),
+        label = "bottomBarSelectedScale",
+    )
+    val selectedOffsetY = animateFloatAsState(
+        targetValue = if (selected) -4f else 0f,
+        animationSpec = spring(dampingRatio = 0.65f, stiffness = 420f),
+        label = "bottomBarSelectedOffset",
+    )
+
+    NavigationBarItem(
+        selected = selected,
+        onClick = {
+            coroutineScope.launch {
+                iconBounce.snapTo(0.76f)
+                iconBounce.animateTo(
+                    targetValue = 1.1f,
+                    animationSpec = spring(dampingRatio = 0.38f, stiffness = 420f),
+                )
+                iconBounce.animateTo(
+                    targetValue = 1f,
+                    animationSpec = spring(dampingRatio = 0.48f, stiffness = 420f),
+                )
+            }
+            onClick()
+        },
+        icon = {
+            AppTabIcon(
+                tab = tab,
+                hasPendingEventVote = hasPendingEventVote,
+                iconColor = if (selected) selectedColor else unselectedColor,
+                modifier = Modifier.graphicsLayer {
+                    val scale = selectedScale.value * iconBounce.value
+                    scaleX = scale
+                    scaleY = scale
+                    val bounceLift = (iconBounce.value - 1f).coerceAtLeast(0f) * 8f
+                    translationY = (selectedOffsetY.value - bounceLift) * density
+                },
+            )
+        },
+        colors = NavigationBarItemDefaults.colors(
+            indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+            selectedIconColor = selectedColor,
+            unselectedIconColor = unselectedColor,
+            selectedTextColor = selectedColor,
+            unselectedTextColor = unselectedColor,
+        ),
+        label = {
+            Text(
+                text = stringResource(tab.labelRes),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            )
+        },
+    )
+}
+
+@Composable
 private fun AppTabIcon(
     tab: AppTab,
     hasPendingEventVote: Boolean,
     iconColor: Color,
+    modifier: Modifier = Modifier,
 ) {
     val contentDescription = stringResource(tab.contentDescriptionRes)
-    if (tab == AppTab.TEAM_CALENDER) {
-        BadgedBox(
-            badge = {
-                androidx.compose.animation.AnimatedVisibility(
-                    visible = hasPendingEventVote,
-                    enter = scaleIn() + fadeIn(),
-                    exit = scaleOut() + fadeOut(),
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .background(AppColors.PrimaryColor, CircleShape),
-                    )
-                }
-            },
-        ) {
-            Icon(
-                imageVector = Icons.Default.CalendarMonth,
-                contentDescription = contentDescription,
-                tint = iconColor,
-            )
+    Box(modifier = modifier) {
+        if (tab == AppTab.TEAM_CALENDER) {
+            BadgedBox(
+                badge = {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = hasPendingEventVote,
+                        enter = scaleIn() + fadeIn(),
+                        exit = scaleOut() + fadeOut(),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .background(AppColors.PrimaryColor, CircleShape),
+                        )
+                    }
+                },
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CalendarMonth,
+                    contentDescription = contentDescription,
+                    tint = iconColor,
+                )
+            }
+        } else {
+            tab.icon(contentDescription)
         }
-    } else {
-        tab.icon(contentDescription)
     }
 }
 
