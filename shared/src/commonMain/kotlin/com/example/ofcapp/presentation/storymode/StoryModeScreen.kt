@@ -32,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.appDesignStyle
@@ -88,12 +87,12 @@ internal fun StoryModeScreen(
                 pageCount = pageCount,
                 currentProgress = pageProgress.value,
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = DimensionsImplementation.spacing.spacingS,
-                            vertical = DimensionsImplementation.spacing.spacingS,
-                        ),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = DimensionsImplementation.spacing.spacingS,
+                        vertical = DimensionsImplementation.spacing.spacingS,
+                    ),
             )
 
             Box(
@@ -109,36 +108,36 @@ internal fun StoryModeScreen(
                 Row(Modifier.fillMaxSize()) {
                     Box(
                         modifier =
-                            Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .clickable(
-                                    enabled = pagerState.settledPage > 0,
-                                    onClickLabel = previousPageLabel,
-                                    interactionSource = null,
-                                    indication = null,
-                                ) {
-                                    coroutineScope.launch {
-                                        pagerState.animateScrollToPage(pagerState.settledPage - 1)
-                                    }
-                                },
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable(
+                                enabled = pagerState.settledPage > 0,
+                                onClickLabel = previousPageLabel,
+                                interactionSource = null,
+                                indication = null,
+                            ) {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(pagerState.settledPage - 1)
+                                }
+                            },
                     )
                     Box(
                         modifier =
-                            Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .clickable(
-                                    enabled = pagerState.settledPage < pageCount - 1,
-                                    onClickLabel = nextPageLabel,
-                                    interactionSource = null,
-                                    indication = null,
-                                ) {
-                                    val page = pagerState.settledPage
-                                    coroutineScope.launch {
-                                        pagerState.animateScrollToPage(page + 1)
-                                    }
-                                },
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clickable(
+                                enabled = pagerState.settledPage < pageCount - 1,
+                                onClickLabel = nextPageLabel,
+                                interactionSource = null,
+                                indication = null,
+                            ) {
+                                val page = pagerState.settledPage
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(page + 1)
+                                }
+                            },
                     )
                 }
             }
@@ -149,14 +148,14 @@ internal fun StoryModeScreen(
                 enabled = isLastPage,
                 onClick = onFinish,
                 modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            horizontal = DimensionsImplementation.spacing.spacingS,
-                            vertical = DimensionsImplementation.spacing.spacingS,
-                        )
-                        .alpha(if (isLastPage) 1f else 0f)
-                        .then(if (isLastPage) Modifier else Modifier.clearAndSetSemantics {}),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        horizontal = DimensionsImplementation.spacing.spacingS,
+                        vertical = DimensionsImplementation.spacing.spacingS,
+                    )
+                    .alpha(if (isLastPage) 1f else 0f)
+                    .then(if (isLastPage) Modifier else Modifier.clearAndSetSemantics {}),
             )
         }
     }

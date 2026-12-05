@@ -72,6 +72,7 @@ import com.example.ofcapp.analytics.TrackInvitationVisibility
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackInvitation
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.components.LineChart
 import com.example.ofcapp.components.StatsCard
 import com.example.ofcapp.components.StatsSectionHeader
 import com.example.ofcapp.components.appDesignStyle
@@ -85,7 +86,6 @@ import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.previewPollState
 import com.example.ofcapp.presentation.previewPotdState
 import com.example.ofcapp.presentation.previewRatingEntries
-import com.example.ofcapp.components.LineChart
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatMetric
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChart
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel

@@ -39,12 +39,12 @@ import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.BottomSheet
+import com.example.ofcapp.components.LineChart
 import com.example.ofcapp.components.StatsSectionHeader
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
 import com.example.ofcapp.presentation.previewRatingEntries
 import com.example.ofcapp.presentation.summary.components.PlayerMatchSummaryCard
-import com.example.ofcapp.components.LineChart
 import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChart
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles

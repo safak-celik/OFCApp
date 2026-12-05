@@ -42,7 +42,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsManager
@@ -60,7 +59,6 @@ import com.example.ofcapp.presentation.privacy.PRIVACY_POLICY_URL
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
-import com.example.ofcapp.utils.preview.ComponentPreviews
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_logout
@@ -367,13 +365,13 @@ private fun ProfileThemeModeItem(
                     ProfileThemeMode.entries.forEach { mode ->
                         Row(
                             modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        showThemeDialog = false
-                                        onModeChanged(mode)
-                                    }.padding(horizontal = 12.dp, vertical = 10.dp),
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    showThemeDialog = false
+                                    onModeChanged(mode)
+                                }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -383,13 +381,13 @@ private fun ProfileThemeModeItem(
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = if (mode == selectedMode) FontWeight.SemiBold else FontWeight.Normal,
                                     color =
-                                        if (mode ==
-                                            selectedMode
-                                        ) {
-                                            AppColors.PrimaryColor
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        },
+                                    if (mode ==
+                                        selectedMode
+                                    ) {
+                                        AppColors.PrimaryColor
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -486,13 +484,13 @@ private fun ProfileThemeColorModeItem(
                     ProfileThemeColorMode.entries.forEach { mode ->
                         Row(
                             modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .clickable {
-                                        showThemeDialog = false
-                                        onModeChanged(mode)
-                                    }.padding(horizontal = 12.dp, vertical = 10.dp),
+                            Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    showThemeDialog = false
+                                    onModeChanged(mode)
+                                }.padding(horizontal = 12.dp, vertical = 10.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -512,10 +510,10 @@ private fun ProfileThemeColorModeItem(
                                 Spacer(modifier = Modifier.height(6.dp))
                                 ThemePalettePreviewRow(
                                     palette =
-                                        AppColors.previewPalette(
-                                            colorMode = mode,
-                                            darkTheme = useDarkPalette,
-                                        ),
+                                    AppColors.previewPalette(
+                                        colorMode = mode,
+                                        darkTheme = useDarkPalette,
+                                    ),
                                 )
                             }
                             if (mode == selectedMode) {
@@ -550,7 +548,6 @@ private fun ThemePalettePreviewRow(palette: AppColors.ThemePalettePreview) {
 
 @Composable
 private fun ThemePalettePreviewDot(color: Color) {
-
     Box(
         modifier =
         Modifier
@@ -628,7 +625,6 @@ private fun ProfileToggleItem(
     }
 }
 
-
 @Composable
 private fun ActionCard(
     title: String,
@@ -666,7 +662,6 @@ private fun ActionCard(
         }
     }
 }
-
 
 @ScreenPreviews
 @Composable
@@ -716,11 +711,10 @@ private fun ThemePalettePreviewRowPreview() {
     Box(Modifier.fillMaxWidth().padding(16.dp)) {
         ThemePalettePreviewRow(
             palette =
-                AppColors.previewPalette(
-                    colorMode = ProfileThemeColorMode.CYBER,
-                    darkTheme = true,
-                ),
+            AppColors.previewPalette(
+                colorMode = ProfileThemeColorMode.CYBER,
+                darkTheme = true,
+            ),
         )
     }
 }
-
