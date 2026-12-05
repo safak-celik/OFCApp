@@ -539,9 +539,9 @@ private fun ThemePalettePreviewRow(palette: AppColors.ThemePalettePreview) {
         horizontalArrangement = Arrangement.spacedBy((-4).dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ThemePalettePreviewDot(palette.primary)
-        ThemePalettePreviewDot(palette.primaryDark)
         ThemePalettePreviewDot(palette.primaryDeep)
+        ThemePalettePreviewDot(palette.primaryDark)
+        ThemePalettePreviewDot(palette.primary)
         ThemePalettePreviewDot(palette.primaryLight)
     }
 }
