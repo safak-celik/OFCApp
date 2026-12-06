@@ -6,50 +6,52 @@ import com.example.ofcapp.domain.model.config.DomainClubDefinition
 import com.example.ofcapp.feature.clubstats.domain.model.CachedClubResults
 import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchResult
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerStats
+import com.example.ofcapp.feature.clubstats.domain.model.ClubSearchSummary
 import com.example.ofcapp.feature.clubstats.domain.model.ClubStats
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository
 
-class DomainClubStatsRepository(private val repository: com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository) :
-    ClubStatsRepository {
-    override suspend fun loadStats(): Result<ClubStats> = repository.loadStats()
+class ClubStatsRepositoryAdapter(private val dataSource: ClubStatsDataSource) : ClubStatsRepository {
+    override suspend fun loadStats(): Result<ClubStats> = dataSource.loadStats()
 
     override suspend fun loadStats(
         club: ClubDefinition,
         matchType: ProClubMatchType,
-    ): Result<ClubStats> = repository.loadStats(club, matchType)
+    ): Result<ClubStats> = dataSource.loadStats(club, matchType)
 
-    override suspend fun searchClubs(query: String): Result<List<DomainClubDefinition>> = repository.searchClubs(query).map { clubs ->
+    override suspend fun searchClubs(query: String): Result<List<DomainClubDefinition>> = dataSource.searchClubs(query).map { clubs ->
         clubs.map { club -> club.toDomain() }
     }
 
+    override suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary> = dataSource.loadClubSummary(club)
+
     override suspend fun loadRecentResults(
         matchType: ProClubMatchType,
         maxResults: Int,
-    ): Result<List<ClubMatchResult>> = repository.loadRecentResults(matchType, maxResults)
+    ): Result<List<ClubMatchResult>> = dataSource.loadRecentResults(matchType, maxResults)
 
     override suspend fun loadRecentResults(
         club: ClubDefinition,
         matchType: ProClubMatchType,
         maxResults: Int,
-    ): Result<List<ClubMatchResult>> = repository.loadRecentResults(club, matchType, maxResults)
+    ): Result<List<ClubMatchResult>> = dataSource.loadRecentResults(club, matchType, maxResults)
 
     override suspend fun loadRecentResultsWithFallback(
         matchType: ProClubMatchType,
         maxResults: Int,
-    ): Result<CachedClubResults> = repository.loadRecentResultsWithFallback(ActiveClub.current, matchType, maxResults)
+    ): Result<CachedClubResults> = dataSource.loadRecentResultsWithFallback(ActiveClub.current, matchType, maxResults)
 
     override suspend fun loadRecentResultsWithFallback(
         club: ClubDefinition,
         matchType: ProClubMatchType,
         maxResults: Int,
-    ): Result<CachedClubResults> = repository.loadRecentResultsWithFallback(club, matchType, maxResults)
+    ): Result<CachedClubResults> = dataSource.loadRecentResultsWithFallback(club, matchType, maxResults)
 
-    override suspend fun loadPlayerNames(): Result<List<String>> = repository.loadPlayerNames()
+    override suspend fun loadPlayerNames(): Result<List<String>> = dataSource.loadPlayerNames()
 
-    override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = repository.loadPlayerNames(club)
+    override suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>> = dataSource.loadPlayerNames(club)
 
-    override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = repository.loadPlayerStats(playerName)
+    override suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats> = dataSource.loadPlayerStats(playerName)
 }
 
 private fun ClubDefinition.toDomain(): DomainClubDefinition = DomainClubDefinition(

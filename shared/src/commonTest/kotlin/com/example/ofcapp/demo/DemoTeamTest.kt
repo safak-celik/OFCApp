@@ -9,8 +9,8 @@ import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.teamcalendar.CalendarEventType
 import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
-import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
-import com.example.ofcapp.feature.clubstats.data.repository.RecentClubsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsDataSource
+import com.example.ofcapp.feature.clubstats.data.repository.SettingsRecentClubsRepository
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 import com.example.ofcapp.feature.poll.domain.policy.RatingOutlierPolicy
 import com.example.ofcapp.feature.poll.domain.repository.PollRepository
@@ -197,7 +197,7 @@ class DemoTeamTest {
     @Test
     fun demoFavoritesDoNotChangeRealClubHistory() {
         val settings = MapSettings()
-        val clubs = RecentClubsRepository(settings)
+        val clubs = SettingsRecentClubsRepository(settings)
         clubs.record(DemoTeam.club).getOrThrow()
         clubs.toggleFavorite(DemoTeam.club).getOrThrow()
         assertTrue(clubs.load().getOrThrow().isEmpty())
@@ -206,7 +206,7 @@ class DemoTeamTest {
         assertTrue(clubs.load().getOrThrow().isEmpty())
         assertTrue(clubs.loadFavorites().getOrThrow().isEmpty())
         LoginSessionStore.currentSession = LoginSession(DemoTeam.HOST, true, DemoTeam.club.key)
-        assertTrue(RecentClubsRepository(settings).load().getOrThrow().isEmpty())
+        assertTrue(SettingsRecentClubsRepository(settings).load().getOrThrow().isEmpty())
     }
 
     @Test
@@ -221,7 +221,7 @@ class DemoTeamTest {
 
     @Test
     fun demoClubStatisticsNeverUseTheRealRepository() = runTest {
-        val real = object : ClubStatsRepository {
+        val real = object : ClubStatsDataSource {
             override suspend fun loadStats(
                 club: ClubDefinition,
                 matchType: ProClubMatchType,

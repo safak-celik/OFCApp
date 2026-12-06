@@ -17,12 +17,12 @@ import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase
 import com.example.ofcapp.domain.usecase.login.LoginUseCase
 import com.example.ofcapp.domain.usecase.login.LogoutUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
-import com.example.ofcapp.feature.clubstats.data.repository.ClubSearchSummary
-import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
 import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchResult
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerStats
+import com.example.ofcapp.feature.clubstats.domain.model.ClubSearchSummary
 import com.example.ofcapp.feature.clubstats.domain.model.ClubStats
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -301,8 +301,13 @@ class LoginViewModelTest {
         }
 
         override suspend fun loadPlayerNames(): Result<List<String>> = error("Club must be explicit")
-        override suspend fun searchClubs(query: String): Result<List<ClubDefinition>> = error("Not used")
+        override suspend fun searchClubs(query: String): Result<List<DomainClubDefinition>> = error("Not used")
+        override suspend fun loadStats(): Result<ClubStats> = error("Not used")
         override suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary> = error("Not used")
+        override suspend fun loadRecentResults(
+            matchType: ProClubMatchType,
+            maxResults: Int,
+        ): Result<List<ClubMatchResult>> = error("Not used")
         override suspend fun loadStats(
             club: ClubDefinition,
             matchType: ProClubMatchType,

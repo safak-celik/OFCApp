@@ -10,15 +10,43 @@ class StartPotdAsHostUseCase(private val repository: PotdRepository) {
     suspend operator fun invoke(
         durationMs: Long = VotingEndOption.AFTER_FIVE_MINUTES.durationMs,
         selectedParticipants: List<String>,
-    ): Result<Long> = repository.startPotdAsHost(durationMs, selectedParticipants)
+    ): Result<Long> {
+        if (VotingEndOption.entries.none { it.durationMs == durationMs }) {
+            return Result.failure(IllegalArgumentException("Ungültige Umfragedauer."))
+        }
+
+        val participants = selectedParticipants.map(String::trim).filter(String::isNotEmpty).distinct()
+        if (participants.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Bitte wähle mindestens einen Teilnehmer aus."))
+        }
+
+        val isHost = repository.isCurrentUserHost().getOrElse { return Result.failure(it) }
+        if (!isHost) {
+            return Result.failure(IllegalArgumentException("Nur der Host darf 'Player of the Day' starten."))
+        }
+
+        return repository.startPotdAsHost(durationMs, participants)
+    }
 }
 
 class SubmitPotdVoteUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(selectedPlayerName: String): Result<Unit> = repository.submitVote(selectedPlayerName)
+    suspend operator fun invoke(selectedPlayerName: String): Result<Unit> {
+        val normalizedPlayerName = selectedPlayerName.trim()
+        if (normalizedPlayerName.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Bitte wähle einen Spieler aus."))
+        }
+        return repository.submitVote(normalizedPlayerName)
+    }
 }
 
 class EndPotdAsHostUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(): Result<Unit> = repository.endPotdAsHost()
+    suspend operator fun invoke(): Result<Unit> {
+        val isHost = repository.isCurrentUserHost().getOrElse { return Result.failure(it) }
+        if (!isHost) {
+            return Result.failure(IllegalArgumentException("Nur der Host darf die Umfrage beenden."))
+        }
+        return repository.endPotdAsHost()
+    }
 }
 
 class HasUserVotedPotdUseCase(private val repository: PotdRepository) {
@@ -38,5 +66,11 @@ class LoadCurrentPotdWinnerUseCase(private val repository: PotdRepository) {
 }
 
 class LoadPlayerPotdTitlesCountUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(playerName: String): Result<Int> = repository.loadPlayerPotdTitlesCount(playerName)
+    suspend operator fun invoke(playerName: String): Result<Int> {
+        val normalizedPlayerName = playerName.trim()
+        if (normalizedPlayerName.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Spielername darf nicht leer sein."))
+        }
+        return repository.loadPlayerPotdTitlesCount(normalizedPlayerName)
+    }
 }

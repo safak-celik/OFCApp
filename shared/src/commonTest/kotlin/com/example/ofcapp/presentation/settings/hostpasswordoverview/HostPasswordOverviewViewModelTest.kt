@@ -5,12 +5,13 @@ import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.feature.clubstats.data.repository.ClubSearchSummary
-import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
+import com.example.ofcapp.domain.model.config.DomainClubDefinition
 import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchResult
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerStats
+import com.example.ofcapp.feature.clubstats.domain.model.ClubSearchSummary
 import com.example.ofcapp.feature.clubstats.domain.model.ClubStats
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -85,8 +86,13 @@ class HostPasswordOverviewViewModelTest {
             club: ClubDefinition,
             matchType: ProClubMatchType,
         ): Result<ClubStats> = error("Unexpected stats request")
-        override suspend fun searchClubs(query: String): Result<List<ClubDefinition>> = error("Unexpected search")
+        override suspend fun loadStats(): Result<ClubStats> = error("Unexpected stats request")
+        override suspend fun searchClubs(query: String): Result<List<DomainClubDefinition>> = error("Unexpected search")
         override suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary> = error("Unexpected summary")
+        override suspend fun loadRecentResults(
+            matchType: ProClubMatchType,
+            maxResults: Int,
+        ): Result<List<ClubMatchResult>> = error("Unexpected results")
         override suspend fun loadRecentResults(
             club: ClubDefinition,
             matchType: ProClubMatchType,

@@ -7,6 +7,7 @@ import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchDetails
 import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchPlayerStats
 import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchResult
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerStats
+import com.example.ofcapp.feature.clubstats.domain.model.ClubSearchSummary
 import com.example.ofcapp.feature.clubstats.domain.model.ClubStats
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 import com.example.ofcapp.feature.clubstats.domain.model.RecentPlayerMatchStats
@@ -397,6 +398,8 @@ private class FakeMatchRepository(
         club: ClubDefinition,
         matchType: ProClubMatchType,
     ): Result<ClubStats> = error("Not used")
+
+    override suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary> = error("Not used")
 
     override suspend fun searchClubs(query: String): Result<List<DomainClubDefinition>> = error("Not used")
 

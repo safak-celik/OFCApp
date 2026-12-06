@@ -17,7 +17,7 @@ import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase
 import com.example.ofcapp.domain.usecase.login.LoginUseCase
 import com.example.ofcapp.domain.usecase.login.LogoutUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
-import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged

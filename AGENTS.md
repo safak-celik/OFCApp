@@ -5,6 +5,7 @@
 - Gradle-Module: `:shared` (KMP library) und `:androidApp` (Android app).
 - In `:shared` werden Poll/POTD und ClubStats schrittweise feature-first unter `feature/<name>/{data,domain,presentation}` organisiert. Neue Änderungen an diesen Bereichen gehören in `feature/poll` bzw. `feature/clubstats`; andere Bereiche werden noch aus den bisherigen globalen Paketen migriert.
 - Code, der von mehreren Features benötigt wird, gehört nach `core`; die Paketmigration erzeugt keine neuen Gradle-Module.
+- Repository-Verträge und fachliche Regeln gehören in `domain`; Firebase-/Firestore- und andere externe Implementierungen gehören in `data`. Konkrete Implementierungen werden nach ihrer Technologie benannt (z. B. `FirestorePollRepository`), nicht mit `Domain` präfixiert. `presentation` und UI dürfen keine Typen aus `data` importieren, sondern verwenden Domain-Verträge und UseCases.
 - Plattform-Entrypoints liegen in:
   - Android: `androidApp/src/main/kotlin/com/safakcelik/ctrapp/MainActivity.kt`
   - iOS: `shared/src/iosMain/kotlin/com/example/ofcapp/MainViewController.kt` + Swift Host-App in `iosApp/iosApp/*`.
@@ -23,7 +24,7 @@
 - Availability-Start (`clubs/{clubId}/sessions/current_availability`) triggert Push; Android öffnet per Intent-Extra direkt den Availability-Tab (`androidApp/src/main/kotlin/com/safakcelik/ctrapp/notifications/NotificationNavigation.kt`).
 
 ## Externe Integrationen
-- EA Pro Clubs Daten kommen direkt vom EA-API über Ktor (`shared/src/commonMain/kotlin/com/example/ofcapp/feature/clubstats/data/repository/ClubStatsRepository.kt`) mit Browser-ähnlichen Headers.
+- EA Pro Clubs Daten kommen direkt vom EA-API über Ktor (`shared/src/commonMain/kotlin/com/example/ofcapp/feature/clubstats/data/repository/EaClubStatsRepository.kt`) mit Browser-ähnlichen Headers.
 - 403 von EA ist erwartbar; Code enthält dafür Fallback-Verhalten (teilweise leere Listen statt Hard-Fail).
 - Firebase Functions sind separates Node-20-Paket unter `functions/`.
 

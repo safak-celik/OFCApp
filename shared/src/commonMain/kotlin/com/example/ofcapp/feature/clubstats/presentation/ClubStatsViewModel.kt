@@ -3,8 +3,8 @@ package com.example.ofcapp.feature.clubstats.presentation
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
-import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository
 import com.example.ofcapp.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatsChartState
 import com.example.ofcapp.feature.poll.domain.model.PlayerRatingEntry
@@ -136,7 +136,7 @@ class ClubStatsViewModel(
         updateState { copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            repository.loadStats(matchType)
+            repository.loadStats(ActiveClub.current, matchType)
                 .onSuccess { refreshedStats ->
                     updateState {
                         copy(

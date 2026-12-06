@@ -69,7 +69,7 @@ class EaClubStatsRepositoryTest {
         try {
             val data = EaClubStatsRepository(client)
             assertEquals(5, data.loadRecentResults(external).getOrThrow().size)
-            val domain = DomainClubStatsRepository(data)
+            val domain = ClubStatsRepositoryAdapter(data)
             val matches = domain.loadRecentResults(external, ProClubMatchType.LEAGUE, maxResults = 10).getOrThrow()
             assertEquals((12 downTo 3).map { "m$it" }, matches.map { it.matchId })
             assertTrue(domain.loadRecentResults(external, maxResults = 0).isFailure)

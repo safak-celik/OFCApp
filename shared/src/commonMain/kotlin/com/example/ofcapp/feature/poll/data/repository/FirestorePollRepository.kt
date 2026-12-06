@@ -5,7 +5,6 @@ import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.feature.poll.domain.model.PlayerRatingEntry
 import com.example.ofcapp.feature.poll.domain.model.PlayerSummary
 import com.example.ofcapp.feature.poll.domain.model.PollSession
-import com.example.ofcapp.feature.poll.domain.model.VotingEndOption
 import com.example.ofcapp.feature.poll.domain.policy.aggregatePlayerSummaries
 import com.example.ofcapp.feature.poll.domain.repository.PollRepository
 import com.example.ofcapp.utils.formatTimestampForFirebase
@@ -22,7 +21,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
-class DomainPollRepository : PollRepository {
+class FirestorePollRepository : PollRepository {
     private val db = Firebase.firestore
     private val auth = Firebase.auth
     private val clubDoc get() = db.collection("clubs").document(ActiveClub.current.firestoreId)
@@ -36,19 +35,6 @@ class DomainPollRepository : PollRepository {
         durationMs: Long,
         selectedParticipants: List<String>,
     ): Result<Long> = runCatching {
-        require(VotingEndOption.entries.any { it.durationMs == durationMs }) { "Ungültige Umfragedauer." }
-        require(isCurrentUserHostInternal()) {
-            "Nur der Host darf eine neue Umfrage starten."
-        }
-        val normalizedSelectedParticipants =
-            selectedParticipants
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-                .distinct()
-        require(normalizedSelectedParticipants.isNotEmpty()) {
-            "Bitte wähle mindestens einen Teilnehmer für die Umfrage aus."
-        }
-
         val existingPollSnapshot = pollDoc.get()
         if (existingPollSnapshot.exists) {
             val existingPollId = resolvePollId(existingPollSnapshot)
@@ -69,7 +55,7 @@ class DomainPollRepository : PollRepository {
                 "endTime" to endTimeMs,
                 "pollId" to pollId,
                 "hostUid" to currentPlayerNameOrUid(),
-                "selectedParticipants" to normalizedSelectedParticipants,
+                "selectedParticipants" to selectedParticipants,
             ),
         )
 
@@ -77,7 +63,7 @@ class DomainPollRepository : PollRepository {
             mapOf(
                 "createdAt" to nowMs,
                 "createdAtFormatted" to formatTimestampForFirebase(nowMs),
-                "selectedParticipants" to normalizedSelectedParticipants,
+                "selectedParticipants" to selectedParticipants,
             ),
         )
 
@@ -85,8 +71,6 @@ class DomainPollRepository : PollRepository {
     }
 
     override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> = runCatching {
-        require(ratingsMap.isNotEmpty()) { "Keine Bewertung zum Speichern vorhanden." }
-
         val voterId = currentVoterId()
         val pollSnapshot = pollDoc.get()
         require(pollSnapshot.exists) { "Keine aktive Umfrage vorhanden." }
@@ -117,10 +101,6 @@ class DomainPollRepository : PollRepository {
     }
 
     override suspend fun endPoll(): Result<Unit> = runCatching {
-        require(isCurrentUserHostInternal()) {
-            "Nur der Host darf die Umfrage beenden."
-        }
-
         val pollSnapshot = pollDoc.get()
         if (pollSnapshot.exists) {
             val pollId = resolvePollId(pollSnapshot)
@@ -131,10 +111,6 @@ class DomainPollRepository : PollRepository {
     }
 
     override suspend fun resetAllRatingsAsHost(): Result<Unit> = runCatching {
-        require(isCurrentUserHostInternal()) {
-            "Nur der Host darf alle Bewertungen löschen."
-        }
-
         val allRatings = loadAllRatingDocumentsForClub()
         allRatings.forEach { ratingDoc ->
             ratingDoc.reference.delete()
@@ -287,7 +263,6 @@ class DomainPollRepository : PollRepository {
 
     override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = runCatching {
         val requestedPlayerName = playerName.trim()
-        require(requestedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
 
         val allRatings = loadAllRatingDocumentsForClub()
         val entries = mutableListOf<PlayerRatingEntry>()

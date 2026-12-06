@@ -11,19 +11,52 @@ class StartPollAsHostUseCase(private val repository: PollRepository) {
     suspend operator fun invoke(
         durationMs: Long = VotingEndOption.AFTER_FIVE_MINUTES.durationMs,
         selectedParticipants: List<String>,
-    ): Result<Long> = repository.startPollAsHost(durationMs, selectedParticipants)
+    ): Result<Long> {
+        if (VotingEndOption.entries.none { it.durationMs == durationMs }) {
+            return Result.failure(IllegalArgumentException("Ungültige Umfragedauer."))
+        }
+
+        val participants = selectedParticipants.map(String::trim).filter(String::isNotEmpty).distinct()
+        if (participants.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Bitte wähle mindestens einen Teilnehmer für die Umfrage aus."))
+        }
+
+        val isHost = repository.isCurrentUserHost().getOrElse { return Result.failure(it) }
+        if (!isHost) {
+            return Result.failure(IllegalArgumentException("Nur der Host darf eine neue Umfrage starten."))
+        }
+
+        return repository.startPollAsHost(durationMs, participants)
+    }
 }
 
 class SubmitRatingsUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(ratingsMap: Map<String, Int>): Result<Unit> = repository.submitRatings(ratingsMap)
+    suspend operator fun invoke(ratingsMap: Map<String, Int>): Result<Unit> {
+        if (ratingsMap.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Keine Bewertung zum Speichern vorhanden."))
+        }
+        return repository.submitRatings(ratingsMap)
+    }
 }
 
 class EndPollUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(): Result<Unit> = repository.endPoll()
+    suspend operator fun invoke(): Result<Unit> {
+        val isHost = repository.isCurrentUserHost().getOrElse { return Result.failure(it) }
+        if (!isHost) {
+            return Result.failure(IllegalArgumentException("Nur der Host darf die Umfrage beenden."))
+        }
+        return repository.endPoll()
+    }
 }
 
 class ResetAllRatingsAsHostUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(): Result<Unit> = repository.resetAllRatingsAsHost()
+    suspend operator fun invoke(): Result<Unit> {
+        val isHost = repository.isCurrentUserHost().getOrElse { return Result.failure(it) }
+        if (!isHost) {
+            return Result.failure(IllegalArgumentException("Nur der Host darf alle Bewertungen löschen."))
+        }
+        return repository.resetAllRatingsAsHost()
+    }
 }
 
 class HasUserVotedUseCase(private val repository: PollRepository) {
@@ -43,5 +76,11 @@ class LoadCurrentPollSummaryUseCase(private val repository: PollRepository) {
 }
 
 class LoadPlayerRatingsUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(playerName: String): Result<List<PlayerRatingEntry>> = repository.loadPlayerRatings(playerName)
+    suspend operator fun invoke(playerName: String): Result<List<PlayerRatingEntry>> {
+        val normalizedPlayerName = playerName.trim()
+        if (normalizedPlayerName.isEmpty()) {
+            return Result.failure(IllegalArgumentException("Spielername darf nicht leer sein."))
+        }
+        return repository.loadPlayerRatings(normalizedPlayerName)
+    }
 }

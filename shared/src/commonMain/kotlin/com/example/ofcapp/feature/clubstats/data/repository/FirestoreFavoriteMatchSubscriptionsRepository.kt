@@ -1,7 +1,9 @@
 package com.example.ofcapp.feature.clubstats.data.repository
 
 import com.example.ofcapp.demo.DemoTeam
+import com.example.ofcapp.feature.clubstats.domain.model.FavoriteMatchSubscription
 import com.example.ofcapp.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
+import com.example.ofcapp.feature.clubstats.domain.repository.RecentClubsRepository
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.firestore

@@ -225,7 +225,7 @@ class EaClubStatsCacheTest {
             assertEquals(ClubDivision.DIVISION_1, stats.playoffSeasons?.single()?.division)
             assertEquals(fetchedAt, repository.loadClubSummary(club).getOrThrow().staleSince)
             assertEquals(fetchedAt, repository.loadRecentResultsWithFallback(club).getOrThrow().staleSince)
-            val personal = EaPlayerMatchHistoryRepository(DomainClubStatsRepository(repository)).loadRecentMatches(club, "Alex")
+            val personal = EaPlayerMatchHistoryRepository(ClubStatsRepositoryAdapter(repository)).loadRecentMatches(club, "Alex")
             assertEquals(fetchedAt, personal.staleSince)
             assertTrue(personal.errors.isEmpty())
             assertTrue(repository.loadRecentResults(club).isFailure)

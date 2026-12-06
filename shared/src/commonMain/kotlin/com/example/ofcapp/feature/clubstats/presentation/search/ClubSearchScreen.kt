@@ -77,9 +77,9 @@ import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.feature.clubstats.data.repository.RecentClubsRepository
 import com.example.ofcapp.feature.clubstats.domain.model.ClubDivision
 import com.example.ofcapp.feature.clubstats.domain.model.winRatePercent
+import com.example.ofcapp.feature.clubstats.domain.repository.RecentClubsRepository
 import com.example.ofcapp.feature.clubstats.presentation.ClubStatsPreviewData
 import com.example.ofcapp.feature.clubstats.presentation.components.ClubListSkeleton
 import com.example.ofcapp.feature.clubstats.presentation.components.ClubStatsStateCard

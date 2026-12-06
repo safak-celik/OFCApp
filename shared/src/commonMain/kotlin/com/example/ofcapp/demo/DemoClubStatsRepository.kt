@@ -2,20 +2,20 @@ package com.example.ofcapp.demo
 
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.feature.clubstats.data.repository.ClubSearchSummary
-import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsDataSource
 import com.example.ofcapp.feature.clubstats.domain.model.CachedClubResults
 import com.example.ofcapp.feature.clubstats.domain.model.ClubDivision
 import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchResult
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerCategory
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerStats
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayoffSeason
+import com.example.ofcapp.feature.clubstats.domain.model.ClubSearchSummary
 import com.example.ofcapp.feature.clubstats.domain.model.ClubStats
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 
-class DemoClubStatsRepository(private val real: ClubStatsRepository) : ClubStatsRepository {
+class DemoClubStatsRepository(private val real: ClubStatsDataSource) : ClubStatsDataSource {
     private val playerStats = DemoTeam.players.mapIndexed { index, player ->
         ClubPlayerStats(player, 50 - index * 2, 22 - index * 3, 5 + index * 2, 89 - index, tackleSuccessRate = 55 + index * 5)
     }

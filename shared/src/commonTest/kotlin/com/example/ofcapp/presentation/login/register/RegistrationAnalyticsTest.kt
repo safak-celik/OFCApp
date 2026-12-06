@@ -11,7 +11,7 @@ import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository
 import com.example.ofcapp.data.repository.registerteam.TeamRegistrationSuccessHandlerAdapter
 import com.example.ofcapp.domain.usecase.registerteam.RegisterTeamUseCase
-import com.example.ofcapp.feature.clubstats.data.repository.DomainClubStatsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepositoryAdapter
 import com.example.ofcapp.feature.clubstats.data.repository.EaClubStatsRepository
 import com.example.ofcapp.feature.clubstats.domain.usecase.LoadClubPlayerNamesUseCase
 import com.example.ofcapp.feature.clubstats.domain.usecase.SearchClubsUseCase
@@ -69,7 +69,7 @@ class RegistrationAnalyticsTest {
             )
             val repository = TeamRegistrationRepository(client)
             val cache = PlayerRosterCache(MapSettings())
-            val clubStats = DomainClubStatsRepository(EaClubStatsRepository(client))
+            val clubStats = ClubStatsRepositoryAdapter(EaClubStatsRepository(client))
             val searchClubs = SearchClubsUseCase(clubStats)
             val loadPlayerNames = LoadClubPlayerNamesUseCase(clubStats)
             val registerTeam = RegisterTeamUseCase(repository, TeamRegistrationSuccessHandlerAdapter())

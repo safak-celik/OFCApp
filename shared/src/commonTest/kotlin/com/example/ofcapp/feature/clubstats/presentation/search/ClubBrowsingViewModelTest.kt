@@ -8,17 +8,18 @@ import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.demo.DemoTeam
-import com.example.ofcapp.feature.clubstats.data.repository.ClubSearchSummary
-import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
-import com.example.ofcapp.feature.clubstats.data.repository.RecentClubsRepository
+import com.example.ofcapp.domain.model.config.DomainClubDefinition
+import com.example.ofcapp.feature.clubstats.data.repository.SettingsRecentClubsRepository
 import com.example.ofcapp.feature.clubstats.domain.model.CachedClubResults
 import com.example.ofcapp.feature.clubstats.domain.model.ClubDivision
 import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchResult
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerStats
+import com.example.ofcapp.feature.clubstats.domain.model.ClubSearchSummary
 import com.example.ofcapp.feature.clubstats.domain.model.ClubStats
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 import com.example.ofcapp.feature.clubstats.domain.model.RecentPlayerMatchStats
 import com.example.ofcapp.feature.clubstats.domain.model.RecentPlayerMatchStatsResult
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository
 import com.example.ofcapp.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
 import com.example.ofcapp.feature.clubstats.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
@@ -121,7 +122,7 @@ class ClubBrowsingViewModelTest {
         val repository = FakeRepository().apply {
             search = { query ->
                 if (query == "old") withContext(NonCancellable) { delay(2_000.milliseconds) }
-                Result.success(listOf(club.copy(displayName = query)))
+                Result.success(listOf(club.copy(displayName = query).toDomainClubDefinition()))
             }
         }
         val viewModel = searchViewModel(repository)
@@ -143,7 +144,7 @@ class ClubBrowsingViewModelTest {
         val repository = FakeRepository().apply {
             search = {
                 withContext(NonCancellable) { delay(2_000.milliseconds) }
-                Result.success(listOf(club))
+                Result.success(listOf(club.toDomainClubDefinition()))
             }
         }
         val viewModel = searchViewModel(repository)
@@ -228,8 +229,8 @@ class ClubBrowsingViewModelTest {
 
     @Test
     fun favoritingAClubKeepsItAfterHistoryIsClearedAndDoesNotChangeSearchResults() = runTest {
-        val repository = FakeRepository().apply { search = { Result.success(listOf(club)) } }
-        val viewModel = ClubSearchViewModel(repository, RecentClubsRepository(MapSettings()), FakeSubscriptions())
+        val repository = FakeRepository().apply { search = { Result.success(listOf(club.toDomainClubDefinition())) } }
+        val viewModel = ClubSearchViewModel(repository, SettingsRecentClubsRepository(MapSettings()), FakeSubscriptions())
         viewModel.onEvent(ClubSearchEvent.LoadHistory)
         viewModel.onEvent(ClubSearchEvent.UpdateQuery("External"))
         advanceUntilIdle()
@@ -250,7 +251,7 @@ class ClubBrowsingViewModelTest {
 
     @Test
     fun favoritingDoesNotEvictUnrelatedHistory() = runTest {
-        val saved = RecentClubsRepository(MapSettings())
+        val saved = SettingsRecentClubsRepository(MapSettings())
         val clubs = (1..6).map { club.copy(eaClubId = "$it") }
         clubs.take(5).forEach { saved.record(it).getOrThrow() }
         val viewModel = ClubSearchViewModel(FakeRepository(), saved, FakeSubscriptions())
@@ -423,12 +424,12 @@ class ClubBrowsingViewModelTest {
     @Test
     fun refreshingReloadsSearchFavoritesAndVisibleSummaries() = runTest {
         val settings = MapSettings()
-        val recentClubsRepository = RecentClubsRepository(settings)
+        val recentClubsRepository = SettingsRecentClubsRepository(settings)
         recentClubsRepository.toggleFavorite(club)
         var summaryVersion = 0
         val repository =
             FakeRepository().apply {
-                search = { Result.success(listOf(club)) }
+                search = { Result.success(listOf(club.toDomainClubDefinition())) }
                 summary = {
                     summaryVersion++
                     Result.success(
@@ -453,7 +454,7 @@ class ClubBrowsingViewModelTest {
         recentClubsRepository.toggleFavorite(additionalFavorite)
         repository.search = {
             withContext(NonCancellable) { delay(1_000.milliseconds) }
-            Result.success(listOf(club.copy(displayName = "Updated FC")))
+            Result.success(listOf(club.copy(displayName = "Updated FC").toDomainClubDefinition()))
         }
         viewModel.onEvent(ClubSearchEvent.Refresh)
         runCurrent()
@@ -473,7 +474,7 @@ class ClubBrowsingViewModelTest {
     @Test
     fun browsingDetailsKeepsSearchResultsAndNeverSwitchesTheActiveClub() = runTest {
         val originalClub = ActiveClub.current
-        val repository = FakeRepository().apply { search = { Result.success(listOf(club)) } }
+        val repository = FakeRepository().apply { search = { Result.success(listOf(club.toDomainClubDefinition())) } }
         val searchViewModel = searchViewModel(repository)
         searchViewModel.onEvent(ClubSearchEvent.UpdateQuery("External"))
         advanceUntilIdle()
@@ -664,7 +665,7 @@ class ClubBrowsingViewModelTest {
 
     @Test
     fun thirdBellIsRejectedWithoutChangingSubscriptionsAndMutingFreesASlot() = runTest {
-        val recent = RecentClubsRepository(MapSettings())
+        val recent = SettingsRecentClubsRepository(MapSettings())
         val subscriptions = FakeSubscriptions()
         val viewModel = ClubSearchViewModel(FakeRepository(), recent, subscriptions)
         val clubs = (1..3).map { club.copy(eaClubId = "$it") }
@@ -691,7 +692,7 @@ class ClubBrowsingViewModelTest {
 
     @Test
     fun favoriteNotificationOptInAndSyncFailuresRemainExplicitAndRetryable() = runTest {
-        val recent = RecentClubsRepository(MapSettings())
+        val recent = SettingsRecentClubsRepository(MapSettings())
         val subscriptions = FakeSubscriptions()
         val viewModel = ClubSearchViewModel(FakeRepository(), recent, subscriptions)
         viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
@@ -723,7 +724,7 @@ class ClubBrowsingViewModelTest {
     )
 
     private fun searchViewModel(repository: FakeRepository) =
-        ClubSearchViewModel(repository, RecentClubsRepository(MapSettings()), FakeSubscriptions())
+        ClubSearchViewModel(repository, SettingsRecentClubsRepository(MapSettings()), FakeSubscriptions())
 
     private class FakeSubscriptions : FavoriteMatchSubscriptionsRepository {
         var result: Result<Unit> = Result.success(Unit)
@@ -739,21 +740,28 @@ class ClubBrowsingViewModelTest {
         val statsRequests = mutableListOf<Pair<ClubDefinition, ProClubMatchType>>()
         val resultsRequests = mutableListOf<Pair<ClubDefinition, ProClubMatchType>>()
         val summaryRequests = mutableListOf<ClubDefinition>()
-        var search: suspend (String) -> Result<List<ClubDefinition>> = { Result.success(emptyList()) }
+        var search: suspend (String) -> Result<List<DomainClubDefinition>> = { Result.success(emptyList()) }
         var stats: suspend (ClubDefinition, ProClubMatchType) -> Result<ClubStats> = { club, _ -> Result.success(statsFor(club)) }
         var results: suspend (ClubDefinition, ProClubMatchType) -> Result<List<ClubMatchResult>> = { _, _ -> Result.success(emptyList()) }
         var fallbackResults: (suspend (ClubDefinition, ProClubMatchType) -> Result<CachedClubResults>)? = null
         var summary: suspend (ClubDefinition) -> Result<ClubSearchSummary> = { Result.success(ClubSearchSummary(null, null, null)) }
 
-        override suspend fun searchClubs(query: String): Result<List<ClubDefinition>> {
+        override suspend fun searchClubs(query: String): Result<List<DomainClubDefinition>> {
             queries += query
             return search(query)
         }
+
+        override suspend fun loadStats(): Result<ClubStats> = error("Browsing must not load the active club's stats")
 
         override suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary> {
             summaryRequests += club
             return summary(club)
         }
+
+        override suspend fun loadRecentResults(
+            matchType: ProClubMatchType,
+            maxResults: Int,
+        ): Result<List<ClubMatchResult>> = error("Browsing must not load the active club's results")
 
         override suspend fun loadStats(
             club: ClubDefinition,
@@ -789,3 +797,10 @@ class ClubBrowsingViewModelTest {
         private fun match(id: String) = ClubMatchResult(id, "100", "Opponent", 2, 1, null)
     }
 }
+
+private fun ClubDefinition.toDomainClubDefinition() = DomainClubDefinition(
+    key = key,
+    eaClubId = eaClubId,
+    platform = platform,
+    displayName = displayName,
+)

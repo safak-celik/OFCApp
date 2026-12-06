@@ -5,6 +5,7 @@ import com.example.ofcapp.domain.model.config.DomainClubDefinition
 import com.example.ofcapp.feature.clubstats.domain.model.CachedClubResults
 import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchResult
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerStats
+import com.example.ofcapp.feature.clubstats.domain.model.ClubSearchSummary
 import com.example.ofcapp.feature.clubstats.domain.model.ClubStats
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 
@@ -17,6 +18,8 @@ interface ClubStatsRepository {
     ): Result<ClubStats>
 
     suspend fun searchClubs(query: String): Result<List<DomainClubDefinition>>
+
+    suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary>
 
     suspend fun loadRecentResults(
         matchType: ProClubMatchType = ProClubMatchType.LEAGUE,

@@ -6,11 +6,12 @@ import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.demo.DemoTeam
-import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
-import com.example.ofcapp.feature.clubstats.data.repository.RecentClubsRepository
+import com.example.ofcapp.domain.model.config.DomainClubDefinition
 import com.example.ofcapp.feature.clubstats.domain.model.CachedClubResults
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository
 import com.example.ofcapp.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
+import com.example.ofcapp.feature.clubstats.domain.repository.RecentClubsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -225,7 +226,7 @@ class ClubSearchViewModel(
                     if (query.length >= 3) {
                         repository.searchClubs(query)
                             .also { ensureActive() }
-                            .onSuccess { clubs -> updateState { copy(clubs = clubs, error = null) } }
+                            .onSuccess { clubs -> updateState { copy(clubs = clubs.map { it.toClubDefinition() }, error = null) } }
                             .onFailure { error -> updateState { copy(error = error) } }
                     }
                     refreshVisibleSummaries()
@@ -277,7 +278,7 @@ class ClubSearchViewModel(
             ensureActive()
             result
                 .onSuccess { clubs ->
-                    updateState { copy(clubs = clubs, isLoading = false) }
+                    updateState { copy(clubs = clubs.map { it.toClubDefinition() }, isLoading = false) }
                 }
                 .onFailure { error ->
                     updateState {
@@ -333,3 +334,10 @@ class ClubSearchViewModel(
         }
     }
 }
+
+private fun DomainClubDefinition.toClubDefinition() = ClubDefinition(
+    key = key,
+    eaClubId = eaClubId,
+    platform = platform,
+    displayName = displayName,
+)

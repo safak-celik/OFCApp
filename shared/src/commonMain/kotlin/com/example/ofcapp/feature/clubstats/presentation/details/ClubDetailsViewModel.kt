@@ -4,8 +4,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.data.repository.lineup.DomainLineupRepository
-import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository
 import com.example.ofcapp.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.feature.clubstats.presentation.TopPerformerMatchStatsDialogUi
 import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatsChartState

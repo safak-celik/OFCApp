@@ -23,18 +23,20 @@ import com.example.ofcapp.domain.repository.LineupRepository
 import com.example.ofcapp.domain.repository.TeamRegistrationSuccessHandler
 import com.example.ofcapp.domain.time.CalendarDateProvider
 import com.example.ofcapp.domain.time.SystemCalendarDateProvider
-import com.example.ofcapp.feature.clubstats.data.repository.DomainClubStatsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsDataSource
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepositoryAdapter
 import com.example.ofcapp.feature.clubstats.data.repository.EaClubStatsRepository
 import com.example.ofcapp.feature.clubstats.data.repository.EaPlayerMatchHistoryRepository
 import com.example.ofcapp.feature.clubstats.data.repository.FirestoreFavoriteMatchSubscriptionsRepository
-import com.example.ofcapp.feature.clubstats.data.repository.RecentClubsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.SettingsRecentClubsRepository
 import com.example.ofcapp.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
 import com.example.ofcapp.feature.clubstats.domain.repository.PlayerMatchHistoryRepository
+import com.example.ofcapp.feature.clubstats.domain.repository.RecentClubsRepository
 import com.example.ofcapp.feature.clubstats.presentation.ClubStatsViewModel
 import com.example.ofcapp.feature.clubstats.presentation.details.ClubDetailsViewModel
 import com.example.ofcapp.feature.clubstats.presentation.search.ClubSearchViewModel
-import com.example.ofcapp.feature.poll.data.repository.DomainPollRepository
-import com.example.ofcapp.feature.poll.data.repository.DomainPotdRepository
+import com.example.ofcapp.feature.poll.data.repository.FirestorePollRepository
+import com.example.ofcapp.feature.poll.data.repository.FirestorePotdRepository
 import com.example.ofcapp.feature.poll.presentation.PollViewModel
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
@@ -74,7 +76,6 @@ import com.example.ofcapp.domain.usecase.teamcalendar.CreateTeamCalendarEventUse
 import com.example.ofcapp.domain.usecase.teamcalendar.DeleteTeamCalendarEventUseCase as DomainDeleteTeamCalendarEventUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.ObserveTeamCalendarEventsUseCase as DomainObserveTeamCalendarEventsUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.ToggleTeamCalendarReactionUseCase as DomainToggleTeamCalendarReactionUseCase
-import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository as DataClubStatsRepository
 import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository as DomainClubStatsRepositoryContract
 import com.example.ofcapp.feature.clubstats.domain.usecase.LoadClubPlayerNamesUseCase as DomainLoadClubPlayerNamesUseCase
 import com.example.ofcapp.feature.clubstats.domain.usecase.LoadClubPlayerStatsUseCase as DomainLoadClubPlayerStatsUseCase
@@ -114,18 +115,18 @@ val appModule: Module =
         single<DomainLoginRepositoryContract> { DomainLoginRepository(legacyRepository = get<com.example.ofcapp.auth.LoginRepository>()) }
         single<AppConfigService> { FirebaseAppConfigService() }
         single<DomainAppConfigRepositoryContract> { DomainAppConfigRepository(legacyService = get<AppConfigService>()) }
-        single<DomainPollRepositoryContract> { RoutedPollRepository(DomainPollRepository(), DemoPollRepository()) }
-        single<DomainPotdRepositoryContract> { RoutedPotdRepository(DomainPotdRepository(), DemoPotdRepository()) }
+        single<DomainPollRepositoryContract> { RoutedPollRepository(FirestorePollRepository(), DemoPollRepository()) }
+        single<DomainPotdRepositoryContract> { RoutedPotdRepository(FirestorePotdRepository(), DemoPotdRepository()) }
         single<DomainFeedbackRepositoryContract> { DomainFeedbackRepository() }
-        single<DataClubStatsRepository> { DemoClubStatsRepository(EaClubStatsRepository(httpClient = get())) }
+        single<ClubStatsDataSource> { DemoClubStatsRepository(EaClubStatsRepository(httpClient = get())) }
         single<PlayerMatchHistoryRepository> { EaPlayerMatchHistoryRepository(get<DomainClubStatsRepositoryContract>()) }
-        single { RecentClubsRepository(settings = get()) }
+        single<RecentClubsRepository> { SettingsRecentClubsRepository(settings = get()) }
         single<FavoriteMatchSubscriptionsRepository> { FirestoreFavoriteMatchSubscriptionsRepository(recentClubsRepository = get()) }
         single<DomainTeamRegistrationRepositoryContract> { DataTeamRegistrationRepository() }
         single<TeamRegistrationSuccessHandler> { TeamRegistrationSuccessHandlerAdapter() }
         single<DomainClubStatsRepositoryContract> {
-            DomainClubStatsRepository(
-                repository = get<DataClubStatsRepository>(),
+            ClubStatsRepositoryAdapter(
+                dataSource = get<ClubStatsDataSource>(),
             )
         }
         single<DomainTeamCalendarRepositoryContract> {

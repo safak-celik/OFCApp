@@ -8,6 +8,7 @@ import com.example.ofcapp.feature.clubstats.domain.model.ClubDivision
 import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchResult
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerCategory
 import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerStats
+import com.example.ofcapp.feature.clubstats.domain.model.ClubSearchSummary
 import com.example.ofcapp.feature.clubstats.domain.model.ClubStats
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 import com.example.ofcapp.feature.clubstats.domain.model.winRatePercent
@@ -32,53 +33,6 @@ import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-data class ClubSearchSummary(
-    val currentDivision: ClubDivision?,
-    val bestDivision: ClubDivision?,
-    val winRatePercent: Int?,
-    val errors: List<String> = emptyList(),
-    val lastActivityAt: Instant? = null,
-    val totalMatches: Int? = null,
-    val leaderboardRank: Int? = null,
-    val staleSince: Instant? = null,
-)
-
-interface ClubStatsRepository {
-    suspend fun loadStats(matchType: ProClubMatchType = ProClubMatchType.LEAGUE): Result<ClubStats> = loadStats(ActiveClub.current, matchType)
-
-    suspend fun loadStats(
-        club: ClubDefinition,
-        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
-    ): Result<ClubStats>
-
-    suspend fun searchClubs(query: String): Result<List<ClubDefinition>>
-
-    suspend fun loadClubSummary(club: ClubDefinition): Result<ClubSearchSummary>
-
-    suspend fun loadRecentResults(
-        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
-        maxResults: Int = 5,
-    ): Result<List<ClubMatchResult>> = loadRecentResults(ActiveClub.current, matchType, maxResults)
-
-    suspend fun loadRecentResults(
-        club: ClubDefinition,
-        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
-        maxResults: Int = 5,
-    ): Result<List<ClubMatchResult>>
-
-    suspend fun loadRecentResultsWithFallback(
-        club: ClubDefinition,
-        matchType: ProClubMatchType = ProClubMatchType.LEAGUE,
-        maxResults: Int = 5,
-    ): Result<CachedClubResults> = loadRecentResults(club, matchType, maxResults).map { CachedClubResults(it) }
-
-    suspend fun loadPlayerNames(): Result<List<String>>
-
-    suspend fun loadPlayerNames(club: ClubDefinition): Result<List<String>>
-
-    suspend fun loadPlayerStats(playerName: String): Result<ClubPlayerStats>
-}
-
 private data class LeaderboardInfo(val division: ClubDivision, val rank: Int?)
 
 private class EaHttpException(message: String) : IllegalStateException(message)
@@ -88,7 +42,7 @@ class EaClubStatsRepository(
     private val cacheConfig: EaCacheConfig = EaCacheConfig(),
     elapsedTime: () -> Duration = monotonicElapsedTime(),
     now: () -> Instant = { Clock.System.now() },
-) : ClubStatsRepository {
+) : ClubStatsDataSource {
     private val club get() = ActiveClub.current
     private val searchRequestSlots = Semaphore(SEARCH_REQUEST_CONCURRENCY)
     private val responseCache = EaResponseCache(cacheConfig, now, elapsedTime)

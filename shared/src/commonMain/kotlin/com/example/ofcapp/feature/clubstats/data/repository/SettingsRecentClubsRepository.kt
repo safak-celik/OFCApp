@@ -2,17 +2,14 @@ package com.example.ofcapp.feature.clubstats.data.repository
 
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.demo.DemoTeam
+import com.example.ofcapp.feature.clubstats.domain.model.FavoriteMatchSubscription
+import com.example.ofcapp.feature.clubstats.domain.repository.RecentClubsRepository
 import com.russhwolf.settings.Settings
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.uuid.Uuid
 
-@Serializable
-data class FavoriteMatchSubscription(val clubId: String, val platform: String, val displayName: String, val activationId: String) {
-    val key: String get() = ClubDefinition.eaSearchKey(platform, clubId)
-}
-
-class RecentClubsRepository(private val settings: Settings = Settings()) {
+class SettingsRecentClubsRepository(private val settings: Settings = Settings()) : RecentClubsRepository {
     private val json = Json { ignoreUnknownKeys = true }
     private val demoClubs = mutableMapOf<String, List<ClubDefinition>>()
     private var demoMatchSubscriptions = emptyList<FavoriteMatchSubscription>()
@@ -23,7 +20,10 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
         } else {
             settings.getStringOrNull(MATCH_SUBSCRIPTIONS_KEY)?.let { json.decodeFromString<List<FavoriteMatchSubscription>>(it) }.orEmpty()
         }
-        require(subscriptions.size <= MATCH_NOTIFICATIONS_LIMIT && subscriptions.distinctBy { it.key }.size == subscriptions.size) {
+        require(
+            subscriptions.size <= RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT &&
+                subscriptions.distinctBy { it.key }.size == subscriptions.size,
+        ) {
             "Invalid saved match subscriptions"
         }
         subscriptions.forEach {
@@ -40,12 +40,12 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
         return subscriptions
     }
 
-    fun loadMatchSubscriptions(): Result<List<FavoriteMatchSubscription>> = runCatching {
+    override fun loadMatchSubscriptions(): Result<List<FavoriteMatchSubscription>> = runCatching {
         val favorites = loadFavorites().getOrThrow().map { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) }.toSet()
         readMatchSubscriptions().filter { it.key in favorites }
     }
 
-    fun setMatchNotifications(
+    override fun setMatchNotifications(
         club: ClubDefinition,
         enabled: Boolean,
     ): Result<List<FavoriteMatchSubscription>> = runCatching {
@@ -62,7 +62,9 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
             if (subscriptions.any { it.key == key }) {
                 subscriptions
             } else {
-                check(subscriptions.size < MATCH_NOTIFICATIONS_LIMIT) { "Benachrichtigungen sind für maximal zwei Mannschaften möglich." }
+                check(subscriptions.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT) {
+                    "Benachrichtigungen sind für maximal zwei Mannschaften möglich."
+                }
                 subscriptions + FavoriteMatchSubscription(
                     clubId = club.eaClubId,
                     platform = club.platform.lowercase(),
@@ -85,7 +87,7 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
         }
     }
 
-    fun load(): Result<List<ClubDefinition>> = runCatching {
+    override fun load(): Result<List<ClubDefinition>> = runCatching {
         val favorites = loadFavorites().getOrThrow()
         val stored = readClubs(RECENT_KEY)
         val recent = limitHistory(stored, favorites)
@@ -93,16 +95,16 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
         recent
     }
 
-    fun loadFavorites(): Result<List<ClubDefinition>> = runCatching {
+    override fun loadFavorites(): Result<List<ClubDefinition>> = runCatching {
         val favorites = readClubs(FAVORITES_KEY)
-        if (favorites.size <= FAVORITES_LIMIT) {
+        if (favorites.size <= RecentClubsRepository.FAVORITES_LIMIT) {
             favorites
         } else {
             val subscriptions = readMatchSubscriptions()
             val subscribedKeys = subscriptions.map { it.key }.toSet()
             val priority = favorites.filter { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) in subscribedKeys }
             val retainedKeys = (priority + favorites).distinctBy { it.platform.lowercase() to it.eaClubId }
-                .take(FAVORITES_LIMIT).map { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) }.toSet()
+                .take(RecentClubsRepository.FAVORITES_LIMIT).map { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) }.toSet()
             val retained = favorites.filter { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) in retainedKeys }
             saveMatchSubscriptions(subscriptions.filter { it.key in retainedKeys })
             saveClubs(FAVORITES_KEY, retained)
@@ -123,21 +125,23 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
             .distinctBy { it.platform.lowercase() to it.eaClubId }
     }
 
-    fun record(club: ClubDefinition): Result<List<ClubDefinition>> = runCatching {
+    override fun record(club: ClubDefinition): Result<List<ClubDefinition>> = runCatching {
         val favorites = loadFavorites().getOrThrow()
         val clubs = limitHistory(listOf(club) + readClubs(RECENT_KEY), favorites)
         saveClubs(RECENT_KEY, clubs)
         clubs
     }
 
-    fun toggleFavorite(club: ClubDefinition): Result<List<ClubDefinition>> = runCatching {
+    override fun toggleFavorite(club: ClubDefinition): Result<List<ClubDefinition>> = runCatching {
         val favorites = loadFavorites().getOrThrow()
         val history = readClubs(RECENT_KEY)
         val updated = if (favorites.any { it.sameClubAs(club) }) {
             setMatchNotifications(club, false).getOrThrow()
             favorites.filterNot { it.sameClubAs(club) }
         } else {
-            check(favorites.size < FAVORITES_LIMIT) { "Maximal $FAVORITES_LIMIT Favoriten möglich." }
+            check(favorites.size < RecentClubsRepository.FAVORITES_LIMIT) {
+                "Maximal ${RecentClubsRepository.FAVORITES_LIMIT} Favoriten möglich."
+            }
             listOf(club) + favorites
         }
         val updatedHistory = limitHistory(history, updated)
@@ -154,7 +158,7 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
     ): List<ClubDefinition> = clubs
         .distinctBy { it.platform.lowercase() to it.eaClubId }
         .filterNot { recent -> favorites.any { it.sameClubAs(recent) } }
-        .take(HISTORY_LIMIT)
+        .take(RecentClubsRepository.HISTORY_LIMIT)
 
     private fun saveClubs(
         key: String,
@@ -167,7 +171,7 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
         settings.putString(key, json.encodeToString(clubs.map { StoredClub(it.key, it.eaClubId, it.platform, it.displayName) }))
     }
 
-    fun clear(): Result<Unit> = runCatching {
+    override fun clear(): Result<Unit> = runCatching {
         if (DemoTeam.isSession) {
             demoClubs[RECENT_KEY] = emptyList()
         } else {
@@ -179,11 +183,8 @@ class RecentClubsRepository(private val settings: Settings = Settings()) {
     private data class StoredClub(val key: String, val clubId: String, val platform: String, val name: String)
 
     companion object {
-        const val FAVORITES_LIMIT = 5
-        const val MATCH_NOTIFICATIONS_LIMIT = 2
         private const val FAVORITES_KEY = "favorite_browsed_clubs_v1"
         private const val MATCH_SUBSCRIPTIONS_KEY = "favorite_match_subscriptions_v1"
         private const val RECENT_KEY = "recent_browsed_clubs_v1"
-        private const val HISTORY_LIMIT = 5
     }
 }

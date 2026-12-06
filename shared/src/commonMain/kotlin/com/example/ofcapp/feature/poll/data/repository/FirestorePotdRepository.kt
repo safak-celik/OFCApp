@@ -4,7 +4,7 @@ import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.feature.poll.domain.model.PotdSession
 import com.example.ofcapp.feature.poll.domain.model.PotdWinner
-import com.example.ofcapp.feature.poll.domain.model.VotingEndOption
+import com.example.ofcapp.feature.poll.domain.policy.PotdVotingPolicy
 import com.example.ofcapp.feature.poll.domain.repository.PotdRepository
 import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
-class DomainPotdRepository : PotdRepository {
+class FirestorePotdRepository : PotdRepository {
     private val db = Firebase.firestore
     private val auth = Firebase.auth
     private val clubDoc get() = db.collection("clubs").document(ActiveClub.current.firestoreId)
@@ -31,12 +31,6 @@ class DomainPotdRepository : PotdRepository {
         durationMs: Long,
         selectedParticipants: List<String>,
     ): Result<Long> = runCatching {
-        require(VotingEndOption.entries.any { it.durationMs == durationMs }) { "Ungültige Umfragedauer." }
-        require(isCurrentUserHostInternal()) { "Nur der Host darf 'Player of the Day' starten." }
-
-        val normalizedParticipants = normalizeParticipants(selectedParticipants)
-        require(normalizedParticipants.isNotEmpty()) { "Bitte wähle mindestens einen Teilnehmer aus." }
-
         val existingSnapshot = currentPotdDoc.get()
         if (existingSnapshot.exists) {
             val existingPotdId = resolvePotdId(existingSnapshot)
@@ -54,7 +48,7 @@ class DomainPotdRepository : PotdRepository {
                 "endTime" to endTimeMs,
                 "potdId" to potdId,
                 "creatorPlayerName" to currentPlayerNameRequired(),
-                "selectedParticipants" to normalizedParticipants,
+                "selectedParticipants" to selectedParticipants,
                 "createdAt" to nowMs,
                 "createdAtFormatted" to formatTimestampForFirebase(nowMs),
             ),
@@ -64,7 +58,7 @@ class DomainPotdRepository : PotdRepository {
             mapOf(
                 "createdAt" to nowMs,
                 "createdAtFormatted" to formatTimestampForFirebase(nowMs),
-                "selectedParticipants" to normalizedParticipants,
+                "selectedParticipants" to selectedParticipants,
             ),
         )
 
@@ -73,7 +67,6 @@ class DomainPotdRepository : PotdRepository {
 
     override suspend fun submitVote(selectedPlayerName: String): Result<Unit> = runCatching {
         val voterName = currentPlayerNameRequired().trim()
-        require(voterName.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
 
         val pollSnapshot = currentPotdDoc.get()
         require(pollSnapshot.exists) { "Keine aktive Player-of-the-Day-Umfrage vorhanden." }
@@ -81,12 +74,7 @@ class DomainPotdRepository : PotdRepository {
         require(isActive) { "Die Umfrage ist bereits beendet." }
 
         val participants = extractSelectedParticipants(pollSnapshot)
-        require(voterName in participants) { "Du bist für diese Umfrage nicht freigeschaltet." }
-
         val normalizedSelectedPlayer = selectedPlayerName.trim()
-        require(normalizedSelectedPlayer.isNotEmpty()) { "Bitte wähle einen Spieler aus." }
-        require(normalizedSelectedPlayer in participants) { "Dieser Spieler ist nicht Teil der aktuellen Umfrage." }
-        require(normalizedSelectedPlayer != voterName) { "Du kannst dich nicht selbst wählen." }
 
         val potdId = resolvePotdId(pollSnapshot)
         val voteDoc =
@@ -95,7 +83,12 @@ class DomainPotdRepository : PotdRepository {
                 .collection("user_votes")
                 .document(voterName)
 
-        require(!voteDoc.get().exists) { "Du hast bereits abgestimmt." }
+        PotdVotingPolicy.validateVote(
+            voterName = voterName,
+            selectedPlayerName = normalizedSelectedPlayer,
+            participants = participants,
+            hasAlreadyVoted = voteDoc.get().exists,
+        ).getOrThrow()
 
         voteDoc.set(
             mapOf(
@@ -112,8 +105,6 @@ class DomainPotdRepository : PotdRepository {
     }
 
     override suspend fun endPotdAsHost(): Result<Unit> = runCatching {
-        require(isCurrentUserHostInternal()) { "Nur der Host darf die Umfrage beenden." }
-
         val snapshot = currentPotdDoc.get()
         if (snapshot.exists) {
             val potdId = resolvePotdId(snapshot)
@@ -165,7 +156,6 @@ class DomainPotdRepository : PotdRepository {
 
     override suspend fun loadPlayerPotdTitlesCount(playerName: String): Result<Int> = runCatching {
         val normalizedPlayerName = playerName.trim()
-        require(normalizedPlayerName.isNotEmpty()) { "Spielername darf nicht leer sein." }
 
         winnersCollection.get().documents
             .count { document ->
