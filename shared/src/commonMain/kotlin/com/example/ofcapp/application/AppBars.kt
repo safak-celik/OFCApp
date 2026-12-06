@@ -192,7 +192,7 @@ fun AppTopBar(
         currentPlayerName = loginViewModel.state.selectedPlayer,
         canEndPoll = pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive,
         isEndingPoll = pollState.actionState is com.example.ofcapp.presentation.poll.PollActionState.Loading &&
-                pollState.actionState.action == PollAction.END_POLL,
+            pollState.actionState.action == PollAction.END_POLL,
         canEndPotd = potdState.isCurrentUserHost && potdState.isVotingActive,
         isEndingPotd = potdState.actionState is Loading && potdState.actionState.action == PotdAction.END_POTD,
         onNavigateBack = onNavigateBack,
@@ -258,18 +258,18 @@ internal fun AppTopBarContent(
                             )
                             Icon(
                                 imageVector =
-                                    when (playerDetailTopBarTrendUi?.trend) {
-                                        PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
-                                        PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
-                                        else -> Icons.AutoMirrored.Filled.TrendingFlat
-                                    },
+                                when (playerDetailTopBarTrendUi?.trend) {
+                                    PlayerTrendDirection.UP -> Icons.AutoMirrored.Filled.TrendingUp
+                                    PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
+                                    else -> Icons.AutoMirrored.Filled.TrendingFlat
+                                },
                                 contentDescription = null,
                                 tint = iconColor,
                                 modifier =
-                                    Modifier
-                                        .size(20.dp)
-                                        .background(iconColor.copy(alpha = 0.1f), CircleShape)
-                                        .padding(DimensionsImplementation.spacing.spacing3XS),
+                                Modifier
+                                    .size(20.dp)
+                                    .background(iconColor.copy(alpha = 0.1f), CircleShape)
+                                    .padding(DimensionsImplementation.spacing.spacing3XS),
                             )
                         }
                     }
@@ -333,7 +333,7 @@ internal fun AppTopBarContent(
             when (currentRoute) {
                 ClubStatsRoute,
                 is ClubDetailsRoute,
-                    -> {
+                -> {
                     IconButton(onClick = onNavigateToClubSearch) {
                         Icon(Icons.Default.Search, contentDescription = stringResource(Res.string.club_search_title))
                     }
@@ -352,7 +352,7 @@ internal fun AppTopBarContent(
 
                 PotdScreenRoute,
                 PotdVoteRoute,
-                    -> {
+                -> {
                     if (canEndPotd) {
                         TextButton(
                             onClick = onEndPotd,
@@ -481,7 +481,7 @@ private fun RowScope.AppAnimatedBottomBarItem(
                             targetValue = 1.25f,
                             animationSpec = spring(
                                 dampingRatio = Spring.DampingRatioLowBouncy,
-                                stiffness = Spring.StiffnessLow
+                                stiffness = Spring.StiffnessLow,
                             ),
                         )
                     }
