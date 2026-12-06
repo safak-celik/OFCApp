@@ -378,6 +378,7 @@ internal fun HomeScreenContent(
                             LineChart(
                                 entries = state.chartEntries,
                                 titleAndSelectorsAreVisible = false,
+                                enablePointInteraction = true,
                             )
                         }
                     }

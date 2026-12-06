@@ -217,7 +217,10 @@ private fun PlayerRatingsDetailScreenContent(
                 // 3. CHART (fest eingebunden)
                 item {
                     Column {
-                        LineChart(entries = allEntries)
+                        LineChart(
+                            entries = allEntries,
+                            enablePointInteraction = true,
+                        )
                     }
                 }
                 item {

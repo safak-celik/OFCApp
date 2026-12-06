@@ -99,6 +99,7 @@ fun LineChart(
     yAxisValues: List<Double>? = null,
     showXAxisLabels: Boolean = true,
     showPointMarkers: Boolean = false,
+    enablePointInteraction: Boolean = false,
     emphasizeZeroLine: Boolean = false,
     fillToZeroLine: Boolean = false,
     emptyMessage: String? = stringResource(Res.string.player_ratings_no_poll_values),
@@ -176,11 +177,12 @@ fun LineChart(
     val chartLeftPadding = 44.dp
     val chartTopPadding = DimensionsImplementation.spacing.spacingS
     val chartBottomPadding = DimensionsImplementation.spacing.spacingL
-    var selectedPointIndex by remember(points) { mutableStateOf<Int?>(null) }
+    val canInteractWithPoints = enablePointInteraction && displayPointMarkers
+    var selectedPointIndex by remember(points, canInteractWithPoints) { mutableStateOf<Int?>(null) }
     var pointBubbleSize by remember(points) { mutableStateOf(IntSize.Zero) }
     val density = LocalDensity.current
     val pointAccessibilityActions =
-        if (displayPointMarkers) {
+        if (canInteractWithPoints) {
             points.mapIndexed { index, point ->
                 val rating = stringResource(
                     Res.string.player_ratings_chart_point_rating,
@@ -273,6 +275,7 @@ fun LineChart(
                         emphasizeZeroLine = emphasizeZeroLine,
                         fillToZeroLine = fillToZeroLine,
                         displayPointMarkers = displayPointMarkers,
+                        enablePointInteraction = canInteractWithPoints,
                         segmentColors = segmentColors,
                         revealProgress = { revealProgress.value },
                         chartDescription = stringResource(Res.string.player_ratings_chart_title),
@@ -289,32 +292,34 @@ fun LineChart(
                         bottomPadding = chartBottomPadding,
                     )
 
-                    selectedPointIndex?.let { index ->
-                        val point = points.getOrNull(index)
-                        val pointOffset = canvasPointOffsets.getOrNull(index)
-                        if (point != null && pointOffset != null) {
-                            LineChartPointBubble(
-                                point = point,
-                                modifier = Modifier
-                                    .offset {
-                                        val spacingPx = DimensionsImplementation.spacing.spacingXXS.roundToPx()
-                                        val pointX = pointOffset.x.roundToInt()
-                                        val pointY = pointOffset.y.roundToInt()
-                                        val maxX = (canvasWidthIntPx - pointBubbleSize.width).coerceAtLeast(0)
-                                        val maxY = (canvasHeightIntPx - pointBubbleSize.height).coerceAtLeast(0)
-                                        val abovePointY = pointY - pointBubbleSize.height - spacingPx
-                                        val bubbleY = if (abovePointY >= 0) {
-                                            abovePointY
-                                        } else {
-                                            pointY + spacingPx
+                    if (canInteractWithPoints) {
+                        selectedPointIndex?.let { index ->
+                            val point = points.getOrNull(index)
+                            val pointOffset = canvasPointOffsets.getOrNull(index)
+                            if (point != null && pointOffset != null) {
+                                LineChartPointBubble(
+                                    point = point,
+                                    modifier = Modifier
+                                        .offset {
+                                            val spacingPx = DimensionsImplementation.spacing.spacingXXS.roundToPx()
+                                            val pointX = pointOffset.x.roundToInt()
+                                            val pointY = pointOffset.y.roundToInt()
+                                            val maxX = (canvasWidthIntPx - pointBubbleSize.width).coerceAtLeast(0)
+                                            val maxY = (canvasHeightIntPx - pointBubbleSize.height).coerceAtLeast(0)
+                                            val abovePointY = pointY - pointBubbleSize.height - spacingPx
+                                            val bubbleY = if (abovePointY >= 0) {
+                                                abovePointY
+                                            } else {
+                                                pointY + spacingPx
+                                            }
+                                            IntOffset(
+                                                x = (pointX - pointBubbleSize.width / 2).coerceIn(0, maxX),
+                                                y = bubbleY.coerceIn(0, maxY),
+                                            )
                                         }
-                                        IntOffset(
-                                            x = (pointX - pointBubbleSize.width / 2).coerceIn(0, maxX),
-                                            y = bubbleY.coerceIn(0, maxY),
-                                        )
-                                    }
-                                    .onSizeChanged { pointBubbleSize = it },
-                            )
+                                        .onSizeChanged { pointBubbleSize = it },
+                                )
+                            }
                         }
                     }
                 }
@@ -350,6 +355,7 @@ private fun LineChartCanvas(
     emphasizeZeroLine: Boolean,
     fillToZeroLine: Boolean,
     displayPointMarkers: Boolean,
+    enablePointInteraction: Boolean,
     segmentColors: List<Color>,
     revealProgress: () -> Float,
     chartDescription: String,
@@ -364,13 +370,14 @@ private fun LineChartCanvas(
             .pointerInput(
                 points,
                 displayPointMarkers,
+                enablePointInteraction,
                 axisMinimum,
                 axisMaximum,
                 chartLeftPadding,
                 chartTopPadding,
                 chartBottomPadding,
             ) {
-                if (displayPointMarkers) {
+                if (enablePointInteraction) {
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val pointOffsets = calculateLineChartPointOffsets(

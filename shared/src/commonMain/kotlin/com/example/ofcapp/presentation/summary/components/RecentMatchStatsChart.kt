@@ -81,6 +81,7 @@ fun RecentMatchStatsChart(
                 yAxisValues = state.axisTickValues,
                 showXAxisLabels = false,
                 showPointMarkers = true,
+                enablePointInteraction = state.selectedMetric == RecentMatchStatMetric.EA_RATING,
                 emphasizeZeroLine = true,
                 fillToZeroLine = true,
                 emptyMessage = null,

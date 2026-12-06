@@ -28,7 +28,7 @@ fun ExperimentalSettingsScreen(
     onLiquidGlassEnabledChanged: (Boolean) -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().padding(vertical = DimensionsImplementation.spacing.spacingS),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
         AppCard(modifier = Modifier.fillMaxWidth()) {
