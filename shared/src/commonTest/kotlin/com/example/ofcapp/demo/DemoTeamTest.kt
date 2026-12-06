@@ -7,13 +7,13 @@ import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
-import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
-import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.teamcalendar.CalendarEventType
 import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
-import com.example.ofcapp.domain.policy.poll.RatingOutlierPolicy
-import com.example.ofcapp.domain.repository.PollRepository
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.RecentClubsRepository
+import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
+import com.example.ofcapp.feature.poll.domain.policy.RatingOutlierPolicy
+import com.example.ofcapp.feature.poll.domain.repository.PollRepository
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -169,7 +169,7 @@ class DemoTeamTest {
         val demo = DemoPollRepository()
         var realCalls = 0
         val real = object : PollRepository by demo {
-            override suspend fun loadPlayerRatings(playerName: String): Result<List<com.example.ofcapp.domain.model.poll.PlayerRatingEntry>> {
+            override suspend fun loadPlayerRatings(playerName: String): Result<List<com.example.ofcapp.feature.poll.domain.model.PlayerRatingEntry>> {
                 realCalls++
                 return Result.success(emptyList())
             }

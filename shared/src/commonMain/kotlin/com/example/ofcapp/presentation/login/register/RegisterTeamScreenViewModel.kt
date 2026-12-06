@@ -9,9 +9,9 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.config.DomainClubDefinition
-import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerNamesUseCase
-import com.example.ofcapp.domain.usecase.clubstats.SearchClubsUseCase
 import com.example.ofcapp.domain.usecase.registerteam.RegisterTeamUseCase
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadClubPlayerNamesUseCase
+import com.example.ofcapp.feature.clubstats.domain.usecase.SearchClubsUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

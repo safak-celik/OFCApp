@@ -12,12 +12,12 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase
 import com.example.ofcapp.domain.usecase.login.LoginUseCase
 import com.example.ofcapp.domain.usecase.login.LogoutUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged

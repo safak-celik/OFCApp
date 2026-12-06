@@ -1,16 +1,16 @@
 package com.example.ofcapp.demo
 
 import com.example.ofcapp.auth.LoginSessionStore
-import com.example.ofcapp.domain.model.VotingEndOption
-import com.example.ofcapp.domain.model.isVotingSessionActive
-import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
-import com.example.ofcapp.domain.model.poll.PlayerSummary
-import com.example.ofcapp.domain.model.poll.PollSession
-import com.example.ofcapp.domain.model.potd.PotdSession
-import com.example.ofcapp.domain.model.potd.PotdWinner
-import com.example.ofcapp.domain.policy.poll.aggregatePlayerSummaries
-import com.example.ofcapp.domain.repository.PollRepository
-import com.example.ofcapp.domain.repository.PotdRepository
+import com.example.ofcapp.feature.poll.domain.model.PlayerRatingEntry
+import com.example.ofcapp.feature.poll.domain.model.PlayerSummary
+import com.example.ofcapp.feature.poll.domain.model.PollSession
+import com.example.ofcapp.feature.poll.domain.model.PotdSession
+import com.example.ofcapp.feature.poll.domain.model.PotdWinner
+import com.example.ofcapp.feature.poll.domain.model.VotingEndOption
+import com.example.ofcapp.feature.poll.domain.model.isVotingSessionActive
+import com.example.ofcapp.feature.poll.domain.policy.aggregatePlayerSummaries
+import com.example.ofcapp.feature.poll.domain.repository.PollRepository
+import com.example.ofcapp.feature.poll.domain.repository.PotdRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map

@@ -3,12 +3,12 @@ package com.example.ofcapp.domain.usecase.home
 import com.example.ofcapp.domain.model.home.HomeDashboard
 import com.example.ofcapp.domain.model.home.HomeRating
 import com.example.ofcapp.domain.model.home.HomeRatingGroup
-import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
-import com.example.ofcapp.domain.policy.poll.RatingOutlierPolicy
-import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase
-import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
-import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadClubPlayerStatsUseCase
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
+import com.example.ofcapp.feature.poll.domain.model.PlayerRatingEntry
+import com.example.ofcapp.feature.poll.domain.policy.RatingOutlierPolicy
+import com.example.ofcapp.feature.poll.domain.usecase.poll.LoadPlayerRatingsUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 

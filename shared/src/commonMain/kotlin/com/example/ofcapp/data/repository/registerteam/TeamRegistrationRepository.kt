@@ -1,6 +1,6 @@
 package com.example.ofcapp.data.repository.registerteam
 
-import com.example.ofcapp.data.network.Endpoint
+import com.example.ofcapp.core.data.network.Endpoint
 import com.example.ofcapp.domain.model.config.DomainClubDefinition
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post

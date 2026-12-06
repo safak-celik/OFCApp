@@ -5,7 +5,7 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.domain.model.home.HomeDashboard
 import com.example.ofcapp.domain.model.home.HomeRatingGroup
 import com.example.ofcapp.domain.usecase.home.LoadHomeDashboardUseCase
-import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
+import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatsChartState
 import com.example.ofcapp.presentation.summary.details.IndividualRatingUi
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 import kotlinx.coroutines.Job

@@ -4,9 +4,9 @@ import androidx.compose.runtime.snapshotFlow
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.domain.model.teamcalendar.CalendarEventType
 import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
-import com.example.ofcapp.domain.repository.PollRepository
-import com.example.ofcapp.domain.repository.PotdRepository
 import com.example.ofcapp.domain.repository.TeamCalendarRepository
+import com.example.ofcapp.feature.poll.domain.repository.PollRepository
+import com.example.ofcapp.feature.poll.domain.repository.PotdRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest

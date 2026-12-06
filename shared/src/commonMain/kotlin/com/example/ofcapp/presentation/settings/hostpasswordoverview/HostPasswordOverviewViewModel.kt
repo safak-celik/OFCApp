@@ -4,7 +4,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ClubCatalog
-import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

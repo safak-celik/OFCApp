@@ -1,6 +1,6 @@
 package com.example.ofcapp.analytics
 
-import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
+import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

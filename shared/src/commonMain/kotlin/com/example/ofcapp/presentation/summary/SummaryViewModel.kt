@@ -2,8 +2,8 @@ package com.example.ofcapp.presentation.summary
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.domain.usecase.poll.LoadCurrentPollSummaryUseCase
-import com.example.ofcapp.domain.usecase.potd.LoadCurrentPotdWinnerUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.poll.LoadCurrentPollSummaryUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.potd.LoadCurrentPotdWinnerUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 

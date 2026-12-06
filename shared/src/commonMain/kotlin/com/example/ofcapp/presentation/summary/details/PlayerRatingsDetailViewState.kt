@@ -1,7 +1,7 @@
 package com.example.ofcapp.presentation.summary.details
 
 import com.example.ofcapp.base.BaseViewState
-import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
+import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatsChartState
 
 enum class PlayerTrendDirection {
     UP,

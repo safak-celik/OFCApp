@@ -29,8 +29,8 @@ import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.PlayerSummaryBar
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.domain.model.poll.PlayerSummary
-import com.example.ofcapp.domain.model.potd.PotdWinner
+import com.example.ofcapp.feature.poll.domain.model.PlayerSummary
+import com.example.ofcapp.feature.poll.domain.model.PotdWinner
 import com.example.ofcapp.presentation.summary.components.PotdWinnerBanner
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews

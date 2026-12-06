@@ -1,9 +1,9 @@
 package com.example.ofcapp.application
 
 import androidx.navigation3.runtime.NavKey
-import com.example.ofcapp.presentation.poll.PollViewState
-import com.example.ofcapp.presentation.poll.VotingStatus
-import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewState
+import com.example.ofcapp.feature.poll.presentation.PollViewState
+import com.example.ofcapp.feature.poll.presentation.VotingStatus
+import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewState
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

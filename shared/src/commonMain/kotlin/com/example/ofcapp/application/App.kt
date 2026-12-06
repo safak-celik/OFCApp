@@ -62,6 +62,8 @@ import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.feature.poll.presentation.PollViewModel
+import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.ofcapp.notifications.FavoriteMatchNotificationNavigation
 import com.example.ofcapp.notifications.SyncFavoriteMatchSubscriptions
 import com.example.ofcapp.presentation.feedback.AnimatedFeedbackScreen
@@ -83,8 +85,6 @@ import com.example.ofcapp.presentation.onboarding.AppTourViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.presentation.poll.PollViewModel
-import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.settings.ProfileThemeMode
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
 import com.example.ofcapp.presentation.teamcalendar.CalendarEventUiModel

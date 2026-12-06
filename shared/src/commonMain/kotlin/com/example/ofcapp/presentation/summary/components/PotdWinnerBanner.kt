@@ -21,7 +21,7 @@ import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.dimensions.HorizontalSpacerXXS
 import com.example.ofcapp.dimensions.VerticalSpacer3XS
-import com.example.ofcapp.domain.model.potd.PotdWinner
+import com.example.ofcapp.feature.poll.domain.model.PotdWinner
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview

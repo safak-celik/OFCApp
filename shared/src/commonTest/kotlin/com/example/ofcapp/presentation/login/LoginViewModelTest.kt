@@ -7,14 +7,8 @@ import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.data.repository.clubstats.ClubSearchSummary
-import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.domain.model.auth.LoginSession
-import com.example.ofcapp.domain.model.clubstats.ClubMatchResult
-import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
-import com.example.ofcapp.domain.model.clubstats.ClubStats
-import com.example.ofcapp.domain.model.clubstats.ProClubMatchType
 import com.example.ofcapp.domain.model.config.DomainClubDefinition
 import com.example.ofcapp.domain.model.config.DynamicClubConfig
 import com.example.ofcapp.domain.repository.AppConfigRepository
@@ -23,6 +17,12 @@ import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase
 import com.example.ofcapp.domain.usecase.login.LoginUseCase
 import com.example.ofcapp.domain.usecase.login.LogoutUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase
+import com.example.ofcapp.feature.clubstats.data.repository.ClubSearchSummary
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
+import com.example.ofcapp.feature.clubstats.domain.model.ClubMatchResult
+import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerStats
+import com.example.ofcapp.feature.clubstats.domain.model.ClubStats
+import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers

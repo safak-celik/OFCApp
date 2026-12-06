@@ -1,7 +1,7 @@
 package com.example.ofcapp.presentation.summary.details
 
 import com.example.ofcapp.base.BaseEvent
-import com.example.ofcapp.presentation.summary.components.RecentMatchStatMetric
+import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatMetric
 
 sealed interface PlayerRatingsDetailScreenEvent : BaseEvent {
     data object RefreshRatingsScreen : PlayerRatingsDetailScreenEvent

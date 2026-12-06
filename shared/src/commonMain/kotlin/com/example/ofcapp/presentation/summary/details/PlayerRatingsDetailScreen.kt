@@ -46,10 +46,10 @@ import com.example.ofcapp.dimensions.VerticalSpacerM
 import com.example.ofcapp.dimensions.VerticalSpacerS
 import com.example.ofcapp.dimensions.VerticalSpacerXS
 import com.example.ofcapp.dimensions.VerticalSpacerXXS
+import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatsChart
 import com.example.ofcapp.presentation.onboarding.PagerDotIndicator
 import com.example.ofcapp.presentation.previewRatingEntries
 import com.example.ofcapp.presentation.summary.components.PlayerMatchSummaryCard
-import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChart
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview

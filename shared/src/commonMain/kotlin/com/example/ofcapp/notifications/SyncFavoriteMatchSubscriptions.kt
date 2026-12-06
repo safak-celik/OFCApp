@@ -6,7 +6,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.ofcapp.demo.DemoTeam
-import com.example.ofcapp.domain.repository.FavoriteMatchSubscriptionsRepository
+import com.example.ofcapp.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
 import com.example.ofcapp.utils.rememberKoinGet
 import kotlinx.coroutines.launch
 

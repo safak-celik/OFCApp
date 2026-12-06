@@ -1,7 +1,7 @@
 package com.example.ofcapp.presentation.home
 
 import com.example.ofcapp.base.BaseViewState
-import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
+import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatsChartState
 import com.example.ofcapp.presentation.summary.details.PlayerRatingEntryUi
 
 data class HomePlayerStatsUi(val goals: Int, val assists: Int, val passSuccessRate: Int, val tackleSuccessRate: Int? = null)

@@ -8,13 +8,13 @@ import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
-import com.example.ofcapp.data.repository.clubstats.EaClubStatsRepository
 import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository
 import com.example.ofcapp.data.repository.registerteam.TeamRegistrationSuccessHandlerAdapter
-import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerNamesUseCase
-import com.example.ofcapp.domain.usecase.clubstats.SearchClubsUseCase
 import com.example.ofcapp.domain.usecase.registerteam.RegisterTeamUseCase
+import com.example.ofcapp.feature.clubstats.data.repository.DomainClubStatsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.EaClubStatsRepository
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadClubPlayerNamesUseCase
+import com.example.ofcapp.feature.clubstats.domain.usecase.SearchClubsUseCase
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine

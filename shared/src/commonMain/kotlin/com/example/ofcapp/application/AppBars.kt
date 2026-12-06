@@ -74,14 +74,14 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.appGlassBackground
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.feature.poll.presentation.PollAction
+import com.example.ofcapp.feature.poll.presentation.PollEvent
+import com.example.ofcapp.feature.poll.presentation.PollViewModel
+import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdAction
+import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdActionState.Loading
+import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdEvent
+import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.login.LoginViewModel
-import com.example.ofcapp.presentation.poll.PollAction
-import com.example.ofcapp.presentation.poll.PollEvent
-import com.example.ofcapp.presentation.poll.PollViewModel
-import com.example.ofcapp.presentation.poll.playeroftheday.PotdAction
-import com.example.ofcapp.presentation.poll.playeroftheday.PotdActionState.Loading
-import com.example.ofcapp.presentation.poll.playeroftheday.PotdEvent
-import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -191,7 +191,7 @@ fun AppTopBar(
         playerDetailTopBarTrendUi = playerDetailTopBarTrendUi,
         currentPlayerName = loginViewModel.state.selectedPlayer,
         canEndPoll = pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive,
-        isEndingPoll = pollState.actionState is com.example.ofcapp.presentation.poll.PollActionState.Loading &&
+        isEndingPoll = pollState.actionState is com.example.ofcapp.feature.poll.presentation.PollActionState.Loading &&
             pollState.actionState.action == PollAction.END_POLL,
         canEndPotd = potdState.isCurrentUserHost && potdState.isVotingActive,
         isEndingPotd = potdState.actionState is Loading && potdState.actionState.action == PotdAction.END_POTD,

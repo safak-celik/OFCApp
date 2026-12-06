@@ -2,12 +2,12 @@ package com.example.ofcapp.presentation.summary.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
-import com.example.ofcapp.domain.model.poll.PlayerRatingEntry
-import com.example.ofcapp.domain.policy.poll.RatingOutlierPolicy
-import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase
-import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase
-import com.example.ofcapp.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase
-import com.example.ofcapp.presentation.summary.components.RecentMatchStatsChartState
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
+import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatsChartState
+import com.example.ofcapp.feature.poll.domain.model.PlayerRatingEntry
+import com.example.ofcapp.feature.poll.domain.policy.RatingOutlierPolicy
+import com.example.ofcapp.feature.poll.domain.usecase.poll.LoadPlayerRatingsUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.datetime.TimeZone

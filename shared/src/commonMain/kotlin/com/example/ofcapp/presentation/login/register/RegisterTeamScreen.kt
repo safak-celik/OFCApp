@@ -67,7 +67,7 @@ import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.dimensions.VerticalSpacerS
-import com.example.ofcapp.presentation.poll.ParticipantItemCard
+import com.example.ofcapp.feature.poll.presentation.ParticipantItemCard
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview

@@ -1,0 +1,256 @@
+package com.example.ofcapp.feature.clubstats.presentation
+
+import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository
+import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
+import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatsChartState
+import com.example.ofcapp.feature.poll.domain.model.PlayerRatingEntry
+import com.example.ofcapp.feature.poll.domain.policy.RatingOutlierPolicy
+import com.example.ofcapp.feature.poll.domain.usecase.poll.LoadPlayerRatingsUseCase
+import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+class ClubStatsViewModel(
+    private val repository: ClubStatsRepository,
+    private val loadPlayerRatingsUseCase: LoadPlayerRatingsUseCase,
+    private val loadRecentPlayerMatchStatsUseCase: LoadRecentPlayerMatchStatsUseCase,
+    initialState: ClubStatsViewState = ClubStatsViewState.empty(),
+) : BaseViewModel<ClubStatsViewState, ClubStatsEvent>(initialState = initialState) {
+    private var topPerformerMatchStatsJob: Job? = null
+
+    init {
+        loadStats()
+    }
+
+    override fun onEvent(event: ClubStatsEvent) {
+        when (event) {
+            ClubStatsEvent.Refresh -> loadStats()
+            ClubStatsEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
+            is ClubStatsEvent.ChangeMatchType -> {
+                updateState { copy(selectedMatchType = event.matchType) }
+                loadRecentResults(event.matchType)
+            }
+            is ClubStatsEvent.ChangeTopPerformerFilter -> {
+                updateState { copy(selectedTopPerformerFilter = event.filter) }
+            }
+            is ClubStatsEvent.OpenLineupPlayerStats -> openLineupPlayerStats(event.playerName)
+            ClubStatsEvent.CloseLineupPlayerStats -> updateState { copy(selectedLineupPlayerStats = null) }
+            is ClubStatsEvent.OpenTopPerformerMatchStats -> openTopPerformerMatchStats(event.playerName)
+            ClubStatsEvent.CloseTopPerformerMatchStats -> closeTopPerformerMatchStats()
+            is ClubStatsEvent.SelectTopPerformerMatchStatMetric -> {
+                updateState {
+                    selectedTopPerformerMatchStats?.let { dialog ->
+                        copy(selectedTopPerformerMatchStats = dialog.copy(chartState = dialog.chartState.selectMetric(event.metric)))
+                    } ?: this
+                }
+            }
+        }
+    }
+
+    private fun openTopPerformerMatchStats(playerName: String) {
+        val normalizedPlayerName = playerName.trim()
+        if (normalizedPlayerName.isEmpty()) return
+
+        topPerformerMatchStatsJob?.cancel()
+        updateState {
+            copy(
+                selectedTopPerformerMatchStats = TopPerformerMatchStatsDialogUi(
+                    playerName = normalizedPlayerName,
+                ),
+            )
+        }
+        topPerformerMatchStatsJob = viewModelScope.launch {
+            val result = loadRecentPlayerMatchStatsUseCase(normalizedPlayerName)
+            ensureActive()
+            updateState {
+                val dialog = selectedTopPerformerMatchStats
+                if (dialog?.playerName != normalizedPlayerName) {
+                    this
+                } else {
+                    copy(
+                        selectedTopPerformerMatchStats = dialog.copy(
+                            chartState = RecentMatchStatsChartState.fromResult(result, dialog.chartState.selectedMetric),
+                            isLoading = false,
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    private fun closeTopPerformerMatchStats() {
+        topPerformerMatchStatsJob?.cancel()
+        topPerformerMatchStatsJob = null
+        updateState { copy(selectedTopPerformerMatchStats = null) }
+    }
+
+    private fun loadRecentResults(matchType: ProClubMatchType) {
+        updateState { copy(isLoadingResults = true) }
+        viewModelScope.launch {
+            repository.loadRecentResultsWithFallback(ActiveClub.current, matchType)
+                .onSuccess { cached ->
+                    updateState {
+                        if (selectedMatchType != matchType) {
+                            this
+                        } else {
+                            copy(
+                                stats = stats?.copy(
+                                    recentResults = cached.results,
+                                    recentResultsError = null,
+                                    staleResultsSince = cached.staleSince,
+                                ),
+                                isLoadingResults = false,
+                            )
+                        }
+                    }
+                }
+                .onFailure { throwable ->
+                    updateState {
+                        if (selectedMatchType != matchType) {
+                            this
+                        } else {
+                            copy(
+                                stats = stats?.copy(
+                                    recentResults = emptyList(),
+                                    recentResultsError = throwable.message ?: "Match-History konnte nicht geladen werden.",
+                                    staleResultsSince = null,
+                                ),
+                                isLoadingResults = false,
+                                errorMessage = throwable.message ?: "Match-History konnte nicht geladen werden.",
+                            )
+                        }
+                    }
+                }
+        }
+    }
+
+    private fun loadStats() {
+        if (state.isLoading) return
+        val matchType = state.selectedMatchType
+        updateState { copy(isLoading = true, errorMessage = null) }
+
+        viewModelScope.launch {
+            repository.loadStats(matchType)
+                .onSuccess { refreshedStats ->
+                    updateState {
+                        copy(
+                            stats = if (selectedMatchType == matchType) {
+                                refreshedStats
+                            } else {
+                                refreshedStats.copy(
+                                    recentResults = stats?.recentResults.orEmpty(),
+                                    recentResultsError = stats?.recentResultsError,
+                                    staleResultsSince = stats?.staleResultsSince,
+                                )
+                            },
+                            isLoading = false,
+                            errorMessage = null,
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    updateState {
+                        copy(
+                            isLoading = false,
+                            errorMessage = throwable.message ?: "Otis-Pro-Club-Statistiken konnten nicht geladen werden.",
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun openLineupPlayerStats(playerName: String) {
+        val normalizedPlayerName = playerName.trim()
+        if (normalizedPlayerName.isEmpty()) return
+
+        val playerStats = state.stats?.playerStats?.find { it.playerName.matchesPlayerName(normalizedPlayerName) }
+        updateState {
+            copy(
+                selectedLineupPlayerStats = LineupPlayerStatsDialogUi(
+                    playerName = playerStats?.playerName ?: normalizedPlayerName,
+                    averageRating = null,
+                    trend = null,
+                    goals = playerStats?.goals ?: 0,
+                    assists = playerStats?.assists ?: 0,
+                    passSuccessRate = playerStats?.passSuccessRate ?: 0,
+                    tackleSuccessRate = playerStats?.tackleSuccessRate,
+                    isLoading = true,
+                    errorMessage = null,
+                ),
+            )
+        }
+
+        viewModelScope.launch {
+            loadPlayerRatingsUseCase(normalizedPlayerName)
+                .onSuccess { entries ->
+                    val validEntries = entries.filterValidRatings()
+                    val averageRating =
+                        if (validEntries.isEmpty()) {
+                            null
+                        } else {
+                            validEntries.map { it.rating }.average().roundedToSingleDecimal()
+                        }
+                    val trend = averageRating?.let { calculateTrend(validEntries, it) }
+
+                    updateState {
+                        copy(
+                            selectedLineupPlayerStats = selectedLineupPlayerStats
+                                ?.takeIf { it.playerName.matchesPlayerName(normalizedPlayerName) }
+                                ?.copy(
+                                    averageRating = averageRating,
+                                    trend = trend,
+                                    isLoading = false,
+                                    errorMessage = null,
+                                ),
+                        )
+                    }
+                }
+                .onFailure { throwable ->
+                    updateState {
+                        copy(
+                            selectedLineupPlayerStats = selectedLineupPlayerStats
+                                ?.takeIf { it.playerName.matchesPlayerName(normalizedPlayerName) }
+                                ?.copy(
+                                    isLoading = false,
+                                    errorMessage = throwable.message ?: "Spielerstatistiken konnten nicht geladen werden.",
+                                ),
+                        )
+                    }
+                }
+        }
+    }
+
+    private fun List<PlayerRatingEntry>.filterValidRatings(): List<PlayerRatingEntry> {
+        if (isEmpty()) return emptyList()
+        val invalidKeys = RatingOutlierPolicy.detectInvalidEntryKeys(this)
+        return filter { entry -> RatingOutlierPolicy.entryKey(entry) !in invalidKeys }
+    }
+
+    private fun calculateTrend(
+        playerEntries: List<PlayerRatingEntry>,
+        overallAverage: Double,
+    ): PlayerTrendDirection? {
+        if (playerEntries.size < 2) return null
+
+        val last5Average = playerEntries.take(10).map { it.rating }.average()
+        return when {
+            last5Average > overallAverage + 0.1 -> PlayerTrendDirection.UP
+            last5Average < overallAverage - 0.1 -> PlayerTrendDirection.DOWN
+            else -> PlayerTrendDirection.FLAT
+        }
+    }
+}
+
+private fun String.matchesPlayerName(playerName: String): Boolean = normalizedPlayerNameKey() == playerName.normalizedPlayerNameKey()
+
+private fun String.normalizedPlayerNameKey(): String = trim()
+    .lowercase()
+    .replace(Regex("\\s+"), "")
+
+private fun Double.roundedToSingleDecimal(): Double = (this * 10.0).roundToInt() / 10.0

@@ -1,8 +1,8 @@
 package com.example.ofcapp.presentation.summary
 
 import com.example.ofcapp.base.BaseViewState
-import com.example.ofcapp.domain.model.poll.PlayerSummary
-import com.example.ofcapp.domain.model.potd.PotdWinner
+import com.example.ofcapp.feature.poll.domain.model.PlayerSummary
+import com.example.ofcapp.feature.poll.domain.model.PotdWinner
 
 data class SummaryViewState(
     val summaryEntries: List<PlayerSummary>,

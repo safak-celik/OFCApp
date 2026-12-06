@@ -1,7 +1,7 @@
 package com.example.ofcapp.domain.model.home
 
-import com.example.ofcapp.domain.model.clubstats.ClubPlayerStats
-import com.example.ofcapp.domain.model.clubstats.RecentPlayerMatchStatsResult
+import com.example.ofcapp.feature.clubstats.domain.model.ClubPlayerStats
+import com.example.ofcapp.feature.clubstats.domain.model.RecentPlayerMatchStatsResult
 
 data class HomeDashboard(
     val playerName: String,

@@ -6,16 +6,9 @@ import com.example.ofcapp.config.AppConfigService
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.data.repository.auth.DomainLoginRepository
-import com.example.ofcapp.data.repository.clubstats.DomainClubStatsRepository
-import com.example.ofcapp.data.repository.clubstats.EaClubStatsRepository
-import com.example.ofcapp.data.repository.clubstats.EaPlayerMatchHistoryRepository
-import com.example.ofcapp.data.repository.clubstats.FirestoreFavoriteMatchSubscriptionsRepository
-import com.example.ofcapp.data.repository.clubstats.RecentClubsRepository
 import com.example.ofcapp.data.repository.config.DomainAppConfigRepository
 import com.example.ofcapp.data.repository.feedback.DomainFeedbackRepository
 import com.example.ofcapp.data.repository.lineup.DomainLineupRepository
-import com.example.ofcapp.data.repository.poll.DomainPollRepository
-import com.example.ofcapp.data.repository.potd.DomainPotdRepository
 import com.example.ofcapp.data.repository.registerteam.TeamRegistrationSuccessHandlerAdapter
 import com.example.ofcapp.data.repository.teamcalendar.DomainTeamCalendarRepository
 import com.example.ofcapp.demo.DemoCalendarRepository
@@ -26,15 +19,24 @@ import com.example.ofcapp.demo.DemoPotdRepository
 import com.example.ofcapp.demo.RoutedCalendarRepository
 import com.example.ofcapp.demo.RoutedPollRepository
 import com.example.ofcapp.demo.RoutedPotdRepository
-import com.example.ofcapp.domain.repository.FavoriteMatchSubscriptionsRepository
 import com.example.ofcapp.domain.repository.LineupRepository
-import com.example.ofcapp.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.domain.repository.TeamRegistrationSuccessHandler
 import com.example.ofcapp.domain.time.CalendarDateProvider
 import com.example.ofcapp.domain.time.SystemCalendarDateProvider
-import com.example.ofcapp.presentation.clubstats.ClubStatsViewModel
-import com.example.ofcapp.presentation.clubstats.details.ClubDetailsViewModel
-import com.example.ofcapp.presentation.clubstats.search.ClubSearchViewModel
+import com.example.ofcapp.feature.clubstats.data.repository.DomainClubStatsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.EaClubStatsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.EaPlayerMatchHistoryRepository
+import com.example.ofcapp.feature.clubstats.data.repository.FirestoreFavoriteMatchSubscriptionsRepository
+import com.example.ofcapp.feature.clubstats.data.repository.RecentClubsRepository
+import com.example.ofcapp.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
+import com.example.ofcapp.feature.clubstats.domain.repository.PlayerMatchHistoryRepository
+import com.example.ofcapp.feature.clubstats.presentation.ClubStatsViewModel
+import com.example.ofcapp.feature.clubstats.presentation.details.ClubDetailsViewModel
+import com.example.ofcapp.feature.clubstats.presentation.search.ClubSearchViewModel
+import com.example.ofcapp.feature.poll.data.repository.DomainPollRepository
+import com.example.ofcapp.feature.poll.data.repository.DomainPotdRepository
+import com.example.ofcapp.feature.poll.presentation.PollViewModel
+import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.lineup.LineupViewModel
@@ -42,8 +44,6 @@ import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
 import com.example.ofcapp.presentation.onboarding.AppTourViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
-import com.example.ofcapp.presentation.poll.PollViewModel
-import com.example.ofcapp.presentation.poll.playeroftheday.PotdViewModel
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
 import com.example.ofcapp.presentation.settings.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.presentation.summary.SummaryViewModel
@@ -55,22 +55,12 @@ import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import org.koin.core.module.Module
 import org.koin.dsl.module
-import com.example.ofcapp.data.repository.clubstats.ClubStatsRepository as DataClubStatsRepository
 import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository as DataTeamRegistrationRepository
 import com.example.ofcapp.domain.repository.AppConfigRepository as DomainAppConfigRepositoryContract
-import com.example.ofcapp.domain.repository.ClubStatsRepository as DomainClubStatsRepositoryContract
 import com.example.ofcapp.domain.repository.FeedbackRepository as DomainFeedbackRepositoryContract
 import com.example.ofcapp.domain.repository.LoginRepository as DomainLoginRepositoryContract
-import com.example.ofcapp.domain.repository.PollRepository as DomainPollRepositoryContract
-import com.example.ofcapp.domain.repository.PotdRepository as DomainPotdRepositoryContract
 import com.example.ofcapp.domain.repository.TeamCalendarRepository as DomainTeamCalendarRepositoryContract
 import com.example.ofcapp.domain.repository.TeamRegistrationRepository as DomainTeamRegistrationRepositoryContract
-import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerNamesUseCase as DomainLoadClubPlayerNamesUseCase
-import com.example.ofcapp.domain.usecase.clubstats.LoadClubPlayerStatsUseCase as DomainLoadClubPlayerStatsUseCase
-import com.example.ofcapp.domain.usecase.clubstats.LoadClubRecentResultsUseCase as DomainLoadClubRecentResultsUseCase
-import com.example.ofcapp.domain.usecase.clubstats.LoadClubStatsUseCase as DomainLoadClubStatsUseCase
-import com.example.ofcapp.domain.usecase.clubstats.LoadRecentPlayerMatchStatsUseCase as DomainLoadRecentPlayerMatchStatsUseCase
-import com.example.ofcapp.domain.usecase.clubstats.SearchClubsUseCase as DomainSearchClubsUseCase
 import com.example.ofcapp.domain.usecase.config.CheckAppStatusUseCase as DomainCheckAppStatusUseCase
 import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase as DomainLoadDynamicClubConfigUseCase
 import com.example.ofcapp.domain.usecase.feedback.SubmitAppFeedbackUseCase as DomainSubmitAppFeedbackUseCase
@@ -78,29 +68,39 @@ import com.example.ofcapp.domain.usecase.home.LoadHomeDashboardUseCase as Domain
 import com.example.ofcapp.domain.usecase.login.LoginUseCase as DomainLoginUseCase
 import com.example.ofcapp.domain.usecase.login.LogoutUseCase as DomainLogoutUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase as DomainRestoreSessionUseCase
-import com.example.ofcapp.domain.usecase.poll.EndPollUseCase as DomainEndPollUseCase
-import com.example.ofcapp.domain.usecase.poll.HasUserVotedUseCase as DomainHasUserVotedUseCase
-import com.example.ofcapp.domain.usecase.poll.IsCurrentUserHostUseCase as DomainIsCurrentUserHostUseCase
-import com.example.ofcapp.domain.usecase.poll.LoadCurrentPollSummaryUseCase as DomainLoadCurrentPollSummaryUseCase
-import com.example.ofcapp.domain.usecase.poll.LoadPlayerRatingsUseCase as DomainLoadPlayerRatingsUseCase
-import com.example.ofcapp.domain.usecase.poll.ObservePollStateUseCase as DomainObservePollStateUseCase
-import com.example.ofcapp.domain.usecase.poll.ResetAllRatingsAsHostUseCase as DomainResetAllRatingsAsHostUseCase
-import com.example.ofcapp.domain.usecase.poll.StartPollAsHostUseCase as DomainStartPollAsHostUseCase
-import com.example.ofcapp.domain.usecase.poll.SubmitRatingsUseCase as DomainSubmitRatingsUseCase
-import com.example.ofcapp.domain.usecase.potd.EndPotdAsHostUseCase as DomainEndPotdAsHostUseCase
-import com.example.ofcapp.domain.usecase.potd.HasUserVotedPotdUseCase as DomainHasUserVotedPotdUseCase
-import com.example.ofcapp.domain.usecase.potd.IsCurrentUserHostPotdUseCase as DomainIsCurrentUserHostPotdUseCase
-import com.example.ofcapp.domain.usecase.potd.LoadCurrentPotdWinnerUseCase as DomainLoadCurrentPotdWinnerUseCase
-import com.example.ofcapp.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase as DomainLoadPlayerPotdTitlesCountUseCase
-import com.example.ofcapp.domain.usecase.potd.ObservePotdStateUseCase as DomainObservePotdStateUseCase
-import com.example.ofcapp.domain.usecase.potd.StartPotdAsHostUseCase as DomainStartPotdAsHostUseCase
-import com.example.ofcapp.domain.usecase.potd.SubmitPotdVoteUseCase as DomainSubmitPotdVoteUseCase
 import com.example.ofcapp.domain.usecase.registerteam.RegisterTeamUseCase as DomainRegisterTeamUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.BuildCalendarExportUseCase as DomainBuildCalendarExportUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.CreateTeamCalendarEventUseCase as DomainCreateTeamCalendarEventUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.DeleteTeamCalendarEventUseCase as DomainDeleteTeamCalendarEventUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.ObserveTeamCalendarEventsUseCase as DomainObserveTeamCalendarEventsUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.ToggleTeamCalendarReactionUseCase as DomainToggleTeamCalendarReactionUseCase
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepository as DataClubStatsRepository
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository as DomainClubStatsRepositoryContract
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadClubPlayerNamesUseCase as DomainLoadClubPlayerNamesUseCase
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadClubPlayerStatsUseCase as DomainLoadClubPlayerStatsUseCase
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadClubRecentResultsUseCase as DomainLoadClubRecentResultsUseCase
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadClubStatsUseCase as DomainLoadClubStatsUseCase
+import com.example.ofcapp.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase as DomainLoadRecentPlayerMatchStatsUseCase
+import com.example.ofcapp.feature.clubstats.domain.usecase.SearchClubsUseCase as DomainSearchClubsUseCase
+import com.example.ofcapp.feature.poll.domain.repository.PollRepository as DomainPollRepositoryContract
+import com.example.ofcapp.feature.poll.domain.repository.PotdRepository as DomainPotdRepositoryContract
+import com.example.ofcapp.feature.poll.domain.usecase.poll.EndPollUseCase as DomainEndPollUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.poll.HasUserVotedUseCase as DomainHasUserVotedUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase as DomainIsCurrentUserHostUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.poll.LoadCurrentPollSummaryUseCase as DomainLoadCurrentPollSummaryUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.poll.LoadPlayerRatingsUseCase as DomainLoadPlayerRatingsUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.poll.ObservePollStateUseCase as DomainObservePollStateUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.poll.ResetAllRatingsAsHostUseCase as DomainResetAllRatingsAsHostUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.poll.StartPollAsHostUseCase as DomainStartPollAsHostUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.poll.SubmitRatingsUseCase as DomainSubmitRatingsUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.potd.EndPotdAsHostUseCase as DomainEndPotdAsHostUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.potd.HasUserVotedPotdUseCase as DomainHasUserVotedPotdUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.potd.IsCurrentUserHostPotdUseCase as DomainIsCurrentUserHostPotdUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.potd.LoadCurrentPotdWinnerUseCase as DomainLoadCurrentPotdWinnerUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase as DomainLoadPlayerPotdTitlesCountUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.potd.ObservePotdStateUseCase as DomainObservePotdStateUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.potd.StartPotdAsHostUseCase as DomainStartPotdAsHostUseCase
+import com.example.ofcapp.feature.poll.domain.usecase.potd.SubmitPotdVoteUseCase as DomainSubmitPotdVoteUseCase
 
 val appModule: Module =
     module {
