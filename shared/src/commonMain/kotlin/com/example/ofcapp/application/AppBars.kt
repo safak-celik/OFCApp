@@ -9,6 +9,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -49,6 +51,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -444,6 +447,7 @@ private fun RowScope.AppAnimatedBottomBarItem(
     onClick: () -> Unit,
 ) {
     val iconBounce = remember(tab) { Animatable(1f) }
+    val interactionSource = remember(tab) { MutableInteractionSource() }
     val coroutineScope = rememberCoroutineScope()
     val selectedIndicatorProgress = animateFloatAsState(
         targetValue = if (selected) 1f else 0f,
@@ -468,6 +472,8 @@ private fun RowScope.AppAnimatedBottomBarItem(
             .selectable(
                 selected = selected,
                 role = Role.Tab,
+                interactionSource = interactionSource,
+                indication = null,
                 onClick = {
                     coroutineScope.launch {
                         iconBounce.snapTo(0.8f)
@@ -494,7 +500,20 @@ private fun RowScope.AppAnimatedBottomBarItem(
                     scaleY = scale + 0.45f
                     translationY = selectedOffsetY.value * density
                 }
-                .background(selectedColor.copy(alpha = 0.16f), CircleShape),
+                .background(selectedColor.copy(alpha = 0.16f), CircleShape)
+                .indication(interactionSource, ripple()),
+        )
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .graphicsLayer {
+                    val scale = 0.65f + (0.55f * selectedIndicatorProgress.value)
+                    scaleX = scale + 0.35f
+                    scaleY = scale + 0.55f
+                    translationY = selectedOffsetY.value * density
+                }
+                .clip(CircleShape)
+                .indication(interactionSource, ripple()),
         )
         Column(
             modifier = Modifier
