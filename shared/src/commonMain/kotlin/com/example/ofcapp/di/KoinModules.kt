@@ -8,7 +8,7 @@ import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.data.repository.auth.DomainLoginRepository
 import com.example.ofcapp.data.repository.config.DomainAppConfigRepository
 import com.example.ofcapp.data.repository.feedback.DomainFeedbackRepository
-import com.example.ofcapp.data.repository.lineup.DomainLineupRepository
+import com.example.ofcapp.data.repository.lineup.FirestoreLineupRepository
 import com.example.ofcapp.data.repository.registerteam.TeamRegistrationSuccessHandlerAdapter
 import com.example.ofcapp.data.repository.teamcalendar.DomainTeamCalendarRepository
 import com.example.ofcapp.demo.DemoCalendarRepository
@@ -29,6 +29,7 @@ import com.example.ofcapp.feature.clubstats.data.repository.EaClubStatsRepositor
 import com.example.ofcapp.feature.clubstats.data.repository.EaPlayerMatchHistoryRepository
 import com.example.ofcapp.feature.clubstats.data.repository.FirestoreFavoriteMatchSubscriptionsRepository
 import com.example.ofcapp.feature.clubstats.data.repository.SettingsRecentClubsRepository
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubPublicLineupRepository
 import com.example.ofcapp.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
 import com.example.ofcapp.feature.clubstats.domain.repository.PlayerMatchHistoryRepository
 import com.example.ofcapp.feature.clubstats.domain.repository.RecentClubsRepository
@@ -133,8 +134,9 @@ val appModule: Module =
             RoutedCalendarRepository(DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>()), DemoCalendarRepository())
         }
         single<CalendarDateProvider> { SystemCalendarDateProvider }
-        single { DomainLineupRepository() }
-        single<LineupRepository> { get<DomainLineupRepository>() }
+        single { FirestoreLineupRepository() }
+        single<LineupRepository> { get<FirestoreLineupRepository>() }
+        single<ClubPublicLineupRepository> { get<FirestoreLineupRepository>() }
 
         // Domain UseCases (new clean architecture path)
         factory { DomainRestoreSessionUseCase(get()) }

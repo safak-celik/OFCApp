@@ -3,8 +3,8 @@ package com.example.ofcapp.feature.clubstats.presentation.details
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ClubDefinition
-import com.example.ofcapp.data.repository.lineup.DomainLineupRepository
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubPublicLineupRepository
 import com.example.ofcapp.feature.clubstats.domain.repository.ClubStatsRepository
 import com.example.ofcapp.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
 import com.example.ofcapp.feature.clubstats.presentation.TopPerformerMatchStatsDialogUi
@@ -17,7 +17,7 @@ class ClubDetailsViewModel(
     val club: ClubDefinition,
     private val repository: ClubStatsRepository,
     private val loadRecentPlayerMatchStatsUseCase: LoadRecentPlayerMatchStatsUseCase,
-    lineupRepository: DomainLineupRepository? = null,
+    lineupRepository: ClubPublicLineupRepository? = null,
 ) : BaseViewModel<ClubDetailsViewState, ClubDetailsEvent>(
     ClubDetailsViewState(isLoadingLineup = lineupRepository != null),
 ) {

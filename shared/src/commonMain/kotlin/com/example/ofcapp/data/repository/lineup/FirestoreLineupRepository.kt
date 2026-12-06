@@ -13,6 +13,7 @@ import com.example.ofcapp.domain.repository.LineupRepository
 import com.example.ofcapp.domain.repository.SavedLineup
 import com.example.ofcapp.domain.repository.validate
 import com.example.ofcapp.domain.repository.validateLineupName
+import com.example.ofcapp.feature.clubstats.domain.repository.ClubPublicLineupRepository
 import com.example.ofcapp.presentation.lineup.LineupFormation
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupPositionId
@@ -36,7 +37,9 @@ import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class DomainLineupRepository : LineupRepository {
+class FirestoreLineupRepository :
+    LineupRepository,
+    ClubPublicLineupRepository {
     private val db = Firebase.firestore
     private val demoLineup = MutableStateFlow<SavedLineup?>(
         SavedLineup(
@@ -80,7 +83,7 @@ class DomainLineupRepository : LineupRepository {
         }
     }
 
-    fun observePublicLineup(club: ClubDefinition): Flow<Result<SavedLineup?>> =
+    override fun observePublicLineup(club: ClubDefinition): Flow<Result<SavedLineup?>> =
         snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { sessionClub ->
             when {
                 sessionClub == null -> emptyFlow()

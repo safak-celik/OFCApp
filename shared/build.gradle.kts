@@ -1,3 +1,4 @@
+import org.gradle.api.tasks.Exec
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -9,8 +10,15 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
+val checkLayerBoundaries = tasks.register<Exec>("checkLayerBoundaries") {
+    group = "verification"
+    description = "Checks feature package dependencies against the documented layer rules."
+    workingDir(rootProject.projectDir)
+    commandLine("node", "scripts/check-layer-boundaries.mjs")
+}
+
 tasks.named("check") {
-    dependsOn("ktlintCheck")
+    dependsOn("ktlintCheck", checkLayerBoundaries)
 }
 
 dependencies {
