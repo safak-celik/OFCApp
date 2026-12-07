@@ -49,6 +49,7 @@
     <string name="register_team_search_label">Takım ara</string>
     <string name="register_team_players_loading">Oyuncu listesi yükleniyor...</string>
     <string name="register_team_hosts_title">Host kullanıcıları seç</string>
+    <string name="register_team_hosts_label">Host kullanıcıları</string>
     <string name="register_team_email_label">Senin e-posta</string>
     <string name="register_team_continue">Kaydı tamamla</string>
     <string name="register_team_next">İleri</string>

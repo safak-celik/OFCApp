@@ -52,6 +52,7 @@
     <string name="register_team_search_label">Mannschaft suchen</string>
     <string name="register_team_players_loading">Lade Spielerliste...</string>
     <string name="register_team_hosts_title">Host-Nutzer auswählen</string>
+    <string name="register_team_hosts_label">Host-Nutzer</string>
     <string name="register_team_hosts_description">Bestimme, welche Spieler die Rolle des Host-Nutzers übernehmen sollen. Hosts haben besondere Rechte: Sie können Umfragen starten sowie beenden und geben die Zugangsdaten sicher an alle Teamkollegen weiter.</string>
     <string name="register_team_step_email_title">Registrierung abschließen</string>
     <string name="register_team_email_description">Gib deine E-Mail-Adresse an. Du erhältst per E-Mail die Kennwörter für die Host-Nutzer und kannst dich anschließend mit diesen Daten einloggen.</string>

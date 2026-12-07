@@ -49,6 +49,7 @@
     <string name="register_team_search_label">Search team</string>
     <string name="register_team_players_loading">Loading player list...</string>
     <string name="register_team_hosts_title">Select host users</string>
+    <string name="register_team_hosts_label">Host users</string>
     <string name="register_team_email_label">Your Email</string>
     <string name="register_team_continue">Complete registration</string>
     <string name="register_team_next">Next</string>
