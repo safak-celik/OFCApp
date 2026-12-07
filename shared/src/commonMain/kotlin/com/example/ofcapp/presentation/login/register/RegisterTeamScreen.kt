@@ -1,6 +1,13 @@
 package com.example.ofcapp.presentation.login.register
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -10,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -39,7 +47,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -55,19 +63,21 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
+import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.dimensions.VerticalSpacerS
 import com.example.ofcapp.feature.poll.presentation.ParticipantItemCard
+import com.example.ofcapp.presentation.storymode.StoryProgressIndicator
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
@@ -87,12 +97,16 @@ import ofcapp.composeapp.generated.resources.register_team_hosts_title
 import ofcapp.composeapp.generated.resources.register_team_missing_email_body
 import ofcapp.composeapp.generated.resources.register_team_missing_email_subject
 import ofcapp.composeapp.generated.resources.register_team_missing_hint
+import ofcapp.composeapp.generated.resources.register_team_next
+import ofcapp.composeapp.generated.resources.register_team_open_email
+import ofcapp.composeapp.generated.resources.register_team_open_email_error
 import ofcapp.composeapp.generated.resources.register_team_players_loading
 import ofcapp.composeapp.generated.resources.register_team_registration_done
 import ofcapp.composeapp.generated.resources.register_team_search_label
 import ofcapp.composeapp.generated.resources.register_team_step_email_title
 import ofcapp.composeapp.generated.resources.register_team_step_label
 import ofcapp.composeapp.generated.resources.register_team_step_team_title
+import ofcapp.composeapp.generated.resources.register_team_success_title
 import ofcapp.composeapp.generated.resources.register_team_to_login
 import org.jetbrains.compose.resources.stringResource
 
@@ -106,26 +120,45 @@ fun RegisterTeamScreen(
     val state = viewModel.state
     val uriHandler = LocalUriHandler.current
 
-    LaunchedEffect(state.isRegistrationComplete) {
-        if (state.isRegistrationComplete) {
-            state.selectedClub?.let { club -> onTeamRegistered(club.key) }
-        }
+    val openEmailApp = rememberEmailAppLauncher {
+        viewModel.onEvent(RegisterTeamScreenEvent.EmailAppError(true))
     }
 
-    RegisterTeamScreenContent(
-        state,
-        onEvent = {
-            if (it == RegisterTeamScreenEvent.SubmitRegistration) {
-                AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUBMIT_CLICKED)
-            }
-            viewModel.onEvent(it)
-        },
-        onLoginClick = onLoginClick,
-        onOpenUri = {
-            AnalyticsManager.logEvent(AuthAnalyticsEvent.SUPPORT_MAIL_CLICKED)
-            uriHandler.openUri(it)
-        },
-    )
+    AnimatedContent(
+        targetState = state.isRegistrationComplete,
+        modifier = Modifier.fillMaxSize().clipToBounds(),
+        transitionSpec = { registrationSlideTransition(forward = targetState) },
+        label = "RegistrationSuccessTransition",
+    ) { isComplete ->
+        RegisterTeamScreenContent(
+            state.copy(isRegistrationComplete = isComplete),
+            onEvent = {
+                if (it == RegisterTeamScreenEvent.SubmitRegistration) {
+                    AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUBMIT_CLICKED)
+                }
+                viewModel.onEvent(it)
+            },
+            onLoginClick = onLoginClick,
+            onOpenUri = {
+                AnalyticsManager.logEvent(AuthAnalyticsEvent.SUPPORT_MAIL_CLICKED)
+                uriHandler.openUri(it)
+            },
+            onOpenEmailApp = {
+                viewModel.onEvent(RegisterTeamScreenEvent.EmailAppError(false))
+                openEmailApp()
+            },
+            onSuccessLogin = {
+                state.selectedClub?.let { club -> onTeamRegistered(club.key) }
+            },
+        )
+    }
+}
+
+private fun registrationSlideTransition(forward: Boolean): ContentTransform {
+    val direction = if (forward) 1 else -1
+    val animation = tween<IntOffset>(durationMillis = 280, easing = FastOutSlowInEasing)
+    return slideInHorizontally(animation) { direction * it } togetherWith
+        slideOutHorizontally(animation) { -direction * it }
 }
 
 @Composable
@@ -134,281 +167,345 @@ private fun RegisterTeamScreenContent(
     onEvent: (RegisterTeamScreenEvent) -> Unit,
     onLoginClick: () -> Unit,
     onOpenUri: (String) -> Unit,
+    onOpenEmailApp: () -> Unit,
+    onSuccessLogin: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     var dropdownAnchorWidthPx by remember { mutableStateOf(0) }
     val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
     val teamStepComplete = state.selectedClub != null && !state.selectedClubAlreadyRegistered
-    val hostStepEnabled = teamStepComplete && (state.players.isNotEmpty() || state.isPlayersLoading)
     val hostStepComplete = state.selectedHostPlayers.isNotEmpty()
     val emailStepComplete = state.email.trim().contains("@")
 
-    Column(
-        modifier =
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(top = DimensionsImplementation.spacing.spacingS),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
-    ) {
-        RegistrationStepCard(
-            stepNumber = 1,
-            title = stringResource(Res.string.register_team_step_team_title),
-            description = stringResource(Res.string.register_team_description),
-            isComplete = teamStepComplete,
-            isActive = !teamStepComplete,
-            isEnabled = true,
+    if (state.isRegistrationComplete) {
+        Column(
+            modifier = Modifier.fillMaxSize().imePadding(),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            ExposedDropdownMenuBox(
-                expanded = expanded,
-                onExpandedChange = { shouldExpand -> expanded = shouldExpand },
-                modifier = Modifier.fillMaxWidth(),
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                val glassContainerColor = appDesignStyle().surfaceColor
-                OutlinedTextField(
-                    singleLine = true,
-                    value = state.teamSearchQuery,
-                    onValueChange = {
-                        onEvent(RegisterTeamScreenEvent.UpdateTeamSearchQuery(it))
-                        expanded = true
-                    },
-                    label = { Text(stringResource(Res.string.register_team_search_label)) },
-                    shape = RoundedCornerShape(12.dp),
-                    colors =
-                    TextFieldDefaults.colors(
-                        focusedIndicatorColor = AppColors.PrimaryDarkColor,
-                        focusedContainerColor = glassContainerColor,
-                        unfocusedContainerColor = glassContainerColor,
-                        disabledContainerColor = glassContainerColor,
-                        errorContainerColor = glassContainerColor,
-                        focusedLabelColor = AppColors.PrimaryDarkColor,
-                    ),
-                    trailingIcon = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            if (state.teamSearchQuery.isNotEmpty()) {
-                                IconButton(
-                                    onClick = { onEvent(RegisterTeamScreenEvent.UpdateTeamSearchQuery("")) },
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Close,
-                                        contentDescription = stringResource(Res.string.common_clear_text),
+                AppStateHeader(
+                    title = stringResource(Res.string.register_team_success_title),
+                    description = stringResource(Res.string.register_team_registration_done),
+                    icon = Icons.Default.Check,
+                )
+                if (state.emailAppError) {
+                    Text(
+                        text = stringResource(Res.string.register_team_open_email_error),
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+            PrimaryButton(
+                text = stringResource(Res.string.register_team_open_email),
+                onClick = onOpenEmailApp,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            SecondaryButton(
+                text = stringResource(Res.string.register_team_to_login),
+                onClick = onSuccessLogin,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        return
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().imePadding(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+    ) {
+        StoryProgressIndicator(
+            currentPage = state.step.ordinal,
+            pageCount = RegistrationStep.entries.size,
+            currentProgress = 0f,
+            modifier = Modifier.fillMaxWidth().padding(vertical = DimensionsImplementation.spacing.spacingS),
+        )
+        AnimatedContent(
+            targetState = state.step,
+            modifier = Modifier.weight(1f).fillMaxWidth().clipToBounds(),
+            transitionSpec = { registrationSlideTransition(forward = targetState.ordinal > initialState.ordinal) },
+            label = "RegistrationStepTransition",
+        ) { step ->
+            Column(
+                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                if (step == RegistrationStep.TEAM) {
+                    RegistrationStepCard(
+                        stepNumber = 1,
+                        title = stringResource(Res.string.register_team_step_team_title),
+                        description = stringResource(Res.string.register_team_description),
+                        isComplete = teamStepComplete,
+                        isActive = !teamStepComplete,
+                        isEnabled = true,
+                    ) {
+                        ExposedDropdownMenuBox(
+                            expanded = expanded,
+                            onExpandedChange = { shouldExpand -> expanded = shouldExpand },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            val glassContainerColor = appDesignStyle().surfaceColor
+                            OutlinedTextField(
+                                singleLine = true,
+                                value = state.teamSearchQuery,
+                                onValueChange = {
+                                    onEvent(RegisterTeamScreenEvent.UpdateTeamSearchQuery(it))
+                                    expanded = true
+                                },
+                                label = { Text(stringResource(Res.string.register_team_search_label)) },
+                                shape = RoundedCornerShape(12.dp),
+                                colors =
+                                TextFieldDefaults.colors(
+                                    focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                                    focusedContainerColor = glassContainerColor,
+                                    unfocusedContainerColor = glassContainerColor,
+                                    disabledContainerColor = glassContainerColor,
+                                    errorContainerColor = glassContainerColor,
+                                    focusedLabelColor = AppColors.PrimaryDarkColor,
+                                ),
+                                trailingIcon = {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        if (state.teamSearchQuery.isNotEmpty()) {
+                                            IconButton(
+                                                onClick = { onEvent(RegisterTeamScreenEvent.UpdateTeamSearchQuery("")) },
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Close,
+                                                    contentDescription = stringResource(Res.string.common_clear_text),
+                                                )
+                                            }
+                                        }
+                                        if (state.isTeamsLoading) {
+                                            CircularProgressIndicator(
+                                                strokeWidth = 2.dp,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        }
+                                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
+                                    }
+                                },
+                                modifier =
+                                Modifier
+                                    .menuAnchor(
+                                        type = ExposedDropdownMenuAnchorType.PrimaryEditable,
+                                        enabled = true,
+                                    ).onGloballyPositioned { coordinates ->
+                                        dropdownAnchorWidthPx = coordinates.size.width
+                                    }.fillMaxWidth(),
+                            )
+
+                            DropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false },
+                                properties = PopupProperties(focusable = false),
+                                containerColor = glassContainerColor,
+                                shape = RoundedCornerShape(12.dp),
+                                tonalElevation = DimensionsImplementation.spacing.spacing3XS,
+                                shadowElevation = DimensionsImplementation.spacing.spacingXXS,
+                                modifier =
+                                Modifier
+                                    .heightIn(max = 300.dp)
+                                    .then(
+                                        if (dropdownAnchorWidthPx > 0) {
+                                            Modifier.width(with(density) { dropdownAnchorWidthPx.toDp() })
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
+                            ) {
+                                if (state.isTeamsLoading && state.filteredClubs.isEmpty()) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = stringResource(Res.string.login_club_search_loading),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        },
+                                        onClick = {},
+                                        enabled = false,
+                                    )
+                                } else if (state.searchError != null && state.filteredClubs.isEmpty()) {
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = state.searchError,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            )
+                                        },
+                                        onClick = {},
+                                        enabled = false,
+                                    )
+                                } else {
+                                    state.filteredClubs.forEachIndexed { index, club ->
+                                        val isSelected = club.key == state.selectedClubKey
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    text = club.displayName,
+                                                    color = if (isSelected) AppColors.PrimaryDarkColor else MaterialTheme.colorScheme.onSurface,
+                                                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                                                    fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
+                                                )
+                                            },
+                                            trailingIcon = {
+                                                if (isSelected) {
+                                                    Icon(
+                                                        imageVector = Icons.Default.Check,
+                                                        contentDescription = null,
+                                                        tint = AppColors.PrimaryDarkColor,
+                                                    )
+                                                }
+                                            },
+                                            colors =
+                                            MenuDefaults.itemColors(
+                                                textColor = MaterialTheme.colorScheme.onSurface,
+                                                trailingIconColor = MaterialTheme.colorScheme.primary,
+                                            ),
+                                            onClick = {
+                                                onEvent(RegisterTeamScreenEvent.SelectTeam(club.key))
+                                                expanded = false
+                                                focusManager.clearFocus()
+                                            },
+                                        )
+                                        if (index < state.filteredClubs.lastIndex) {
+                                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (state.canContactAboutMissingTeam) {
+                            Text(
+                                text = stringResource(Res.string.register_team_missing_hint),
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+
+                        if (state.selectedClubAlreadyRegistered) {
+                            Text(
+                                text = stringResource(Res.string.register_team_already_registered),
+                                color = AppColors.ErrorColor,
+                                modifier = Modifier.fillMaxWidth(),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                    }
+                }
+
+                if (step == RegistrationStep.HOSTS) {
+                    RegistrationStepCard(
+                        stepNumber = 2,
+                        title = stringResource(Res.string.register_team_hosts_title),
+                        description = stringResource(Res.string.register_team_hosts_description),
+                        isComplete = hostStepComplete,
+                        isActive = teamStepComplete && !hostStepComplete,
+                        isEnabled = true,
+                    ) {
+                        if (state.isPlayersLoading) {
+                            CircularProgressIndicator()
+                            Text(
+                                text = stringResource(Res.string.register_team_players_loading),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        } else {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                            ) {
+                                state.players.forEach { playerName ->
+                                    ParticipantItemCard(
+                                        playerName = playerName,
+                                        isSelected = playerName in state.selectedHostPlayers,
+                                        onToggle = { onEvent(RegisterTeamScreenEvent.ToggleHostPlayer(playerName)) },
                                     )
                                 }
                             }
-                            if (state.isTeamsLoading) {
-                                CircularProgressIndicator(
-                                    strokeWidth = 2.dp,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
-                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-                        }
-                    },
-                    modifier =
-                    Modifier
-                        .menuAnchor(
-                            type = ExposedDropdownMenuAnchorType.PrimaryEditable,
-                            enabled = true,
-                        ).onGloballyPositioned { coordinates ->
-                            dropdownAnchorWidthPx = coordinates.size.width
-                        }.fillMaxWidth(),
-                )
-
-                DropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false },
-                    properties = PopupProperties(focusable = false),
-                    containerColor = glassContainerColor,
-                    shape = RoundedCornerShape(12.dp),
-                    tonalElevation = DimensionsImplementation.spacing.spacing3XS,
-                    shadowElevation = DimensionsImplementation.spacing.spacingXXS,
-                    modifier =
-                    Modifier
-                        .heightIn(max = 300.dp)
-                        .then(
-                            if (dropdownAnchorWidthPx > 0) {
-                                Modifier.width(with(density) { dropdownAnchorWidthPx.toDp() })
-                            } else {
-                                Modifier
-                            },
-                        ),
-                ) {
-                    if (state.isTeamsLoading && state.filteredClubs.isEmpty()) {
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = stringResource(Res.string.login_club_search_loading),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                            onClick = {},
-                            enabled = false,
-                        )
-                    } else if (state.searchError != null && state.filteredClubs.isEmpty()) {
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    text = state.searchError,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            },
-                            onClick = {},
-                            enabled = false,
-                        )
-                    } else {
-                        state.filteredClubs.forEachIndexed { index, club ->
-                            val isSelected = club.key == state.selectedClubKey
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = club.displayName,
-                                        color = if (isSelected) AppColors.PrimaryDarkColor else MaterialTheme.colorScheme.onSurface,
-                                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                        fontStyle = if (isSelected) FontStyle.Italic else FontStyle.Normal,
-                                    )
-                                },
-                                trailingIcon = {
-                                    if (isSelected) {
-                                        Icon(
-                                            imageVector = Icons.Default.Check,
-                                            contentDescription = null,
-                                            tint = AppColors.PrimaryDarkColor,
-                                        )
-                                    }
-                                },
-                                colors =
-                                MenuDefaults.itemColors(
-                                    textColor = MaterialTheme.colorScheme.onSurface,
-                                    trailingIconColor = MaterialTheme.colorScheme.primary,
-                                ),
-                                onClick = {
-                                    onEvent(RegisterTeamScreenEvent.SelectTeam(club.key))
-                                    expanded = false
-                                    focusManager.clearFocus()
-                                },
-                            )
-                            if (index < state.filteredClubs.lastIndex) {
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-                            }
                         }
                     }
                 }
-            }
 
-            if (state.canContactAboutMissingTeam) {
-                val missingTeamMailSubject = stringResource(Res.string.register_team_missing_email_subject)
-                val missingTeamMailBody =
-                    stringResource(
-                        Res.string.register_team_missing_email_body,
-                        state.teamSearchQuery.trim(),
-                    )
-
-                Text(
-                    text = stringResource(Res.string.register_team_missing_hint),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                SecondaryButton(
-                    text = stringResource(Res.string.register_team_contact_missing),
-                    onClick = {
-                        onOpenUri(
-                            buildMissingTeamMailUri(
-                                subject = missingTeamMailSubject,
-                                body = missingTeamMailBody,
+                if (step == RegistrationStep.EMAIL) {
+                    RegistrationStepCard(
+                        stepNumber = 3,
+                        title = stringResource(Res.string.register_team_step_email_title),
+                        description = stringResource(Res.string.register_team_email_description),
+                        isComplete = emailStepComplete,
+                        isActive = hostStepComplete,
+                        isEnabled = true,
+                    ) {
+                        OutlinedTextField(
+                            value = state.email,
+                            onValueChange = { onEvent(RegisterTeamScreenEvent.UpdateEmail(it)) },
+                            label = { Text(stringResource(Res.string.register_team_email_label)) },
+                            keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Email),
+                            singleLine = true,
+                            shape = RoundedCornerShape(12.dp),
+                            colors =
+                            TextFieldDefaults.colors(
+                                focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedLabelColor = AppColors.PrimaryDarkColor,
                             ),
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
-            if (state.selectedClubAlreadyRegistered) {
-                Text(
-                    text = stringResource(Res.string.register_team_already_registered),
-                    color = AppColors.ErrorColor,
-                    modifier = Modifier.fillMaxWidth(),
-                    textAlign = TextAlign.Center,
-                )
-                PrimaryButton(
-                    text = stringResource(Res.string.register_team_to_login),
-                    onClick = onLoginClick,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-        }
-
-        RegistrationStepCard(
-            stepNumber = 2,
-            title = stringResource(Res.string.register_team_hosts_title),
-            description = stringResource(Res.string.register_team_hosts_description),
-            isComplete = hostStepComplete,
-            isActive = teamStepComplete && !hostStepComplete,
-            isEnabled = hostStepEnabled,
-        ) {
-            if (state.isPlayersLoading) {
-                CircularProgressIndicator()
-                Text(
-                    text = stringResource(Res.string.register_team_players_loading),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
-                ) {
-                    state.players.forEach { playerName ->
-                        ParticipantItemCard(
-                            playerName = playerName,
-                            isSelected = playerName in state.selectedHostPlayers,
-                            onToggle = { onEvent(RegisterTeamScreenEvent.ToggleHostPlayer(playerName)) },
+                            modifier = Modifier.fillMaxWidth(),
                         )
                     }
                 }
+
+                if (step != RegistrationStep.TEAM && state.registrationError != null) {
+                    Text(
+                        text = state.registrationError,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+                if (state.isRegistering) {
+                    CircularProgressIndicator()
+                }
             }
         }
-
-        RegistrationStepCard(
-            stepNumber = 3,
-            title = stringResource(Res.string.register_team_step_email_title),
-            description = stringResource(Res.string.register_team_email_description),
-            isComplete = emailStepComplete,
-            isActive = hostStepComplete,
-            isEnabled = hostStepComplete,
-        ) {
-            OutlinedTextField(
-                value = state.email,
-                onValueChange = { onEvent(RegisterTeamScreenEvent.UpdateEmail(it)) },
-                label = { Text(stringResource(Res.string.register_team_email_label)) },
-                keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Email),
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                colors =
-                TextFieldDefaults.colors(
-                    focusedIndicatorColor = AppColors.PrimaryDarkColor,
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                    focusedLabelColor = AppColors.PrimaryDarkColor,
-                ),
+        PrimaryButton(
+            text = stringResource(
+                if (state.step == RegistrationStep.EMAIL) Res.string.register_team_continue else Res.string.register_team_next,
+            ),
+            enabled = state.canContinue,
+            onClick = {
+                focusManager.clearFocus()
+                onEvent(
+                    if (state.step == RegistrationStep.EMAIL) {
+                        RegisterTeamScreenEvent.SubmitRegistration
+                    } else {
+                        RegisterTeamScreenEvent.NextStep
+                    },
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.step == RegistrationStep.TEAM && state.selectedClubAlreadyRegistered) {
+            SecondaryButton(
+                text = stringResource(Res.string.register_team_to_login),
+                onClick = onLoginClick,
                 modifier = Modifier.fillMaxWidth(),
             )
-            PrimaryButton(
-                text = stringResource(Res.string.register_team_continue),
-                enabled = state.canSubmitRegistration,
-                onClick = { onEvent(RegisterTeamScreenEvent.SubmitRegistration) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-
-        if (state.isRegistrationComplete) {
-            Text(
-                text = stringResource(Res.string.register_team_registration_done),
-                color = AppColors.PrimaryDarkColor,
+        } else if (state.step == RegistrationStep.TEAM && state.canContactAboutMissingTeam) {
+            val subject = stringResource(Res.string.register_team_missing_email_subject)
+            val body = stringResource(Res.string.register_team_missing_email_body, state.teamSearchQuery.trim())
+            SecondaryButton(
+                text = stringResource(Res.string.register_team_contact_missing),
+                onClick = { onOpenUri(buildMissingTeamMailUri(subject, body)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        VerticalSpacerS()
     }
 }
 
@@ -501,6 +598,8 @@ private fun RegisterTeamScreenPreview() {
             onEvent = {},
             onLoginClick = {},
             onOpenUri = {},
+            onOpenEmailApp = {},
+            onSuccessLogin = {},
         )
     }
 }
@@ -514,6 +613,23 @@ private fun RegisterTeamSearchPreview() {
             {},
             {},
             {},
+            {},
+            {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun RegisterTeamSuccessPreview() {
+    AppPreview {
+        RegisterTeamScreenContent(
+            state = RegisterTeamScreenViewState.empty().copy(isRegistrationComplete = true),
+            onEvent = {},
+            onLoginClick = {},
+            onOpenUri = {},
+            onOpenEmailApp = {},
+            onSuccessLogin = {},
         )
     }
 }

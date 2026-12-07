@@ -37,6 +37,66 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class RegistrationAnalyticsTest {
     @Test
+    fun stepValidationRejectsRegisteredTeamsLoadingPlayersAndInvalidHosts() {
+        val club = ClubDefinition("step_test", "901", "common-gen5", "Example FC")
+        val state = RegisterTeamScreenViewState.empty().copy(
+            clubs = listOf(club),
+            selectedClubKey = club.key,
+            players = listOf("Alex"),
+            selectedHostPlayers = setOf("Alex"),
+            email = "alex@example.com",
+        )
+        assertTrue(state.canContinue)
+        assertFalse(state.copy(registeredClubKeys = setOf(club.key)).canContinue)
+        assertFalse(state.copy(isTeamsLoading = true).canContinue)
+        assertFalse(state.copy(step = RegistrationStep.HOSTS, isPlayersLoading = true).canContinue)
+        assertFalse(state.copy(step = RegistrationStep.HOSTS, selectedHostPlayers = emptySet()).canContinue)
+        assertFalse(state.copy(step = RegistrationStep.HOSTS, selectedHostPlayers = setOf("Other")).canContinue)
+        assertTrue(state.copy(step = RegistrationStep.EMAIL).canContinue)
+        assertFalse(state.copy(step = RegistrationStep.EMAIL, isRegistering = true).canContinue)
+        assertFalse(state.copy(step = RegistrationStep.EMAIL, isRegistrationComplete = true).canContinue)
+    }
+
+    @Test
+    fun registrationStepsRequireValidSelectionsAndCanGoBack() {
+        val client = HttpClient(MockEngine { respond("") })
+        try {
+            val club = ClubDefinition("step_test", "901", "common-gen5", "Example FC")
+            val stats = ClubStatsRepositoryAdapter(EaClubStatsRepository(client))
+            val viewModel = RegisterTeamScreenViewModel(
+                SearchClubsUseCase(stats),
+                LoadClubPlayerNamesUseCase(stats),
+                RegisterTeamUseCase(TeamRegistrationRepository(client), TeamRegistrationSuccessHandlerAdapter()),
+                PlayerRosterCache(MapSettings()),
+                RegisterTeamScreenViewState.empty().copy(
+                    clubs = listOf(club),
+                    selectedClubKey = club.key,
+                    players = listOf("Alex"),
+                ),
+            )
+
+            viewModel.onEvent(RegisterTeamScreenEvent.NextStep)
+            assertEquals(RegistrationStep.HOSTS, viewModel.state.step)
+            viewModel.onEvent(RegisterTeamScreenEvent.NextStep)
+            assertEquals(RegistrationStep.HOSTS, viewModel.state.step)
+            viewModel.onEvent(RegisterTeamScreenEvent.ToggleHostPlayer("Alex"))
+            viewModel.onEvent(RegisterTeamScreenEvent.NextStep)
+            assertEquals(RegistrationStep.EMAIL, viewModel.state.step)
+            assertFalse(viewModel.state.canSubmitRegistration)
+            viewModel.onEvent(RegisterTeamScreenEvent.UpdateEmail("alex@example.com"))
+            assertTrue(viewModel.state.canSubmitRegistration)
+            viewModel.onEvent(RegisterTeamScreenEvent.PreviousStep)
+            assertEquals(RegistrationStep.HOSTS, viewModel.state.step)
+            assertEquals(setOf("Alex"), viewModel.state.selectedHostPlayers)
+            viewModel.onEvent(RegisterTeamScreenEvent.Reset)
+            viewModel.onEvent(RegisterTeamScreenEvent.NextStep)
+            assertEquals(RegistrationStep.TEAM, viewModel.state.step)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun registrationSuccessRequiresConfirmedServerResponseNotRestoredCompletion() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
         val recorder = AnalyticsRecorder()
@@ -85,6 +145,9 @@ class RegistrationAnalyticsTest {
             viewModel.onEvent(RegisterTeamScreenEvent.SubmitRegistration)
             advanceUntilIdle()
             assertTrue(viewModel.state.isRegistrationComplete, viewModel.state.registrationError)
+            viewModel.onEvent(RegisterTeamScreenEvent.NextStep)
+            viewModel.onEvent(RegisterTeamScreenEvent.PreviousStep)
+            assertTrue(viewModel.state.isRegistrationComplete)
             assertEquals(club, ActiveClub.current)
             assertEquals(listOf("Alex"), PlayerDirectory.hostContactsForClub(club.key))
             assertEquals(

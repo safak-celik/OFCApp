@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.LinearProgressIndicator
@@ -83,7 +82,7 @@ internal fun StoryModeScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             StoryProgressIndicator(
-                pagerState = pagerState,
+                currentPage = pagerState.settledPage,
                 pageCount = pageCount,
                 currentProgress = pageProgress.value,
                 modifier =
@@ -162,8 +161,8 @@ internal fun StoryModeScreen(
 }
 
 @Composable
-private fun StoryProgressIndicator(
-    pagerState: PagerState,
+internal fun StoryProgressIndicator(
+    currentPage: Int,
     pageCount: Int,
     currentProgress: Float,
     modifier: Modifier = Modifier,
@@ -171,7 +170,7 @@ private fun StoryProgressIndicator(
     val progressDescription =
         stringResource(
             Res.string.onboarding_page_progress,
-            pagerState.settledPage + 1,
+            currentPage + 1,
             pageCount,
         )
     Row(
@@ -182,8 +181,8 @@ private fun StoryProgressIndicator(
         repeat(pageCount) { index ->
             val progress =
                 when {
-                    index < pagerState.settledPage -> 1f
-                    index > pagerState.settledPage -> 0f
+                    index < currentPage -> 1f
+                    index > currentPage -> 0f
                     else -> currentProgress
                 }
             LinearProgressIndicator(

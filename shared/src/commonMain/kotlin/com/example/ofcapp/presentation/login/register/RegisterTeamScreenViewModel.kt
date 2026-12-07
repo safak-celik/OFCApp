@@ -32,6 +32,37 @@ class RegisterTeamScreenViewModel(
             is RegisterTeamScreenEvent.SelectTeam -> selectTeam(event.clubKey)
             is RegisterTeamScreenEvent.ToggleHostPlayer -> toggleHostPlayer(event.playerName)
             is RegisterTeamScreenEvent.UpdateEmail -> updateState { copy(email = event.value, registrationError = null) }
+            RegisterTeamScreenEvent.NextStep -> {
+                if (state.canContinue && !state.isRegistrationComplete) {
+                    updateState {
+                        copy(
+                            step = when (step) {
+                                RegistrationStep.TEAM -> RegistrationStep.HOSTS
+                                RegistrationStep.HOSTS -> RegistrationStep.EMAIL
+                                RegistrationStep.EMAIL -> RegistrationStep.EMAIL
+                            },
+                        )
+                    }
+                }
+            }
+            RegisterTeamScreenEvent.PreviousStep -> {
+                if (!state.isRegistering && !state.isRegistrationComplete) {
+                    updateState {
+                        copy(
+                            step = when (step) {
+                                RegistrationStep.TEAM -> RegistrationStep.TEAM
+                                RegistrationStep.HOSTS -> RegistrationStep.TEAM
+                                RegistrationStep.EMAIL -> RegistrationStep.HOSTS
+                            },
+                        )
+                    }
+                }
+            }
+            RegisterTeamScreenEvent.Reset -> {
+                teamSearchJob?.cancel()
+                updateState { RegisterTeamScreenViewState.empty() }
+            }
+            is RegisterTeamScreenEvent.EmailAppError -> updateState { copy(emailAppError = event.value) }
             RegisterTeamScreenEvent.SubmitRegistration -> submitRegistration()
         }
     }

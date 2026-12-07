@@ -78,6 +78,7 @@ import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.login.register.RegisterTeamScreen
 import com.example.ofcapp.presentation.login.register.RegisterTeamScreenEvent
 import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
+import com.example.ofcapp.presentation.login.register.RegistrationStep
 import com.example.ofcapp.presentation.login.welcome.WelcomeScreen
 import com.example.ofcapp.presentation.onboarding.AppTourEvent
 import com.example.ofcapp.presentation.onboarding.AppTourScreen
@@ -228,7 +229,20 @@ private fun AppMainContent(
         !loginState.isLoggedIn -> {
             AuthEntryScaffold(
                 currentScreen = authEntryScreen,
-                onBackToWelcome = { authEntryScreen = AuthEntryScreen.WELCOME },
+                hideTopBar = authEntryScreen == AuthEntryScreen.REGISTER_TEAM &&
+                    registerTeamViewModel.state.isRegistrationComplete,
+                onBackToWelcome = {
+                    if (authEntryScreen == AuthEntryScreen.REGISTER_TEAM &&
+                        registerTeamViewModel.state.step != RegistrationStep.TEAM
+                    ) {
+                        registerTeamViewModel.onEvent(RegisterTeamScreenEvent.PreviousStep)
+                    } else {
+                        if (authEntryScreen == AuthEntryScreen.REGISTER_TEAM) {
+                            registerTeamViewModel.onEvent(RegisterTeamScreenEvent.Reset)
+                        }
+                        authEntryScreen = AuthEntryScreen.WELCOME
+                    }
+                },
             ) { screen ->
                 AppScreenContainer {
                     when (screen) {
@@ -248,10 +262,12 @@ private fun AppMainContent(
                                     loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
                                     loginViewModel.onEvent(LoginEvent.SelectClub(clubKey))
                                     authEntryScreen = AuthEntryScreen.LOGIN
+                                    registerTeamViewModel.onEvent(RegisterTeamScreenEvent.Reset)
                                 },
                                 onLoginClick = {
                                     loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
                                     authEntryScreen = AuthEntryScreen.LOGIN
+                                    registerTeamViewModel.onEvent(RegisterTeamScreenEvent.Reset)
                                 },
                             )
                         }
@@ -317,6 +333,7 @@ private data class CalendarHomeState(
 private fun AuthEntryScaffold(
     currentScreen: AuthEntryScreen,
     onBackToWelcome: () -> Unit,
+    hideTopBar: Boolean = false,
     content: @Composable (AuthEntryScreen) -> Unit,
 ) {
     val title =
@@ -329,7 +346,7 @@ private fun AuthEntryScaffold(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            if (currentScreen != AuthEntryScreen.WELCOME) {
+            if (currentScreen != AuthEntryScreen.WELCOME && !hideTopBar) {
                 CenterAlignedTopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                     title = { Text(text = title) },

@@ -11,5 +11,13 @@ sealed interface RegisterTeamScreenEvent : BaseEvent {
 
     data class UpdateEmail(val value: String) : RegisterTeamScreenEvent
 
+    data object NextStep : RegisterTeamScreenEvent
+
+    data object PreviousStep : RegisterTeamScreenEvent
+
+    data object Reset : RegisterTeamScreenEvent
+
+    data class EmailAppError(val value: Boolean) : RegisterTeamScreenEvent
+
     data object SubmitRegistration : RegisterTeamScreenEvent
 }
