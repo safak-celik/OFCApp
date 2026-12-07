@@ -168,6 +168,7 @@ private fun RegisterTeamScreenContent(
             ) {
                 val glassContainerColor = appDesignStyle().surfaceColor
                 OutlinedTextField(
+                    singleLine = true,
                     value = state.teamSearchQuery,
                     onValueChange = {
                         onEvent(RegisterTeamScreenEvent.UpdateTeamSearchQuery(it))

@@ -180,9 +180,8 @@ private fun LoginScreenContent(
         Modifier
             .fillMaxSize()
             .imePadding()
-            .verticalScroll(rememberScrollState())
-            .padding(DimensionsImplementation.spacing.spacingS)
-            .padding(top = DimensionsImplementation.spacing.spacingS),
+            .padding(top = DimensionsImplementation.spacing.spacingS)
+            .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
@@ -195,6 +194,7 @@ private fun LoginScreenContent(
         ) {
             val glassContainerColor = appDesignStyle().surfaceColor
             OutlinedTextField(
+                singleLine = true,
                 value = state.clubSearchQuery,
                 onValueChange = {
                     onEvent(LoginEvent.UpdateClubSearchQuery(it))
@@ -327,7 +327,7 @@ private fun LoginScreenContent(
         ) {
             val glassContainerColor = appDesignStyle().surfaceColor
             OutlinedTextField(
-                maxLines = 1,
+                singleLine = true,
                 value = state.playerSearchQuery,
                 onValueChange = {
                     onEvent(LoginEvent.UpdatePlayerSearchQuery(it))
