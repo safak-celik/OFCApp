@@ -17,6 +17,7 @@ import com.example.ofcapp.feature.clubstats.domain.repository.ClubPublicLineupRe
 import com.example.ofcapp.presentation.lineup.LineupFormation
 import com.example.ofcapp.presentation.lineup.LineupPlayer
 import com.example.ofcapp.presentation.lineup.LineupPositionId
+import com.example.ofcapp.presentation.lineup.fieldPositions
 import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.DocumentSnapshot
@@ -58,6 +59,15 @@ class FirestoreLineupRepository :
     )
     private val demoVisibility = MutableStateFlow(true)
     private val demoPresets = MutableStateFlow<List<LineupPreset>>(emptyList())
+    private val demoOpponentLineups = DemoTeam.opponents.associate { fixture ->
+        val formation = LineupFormation.F_4_2_3_1_WIDE
+        fixture.club.key to SavedLineup(
+            formation = formation,
+            assignments = formation.fieldPositions.zip(fixture.players).associate { (position, name) ->
+                position.positionId to LineupPlayer(name.trim().lowercase(), name, position.positionId.label)
+            },
+        )
+    }
     private val lineupDoc
         get() = lineupDoc(ActiveClub.current.firestoreId)
 
@@ -89,7 +99,9 @@ class FirestoreLineupRepository :
                 sessionClub == null -> emptyFlow()
                 DemoTeam.isClub(sessionClub) && DemoTeam.isClub(club.key) ->
                     combine(demoVisibility, demoLineup) { visible, lineup -> Result.success(if (visible) lineup else null) }
-                DemoTeam.isClub(sessionClub) || DemoTeam.isClub(club.key) ->
+                DemoTeam.isClub(sessionClub) && DemoTeam.isDemoClub(club.key) ->
+                    flowOf(Result.success(DemoTeam.findFixture(club.key)?.let { demoOpponentLineups[it.club.key] }))
+                DemoTeam.isClub(sessionClub) || DemoTeam.isDemoClub(club.key) ->
                     flowOf(Result.failure(IllegalStateException("Diese Mannschaft ist offline nicht verfügbar.")))
                 else -> visibilityDoc(club.firestoreId).snapshots.flatMapLatest { visibility ->
                     if (!visibility.exists || !visibility.get<Boolean>("isPublic")) {

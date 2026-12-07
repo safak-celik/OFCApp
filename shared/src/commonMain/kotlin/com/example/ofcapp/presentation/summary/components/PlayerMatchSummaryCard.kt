@@ -49,6 +49,7 @@ fun PlayerMatchSummaryCard(
     individualRatings: List<IndividualRatingUi>,
     onInfoClick: () -> Unit,
     isClickable: Boolean = true,
+    modifier: Modifier = Modifier,
 ) {
     val matchColor =
         when {
@@ -58,7 +59,7 @@ fun PlayerMatchSummaryCard(
         }
 
     AppCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),

@@ -167,8 +167,7 @@ private fun LineupFieldShare(
     LaunchedEffect(state.shareRequestId) {
         if (state.shareRequestId == handledShareRequestId) return@LaunchedEffect
         handledShareRequestId = state.shareRequestId
-        val layer = graphicsLayer
-        if (layer == null) {
+        if (graphicsLayer == null) {
             onShareFinished()
             return@LaunchedEffect
         }
@@ -178,7 +177,7 @@ private fun LineupFieldShare(
         try {
             request.await()
             withFrameNanos { }
-            shareImage(layer.toImageBitmap())
+            shareImage(graphicsLayer.toImageBitmap())
             shareError = null
         } catch (cancelled: CancellationException) {
             throw cancelled

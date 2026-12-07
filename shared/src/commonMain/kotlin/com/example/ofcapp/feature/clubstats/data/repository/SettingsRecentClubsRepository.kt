@@ -11,7 +11,10 @@ import kotlin.uuid.Uuid
 
 class SettingsRecentClubsRepository(private val settings: Settings = Settings()) : RecentClubsRepository {
     private val json = Json { ignoreUnknownKeys = true }
-    private val demoClubs = mutableMapOf<String, List<ClubDefinition>>()
+    private val demoClubs = mutableMapOf(
+        FAVORITES_KEY to listOf(DemoTeam.opponents[0].club, DemoTeam.opponents[1].club),
+        RECENT_KEY to listOf(DemoTeam.opponents[2].club, DemoTeam.club),
+    )
     private var demoMatchSubscriptions = emptyList<FavoriteMatchSubscription>()
 
     private fun readMatchSubscriptions(): List<FavoriteMatchSubscription> {

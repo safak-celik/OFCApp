@@ -10,6 +10,8 @@ import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.model.teamcalendar.CalendarEventType
 import com.example.ofcapp.domain.model.teamcalendar.TeamReactionType
 import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsDataSource
+import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepositoryAdapter
+import com.example.ofcapp.feature.clubstats.data.repository.EaPlayerMatchHistoryRepository
 import com.example.ofcapp.feature.clubstats.data.repository.SettingsRecentClubsRepository
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 import com.example.ofcapp.feature.poll.domain.policy.RatingOutlierPolicy
@@ -198,15 +200,22 @@ class DemoTeamTest {
     fun demoFavoritesDoNotChangeRealClubHistory() {
         val settings = MapSettings()
         val clubs = SettingsRecentClubsRepository(settings)
+        val demoFavorites = DemoTeam.opponents.take(2).map { it.club }
+        val demoHistory = listOf(DemoTeam.opponents[2].club, DemoTeam.club)
+
+        assertEquals(demoHistory, clubs.load().getOrThrow())
+        assertEquals(demoFavorites, clubs.loadFavorites().getOrThrow())
         clubs.record(DemoTeam.club).getOrThrow()
         clubs.toggleFavorite(DemoTeam.club).getOrThrow()
-        assertTrue(clubs.load().getOrThrow().isEmpty())
-        assertEquals(listOf(DemoTeam.club), clubs.loadFavorites().getOrThrow())
+        assertEquals(listOf(DemoTeam.opponents[2].club), clubs.load().getOrThrow())
+        assertEquals(listOf(DemoTeam.club) + demoFavorites, clubs.loadFavorites().getOrThrow())
         LoginSessionStore.clear()
         assertTrue(clubs.load().getOrThrow().isEmpty())
         assertTrue(clubs.loadFavorites().getOrThrow().isEmpty())
         LoginSessionStore.currentSession = LoginSession(DemoTeam.HOST, true, DemoTeam.club.key)
-        assertTrue(SettingsRecentClubsRepository(settings).load().getOrThrow().isEmpty())
+        val reloadedDemo = SettingsRecentClubsRepository(settings)
+        assertEquals(demoHistory, reloadedDemo.load().getOrThrow())
+        assertEquals(demoFavorites, reloadedDemo.loadFavorites().getOrThrow())
     }
 
     @Test
@@ -242,9 +251,36 @@ class DemoTeamTest {
         assertEquals(DemoTeam.players, result.players)
         assertEquals(DemoTeam.players.size, result.playerStats.size)
         assertTrue(result.recentResults.isNotEmpty())
+        assertTrue(
+            result.recentResults.all { match ->
+                match.details?.ourPlayers?.map { it.name } == DemoTeam.players
+            },
+        )
         assertEquals(DemoTeam.players, stats.loadPlayerNames(DemoTeam.club).getOrThrow())
         assertEquals(DemoTeam.players[0], stats.loadPlayerStats(DemoTeam.players[0]).getOrThrow().playerName)
         assertEquals(listOf(DemoTeam.club), stats.searchClubs("Pro").getOrThrow())
+        assertEquals(DemoTeam.clubs, stats.searchClubs("").getOrThrow())
+        assertEquals(3, DemoTeam.opponents.size)
+        assertTrue(DemoTeam.clubs.all { it.eaClubId.matches(Regex("[0-9]{1,20}")) })
+
+        val opponent = DemoTeam.opponents.first()
+        val opponentStats = stats.loadStats(opponent.club).getOrThrow()
+        assertEquals(opponent.players, opponentStats.players)
+        assertTrue(opponentStats.leaderboardRank != null)
+        assertEquals(opponentStats.leaderboardRank, stats.loadClubSummary(opponent.club).getOrThrow().leaderboardRank)
+        assertTrue(
+            stats.loadRecentResults(opponent.club, ProClubMatchType.LEAGUE, 5).getOrThrow().all { match ->
+                match.details?.let { details ->
+                    details.ourPlayers.map { it.name } == opponent.players && details.opponentPlayers.isNotEmpty()
+                } == true
+            },
+        )
+
+        val playerHistory = EaPlayerMatchHistoryRepository(ClubStatsRepositoryAdapter(stats))
+            .loadRecentMatches(DemoTeam.club, DemoTeam.players.first())
+        assertTrue(playerHistory.errors.isEmpty())
+        assertTrue(playerHistory.matches.isNotEmpty())
+        assertTrue(playerHistory.matches.all { it.eaRating != null && it.tackleSuccessRate != null })
         assertTrue(stats.loadStats(ClubDefinition("other", "123", "common-gen5", "Other")).isFailure)
     }
 }

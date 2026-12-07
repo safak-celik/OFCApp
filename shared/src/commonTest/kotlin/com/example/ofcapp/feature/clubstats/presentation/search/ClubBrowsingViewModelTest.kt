@@ -78,7 +78,37 @@ class ClubBrowsingViewModelTest {
             advanceUntilIdle()
             assertFalse(viewModel.state.matchNotificationsAvailable)
             assertNull(viewModel.state.notificationPromptClub)
-            assertEquals(listOf(club.eaClubId), viewModel.state.favoriteClubs.map { it.eaClubId })
+            assertEquals(
+                listOf(club) + DemoTeam.opponents.take(2).map { it.club },
+                viewModel.state.favoriteClubs,
+            )
+            viewModel.cancelRequests()
+        } finally {
+            LoginSessionStore.currentSession = previousSession
+            DemoTeam.enabled = wasDemoEnabled
+        }
+    }
+
+    @Test
+    fun demoHistoryLoadsSeededFavoritesAndRecentClubsWithoutEnablingNotifications() = runTest {
+        val previousSession = LoginSessionStore.currentSession
+        val wasDemoEnabled = DemoTeam.enabled
+        try {
+            DemoTeam.enabled = true
+            LoginSessionStore.currentSession = LoginSession(DemoTeam.HOST, true, DemoTeam.club.key)
+            val viewModel = ClubSearchViewModel(
+                FakeRepository(),
+                SettingsRecentClubsRepository(MapSettings()),
+                FakeSubscriptions(),
+            )
+
+            viewModel.onEvent(ClubSearchEvent.LoadHistory)
+            advanceUntilIdle()
+
+            assertEquals(DemoTeam.opponents.take(2).map { it.club }, viewModel.state.favoriteClubs)
+            assertEquals(listOf(DemoTeam.opponents[2].club, DemoTeam.club), viewModel.state.recentClubs)
+            assertFalse(viewModel.state.matchNotificationsAvailable)
+            assertTrue(viewModel.state.matchNotificationKeys.isEmpty())
             viewModel.cancelRequests()
         } finally {
             LoginSessionStore.currentSession = previousSession
