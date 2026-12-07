@@ -33,6 +33,7 @@ import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -126,6 +127,7 @@ import ofcapp.composeapp.generated.resources.lineup_public_info_title
 import ofcapp.composeapp.generated.resources.lineup_public_notice
 import ofcapp.composeapp.generated.resources.lineup_public_toggle
 import ofcapp.composeapp.generated.resources.lineup_save_formation
+import ofcapp.composeapp.generated.resources.lineup_share
 import ofcapp.composeapp.generated.resources.player_detail_assists
 import ofcapp.composeapp.generated.resources.player_detail_goals
 import ofcapp.composeapp.generated.resources.player_detail_pass_success_rate
@@ -184,6 +186,7 @@ fun ProClubStatsScreen(
         onLineupEvent = {
             when (it) {
                 LineupEvent.StartEditing -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_EDIT_STARTED)
+                LineupEvent.ShareLineup -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_SHARE_INVOKED)
                 LineupEvent.SaveFormation -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_SAVE_CLICKED)
                 else -> Unit
             }
@@ -433,6 +436,15 @@ private fun ClubLineupHeader(
                             ),
                         )
                     }
+                }
+                IconButton(
+                    enabled = !state.isSaving && !state.isSharingLineup,
+                    onClick = { onEvent(LineupEvent.ShareLineup) },
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Share,
+                        contentDescription = stringResource(Res.string.lineup_share),
+                    )
                 }
             }
         }

@@ -33,6 +33,10 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
     }
 
     override fun onEvent(event: LineupEvent) {
+        if (event == LineupEvent.ShareLineupFinished) {
+            updateState { copy(isSharingLineup = false) }
+            return
+        }
         if (state.isSaving) return
         when (event) {
             is LineupEvent.ChangeStrikerFilter -> {
@@ -60,6 +64,11 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
                 }
             }
             LineupEvent.StartEditing -> startEditing()
+            LineupEvent.ShareLineup -> {
+                if (state.isHost && !state.isSharingLineup) {
+                    updateState { copy(shareRequestId = shareRequestId + 1, isSharingLineup = true) }
+                }
+            }
             LineupEvent.CancelEditing -> requestAction(LineupPendingAction.CancelEditing)
             LineupEvent.SaveFormation -> saveFormation()
             is LineupEvent.SetVisibility -> setVisibility(event.isPublic)

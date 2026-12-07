@@ -32,6 +32,8 @@ data class LineupViewState(
     val nameDialog: LineupNameDialog? = null,
     val presetName: String = "",
     val editorPanel: LineupEditorPanel? = null,
+    val shareRequestId: Int = 0,
+    val isSharingLineup: Boolean = false,
 ) : BaseViewState {
     private val normalizedCurrentPlayerKey = currentPlayerName.normalizedLineupPlayerKey()
 

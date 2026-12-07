@@ -9,6 +9,8 @@ sealed interface LineupEvent : BaseEvent {
     data class PlayerSelected(val player: LineupPlayer) : LineupEvent
     data class RemovePlayerFromPosition(val positionId: LineupPositionId) : LineupEvent
     data object StartEditing : LineupEvent
+    data object ShareLineup : LineupEvent
+    data object ShareLineupFinished : LineupEvent
     data object CancelEditing : LineupEvent
     data object SaveFormation : LineupEvent
     data class SetVisibility(val isPublic: Boolean) : LineupEvent
