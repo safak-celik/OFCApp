@@ -40,9 +40,9 @@ kotlinx-serialization = "1.13.0"
 ktor = "3.6.2"
 
 # Firebase
-firebase-bom = "35.2.0"
-firebase-gitlive = "2.8.0"
-firebase-gitlive-analytics = "2.8.0"
+firebase-bom = "35.3.0"
+firebase-gitlive = "3.0.0"
+firebase-gitlive-analytics = "3.0.0"
 firebaseMessaging = "24.1.2"
 firebaseMessagingKtx = "25.0.1"
 
