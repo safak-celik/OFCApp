@@ -157,7 +157,7 @@ private fun registrationSlideTransition(forward: Boolean): ContentTransform {
     val direction = if (forward) 1 else -1
     val animation = tween<IntOffset>(durationMillis = 280, easing = FastOutSlowInEasing)
     return slideInHorizontally(animation) { direction * it } togetherWith
-            slideOutHorizontally(animation) { -direction * it }
+        slideOutHorizontally(animation) { -direction * it }
 }
 
 @Composable
@@ -256,14 +256,14 @@ private fun RegisterTeamScreenContent(
                                 label = { Text(stringResource(Res.string.register_team_search_label)) },
                                 shape = RoundedCornerShape(12.dp),
                                 colors =
-                                    TextFieldDefaults.colors(
-                                        focusedIndicatorColor = AppColors.PrimaryDarkColor,
-                                        focusedContainerColor = glassContainerColor,
-                                        unfocusedContainerColor = glassContainerColor,
-                                        disabledContainerColor = glassContainerColor,
-                                        errorContainerColor = glassContainerColor,
-                                        focusedLabelColor = AppColors.PrimaryDarkColor,
-                                    ),
+                                TextFieldDefaults.colors(
+                                    focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                                    focusedContainerColor = glassContainerColor,
+                                    unfocusedContainerColor = glassContainerColor,
+                                    disabledContainerColor = glassContainerColor,
+                                    errorContainerColor = glassContainerColor,
+                                    focusedLabelColor = AppColors.PrimaryDarkColor,
+                                ),
                                 trailingIcon = {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         if (state.teamSearchQuery.isNotEmpty()) {
@@ -286,13 +286,13 @@ private fun RegisterTeamScreenContent(
                                     }
                                 },
                                 modifier =
-                                    Modifier
-                                        .menuAnchor(
-                                            type = ExposedDropdownMenuAnchorType.PrimaryEditable,
-                                            enabled = true,
-                                        ).onGloballyPositioned { coordinates ->
-                                            dropdownAnchorWidthPx = coordinates.size.width
-                                        }.fillMaxWidth(),
+                                Modifier
+                                    .menuAnchor(
+                                        type = ExposedDropdownMenuAnchorType.PrimaryEditable,
+                                        enabled = true,
+                                    ).onGloballyPositioned { coordinates ->
+                                        dropdownAnchorWidthPx = coordinates.size.width
+                                    }.fillMaxWidth(),
                             )
 
                             DropdownMenu(
@@ -304,15 +304,15 @@ private fun RegisterTeamScreenContent(
                                 tonalElevation = DimensionsImplementation.spacing.spacing3XS,
                                 shadowElevation = DimensionsImplementation.spacing.spacingXXS,
                                 modifier =
-                                    Modifier
-                                        .heightIn(max = 300.dp)
-                                        .then(
-                                            if (dropdownAnchorWidthPx > 0) {
-                                                Modifier.width(with(density) { dropdownAnchorWidthPx.toDp() })
-                                            } else {
-                                                Modifier
-                                            },
-                                        ),
+                                Modifier
+                                    .heightIn(max = 300.dp)
+                                    .then(
+                                        if (dropdownAnchorWidthPx > 0) {
+                                            Modifier.width(with(density) { dropdownAnchorWidthPx.toDp() })
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
                             ) {
                                 if (state.isTeamsLoading && state.filteredClubs.isEmpty()) {
                                     DropdownMenuItem(
@@ -358,10 +358,10 @@ private fun RegisterTeamScreenContent(
                                                 }
                                             },
                                             colors =
-                                                MenuDefaults.itemColors(
-                                                    textColor = MaterialTheme.colorScheme.onSurface,
-                                                    trailingIconColor = MaterialTheme.colorScheme.primary,
-                                                ),
+                                            MenuDefaults.itemColors(
+                                                textColor = MaterialTheme.colorScheme.onSurface,
+                                                trailingIconColor = MaterialTheme.colorScheme.primary,
+                                            ),
                                             onClick = {
                                                 onEvent(RegisterTeamScreenEvent.SelectTeam(club.key))
                                                 expanded = false
@@ -440,12 +440,12 @@ private fun RegisterTeamScreenContent(
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                             colors =
-                                TextFieldDefaults.colors(
-                                    focusedIndicatorColor = AppColors.PrimaryDarkColor,
-                                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                    focusedLabelColor = AppColors.PrimaryDarkColor,
-                                ),
+                            TextFieldDefaults.colors(
+                                focusedIndicatorColor = AppColors.PrimaryDarkColor,
+                                focusedContainerColor = MaterialTheme.colorScheme.surface,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                                focusedLabelColor = AppColors.PrimaryDarkColor,
+                            ),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
@@ -624,14 +624,14 @@ private fun RegisterTeamScreenPreview() {
     AppPreview {
         RegisterTeamScreenContent(
             state =
-                RegisterTeamScreenViewState.empty().copy(
-                    clubs = listOf(ClubDefinition("preview", "0", "common-gen5", "Example FC")),
-                    selectedClubKey = "preview",
-                    teamSearchQuery = "Example FC",
-                    players = listOf("Alex", "Sam", "Jordan"),
-                    selectedHostPlayers = setOf("Alex"),
-                    email = "alex@example.com",
-                ),
+            RegisterTeamScreenViewState.empty().copy(
+                clubs = listOf(ClubDefinition("preview", "0", "common-gen5", "Example FC")),
+                selectedClubKey = "preview",
+                teamSearchQuery = "Example FC",
+                players = listOf("Alex", "Sam", "Jordan"),
+                selectedHostPlayers = setOf("Alex"),
+                email = "alex@example.com",
+            ),
             onEvent = {},
             onLoginClick = {},
             onOpenUri = {},
@@ -723,8 +723,8 @@ private fun buildMissingTeamMailUri(
     subject: String,
     body: String,
 ): String = "mailto:$TEAM_REGISTRATION_CONTACT_EMAIL" +
-        "?subject=${subject.encodeMailToQueryValue()}" +
-        "&body=${body.encodeMailToQueryValue()}"
+    "?subject=${subject.encodeMailToQueryValue()}" +
+    "&body=${body.encodeMailToQueryValue()}"
 
 private fun String.encodeMailToQueryValue(): String = buildString {
     this@encodeMailToQueryValue.forEach { char ->
