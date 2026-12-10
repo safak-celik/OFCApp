@@ -124,9 +124,10 @@
 				};
 			};
 			buildConfigurationList = 4013A904BAC9CDC214FC0684 /* Build configuration list for PBXProject "iosApp" */;
-			developmentRegion = en;
+			developmentRegion = de;
 			hasScannedForEncodings = 0;
 			knownRegions = (
+			    de,
 				en,
 				Base,
 			);
