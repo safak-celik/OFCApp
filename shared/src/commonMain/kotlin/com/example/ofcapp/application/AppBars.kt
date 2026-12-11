@@ -501,7 +501,7 @@ private fun RowScope.AppAnimatedBottomBarItem(
                     translationY = selectedOffsetY.value * density
                 }
                 .background(selectedColor.copy(alpha = 0.16f), CircleShape)
-                .indication(interactionSource, ripple()),
+                .indication(interactionSource, indication = null),
         )
         Box(
             modifier = Modifier
