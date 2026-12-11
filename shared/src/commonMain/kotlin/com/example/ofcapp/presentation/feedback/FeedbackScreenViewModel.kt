@@ -31,7 +31,10 @@ class FeedbackScreenViewModel(
                 )
             }
 
-            FeedbackScreenEvent.SubmitFeedback -> submitFeedback()
+            FeedbackScreenEvent.SubmitFeedback -> {
+                AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_SUBMIT_CLICKED)
+                submitFeedback()
+            }
             FeedbackScreenEvent.DismissPrompt -> updateState { copy(shouldShowPrompt = false) }
             FeedbackScreenEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
         }

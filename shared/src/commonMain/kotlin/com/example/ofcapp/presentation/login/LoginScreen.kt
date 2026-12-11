@@ -140,12 +140,7 @@ fun LoginScreen(
         passwordTextFieldState = viewModel.passwordTextFieldState,
         selectedPlayerIsHost = selectedPlayerIsHost,
         hostContacts = hostContacts,
-        onEvent = { event ->
-            if (event == LoginEvent.SubmitLogin) {
-                AnalyticsManager.logEvent(AuthAnalyticsEvent.LOGIN_SUBMIT_CLICKED)
-            }
-            viewModel.onEvent(event)
-        },
+        onEvent = viewModel::onEvent,
         onRegisterTeamClick = onRegisterTeamClick,
     )
 }

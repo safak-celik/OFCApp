@@ -64,14 +64,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ofcapp.analytics.AnalyticsFilter
-import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AnalyticsSource
-import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
-import com.example.ofcapp.analytics.trackClubFilter
-import com.example.ofcapp.analytics.trackClubPlayerDetailOpened
 import com.example.ofcapp.analytics.trackClubSelected
 import com.example.ofcapp.analytics.trackMatchDetails
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
@@ -166,32 +161,8 @@ fun ProClubStatsScreen(
         club = ActiveClub.current,
         state = state,
         lineupState = lineupViewModel.state,
-        onEvent = {
-            when (it) {
-                is ClubStatsEvent.ChangeMatchType -> if (it.matchType != state.selectedMatchType) {
-                    trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.MATCH_TYPE, it.matchType)
-                }
-
-                is ClubStatsEvent.ChangeTopPerformerFilter -> if (it.filter != state.selectedTopPerformerFilter) {
-                    trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.TOP_PERFORMER, it.filter)
-                }
-                is ClubStatsEvent.OpenLineupPlayerStats,
-                is ClubStatsEvent.OpenTopPerformerMatchStats,
-                -> trackClubPlayerDetailOpened(AnalyticsSource.OWN_CLUB)
-
-                else -> Unit
-            }
-            viewModel.onEvent(it)
-        },
-        onLineupEvent = {
-            when (it) {
-                LineupEvent.StartEditing -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_EDIT_STARTED)
-                LineupEvent.ShareLineup -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_SHARE_INVOKED)
-                LineupEvent.SaveFormation -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_SAVE_CLICKED)
-                else -> Unit
-            }
-            lineupViewModel.onEvent(it)
-        },
+        onEvent = viewModel::onEvent,
+        onLineupEvent = lineupViewModel::onEvent,
         onOpponentSelected = { opponent ->
             trackClubSelected(AnalyticsSource.OWN_CLUB)
             onOpponentSelected(opponent)

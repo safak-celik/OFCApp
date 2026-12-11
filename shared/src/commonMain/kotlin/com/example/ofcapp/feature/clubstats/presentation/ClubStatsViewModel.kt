@@ -1,6 +1,10 @@
 package com.example.ofcapp.feature.clubstats.presentation
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsFilter
+import com.example.ofcapp.analytics.AnalyticsSource
+import com.example.ofcapp.analytics.trackClubFilter
+import com.example.ofcapp.analytics.trackClubPlayerDetailOpened
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
@@ -33,15 +37,27 @@ class ClubStatsViewModel(
             ClubStatsEvent.Refresh -> loadStats()
             ClubStatsEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
             is ClubStatsEvent.ChangeMatchType -> {
+                if (event.matchType != state.selectedMatchType) {
+                    trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.MATCH_TYPE, event.matchType)
+                }
                 updateState { copy(selectedMatchType = event.matchType) }
                 loadRecentResults(event.matchType)
             }
             is ClubStatsEvent.ChangeTopPerformerFilter -> {
+                if (event.filter != state.selectedTopPerformerFilter) {
+                    trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.TOP_PERFORMER, event.filter)
+                }
                 updateState { copy(selectedTopPerformerFilter = event.filter) }
             }
-            is ClubStatsEvent.OpenLineupPlayerStats -> openLineupPlayerStats(event.playerName)
+            is ClubStatsEvent.OpenLineupPlayerStats -> {
+                trackClubPlayerDetailOpened(AnalyticsSource.OWN_CLUB)
+                openLineupPlayerStats(event.playerName)
+            }
             ClubStatsEvent.CloseLineupPlayerStats -> updateState { copy(selectedLineupPlayerStats = null) }
-            is ClubStatsEvent.OpenTopPerformerMatchStats -> openTopPerformerMatchStats(event.playerName)
+            is ClubStatsEvent.OpenTopPerformerMatchStats -> {
+                trackClubPlayerDetailOpened(AnalyticsSource.OWN_CLUB)
+                openTopPerformerMatchStats(event.playerName)
+            }
             ClubStatsEvent.CloseTopPerformerMatchStats -> closeTopPerformerMatchStats()
             is ClubStatsEvent.SelectTopPerformerMatchStatMetric -> {
                 updateState {

@@ -1,6 +1,8 @@
 package com.example.ofcapp.presentation.teamcalendar
 
 import androidx.lifecycle.ViewModelStore
+import com.example.ofcapp.analytics.AnalyticsRecorder
+import com.example.ofcapp.analytics.TeamCalendarAnalyticsEvent
 import com.example.ofcapp.domain.model.auth.LoginSession
 import com.example.ofcapp.domain.model.teamcalendar.CalendarEventType
 import com.example.ofcapp.domain.model.teamcalendar.TeamCalendarEvent
@@ -50,6 +52,32 @@ class TeamCalendarScreenViewModelTest {
     fun tearDown() {
         viewModels.clear()
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun userActionsAndExportResultsAreTrackedWithoutEventDetails() = runTest {
+        val recorder = AnalyticsRecorder()
+        try {
+            val viewModel = viewModel()
+            advanceUntilIdle()
+            viewModel.onEvent(TeamCalendarScreenEvent.ToggleLike("private-id"))
+            viewModel.onEvent(TeamCalendarScreenEvent.ToggleDislike("private-id"))
+            viewModel.onEvent(TeamCalendarScreenEvent.RequestCalendarExport("private-id", "private-title"))
+            viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportCompleted)
+            viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportFailed(CalendarExportFailure.UNAVAILABLE))
+            assertEquals(
+                listOf<Pair<String, Map<String, Any>?>>(
+                    TeamCalendarAnalyticsEvent.REACTION_TOGGLED.value to mapOf("reaction" to "like"),
+                    TeamCalendarAnalyticsEvent.REACTION_TOGGLED.value to mapOf("reaction" to "dislike"),
+                    TeamCalendarAnalyticsEvent.EXPORT_CLICKED.value to null,
+                    TeamCalendarAnalyticsEvent.EXPORT_SUCCEEDED.value to null,
+                    TeamCalendarAnalyticsEvent.EXPORT_FAILED.value to null,
+                ),
+                recorder.events,
+            )
+        } finally {
+            recorder.restore()
+        }
     }
 
     @Test

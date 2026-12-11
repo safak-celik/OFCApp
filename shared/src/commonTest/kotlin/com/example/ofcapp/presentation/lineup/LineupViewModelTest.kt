@@ -2,6 +2,8 @@ package com.example.ofcapp.presentation.lineup
 
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModelStore
+import com.example.ofcapp.analytics.AnalyticsRecorder
+import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.domain.repository.LineupException
@@ -53,6 +55,29 @@ class LineupViewModelTest {
         LoginSessionStore.clear()
         Snapshot.sendApplyNotifications()
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun lineupInteractionsAreTrackedEvenWhenSaving() = runTest {
+        val recorder = AnalyticsRecorder()
+        try {
+            val vm = LineupViewModel(repository, LineupViewState.empty().copy(isSaving = true))
+                .also { store.put("lineup", it) }
+            vm.onEvent(LineupEvent.StartEditing)
+            vm.onEvent(LineupEvent.ShareLineup)
+            vm.onEvent(LineupEvent.SaveFormation)
+            assertEquals(
+                listOf(
+                    FeatureAnalyticsEvent.LINEUP_EDIT_STARTED.value,
+                    FeatureAnalyticsEvent.LINEUP_SHARE_INVOKED.value,
+                    FeatureAnalyticsEvent.LINEUP_SAVE_CLICKED.value,
+                ),
+                recorder.events.map { it.first },
+            )
+            assertTrue(recorder.events.all { it.second == null })
+        } finally {
+            recorder.restore()
+        }
     }
 
     @Test

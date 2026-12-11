@@ -88,17 +88,14 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     LaunchedEffect(state.calendarExportRequest) {
         val request = state.calendarExportRequest ?: return@LaunchedEffect
         if (exporter == null) {
-            AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_FAILED)
             viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportFailed(CalendarExportFailure.UNAVAILABLE))
         } else {
             try {
                 exporter(request)
-                AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_SUCCEEDED)
                 viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportCompleted)
             } catch (cancellation: CancellationException) {
                 throw cancellation
             } catch (_: Exception) {
-                AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_FAILED)
                 viewModel.onEvent(TeamCalendarScreenEvent.CalendarExportFailed(CalendarExportFailure.PLATFORM_ERROR))
             }
         }
@@ -116,7 +113,6 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
         snackbarHostState = snackbarHostState,
         isExportAvailable = exporter != null,
         onExport = { id, title ->
-            AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_CLICKED)
             viewModel.onEvent(TeamCalendarScreenEvent.RequestCalendarExport(id, title))
         },
         onDetailsOpened = { AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DETAILS_OPENED) },
@@ -126,32 +122,7 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                 mapOf(AnalyticsParamKey.DIRECTION to if (forward) AnalyticsParamValue.NEXT else AnalyticsParamValue.PREVIOUS),
             )
         },
-        onEvent = { event ->
-            when (event) {
-                is TeamCalendarScreenEvent.OpenCreateEventSheet ->
-                    AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.CREATE_DIALOG_OPENED)
-                is TeamCalendarScreenEvent.SetDraftDate ->
-                    AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.DATE_SELECTED)
-                is TeamCalendarScreenEvent.ToggleLike ->
-                    AnalyticsManager.logEvent(
-                        TeamCalendarAnalyticsEvent.REACTION_TOGGLED,
-                        mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.LIKE),
-                    )
-                is TeamCalendarScreenEvent.ToggleDislike ->
-                    AnalyticsManager.logEvent(
-                        TeamCalendarAnalyticsEvent.REACTION_TOGGLED,
-                        mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.DISLIKE),
-                    )
-                TeamCalendarScreenEvent.ConfirmDeleteEvent ->
-                    AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DELETED)
-                is TeamCalendarScreenEvent.ShowParticipants ->
-                    AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.PARTICIPANTS_DIALOG_OPENED)
-                TeamCalendarScreenEvent.CreateEvent ->
-                    AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_CREATE_CONFIRMED)
-                else -> Unit
-            }
-            viewModel.onEvent(event)
-        },
+        onEvent = viewModel::onEvent,
     )
     state.calendarExportError?.let { error ->
         val message = when (error) {

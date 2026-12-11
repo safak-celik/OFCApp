@@ -183,17 +183,29 @@ class PotdVotingEndOptionTest {
             viewModel.onEvent(PotdEvent.SelectCandidate("Sam"))
             viewModel.onEvent(PotdEvent.SubmitVote)
             advanceUntilIdle()
-            assertEquals(1, recorder.events.size)
+            assertEquals(
+                listOf(PotdAnalyticsEvent.ROUND_STARTED.value, PotdAnalyticsEvent.VOTE_SUBMIT_CLICKED.value),
+                recorder.events.map { it.first },
+            )
             repository.voteResult = Result.success(Unit)
             viewModel.onEvent(PotdEvent.SubmitVote)
             advanceUntilIdle()
-            assertEquals(listOf(PotdAnalyticsEvent.ROUND_STARTED.value, PotdAnalyticsEvent.VOTE_SUCCEEDED.value), recorder.events.map { it.first })
+            assertEquals(
+                listOf(
+                    PotdAnalyticsEvent.ROUND_STARTED.value,
+                    PotdAnalyticsEvent.VOTE_SUBMIT_CLICKED.value,
+                    PotdAnalyticsEvent.VOTE_SUBMIT_CLICKED.value,
+                    PotdAnalyticsEvent.VOTE_SUCCEEDED.value,
+                ),
+                recorder.events.map { it.first },
+            )
             viewModel.onEvent(PotdEvent.ConsumeActionState)
             viewModel.onEvent(PotdEvent.SubmitVote)
             advanceUntilIdle()
             repository.session.value = Result.success(PotdSession(false, 0L, "remote", listOf("Alex", "Sam")))
             advanceUntilIdle()
-            assertEquals(2, recorder.events.size)
+            assertEquals(5, recorder.events.size)
+            assertEquals(PotdAnalyticsEvent.VOTE_SUBMIT_CLICKED.value, recorder.events.last().first)
             assertTrue(recorder.events.all { it.second == null })
         } finally {
             recorder.restore()

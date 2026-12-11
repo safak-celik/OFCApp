@@ -105,10 +105,7 @@ fun FeedbackScreen(
 
     FeedbackScreenContent(
         viewModel.state,
-        onEvent = {
-            if (it == FeedbackScreenEvent.SubmitFeedback) AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_SUBMIT_CLICKED)
-            viewModel.onEvent(it)
-        },
+        onEvent = viewModel::onEvent,
         onDismiss = {
             AnalyticsManager.logEvent(FeatureAnalyticsEvent.FEEDBACK_CLOSE_CLICKED)
             onDismiss()

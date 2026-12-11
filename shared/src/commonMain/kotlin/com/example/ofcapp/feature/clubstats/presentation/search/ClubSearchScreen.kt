@@ -65,14 +65,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import com.example.ofcapp.analytics.AnalyticsManager
-import com.example.ofcapp.analytics.AnalyticsParamKey
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.AnalyticsSource
-import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.analytics.trackClubSelected
-import com.example.ofcapp.analytics.trackMatchNotificationsToggled
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.config.ClubDefinition
@@ -164,20 +160,6 @@ fun ClubSearchScreen(
         state = state,
         onEvent = {
             if (it is ClubSearchEvent.UpdateQuery) savedQuery = it.query
-            when (it) {
-                is ClubSearchEvent.ToggleFavorite -> AnalyticsManager.logEvent(
-                    FeatureAnalyticsEvent.FAVORITE_TOGGLED,
-                    mapOf(
-                        AnalyticsParamKey.ENABLED to state.favoriteClubs.none { club ->
-                            club.eaClubId == it.club.eaClubId && club.platform.equals(it.club.platform, ignoreCase = true)
-                        },
-                    ),
-                )
-
-                is ClubSearchEvent.SetMatchNotifications -> trackMatchNotificationsToggled(it.enabled)
-                ClubSearchEvent.ClearHistory -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.HISTORY_CLEARED)
-                else -> Unit
-            }
             viewModel.onEvent(it)
         },
         onClubSelected = { club ->

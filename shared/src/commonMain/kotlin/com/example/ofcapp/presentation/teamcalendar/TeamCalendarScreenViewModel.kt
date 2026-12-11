@@ -1,6 +1,10 @@
 package com.example.ofcapp.presentation.teamcalendar
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsParamKey
+import com.example.ofcapp.analytics.AnalyticsParamValue
+import com.example.ofcapp.analytics.TeamCalendarAnalyticsEvent
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.domain.model.teamcalendar.CalendarExportPreparation
 import com.example.ofcapp.domain.model.teamcalendar.TeamCalendarEvent
@@ -54,6 +58,25 @@ class TeamCalendarScreenViewModel(
     }
 
     override fun onEvent(event: TeamCalendarScreenEvent) {
+        when (event) {
+            is TeamCalendarScreenEvent.OpenCreateEventSheet -> AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.CREATE_DIALOG_OPENED)
+            is TeamCalendarScreenEvent.SetDraftDate -> AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.DATE_SELECTED)
+            is TeamCalendarScreenEvent.ToggleLike -> AnalyticsManager.logEvent(
+                TeamCalendarAnalyticsEvent.REACTION_TOGGLED,
+                mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.LIKE),
+            )
+            is TeamCalendarScreenEvent.ToggleDislike -> AnalyticsManager.logEvent(
+                TeamCalendarAnalyticsEvent.REACTION_TOGGLED,
+                mapOf(AnalyticsParamKey.REACTION to AnalyticsParamValue.DISLIKE),
+            )
+            TeamCalendarScreenEvent.ConfirmDeleteEvent -> AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_DELETED)
+            is TeamCalendarScreenEvent.ShowParticipants -> AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.PARTICIPANTS_DIALOG_OPENED)
+            TeamCalendarScreenEvent.CreateEvent -> AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EVENT_CREATE_CONFIRMED)
+            is TeamCalendarScreenEvent.RequestCalendarExport -> AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_CLICKED)
+            TeamCalendarScreenEvent.CalendarExportCompleted -> AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_SUCCEEDED)
+            is TeamCalendarScreenEvent.CalendarExportFailed -> AnalyticsManager.logEvent(TeamCalendarAnalyticsEvent.EXPORT_FAILED)
+            else -> Unit
+        }
         when (event) {
             TeamCalendarScreenEvent.Initialize -> {
                 resolveHostStatus()

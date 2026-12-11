@@ -91,7 +91,10 @@ class PotdViewModel(
             }
             PotdEvent.ResetEndOption -> updateState { copy(endOption = VotingEndOption.AFTER_FIVE_MINUTES) }
             is PotdEvent.SelectCandidate -> selectCandidate(event.playerName)
-            PotdEvent.SubmitVote -> submitVote()
+            PotdEvent.SubmitVote -> {
+                AnalyticsManager.logEvent(PotdAnalyticsEvent.VOTE_SUBMIT_CLICKED)
+                submitVote()
+            }
             PotdEvent.ConsumeActionState -> consumeActionState()
         }
     }

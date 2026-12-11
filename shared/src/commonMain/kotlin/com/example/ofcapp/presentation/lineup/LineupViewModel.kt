@@ -33,6 +33,12 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
     }
 
     override fun onEvent(event: LineupEvent) {
+        when (event) {
+            LineupEvent.StartEditing -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_EDIT_STARTED)
+            LineupEvent.ShareLineup -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_SHARE_INVOKED)
+            LineupEvent.SaveFormation -> AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_SAVE_CLICKED)
+            else -> Unit
+        }
         if (event == LineupEvent.ShareLineupFinished) {
             updateState { copy(isSharingLineup = false) }
             return

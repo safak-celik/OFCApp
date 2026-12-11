@@ -126,7 +126,10 @@ class LoginViewModel(
             LoginEvent.RetryPlayerNames -> {
                 ClubCatalog.findByKey(state.selectedClubKey)?.let(::refreshPlayersFromServer)
             }
-            LoginEvent.SubmitLogin -> submitLogin()
+            LoginEvent.SubmitLogin -> {
+                AnalyticsManager.logEvent(AuthAnalyticsEvent.LOGIN_SUBMIT_CLICKED)
+                submitLogin()
+            }
             LoginEvent.ConsumeError -> updateState { copy(errorMessage = null) }
             LoginEvent.Logout -> performLogout()
         }

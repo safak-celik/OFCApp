@@ -2,7 +2,9 @@ package com.example.ofcapp.feature.clubstats.presentation.search
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsParamKey
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
+import com.example.ofcapp.analytics.trackMatchNotificationsToggled
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.demo.DemoTeam
@@ -52,7 +54,10 @@ class ClubSearchViewModel(
                 updateHistory(pendingHistoryClub?.let(recentClubsRepository::record) ?: recentClubsRepository.load())
                 updateFavorites(recentClubsRepository.loadFavorites())
             }
-            ClubSearchEvent.ClearHistory -> updateHistory(recentClubsRepository.clear().map { emptyList() })
+            ClubSearchEvent.ClearHistory -> {
+                AnalyticsManager.logEvent(FeatureAnalyticsEvent.HISTORY_CLEARED)
+                updateHistory(recentClubsRepository.clear().map { emptyList() })
+            }
             is ClubSearchEvent.ViewClub -> {
                 pendingHistoryClub = event.club
                 updateHistory(recentClubsRepository.record(event.club))
@@ -61,6 +66,7 @@ class ClubSearchViewModel(
                 val wasFavorite = state.favoriteClubs.any {
                     it.eaClubId == event.club.eaClubId && it.platform.equals(event.club.platform, ignoreCase = true)
                 }
+                AnalyticsManager.logEvent(FeatureAnalyticsEvent.FAVORITE_TOGGLED, mapOf(AnalyticsParamKey.ENABLED to !wasFavorite))
                 val result = recentClubsRepository.toggleFavorite(event.club)
                 updateFavorites(result)
                 if (result.isSuccess) {
@@ -69,6 +75,7 @@ class ClubSearchViewModel(
                 }
             }
             is ClubSearchEvent.SetMatchNotifications -> {
+                trackMatchNotificationsToggled(event.enabled)
                 recentClubsRepository.setMatchNotifications(event.club, event.enabled)
                     .onSuccess {
                         updateState {

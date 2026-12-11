@@ -36,7 +36,6 @@ import kotlinx.coroutines.test.setMain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -245,8 +244,11 @@ class LoginViewModelTest {
             model.onEvent(LoginEvent.SubmitLogin)
             advanceUntilIdle()
 
-            assertEquals(listOf(AuthAnalyticsEvent.LOGIN_FAILED.value), recorder.events.map { it.first })
-            assertNull(recorder.events.single().second)
+            assertEquals(
+                listOf(AuthAnalyticsEvent.LOGIN_SUBMIT_CLICKED.value, AuthAnalyticsEvent.LOGIN_FAILED.value),
+                recorder.events.map { it.first },
+            )
+            assertTrue(recorder.events.all { it.second == null })
         } finally {
             recorder.restore()
             ClubCatalog.applyRemoteClubs(originalClubs)

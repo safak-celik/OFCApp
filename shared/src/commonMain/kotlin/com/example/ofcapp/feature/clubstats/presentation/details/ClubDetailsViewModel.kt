@@ -1,6 +1,10 @@
 package com.example.ofcapp.feature.clubstats.presentation.details
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsFilter
+import com.example.ofcapp.analytics.AnalyticsSource
+import com.example.ofcapp.analytics.trackClubFilter
+import com.example.ofcapp.analytics.trackClubPlayerDetailOpened
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
@@ -52,8 +56,16 @@ class ClubDetailsViewModel(
         when (event) {
             ClubDetailsEvent.Refresh -> refresh()
             ClubDetailsEvent.ConsumeError -> updateState { copy(error = null) }
-            is ClubDetailsEvent.ChangeFilter -> updateState { copy(selectedFilter = event.filter) }
-            is ClubDetailsEvent.OpenTopPerformerMatchStats -> openTopPerformerMatchStats(event.playerName)
+            is ClubDetailsEvent.ChangeFilter -> {
+                if (event.filter != state.selectedFilter) {
+                    trackClubFilter(AnalyticsSource.CLUB_DETAILS, AnalyticsFilter.TOP_PERFORMER, event.filter)
+                }
+                updateState { copy(selectedFilter = event.filter) }
+            }
+            is ClubDetailsEvent.OpenTopPerformerMatchStats -> {
+                trackClubPlayerDetailOpened(AnalyticsSource.CLUB_DETAILS)
+                openTopPerformerMatchStats(event.playerName)
+            }
             ClubDetailsEvent.CloseTopPerformerMatchStats -> closeTopPerformerMatchStats()
             is ClubDetailsEvent.SelectTopPerformerMatchStatMetric -> {
                 updateState {
@@ -63,7 +75,10 @@ class ClubDetailsViewModel(
                 }
             }
             is ClubDetailsEvent.ChangeMatchType -> {
-                if (state.selectedMatchType != event.type) loadResults(event.type)
+                if (state.selectedMatchType != event.type) {
+                    trackClubFilter(AnalyticsSource.CLUB_DETAILS, AnalyticsFilter.MATCH_TYPE, event.type)
+                    loadResults(event.type)
+                }
             }
         }
     }

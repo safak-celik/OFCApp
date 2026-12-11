@@ -63,7 +63,10 @@ class RegisterTeamScreenViewModel(
                 updateState { RegisterTeamScreenViewState.empty() }
             }
             is RegisterTeamScreenEvent.EmailAppError -> updateState { copy(emailAppError = event.value) }
-            RegisterTeamScreenEvent.SubmitRegistration -> submitRegistration()
+            RegisterTeamScreenEvent.SubmitRegistration -> {
+                AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUBMIT_CLICKED)
+                submitRegistration()
+            }
         }
     }
 

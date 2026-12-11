@@ -131,12 +131,7 @@ fun RegisterTeamScreen(
     ) { isComplete ->
         RegisterTeamScreenContent(
             state.copy(isRegistrationComplete = isComplete),
-            onEvent = {
-                if (it == RegisterTeamScreenEvent.SubmitRegistration) {
-                    AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUBMIT_CLICKED)
-                }
-                viewModel.onEvent(it)
-            },
+            onEvent = viewModel::onEvent,
             onLoginClick = onLoginClick,
             onOpenUri = {
                 AnalyticsManager.logEvent(AuthAnalyticsEvent.SUPPORT_MAIL_CLICKED)

@@ -1,6 +1,8 @@
 package com.example.ofcapp.presentation.survey
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.PollAnalyticsEvent
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.domain.model.user.User
@@ -42,7 +44,10 @@ class SurveyScreenViewModel(
     override fun onEvent(event: SurveyScreenEvent) {
         when (event) {
             is SurveyScreenEvent.OnRatingChanged -> updateRating(event.playerName, event.rating)
-            SurveyScreenEvent.SubmitRatings -> submitRatings()
+            SurveyScreenEvent.SubmitRatings -> {
+                AnalyticsManager.logEvent(PollAnalyticsEvent.SURVEY_SUBMIT_CLICKED)
+                submitRatings()
+            }
             SurveyScreenEvent.EndPollAsHost -> endPollAsHost()
             SurveyScreenEvent.ConsumeNavigationTarget -> updateState { copy(navigationTarget = null) }
         }

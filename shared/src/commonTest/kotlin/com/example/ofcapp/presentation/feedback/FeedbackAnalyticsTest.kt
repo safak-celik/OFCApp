@@ -1,6 +1,7 @@
 package com.example.ofcapp.presentation.feedback
 
 import androidx.lifecycle.ViewModelStore
+import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsRecorder
 import com.example.ofcapp.analytics.FeatureAnalyticsEvent
 import com.example.ofcapp.domain.model.feedback.AppFeedbackInput
@@ -22,6 +23,32 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class FeedbackAnalyticsTest {
+    @Test
+    fun submitClicksRespectConsentAndAreNotReplayed() = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        val recorder = AnalyticsRecorder(enabled = false)
+        val store = ViewModelStore()
+        try {
+            val useCase = SubmitAppFeedbackUseCase(object : FeedbackRepository {
+                override suspend fun submitFeedback(input: AppFeedbackInput): Result<Unit> = Result.success(Unit)
+            })
+            val viewModel = FeedbackScreenViewModel(MapSettings(), useCase).also { store.put("feedback", it) }
+            viewModel.onEvent(FeedbackScreenEvent.SubmitFeedback)
+            assertTrue(recorder.events.isEmpty())
+            AnalyticsManager.setTrackingEnabled(true)
+            assertTrue(recorder.events.isEmpty())
+            viewModel.onEvent(FeedbackScreenEvent.SubmitFeedback)
+            assertEquals(
+                listOf<Pair<String, Map<String, Any>?>>(FeatureAnalyticsEvent.FEEDBACK_SUBMIT_CLICKED.value to null),
+                recorder.events,
+            )
+        } finally {
+            store.clear()
+            recorder.restore()
+            Dispatchers.resetMain()
+        }
+    }
+
     @Test
     fun successIsOnlyLoggedForConfirmedSubmissionAndNeverForPersistedState() = runTest {
         Dispatchers.setMain(StandardTestDispatcher(testScheduler))
@@ -46,13 +73,21 @@ class FeedbackAnalyticsTest {
             viewModel.onEvent(FeedbackScreenEvent.SubmitFeedback)
             advanceUntilIdle()
             assertFalse(viewModel.state.submissionSucceeded)
-            assertEquals(listOf(FeatureAnalyticsEvent.FEEDBACK_FAILED.value), recorder.events.map { it.first })
+            assertEquals(
+                listOf(FeatureAnalyticsEvent.FEEDBACK_SUBMIT_CLICKED.value, FeatureAnalyticsEvent.FEEDBACK_FAILED.value),
+                recorder.events.map { it.first },
+            )
             result = Result.success(Unit)
             viewModel.onEvent(FeedbackScreenEvent.SubmitFeedback)
             advanceUntilIdle()
             assertTrue(viewModel.state.submissionSucceeded)
             assertEquals(
-                listOf(FeatureAnalyticsEvent.FEEDBACK_FAILED.value, FeatureAnalyticsEvent.FEEDBACK_SUCCEEDED.value),
+                listOf(
+                    FeatureAnalyticsEvent.FEEDBACK_SUBMIT_CLICKED.value,
+                    FeatureAnalyticsEvent.FEEDBACK_FAILED.value,
+                    FeatureAnalyticsEvent.FEEDBACK_SUBMIT_CLICKED.value,
+                    FeatureAnalyticsEvent.FEEDBACK_SUCCEEDED.value,
+                ),
                 recorder.events.map { it.first },
             )
             assertNull(recorder.events.last().second)
@@ -61,7 +96,7 @@ class FeedbackAnalyticsTest {
             assertTrue(restored.state.hasSubmitted)
             assertFalse(restored.state.submissionSucceeded)
             advanceUntilIdle()
-            assertEquals(2, recorder.events.size)
+            assertEquals(4, recorder.events.size)
         } finally {
             store.clear()
             recorder.restore()

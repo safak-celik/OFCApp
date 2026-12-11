@@ -67,6 +67,56 @@ class ClubBrowsingViewModelTest {
     }
 
     @Test
+    fun favoriteAndNotificationActionsTrackOnlyTheirEnabledState() = runTest {
+        val recorder = AnalyticsRecorder()
+        val viewModel = searchViewModel(FakeRepository())
+        try {
+            viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
+            viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
+            viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(club, true))
+            viewModel.onEvent(ClubSearchEvent.ClearHistory)
+            assertEquals(
+                listOf<Pair<String, Map<String, Any>?>>(
+                    FeatureAnalyticsEvent.FAVORITE_TOGGLED.value to mapOf("enabled" to true),
+                    FeatureAnalyticsEvent.FAVORITE_TOGGLED.value to mapOf("enabled" to false),
+                    FeatureAnalyticsEvent.MATCH_NOTIFICATIONS_TOGGLED.value to mapOf("enabled" to true),
+                    FeatureAnalyticsEvent.HISTORY_CLEARED.value to null,
+                ),
+                recorder.events,
+            )
+        } finally {
+            viewModel.cancelRequests()
+            recorder.restore()
+        }
+    }
+
+    @Test
+    fun clubDetailsTracksOnlyFilterChangesAndNotPlayerNames() = runTest {
+        val recorder = AnalyticsRecorder()
+        val viewModel = ClubDetailsViewModel(club, FakeRepository(), emptyRecentPlayerMatchStatsUseCase())
+        try {
+            viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.LEAGUE))
+            viewModel.onEvent(ClubDetailsEvent.ChangeMatchType(ProClubMatchType.PLAYOFFS))
+            viewModel.onEvent(ClubDetailsEvent.ChangeFilter(ClubTopPerformerFilter.SCORER))
+            viewModel.onEvent(ClubDetailsEvent.ChangeFilter(ClubTopPerformerFilter.ASSIST))
+            viewModel.onEvent(ClubDetailsEvent.OpenTopPerformerMatchStats("private player"))
+            assertEquals(
+                listOf<Pair<String, Map<String, Any>?>>(
+                    FeatureAnalyticsEvent.CLUB_FILTER_CHANGED.value to
+                        mapOf("source" to "club_details", "filter" to "match_type", "value" to "playoffs"),
+                    FeatureAnalyticsEvent.CLUB_FILTER_CHANGED.value to
+                        mapOf("source" to "club_details", "filter" to "top_performer", "value" to "assist"),
+                    FeatureAnalyticsEvent.CLUB_PLAYER_DETAIL_OPENED.value to mapOf("source" to "club_details"),
+                ),
+                recorder.events,
+            )
+        } finally {
+            viewModel.cancelRequests()
+            recorder.restore()
+        }
+    }
+
+    @Test
     fun demoFavoritesDoNotOfferResultNotifications() = runTest {
         val previousSession = LoginSessionStore.currentSession
         val wasDemoEnabled = DemoTeam.enabled
@@ -304,6 +354,7 @@ class ClubBrowsingViewModelTest {
         try {
             val clubs = (1..2).map { club.copy(eaClubId = "$it") }
             clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleFavorite(it)) }
+            recorder.events.clear()
             viewModel.onEvent(ClubSearchEvent.StartComparison)
             viewModel.onEvent(ClubSearchEvent.OpenComparison)
             viewModel.onEvent(ClubSearchEvent.StartComparison)
