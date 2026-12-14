@@ -706,7 +706,6 @@
     <string name="welcome_choice_join">Enter invitation code</string>
     <string name="welcome_choice_join_hint">Your host sent you a code.</string>
     <string name="journey_step">Step %1$d of %2$d</string>
-    <string name="journey_register_account">Create account</string>
     <string name="journey_register_account_hint">Next you choose your club and become the team\'s host.</string>
     <string name="journey_register_club">Choose club</string>
     <string name="journey_register_club_hint">Pick your club at EA and your player name.</string>

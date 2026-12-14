@@ -110,3 +110,50 @@ internal val PersonalAccountMode.analyticsScreen: AnalyticsScreen?
         PersonalAccountMode.CONFIRM_LINK -> AnalyticsScreen.ACCOUNT_LINK_PROVIDER
         PersonalAccountMode.CHANGE_EMAIL -> AnalyticsScreen.ACCOUNT_CHANGE_EMAIL
     }
+
+/**
+ * Where system back leads inside the account screen; null leaves the screen. Sign-in and registration switch
+ * back to the form the user came for ([entryMode]); confirmations return to the screen they were opened from.
+ */
+internal fun PersonalAccountMode.backTarget(entryMode: PersonalAccountMode): PersonalAccountMode? = when (this) {
+    PersonalAccountMode.SIGN_IN, PersonalAccountMode.REGISTER -> entryMode.takeIf {
+        it != this && (it == PersonalAccountMode.SIGN_IN || it == PersonalAccountMode.REGISTER)
+    }
+    PersonalAccountMode.RESET_PASSWORD -> PersonalAccountMode.SIGN_IN
+    PersonalAccountMode.CORRECT_EMAIL -> PersonalAccountMode.VERIFY_EMAIL
+    PersonalAccountMode.CHANGE_EMAIL -> PersonalAccountMode.SIGNED_IN
+    PersonalAccountMode.RESTORE, PersonalAccountMode.VERIFY_EMAIL, PersonalAccountMode.SIGNED_IN, PersonalAccountMode.CONFIRM_LINK -> null
+}
+
+/** Forms get a compact text header; status steps (verification, signed in, linking) keep the icon header. */
+internal val PersonalAccountMode.isForm: Boolean
+    get() = this == PersonalAccountMode.SIGN_IN ||
+        this == PersonalAccountMode.REGISTER ||
+        this == PersonalAccountMode.RESET_PASSWORD ||
+        this == PersonalAccountMode.CORRECT_EMAIL ||
+        this == PersonalAccountMode.CHANGE_EMAIL
+
+internal enum class AccountField { EMAIL, NEW_EMAIL, PASSWORD }
+
+/** Input errors are shown at the field they concern; everything else stays a message below the form. */
+internal val PersonalAccountViewState.errorField: AccountField?
+    get() {
+        if (!isError) return null
+        val field = when (message) {
+            PersonalAccountMessage.INVALID_EMAIL -> if (mode == PersonalAccountMode.CHANGE_EMAIL) AccountField.NEW_EMAIL else AccountField.EMAIL
+            PersonalAccountMessage.EMAIL_UNCHANGED, PersonalAccountMessage.EMAIL_IN_USE -> AccountField.NEW_EMAIL
+            PersonalAccountMessage.MISSING_PASSWORD,
+            PersonalAccountMessage.PASSWORD_TOO_SHORT,
+            PersonalAccountMessage.WEAK_PASSWORD,
+            PersonalAccountMessage.WRONG_PASSWORD,
+            -> AccountField.PASSWORD
+            else -> null
+        }
+        val isVisible = when (field) {
+            AccountField.EMAIL -> showsEmailField
+            AccountField.NEW_EMAIL -> showsNewEmailField
+            AccountField.PASSWORD -> showsPasswordField
+            null -> false
+        }
+        return field.takeIf { isVisible }
+    }

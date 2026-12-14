@@ -1,17 +1,21 @@
 package com.example.ofcapp.feature.account.presentation
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -19,13 +23,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,10 +48,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -143,6 +153,7 @@ import ofcapp.composeapp.generated.resources.ic_apple_logo
 import ofcapp.composeapp.generated.resources.ic_google_logo
 import ofcapp.composeapp.generated.resources.login_password_hide
 import ofcapp.composeapp.generated.resources.login_password_show
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -154,6 +165,7 @@ internal fun PersonalAccountRoot(
     onAccountVerified: () -> Unit,
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
+    journeyHint: StringResource? = null,
     showSessionInvalid: Boolean = false,
     onSessionInvalidShown: () -> Unit = {},
 ) {
@@ -183,19 +195,17 @@ internal fun PersonalAccountRoot(
         viewModel.onEvent(PersonalAccountEvent.ConsumeAccountVerified)
         currentOnAccountVerified()
     }
-    // Register and password reset are sub-steps of sign-in, the email correction one of the verification;
-    // system back returns there first.
+    // Sub-steps (switching to the other form, password reset, email correction/change) go back one step first;
+    // on the form the user came for, back leaves the screen.
+    val backTarget = state.mode.backTarget(entryMode = preferredMode)
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = state.mode == PersonalAccountMode.REGISTER ||
-            state.mode == PersonalAccountMode.RESET_PASSWORD ||
-            state.mode == PersonalAccountMode.CORRECT_EMAIL ||
-            state.mode == PersonalAccountMode.CHANGE_EMAIL,
+        isBackEnabled = backTarget != null,
         onBackCompleted = {
             when (state.mode) {
                 PersonalAccountMode.CORRECT_EMAIL -> viewModel.onEvent(PersonalAccountEvent.CancelEmailCorrection)
                 PersonalAccountMode.CHANGE_EMAIL -> viewModel.onEvent(PersonalAccountEvent.CancelEmailChange)
-                else -> viewModel.onEvent(PersonalAccountEvent.ModeChanged(PersonalAccountMode.SIGN_IN))
+                else -> backTarget?.let { viewModel.onEvent(PersonalAccountEvent.ModeChanged(it)) }
             }
         },
     )
@@ -218,6 +228,7 @@ internal fun PersonalAccountRoot(
         isAppleAvailable = providers.apple != null,
         onOpenTeams = onOpenTeams,
         onDeleteAccount = onDeleteAccount,
+        journeyHint = journeyHint,
     )
 }
 
@@ -231,6 +242,7 @@ internal fun PersonalAccountScreen(
     isAppleAvailable: Boolean = true,
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
+    journeyHint: StringResource? = null,
 ) {
     val isSignedIn = state.mode == PersonalAccountMode.SIGNED_IN
     val isConfirmLink = state.mode == PersonalAccountMode.CONFIRM_LINK
@@ -256,8 +268,13 @@ internal fun PersonalAccountScreen(
         PersonalAccountMode.CHANGE_EMAIL -> stringResource(Res.string.account_change_email_description, state.email)
         PersonalAccountMode.SIGNED_IN -> stringResource(Res.string.account_signed_in_description, state.email)
         PersonalAccountMode.CONFIRM_LINK -> stringResource(Res.string.account_link_description, pendingProviderName, state.email)
-        PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
-        else -> stringResource(Res.string.account_description)
+        // Inside a journey the forms explain what happens next instead of the generic account text.
+        PersonalAccountMode.SIGN_IN, PersonalAccountMode.REGISTER -> when {
+            journeyHint != null -> stringResource(journeyHint)
+            state.mode == PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
+            else -> stringResource(Res.string.account_description)
+        }
+        PersonalAccountMode.RESTORE -> stringResource(Res.string.account_description)
     }
     val submit = when (state.mode) {
         PersonalAccountMode.RESTORE -> Res.string.common_retry
@@ -269,11 +286,23 @@ internal fun PersonalAccountScreen(
         PersonalAccountMode.CHANGE_EMAIL -> Res.string.account_change_email_submit
         PersonalAccountMode.SIGNED_IN, PersonalAccountMode.CONFIRM_LINK -> null
     }
-    val fieldColor = appDesignStyle().surfaceColor
     val focusManager = LocalFocusManager.current
+    val errorField = state.errorField
+    // Remembers which button started the running request, so the spinner appears inside that button.
+    var lastAction by remember { mutableStateOf(BusyAction.OTHER) }
+    val emit: (PersonalAccountEvent) -> Unit = { event ->
+        when (event) {
+            PersonalAccountEvent.Submit -> lastAction = BusyAction.SUBMIT
+            PersonalAccountEvent.Google -> lastAction = BusyAction.GOOGLE
+            PersonalAccountEvent.Apple -> lastAction = BusyAction.APPLE
+            is PersonalAccountEvent.EmailChanged, is PersonalAccountEvent.PasswordChanged, is PersonalAccountEvent.NewEmailChanged -> Unit
+            else -> lastAction = BusyAction.OTHER
+        }
+        onEvent(event)
+    }
     val submitFromKeyboard = {
         focusManager.clearFocus()
-        if (!state.isBusy) onEvent(PersonalAccountEvent.Submit)
+        if (!state.isBusy) emit(PersonalAccountEvent.Submit)
     }
 
     Column(
@@ -282,12 +311,16 @@ internal fun PersonalAccountScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
-        AppStateHeader(
-            title = stringResource(title),
-            description = description,
-            icon = Icons.Rounded.AccountCircle,
-            compact = true,
-        )
+        if (state.mode.isForm) {
+            FormHeader(title = stringResource(title), description = description)
+        } else {
+            AppStateHeader(
+                title = stringResource(title),
+                description = description,
+                icon = Icons.Rounded.AccountCircle,
+                compact = true,
+            )
+        }
 
         if (state.pendingLink != null && !isConfirmLink) {
             Text(
@@ -296,45 +329,29 @@ internal fun PersonalAccountScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
-            TextButton(onClick = { onEvent(PersonalAccountEvent.CancelLink) }, enabled = !state.isBusy) {
+            TextButton(onClick = { emit(PersonalAccountEvent.CancelLink) }, enabled = !state.isBusy) {
                 Text(stringResource(Res.string.account_link_cancel))
             }
         }
 
         // Social sign-in first, as in most apps; email/password follows below.
         if (state.showsProviderButtons(isGoogleAvailable, isAppleAvailable)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-            ) {
-                if (isGoogleAvailable) {
-                    ProviderLogoButton(
-                        contentDescription = stringResource(Res.string.account_google),
-                        enabled = !state.isBusy,
-                        onClick = { onEvent(PersonalAccountEvent.Google) },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Image(painter = painterResource(Res.drawable.ic_google_logo), contentDescription = null, modifier = Modifier.size(24.dp))
-                    }
-                }
-                if (isAppleAvailable) {
-                    ProviderLogoButton(
-                        contentDescription = stringResource(Res.string.account_apple),
-                        enabled = !state.isBusy,
-                        onClick = { onEvent(PersonalAccountEvent.Apple) },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_apple_logo),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                }
+            if (isGoogleAvailable) {
+                GoogleSignInButton(
+                    enabled = !state.isBusy,
+                    isLoading = state.isBusy && lastAction == BusyAction.GOOGLE,
+                    onClick = { emit(PersonalAccountEvent.Google) },
+                )
+            }
+            if (isAppleAvailable) {
+                AppleSignInButton(
+                    enabled = !state.isBusy,
+                    isLoading = state.isBusy && lastAction == BusyAction.APPLE,
+                    onClick = { emit(PersonalAccountEvent.Apple) },
+                )
             }
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(vertical = DimensionsImplementation.spacing.spacingXXS),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             ) {
@@ -349,13 +366,15 @@ internal fun PersonalAccountScreen(
         }
 
         if (state.showsEmailField) {
-            OutlinedTextField(
+            AccountTextField(
                 value = state.email,
-                onValueChange = { onEvent(PersonalAccountEvent.EmailChanged(it)) },
-                // Lets password managers (Google, iCloud Keychain) offer saved accounts.
-                modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username + ContentType.EmailAddress },
+                onValueChange = { emit(PersonalAccountEvent.EmailChanged(it)) },
+                label = stringResource(Res.string.account_email),
+                leadingIcon = Icons.Rounded.Email,
                 enabled = !state.isBusy,
-                label = { Text(stringResource(Res.string.account_email)) },
+                error = if (errorField == AccountField.EMAIL) state.message?.text() else null,
+                // Lets password managers (Google, iCloud Keychain) offer saved accounts.
+                contentType = ContentType.Username + ContentType.EmailAddress,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     keyboardType = KeyboardType.Email,
@@ -366,23 +385,18 @@ internal fun PersonalAccountScreen(
                     onNext = { focusManager.moveFocus(FocusDirection.Down) },
                     onSend = { submitFromKeyboard() },
                 ),
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = fieldColor,
-                    unfocusedContainerColor = fieldColor,
-                    disabledContainerColor = fieldColor,
-                ),
             )
         }
 
         if (state.showsNewEmailField) {
-            OutlinedTextField(
+            AccountTextField(
                 value = state.newEmail,
-                onValueChange = { onEvent(PersonalAccountEvent.NewEmailChanged(it)) },
-                modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.EmailAddress },
+                onValueChange = { emit(PersonalAccountEvent.NewEmailChanged(it)) },
+                label = stringResource(Res.string.account_change_email_new),
+                leadingIcon = Icons.Rounded.Email,
                 enabled = !state.isBusy,
-                label = { Text(stringResource(Res.string.account_change_email_new)) },
+                error = if (errorField == AccountField.NEW_EMAIL) state.message?.text() else null,
+                contentType = ContentType.EmailAddress,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     keyboardType = KeyboardType.Email,
@@ -390,27 +404,24 @@ internal fun PersonalAccountScreen(
                     imeAction = ImeAction.Next,
                 ),
                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = fieldColor,
-                    unfocusedContainerColor = fieldColor,
-                    disabledContainerColor = fieldColor,
-                ),
             )
         }
 
         if (state.showsPasswordField) {
             var passwordVisible by remember { mutableStateOf(false) }
-            OutlinedTextField(
+            val isRegister = state.mode == PersonalAccountMode.REGISTER
+            val isLongEnough = state.password.length >= PasswordPolicy.MIN_LENGTH
+            AccountTextField(
                 value = state.password,
-                onValueChange = { onEvent(PersonalAccountEvent.PasswordChanged(it)) },
-                // "New password" on registration makes password managers suggest and save a strong one.
-                modifier = Modifier.fillMaxWidth().semantics {
-                    contentType = if (state.mode == PersonalAccountMode.REGISTER) ContentType.NewPassword else ContentType.Password
-                },
+                onValueChange = { emit(PersonalAccountEvent.PasswordChanged(it)) },
+                label = stringResource(Res.string.account_password),
+                leadingIcon = Icons.Rounded.Lock,
                 enabled = !state.isBusy,
-                label = { Text(stringResource(Res.string.account_password)) },
+                error = if (errorField == AccountField.PASSWORD) state.message?.text() else null,
+                hint = if (isRegister) stringResource(Res.string.account_password_hint, PasswordPolicy.MIN_LENGTH) else null,
+                isHintFulfilled = isRegister && isLongEnough,
+                // "New password" on registration makes password managers suggest and save a strong one.
+                contentType = if (isRegister) ContentType.NewPassword else ContentType.Password,
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     keyboardType = KeyboardType.Password,
@@ -419,17 +430,6 @@ internal fun PersonalAccountScreen(
                 ),
                 keyboardActions = KeyboardActions(onDone = { submitFromKeyboard() }),
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                supportingText = if (state.mode == PersonalAccountMode.REGISTER) {
-                    {
-                        val isLongEnough = state.password.length >= PasswordPolicy.MIN_LENGTH
-                        Text(
-                            text = stringResource(Res.string.account_password_hint, PasswordPolicy.MIN_LENGTH),
-                            color = if (isLongEnough) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                } else {
-                    null
-                },
                 trailingIcon = {
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
@@ -440,33 +440,46 @@ internal fun PersonalAccountScreen(
                         )
                     }
                 },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = fieldColor,
-                    unfocusedContainerColor = fieldColor,
-                    disabledContainerColor = fieldColor,
-                ),
             )
+            // Where people look for it: right below the password field.
+            if (state.mode == PersonalAccountMode.SIGN_IN) {
+                Box(
+                    // Pulls the link up to the field, closing the column spacing.
+                    modifier = Modifier.fillMaxWidth().offset(y = -DimensionsImplementation.spacing.spacingS),
+                    contentAlignment = Alignment.CenterEnd,
+                ) {
+                    TextButton(
+                        onClick = { emit(PersonalAccountEvent.ModeChanged(PersonalAccountMode.RESET_PASSWORD)) },
+                        enabled = !state.isBusy,
+                    ) {
+                        Text(stringResource(Res.string.account_forgot_password))
+                    }
+                }
+            }
         }
 
-        state.message?.let { message ->
-            Text(
-                text = message.text(),
-                color = if (state.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
+        if (errorField == null) {
+            state.message?.let { message ->
+                Text(
+                    text = message.text(),
+                    color = if (state.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
 
-        if (state.isBusy) {
+        val isSubmitLoading = state.isBusy && lastAction == BusyAction.SUBMIT && submit != null
+        // Requests without their own button (restoring, signing out, resending) keep the standalone spinner.
+        if (state.isBusy && !isSubmitLoading && lastAction != BusyAction.GOOGLE && lastAction != BusyAction.APPLE) {
             CircularProgressIndicator()
         }
         if (submit != null) {
             PrimaryButton(
                 text = stringResource(submit),
                 enabled = !state.isBusy,
-                onClick = { onEvent(PersonalAccountEvent.Submit) },
+                isLoading = isSubmitLoading,
+                onClick = { emit(PersonalAccountEvent.Submit) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -475,13 +488,13 @@ internal fun PersonalAccountScreen(
             PrimaryButton(
                 text = stringResource(Res.string.account_link_confirm, pendingProviderName),
                 enabled = !state.isBusy,
-                onClick = { onEvent(PersonalAccountEvent.ConfirmLink) },
+                onClick = { emit(PersonalAccountEvent.ConfirmLink) },
                 modifier = Modifier.fillMaxWidth(),
             )
             SecondaryButton(
                 text = stringResource(Res.string.account_link_skip),
                 enabled = !state.isBusy,
-                onClick = { onEvent(PersonalAccountEvent.SkipLink) },
+                onClick = { emit(PersonalAccountEvent.SkipLink) },
                 modifier = Modifier.fillMaxWidth(),
             )
         } else if (isSignedIn) {
@@ -496,20 +509,20 @@ internal fun PersonalAccountScreen(
             SecondaryButton(
                 text = stringResource(Res.string.common_logout),
                 enabled = !state.isBusy,
-                onClick = { onEvent(PersonalAccountEvent.SignOut) },
+                onClick = { emit(PersonalAccountEvent.SignOut) },
                 modifier = Modifier.fillMaxWidth(),
             )
             if (state.canOfferEmailChange) {
-                TextButton(onClick = { onEvent(PersonalAccountEvent.StartEmailChange) }, enabled = !state.isBusy) {
+                TextButton(onClick = { emit(PersonalAccountEvent.StartEmailChange) }, enabled = !state.isBusy) {
                     Text(stringResource(Res.string.account_change_email_link))
                 }
             }
         } else if (state.mode == PersonalAccountMode.CHANGE_EMAIL) {
-            TextButton(onClick = { onEvent(PersonalAccountEvent.CancelEmailChange) }, enabled = !state.isBusy) {
+            TextButton(onClick = { emit(PersonalAccountEvent.CancelEmailChange) }, enabled = !state.isBusy) {
                 Text(stringResource(Res.string.account_correct_email_cancel))
             }
         } else if (isCorrectEmail) {
-            TextButton(onClick = { onEvent(PersonalAccountEvent.CancelEmailCorrection) }, enabled = !state.isBusy) {
+            TextButton(onClick = { emit(PersonalAccountEvent.CancelEmailCorrection) }, enabled = !state.isBusy) {
                 Text(stringResource(Res.string.account_correct_email_cancel))
             }
         } else if (isVerification || state.accountConflict) {
@@ -517,32 +530,24 @@ internal fun PersonalAccountScreen(
                 SecondaryButton(
                     text = stringResource(Res.string.account_verify_resend),
                     enabled = !state.isBusy,
-                    onClick = { onEvent(PersonalAccountEvent.ResendVerification) },
+                    onClick = { emit(PersonalAccountEvent.ResendVerification) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                TextButton(onClick = { onEvent(PersonalAccountEvent.StartEmailCorrection) }, enabled = !state.isBusy) {
+                TextButton(onClick = { emit(PersonalAccountEvent.StartEmailCorrection) }, enabled = !state.isBusy) {
                     Text(stringResource(Res.string.account_correct_email_link))
                 }
             }
-            TextButton(onClick = { onEvent(PersonalAccountEvent.SignOut) }, enabled = !state.isBusy) {
+            TextButton(onClick = { emit(PersonalAccountEvent.SignOut) }, enabled = !state.isBusy) {
                 Text(stringResource(Res.string.common_logout))
             }
         } else if (isReset) {
             TextButton(
-                onClick = { onEvent(PersonalAccountEvent.ModeChanged(PersonalAccountMode.SIGN_IN)) },
+                onClick = { emit(PersonalAccountEvent.ModeChanged(PersonalAccountMode.SIGN_IN)) },
                 enabled = !state.isBusy,
             ) {
                 Text(stringResource(Res.string.account_use_existing))
             }
         } else if (state.mode != PersonalAccountMode.RESTORE) {
-            if (state.mode == PersonalAccountMode.SIGN_IN) {
-                TextButton(
-                    onClick = { onEvent(PersonalAccountEvent.ModeChanged(PersonalAccountMode.RESET_PASSWORD)) },
-                    enabled = !state.isBusy,
-                ) {
-                    Text(stringResource(Res.string.account_forgot_password))
-                }
-            }
             TextButton(
                 onClick = {
                     onEvent(
@@ -601,22 +606,157 @@ private fun PersonalAccountMessage.text(): String = when (this) {
     PersonalAccountMessage.LINKED -> stringResource(Res.string.account_linked)
 }
 
+/** Which button started the running request (UI-only, decides where the spinner is shown). */
+private enum class BusyAction { SUBMIT, GOOGLE, APPLE, OTHER }
+
+/** Compact, start-aligned header for forms; the icon header is reserved for status steps. */
 @Composable
-private fun ProviderLogoButton(
-    contentDescription: String,
+private fun FormHeader(
+    title: String,
+    description: String,
+) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = DimensionsImplementation.spacing.spacingXXS),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+    ) {
+        Text(text = title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        Text(text = description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * Text field of the account forms: leading icon, error shown at the field, optional requirement hint
+ * that turns primary once fulfilled.
+ */
+@Composable
+private fun AccountTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    leadingIcon: ImageVector,
     enabled: Boolean,
+    error: String?,
+    contentType: ContentType,
+    keyboardOptions: KeyboardOptions,
+    keyboardActions: KeyboardActions,
+    hint: String? = null,
+    isHintFulfilled: Boolean = false,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    trailingIcon: @Composable (() -> Unit)? = null,
+) {
+    val fieldColor = appDesignStyle().surfaceColor
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier.fillMaxWidth().semantics { this.contentType = contentType },
+        enabled = enabled,
+        label = { Text(label) },
+        leadingIcon = { Icon(leadingIcon, contentDescription = null) },
+        trailingIcon = trailingIcon,
+        isError = error != null,
+        supportingText = when {
+            error != null -> {
+                { Text(error) }
+            }
+            hint != null -> {
+                {
+                    Text(
+                        text = hint,
+                        color = if (isHintFulfilled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            else -> null
+        },
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation,
+        singleLine = true,
+        shape = MaterialTheme.shapes.medium,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = fieldColor,
+            unfocusedContainerColor = fieldColor,
+            disabledContainerColor = fieldColor,
+            errorContainerColor = fieldColor,
+        ),
+    )
+}
+
+/** Google's guidelines: neutral surface with outline, the multicolour "G" and "Continue with Google". */
+@Composable
+private fun GoogleSignInButton(
+    enabled: Boolean,
+    isLoading: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+) {
+    ProviderButton(
+        label = stringResource(Res.string.account_google),
+        enabled = enabled,
+        isLoading = isLoading,
+        onClick = onClick,
+        containerColor = appDesignStyle().surfaceColor,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+    ) {
+        Image(painter = painterResource(Res.drawable.ic_google_logo), contentDescription = null, modifier = Modifier.size(20.dp))
+    }
+}
+
+/** Apple's guidelines: black button with white logo and text, white button with black content on dark backgrounds. */
+@Composable
+private fun AppleSignInButton(
+    enabled: Boolean,
+    isLoading: Boolean,
+    onClick: () -> Unit,
+) {
+    val isDarkBackground = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val container = if (isDarkBackground) Color.White else Color.Black
+    val content = if (isDarkBackground) Color.Black else Color.White
+    ProviderButton(
+        label = stringResource(Res.string.account_apple),
+        enabled = enabled,
+        isLoading = isLoading,
+        onClick = onClick,
+        containerColor = container,
+        contentColor = content,
+        border = null,
+    ) {
+        Icon(painter = painterResource(Res.drawable.ic_apple_logo), contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
+    }
+}
+
+@Composable
+private fun ProviderButton(
+    label: String,
+    enabled: Boolean,
+    isLoading: Boolean,
+    onClick: () -> Unit,
+    containerColor: Color,
+    contentColor: Color,
+    border: BorderStroke?,
     logo: @Composable () -> Unit,
 ) {
-    OutlinedButton(
+    Button(
         onClick = onClick,
-        enabled = enabled,
-        shape = RoundedCornerShape(12.dp),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = appDesignStyle().surfaceColor),
-        modifier = modifier.height(56.dp).semantics { this.contentDescription = contentDescription },
+        // While loading the button keeps its colours; only the other actions are disabled.
+        enabled = enabled || isLoading,
+        shape = MaterialTheme.shapes.medium,
+        border = border,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+            disabledContainerColor = containerColor.copy(alpha = 0.5f),
+            disabledContentColor = contentColor.copy(alpha = 0.5f),
+        ),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
     ) {
-        logo()
+        if (isLoading) {
+            CircularProgressIndicator(color = contentColor, strokeWidth = 2.5.dp, modifier = Modifier.size(20.dp))
+        } else {
+            logo()
+            Spacer(modifier = Modifier.width(DimensionsImplementation.spacing.spacingXS))
+            Text(text = label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 

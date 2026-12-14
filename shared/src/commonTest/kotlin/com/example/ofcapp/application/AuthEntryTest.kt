@@ -5,7 +5,6 @@ import ofcapp.composeapp.generated.resources.auth_title_account
 import ofcapp.composeapp.generated.resources.auth_title_join
 import ofcapp.composeapp.generated.resources.team_redeem_title
 import ofcapp.composeapp.generated.resources.team_reg_title
-import ofcapp.composeapp.generated.resources.welcome_choice_sign_in
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -18,7 +17,8 @@ class AuthEntryTest {
 
     @Test
     fun accountTitleNamesTheChosenJourney() {
-        assertEquals(Res.string.welcome_choice_sign_in, authEntryTitle(AuthEntryScreen.ACCOUNT, AuthIntent.SIGN_IN))
+        // The sign-in form carries its own headline.
+        assertNull(authEntryTitle(AuthEntryScreen.ACCOUNT, AuthIntent.SIGN_IN))
         assertEquals(Res.string.team_reg_title, authEntryTitle(AuthEntryScreen.ACCOUNT, AuthIntent.REGISTER_TEAM))
         assertEquals(Res.string.auth_title_join, authEntryTitle(AuthEntryScreen.ACCOUNT, AuthIntent.JOIN_WITH_CODE))
         assertEquals(Res.string.auth_title_account, authEntryTitle(AuthEntryScreen.ACCOUNT, null))

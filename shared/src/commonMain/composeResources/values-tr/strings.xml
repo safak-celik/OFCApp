@@ -671,7 +671,6 @@
     <string name="welcome_choice_join">Davet kodu gir</string>
     <string name="welcome_choice_join_hint">Hostun sana bir kod gönderdi.</string>
     <string name="journey_step">Adım %1$d / %2$d</string>
-    <string name="journey_register_account">Hesap oluştur</string>
     <string name="journey_register_account_hint">Ardından kulübünü seçer ve takımın hostu olursun.</string>
     <string name="journey_register_club">Kulüp seç</string>
     <string name="journey_register_club_hint">EA\'deki kulübünü ve oyuncu adını seç.</string>

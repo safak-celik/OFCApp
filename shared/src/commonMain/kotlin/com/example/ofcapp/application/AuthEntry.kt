@@ -54,7 +54,6 @@ import ofcapp.composeapp.generated.resources.team_hub_title
 import ofcapp.composeapp.generated.resources.team_inv_title
 import ofcapp.composeapp.generated.resources.team_redeem_title
 import ofcapp.composeapp.generated.resources.team_reg_title
-import ofcapp.composeapp.generated.resources.welcome_choice_sign_in
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -108,6 +107,7 @@ internal fun AuthEntryContent(
                         },
                         onOpenTeams = flow::openTeams,
                         onDeleteAccount = flow::openAccountDeletion,
+                        journeyHint = flow.journeyStep?.hint,
                         showSessionInvalid = flow.isSessionInvalid,
                         onSessionInvalidShown = flow::onSessionInvalidShown,
                     )
@@ -253,7 +253,8 @@ internal fun authEntryTitle(
 ): StringResource? = when (screen) {
     AuthEntryScreen.WELCOME -> null
     AuthEntryScreen.ACCOUNT -> when (intent) {
-        AuthIntent.SIGN_IN -> Res.string.welcome_choice_sign_in
+        // The sign-in form carries its own headline; a second title in the bar would repeat it.
+        AuthIntent.SIGN_IN -> null
         AuthIntent.REGISTER_TEAM -> Res.string.team_reg_title
         AuthIntent.JOIN_WITH_CODE -> Res.string.auth_title_join
         null -> Res.string.auth_title_account

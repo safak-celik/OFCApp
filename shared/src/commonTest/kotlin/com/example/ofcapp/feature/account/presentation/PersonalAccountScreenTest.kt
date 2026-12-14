@@ -67,4 +67,80 @@ class PersonalAccountScreenTest {
         assertEquals(AnalyticsScreen.ACCOUNT_SIGN_IN, PersonalAccountMode.SIGN_IN.analyticsScreen)
         assertEquals(AnalyticsScreen.ACCOUNT, PersonalAccountMode.SIGNED_IN.analyticsScreen)
     }
+
+    @Test
+    fun backOnTheFormTheUserCameForLeavesTheScreen() {
+        assertNull(PersonalAccountMode.REGISTER.backTarget(entryMode = PersonalAccountMode.REGISTER))
+        assertNull(PersonalAccountMode.SIGN_IN.backTarget(entryMode = PersonalAccountMode.SIGN_IN))
+    }
+
+    @Test
+    fun backFromTheOtherFormReturnsToTheFormTheUserCameFor() {
+        assertEquals(PersonalAccountMode.SIGN_IN, PersonalAccountMode.REGISTER.backTarget(entryMode = PersonalAccountMode.SIGN_IN))
+        assertEquals(PersonalAccountMode.REGISTER, PersonalAccountMode.SIGN_IN.backTarget(entryMode = PersonalAccountMode.REGISTER))
+    }
+
+    @Test
+    fun confirmationStepsGoBackToWhereTheyWereOpened() {
+        assertEquals(PersonalAccountMode.SIGN_IN, PersonalAccountMode.RESET_PASSWORD.backTarget(PersonalAccountMode.REGISTER))
+        assertEquals(PersonalAccountMode.VERIFY_EMAIL, PersonalAccountMode.CORRECT_EMAIL.backTarget(PersonalAccountMode.SIGN_IN))
+        assertEquals(PersonalAccountMode.SIGNED_IN, PersonalAccountMode.CHANGE_EMAIL.backTarget(PersonalAccountMode.SIGN_IN))
+        assertNull(PersonalAccountMode.VERIFY_EMAIL.backTarget(PersonalAccountMode.SIGN_IN))
+        assertNull(PersonalAccountMode.SIGNED_IN.backTarget(PersonalAccountMode.SIGN_IN))
+    }
+
+    @Test
+    fun formsGetTheCompactHeaderAndStatusStepsKeepTheIcon() {
+        assertEquals(
+            listOf(
+                PersonalAccountMode.SIGN_IN,
+                PersonalAccountMode.REGISTER,
+                PersonalAccountMode.RESET_PASSWORD,
+                PersonalAccountMode.CORRECT_EMAIL,
+                PersonalAccountMode.CHANGE_EMAIL,
+            ),
+            PersonalAccountMode.entries.filter { it.isForm },
+        )
+    }
+
+    @Test
+    fun inputErrorsAreShownAtTheirField() {
+        fun error(
+            mode: PersonalAccountMode,
+            message: PersonalAccountMessage,
+        ) = PersonalAccountViewState(mode = mode, message = message, isError = true).errorField
+
+        assertEquals(AccountField.EMAIL, error(PersonalAccountMode.SIGN_IN, PersonalAccountMessage.INVALID_EMAIL))
+        assertEquals(AccountField.NEW_EMAIL, error(PersonalAccountMode.CHANGE_EMAIL, PersonalAccountMessage.INVALID_EMAIL))
+        assertEquals(AccountField.NEW_EMAIL, error(PersonalAccountMode.CHANGE_EMAIL, PersonalAccountMessage.EMAIL_IN_USE))
+        assertEquals(AccountField.PASSWORD, error(PersonalAccountMode.REGISTER, PersonalAccountMessage.PASSWORD_TOO_SHORT))
+        assertEquals(AccountField.PASSWORD, error(PersonalAccountMode.CORRECT_EMAIL, PersonalAccountMessage.WRONG_PASSWORD))
+    }
+
+    @Test
+    fun otherMessagesStayBelowTheForm() {
+        assertNull(
+            PersonalAccountViewState(
+                mode = PersonalAccountMode.SIGN_IN,
+                message = PersonalAccountMessage.INVALID_CREDENTIALS,
+                isError = true,
+            ).errorField,
+        )
+        assertNull(PersonalAccountViewState(mode = PersonalAccountMode.SIGN_IN, message = PersonalAccountMessage.NETWORK, isError = true).errorField)
+        assertNull(
+            PersonalAccountViewState(
+                mode = PersonalAccountMode.RESET_PASSWORD,
+                message = PersonalAccountMessage.RESET_SENT,
+                isError = false,
+            ).errorField,
+        )
+        // The password field is hidden while resetting, so a password message cannot point to it.
+        assertNull(
+            PersonalAccountViewState(
+                mode = PersonalAccountMode.RESET_PASSWORD,
+                message = PersonalAccountMessage.MISSING_PASSWORD,
+                isError = true,
+            ).errorField,
+        )
+    }
 }

@@ -718,7 +718,6 @@
     <string name="welcome_choice_join">Einladungscode eingeben</string>
     <string name="welcome_choice_join_hint">Dein Host hat dir einen Code geschickt.</string>
     <string name="journey_step">Schritt %1$d von %2$d</string>
-    <string name="journey_register_account">Konto erstellen</string>
     <string name="journey_register_account_hint">Danach wählst du deinen Club aus und wirst Host der Mannschaft.</string>
     <string name="journey_register_club">Club auswählen</string>
     <string name="journey_register_club_hint">Wähle deinen Club bei EA und deinen Spielernamen.</string>
