@@ -14,9 +14,8 @@ Rechtlich nicht geprüft – die Angaben müssen zur Datenschutzerklärung (`pri
 | Push-Token + Geräte-ID | `account_push/{uid}/devices/{deviceId}` für Benachrichtigungen | Nein (nur mit Mitteilungs-Erlaubnis) | Ja |
 | Nutzungsdaten (Analytics) | Firebase/Google Analytics: Screens, eigene Events (ohne Inhalte, s. `AnalyticsSchema.kt`), automatische Events (erster Start, Sitzungen) | Nein – **nur nach Einwilligung** im Consent-Sheet | Nein (App-Instanz-ID) |
 | Geräte-/Instanz-IDs | Analytics-App-Instanz-ID, Firebase Installations (Remote Config), App Check (Play Integrity / App Attest) | Teilweise | Nein |
-| Werbe-ID (Android) | Wird von Firebase Analytics angefordert (`AD_ID`-Berechtigung im Manifest) – siehe Entscheidung unten | Nein | Nein |
 
-Nicht vorhanden: Werbung, Werbenetzwerke, Crash-Reporting, Standort-Abfrage, Kontakte, Fotos, Zahlungsdaten, Tracking über Apps hinweg (kein ATT-Dialog).
+Nicht vorhanden: Werbe-ID (Android: `AD_ID`/AdServices-Berechtigungen per `tools:node="remove"` entfernt, Analytics-Erfassung der Werbe-ID aus; iOS: kein IDFA-Zugriff), Werbung, Werbenetzwerke, Crash-Reporting, Standort-Abfrage, Kontakte, Fotos, Zahlungsdaten, Tracking über Apps hinweg (kein ATT-Dialog).
 
 Externe Abrufe: Club-Statistiken werden direkt von EA-Servern (`proclubs.ea.com`) geladen. Dabei sieht EA die IP-Adresse des Geräts und die gesuchten Clubs – in der Datenschutzerklärung erwähnen. Kein Datenteilen im Sinne der Stores (keine Weitergabe gespeicherter Nutzerdaten an EA).
 
@@ -40,13 +39,10 @@ Alle Übertragungen sind verschlüsselt (HTTPS/TLS). Löschung: in der App (Kont
 Abgleich mit der offiziellen Firebase-Offenlegung: <https://firebase.google.com/docs/android/play-data-disclosure>
 (dort steht je SDK, welche Datentypen Analytics, Messaging, Installations und App Check erheben).
 
-**Werbe-ID (Play Console → „Werbe-ID“):** Die App deklariert derzeit `com.google.android.gms.permission.AD_ID`.
-Entscheidung nötig:
-1. Behalten → in der Play Console „Ja, für Analysen“ angeben, Datentyp „Geräte- oder andere IDs“ inkl. Werbe-ID.
-2. Entfernen (empfohlen, da keine Werbung) → im `AndroidManifest.xml`
-   `<uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />` (ebenso `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`)
-   und `<meta-data android:name="google_analytics_adid_collection_enabled" android:value="false" />`; danach „Nein“ angeben.
-   Folge: Analytics liefert keine demografischen/Interessen-Daten.
+**Werbe-ID (Play Console → „Werbe-ID“):** „Nein“ – die App verwendet keine Werbe-ID. Die Berechtigungen
+`com.google.android.gms.permission.AD_ID`, `ACCESS_ADSERVICES_AD_ID` und `ACCESS_ADSERVICES_ATTRIBUTION` werden im
+`AndroidManifest.xml` entfernt, `google_analytics_adid_collection_enabled` ist `false`. Folge: Analytics liefert keine
+demografischen/Interessen-Daten.
 
 **App-Zugriff:** „Alle oder einige Funktionen sind eingeschränkt“ → Prüf-Konto (E-Mail + Passwort, verifiziert, Mitglied einer Test-Mannschaft) mit kurzer Anleitung hinterlegen.
 
