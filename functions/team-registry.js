@@ -1,7 +1,13 @@
-const { createHash } = require("node:crypto");
+const { createHash, randomBytes } = require("node:crypto");
 
 const PLATFORMS = ["common-gen5", "common-gen4", "nx"];
 const MAX_OPEN_DISPUTES_PER_ACCOUNT = 3;
+// 32 symbols without 0/O/1/I; 10 symbols = 50 bits. 256 is a multiple of 32, so byte & 31 is uniform.
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const CODE_LENGTH = 10;
+const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const REDEEM_WINDOW_MS = 60 * 60 * 1000;
+const MAX_FAILED_REDEEMS_PER_WINDOW = 10;
 const { FieldValue } = require("firebase-admin/firestore");
 
 class TeamRegistryError extends Error {
@@ -143,7 +149,10 @@ async function registerTeam(db, auth, idToken, input, { verifyClub = null } = {}
     transaction.create(memberRef, {
       playerId: playerRef.id, playerName: team.playerName, role: "host", status: "active", createdAt: now,
     });
-    transaction.create(membershipRef, { status: "active", createdAt: now });
+    transaction.create(membershipRef, {
+      status: "active", role: "host", displayName: team.displayName,
+      playerId: playerRef.id, playerName: team.playerName, createdAt: now,
+    });
   });
   return { teamId: team.id, playerId: playerRef.id, displayName: team.displayName };
 }
@@ -171,4 +180,172 @@ async function reportTeamDispute(db, auth, idToken, input) {
   return { disputeId: dispute.id };
 }
 
-module.exports = { TeamRegistryError, normalizeTeam, registerTeam, reportTeamDispute, verifyEaClub };
+function normalizeTeamId(teamId) {
+  if (typeof teamId !== "string" || !/^ea_(common-gen5|common-gen4|nx)_\d{1,20}$/.test(teamId)) fail("invalid-argument");
+  return teamId;
+}
+
+function normalizeDocId(id) {
+  if (typeof id !== "string" || !/^[A-Za-z0-9]{1,40}$/.test(id)) fail("invalid-argument");
+  return id;
+}
+
+function normalizePlayerName(name) {
+  if (typeof name !== "string") fail("invalid-argument");
+  const trimmed = name.trim();
+  if (!trimmed || trimmed.length > 120 || /[\u0000-\u001f\u007f]/.test(trimmed)) fail("invalid-argument");
+  return trimmed;
+}
+
+function generateInvitationCode() {
+  return [...randomBytes(CODE_LENGTH)].map((byte) => CODE_ALPHABET[byte & 31]).join("");
+}
+
+function normalizeInvitationCode(input) {
+  const code = typeof input === "string" ? input.toUpperCase().replace(/[\s-]/g, "") : "";
+  return new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`).test(code) ? code : null;
+}
+
+function invitationCodeHash(code) {
+  return createHash("sha256").update(code).digest("hex");
+}
+
+async function requireActiveHost(transaction, teamRef, uid) {
+  const [team, member] = await transaction.getAll(teamRef, teamRef.collection("members").doc(uid));
+  if (!team.exists || team.get("status") !== "active") fail("team-not-found");
+  if (!member.exists || member.get("status") !== "active" || member.get("role") !== "host") fail("not-host");
+  return team;
+}
+
+/**
+ * Creates a one-time code for an unclaimed player profile (existing playerId or a new playerName).
+ * An active invitation of the same player is replaced. Only the hash is stored; the code is returned once.
+ */
+async function createTeamInvitation(db, auth, idToken, input, now = Date.now) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object") fail("invalid-argument");
+  const teamId = normalizeTeamId(input.teamId);
+  const teamRef = db.doc(`team_registry/${teamId}`);
+  const existingPlayerId = input.playerId == null ? null : normalizeDocId(input.playerId);
+  const newPlayerName = existingPlayerId ? null : normalizePlayerName(input.playerName);
+  const code = generateInvitationCode();
+  const codeRef = db.doc(`team_invitation_codes/${invitationCodeHash(code)}`);
+  const invitationRef = teamRef.collection("invitations").doc();
+  const createdAtMs = now();
+  const expiresAtMs = createdAtMs + INVITATION_TTL_MS;
+
+  const playerId = await db.runTransaction(async (transaction) => {
+    await requireActiveHost(transaction, teamRef, identity.uid);
+    let playerRef;
+    let playerName;
+    if (existingPlayerId) {
+      playerRef = teamRef.collection("players").doc(existingPlayerId);
+      const player = await transaction.get(playerRef);
+      if (!player.exists) fail("invalid-argument");
+      if (player.get("accountId")) fail("player-already-claimed");
+      playerName = player.get("name");
+    } else {
+      const sameName = await transaction.get(teamRef.collection("players").where("name", "==", newPlayerName).limit(1));
+      if (!sameName.empty) fail("player-exists");
+      playerRef = teamRef.collection("players").doc();
+      playerName = newPlayerName;
+    }
+    const active = await transaction.get(
+      teamRef.collection("invitations").where("playerId", "==", playerRef.id).where("status", "==", "active"),
+    );
+    if (!existingPlayerId) {
+      transaction.create(playerRef, { name: playerName, accountId: null, createdAt: FieldValue.serverTimestamp() });
+    }
+    active.docs.forEach((doc) => transaction.update(doc.ref, { status: "replaced", endedAtMs: createdAtMs }));
+    transaction.create(invitationRef, {
+      playerId: playerRef.id, playerName, status: "active", createdBy: identity.uid, createdAtMs, expiresAtMs,
+    });
+    transaction.create(codeRef, { teamId, invitationId: invitationRef.id });
+    return playerRef.id;
+  });
+  return { invitationId: invitationRef.id, playerId, code, expiresAtMs };
+}
+
+async function revokeTeamInvitation(db, auth, idToken, input, now = Date.now) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object") fail("invalid-argument");
+  const teamRef = db.doc(`team_registry/${normalizeTeamId(input.teamId)}`);
+  const invitationRef = teamRef.collection("invitations").doc(normalizeDocId(input.invitationId));
+  await db.runTransaction(async (transaction) => {
+    await requireActiveHost(transaction, teamRef, identity.uid);
+    const invitation = await transaction.get(invitationRef);
+    if (!invitation.exists || invitation.get("status") !== "active") fail("invitation-invalid");
+    transaction.update(invitationRef, { status: "revoked", endedAtMs: now(), revokedBy: identity.uid });
+  });
+  return { ok: true };
+}
+
+async function recordFailedRedeem(db, uid, now) {
+  const ref = db.doc(`team_invitation_attempts/${uid}`);
+  await db.runTransaction(async (transaction) => {
+    const attempts = await transaction.get(ref);
+    const windowStartMs = attempts.exists ? attempts.get("windowStartMs") : 0;
+    const fresh = now - windowStartMs > REDEEM_WINDOW_MS;
+    transaction.set(ref, {
+      windowStartMs: fresh ? now : windowStartMs,
+      failures: fresh ? 1 : (attempts.get("failures") || 0) + 1,
+    });
+  });
+}
+
+/** Joins the team with the invited player profile. Any verified personal account may hold several memberships. */
+async function redeemTeamInvitation(db, auth, idToken, input, now = Date.now) {
+  const identity = await verifiedIdentity(auth, idToken);
+  const nowMs = now();
+  const attempts = await db.doc(`team_invitation_attempts/${identity.uid}`).get();
+  if (attempts.exists && nowMs - attempts.get("windowStartMs") <= REDEEM_WINDOW_MS &&
+      attempts.get("failures") >= MAX_FAILED_REDEEMS_PER_WINDOW) {
+    fail("too-many-attempts");
+  }
+  try {
+    const code = normalizeInvitationCode(input?.code);
+    if (!code) fail("invitation-invalid");
+    const codeRef = db.doc(`team_invitation_codes/${invitationCodeHash(code)}`);
+    return await db.runTransaction(async (transaction) => {
+      const lookup = await transaction.get(codeRef);
+      if (!lookup.exists) fail("invitation-invalid");
+      const teamRef = db.doc(`team_registry/${lookup.get("teamId")}`);
+      const invitationRef = teamRef.collection("invitations").doc(lookup.get("invitationId"));
+      const memberRef = teamRef.collection("members").doc(identity.uid);
+      const [team, invitation, member] = await transaction.getAll(teamRef, invitationRef, memberRef);
+      if (!team.exists || team.get("status") !== "active" || !invitation.exists ||
+          invitation.get("status") !== "active") {
+        fail("invitation-invalid");
+      }
+      if (invitation.get("expiresAtMs") < nowMs) fail("invitation-expired");
+      if (member.exists && member.get("status") === "active") fail("already-member");
+      const playerRef = teamRef.collection("players").doc(invitation.get("playerId"));
+      const player = await transaction.get(playerRef);
+      if (!player.exists || player.get("accountId")) fail("invitation-invalid");
+
+      const playerName = player.get("name");
+      const displayName = team.get("displayName");
+      transaction.update(playerRef, { accountId: identity.uid, claimedAtMs: nowMs });
+      transaction.set(memberRef, {
+        playerId: playerRef.id, playerName, role: "member", status: "active", createdAt: FieldValue.serverTimestamp(),
+      });
+      transaction.set(db.doc(`account_teams/${identity.uid}/memberships/${teamRef.id}`), {
+        status: "active", role: "member", displayName, playerId: playerRef.id, playerName,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      transaction.update(invitationRef, { status: "redeemed", redeemedBy: identity.uid, endedAtMs: nowMs });
+      transaction.delete(codeRef);
+      return { teamId: teamRef.id, displayName, playerName };
+    });
+  } catch (error) {
+    if (error instanceof TeamRegistryError && ["invitation-invalid", "invitation-expired"].includes(error.code)) {
+      await recordFailedRedeem(db, identity.uid, nowMs);
+    }
+    throw error;
+  }
+}
+
+module.exports = {
+  TeamRegistryError, normalizeTeam, registerTeam, reportTeamDispute, verifyEaClub,
+  createTeamInvitation, revokeTeamInvitation, redeemTeamInvitation,
+};

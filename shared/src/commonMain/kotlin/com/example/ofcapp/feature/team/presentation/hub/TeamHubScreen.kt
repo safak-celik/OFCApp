@@ -1,0 +1,147 @@
+package com.example.ofcapp.feature.team.presentation.hub
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.components.AppStateHeader
+import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.components.buttons.SecondaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.feature.team.domain.membership.TeamMembershipSummary
+import com.example.ofcapp.feature.team.domain.model.TeamRole
+import com.example.ofcapp.feature.team.presentation.TeamStatusText
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.account_error
+import ofcapp.composeapp.generated.resources.common_retry
+import ofcapp.composeapp.generated.resources.team_hub_description
+import ofcapp.composeapp.generated.resources.team_hub_empty
+import ofcapp.composeapp.generated.resources.team_hub_manage_invitations
+import ofcapp.composeapp.generated.resources.team_hub_redeem
+import ofcapp.composeapp.generated.resources.team_hub_role_host
+import ofcapp.composeapp.generated.resources.team_hub_role_member
+import ofcapp.composeapp.generated.resources.team_hub_title
+import ofcapp.composeapp.generated.resources.team_reg_title
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun TeamHubRoot(
+    viewModel: TeamHubViewModel,
+    onManageInvitations: (TeamMembershipSummary) -> Unit,
+    onRegisterTeam: () -> Unit,
+    onRedeemInvitation: () -> Unit,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) { viewModel.refresh() }
+    TeamHubScreen(
+        state = state,
+        onRetry = viewModel::refresh,
+        onManageInvitations = onManageInvitations,
+        onRegisterTeam = onRegisterTeam,
+        onRedeemInvitation = onRedeemInvitation,
+    )
+}
+
+@Composable
+internal fun TeamHubScreen(
+    state: TeamHubState,
+    onRetry: () -> Unit,
+    onManageInvitations: (TeamMembershipSummary) -> Unit,
+    onRegisterTeam: () -> Unit,
+    onRedeemInvitation: () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(vertical = DimensionsImplementation.spacing.spacingS),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+    ) {
+        AppStateHeader(
+            title = stringResource(Res.string.team_hub_title),
+            description = stringResource(Res.string.team_hub_description),
+            icon = Icons.Rounded.Groups,
+            compact = true,
+        )
+        when {
+            state.isLoading -> CircularProgressIndicator()
+            state.hasError -> {
+                TeamStatusText(stringResource(Res.string.account_error), isError = true)
+                TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
+            }
+            state.teams.isEmpty() -> TeamStatusText(stringResource(Res.string.team_hub_empty), isError = false)
+        }
+        state.teams.forEach { team ->
+            AppCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                ) {
+                    Text(team.displayName, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = stringResource(
+                            if (team.role == TeamRole.HOST) Res.string.team_hub_role_host else Res.string.team_hub_role_member,
+                            team.playerName,
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (team.role == TeamRole.HOST) {
+                        SecondaryButton(
+                            text = stringResource(Res.string.team_hub_manage_invitations),
+                            onClick = { onManageInvitations(team) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+        }
+        PrimaryButton(
+            text = stringResource(Res.string.team_hub_redeem),
+            onClick = onRedeemInvitation,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        SecondaryButton(
+            text = stringResource(Res.string.team_reg_title),
+            onClick = onRegisterTeam,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun TeamHubPreview() {
+    AppPreview {
+        TeamHubScreen(
+            state = TeamHubState(
+                teams = listOf(
+                    TeamMembershipSummary("t1", "Pro Clubs United", TeamRole.HOST, "Alex"),
+                    TeamMembershipSummary("t2", "Riverside FC", TeamRole.MEMBER, "Alex"),
+                ),
+                isLoading = false,
+            ),
+            onRetry = {},
+            onManageInvitations = {},
+            onRegisterTeam = {},
+            onRedeemInvitation = {},
+        )
+    }
+}

@@ -1,0 +1,183 @@
+package com.example.ofcapp.feature.team.presentation.invitation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.components.AppStateHeader
+import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.components.buttons.SecondaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.feature.team.domain.invitation.InvitationCode
+import com.example.ofcapp.feature.team.presentation.TeamStatusText
+import com.example.ofcapp.feature.team.presentation.TeamTextField
+import com.example.ofcapp.feature.team.presentation.formatDate
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.account_error
+import ofcapp.composeapp.generated.resources.team_inv_add_player
+import ofcapp.composeapp.generated.resources.team_inv_code_copy
+import ofcapp.composeapp.generated.resources.team_inv_code_hint
+import ofcapp.composeapp.generated.resources.team_inv_code_title
+import ofcapp.composeapp.generated.resources.team_inv_create
+import ofcapp.composeapp.generated.resources.team_inv_description
+import ofcapp.composeapp.generated.resources.team_inv_done
+import ofcapp.composeapp.generated.resources.team_inv_error_not_host
+import ofcapp.composeapp.generated.resources.team_inv_error_player_claimed
+import ofcapp.composeapp.generated.resources.team_inv_error_player_exists
+import ofcapp.composeapp.generated.resources.team_inv_new_player
+import ofcapp.composeapp.generated.resources.team_inv_replace
+import ofcapp.composeapp.generated.resources.team_inv_revoke
+import ofcapp.composeapp.generated.resources.team_inv_status_active
+import ofcapp.composeapp.generated.resources.team_inv_status_claimed
+import ofcapp.composeapp.generated.resources.team_inv_status_none
+import ofcapp.composeapp.generated.resources.team_inv_title
+import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
+
+@Composable
+internal fun TeamInvitationsRoot(
+    viewModel: TeamInvitationsViewModel,
+    teamId: String,
+    teamName: String,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel, teamId) { viewModel.load(teamId) }
+    TeamInvitationsScreen(state = state, teamName = teamName, onAction = viewModel::onAction)
+}
+
+@Composable
+internal fun TeamInvitationsScreen(
+    state: TeamInvitationsState,
+    teamName: String,
+    onAction: (TeamInvitationsAction) -> Unit,
+) {
+    val nowMs = Clock.System.now().toEpochMilliseconds()
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
+            .padding(vertical = DimensionsImplementation.spacing.spacingS),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+    ) {
+        AppStateHeader(
+            title = stringResource(Res.string.team_inv_title),
+            description = stringResource(Res.string.team_inv_description, teamName),
+            icon = Icons.Rounded.PersonAdd,
+            compact = true,
+        )
+
+        state.createdInvitation?.let { created ->
+            @Suppress("DEPRECATION")
+            val clipboard = LocalClipboardManager.current
+            val formatted = InvitationCode.format(created.code)
+            AppCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                ) {
+                    Text(stringResource(Res.string.team_inv_code_title, state.createdForPlayer), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = formatted,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    TeamStatusText(stringResource(Res.string.team_inv_code_hint, formatDate(created.expiresAtMs)), isError = false)
+                    SecondaryButton(
+                        text = stringResource(Res.string.team_inv_code_copy),
+                        onClick = { clipboard.setText(AnnotatedString(formatted)) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    TextButton(onClick = { onAction(TeamInvitationsAction.DismissCode) }) {
+                        Text(stringResource(Res.string.team_inv_done))
+                    }
+                }
+            }
+        }
+
+        state.message?.let { message ->
+            TeamStatusText(
+                text = stringResource(
+                    when (message) {
+                        InvitationMessage.PLAYER_EXISTS -> Res.string.team_inv_error_player_exists
+                        InvitationMessage.PLAYER_CLAIMED -> Res.string.team_inv_error_player_claimed
+                        InvitationMessage.NOT_HOST -> Res.string.team_inv_error_not_host
+                        InvitationMessage.ERROR -> Res.string.account_error
+                    },
+                ),
+                isError = true,
+            )
+        }
+        if (state.isLoading || state.isBusy) CircularProgressIndicator()
+
+        state.roster.players.forEach { player ->
+            val active = state.roster.activeInvitationFor(player.id, nowMs)
+            AppCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                ) {
+                    Text(player.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = when {
+                            player.isClaimed -> stringResource(Res.string.team_inv_status_claimed)
+                            active != null -> stringResource(Res.string.team_inv_status_active, formatDate(active.expiresAtMs))
+                            else -> stringResource(Res.string.team_inv_status_none)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (!player.isClaimed) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
+                            TextButton(
+                                enabled = !state.isBusy,
+                                onClick = { onAction(TeamInvitationsAction.CreateFor(player.id, player.name)) },
+                            ) {
+                                Text(stringResource(if (active != null) Res.string.team_inv_replace else Res.string.team_inv_create))
+                            }
+                            if (active != null) {
+                                TextButton(enabled = !state.isBusy, onClick = { onAction(TeamInvitationsAction.Revoke(active.id)) }) {
+                                    Text(stringResource(Res.string.team_inv_revoke))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        TeamTextField(
+            value = state.newPlayerName,
+            onValueChange = { onAction(TeamInvitationsAction.NewPlayerNameChanged(it)) },
+            label = stringResource(Res.string.team_inv_new_player),
+            enabled = !state.isBusy,
+        )
+        PrimaryButton(
+            text = stringResource(Res.string.team_inv_add_player),
+            enabled = !state.isBusy && state.newPlayerName.isNotBlank(),
+            onClick = { onAction(TeamInvitationsAction.AddPlayer) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}

@@ -15,6 +15,11 @@ service cloud.firestore {
                 && get(member).data.status == 'active';
         }
 
+        function isActivePersonalHost(teamId) {
+            let member = /databases/$(database)/documents/team_registry/$(teamId)/members/$(request.auth.uid);
+            return isActivePersonalMember(teamId) && get(member).data.role == 'host';
+        }
+
         match /team_registry/{teamId} {
             allow read: if isActivePersonalMember(teamId);
             allow write: if false;
@@ -26,6 +31,12 @@ service cloud.firestore {
 
             match /players/{playerId} {
                 allow read: if isActivePersonalMember(teamId);
+                allow write: if false;
+            }
+
+            // Invitations hold no code material; codes only exist as hashes in team_invitation_codes.
+            match /invitations/{invitationId} {
+                allow read: if isActivePersonalHost(teamId);
                 allow write: if false;
             }
         }
@@ -48,6 +59,14 @@ service cloud.firestore {
         }
 
         match /team_disputes/{disputeId} {
+            allow read, write: if false;
+        }
+
+        match /team_invitation_codes/{codeHash} {
+            allow read, write: if false;
+        }
+
+        match /team_invitation_attempts/{uid} {
             allow read, write: if false;
         }
 

@@ -28,6 +28,7 @@ import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_welcome_description
 import ofcapp.composeapp.generated.resources.login_welcome_existing_team
+import ofcapp.composeapp.generated.resources.login_welcome_invitation
 import ofcapp.composeapp.generated.resources.login_welcome_personal_account
 import ofcapp.composeapp.generated.resources.login_welcome_register_team
 import ofcapp.composeapp.generated.resources.login_welcome_title
@@ -38,6 +39,7 @@ fun WelcomeScreen(
     onRegisterTeamClick: () -> Unit,
     onExistingTeamClick: () -> Unit,
     onPersonalAccountClick: (() -> Unit)? = null,
+    onInvitationClick: (() -> Unit)? = null,
 ) {
     TrackScreenView(AnalyticsScreen.WELCOME)
     WelcomeScreenContent(
@@ -50,6 +52,7 @@ fun WelcomeScreen(
             onExistingTeamClick()
         },
         onPersonalAccountClick = onPersonalAccountClick,
+        onInvitationClick = onInvitationClick,
     )
 }
 
@@ -58,6 +61,7 @@ private fun WelcomeScreenContent(
     onRegisterTeamClick: () -> Unit,
     onExistingTeamClick: () -> Unit,
     onPersonalAccountClick: (() -> Unit)? = null,
+    onInvitationClick: (() -> Unit)? = null,
 ) {
     Column(
         modifier =
@@ -93,6 +97,11 @@ private fun WelcomeScreenContent(
         if (onPersonalAccountClick != null) {
             TextButton(onClick = onPersonalAccountClick) {
                 Text(stringResource(Res.string.login_welcome_personal_account))
+            }
+        }
+        if (onInvitationClick != null) {
+            TextButton(onClick = onInvitationClick) {
+                Text(stringResource(Res.string.login_welcome_invitation))
             }
         }
     }

@@ -328,6 +328,14 @@ const TEAM_REGISTRY_ERROR_STATUS = {
   "owner-already-registered": "already-exists",
   "ea-club-not-found": "not-found",
   "dispute-limit": "resource-exhausted",
+  "team-not-found": "not-found",
+  "not-host": "permission-denied",
+  "player-already-claimed": "failed-precondition",
+  "player-exists": "already-exists",
+  "invitation-invalid": "not-found",
+  "invitation-expired": "failed-precondition",
+  "already-member": "already-exists",
+  "too-many-attempts": "resource-exhausted",
 };
 
 // The registry re-verifies the raw ID token with revocation checks instead of trusting request.auth alone.
@@ -356,6 +364,21 @@ exports.registerPersonalTeam = onCall(async (request) => {
     throw toHttpsError(error, "Personal team registration");
   }
 });
+
+function teamRegistryCallable(operation, handler) {
+  return onCall(async (request) => {
+    if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
+    try {
+      return await handler(admin.firestore(), admin.auth(), bearerToken(request), request.data);
+    } catch (error) {
+      throw toHttpsError(error, operation);
+    }
+  });
+}
+
+exports.createTeamInvitation = teamRegistryCallable("Create invitation", teamRegistry.createTeamInvitation);
+exports.revokeTeamInvitation = teamRegistryCallable("Revoke invitation", teamRegistry.revokeTeamInvitation);
+exports.redeemTeamInvitation = teamRegistryCallable("Redeem invitation", teamRegistry.redeemTeamInvitation);
 
 exports.reportTeamDispute = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
