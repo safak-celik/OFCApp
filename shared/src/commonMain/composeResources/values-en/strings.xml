@@ -641,7 +641,6 @@
     <string name="team_redeem_expired">This code has expired. Ask your host for a new one.</string>
     <string name="team_redeem_already_member">You are already a member of this team.</string>
     <string name="team_redeem_too_many">Too many invalid codes. Please try again in an hour.</string>
-    <string name="login_welcome_invitation">I have an invitation code</string>
     <string name="account_my_teams">My teams</string>
     <string name="team_hub_active">Active team</string>
     <string name="team_hub_details">Team &amp; members</string>
@@ -664,9 +663,7 @@
     <string name="settings_switch_team">Switch team</string>
     <string name="team_switch_manage">Manage teams</string>
     <string name="team_switch_error">Teams could not be loaded or switched.</string>
-    <string name="welcome_account">Sign in or register</string>
     <string name="welcome_demo">View demo</string>
-    <string name="login_welcome_description">Great to have you here! Sign in with your personal account, register your team or join with an invitation code from your host.</string>
     <string name="team_hub_blocked">This team is currently blocked.</string>
     <string name="team_hub_open_failed">The team could not be opened. Please try again.</string>
     <string name="account_delete_title">Delete account</string>
@@ -685,4 +682,24 @@
     <string name="account_delete_error_wrong_password">The password is wrong.</string>
     <string name="account_delete_error_sign_in_again">Please sign in again to confirm the deletion.</string>
     <string name="account_delete_error_teams_changed">Your host roles changed. Please review the overview again.</string>
+    <string name="welcome_choice_heading">What would you like to do?</string>
+    <string name="welcome_choice_sign_in">Sign in</string>
+    <string name="welcome_choice_sign_in_hint">You already have an account and belong to a team.</string>
+    <string name="welcome_choice_register">Register team</string>
+    <string name="welcome_choice_register_hint">You are the host and add your club to the app.</string>
+    <string name="welcome_choice_join">Enter invitation code</string>
+    <string name="welcome_choice_join_hint">Your host sent you a code.</string>
+    <string name="journey_step">Step %1$d of %2$d</string>
+    <string name="journey_register_account">Create account</string>
+    <string name="journey_register_account_hint">Next you choose your club and become the team\'s host.</string>
+    <string name="journey_register_club">Choose club</string>
+    <string name="journey_register_club_hint">Pick your club at EA and your player name.</string>
+    <string name="journey_join_code">Enter code</string>
+    <string name="journey_join_code_hint">Next you sign in or create an account.</string>
+    <string name="journey_join_account">Create account or sign in</string>
+    <string name="journey_join_account_hint">Then you join the team automatically.</string>
+    <string name="auth_title_join">Accept invitation</string>
+    <string name="auth_title_account">My account</string>
+    <string name="account_register_description">With an account you stay connected with all your teams.</string>
+    <string name="account_no_account">No account yet? Create account</string>
 </resources>

@@ -606,7 +606,6 @@
     <string name="team_redeem_expired">Bu kodun süresi doldu. Yöneticinden yeni bir kod iste.</string>
     <string name="team_redeem_already_member">Zaten bu takımın üyesisin.</string>
     <string name="team_redeem_too_many">Çok fazla geçersiz kod. Lütfen bir saat sonra tekrar dene.</string>
-    <string name="login_welcome_invitation">Davet kodum var</string>
     <string name="account_my_teams">Takımlarım</string>
     <string name="team_hub_active">Aktif takım</string>
     <string name="team_hub_details">Takım ve üyeler</string>
@@ -629,9 +628,7 @@
     <string name="settings_switch_team">Takım değiştir</string>
     <string name="team_switch_manage">Takımları yönet</string>
     <string name="team_switch_error">Takımlar yüklenemedi veya değiştirilemedi.</string>
-    <string name="welcome_account">Giriş yap veya kaydol</string>
     <string name="welcome_demo">Demoyu görüntüle</string>
-    <string name="login_welcome_description">Burada olmana sevindik! Kişisel hesabınla giriş yap, takımını kaydet veya yöneticinden aldığın davet koduyla katıl.</string>
     <string name="team_hub_blocked">Bu takım şu anda engellenmiş.</string>
     <string name="team_hub_open_failed">Takım açılamadı. Lütfen tekrar dene.</string>
     <string name="account_delete_title">Hesabı sil</string>
@@ -650,4 +647,24 @@
     <string name="account_delete_error_wrong_password">Şifre yanlış.</string>
     <string name="account_delete_error_sign_in_again">Silme işlemini onaylamak için lütfen yeniden giriş yap.</string>
     <string name="account_delete_error_teams_changed">Yönetici rollerin değişti. Lütfen özeti tekrar kontrol et.</string>
+    <string name="welcome_choice_heading">Ne yapmak istiyorsun?</string>
+    <string name="welcome_choice_sign_in">Giriş yap</string>
+    <string name="welcome_choice_sign_in_hint">Zaten bir hesabın var ve bir takıma aitsin.</string>
+    <string name="welcome_choice_register">Takım kaydet</string>
+    <string name="welcome_choice_register_hint">Hostsun ve kulübünü uygulamaya ekliyorsun.</string>
+    <string name="welcome_choice_join">Davet kodu gir</string>
+    <string name="welcome_choice_join_hint">Hostun sana bir kod gönderdi.</string>
+    <string name="journey_step">Adım %1$d / %2$d</string>
+    <string name="journey_register_account">Hesap oluştur</string>
+    <string name="journey_register_account_hint">Ardından kulübünü seçer ve takımın hostu olursun.</string>
+    <string name="journey_register_club">Kulüp seç</string>
+    <string name="journey_register_club_hint">EA\'deki kulübünü ve oyuncu adını seç.</string>
+    <string name="journey_join_code">Kodu gir</string>
+    <string name="journey_join_code_hint">Ardından giriş yaparsın veya hesap oluşturursun.</string>
+    <string name="journey_join_account">Hesap oluştur veya giriş yap</string>
+    <string name="journey_join_account_hint">Ardından takıma otomatik olarak katılırsın.</string>
+    <string name="auth_title_join">Daveti kabul et</string>
+    <string name="auth_title_account">Hesabım</string>
+    <string name="account_register_description">Bir hesapla tüm takımlarınla bağlantıda kalırsın.</string>
+    <string name="account_no_account">Henüz hesabın yok mu? Hesap oluştur</string>
 </resources>

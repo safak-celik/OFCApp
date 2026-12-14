@@ -92,11 +92,13 @@ import ofcapp.composeapp.generated.resources.account_link_skip
 import ofcapp.composeapp.generated.resources.account_link_title
 import ofcapp.composeapp.generated.resources.account_linked
 import ofcapp.composeapp.generated.resources.account_my_teams
+import ofcapp.composeapp.generated.resources.account_no_account
 import ofcapp.composeapp.generated.resources.account_not_verified
 import ofcapp.composeapp.generated.resources.account_or_email
 import ofcapp.composeapp.generated.resources.account_password
 import ofcapp.composeapp.generated.resources.account_password_hint
 import ofcapp.composeapp.generated.resources.account_register
+import ofcapp.composeapp.generated.resources.account_register_description
 import ofcapp.composeapp.generated.resources.account_registration_recovered
 import ofcapp.composeapp.generated.resources.account_reset
 import ofcapp.composeapp.generated.resources.account_reset_description
@@ -185,12 +187,14 @@ internal sealed interface PersonalAccountAction {
 @Composable
 internal fun PersonalAccountRoot(
     viewModel: PersonalAccountViewModel,
+    preferredMode: PersonalAccountMode = PersonalAccountMode.SIGN_IN,
     providers: ProviderSignInLaunchers,
     onAccountVerified: () -> Unit,
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel, preferredMode) { viewModel.preferMode(preferredMode) }
     val scope = rememberCoroutineScope()
     val currentOnAccountVerified by rememberUpdatedState(onAccountVerified)
     LaunchedEffect(viewModel, providers) {
@@ -267,13 +271,16 @@ internal fun PersonalAccountScreen(
         PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify_title
         PersonalAccountMode.SIGNED_IN -> Res.string.account_signed_in_title
         PersonalAccountMode.CONFIRM_LINK -> Res.string.account_link_title
-        else -> Res.string.account_title
+        PersonalAccountMode.SIGN_IN -> Res.string.account_sign_in
+        PersonalAccountMode.REGISTER -> Res.string.account_register
+        PersonalAccountMode.RESTORE -> Res.string.account_title
     }
     val description = when (state.mode) {
         PersonalAccountMode.RESET_PASSWORD -> stringResource(Res.string.account_reset_description)
         PersonalAccountMode.VERIFY_EMAIL -> stringResource(Res.string.account_verify_description)
         PersonalAccountMode.SIGNED_IN -> stringResource(Res.string.account_signed_in_description, state.email)
         PersonalAccountMode.CONFIRM_LINK -> stringResource(Res.string.account_link_description, pendingProviderName, state.email)
+        PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
         else -> stringResource(Res.string.account_description)
     }
     val submit = when (state.mode) {
@@ -519,7 +526,7 @@ internal fun PersonalAccountScreen(
             ) {
                 Text(
                     stringResource(
-                        if (state.mode == PersonalAccountMode.SIGN_IN) Res.string.account_register else Res.string.account_use_existing,
+                        if (state.mode == PersonalAccountMode.SIGN_IN) Res.string.account_no_account else Res.string.account_use_existing,
                     ),
                 )
             }

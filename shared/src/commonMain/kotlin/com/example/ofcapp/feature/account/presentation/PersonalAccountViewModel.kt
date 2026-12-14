@@ -39,6 +39,9 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
     private var displayedAccountId: String? = null
     private var silentCheck: Job? = null
 
+    // Mode shown when no account is signed in; the entry point decides (sign in vs. create account).
+    private var preferredMode = PersonalAccountMode.SIGN_IN
+
     init {
         restoreAccount()
     }
@@ -56,13 +59,23 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                         showMessage(PersonalAccountMessage.ACCOUNT_CONFLICT, isError = true)
                     } else if (account == null) {
                         displayedAccountId = null
-                        mutableState.update { it.copy(mode = PersonalAccountMode.SIGN_IN, isBusy = false, accountConflict = false) }
+                        mutableState.update { it.copy(mode = preferredMode, isBusy = false, accountConflict = false) }
                     } else {
                         showAccount(account)
                     }
                 },
                 onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
             )
+        }
+    }
+
+    /** Opens with "create account" or "sign in" depending on where the user came from. */
+    fun preferMode(mode: PersonalAccountMode) {
+        if (mode != PersonalAccountMode.SIGN_IN && mode != PersonalAccountMode.REGISTER) return
+        preferredMode = mode
+        val current = state.value
+        if (!current.isBusy && (current.mode == PersonalAccountMode.SIGN_IN || current.mode == PersonalAccountMode.REGISTER)) {
+            mutableState.update { it.copy(mode = mode, password = "", message = null, isError = false) }
         }
     }
 

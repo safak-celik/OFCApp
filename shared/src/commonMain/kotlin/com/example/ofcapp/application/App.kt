@@ -68,6 +68,7 @@ import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
+import com.example.ofcapp.feature.account.presentation.PersonalAccountMode
 import com.example.ofcapp.feature.account.presentation.PersonalAccountRoot
 import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
 import com.example.ofcapp.feature.account.presentation.deletion.AccountDeletionRoot
@@ -123,6 +124,8 @@ import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.account_delete_title
 import ofcapp.composeapp.generated.resources.app_session_loading
+import ofcapp.composeapp.generated.resources.auth_title_account
+import ofcapp.composeapp.generated.resources.auth_title_join
 import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.feedback_prompt_title
 import ofcapp.composeapp.generated.resources.login_welcome_personal_account
@@ -139,6 +142,7 @@ import ofcapp.composeapp.generated.resources.team_hub_title
 import ofcapp.composeapp.generated.resources.team_inv_title
 import ofcapp.composeapp.generated.resources.team_redeem_title
 import ofcapp.composeapp.generated.resources.team_reg_title
+import ofcapp.composeapp.generated.resources.welcome_choice_sign_in
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -225,6 +229,8 @@ private fun AppMainContent(
     // Invitation entered before sign-in; redeemed automatically once the account is verified.
     var pendingInvitationCode by rememberSaveable { mutableStateOf<String?>(null) }
     var redeemReturnScreen by rememberSaveable { mutableStateOf(AuthEntryScreen.WELCOME) }
+    // Chosen on the welcome screen; consumed once the account is ready so revisiting the account screen does not jump.
+    var authIntent by rememberSaveable { mutableStateOf<AuthIntent?>(null) }
     var invitationsTeamId by rememberSaveable { mutableStateOf("") }
     var invitationsTeamName by rememberSaveable { mutableStateOf("") }
 
@@ -300,10 +306,19 @@ private fun AppMainContent(
         !sessionState.isLoggedIn -> {
             AuthEntryScaffold(
                 currentScreen = authEntryScreen,
+                intent = authIntent,
+                journeyStep = when {
+                    authIntent == AuthIntent.REGISTER_TEAM && authEntryScreen == AuthEntryScreen.ACCOUNT -> AuthJourney.registerAccount
+                    authIntent == AuthIntent.REGISTER_TEAM && authEntryScreen == AuthEntryScreen.TEAM_REGISTRATION -> AuthJourney.registerClub
+                    authIntent == AuthIntent.JOIN_WITH_CODE && authEntryScreen == AuthEntryScreen.REDEEM_INVITATION -> AuthJourney.joinCode
+                    authIntent == AuthIntent.JOIN_WITH_CODE && authEntryScreen == AuthEntryScreen.ACCOUNT -> AuthJourney.joinAccount
+                    else -> null
+                },
                 onBackToWelcome = {
                     when (authEntryScreen) {
                         AuthEntryScreen.TEAM_REGISTRATION -> if (!teamRegistrationViewModel.back()) {
                             teamRegistrationViewModel.reset()
+                            authIntent = null
                             authEntryScreen = AuthEntryScreen.TEAM_HUB
                         }
                         AuthEntryScreen.TEAM_HUB -> authEntryScreen = AuthEntryScreen.ACCOUNT
@@ -311,11 +326,19 @@ private fun AppMainContent(
                         AuthEntryScreen.TEAM_INVITATIONS -> authEntryScreen = AuthEntryScreen.TEAM_DETAILS
                         AuthEntryScreen.REDEEM_INVITATION -> {
                             redeemInvitationViewModel.reset()
+                            if (redeemReturnScreen == AuthEntryScreen.WELCOME) authIntent = null
                             authEntryScreen = redeemReturnScreen
                         }
                         AuthEntryScreen.ACCOUNT -> {
                             pendingInvitationCode = null
-                            authEntryScreen = AuthEntryScreen.WELCOME
+                            if (authIntent == AuthIntent.JOIN_WITH_CODE) {
+                                // Back to the code step of the same journey.
+                                redeemReturnScreen = AuthEntryScreen.WELCOME
+                                authEntryScreen = AuthEntryScreen.REDEEM_INVITATION
+                            } else {
+                                authIntent = null
+                                authEntryScreen = AuthEntryScreen.WELCOME
+                            }
                         }
                         AuthEntryScreen.ACCOUNT_DELETION -> authEntryScreen = AuthEntryScreen.ACCOUNT
                         AuthEntryScreen.WELCOME -> Unit
@@ -326,8 +349,16 @@ private fun AppMainContent(
                     when (screen) {
                         AuthEntryScreen.WELCOME -> {
                             WelcomeScreen(
-                                onAccountClick = { authEntryScreen = AuthEntryScreen.ACCOUNT },
+                                onSignInClick = {
+                                    authIntent = AuthIntent.SIGN_IN
+                                    authEntryScreen = AuthEntryScreen.ACCOUNT
+                                },
+                                onRegisterTeamClick = {
+                                    authIntent = AuthIntent.REGISTER_TEAM
+                                    authEntryScreen = AuthEntryScreen.ACCOUNT
+                                },
                                 onInvitationClick = {
+                                    authIntent = AuthIntent.JOIN_WITH_CODE
                                     redeemReturnScreen = AuthEntryScreen.WELCOME
                                     authEntryScreen = AuthEntryScreen.REDEEM_INVITATION
                                 },
@@ -338,13 +369,28 @@ private fun AppMainContent(
                             val personalAccountViewModel: PersonalAccountViewModel = rememberKoinGet()
                             PersonalAccountRoot(
                                 viewModel = personalAccountViewModel,
+                                preferredMode = if (authIntent == AuthIntent.SIGN_IN || authIntent == null) {
+                                    PersonalAccountMode.SIGN_IN
+                                } else {
+                                    PersonalAccountMode.REGISTER
+                                },
                                 providers = signInProviders,
                                 onAccountVerified = {
-                                    pendingInvitationCode?.let { code ->
-                                        pendingInvitationCode = null
-                                        redeemReturnScreen = AuthEntryScreen.TEAM_HUB
-                                        authEntryScreen = AuthEntryScreen.REDEEM_INVITATION
-                                        redeemInvitationViewModel.resume(code)
+                                    val code = pendingInvitationCode
+                                    when {
+                                        code != null -> {
+                                            pendingInvitationCode = null
+                                            authIntent = null
+                                            redeemReturnScreen = AuthEntryScreen.TEAM_HUB
+                                            authEntryScreen = AuthEntryScreen.REDEEM_INVITATION
+                                            redeemInvitationViewModel.resume(code)
+                                        }
+                                        // Account ready: continue straight with the club selection (step 2 of 2).
+                                        authIntent == AuthIntent.REGISTER_TEAM -> authEntryScreen = AuthEntryScreen.TEAM_REGISTRATION
+                                        authIntent != null -> {
+                                            authIntent = null
+                                            authEntryScreen = AuthEntryScreen.TEAM_HUB
+                                        }
                                     }
                                 },
                                 onOpenTeams = { authEntryScreen = AuthEntryScreen.TEAM_HUB },
@@ -415,6 +461,7 @@ private fun AppMainContent(
                             TeamRegistrationRoot(
                                 viewModel = teamRegistrationViewModel,
                                 onFinished = {
+                                    authIntent = null
                                     teamRegistrationViewModel.reset()
                                     authEntryScreen = AuthEntryScreen.TEAM_HUB
                                 },
@@ -480,17 +527,28 @@ private data class CalendarHomeState(
 private fun AuthEntryScaffold(
     currentScreen: AuthEntryScreen,
     onBackToWelcome: () -> Unit,
+    intent: AuthIntent? = null,
+    journeyStep: JourneyStep? = null,
     content: @Composable (AuthEntryScreen) -> Unit,
 ) {
     val title =
         when (currentScreen) {
             AuthEntryScreen.WELCOME -> ""
-            AuthEntryScreen.ACCOUNT -> stringResource(Res.string.login_welcome_personal_account)
+            AuthEntryScreen.ACCOUNT -> stringResource(
+                when (intent) {
+                    AuthIntent.SIGN_IN -> Res.string.welcome_choice_sign_in
+                    AuthIntent.REGISTER_TEAM -> Res.string.team_reg_title
+                    AuthIntent.JOIN_WITH_CODE -> Res.string.auth_title_join
+                    null -> Res.string.auth_title_account
+                },
+            )
             AuthEntryScreen.TEAM_REGISTRATION -> stringResource(Res.string.team_reg_title)
             AuthEntryScreen.TEAM_HUB -> stringResource(Res.string.team_hub_title)
             AuthEntryScreen.TEAM_DETAILS -> stringResource(Res.string.team_hub_details)
             AuthEntryScreen.TEAM_INVITATIONS -> stringResource(Res.string.team_inv_title)
-            AuthEntryScreen.REDEEM_INVITATION -> stringResource(Res.string.team_redeem_title)
+            AuthEntryScreen.REDEEM_INVITATION -> stringResource(
+                if (intent == AuthIntent.JOIN_WITH_CODE) Res.string.auth_title_join else Res.string.team_redeem_title,
+            )
             AuthEntryScreen.ACCOUNT_DELETION -> stringResource(Res.string.account_delete_title)
         }
 
@@ -505,18 +563,21 @@ private fun AuthEntryScaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (currentScreen != AuthEntryScreen.WELCOME) {
-                CenterAlignedTopAppBar(
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                    title = { Text(text = title) },
-                    navigationIcon = {
-                        IconButton(onClick = onBackToWelcome) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.register_team_back),
-                            )
-                        }
-                    },
-                )
+                Column {
+                    CenterAlignedTopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                        title = { Text(text = title) },
+                        navigationIcon = {
+                            IconButton(onClick = onBackToWelcome) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(Res.string.register_team_back),
+                                )
+                            }
+                        },
+                    )
+                    journeyStep?.let { JourneyStepBanner(step = it) }
+                }
             }
         },
     ) { innerPadding ->

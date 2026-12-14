@@ -83,7 +83,6 @@
     <string name="login_host_names_separator">oder</string>
     <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
     <string name="login_welcome_title">Willkommen in der Clubs Rating App</string>
-    <string name="login_welcome_description">Schön, dass du hier bist! Melde dich mit deinem persönlichen Konto an, registriere deine Mannschaft oder tritt mit einem Einladungscode deines Hosts bei.</string>
     <string name="login_welcome_register_team">Team registrieren</string>
     <string name="login_welcome_existing_team">Team bereits registriert</string>
     <string name="login_welcome_personal_account">Persönliches Konto (Beta)</string>
@@ -654,7 +653,6 @@
     <string name="team_redeem_expired">Dieser Code ist abgelaufen. Bitte deinen Host um einen neuen.</string>
     <string name="team_redeem_already_member">Du bist bereits Mitglied dieser Mannschaft.</string>
     <string name="team_redeem_too_many">Zu viele ungültige Codes. Bitte versuche es in einer Stunde erneut.</string>
-    <string name="login_welcome_invitation">Ich habe einen Einladungscode</string>
     <string name="account_my_teams">Meine Mannschaften</string>
     <string name="team_hub_active">Aktive Mannschaft</string>
     <string name="team_hub_details">Mannschaft &amp; Mitglieder</string>
@@ -677,7 +675,6 @@
     <string name="settings_switch_team">Mannschaft wechseln</string>
     <string name="team_switch_manage">Mannschaften verwalten</string>
     <string name="team_switch_error">Mannschaften konnten nicht geladen oder gewechselt werden.</string>
-    <string name="welcome_account">Anmelden oder registrieren</string>
     <string name="welcome_demo">Demo ansehen</string>
     <string name="team_hub_blocked">Diese Mannschaft ist aktuell gesperrt.</string>
     <string name="team_hub_open_failed">Die Mannschaft konnte nicht geöffnet werden. Bitte versuche es erneut.</string>
@@ -697,4 +694,24 @@
     <string name="account_delete_error_wrong_password">Das Passwort ist falsch.</string>
     <string name="account_delete_error_sign_in_again">Bitte melde dich erneut an, um die Löschung zu bestätigen.</string>
     <string name="account_delete_error_teams_changed">Deine Host-Rollen haben sich geändert. Bitte prüfe die Übersicht erneut.</string>
+    <string name="welcome_choice_heading">Was möchtest du tun?</string>
+    <string name="welcome_choice_sign_in">Anmelden</string>
+    <string name="welcome_choice_sign_in_hint">Du hast schon ein Konto und gehörst zu einer Mannschaft.</string>
+    <string name="welcome_choice_register">Mannschaft registrieren</string>
+    <string name="welcome_choice_register_hint">Du bist Host und legst deinen Club neu in der App an.</string>
+    <string name="welcome_choice_join">Einladungscode eingeben</string>
+    <string name="welcome_choice_join_hint">Dein Host hat dir einen Code geschickt.</string>
+    <string name="journey_step">Schritt %1$d von %2$d</string>
+    <string name="journey_register_account">Konto erstellen</string>
+    <string name="journey_register_account_hint">Danach wählst du deinen Club aus und wirst Host der Mannschaft.</string>
+    <string name="journey_register_club">Club auswählen</string>
+    <string name="journey_register_club_hint">Wähle deinen Club bei EA und deinen Spielernamen.</string>
+    <string name="journey_join_code">Code eingeben</string>
+    <string name="journey_join_code_hint">Danach meldest du dich an oder erstellst ein Konto.</string>
+    <string name="journey_join_account">Konto erstellen oder anmelden</string>
+    <string name="journey_join_account_hint">Danach trittst du der Mannschaft automatisch bei.</string>
+    <string name="auth_title_join">Einladung annehmen</string>
+    <string name="auth_title_account">Mein Konto</string>
+    <string name="account_register_description">Mit einem Konto bist du mit all deinen Mannschaften verbunden.</string>
+    <string name="account_no_account">Noch kein Konto? Konto erstellen</string>
 </resources>
