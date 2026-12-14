@@ -187,6 +187,14 @@ function bearerToken(request) {
   return match ? match[1].trim() : "";
 }
 
+// App Check: the apps send a token with every call. Enforcement stays off (requests without a valid token are
+// only logged) until all app versions in the stores send tokens; then deploy with APP_CHECK_ENFORCED=true.
+const CALLABLE_OPTIONS = { enforceAppCheck: process.env.APP_CHECK_ENFORCED === "true" };
+
+function logMissingAppCheck(request, operation) {
+  if (!request.app) logger.info("Callable without valid App Check token", { operation, appCheck: "missing_or_invalid" });
+}
+
 function toHttpsError(error, operation) {
   if (error instanceof teamRegistry.TeamRegistryError) {
     const status = TEAM_REGISTRY_ERROR_STATUS[error.code] || "internal";
@@ -196,8 +204,9 @@ function toHttpsError(error, operation) {
   return new HttpsError("internal", "internal");
 }
 
-exports.registerPersonalTeam = onCall(async (request) => {
+exports.registerPersonalTeam = onCall(CALLABLE_OPTIONS, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
+  logMissingAppCheck(request, "Personal team registration");
   try {
     return await teamRegistry.registerTeam(admin.firestore(), admin.auth(), bearerToken(request), request.data, {
       verifyClub: (eaClubId, platform) => teamRegistry.verifyEaClub(eaClubId, platform),
@@ -208,8 +217,9 @@ exports.registerPersonalTeam = onCall(async (request) => {
 });
 
 function teamRegistryCallable(operation, handler) {
-  return onCall(async (request) => {
+  return onCall(CALLABLE_OPTIONS, async (request) => {
     if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
+    logMissingAppCheck(request, operation);
     try {
       return await handler(admin.firestore(), admin.auth(), bearerToken(request), request.data);
     } catch (error) {
@@ -231,8 +241,9 @@ exports.deleteAccount = teamRegistryCallable("Delete account", (db, auth, token,
     unsubscribe: (tokens, teamId) => changeTopicSubscription(false, tokens, normalizeTopic(teamId), { operation: "delete-account" }),
   }));
 
-exports.reportTeamDispute = onCall(async (request) => {
+exports.reportTeamDispute = onCall(CALLABLE_OPTIONS, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
+  logMissingAppCheck(request, "Team dispute");
   try {
     const result = await teamRegistry.reportTeamDispute(admin.firestore(), admin.auth(), bearerToken(request), request.data);
     logger.warn("Team dispute reported", { disputeId: result.disputeId });

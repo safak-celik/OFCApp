@@ -47,8 +47,10 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import com.example.ofcapp.analytics.AnalyticsInvitation
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsSource
+import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.analytics.BannerAnalyticsEvent
 import com.example.ofcapp.analytics.TrackInvitationVisibility
+import com.example.ofcapp.analytics.trackAuthFlow
 import com.example.ofcapp.analytics.trackInvitation
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
@@ -56,6 +58,7 @@ import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.feature.account.domain.AccountSessionInvalidException
 import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
 import com.example.ofcapp.feature.poll.presentation.PollViewModel
@@ -202,6 +205,18 @@ private fun AppMainContent(
             if (account.isEmailVerified) activeTeamRepository.restore()
         }
         isStartupResolved = true
+    }
+
+    // The start uses the stored sign-in, so it also works offline. This server check afterwards catches accounts that
+    // were deleted, disabled or revoked elsewhere: leave the team, forget the sign-in and ask to sign in again.
+    LaunchedEffect(Unit) {
+        val result = personalAccountRepository.currentAccount(refresh = true)
+        if (result.exceptionOrNull() !is AccountSessionInvalidException) return@LaunchedEffect
+        trackAuthFlow(AuthAnalyticsEvent.SESSION_INVALIDATED)
+        personalAccountRepository.forgetInvalidSession()
+        activeTeamRepository.clear()
+        if (sessionViewModel.state.isLoggedIn) sessionViewModel.onEvent(TeamSessionEvent.Logout)
+        authFlow.onSessionInvalid()
     }
 
     // Selecting (or restoring) a team opens the main app in that team's context.

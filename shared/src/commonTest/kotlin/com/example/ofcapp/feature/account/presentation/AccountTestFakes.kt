@@ -8,6 +8,7 @@ import com.example.ofcapp.feature.account.domain.ProviderCredential
 import com.example.ofcapp.feature.account.domain.ReauthMethod
 
 internal val verifiedAccount = PersonalAccount(id = "uid-1", email = "alex@example.com", isEmailVerified = true)
+internal val passwordAccount = verifiedAccount.copy(hasPassword = true)
 internal val unverifiedAccount = PersonalAccount(id = "uid-1", email = "alex@example.com", isEmailVerified = false)
 internal val googleCredential = ProviderCredential.Google(idToken = "google-token")
 
@@ -20,6 +21,7 @@ internal class FakePersonalAccountRepository(var current: PersonalAccount? = nul
     var linkResult: Result<PersonalAccount> = Result.success(verifiedAccount)
     var resetResult: Result<Unit> = Result.success(Unit)
     var verificationResult: Result<Unit> = Result.success(Unit)
+    var changeEmailResult: Result<Unit> = Result.success(Unit)
 
     // Simulates a failed request that nevertheless created the account (e.g. connection lost after creation).
     var accountAfterFailedRegistration: PersonalAccount? = null
@@ -71,6 +73,22 @@ internal class FakePersonalAccountRepository(var current: PersonalAccount? = nul
     override suspend fun signOut(expectedAccountId: String): Result<Unit> {
         calls += "signOut"
         current = null
+        return Result.success(Unit)
+    }
+
+    override suspend fun changeEmail(
+        expectedAccountId: String,
+        currentPassword: String,
+        newEmail: String,
+    ): Result<Unit> {
+        calls += "changeEmail:$newEmail"
+        return changeEmailResult
+    }
+
+    override suspend fun forgetInvalidSession(): Result<Unit> {
+        calls += "forget"
+        current = null
+        currentFailure = null
         return Result.success(Unit)
     }
 }

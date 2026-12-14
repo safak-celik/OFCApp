@@ -6,6 +6,7 @@ import com.example.ofcapp.analytics.AnalyticsRecorder
 import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.feature.account.domain.AccountCollisionException
 import com.example.ofcapp.feature.account.domain.AccountNetworkException
+import com.example.ofcapp.feature.account.domain.AccountSessionInvalidException
 import com.example.ofcapp.feature.account.domain.InvalidCredentialsException
 import com.example.ofcapp.feature.account.domain.ProviderResult
 import com.example.ofcapp.feature.account.domain.SignInProvider
@@ -376,6 +377,126 @@ class PersonalAccountViewModelTest {
         assertEquals(listOf("signOut"), repository.calls)
     }
 
+    @Test
+    fun accountDeletedElsewhereIsSignedOutWithAnExplanation() = runTest {
+        val recorder = AnalyticsRecorder()
+        try {
+            repository.current = verifiedAccount
+            repository.currentFailure = AccountSessionInvalidException()
+            val vm = viewModel()
+
+            assertEquals(PersonalAccountMode.SIGN_IN, vm.state.mode)
+            assertEquals(PersonalAccountMessage.SESSION_INVALID, vm.state.message)
+            assertTrue(vm.state.isError)
+            assertFalse(vm.state.isAccountVerified)
+            assertEquals(listOf("forget"), repository.calls)
+            assertEquals(listOf(AuthAnalyticsEvent.SESSION_INVALIDATED.value), recorder.events.map { it.first })
+        } finally {
+            recorder.restore()
+        }
+    }
+
+    @Test
+    fun invalidSessionIsAlsoDetectedWhileWaitingForTheConfirmation() = runTest {
+        repository.current = unverifiedAccount
+        val vm = viewModel()
+        repository.currentFailure = AccountSessionInvalidException()
+        vm.onEvent(PersonalAccountEvent.CheckVerificationSilently)
+        advanceUntilIdle()
+
+        assertEquals(PersonalAccountMode.SIGN_IN, vm.state.mode)
+        assertEquals(PersonalAccountMessage.SESSION_INVALID, vm.state.message)
+    }
+
+    @Test
+    fun sessionDroppedByTheAppIsExplainedOnTheSignInForm() = runTest {
+        val vm = viewModel()
+        vm.onEvent(PersonalAccountEvent.ShowSessionInvalid)
+        assertEquals(PersonalAccountMode.SIGN_IN, vm.state.mode)
+        assertEquals(PersonalAccountMessage.SESSION_INVALID, vm.state.message)
+        assertTrue(vm.state.isError)
+    }
+
+    @Test
+    fun emailChangeIsOnlyOfferedToPasswordAccounts() = runTest {
+        repository.current = verifiedAccount
+        val vm = viewModel()
+        assertFalse(vm.state.canChangeEmail)
+        vm.onEvent(PersonalAccountEvent.StartEmailChange)
+        assertEquals(PersonalAccountMode.SIGNED_IN, vm.state.mode)
+    }
+
+    @Test
+    fun newEmailIsValidatedBeforeAnyRequest() = runTest {
+        repository.current = passwordAccount
+        val vm = viewModel()
+        vm.onEvent(PersonalAccountEvent.StartEmailChange)
+        assertEquals(PersonalAccountMode.CHANGE_EMAIL, vm.state.mode)
+
+        vm.onEvent(PersonalAccountEvent.NewEmailChanged("sam"))
+        vm.onEvent(PersonalAccountEvent.Submit)
+        assertEquals(PersonalAccountMessage.INVALID_EMAIL, vm.state.message)
+
+        vm.onEvent(PersonalAccountEvent.NewEmailChanged(" ALEX@example.com "))
+        vm.onEvent(PersonalAccountEvent.Submit)
+        assertEquals(PersonalAccountMessage.EMAIL_UNCHANGED, vm.state.message)
+
+        vm.onEvent(PersonalAccountEvent.NewEmailChanged(NEW_EMAIL))
+        vm.onEvent(PersonalAccountEvent.Submit)
+        assertEquals(PersonalAccountMessage.MISSING_PASSWORD, vm.state.message)
+        assertTrue(repository.calls.isEmpty())
+    }
+
+    @Test
+    fun emailChangeSendsTheLinkAndKeepsTheOldAddressUntilConfirmed() = runTest {
+        val recorder = AnalyticsRecorder()
+        try {
+            repository.current = passwordAccount
+            val vm = viewModel()
+            vm.onEvent(PersonalAccountEvent.StartEmailChange)
+            vm.onEvent(PersonalAccountEvent.NewEmailChanged(" $NEW_EMAIL "))
+            vm.onEvent(PersonalAccountEvent.PasswordChanged(PASSWORD))
+            vm.onEvent(PersonalAccountEvent.Submit)
+            advanceUntilIdle()
+
+            assertEquals(listOf("changeEmail:$NEW_EMAIL"), repository.calls)
+            assertEquals(PersonalAccountMode.SIGNED_IN, vm.state.mode)
+            assertEquals(EMAIL, vm.state.email)
+            assertEquals("", vm.state.newEmail)
+            assertEquals("", vm.state.password)
+            assertEquals(PersonalAccountMessage.EMAIL_CHANGE_SENT, vm.state.message)
+            assertFalse(vm.state.isError)
+            assertEquals(listOf(AuthAnalyticsEvent.EMAIL_CHANGE_REQUESTED.value), recorder.events.map { it.first })
+        } finally {
+            recorder.restore()
+        }
+    }
+
+    @Test
+    fun rejectedEmailChangeExplainsWhy() = runTest {
+        repository.current = passwordAccount
+        val vm = viewModel()
+        vm.onEvent(PersonalAccountEvent.StartEmailChange)
+        vm.onEvent(PersonalAccountEvent.NewEmailChanged(NEW_EMAIL))
+        vm.onEvent(PersonalAccountEvent.PasswordChanged("wrong"))
+
+        repository.changeEmailResult = Result.failure(WrongPasswordException())
+        vm.onEvent(PersonalAccountEvent.Submit)
+        advanceUntilIdle()
+        assertEquals(PersonalAccountMessage.WRONG_PASSWORD, vm.state.message)
+        assertEquals(PersonalAccountMode.CHANGE_EMAIL, vm.state.mode)
+        assertEquals("wrong", vm.state.password)
+
+        repository.changeEmailResult = Result.failure(AccountCollisionException(NEW_EMAIL))
+        vm.onEvent(PersonalAccountEvent.Submit)
+        advanceUntilIdle()
+        assertEquals(PersonalAccountMessage.EMAIL_IN_USE, vm.state.message)
+
+        vm.onEvent(PersonalAccountEvent.CancelEmailChange)
+        assertEquals(PersonalAccountMode.SIGNED_IN, vm.state.mode)
+        assertEquals("", vm.state.newEmail)
+    }
+
     private fun TestScope.viewModel(): PersonalAccountViewModel {
         val vm = PersonalAccountViewModel(repository, deletion).also { store.put("account", it) }
         advanceUntilIdle()
@@ -393,5 +514,6 @@ class PersonalAccountViewModelTest {
     private companion object {
         const val EMAIL = "alex@example.com"
         const val PASSWORD = "secret123"
+        const val NEW_EMAIL = "alex.new@example.com"
     }
 }

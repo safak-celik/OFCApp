@@ -48,6 +48,15 @@
     <string name="account_correct_email_submit">Delete account and register again</string>
     <string name="account_correct_email_cancel">Cancel</string>
     <string name="account_correct_email_done">The account was deleted. Correct your email address and register again.</string>
+    <string name="account_session_invalid">Your sign-in is no longer valid because the account was deleted, disabled or changed. Please sign in again.</string>
+    <string name="account_change_email_link">Change email address</string>
+    <string name="account_change_email_title">Change email address</string>
+    <string name="account_change_email_description">Current: %1$s. Enter the new address and your password. We will send a confirmation link to the new address.</string>
+    <string name="account_change_email_new">New email address</string>
+    <string name="account_change_email_submit">Send confirmation link</string>
+    <string name="account_change_email_sent">Confirmation link sent. The address only changes once you open it; afterwards, sign in with the new address.</string>
+    <string name="account_change_email_unchanged">This is already your current email address.</string>
+    <string name="account_change_email_in_use">This email address already belongs to another account.</string>
     <string name="account_verify">Check verification</string>
     <string name="account_verify_resend">Resend email</string>
     <string name="calendar_export_action">Add to calendar</string>
@@ -691,7 +700,7 @@
     <string name="account_delete_error_teams_changed">Your host roles changed. Please review the overview again.</string>
     <string name="welcome_choice_heading">What would you like to do?</string>
     <string name="welcome_choice_sign_in">Sign in</string>
-    <string name="welcome_choice_sign_in_hint">You already have an account and belong to a team.</string>
+    <string name="welcome_choice_sign_in_hint">You already have an account.</string>
     <string name="welcome_choice_register">Register team</string>
     <string name="welcome_choice_register_hint">You are the host and add your club to the app.</string>
     <string name="welcome_choice_join">Enter invitation code</string>

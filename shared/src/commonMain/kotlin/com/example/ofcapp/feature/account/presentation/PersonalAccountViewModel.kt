@@ -9,6 +9,7 @@ import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.account.domain.AccountCollisionException
 import com.example.ofcapp.feature.account.domain.AccountDeletionRepository
 import com.example.ofcapp.feature.account.domain.AccountNetworkException
+import com.example.ofcapp.feature.account.domain.AccountSessionInvalidException
 import com.example.ofcapp.feature.account.domain.CredentialInUseException
 import com.example.ofcapp.feature.account.domain.InvalidCredentialsException
 import com.example.ofcapp.feature.account.domain.InvalidEmailException
@@ -77,6 +78,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             PersonalAccountEvent.CheckVerificationSilently -> checkVerificationSilently()
             PersonalAccountEvent.ConsumeProviderRequest -> updateState { copy(providerRequest = null) }
             PersonalAccountEvent.ConsumeAccountVerified -> updateState { copy(isAccountVerified = false) }
+            PersonalAccountEvent.ShowSessionInvalid -> showMessage(PersonalAccountMessage.SESSION_INVALID, isError = true)
             else -> onInput(event)
         }
     }
@@ -117,11 +119,19 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             PersonalAccountEvent.CancelEmailCorrection -> if (state.mode == PersonalAccountMode.CORRECT_EMAIL) {
                 updateState { copy(mode = PersonalAccountMode.VERIFY_EMAIL, password = "", message = null, isError = false) }
             }
+            PersonalAccountEvent.StartEmailChange -> if (state.canOfferEmailChange) {
+                updateState { copy(mode = PersonalAccountMode.CHANGE_EMAIL, newEmail = "", password = "", message = null, isError = false) }
+            }
+            PersonalAccountEvent.CancelEmailChange -> if (state.mode == PersonalAccountMode.CHANGE_EMAIL) {
+                updateState { copy(mode = PersonalAccountMode.SIGNED_IN, newEmail = "", password = "", message = null, isError = false) }
+            }
+            is PersonalAccountEvent.NewEmailChanged -> updateState { copy(newEmail = event.value, message = null) }
             is PersonalAccountEvent.PreferMode,
             is PersonalAccountEvent.ProviderResultReceived,
             PersonalAccountEvent.CheckVerificationSilently,
             PersonalAccountEvent.ConsumeProviderRequest,
             PersonalAccountEvent.ConsumeAccountVerified,
+            PersonalAccountEvent.ShowSessionInvalid,
             -> Unit
         }
     }
@@ -239,6 +249,10 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
     private fun submit() {
         val current = state
         if (current.mode == PersonalAccountMode.SIGNED_IN || current.mode == PersonalAccountMode.CONFIRM_LINK) return
+        if (current.mode == PersonalAccountMode.CHANGE_EMAIL) {
+            changeEmail(current)
+            return
+        }
         if (current.mode == PersonalAccountMode.RESTORE) {
             restoreAccount()
             return
@@ -323,6 +337,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                 )
                 PersonalAccountMode.VERIFY_EMAIL,
                 PersonalAccountMode.CORRECT_EMAIL,
+                PersonalAccountMode.CHANGE_EMAIL,
                 PersonalAccountMode.RESTORE,
                 PersonalAccountMode.SIGNED_IN,
                 PersonalAccountMode.CONFIRM_LINK,
@@ -459,7 +474,12 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
     private fun checkVerificationSilently() {
         if (state.mode != PersonalAccountMode.VERIFY_EMAIL || state.isBusy || silentCheck?.isActive == true) return
         silentCheck = viewModelScope.launch {
-            val account = repository.currentAccount(refresh = true).getOrNull() ?: return@launch
+            val result = repository.currentAccount(refresh = true)
+            if (result.exceptionOrNull() is AccountSessionInvalidException) {
+                dropInvalidSession()
+                return@launch
+            }
+            val account = result.getOrNull() ?: return@launch
             val current = state
             if (account.isEmailVerified &&
                 account.id == displayedAccountId &&
@@ -531,6 +551,71 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         updateState { copy(isBusy = true, password = "", message = null, providerRequest = ProviderRequest(requestId, provider)) }
     }
 
+    private fun changeEmail(current: PersonalAccountViewState) {
+        val accountId = displayedAccountId
+        val newEmail = current.newEmail.trim()
+        val validationError = when {
+            accountId == null -> PersonalAccountMessage.ERROR
+            newEmail.isBlank() || '@' !in newEmail -> PersonalAccountMessage.INVALID_EMAIL
+            newEmail.equals(current.email, ignoreCase = true) -> PersonalAccountMessage.EMAIL_UNCHANGED
+            current.password.isEmpty() -> PersonalAccountMessage.MISSING_PASSWORD
+            else -> null
+        }
+        if (validationError != null || accountId == null) {
+            showMessage(validationError ?: PersonalAccountMessage.ERROR, isError = true)
+            return
+        }
+        updateState { copy(isBusy = true, message = null) }
+        viewModelScope.launch {
+            repository.changeEmail(accountId, current.password, newEmail).fold(
+                onSuccess = {
+                    trackAuthFlow(AuthAnalyticsEvent.EMAIL_CHANGE_REQUESTED)
+                    // The address only changes after the link is opened; until then the account keeps the old one.
+                    updateState {
+                        copy(
+                            mode = PersonalAccountMode.SIGNED_IN,
+                            newEmail = "",
+                            password = "",
+                            isBusy = false,
+                            message = PersonalAccountMessage.EMAIL_CHANGE_SENT,
+                            isError = false,
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    val message = if (error is AccountCollisionException) PersonalAccountMessage.EMAIL_IN_USE else error.toMessage()
+                    trackAuthFlow(AuthAnalyticsEvent.EMAIL_CHANGE_FAILED, reason = message)
+                    if (error is AccountSessionInvalidException) showError(error) else showMessage(message, isError = true)
+                },
+            )
+        }
+    }
+
+    /** Deleted, disabled or revoked elsewhere: forget the sign-in on this device and ask to sign in again. */
+    private fun dropInvalidSession() {
+        trackAuthFlow(AuthAnalyticsEvent.SESSION_INVALIDATED)
+        registrationRecoveryEmail = null
+        displayedAccountId = null
+        linkAccount = null
+        updateState { copy(isBusy = true, message = null) }
+        viewModelScope.launch {
+            repository.forgetInvalidSession()
+            updateState {
+                copy(
+                    mode = PersonalAccountMode.SIGN_IN,
+                    password = "",
+                    newEmail = "",
+                    isBusy = false,
+                    accountConflict = false,
+                    pendingLink = null,
+                    canChangeEmail = false,
+                    message = PersonalAccountMessage.SESSION_INVALID,
+                    isError = true,
+                )
+            }
+        }
+    }
+
     private fun showAccount(account: PersonalAccount) {
         if (account.isEmailVerified && state.mode == PersonalAccountMode.VERIFY_EMAIL) trackAuthFlow(AuthAnalyticsEvent.EMAIL_VERIFIED)
         displayedAccountId = account.id
@@ -541,6 +626,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                 password = "",
                 isBusy = false,
                 accountConflict = false,
+                canChangeEmail = account.hasPassword,
                 message = null,
                 isError = false,
             )
@@ -549,6 +635,10 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
     }
 
     private fun showError(error: Throwable) {
+        if (error is AccountSessionInvalidException) {
+            dropInvalidSession()
+            return
+        }
         showMessage(error.toMessage(), isError = true)
     }
 
@@ -567,6 +657,7 @@ private fun Throwable.toMessage(): PersonalAccountMessage = when (this) {
     is WeakPasswordException -> PersonalAccountMessage.WEAK_PASSWORD
     is TooManyAttemptsException -> PersonalAccountMessage.TOO_MANY_ATTEMPTS
     is AccountNetworkException -> PersonalAccountMessage.NETWORK
+    is AccountSessionInvalidException -> PersonalAccountMessage.SESSION_INVALID
     else -> PersonalAccountMessage.ERROR
 }
 

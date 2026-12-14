@@ -42,7 +42,8 @@ kotlinx-serialization = "1.13.0"
 ktor = "3.6.2"
 
 # Firebase
-firebase-bom = "35.3.0"
+# Same BoM as the GitLive Firebase SDK (dev.gitlive 3.0.0) resolves, so native Firebase modules stay aligned.
+firebase-bom = "34.18.0"
 firebase-gitlive = "3.0.0"
 firebase-gitlive-analytics = "3.0.0"
 firebaseMessaging = "24.1.2"
@@ -74,6 +75,8 @@ backdrop = { module = "io.github.kashif-mehmood-km:backdrop", version.ref = "bac
 
 # Firebase
 firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebase-bom" }
+firebase-appcheck-playintegrity = { module = "com.google.firebase:firebase-appcheck-playintegrity" }
+firebase-appcheck-debug = { module = "com.google.firebase:firebase-appcheck-debug" }
 firebase-admin = { module = "com.google.firebase:firebase-admin", version = "9.4.2" }
 firebase-analytics = { module = "dev.gitlive:firebase-analytics", version.ref = "firebase-gitlive-analytics" }
 firebase-auth = { module = "dev.gitlive:firebase-auth", version.ref = "firebase-gitlive" }

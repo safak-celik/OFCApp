@@ -108,6 +108,8 @@ internal fun AuthEntryContent(
                         },
                         onOpenTeams = flow::openTeams,
                         onDeleteAccount = flow::openAccountDeletion,
+                        showSessionInvalid = flow.isSessionInvalid,
+                        onSessionInvalidShown = flow::onSessionInvalidShown,
                     )
                 }
                 AuthEntryScreen.ACCOUNT_DELETION -> {

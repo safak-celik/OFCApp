@@ -24,6 +24,17 @@ internal sealed interface PersonalAccountEvent : BaseEvent {
     data object StartEmailCorrection : PersonalAccountEvent
     data object CancelEmailCorrection : PersonalAccountEvent
 
+    data object StartEmailChange : PersonalAccountEvent
+
+    data object CancelEmailChange : PersonalAccountEvent
+
+    class NewEmailChanged(val value: String) : PersonalAccountEvent {
+        override fun toString(): String = "NewEmailChanged([redacted])"
+    }
+
+    /** The app found the stored sign-in invalid at start and already signed out; explain why. */
+    data object ShowSessionInvalid : PersonalAccountEvent
+
     /** Opens with "create account" or "sign in" depending on where the user came from. */
     data class PreferMode(val mode: PersonalAccountMode) : PersonalAccountEvent
 

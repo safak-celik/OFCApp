@@ -10,6 +10,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -26,7 +27,10 @@ class FirebaseCallableException(val status: String, val reason: String?, message
  * Calls Firebase `onCall` functions over the documented HTTPS protocol with the signed-in user's ID token,
  * so no additional Firebase Functions SDK is needed on Android or iOS.
  */
-class FirebaseCallableClient(private val httpClient: HttpClient) {
+class FirebaseCallableClient(
+    private val httpClient: HttpClient,
+    private val appCheckToken: suspend () -> String? = { AppCheckTokens.provider?.token() },
+) {
     /** [forceRefreshToken] fetches a fresh ID token, e.g. so the server sees a sign-in that just happened. */
     suspend fun call(
         name: String,
@@ -36,10 +40,12 @@ class FirebaseCallableClient(private val httpClient: HttpClient) {
         val user = checkNotNull(Firebase.auth.currentUser) { "No signed-in account." }
         val token = user.getIdToken(forceRefreshToken).orEmpty()
         check(token.isNotBlank()) { "No ID token available." }
+        val appCheck = currentAppCheckToken()
 
         val response = httpClient.post("${Endpoint.CLOUD_FUNCTIONS_BASE_URL}/$name") {
             contentType(ContentType.Application.Json)
             header(HttpHeaders.Authorization, "Bearer $token")
+            if (appCheck != null) header(APP_CHECK_HEADER, appCheck)
             setBody(buildJsonObject { put("data", data) }.toString())
         }
         val body = runCatching { Json.parseToJsonElement(response.bodyAsText()).jsonObject }.getOrNull()
@@ -54,5 +60,18 @@ class FirebaseCallableClient(private val httpClient: HttpClient) {
             )
         }
         return body["result"] ?: JsonNull
+    }
+
+    // Best effort: without a token the server decides (rejected only once App Check is enforced there).
+    private suspend fun currentAppCheckToken(): String? = try {
+        appCheckToken()?.takeIf { it.isNotBlank() }
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        null
+    }
+
+    private companion object {
+        const val APP_CHECK_HEADER = "X-Firebase-AppCheck"
     }
 }

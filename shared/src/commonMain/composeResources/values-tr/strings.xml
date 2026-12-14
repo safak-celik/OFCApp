@@ -48,6 +48,15 @@
     <string name="account_correct_email_submit">Hesabı sil ve yeniden kayıt ol</string>
     <string name="account_correct_email_cancel">İptal</string>
     <string name="account_correct_email_done">Hesap silindi. E-posta adresini düzelt ve yeniden kayıt ol.</string>
+    <string name="account_session_invalid">Hesap silindiği, engellendiği veya değiştirildiği için oturumun artık geçerli değil. Lütfen tekrar giriş yap.</string>
+    <string name="account_change_email_link">E-posta adresini değiştir</string>
+    <string name="account_change_email_title">E-posta adresini değiştir</string>
+    <string name="account_change_email_description">Mevcut: %1$s. Yeni adresi ve şifreni gir. Yeni adrese bir doğrulama bağlantısı göndereceğiz.</string>
+    <string name="account_change_email_new">Yeni e-posta adresi</string>
+    <string name="account_change_email_submit">Doğrulama bağlantısı gönder</string>
+    <string name="account_change_email_sent">Doğrulama bağlantısı gönderildi. Adres ancak bağlantıyı açtığında değişir; ardından yeni adresle giriş yap.</string>
+    <string name="account_change_email_unchanged">Bu zaten mevcut e-posta adresin.</string>
+    <string name="account_change_email_in_use">Bu e-posta adresi zaten başka bir hesaba ait.</string>
     <string name="account_verify">Doğrulamayı kontrol et</string>
     <string name="account_verify_resend">E-postayı tekrar gönder</string>
     <string name="calendar_export_action">Takvime ekle</string>
@@ -656,7 +665,7 @@
     <string name="account_delete_error_teams_changed">Yönetici rollerin değişti. Lütfen özeti tekrar kontrol et.</string>
     <string name="welcome_choice_heading">Ne yapmak istiyorsun?</string>
     <string name="welcome_choice_sign_in">Giriş yap</string>
-    <string name="welcome_choice_sign_in_hint">Zaten bir hesabın var ve bir takıma aitsin.</string>
+    <string name="welcome_choice_sign_in_hint">Zaten bir hesabın var.</string>
     <string name="welcome_choice_register">Takım kaydet</string>
     <string name="welcome_choice_register_hint">Hostsun ve kulübünü uygulamaya ekliyorsun.</string>
     <string name="welcome_choice_join">Davet kodu gir</string>

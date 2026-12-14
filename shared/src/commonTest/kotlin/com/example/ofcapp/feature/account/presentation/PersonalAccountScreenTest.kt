@@ -19,7 +19,27 @@ class PersonalAccountScreenTest {
     @Test
     fun passwordIsAskedForSignInRegistrationAndTheEmailCorrection() {
         val withPassword = PersonalAccountMode.entries.filter { state(it).showsPasswordField }
-        assertEquals(listOf(PersonalAccountMode.SIGN_IN, PersonalAccountMode.REGISTER, PersonalAccountMode.CORRECT_EMAIL), withPassword)
+        assertEquals(
+            listOf(
+                PersonalAccountMode.SIGN_IN,
+                PersonalAccountMode.REGISTER,
+                PersonalAccountMode.CORRECT_EMAIL,
+                PersonalAccountMode.CHANGE_EMAIL,
+            ),
+            withPassword,
+        )
+    }
+
+    @Test
+    fun newAddressFieldOnlyWhileChangingTheEmail() {
+        assertEquals(listOf(PersonalAccountMode.CHANGE_EMAIL), PersonalAccountMode.entries.filter { state(it).showsNewEmailField })
+    }
+
+    @Test
+    fun emailChangeIsOfferedToSignedInPasswordAccounts() {
+        assertTrue(PersonalAccountViewState(mode = PersonalAccountMode.SIGNED_IN, canChangeEmail = true).canOfferEmailChange)
+        assertFalse(PersonalAccountViewState(mode = PersonalAccountMode.SIGNED_IN, canChangeEmail = false).canOfferEmailChange)
+        assertFalse(PersonalAccountViewState(mode = PersonalAccountMode.VERIFY_EMAIL, canChangeEmail = true).canOfferEmailChange)
     }
 
     @Test

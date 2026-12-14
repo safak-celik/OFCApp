@@ -121,6 +121,22 @@ class AuthFlowTest {
     }
 
     @Test
+    fun invalidSessionReturnsToTheSignInAndIsExplainedOnce() {
+        val flow = AuthFlow()
+        flow.chooseJoinWithCode()
+        flow.requireAccountForInvitation("ABCDE23456")
+        flow.openTeams()
+        flow.onSessionInvalid()
+
+        assertEquals(AuthEntryScreen.ACCOUNT, flow.screen)
+        assertNull(flow.intent)
+        assertTrue(flow.isSessionInvalid)
+        flow.onSessionInvalidShown()
+        assertFalse(flow.isSessionInvalid)
+        assertNull(flow.onAccountVerified(), "a code entered before the invalid session is not redeemed")
+    }
+
+    @Test
     fun stateSurvivesSavingAndRestoring() {
         val flow = AuthFlow()
         flow.chooseJoinWithCode()
@@ -133,6 +149,7 @@ class AuthFlowTest {
         assertEquals(flow.screen, restored.screen)
         assertEquals(flow.intent, restored.intent)
         assertEquals(flow.selectedTeam, restored.selectedTeam)
+        assertEquals(flow.isSessionInvalid, restored.isSessionInvalid)
         assertEquals("ABCDE23456", restored.onAccountVerified())
     }
 }

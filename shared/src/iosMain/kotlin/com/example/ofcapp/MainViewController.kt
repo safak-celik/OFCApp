@@ -6,6 +6,9 @@ import com.example.ofcapp.auth.AppleTokenRevokeBridge
 import com.example.ofcapp.auth.NativeSignInBridge
 import com.example.ofcapp.auth.asLauncher
 import com.example.ofcapp.auth.asRevoker
+import com.example.ofcapp.core.AppCheckTokenBridge
+import com.example.ofcapp.core.asProvider
+import com.example.ofcapp.core.data.network.installAppCheckTokenProvider
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.di.appModule
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
@@ -31,8 +34,10 @@ fun mainViewController(
     appleSignIn: NativeSignInBridge?,
     googleSignIn: NativeSignInBridge?,
     appleTokenRevoke: AppleTokenRevokeBridge?,
+    appCheck: AppCheckTokenBridge?,
 ): UIViewController {
     DemoTeam.enabled = debug
+    appCheck?.let { installAppCheckTokenProvider(it.asProvider()) }
     val signInProviders = ProviderSignInLaunchers(
         google = googleSignIn?.asLauncher(),
         apple = appleSignIn?.asLauncher(),

@@ -13,6 +13,9 @@ internal enum class PersonalAccountMode {
 
     /** Typo in the email: delete the unverified account and register again. */
     CORRECT_EMAIL,
+
+    /** Signed in with a password: request a new email address, confirmed by a link sent to it. */
+    CHANGE_EMAIL,
     SIGNED_IN,
     CONFIRM_LINK,
 }
@@ -23,6 +26,10 @@ internal enum class PersonalAccountMessage {
     PASSWORD_TOO_SHORT,
     INVALID_CREDENTIALS,
     WRONG_PASSWORD,
+    SESSION_INVALID,
+    EMAIL_UNCHANGED,
+    EMAIL_IN_USE,
+    EMAIL_CHANGE_SENT,
     EMAIL_CORRECTION_READY,
     WEAK_PASSWORD,
     TOO_MANY_ATTEMPTS,
@@ -49,6 +56,10 @@ internal data class PersonalAccountViewState(
     val accountConflict: Boolean = false,
     // Provider waiting to be linked after the user signed in with the existing method.
     val pendingLink: SignInProvider? = null,
+    /** New address typed while changing the email of a signed-in account. */
+    val newEmail: String = "",
+    /** The account signs in with a password, so its email address can be changed. */
+    val canChangeEmail: Boolean = false,
     /** Provider sign-in the screen has to run. Consumed by the screen. */
     val providerRequest: ProviderRequest? = null,
     /** The account is ready (verified); the caller continues its journey. Consumed by the screen. */
@@ -63,7 +74,18 @@ internal val PersonalAccountViewState.showsEmailField: Boolean
 
 /** Password field: sign-in and registration, plus the confirmation before deleting a mistyped account. */
 internal val PersonalAccountViewState.showsPasswordField: Boolean
-    get() = mode == PersonalAccountMode.SIGN_IN || mode == PersonalAccountMode.REGISTER || mode == PersonalAccountMode.CORRECT_EMAIL
+    get() = mode == PersonalAccountMode.SIGN_IN ||
+        mode == PersonalAccountMode.REGISTER ||
+        mode == PersonalAccountMode.CORRECT_EMAIL ||
+        mode == PersonalAccountMode.CHANGE_EMAIL
+
+/** New address field, only while changing the email. */
+internal val PersonalAccountViewState.showsNewEmailField: Boolean
+    get() = mode == PersonalAccountMode.CHANGE_EMAIL
+
+/** Changing the address is offered to signed-in password accounts (Google/Apple own their addresses). */
+internal val PersonalAccountViewState.canOfferEmailChange: Boolean
+    get() = mode == PersonalAccountMode.SIGNED_IN && canChangeEmail
 
 /** Google/Apple buttons on the sign-in and registration form, if the platform offers at least one of them. */
 internal fun PersonalAccountViewState.showsProviderButtons(
@@ -86,4 +108,5 @@ internal val PersonalAccountMode.analyticsScreen: AnalyticsScreen?
         PersonalAccountMode.CORRECT_EMAIL -> AnalyticsScreen.ACCOUNT_CORRECT_EMAIL
         PersonalAccountMode.SIGNED_IN -> AnalyticsScreen.ACCOUNT
         PersonalAccountMode.CONFIRM_LINK -> AnalyticsScreen.ACCOUNT_LINK_PROVIDER
+        PersonalAccountMode.CHANGE_EMAIL -> AnalyticsScreen.ACCOUNT_CHANGE_EMAIL
     }

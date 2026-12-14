@@ -7,6 +7,8 @@ struct iOSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     init() {
+        // Before configure(): Firestore and Auth then attach App Check tokens on their own.
+        AppCheckSetup.configure()
         FirebaseApp.configure()
     }
 

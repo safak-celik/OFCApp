@@ -4,6 +4,7 @@ import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.core.auth.firebaseAuthResult
 import com.example.ofcapp.feature.account.domain.AccountCollisionException
 import com.example.ofcapp.feature.account.domain.AccountNetworkException
+import com.example.ofcapp.feature.account.domain.AccountSessionInvalidException
 import com.example.ofcapp.feature.account.domain.CredentialInUseException
 import com.example.ofcapp.feature.account.domain.InvalidCredentialsException
 import com.example.ofcapp.feature.account.domain.InvalidEmailException
@@ -13,11 +14,13 @@ import com.example.ofcapp.feature.account.domain.ProviderCredential
 import com.example.ofcapp.feature.account.domain.SignInProvider
 import com.example.ofcapp.feature.account.domain.TooManyAttemptsException
 import com.example.ofcapp.feature.account.domain.WeakPasswordException
+import com.example.ofcapp.feature.account.domain.WrongPasswordException
 import com.example.ofcapp.notifications.PersonalPushRegistration
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.FirebaseNetworkException
 import dev.gitlive.firebase.FirebaseTooManyRequestsException
 import dev.gitlive.firebase.auth.AuthCredential
+import dev.gitlive.firebase.auth.EmailAuthProvider
 import dev.gitlive.firebase.auth.FirebaseAuthInvalidCredentialsException
 import dev.gitlive.firebase.auth.FirebaseAuthInvalidUserException
 import dev.gitlive.firebase.auth.FirebaseAuthUserCollisionException
@@ -34,13 +37,18 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
         val user = auth.currentUser ?: return@firebaseAuthResult null
         if (user.isAnonymous) return@firebaseAuthResult null
         if (refresh) {
-            user.reload()
-            user.getIdToken(forceRefresh = true)
+            try {
+                user.reload()
+                user.getIdToken(forceRefresh = true)
+            } catch (_: FirebaseAuthInvalidUserException) {
+                // Deleted, disabled or revoked on the server; the cached user on this device is stale.
+                throw AccountSessionInvalidException()
+            }
         }
         val current = checkNotNull(auth.currentUser) { "The signed-in account changed during refresh." }
         check(current.uid == user.uid && !current.isAnonymous) { "The signed-in account changed during refresh." }
         current.toAccount()
-    }
+    }.withAccountErrors(RejectedInput.NONE)
 
     override suspend fun register(
         email: String,
@@ -114,6 +122,28 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
         check(auth.currentUser == null) { "The signed-in account changed during sign-out." }
     }
 
+    override suspend fun changeEmail(
+        expectedAccountId: String,
+        currentPassword: String,
+        newEmail: String,
+    ): Result<Unit> = firebaseAuthResult {
+        val user = requirePersonalUser()
+        check(user.uid == expectedAccountId) { "The signed-in account changed before changing the email." }
+        val email = checkNotNull(user.email) { "The account has no email address." }
+        try {
+            user.reauthenticate(EmailAuthProvider.credential(email, currentPassword))
+        } catch (_: FirebaseAuthInvalidCredentialsException) {
+            throw WrongPasswordException()
+        }
+        check(verifyUser(user).uid == expectedAccountId) { "The signed-in account changed while changing the email." }
+        collisionAsAccountExists(newEmail.trim()) { user.verifyBeforeUpdateEmail(newEmail.trim()) }
+    }.withAccountErrors(RejectedInput.EMAIL)
+
+    override suspend fun forgetInvalidSession(): Result<Unit> = firebaseAuthResult {
+        PersonalPushRegistration.unregister()
+        auth.signOut()
+    }
+
     // The account screen is only reachable without a legacy team login, so a remaining
     // anonymous Firebase user carries no team session and can be dropped.
     private suspend fun releaseAnonymousSession() {
@@ -151,13 +181,19 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
     }
 }
 
+private const val PASSWORD_POLICY_ERROR = "PASSWORD_DOES_NOT_MEET_REQUIREMENTS"
+
 /** What a rejected-input error from Firebase refers to for the respective operation. */
 private enum class RejectedInput { CREDENTIALS, EMAIL, NONE }
 
 /** Translates Firebase errors into domain errors the UI can explain; anything else stays unchanged. */
 private fun <T> Result<T>.withAccountErrors(rejectedInput: RejectedInput): Result<T> {
     val error = exceptionOrNull() ?: return this
-    val mapped = when (error) {
+    val mapped = when {
+        // The project's password policy rejected the password; surfaces as a generic auth error on some platforms.
+        error.message?.contains(PASSWORD_POLICY_ERROR) == true -> WeakPasswordException()
+        else -> null
+    } ?: when (error) {
         is FirebaseNetworkException -> AccountNetworkException()
         is FirebaseTooManyRequestsException -> TooManyAttemptsException()
         // Checked before the general credentials error, which it specializes on Android.
@@ -196,4 +232,5 @@ private fun FirebaseUser.toAccount(): PersonalAccount = PersonalAccount(
     id = uid,
     email = email,
     isEmailVerified = isEmailVerified,
+    hasPassword = providerData.any { it.providerId == "password" },
 )

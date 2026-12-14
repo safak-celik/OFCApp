@@ -29,4 +29,17 @@ interface PersonalAccountRepository {
     suspend fun sendPasswordResetEmail(email: String): Result<Unit>
 
     suspend fun signOut(expectedAccountId: String): Result<Unit>
+
+    /**
+     * Sends a confirmation link to [newEmail]; the address only changes once that link is opened.
+     * Confirms the request with the [currentPassword] first (fresh sign-in required by Firebase).
+     */
+    suspend fun changeEmail(
+        expectedAccountId: String,
+        currentPassword: String,
+        newEmail: String,
+    ): Result<Unit>
+
+    /** Drops a sign-in that is no longer valid on this device only; there is nothing left to clean up on the server. */
+    suspend fun forgetInvalidSession(): Result<Unit>
 }

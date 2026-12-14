@@ -35,8 +35,9 @@ internal class AuthFlow private constructor(
     pendingInvitationCode: String?,
     redeemReturnScreen: AuthEntryScreen,
     selectedTeam: AuthFlowTeam?,
+    isSessionInvalid: Boolean,
 ) {
-    constructor() : this(AuthEntryScreen.WELCOME, null, null, AuthEntryScreen.WELCOME, null)
+    constructor() : this(AuthEntryScreen.WELCOME, null, null, AuthEntryScreen.WELCOME, null, false)
 
     var screen by mutableStateOf(screen)
         private set
@@ -46,6 +47,10 @@ internal class AuthFlow private constructor(
         private set
 
     var selectedTeam by mutableStateOf(selectedTeam)
+        private set
+
+    /** The stored sign-in was rejected by the server and dropped; the account screen explains it once. */
+    var isSessionInvalid by mutableStateOf(isSessionInvalid)
         private set
 
     // Invitation entered before sign-in; redeemed automatically once the account is verified.
@@ -120,6 +125,18 @@ internal class AuthFlow private constructor(
             }
         }
         return code
+    }
+
+    /** Deleted, disabled or revoked elsewhere: start over with the sign-in, wherever the user was. */
+    fun onSessionInvalid() {
+        pendingInvitationCode = null
+        intent = null
+        isSessionInvalid = true
+        screen = AuthEntryScreen.ACCOUNT
+    }
+
+    fun onSessionInvalidShown() {
+        isSessionInvalid = false
     }
 
     fun openAccountDeletion() {
@@ -217,6 +234,7 @@ internal class AuthFlow private constructor(
                     flow.redeemReturnScreen.name,
                     flow.selectedTeam?.id,
                     flow.selectedTeam?.name,
+                    flow.isSessionInvalid.toString(),
                 )
             },
             restore = { values ->
@@ -227,6 +245,7 @@ internal class AuthFlow private constructor(
                     pendingInvitationCode = values[2],
                     redeemReturnScreen = AuthEntryScreen.valueOf(checkNotNull(values[3])),
                     selectedTeam = teamId?.let { AuthFlowTeam(it, values[5].orEmpty()) },
+                    isSessionInvalid = values.getOrNull(6) == "true",
                 )
             },
         )

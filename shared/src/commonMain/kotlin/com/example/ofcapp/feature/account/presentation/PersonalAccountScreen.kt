@@ -74,6 +74,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.account_apple
+import ofcapp.composeapp.generated.resources.account_change_email_description
+import ofcapp.composeapp.generated.resources.account_change_email_in_use
+import ofcapp.composeapp.generated.resources.account_change_email_link
+import ofcapp.composeapp.generated.resources.account_change_email_new
+import ofcapp.composeapp.generated.resources.account_change_email_sent
+import ofcapp.composeapp.generated.resources.account_change_email_submit
+import ofcapp.composeapp.generated.resources.account_change_email_title
+import ofcapp.composeapp.generated.resources.account_change_email_unchanged
 import ofcapp.composeapp.generated.resources.account_conflict
 import ofcapp.composeapp.generated.resources.account_correct_email_cancel
 import ofcapp.composeapp.generated.resources.account_correct_email_description
@@ -118,6 +126,7 @@ import ofcapp.composeapp.generated.resources.account_reset
 import ofcapp.composeapp.generated.resources.account_reset_description
 import ofcapp.composeapp.generated.resources.account_reset_sent
 import ofcapp.composeapp.generated.resources.account_reset_title
+import ofcapp.composeapp.generated.resources.account_session_invalid
 import ofcapp.composeapp.generated.resources.account_sign_in
 import ofcapp.composeapp.generated.resources.account_signed_in_description
 import ofcapp.composeapp.generated.resources.account_signed_in_title
@@ -145,9 +154,18 @@ internal fun PersonalAccountRoot(
     onAccountVerified: () -> Unit,
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
+    showSessionInvalid: Boolean = false,
+    onSessionInvalidShown: () -> Unit = {},
 ) {
     val state = viewModel.state
     state.mode.analyticsScreen?.let { TrackScreenView(it) }
+    // The app already signed out a sign-in that the server no longer accepts; explain it once here.
+    val currentOnSessionInvalidShown by rememberUpdatedState(onSessionInvalidShown)
+    LaunchedEffect(viewModel, showSessionInvalid) {
+        if (!showSessionInvalid) return@LaunchedEffect
+        viewModel.onEvent(PersonalAccountEvent.ShowSessionInvalid)
+        currentOnSessionInvalidShown()
+    }
     LaunchedEffect(viewModel, preferredMode) { viewModel.onEvent(PersonalAccountEvent.PreferMode(preferredMode)) }
     val scope = rememberCoroutineScope()
     val currentOnAccountVerified by rememberUpdatedState(onAccountVerified)
@@ -171,12 +189,13 @@ internal fun PersonalAccountRoot(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = state.mode == PersonalAccountMode.REGISTER ||
             state.mode == PersonalAccountMode.RESET_PASSWORD ||
-            state.mode == PersonalAccountMode.CORRECT_EMAIL,
+            state.mode == PersonalAccountMode.CORRECT_EMAIL ||
+            state.mode == PersonalAccountMode.CHANGE_EMAIL,
         onBackCompleted = {
-            if (state.mode == PersonalAccountMode.CORRECT_EMAIL) {
-                viewModel.onEvent(PersonalAccountEvent.CancelEmailCorrection)
-            } else {
-                viewModel.onEvent(PersonalAccountEvent.ModeChanged(PersonalAccountMode.SIGN_IN))
+            when (state.mode) {
+                PersonalAccountMode.CORRECT_EMAIL -> viewModel.onEvent(PersonalAccountEvent.CancelEmailCorrection)
+                PersonalAccountMode.CHANGE_EMAIL -> viewModel.onEvent(PersonalAccountEvent.CancelEmailChange)
+                else -> viewModel.onEvent(PersonalAccountEvent.ModeChanged(PersonalAccountMode.SIGN_IN))
             }
         },
     )
@@ -223,6 +242,7 @@ internal fun PersonalAccountScreen(
         PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset_title
         PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify_title
         PersonalAccountMode.CORRECT_EMAIL -> Res.string.account_correct_email_title
+        PersonalAccountMode.CHANGE_EMAIL -> Res.string.account_change_email_title
         PersonalAccountMode.SIGNED_IN -> Res.string.account_signed_in_title
         PersonalAccountMode.CONFIRM_LINK -> Res.string.account_link_title
         PersonalAccountMode.SIGN_IN -> Res.string.account_sign_in
@@ -233,6 +253,7 @@ internal fun PersonalAccountScreen(
         PersonalAccountMode.RESET_PASSWORD -> stringResource(Res.string.account_reset_description)
         PersonalAccountMode.VERIFY_EMAIL -> stringResource(Res.string.account_verify_description, state.email)
         PersonalAccountMode.CORRECT_EMAIL -> stringResource(Res.string.account_correct_email_description, state.email)
+        PersonalAccountMode.CHANGE_EMAIL -> stringResource(Res.string.account_change_email_description, state.email)
         PersonalAccountMode.SIGNED_IN -> stringResource(Res.string.account_signed_in_description, state.email)
         PersonalAccountMode.CONFIRM_LINK -> stringResource(Res.string.account_link_description, pendingProviderName, state.email)
         PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
@@ -245,6 +266,7 @@ internal fun PersonalAccountScreen(
         PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset
         PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify
         PersonalAccountMode.CORRECT_EMAIL -> Res.string.account_correct_email_submit
+        PersonalAccountMode.CHANGE_EMAIL -> Res.string.account_change_email_submit
         PersonalAccountMode.SIGNED_IN, PersonalAccountMode.CONFIRM_LINK -> null
     }
     val fieldColor = appDesignStyle().surfaceColor
@@ -354,6 +376,30 @@ internal fun PersonalAccountScreen(
             )
         }
 
+        if (state.showsNewEmailField) {
+            OutlinedTextField(
+                value = state.newEmail,
+                onValueChange = { onEvent(PersonalAccountEvent.NewEmailChanged(it)) },
+                modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.EmailAddress },
+                enabled = !state.isBusy,
+                label = { Text(stringResource(Res.string.account_change_email_new)) },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    keyboardType = KeyboardType.Email,
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Next,
+                ),
+                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = fieldColor,
+                    unfocusedContainerColor = fieldColor,
+                    disabledContainerColor = fieldColor,
+                ),
+            )
+        }
+
         if (state.showsPasswordField) {
             var passwordVisible by remember { mutableStateOf(false) }
             OutlinedTextField(
@@ -453,6 +499,15 @@ internal fun PersonalAccountScreen(
                 onClick = { onEvent(PersonalAccountEvent.SignOut) },
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (state.canOfferEmailChange) {
+                TextButton(onClick = { onEvent(PersonalAccountEvent.StartEmailChange) }, enabled = !state.isBusy) {
+                    Text(stringResource(Res.string.account_change_email_link))
+                }
+            }
+        } else if (state.mode == PersonalAccountMode.CHANGE_EMAIL) {
+            TextButton(onClick = { onEvent(PersonalAccountEvent.CancelEmailChange) }, enabled = !state.isBusy) {
+                Text(stringResource(Res.string.account_correct_email_cancel))
+            }
         } else if (isCorrectEmail) {
             TextButton(onClick = { onEvent(PersonalAccountEvent.CancelEmailCorrection) }, enabled = !state.isBusy) {
                 Text(stringResource(Res.string.account_correct_email_cancel))
@@ -526,6 +581,10 @@ private fun PersonalAccountMessage.text(): String = when (this) {
     PersonalAccountMessage.MISSING_PASSWORD -> stringResource(Res.string.account_error_password)
     PersonalAccountMessage.INVALID_CREDENTIALS -> stringResource(Res.string.account_error_credentials)
     PersonalAccountMessage.WRONG_PASSWORD -> stringResource(Res.string.account_delete_error_wrong_password)
+    PersonalAccountMessage.SESSION_INVALID -> stringResource(Res.string.account_session_invalid)
+    PersonalAccountMessage.EMAIL_UNCHANGED -> stringResource(Res.string.account_change_email_unchanged)
+    PersonalAccountMessage.EMAIL_IN_USE -> stringResource(Res.string.account_change_email_in_use)
+    PersonalAccountMessage.EMAIL_CHANGE_SENT -> stringResource(Res.string.account_change_email_sent)
     PersonalAccountMessage.EMAIL_CORRECTION_READY -> stringResource(Res.string.account_correct_email_done)
     PersonalAccountMessage.WEAK_PASSWORD -> stringResource(Res.string.account_error_weak_password)
     PersonalAccountMessage.TOO_MANY_ATTEMPTS -> stringResource(Res.string.account_error_too_many_attempts)

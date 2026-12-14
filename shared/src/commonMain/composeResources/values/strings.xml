@@ -48,6 +48,15 @@
     <string name="account_correct_email_submit">Konto löschen und neu registrieren</string>
     <string name="account_correct_email_cancel">Abbrechen</string>
     <string name="account_correct_email_done">Das Konto wurde gelöscht. Korrigiere deine E-Mail-Adresse und registriere dich erneut.</string>
+    <string name="account_session_invalid">Deine Anmeldung ist nicht mehr gültig, weil das Konto gelöscht, gesperrt oder geändert wurde. Bitte melde dich erneut an.</string>
+    <string name="account_change_email_link">E-Mail-Adresse ändern</string>
+    <string name="account_change_email_title">E-Mail-Adresse ändern</string>
+    <string name="account_change_email_description">Aktuell: %1$s. Gib die neue Adresse und dein Passwort ein. Wir schicken einen Bestätigungslink an die neue Adresse.</string>
+    <string name="account_change_email_new">Neue E-Mail-Adresse</string>
+    <string name="account_change_email_submit">Bestätigungslink senden</string>
+    <string name="account_change_email_sent">Bestätigungslink verschickt. Erst nach dem Öffnen wird die Adresse geändert; danach meldest du dich mit der neuen Adresse an.</string>
+    <string name="account_change_email_unchanged">Das ist bereits deine aktuelle E-Mail-Adresse.</string>
+    <string name="account_change_email_in_use">Diese E-Mail-Adresse gehört bereits zu einem anderen Konto.</string>
     <string name="account_verify">Bestätigung prüfen</string>
     <string name="account_verify_resend">E-Mail erneut senden</string>
     <string name="calendar_export_action">Zum Kalender hinzufügen</string>
@@ -703,7 +712,7 @@
     <string name="account_delete_error_teams_changed">Deine Host-Rollen haben sich geändert. Bitte prüfe die Übersicht erneut.</string>
     <string name="welcome_choice_heading">Was möchtest du tun?</string>
     <string name="welcome_choice_sign_in">Anmelden</string>
-    <string name="welcome_choice_sign_in_hint">Du hast schon ein Konto und gehörst zu einer Mannschaft.</string>
+    <string name="welcome_choice_sign_in_hint">Du hast schon ein Konto.</string>
     <string name="welcome_choice_register">Mannschaft registrieren</string>
     <string name="welcome_choice_register_hint">Du bist Host und legst deinen Club neu in der App an.</string>
     <string name="welcome_choice_join">Einladungscode eingeben</string>

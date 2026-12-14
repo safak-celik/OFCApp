@@ -15,6 +15,7 @@
 		B3A0D4F6E9C14B7A91A2D3E5 /* FirebaseRemoteConfig in Frameworks */ = {isa = PBXBuildFile; productRef = B3A0D4F5E9C14B7A91A2D3E5 /* FirebaseRemoteConfig */; };
 		CAE77B9F23E320C71FB9FD23 /* KotlinMultiplatformLinkedPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 0D18CB6568D2827CACF2331D /* KotlinMultiplatformLinkedPackage */; };
 		D4E8F1A7B2C3D4E5F6A7B8C9 /* FirebaseAnalytics in Frameworks */ = {isa = PBXBuildFile; productRef = D4E8E0A6B1C2D3E4F5A6B7C8 /* FirebaseAnalytics */; };
+		E1A2B3C4D5E6F7A8B9C0D1E3 /* FirebaseAppCheck in Frameworks */ = {isa = PBXBuildFile; productRef = E1A2B3C4D5E6F7A8B9C0D1E2 /* FirebaseAppCheck */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -65,6 +66,7 @@
 				7C4EAA90123B4E5600A1F101 /* FirebaseMessaging in Frameworks */,
 				42AC53BE30D0277C006E85AE /* GoogleSignInSwift in Frameworks */,
 				B3A0D4F6E9C14B7A91A2D3E5 /* FirebaseRemoteConfig in Frameworks */,
+				E1A2B3C4D5E6F7A8B9C0D1E3 /* FirebaseAppCheck in Frameworks */,
 				D4E8F1A7B2C3D4E5F6A7B8C9 /* FirebaseAnalytics in Frameworks */,
 				CAE77B9F23E320C71FB9FD23 /* KotlinMultiplatformLinkedPackage in Frameworks */,
 				42AC53BC30D0277C006E85AE /* GoogleSignIn in Frameworks */,
@@ -116,6 +118,7 @@
 				4264B4522FA4DB9100DB6049 /* FirebaseFirestore */,
 				7C4EAA8F123B4E5600A1F101 /* FirebaseMessaging */,
 				B3A0D4F5E9C14B7A91A2D3E5 /* FirebaseRemoteConfig */,
+				E1A2B3C4D5E6F7A8B9C0D1E2 /* FirebaseAppCheck */,
 				D4E8E0A6B1C2D3E4F5A6B7C8 /* FirebaseAnalytics */,
 				0D18CB6568D2827CACF2331D /* KotlinMultiplatformLinkedPackage */,
 				42AC53BB30D0277C006E85AE /* GoogleSignIn */,
@@ -487,6 +490,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 4264B44F2FA4DB9100DB6049 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseAnalytics;
+		};
+		E1A2B3C4D5E6F7A8B9C0D1E2 /* FirebaseAppCheck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 4264B44F2FA4DB9100DB6049 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAppCheck;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
