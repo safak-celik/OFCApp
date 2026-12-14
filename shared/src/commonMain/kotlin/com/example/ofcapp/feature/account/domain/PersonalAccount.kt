@@ -25,12 +25,12 @@ sealed interface ProviderCredential {
     data class FirebaseWebFlow(override val provider: SignInProvider) : ProviderCredential
 }
 
-/** An account with this email already exists with another sign-in method. Nothing was linked. */
 /** App rule for new email/password accounts (Firebase itself only requires 6 characters). */
 object PasswordPolicy {
     const val MIN_LENGTH = 8
 }
 
+/** An account with this email already exists with another sign-in method. Nothing was linked. */
 class AccountCollisionException(val email: String?) : Exception("An account with this email already exists.")
 
 /** The provider identity already belongs to a different account and cannot be linked. */
@@ -38,3 +38,21 @@ class CredentialInUseException : Exception("This sign-in method already belongs 
 
 /** The user dismissed a provider flow run by the Firebase SDK. */
 class ProviderFlowCancelledException : Exception("The provider flow was cancelled.")
+
+/**
+ * Email/password did not match an account. Deliberately does not say which part was wrong,
+ * so the app never reveals whether an account exists for an email.
+ */
+class InvalidCredentialsException : Exception("The email or password is wrong.")
+
+/** The email address was rejected by the account service. */
+class InvalidEmailException : Exception("The email address is invalid.")
+
+/** The password was rejected by the account service as too weak. */
+class WeakPasswordException : Exception("The password is too weak.")
+
+/** The account service temporarily blocks further attempts. */
+class TooManyAttemptsException : Exception("Too many attempts.")
+
+/** The account service could not be reached. The operation may or may not have been applied. */
+class AccountNetworkException : Exception("The account service could not be reached.")

@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="account_error_invalid_email">Please enter a valid email address.</string>
+    <string name="account_error_credentials">The email address or password is incorrect.</string>
+    <string name="account_error_weak_password">This password is too weak. Please choose another one.</string>
+    <string name="account_error_too_many_attempts">Too many attempts. Wait a moment and try again.</string>
+    <string name="account_error_network">No connection. Check your internet connection and try again.</string>
     <string name="account_error_password">Please enter your password.</string>
     <string name="account_error">Something went wrong. Check your connection and try again.</string>
     <string name="account_error_registration_unknown">We could not confirm registration. If your account was created, sign in or reset your password.</string>

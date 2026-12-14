@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="account_error_invalid_email">Lütfen geçerli bir e-posta adresi gir.</string>
+    <string name="account_error_credentials">E-posta adresi veya şifre yanlış.</string>
+    <string name="account_error_weak_password">Bu şifre çok zayıf. Lütfen başka bir şifre seç.</string>
+    <string name="account_error_too_many_attempts">Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.</string>
+    <string name="account_error_network">Bağlantı yok. İnternet bağlantını kontrol edip tekrar dene.</string>
     <string name="account_error_password">Lütfen şifreni gir.</string>
     <string name="account_error">Bir sorun oluştu. Bağlantını kontrol edip tekrar dene.</string>
     <string name="account_error_registration_unknown">Kayıt doğrulanamadı. Hesabın oluşturulduysa giriş yap veya şifreni sıfırla.</string>

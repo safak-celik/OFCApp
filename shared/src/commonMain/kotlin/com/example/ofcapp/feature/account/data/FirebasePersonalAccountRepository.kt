@@ -3,15 +3,25 @@ package com.example.ofcapp.feature.account.data
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.core.auth.firebaseAuthResult
 import com.example.ofcapp.feature.account.domain.AccountCollisionException
+import com.example.ofcapp.feature.account.domain.AccountNetworkException
 import com.example.ofcapp.feature.account.domain.CredentialInUseException
+import com.example.ofcapp.feature.account.domain.InvalidCredentialsException
+import com.example.ofcapp.feature.account.domain.InvalidEmailException
 import com.example.ofcapp.feature.account.domain.PersonalAccount
 import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
 import com.example.ofcapp.feature.account.domain.ProviderCredential
 import com.example.ofcapp.feature.account.domain.SignInProvider
+import com.example.ofcapp.feature.account.domain.TooManyAttemptsException
+import com.example.ofcapp.feature.account.domain.WeakPasswordException
 import com.example.ofcapp.notifications.PersonalPushRegistration
 import dev.gitlive.firebase.Firebase
+import dev.gitlive.firebase.FirebaseNetworkException
+import dev.gitlive.firebase.FirebaseTooManyRequestsException
 import dev.gitlive.firebase.auth.AuthCredential
+import dev.gitlive.firebase.auth.FirebaseAuthInvalidCredentialsException
+import dev.gitlive.firebase.auth.FirebaseAuthInvalidUserException
 import dev.gitlive.firebase.auth.FirebaseAuthUserCollisionException
+import dev.gitlive.firebase.auth.FirebaseAuthWeakPasswordException
 import dev.gitlive.firebase.auth.FirebaseUser
 import dev.gitlive.firebase.auth.GoogleAuthProvider
 import dev.gitlive.firebase.auth.OAuthProvider
@@ -41,7 +51,7 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
             auth.createUserWithEmailAndPassword(email.trim(), password).user
         }
         verifyUser(user).toAccount()
-    }
+    }.withAccountErrors(RejectedInput.EMAIL)
 
     override suspend fun signIn(
         email: String,
@@ -50,7 +60,7 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
         releaseAnonymousSession()
         val user = auth.signInWithEmailAndPassword(email.trim(), password).user
         verifyUser(user).toAccount()
-    }
+    }.withAccountErrors(RejectedInput.CREDENTIALS)
 
     override suspend fun signInWithProvider(credential: ProviderCredential): Result<PersonalAccount> = firebaseAuthResult {
         releaseAnonymousSession()
@@ -61,7 +71,7 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
             }
         }
         verifyUser(auth.currentUser).toAccount()
-    }
+    }.withAccountErrors(RejectedInput.NONE)
 
     override suspend fun linkProvider(
         expectedAccountId: String,
@@ -80,18 +90,22 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
         val linked = verifyUser(auth.currentUser)
         check(linked.uid == expectedAccountId) { "The signed-in account changed during linking." }
         linked.toAccount()
-    }
+    }.withAccountErrors(RejectedInput.NONE)
 
     override suspend fun sendVerificationEmail(expectedAccountId: String): Result<Unit> = firebaseAuthResult {
         val user = requirePersonalUser()
         check(user.uid == expectedAccountId) { "The signed-in account changed before verification." }
         user.sendEmailVerification()
         check(verifyUser(user).uid == user.uid) { "The signed-in account changed during verification." }
-    }
+    }.withAccountErrors(RejectedInput.NONE)
 
     override suspend fun sendPasswordResetEmail(email: String): Result<Unit> = firebaseAuthResult {
-        auth.sendPasswordResetEmail(email.trim())
-    }
+        try {
+            auth.sendPasswordResetEmail(email.trim())
+        } catch (_: FirebaseAuthInvalidUserException) {
+            // Unknown or disabled account: answer like a success so the screen does not reveal which emails exist.
+        }
+    }.withAccountErrors(RejectedInput.EMAIL)
 
     override suspend fun signOut(expectedAccountId: String): Result<Unit> = firebaseAuthResult {
         check(requirePersonalUser().uid == expectedAccountId) { "The signed-in account changed before sign-out." }
@@ -135,6 +149,29 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
         }
         return current
     }
+}
+
+/** What a rejected-input error from Firebase refers to for the respective operation. */
+private enum class RejectedInput { CREDENTIALS, EMAIL, NONE }
+
+/** Translates Firebase errors into domain errors the UI can explain; anything else stays unchanged. */
+private fun <T> Result<T>.withAccountErrors(rejectedInput: RejectedInput): Result<T> {
+    val error = exceptionOrNull() ?: return this
+    val mapped = when (error) {
+        is FirebaseNetworkException -> AccountNetworkException()
+        is FirebaseTooManyRequestsException -> TooManyAttemptsException()
+        // Checked before the general credentials error, which it specializes on Android.
+        is FirebaseAuthWeakPasswordException -> WeakPasswordException()
+        // Unknown and disabled accounts look like a wrong password, so sign-in does not reveal which emails exist.
+        is FirebaseAuthInvalidUserException -> if (rejectedInput == RejectedInput.CREDENTIALS) InvalidCredentialsException() else error
+        is FirebaseAuthInvalidCredentialsException -> when (rejectedInput) {
+            RejectedInput.CREDENTIALS -> InvalidCredentialsException()
+            RejectedInput.EMAIL -> InvalidEmailException()
+            RejectedInput.NONE -> error
+        }
+        else -> error
+    }
+    return Result.failure(mapped)
 }
 
 internal val SignInProvider.firebaseId: String

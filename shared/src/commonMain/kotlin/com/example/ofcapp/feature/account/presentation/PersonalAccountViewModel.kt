@@ -3,7 +3,10 @@ package com.example.ofcapp.feature.account.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.feature.account.domain.AccountCollisionException
+import com.example.ofcapp.feature.account.domain.AccountNetworkException
 import com.example.ofcapp.feature.account.domain.CredentialInUseException
+import com.example.ofcapp.feature.account.domain.InvalidCredentialsException
+import com.example.ofcapp.feature.account.domain.InvalidEmailException
 import com.example.ofcapp.feature.account.domain.PasswordPolicy
 import com.example.ofcapp.feature.account.domain.PersonalAccount
 import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
@@ -11,6 +14,8 @@ import com.example.ofcapp.feature.account.domain.ProviderCredential
 import com.example.ofcapp.feature.account.domain.ProviderFlowCancelledException
 import com.example.ofcapp.feature.account.domain.ProviderResult
 import com.example.ofcapp.feature.account.domain.SignInProvider
+import com.example.ofcapp.feature.account.domain.TooManyAttemptsException
+import com.example.ofcapp.feature.account.domain.WeakPasswordException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -64,7 +69,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                         showAccount(account)
                     }
                 },
-                onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+                onFailure = { showError(it) },
             )
         }
     }
@@ -129,7 +134,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                         )
                     }
                     is ProviderFlowCancelledException -> mutableState.update { it.copy(isBusy = false) }
-                    else -> showMessage(PersonalAccountMessage.ERROR, isError = true)
+                    else -> showError(error)
                 }
             },
         )
@@ -150,7 +155,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                 when (error) {
                     is ProviderFlowCancelledException -> mutableState.update { it.copy(isBusy = false) }
                     is CredentialInUseException -> finishLink(PersonalAccountMessage.CREDENTIAL_IN_USE)
-                    else -> showMessage(PersonalAccountMessage.ERROR, isError = true)
+                    else -> showError(error)
                 }
             },
         )
@@ -211,12 +216,13 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             showMessage(PersonalAccountMessage.PASSWORD_TOO_SHORT, isError = true)
             return
         }
-        mutableState.update { it.copy(isBusy = true, message = null, password = "") }
+        // The password stays in the field until the step succeeded, so a failed attempt can be retried as is.
+        mutableState.update { it.copy(isBusy = true, message = null) }
         viewModelScope.launch {
             when (current.mode) {
                 PersonalAccountMode.SIGN_IN -> repository.signIn(email, current.password).fold(
                     onSuccess = { onSignedIn(it) },
-                    onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+                    onFailure = { showError(it) },
                 )
                 PersonalAccountMode.REGISTER -> repository.register(email, current.password).fold(
                     onSuccess = { account ->
@@ -224,25 +230,30 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                             showAccount(account)
                         } else {
                             displayedAccountId = account.id
-                            mutableState.update { it.copy(mode = PersonalAccountMode.VERIFY_EMAIL) }
+                            mutableState.update { it.copy(mode = PersonalAccountMode.VERIFY_EMAIL, password = "") }
                             repository.sendVerificationEmail(account.id).fold(
                                 onSuccess = { showMessage(PersonalAccountMessage.VERIFICATION_SENT, isError = false) },
-                                onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+                                onFailure = { showError(it) },
                             )
                         }
                     },
                     onFailure = { error ->
-                        if (error is AccountCollisionException) {
-                            mutableState.update { it.copy(mode = PersonalAccountMode.SIGN_IN) }
-                            showMessage(PersonalAccountMessage.ACCOUNT_EXISTS, isError = true)
-                        } else {
-                            recoverRegistration(email)
+                        when (error) {
+                            // Keeps the password: most people then sign in with the one they just typed.
+                            is AccountCollisionException -> {
+                                mutableState.update { it.copy(mode = PersonalAccountMode.SIGN_IN) }
+                                showMessage(PersonalAccountMessage.ACCOUNT_EXISTS, isError = true)
+                            }
+                            // Rejected before creation: nothing to recover, the user just corrects the input.
+                            is InvalidEmailException, is WeakPasswordException, is TooManyAttemptsException -> showError(error)
+                            // The account may have been created despite the error (e.g. connection lost).
+                            else -> recoverRegistration(email)
                         }
                     },
                 )
                 PersonalAccountMode.RESET_PASSWORD -> repository.sendPasswordResetEmail(email).fold(
                     onSuccess = { showMessage(PersonalAccountMessage.RESET_SENT, isError = false) },
-                    onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+                    onFailure = { showError(it) },
                 )
                 PersonalAccountMode.VERIFY_EMAIL,
                 PersonalAccountMode.RESTORE,
@@ -260,7 +271,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         repository.currentAccount(refresh = false).fold(
             onSuccess = { account -> handleRegistrationRecovery(email, account) },
             onFailure = {
-                mutableState.update { it.copy(mode = PersonalAccountMode.RESTORE) }
+                mutableState.update { it.copy(mode = PersonalAccountMode.RESTORE, password = "") }
                 showMessage(PersonalAccountMessage.REGISTRATION_UNKNOWN, isError = true)
             },
         )
@@ -278,7 +289,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             }
             !account.email.equals(email, ignoreCase = true) -> {
                 displayedAccountId = account.id
-                mutableState.update { it.copy(mode = PersonalAccountMode.RESTORE, accountConflict = true) }
+                mutableState.update { it.copy(mode = PersonalAccountMode.RESTORE, password = "", accountConflict = true) }
                 showMessage(PersonalAccountMessage.ACCOUNT_CONFLICT, isError = true)
             }
             account.isEmailVerified -> {
@@ -289,7 +300,12 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                 registrationRecoveryEmail = null
                 displayedAccountId = account.id
                 mutableState.update {
-                    it.copy(mode = PersonalAccountMode.VERIFY_EMAIL, email = account.email.orEmpty(), accountConflict = false)
+                    it.copy(
+                        mode = PersonalAccountMode.VERIFY_EMAIL,
+                        email = account.email.orEmpty(),
+                        password = "",
+                        accountConflict = false,
+                    )
                 }
                 showMessage(PersonalAccountMessage.REGISTRATION_RECOVERED, isError = false)
             }
@@ -312,7 +328,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                         else -> showMessage(PersonalAccountMessage.NOT_VERIFIED, isError = false)
                     }
                 },
-                onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+                onFailure = { showError(it) },
             )
         }
     }
@@ -346,7 +362,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         viewModelScope.launch {
             repository.sendVerificationEmail(accountId).fold(
                 onSuccess = { showMessage(PersonalAccountMessage.VERIFICATION_SENT, isError = false) },
-                onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+                onFailure = { showError(it) },
             )
         }
     }
@@ -407,6 +423,18 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         if (account.isEmailVerified) {
             viewModelScope.launch { eventChannel.send(PersonalAccountEvent.AccountVerified) }
         }
+    }
+
+    private fun showError(error: Throwable) {
+        val message = when (error) {
+            is InvalidCredentialsException -> PersonalAccountMessage.INVALID_CREDENTIALS
+            is InvalidEmailException -> PersonalAccountMessage.INVALID_EMAIL
+            is WeakPasswordException -> PersonalAccountMessage.WEAK_PASSWORD
+            is TooManyAttemptsException -> PersonalAccountMessage.TOO_MANY_ATTEMPTS
+            is AccountNetworkException -> PersonalAccountMessage.NETWORK
+            else -> PersonalAccountMessage.ERROR
+        }
+        showMessage(message, isError = true)
     }
 
     private fun showMessage(

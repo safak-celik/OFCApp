@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -39,8 +40,13 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -77,10 +83,14 @@ import ofcapp.composeapp.generated.resources.account_delete_title
 import ofcapp.composeapp.generated.resources.account_description
 import ofcapp.composeapp.generated.resources.account_email
 import ofcapp.composeapp.generated.resources.account_error
+import ofcapp.composeapp.generated.resources.account_error_credentials
 import ofcapp.composeapp.generated.resources.account_error_invalid_email
+import ofcapp.composeapp.generated.resources.account_error_network
 import ofcapp.composeapp.generated.resources.account_error_password
 import ofcapp.composeapp.generated.resources.account_error_password_short
 import ofcapp.composeapp.generated.resources.account_error_registration_unknown
+import ofcapp.composeapp.generated.resources.account_error_too_many_attempts
+import ofcapp.composeapp.generated.resources.account_error_weak_password
 import ofcapp.composeapp.generated.resources.account_exists
 import ofcapp.composeapp.generated.resources.account_forgot_password
 import ofcapp.composeapp.generated.resources.account_google
@@ -137,6 +147,10 @@ internal enum class PersonalAccountMessage {
     INVALID_EMAIL,
     MISSING_PASSWORD,
     PASSWORD_TOO_SHORT,
+    INVALID_CREDENTIALS,
+    WEAK_PASSWORD,
+    TOO_MANY_ATTEMPTS,
+    NETWORK,
     ERROR,
     REGISTRATION_UNKNOWN,
     REGISTRATION_RECOVERED,
@@ -292,6 +306,11 @@ internal fun PersonalAccountScreen(
         PersonalAccountMode.SIGNED_IN, PersonalAccountMode.CONFIRM_LINK -> null
     }
     val fieldColor = appDesignStyle().surfaceColor
+    val focusManager = LocalFocusManager.current
+    val submitFromKeyboard = {
+        focusManager.clearFocus()
+        if (!state.isBusy) onAction(PersonalAccountAction.Submit)
+    }
 
     Column(
         modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())
@@ -370,13 +389,19 @@ internal fun PersonalAccountScreen(
             OutlinedTextField(
                 value = state.email,
                 onValueChange = { onAction(PersonalAccountAction.EmailChanged(it)) },
-                modifier = Modifier.fillMaxWidth(),
+                // Lets password managers (Google, iCloud Keychain) offer saved accounts.
+                modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username + ContentType.EmailAddress },
                 enabled = !state.isBusy,
                 label = { Text(stringResource(Res.string.account_email)) },
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     keyboardType = KeyboardType.Email,
                     autoCorrectEnabled = false,
+                    imeAction = if (isReset) ImeAction.Send else ImeAction.Next,
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { focusManager.moveFocus(FocusDirection.Down) },
+                    onSend = { submitFromKeyboard() },
                 ),
                 singleLine = true,
                 shape = RoundedCornerShape(12.dp),
@@ -393,14 +418,19 @@ internal fun PersonalAccountScreen(
             OutlinedTextField(
                 value = state.password,
                 onValueChange = { onAction(PersonalAccountAction.PasswordChanged(it)) },
-                modifier = Modifier.fillMaxWidth(),
+                // "New password" on registration makes password managers suggest and save a strong one.
+                modifier = Modifier.fillMaxWidth().semantics {
+                    contentType = if (state.mode == PersonalAccountMode.REGISTER) ContentType.NewPassword else ContentType.Password
+                },
                 enabled = !state.isBusy,
                 label = { Text(stringResource(Res.string.account_password)) },
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     keyboardType = KeyboardType.Password,
                     autoCorrectEnabled = false,
+                    imeAction = ImeAction.Done,
                 ),
+                keyboardActions = KeyboardActions(onDone = { submitFromKeyboard() }),
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 supportingText = if (state.mode == PersonalAccountMode.REGISTER) {
                     {
@@ -546,6 +576,10 @@ private fun PersonalAccountMessage.text(): String = when (this) {
     PersonalAccountMessage.PASSWORD_TOO_SHORT -> stringResource(Res.string.account_error_password_short, PasswordPolicy.MIN_LENGTH)
     PersonalAccountMessage.INVALID_EMAIL -> stringResource(Res.string.account_error_invalid_email)
     PersonalAccountMessage.MISSING_PASSWORD -> stringResource(Res.string.account_error_password)
+    PersonalAccountMessage.INVALID_CREDENTIALS -> stringResource(Res.string.account_error_credentials)
+    PersonalAccountMessage.WEAK_PASSWORD -> stringResource(Res.string.account_error_weak_password)
+    PersonalAccountMessage.TOO_MANY_ATTEMPTS -> stringResource(Res.string.account_error_too_many_attempts)
+    PersonalAccountMessage.NETWORK -> stringResource(Res.string.account_error_network)
     PersonalAccountMessage.ERROR -> stringResource(Res.string.account_error)
     PersonalAccountMessage.REGISTRATION_UNKNOWN -> stringResource(Res.string.account_error_registration_unknown)
     PersonalAccountMessage.REGISTRATION_RECOVERED -> stringResource(Res.string.account_registration_recovered)

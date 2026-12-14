@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="account_error_invalid_email">Bitte gib eine gültige E-Mail-Adresse ein.</string>
+    <string name="account_error_credentials">E-Mail-Adresse oder Passwort ist falsch.</string>
+    <string name="account_error_weak_password">Dieses Passwort ist zu unsicher. Bitte wähle ein anderes.</string>
+    <string name="account_error_too_many_attempts">Zu viele Versuche. Warte einen Moment und versuche es dann erneut.</string>
+    <string name="account_error_network">Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.</string>
     <string name="account_error_password">Bitte gib dein Passwort ein.</string>
     <string name="account_error">Das hat nicht geklappt. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="account_error_registration_unknown">Die Registrierung konnte nicht bestätigt werden. Falls dein Konto bereits erstellt wurde, melde dich an oder setze dein Passwort zurück.</string>
