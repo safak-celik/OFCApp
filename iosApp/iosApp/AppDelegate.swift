@@ -200,21 +200,46 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
     private func persistFcmToken(_ token: String) {
         if DemoTeam.shared.isSession { return }
-        guard let userId = Auth.auth().currentUser?.uid else {
-            print("Skipping FCM token sync because there is no signed-in Firebase user")
+        guard let user = Auth.auth().currentUser, user.isAnonymous else {
+            print("Skipping legacy FCM token sync because there is no anonymous Firebase user")
             return
         }
+        let userId = user.uid
 
+        LegacyPushTokenCoordinator.shared.synchronize(userId: userId) { completion in
+            self.persistFcmToken(token, userId: userId) {
+                _ = completion()
+            }
+        }
+    }
+
+    private func persistFcmToken(_ token: String, userId: String, completion: @escaping () -> Void) {
+        if DemoTeam.shared.isSession {
+            completion()
+            return
+        }
         let sessionRef = Firestore.firestore().collection("app_sessions").document(userId)
         sessionRef.getDocument { snapshot, error in
-            if DemoTeam.shared.isSession { return }
+            if DemoTeam.shared.isSession {
+                completion()
+                return
+            }
+            guard let currentUser = Auth.auth().currentUser,
+                  currentUser.isAnonymous, currentUser.uid == userId
+            else {
+                print("Skipping legacy FCM token sync because the Firebase session changed")
+                completion()
+                return
+            }
             if let error {
                 print("Loading app session for FCM sync failed: \(error.localizedDescription)")
+                completion()
                 return
             }
 
             guard let snapshot, snapshot.exists else {
                 print("Skipping FCM token sync because app_sessions/\(userId) does not exist")
+                completion()
                 return
             }
 
@@ -231,18 +256,29 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
             ) { error in
                 if let error {
                     print("Persisting FCM token failed: \(error.localizedDescription)")
+                    completion()
                     return
                 }
 
+                guard !DemoTeam.shared.isSession,
+                      let currentUser = Auth.auth().currentUser,
+                      currentUser.isAnonymous, currentUser.uid == userId
+                else {
+                    print("Skipping legacy topic subscription because the Firebase session changed")
+                    completion()
+                    return
+                }
                 let maskedTokenPrefix = token.prefix(12)
                 print("Persisted iOS FCM token to session: \(maskedTokenPrefix)...")
 
                 guard !topic.isEmpty else {
                     print("Skipping local iOS topic subscribe because clubId is empty")
+                    completion()
                     return
                 }
 
                 Messaging.messaging().subscribe(toTopic: topic) { subscribeError in
+                    defer { completion() }
                     if let subscribeError {
                         print("Local iOS topic subscribe failed for \(topic): \(subscribeError.localizedDescription)")
                         return

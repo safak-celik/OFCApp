@@ -9,9 +9,13 @@ data class LoginSession(val playerName: String, val isHost: Boolean, val clubKey
 object LoginSessionStore {
     private var sessionState by mutableStateOf<LoginSession?>(null)
 
+    internal var revision: Long = 0
+        private set
+
     var currentSession: LoginSession?
         get() = sessionState
         set(value) {
+            if (sessionState != value) revision++
             sessionState = value
         }
 

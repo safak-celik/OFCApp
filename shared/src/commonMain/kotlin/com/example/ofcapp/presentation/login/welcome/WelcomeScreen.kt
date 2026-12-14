@@ -10,6 +10,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +28,7 @@ import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_welcome_description
 import ofcapp.composeapp.generated.resources.login_welcome_existing_team
+import ofcapp.composeapp.generated.resources.login_welcome_personal_account
 import ofcapp.composeapp.generated.resources.login_welcome_register_team
 import ofcapp.composeapp.generated.resources.login_welcome_title
 import org.jetbrains.compose.resources.stringResource
@@ -34,6 +37,7 @@ import org.jetbrains.compose.resources.stringResource
 fun WelcomeScreen(
     onRegisterTeamClick: () -> Unit,
     onExistingTeamClick: () -> Unit,
+    onPersonalAccountClick: (() -> Unit)? = null,
 ) {
     TrackScreenView(AnalyticsScreen.WELCOME)
     WelcomeScreenContent(
@@ -45,6 +49,7 @@ fun WelcomeScreen(
             AnalyticsManager.logEvent(AuthAnalyticsEvent.EXISTING_TEAM_CLICKED)
             onExistingTeamClick()
         },
+        onPersonalAccountClick = onPersonalAccountClick,
     )
 }
 
@@ -52,6 +57,7 @@ fun WelcomeScreen(
 private fun WelcomeScreenContent(
     onRegisterTeamClick: () -> Unit,
     onExistingTeamClick: () -> Unit,
+    onPersonalAccountClick: (() -> Unit)? = null,
 ) {
     Column(
         modifier =
@@ -84,6 +90,11 @@ private fun WelcomeScreenContent(
             onClick = onExistingTeamClick,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (onPersonalAccountClick != null) {
+            TextButton(onClick = onPersonalAccountClick) {
+                Text(stringResource(Res.string.login_welcome_personal_account))
+            }
+        }
     }
 }
 

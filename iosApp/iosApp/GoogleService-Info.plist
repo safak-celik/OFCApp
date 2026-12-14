@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CLIENT_ID</key>
+	<string>1977106101-5o2posdtuefj2ml7t84d1f0pol4g6cs4.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.1977106101-5o2posdtuefj2ml7t84d1f0pol4g6cs4</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>1977106101-b8rh9s9dsdnq2gnlt533hf58sv07q777.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
 	<string>AIzaSyD-Qp7FAr4sBY2TChOfogiL7-unGMGSBuo</string>
 	<key>GCM_SENDER_ID</key>
@@ -9,7 +15,7 @@
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.example.ofcapp.OFCApp</string>
+	<string>com.safak-celik.ofcapp.OFCApp</string>
 	<key>PROJECT_ID</key>
 	<string>ofcapp</string>
 	<key>STORAGE_BUCKET</key>
@@ -25,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:1977106101:ios:686575593d1c55ace608fc</string>
+	<string>1:1977106101:ios:13408d60becdc96ee608fc</string>
 </dict>
 </plist>

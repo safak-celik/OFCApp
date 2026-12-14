@@ -45,12 +45,13 @@ async function seed(clubs = [club]) {
   await db.doc("app_sessions/user").set({ playerName: "Player", clubId: "own-team", updatedAt: 123, fcmToken: "token-1" });
   await db.doc("favorite_match_subscriptions/user").set(values(...clubs));
 }
-function jwt(uid) {
+function jwt(uid, personal = false) {
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
   return `${encode({ alg: "none", typ: "JWT" })}.${encode({
     sub: uid, user_id: uid, aud: projectId, iss: `https://securetoken.google.com/${projectId}`,
     iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600,
-    firebase: { sign_in_provider: "anonymous", identities: {} },
+    email_verified: personal,
+    firebase: { sign_in_provider: personal ? "password" : "anonymous", identities: {} },
   })}.`;
 }
 function field(value) {
@@ -102,6 +103,96 @@ integration("checkpoint, outbox and collector control are inaccessible to client
     });
     assert.equal(response.status, 403);
   }
+
+  const { registerTeam, TeamRegistryError } = require("./team-registry");
+  const users = {
+    host: "host@example.test", duplicate: "HOST@example.test", another: "another@example.test",
+    racer1: "racer1@example.test", racer2: "racer2@example.test",
+    same1: "same@example.test", same2: "SAME@example.test",
+  };
+  const auth = {
+    async verifyIdToken(uid, checkRevoked) {
+      assert.equal(checkRevoked, true);
+      return {
+        uid, email: users[uid], email_verified: true, firebase: { sign_in_provider: "password" },
+      };
+    },
+    async getUser(uid) {
+      return { uid, email: users[uid], emailVerified: true, disabled: false };
+    },
+  };
+  const teamInput = (id) => ({
+    eaClubId: id, platform: "common-gen5", displayName: "Team", playerName: "Player",
+  });
+  const errorCode = (code) => (error) => error instanceof TeamRegistryError && error.code === code;
+  await assert.rejects(registerTeam(db, auth, "host", teamInput("1")), errorCode("registration-unavailable"));
+  await db.doc("team_registration_control/state").set({ enabled: true, legacyResetComplete: true });
+  await assert.rejects(registerTeam(db, auth, "host", teamInput("1")), errorCode("registration-unavailable"));
+  await db.doc("team_registration_control/state").set({
+    enabled: true, legacyResetComplete: true, legacyAccessDisabled: true,
+  });
+  for (const change of [
+    { email_verified: false }, { firebase: { sign_in_provider: "anonymous" } }, { email: "other@example.test" },
+  ]) {
+    const invalidAuth = {
+      ...auth,
+      async verifyIdToken(uid, checkRevoked) { return { ...await auth.verifyIdToken(uid, checkRevoked), ...change }; },
+    };
+    await assert.rejects(registerTeam(db, invalidAuth, "host", teamInput("1")), errorCode("unauthenticated"));
+  }
+  await assert.rejects(registerTeam(db, {
+    ...auth,
+    async getUser(uid) { return { ...await auth.getUser(uid), disabled: true }; },
+  }, "host", teamInput("1")), errorCode("unauthenticated"));
+  const registration = await registerTeam(db, auth, "host", teamInput("0001"));
+  assert.equal(registration.teamId, "ea_common-gen5_1");
+  await assert.rejects(registerTeam(db, auth, "another", teamInput("1")), errorCode("team-already-registered"));
+  await assert.rejects(registerTeam(db, auth, "host", teamInput("2")), errorCode("owner-already-registered"));
+  await assert.rejects(registerTeam(db, auth, "duplicate", teamInput("2")), errorCode("owner-already-registered"));
+  const race = await Promise.allSettled([
+    registerTeam(db, auth, "racer1", teamInput("3")),
+    registerTeam(db, auth, "racer2", teamInput("3")),
+  ]);
+  assert.equal(race.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(race.filter((result) => result.status === "rejected" && errorCode("team-already-registered")(result.reason)).length, 1);
+  const emailRace = await Promise.allSettled([
+    registerTeam(db, auth, "same1", teamInput("4")),
+    registerTeam(db, auth, "same2", teamInput("5")),
+  ]);
+  assert.equal(emailRace.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(emailRace.filter((result) => result.status === "rejected" && errorCode("owner-already-registered")(result.reason)).length, 1);
+
+  const api = `http://${host}/v1/projects/${projectId}/databases/(default)/documents`;
+  const requestAs = (method, path, uid, personal = true) => fetch(`${api}/${path}`, {
+    method,
+    headers: { Authorization: ["Bearer", jwt(uid, personal)].join(" "), "Content-Type": "application/json" },
+    ...(method === "PATCH" ? { body: JSON.stringify({ fields: { role: { stringValue: "host" } } }) } : {}),
+  });
+  const teamPath = `team_registry/${registration.teamId}`;
+  const ownIndex = `account_teams/host/memberships/${registration.teamId}`;
+  const secondTeam = "team_registry/ea_common-gen4_7";
+  await db.doc(secondTeam).set({ status: "active" });
+  await db.doc(`${secondTeam}/members/host`).set({ status: "active", role: "member", playerName: "Player" });
+  await db.doc("account_teams/host/memberships/ea_common-gen4_7").set({ status: "active" });
+  assert.equal((await requestAs("GET", teamPath, "host")).status, 200);
+  assert.equal((await requestAs("GET", secondTeam, "host")).status, 200);
+  assert.equal((await requestAs("GET", `${teamPath}/members/host`, "host")).status, 200);
+  assert.equal((await requestAs("GET", `${teamPath}/players/${registration.playerId}`, "host")).status, 200);
+  assert.equal((await requestAs("GET", ownIndex, "host")).status, 200);
+  assert.equal((await requestAs("GET", teamPath, "another")).status, 403);
+  assert.equal((await requestAs("GET", teamPath, "host", false)).status, 403);
+  assert.equal((await requestAs("GET", ownIndex, "another")).status, 403);
+  for (const path of [
+    teamPath, `${teamPath}/members/host`, `${teamPath}/players/${registration.playerId}`, ownIndex,
+    "team_registration_owners/host", "team_registration_control/state", "team_registration_emails/arbitrary",
+  ]) {
+    assert.equal((await requestAs("PATCH", path, "host")).status, 403);
+    assert.equal((await requestAs("DELETE", path, "host")).status, 403);
+  }
+  assert.equal((await requestAs("GET", "team_registration_owners/host", "host")).status, 403);
+  assert.equal((await requestAs("GET", "team_registration_control/state", "host")).status, 403);
+  await db.doc(`${teamPath}/members/host`).update({ status: "inactive" });
+  assert.equal((await requestAs("GET", teamPath, "host")).status, 403);
 });
 
 integration("complete collector cycle baselines history then sends only unseen results", async () => {

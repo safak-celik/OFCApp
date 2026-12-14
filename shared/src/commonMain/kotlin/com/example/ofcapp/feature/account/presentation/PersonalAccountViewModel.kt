@@ -1,0 +1,379 @@
+package com.example.ofcapp.feature.account.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.feature.account.domain.AccountCollisionException
+import com.example.ofcapp.feature.account.domain.CredentialInUseException
+import com.example.ofcapp.feature.account.domain.PersonalAccount
+import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
+import com.example.ofcapp.feature.account.domain.ProviderCredential
+import com.example.ofcapp.feature.account.domain.ProviderFlowCancelledException
+import com.example.ofcapp.feature.account.domain.ProviderResult
+import com.example.ofcapp.feature.account.domain.SignInProvider
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+internal sealed interface PersonalAccountEvent {
+    data class RequestProvider(val requestId: Long, val provider: SignInProvider) : PersonalAccountEvent
+    data object AccountVerified : PersonalAccountEvent
+}
+
+internal class PersonalAccountViewModel(private val repository: PersonalAccountRepository) : ViewModel() {
+    private val mutableState = MutableStateFlow(PersonalAccountScreenState(mode = PersonalAccountMode.RESTORE, isBusy = true))
+    val state = mutableState.asStateFlow()
+    private val eventChannel = Channel<PersonalAccountEvent>(Channel.BUFFERED)
+    val events = eventChannel.receiveAsFlow()
+    private var nextRequestId = 0L
+    private var pendingRequestId: Long? = null
+    private var pendingRequestIsLink = false
+
+    // Account signed in with its existing method while a provider link waits for explicit confirmation.
+    private var linkAccount: PersonalAccount? = null
+    private var registrationRecoveryEmail: String? = null
+    private var displayedAccountId: String? = null
+
+    init {
+        restoreAccount()
+    }
+
+    private fun restoreAccount() {
+        mutableState.update { it.copy(mode = PersonalAccountMode.RESTORE, isBusy = true, message = null) }
+        viewModelScope.launch {
+            repository.currentAccount(refresh = true).fold(
+                onSuccess = { account ->
+                    val recoveryEmail = registrationRecoveryEmail
+                    if (recoveryEmail != null) {
+                        handleRegistrationRecovery(recoveryEmail, account)
+                    } else if (account != null && state.value.accountConflict) {
+                        displayedAccountId = account.id
+                        showMessage(PersonalAccountMessage.ACCOUNT_CONFLICT, isError = true)
+                    } else if (account == null) {
+                        displayedAccountId = null
+                        mutableState.update { it.copy(mode = PersonalAccountMode.SIGN_IN, isBusy = false, accountConflict = false) }
+                    } else {
+                        showAccount(account)
+                    }
+                },
+                onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+            )
+        }
+    }
+
+    fun onAction(action: PersonalAccountAction) {
+        if (state.value.isBusy) return
+        when (action) {
+            is PersonalAccountAction.EmailChanged -> mutableState.update { it.copy(email = action.value, message = null) }
+            is PersonalAccountAction.PasswordChanged -> mutableState.update { it.copy(password = action.value, message = null) }
+            is PersonalAccountAction.ModeChanged -> mutableState.update {
+                it.copy(mode = action.mode, password = "", message = null, isError = false)
+            }
+            PersonalAccountAction.Submit -> submit()
+            PersonalAccountAction.Google -> requestProvider(SignInProvider.GOOGLE, isLink = false)
+            PersonalAccountAction.Apple -> requestProvider(SignInProvider.APPLE, isLink = false)
+            PersonalAccountAction.ResendVerification -> sendVerification()
+            PersonalAccountAction.SignOut -> signOut()
+            PersonalAccountAction.ConfirmLink -> state.value.pendingLink?.let { requestProvider(it, isLink = true) }
+            PersonalAccountAction.SkipLink -> finishLink(message = null)
+            PersonalAccountAction.CancelLink -> mutableState.update { it.copy(pendingLink = null, message = null) }
+        }
+    }
+
+    fun onProviderResult(
+        requestId: Long,
+        result: ProviderResult,
+    ) {
+        if (pendingRequestId != requestId) return
+        pendingRequestId = null
+        when (result) {
+            is ProviderResult.Success -> viewModelScope.launch {
+                if (pendingRequestIsLink) link(result.credential) else signInWithProvider(result.credential)
+            }
+            ProviderResult.Cancelled -> mutableState.update { it.copy(isBusy = false) }
+            ProviderResult.Failure -> showMessage(PersonalAccountMessage.ERROR, isError = true)
+        }
+    }
+
+    private suspend fun signInWithProvider(credential: ProviderCredential) {
+        repository.signInWithProvider(credential).fold(
+            onSuccess = { onSignedIn(it) },
+            onFailure = { error ->
+                when (error) {
+                    // Never link on a matching email alone: the user first proves the existing account.
+                    is AccountCollisionException -> mutableState.update {
+                        it.copy(
+                            mode = PersonalAccountMode.SIGN_IN,
+                            email = error.email ?: it.email,
+                            pendingLink = credential.provider,
+                            isBusy = false,
+                            message = null,
+                        )
+                    }
+                    is ProviderFlowCancelledException -> mutableState.update { it.copy(isBusy = false) }
+                    else -> showMessage(PersonalAccountMessage.ERROR, isError = true)
+                }
+            },
+        )
+    }
+
+    private suspend fun link(credential: ProviderCredential) {
+        val accountId = linkAccount?.id
+        if (accountId == null) {
+            showMessage(PersonalAccountMessage.ERROR, isError = true)
+            return
+        }
+        repository.linkProvider(accountId, credential).fold(
+            onSuccess = { account ->
+                linkAccount = account
+                finishLink(PersonalAccountMessage.LINKED)
+            },
+            onFailure = { error ->
+                when (error) {
+                    is ProviderFlowCancelledException -> mutableState.update { it.copy(isBusy = false) }
+                    is CredentialInUseException -> finishLink(PersonalAccountMessage.CREDENTIAL_IN_USE)
+                    else -> showMessage(PersonalAccountMessage.ERROR, isError = true)
+                }
+            },
+        )
+    }
+
+    private fun onSignedIn(account: PersonalAccount) {
+        if (state.value.pendingLink == null) {
+            showAccount(account)
+            return
+        }
+        linkAccount = account
+        displayedAccountId = account.id
+        mutableState.update {
+            it.copy(
+                mode = PersonalAccountMode.CONFIRM_LINK,
+                email = account.email.orEmpty(),
+                password = "",
+                isBusy = false,
+                message = null,
+                isError = false,
+            )
+        }
+    }
+
+    private fun finishLink(message: PersonalAccountMessage?) {
+        val account = linkAccount
+        linkAccount = null
+        mutableState.update { it.copy(pendingLink = null) }
+        if (account == null) {
+            showMessage(PersonalAccountMessage.ERROR, isError = true)
+            return
+        }
+        showAccount(account)
+        if (message != null) showMessage(message, isError = message == PersonalAccountMessage.CREDENTIAL_IN_USE)
+    }
+
+    private fun submit() {
+        val current = state.value
+        if (current.mode == PersonalAccountMode.SIGNED_IN || current.mode == PersonalAccountMode.CONFIRM_LINK) return
+        if (current.mode == PersonalAccountMode.RESTORE) {
+            restoreAccount()
+            return
+        }
+        if (current.mode == PersonalAccountMode.VERIFY_EMAIL) {
+            refreshAccount()
+            return
+        }
+        val email = current.email.trim()
+        if (email.isBlank() || '@' !in email) {
+            showMessage(PersonalAccountMessage.INVALID_EMAIL, isError = true)
+            return
+        }
+        if (current.mode != PersonalAccountMode.RESET_PASSWORD && current.password.isEmpty()) {
+            showMessage(PersonalAccountMessage.MISSING_PASSWORD, isError = true)
+            return
+        }
+        mutableState.update { it.copy(isBusy = true, message = null, password = "") }
+        viewModelScope.launch {
+            when (current.mode) {
+                PersonalAccountMode.SIGN_IN -> repository.signIn(email, current.password).fold(
+                    onSuccess = { onSignedIn(it) },
+                    onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+                )
+                PersonalAccountMode.REGISTER -> repository.register(email, current.password).fold(
+                    onSuccess = { account ->
+                        if (account.isEmailVerified) {
+                            showAccount(account)
+                        } else {
+                            displayedAccountId = account.id
+                            mutableState.update { it.copy(mode = PersonalAccountMode.VERIFY_EMAIL) }
+                            repository.sendVerificationEmail(account.id).fold(
+                                onSuccess = { showMessage(PersonalAccountMessage.VERIFICATION_SENT, isError = false) },
+                                onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+                            )
+                        }
+                    },
+                    onFailure = { error ->
+                        if (error is AccountCollisionException) {
+                            mutableState.update { it.copy(mode = PersonalAccountMode.SIGN_IN) }
+                            showMessage(PersonalAccountMessage.ACCOUNT_EXISTS, isError = true)
+                        } else {
+                            recoverRegistration(email)
+                        }
+                    },
+                )
+                PersonalAccountMode.RESET_PASSWORD -> repository.sendPasswordResetEmail(email).fold(
+                    onSuccess = { showMessage(PersonalAccountMessage.RESET_SENT, isError = false) },
+                    onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+                )
+                PersonalAccountMode.VERIFY_EMAIL,
+                PersonalAccountMode.RESTORE,
+                PersonalAccountMode.SIGNED_IN,
+                PersonalAccountMode.CONFIRM_LINK,
+                -> error(
+                    "This mode is handled before validation.",
+                )
+            }
+        }
+    }
+
+    private suspend fun recoverRegistration(email: String) {
+        registrationRecoveryEmail = email
+        repository.currentAccount(refresh = false).fold(
+            onSuccess = { account -> handleRegistrationRecovery(email, account) },
+            onFailure = {
+                mutableState.update { it.copy(mode = PersonalAccountMode.RESTORE) }
+                showMessage(PersonalAccountMessage.REGISTRATION_UNKNOWN, isError = true)
+            },
+        )
+    }
+
+    private fun handleRegistrationRecovery(
+        email: String,
+        account: PersonalAccount?,
+    ) {
+        when {
+            account == null -> {
+                registrationRecoveryEmail = null
+                mutableState.update { it.copy(mode = PersonalAccountMode.SIGN_IN, accountConflict = false) }
+                showMessage(PersonalAccountMessage.REGISTRATION_UNKNOWN, isError = true)
+            }
+            !account.email.equals(email, ignoreCase = true) -> {
+                displayedAccountId = account.id
+                mutableState.update { it.copy(mode = PersonalAccountMode.RESTORE, accountConflict = true) }
+                showMessage(PersonalAccountMessage.ACCOUNT_CONFLICT, isError = true)
+            }
+            account.isEmailVerified -> {
+                registrationRecoveryEmail = null
+                showAccount(account)
+            }
+            else -> {
+                registrationRecoveryEmail = null
+                displayedAccountId = account.id
+                mutableState.update {
+                    it.copy(mode = PersonalAccountMode.VERIFY_EMAIL, email = account.email.orEmpty(), accountConflict = false)
+                }
+                showMessage(PersonalAccountMessage.REGISTRATION_RECOVERED, isError = false)
+            }
+        }
+    }
+
+    private fun refreshAccount() {
+        mutableState.update { it.copy(isBusy = true, message = null) }
+        viewModelScope.launch {
+            repository.currentAccount(refresh = true).fold(
+                onSuccess = { account ->
+                    when {
+                        account == null -> showMessage(PersonalAccountMessage.ERROR, isError = true)
+                        account.id != displayedAccountId -> {
+                            displayedAccountId = account.id
+                            mutableState.update { it.copy(mode = PersonalAccountMode.RESTORE, accountConflict = true) }
+                            showMessage(PersonalAccountMessage.ACCOUNT_CONFLICT, isError = true)
+                        }
+                        account.isEmailVerified -> showAccount(account)
+                        else -> showMessage(PersonalAccountMessage.NOT_VERIFIED, isError = false)
+                    }
+                },
+                onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+            )
+        }
+    }
+
+    private fun sendVerification() {
+        val accountId = displayedAccountId
+        if (accountId == null) {
+            showMessage(PersonalAccountMessage.ERROR, isError = true)
+            return
+        }
+        mutableState.update { it.copy(isBusy = true, message = null) }
+        viewModelScope.launch {
+            repository.sendVerificationEmail(accountId).fold(
+                onSuccess = { showMessage(PersonalAccountMessage.VERIFICATION_SENT, isError = false) },
+                onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+            )
+        }
+    }
+
+    private fun signOut() {
+        val accountId = displayedAccountId
+        if (accountId == null) {
+            showMessage(PersonalAccountMessage.ERROR, isError = true)
+            return
+        }
+        mutableState.update { it.copy(isBusy = true, message = null) }
+        viewModelScope.launch {
+            repository.signOut(accountId).fold(
+                onSuccess = {
+                    registrationRecoveryEmail = null
+                    displayedAccountId = null
+                    linkAccount = null
+                    mutableState.update {
+                        it.copy(
+                            mode = PersonalAccountMode.SIGN_IN,
+                            email = "",
+                            password = "",
+                            isBusy = false,
+                            accountConflict = false,
+                            pendingLink = null,
+                        )
+                    }
+                },
+                onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+            )
+        }
+    }
+
+    private fun requestProvider(
+        provider: SignInProvider,
+        isLink: Boolean,
+    ) {
+        val requestId = ++nextRequestId
+        pendingRequestId = requestId
+        pendingRequestIsLink = isLink
+        mutableState.update { it.copy(isBusy = true, password = "", message = null) }
+        viewModelScope.launch { eventChannel.send(PersonalAccountEvent.RequestProvider(requestId, provider)) }
+    }
+
+    private fun showAccount(account: PersonalAccount) {
+        displayedAccountId = account.id
+        mutableState.update {
+            it.copy(
+                mode = if (account.isEmailVerified) PersonalAccountMode.SIGNED_IN else PersonalAccountMode.VERIFY_EMAIL,
+                email = account.email.orEmpty(),
+                password = "",
+                isBusy = false,
+                accountConflict = false,
+                message = null,
+                isError = false,
+            )
+        }
+        if (account.isEmailVerified) {
+            viewModelScope.launch { eventChannel.send(PersonalAccountEvent.AccountVerified) }
+        }
+    }
+
+    private fun showMessage(
+        message: PersonalAccountMessage,
+        isError: Boolean,
+    ) {
+        mutableState.update { it.copy(isBusy = false, message = message, isError = isError) }
+    }
+}

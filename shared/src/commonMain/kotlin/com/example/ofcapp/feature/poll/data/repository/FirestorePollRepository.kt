@@ -2,6 +2,9 @@ package com.example.ofcapp.feature.poll.data.repository
 
 import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.core.auth.ensureLegacyFirebaseUserIdLocked
+import com.example.ofcapp.core.auth.guardLegacyFirebaseSnapshots
+import com.example.ofcapp.core.auth.legacyFirebaseResult
 import com.example.ofcapp.feature.poll.domain.model.PlayerRatingEntry
 import com.example.ofcapp.feature.poll.domain.model.PlayerSummary
 import com.example.ofcapp.feature.poll.domain.model.PollSession
@@ -9,7 +12,6 @@ import com.example.ofcapp.feature.poll.domain.policy.aggregatePlayerSummaries
 import com.example.ofcapp.feature.poll.domain.repository.PollRepository
 import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
-import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.CollectionReference
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
@@ -23,7 +25,6 @@ import kotlin.time.Clock
 
 class FirestorePollRepository : PollRepository {
     private val db = Firebase.firestore
-    private val auth = Firebase.auth
     private val clubDoc get() = db.collection("clubs").document(ActiveClub.current.firestoreId)
     private val pollDoc get() = clubDoc.collection("sessions").document("current_poll")
     private val roundsCollection get() = clubDoc.collection("poll_rounds")
@@ -34,7 +35,7 @@ class FirestorePollRepository : PollRepository {
     override suspend fun startPollAsHost(
         durationMs: Long,
         selectedParticipants: List<String>,
-    ): Result<Long> = runCatching {
+    ): Result<Long> = legacyFirebaseResult {
         val existingPollSnapshot = pollDoc.get()
         if (existingPollSnapshot.exists) {
             val existingPollId = resolvePollId(existingPollSnapshot)
@@ -70,7 +71,7 @@ class FirestorePollRepository : PollRepository {
         endTimeMs
     }
 
-    override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> = runCatching {
+    override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> = legacyFirebaseResult {
         val voterId = currentVoterId()
         val pollSnapshot = pollDoc.get()
         require(pollSnapshot.exists) { "Keine aktive Umfrage vorhanden." }
@@ -100,7 +101,7 @@ class FirestorePollRepository : PollRepository {
         }
     }
 
-    override suspend fun endPoll(): Result<Unit> = runCatching {
+    override suspend fun endPoll(): Result<Unit> = legacyFirebaseResult {
         val pollSnapshot = pollDoc.get()
         if (pollSnapshot.exists) {
             val pollId = resolvePollId(pollSnapshot)
@@ -110,7 +111,7 @@ class FirestorePollRepository : PollRepository {
         pollDoc.updateFields { "isActive" to false }
     }
 
-    override suspend fun resetAllRatingsAsHost(): Result<Unit> = runCatching {
+    override suspend fun resetAllRatingsAsHost(): Result<Unit> = legacyFirebaseResult {
         val allRatings = loadAllRatingDocumentsForClub()
         allRatings.forEach { ratingDoc ->
             ratingDoc.reference.delete()
@@ -214,7 +215,7 @@ class FirestorePollRepository : PollRepository {
         return aggregatePlayerSummaries(allEntries)
     }
 
-    override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = runCatching {
+    override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = legacyFirebaseResult {
         val allRatings = loadAllRatingDocumentsForClub()
         val allEntries = mutableListOf<PlayerRatingEntry>()
 
@@ -238,13 +239,13 @@ class FirestorePollRepository : PollRepository {
         aggregatePlayerSummaries(allEntries)
     }
 
-    override suspend fun hasUserVoted(): Result<Boolean> = runCatching {
+    override suspend fun hasUserVoted(): Result<Boolean> = legacyFirebaseResult {
         val voterId = currentVoterId()
         val pollSnapshot = pollDoc.get()
-        if (!pollSnapshot.exists) return@runCatching false
+        if (!pollSnapshot.exists) return@legacyFirebaseResult false
 
         val isActive = pollSnapshot.get<Boolean>("isActive")
-        if (!isActive) return@runCatching false
+        if (!isActive) return@legacyFirebaseResult false
 
         val pollId = resolvePollId(pollSnapshot)
 
@@ -257,11 +258,11 @@ class FirestorePollRepository : PollRepository {
         ratingDoc.get().exists
     }
 
-    override suspend fun isCurrentUserHost(): Result<Boolean> = runCatching {
+    override suspend fun isCurrentUserHost(): Result<Boolean> = legacyFirebaseResult {
         isCurrentUserHostInternal()
     }
 
-    override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = runCatching {
+    override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = legacyFirebaseResult {
         val requestedPlayerName = playerName.trim()
 
         val allRatings = loadAllRatingDocumentsForClub()
@@ -306,7 +307,7 @@ class FirestorePollRepository : PollRepository {
         return emptyMap()
     }
 
-    override fun observePollState(): Flow<Result<PollSession>> = pollDoc.snapshots
+    override fun observePollState(): Flow<Result<PollSession>> = pollDoc.snapshots.guardLegacyFirebaseSnapshots()
         .map { snapshot ->
             if (!snapshot.exists) {
                 Result.success(
@@ -413,13 +414,7 @@ class FirestorePollRepository : PollRepository {
         return !(resolvedClubKey.isEmpty() || resolvedClubKey != ActiveClub.current.key) && PlayerDirectory.isHost(playerName, resolvedClubKey)
     }
 
-    private suspend fun ensureUserId(): String {
-        auth.currentUser?.uid?.let { return it }
-
-        auth.signInAnonymously()
-        return auth.currentUser?.uid
-            ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
-    }
+    private suspend fun ensureUserId(): String = ensureLegacyFirebaseUserIdLocked()
 
     private suspend fun currentVoterId(): String {
         val voterId = currentPlayerNameRequired().trim()

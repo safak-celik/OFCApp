@@ -1,0 +1,467 @@
+package com.example.ofcapp.feature.account.presentation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.ofcapp.components.AppStateHeader
+import com.example.ofcapp.components.appDesignStyle
+import com.example.ofcapp.components.buttons.PrimaryButton
+import com.example.ofcapp.components.buttons.SecondaryButton
+import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.feature.account.domain.ProviderResult
+import com.example.ofcapp.feature.account.domain.ProviderSignInLauncher
+import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
+import com.example.ofcapp.feature.account.domain.SignInProvider
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.account_apple
+import ofcapp.composeapp.generated.resources.account_conflict
+import ofcapp.composeapp.generated.resources.account_credential_in_use
+import ofcapp.composeapp.generated.resources.account_description
+import ofcapp.composeapp.generated.resources.account_email
+import ofcapp.composeapp.generated.resources.account_error
+import ofcapp.composeapp.generated.resources.account_error_invalid_email
+import ofcapp.composeapp.generated.resources.account_error_password
+import ofcapp.composeapp.generated.resources.account_error_registration_unknown
+import ofcapp.composeapp.generated.resources.account_exists
+import ofcapp.composeapp.generated.resources.account_forgot_password
+import ofcapp.composeapp.generated.resources.account_google
+import ofcapp.composeapp.generated.resources.account_link_cancel
+import ofcapp.composeapp.generated.resources.account_link_confirm
+import ofcapp.composeapp.generated.resources.account_link_description
+import ofcapp.composeapp.generated.resources.account_link_pending
+import ofcapp.composeapp.generated.resources.account_link_skip
+import ofcapp.composeapp.generated.resources.account_link_title
+import ofcapp.composeapp.generated.resources.account_linked
+import ofcapp.composeapp.generated.resources.account_not_verified
+import ofcapp.composeapp.generated.resources.account_or
+import ofcapp.composeapp.generated.resources.account_password
+import ofcapp.composeapp.generated.resources.account_register
+import ofcapp.composeapp.generated.resources.account_registration_recovered
+import ofcapp.composeapp.generated.resources.account_reset
+import ofcapp.composeapp.generated.resources.account_reset_description
+import ofcapp.composeapp.generated.resources.account_reset_sent
+import ofcapp.composeapp.generated.resources.account_reset_title
+import ofcapp.composeapp.generated.resources.account_sign_in
+import ofcapp.composeapp.generated.resources.account_signed_in_description
+import ofcapp.composeapp.generated.resources.account_signed_in_title
+import ofcapp.composeapp.generated.resources.account_title
+import ofcapp.composeapp.generated.resources.account_use_existing
+import ofcapp.composeapp.generated.resources.account_verify
+import ofcapp.composeapp.generated.resources.account_verify_description
+import ofcapp.composeapp.generated.resources.account_verify_resend
+import ofcapp.composeapp.generated.resources.account_verify_sent
+import ofcapp.composeapp.generated.resources.account_verify_title
+import ofcapp.composeapp.generated.resources.common_logout
+import ofcapp.composeapp.generated.resources.common_retry
+import ofcapp.composeapp.generated.resources.login_password_hide
+import ofcapp.composeapp.generated.resources.login_password_show
+import org.jetbrains.compose.resources.stringResource
+
+internal enum class PersonalAccountMode {
+    RESTORE,
+    SIGN_IN,
+    REGISTER,
+    RESET_PASSWORD,
+    VERIFY_EMAIL,
+    SIGNED_IN,
+    CONFIRM_LINK,
+}
+
+internal enum class PersonalAccountMessage {
+    INVALID_EMAIL,
+    MISSING_PASSWORD,
+    ERROR,
+    REGISTRATION_UNKNOWN,
+    REGISTRATION_RECOVERED,
+    ACCOUNT_CONFLICT,
+    RESET_SENT,
+    VERIFICATION_SENT,
+    NOT_VERIFIED,
+    ACCOUNT_EXISTS,
+    CREDENTIAL_IN_USE,
+    LINKED,
+}
+
+internal data class PersonalAccountScreenState(
+    val mode: PersonalAccountMode = PersonalAccountMode.SIGN_IN,
+    val email: String = "",
+    val password: String = "",
+    val isBusy: Boolean = false,
+    val message: PersonalAccountMessage? = null,
+    val isError: Boolean = false,
+    val accountConflict: Boolean = false,
+    // Provider waiting to be linked after the user signed in with the existing method.
+    val pendingLink: SignInProvider? = null,
+) {
+    override fun toString(): String =
+        "PersonalAccountScreenState(mode=$mode, email=[redacted], password=[redacted], isBusy=$isBusy, isError=$isError)"
+}
+
+internal sealed interface PersonalAccountAction {
+    class EmailChanged(val value: String) : PersonalAccountAction {
+        override fun toString(): String = "EmailChanged([redacted])"
+    }
+
+    class PasswordChanged(val value: String) : PersonalAccountAction {
+        override fun toString(): String = "PasswordChanged([redacted])"
+    }
+
+    data class ModeChanged(val mode: PersonalAccountMode) : PersonalAccountAction
+    data object Submit : PersonalAccountAction
+    data object Google : PersonalAccountAction
+    data object Apple : PersonalAccountAction
+    data object ResendVerification : PersonalAccountAction
+    data object SignOut : PersonalAccountAction
+    data object ConfirmLink : PersonalAccountAction
+    data object SkipLink : PersonalAccountAction
+    data object CancelLink : PersonalAccountAction
+}
+
+@Composable
+internal fun PersonalAccountRoot(
+    viewModel: PersonalAccountViewModel,
+    providers: ProviderSignInLaunchers,
+    onAccountVerified: () -> Unit,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    val currentOnAccountVerified by rememberUpdatedState(onAccountVerified)
+    LaunchedEffect(viewModel, providers) {
+        viewModel.events.collect { event ->
+            when (event) {
+                is PersonalAccountEvent.RequestProvider -> scope.launch {
+                    val launcher = when (event.provider) {
+                        SignInProvider.GOOGLE -> providers.google
+                        SignInProvider.APPLE -> providers.apple
+                    }
+                    viewModel.onProviderResult(event.requestId, launcher.launch())
+                }
+                PersonalAccountEvent.AccountVerified -> currentOnAccountVerified()
+            }
+        }
+    }
+    PersonalAccountScreen(
+        state = state,
+        onAction = viewModel::onAction,
+        isGoogleAvailable = providers.google != null,
+        isAppleAvailable = providers.apple != null,
+    )
+}
+
+private suspend fun ProviderSignInLauncher?.launch(): ProviderResult {
+    if (this == null) return ProviderResult.Failure
+    return try {
+        signIn()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        ProviderResult.Failure
+    }
+}
+
+@Composable
+internal fun PersonalAccountScreen(
+    state: PersonalAccountScreenState,
+    onAction: (PersonalAccountAction) -> Unit,
+    isGoogleAvailable: Boolean = true,
+    isAppleAvailable: Boolean = true,
+) {
+    val isSignedIn = state.mode == PersonalAccountMode.SIGNED_IN
+    val isConfirmLink = state.mode == PersonalAccountMode.CONFIRM_LINK
+    val pendingProviderName = state.pendingLink?.displayName.orEmpty()
+    val isVerification = state.mode == PersonalAccountMode.VERIFY_EMAIL
+    val isReset = state.mode == PersonalAccountMode.RESET_PASSWORD
+    val title = when (state.mode) {
+        PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset_title
+        PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify_title
+        PersonalAccountMode.SIGNED_IN -> Res.string.account_signed_in_title
+        PersonalAccountMode.CONFIRM_LINK -> Res.string.account_link_title
+        else -> Res.string.account_title
+    }
+    val description = when (state.mode) {
+        PersonalAccountMode.RESET_PASSWORD -> stringResource(Res.string.account_reset_description)
+        PersonalAccountMode.VERIFY_EMAIL -> stringResource(Res.string.account_verify_description)
+        PersonalAccountMode.SIGNED_IN -> stringResource(Res.string.account_signed_in_description, state.email)
+        PersonalAccountMode.CONFIRM_LINK -> stringResource(Res.string.account_link_description, pendingProviderName, state.email)
+        else -> stringResource(Res.string.account_description)
+    }
+    val submit = when (state.mode) {
+        PersonalAccountMode.RESTORE -> Res.string.common_retry
+        PersonalAccountMode.SIGN_IN -> Res.string.account_sign_in
+        PersonalAccountMode.REGISTER -> Res.string.account_register
+        PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset
+        PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify
+        PersonalAccountMode.SIGNED_IN, PersonalAccountMode.CONFIRM_LINK -> null
+    }
+    val fieldColor = appDesignStyle().surfaceColor
+
+    Column(
+        modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())
+            .padding(vertical = DimensionsImplementation.spacing.spacingS),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+    ) {
+        AppStateHeader(
+            title = stringResource(title),
+            description = description,
+            icon = Icons.Rounded.AccountCircle,
+            compact = true,
+        )
+
+        if (state.pendingLink != null && !isConfirmLink) {
+            Text(
+                text = stringResource(Res.string.account_link_pending, pendingProviderName),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+            TextButton(onClick = { onAction(PersonalAccountAction.CancelLink) }, enabled = !state.isBusy) {
+                Text(stringResource(Res.string.account_link_cancel))
+            }
+        }
+
+        if (!isVerification && !isSignedIn && !isConfirmLink && state.mode != PersonalAccountMode.RESTORE) {
+            OutlinedTextField(
+                value = state.email,
+                onValueChange = { onAction(PersonalAccountAction.EmailChanged(it)) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !state.isBusy,
+                label = { Text(stringResource(Res.string.account_email)) },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    keyboardType = KeyboardType.Email,
+                    autoCorrectEnabled = false,
+                ),
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = fieldColor,
+                    unfocusedContainerColor = fieldColor,
+                    disabledContainerColor = fieldColor,
+                ),
+            )
+        }
+
+        if (!isReset && !isVerification && !isSignedIn && !isConfirmLink && state.mode != PersonalAccountMode.RESTORE) {
+            var passwordVisible by remember { mutableStateOf(false) }
+            OutlinedTextField(
+                value = state.password,
+                onValueChange = { onAction(PersonalAccountAction.PasswordChanged(it)) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !state.isBusy,
+                label = { Text(stringResource(Res.string.account_password)) },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    keyboardType = KeyboardType.Password,
+                    autoCorrectEnabled = false,
+                ),
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = {
+                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                            contentDescription = stringResource(
+                                if (passwordVisible) Res.string.login_password_hide else Res.string.login_password_show,
+                            ),
+                        )
+                    }
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = fieldColor,
+                    unfocusedContainerColor = fieldColor,
+                    disabledContainerColor = fieldColor,
+                ),
+            )
+        }
+
+        state.message?.let { message ->
+            Text(
+                text = stringResource(
+                    when (message) {
+                        PersonalAccountMessage.INVALID_EMAIL -> Res.string.account_error_invalid_email
+                        PersonalAccountMessage.MISSING_PASSWORD -> Res.string.account_error_password
+                        PersonalAccountMessage.ERROR -> Res.string.account_error
+                        PersonalAccountMessage.REGISTRATION_UNKNOWN -> Res.string.account_error_registration_unknown
+                        PersonalAccountMessage.REGISTRATION_RECOVERED -> Res.string.account_registration_recovered
+                        PersonalAccountMessage.ACCOUNT_CONFLICT -> Res.string.account_conflict
+                        PersonalAccountMessage.RESET_SENT -> Res.string.account_reset_sent
+                        PersonalAccountMessage.VERIFICATION_SENT -> Res.string.account_verify_sent
+                        PersonalAccountMessage.NOT_VERIFIED -> Res.string.account_not_verified
+                        PersonalAccountMessage.ACCOUNT_EXISTS -> Res.string.account_exists
+                        PersonalAccountMessage.CREDENTIAL_IN_USE -> Res.string.account_credential_in_use
+                        PersonalAccountMessage.LINKED -> Res.string.account_linked
+                    },
+                ),
+                color = if (state.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+
+        if (state.isBusy) {
+            CircularProgressIndicator()
+        }
+        if (submit != null) {
+            PrimaryButton(
+                text = stringResource(submit),
+                enabled = !state.isBusy,
+                onClick = { onAction(PersonalAccountAction.Submit) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        if (isConfirmLink) {
+            PrimaryButton(
+                text = stringResource(Res.string.account_link_confirm, pendingProviderName),
+                enabled = !state.isBusy,
+                onClick = { onAction(PersonalAccountAction.ConfirmLink) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            SecondaryButton(
+                text = stringResource(Res.string.account_link_skip),
+                enabled = !state.isBusy,
+                onClick = { onAction(PersonalAccountAction.SkipLink) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else if (isSignedIn) {
+            SecondaryButton(
+                text = stringResource(Res.string.common_logout),
+                enabled = !state.isBusy,
+                onClick = { onAction(PersonalAccountAction.SignOut) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else if (isVerification || state.accountConflict) {
+            if (isVerification) {
+                SecondaryButton(
+                    text = stringResource(Res.string.account_verify_resend),
+                    enabled = !state.isBusy,
+                    onClick = { onAction(PersonalAccountAction.ResendVerification) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            TextButton(onClick = { onAction(PersonalAccountAction.SignOut) }, enabled = !state.isBusy) {
+                Text(stringResource(Res.string.common_logout))
+            }
+        } else if (isReset) {
+            TextButton(
+                onClick = { onAction(PersonalAccountAction.ModeChanged(PersonalAccountMode.SIGN_IN)) },
+                enabled = !state.isBusy,
+            ) {
+                Text(stringResource(Res.string.account_use_existing))
+            }
+        } else if (state.mode != PersonalAccountMode.RESTORE) {
+            if (state.mode == PersonalAccountMode.SIGN_IN) {
+                TextButton(
+                    onClick = { onAction(PersonalAccountAction.ModeChanged(PersonalAccountMode.RESET_PASSWORD)) },
+                    enabled = !state.isBusy,
+                ) {
+                    Text(stringResource(Res.string.account_forgot_password))
+                }
+            }
+            if (isGoogleAvailable || isAppleAvailable) {
+                HorizontalDivider()
+                Text(
+                    text = stringResource(Res.string.account_or),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (isGoogleAvailable) {
+                SecondaryButton(
+                    text = stringResource(Res.string.account_google),
+                    enabled = !state.isBusy,
+                    onClick = { onAction(PersonalAccountAction.Google) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (isAppleAvailable) {
+                SecondaryButton(
+                    text = stringResource(Res.string.account_apple),
+                    enabled = !state.isBusy,
+                    onClick = { onAction(PersonalAccountAction.Apple) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            TextButton(
+                onClick = {
+                    onAction(
+                        PersonalAccountAction.ModeChanged(
+                            if (state.mode == PersonalAccountMode.SIGN_IN) {
+                                PersonalAccountMode.REGISTER
+                            } else {
+                                PersonalAccountMode.SIGN_IN
+                            },
+                        ),
+                    )
+                },
+                enabled = !state.isBusy,
+            ) {
+                Text(
+                    stringResource(
+                        if (state.mode == PersonalAccountMode.SIGN_IN) Res.string.account_register else Res.string.account_use_existing,
+                    ),
+                )
+            }
+        }
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun PersonalAccountScreenPreview() {
+    AppPreview {
+        PersonalAccountScreen(
+            state = PersonalAccountScreenState(email = "alex@example.com"),
+            onAction = {},
+        )
+    }
+}
+
+private val SignInProvider.displayName: String
+    get() = when (this) {
+        SignInProvider.GOOGLE -> "Google"
+        SignInProvider.APPLE -> "Apple"
+    }

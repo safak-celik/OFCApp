@@ -23,6 +23,9 @@ import com.example.ofcapp.domain.repository.LineupRepository
 import com.example.ofcapp.domain.repository.TeamRegistrationSuccessHandler
 import com.example.ofcapp.domain.time.CalendarDateProvider
 import com.example.ofcapp.domain.time.SystemCalendarDateProvider
+import com.example.ofcapp.feature.account.data.FirebasePersonalAccountRepository
+import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
+import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
 import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsDataSource
 import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepositoryAdapter
 import com.example.ofcapp.feature.clubstats.data.repository.EaClubStatsRepository
@@ -112,6 +115,7 @@ val appModule: Module =
         single { HttpClient() }
 
         // Repositories
+        single<PersonalAccountRepository> { FirebasePersonalAccountRepository() }
         single<com.example.ofcapp.auth.LoginRepository> { DemoLoginRepository(FirebaseLoginRepository()) }
         single<DomainLoginRepositoryContract> { DomainLoginRepository(legacyRepository = get<com.example.ofcapp.auth.LoginRepository>()) }
         single<AppConfigService> { FirebaseAppConfigService() }
@@ -177,6 +181,7 @@ val appModule: Module =
         factory { DomainRegisterTeamUseCase(get(), get()) }
 
         // ViewModels
+        factory { PersonalAccountViewModel(repository = get()) }
         factory {
             AppConfigViewModel(
                 checkAppStatusUseCase = get<DomainCheckAppStatusUseCase>(),

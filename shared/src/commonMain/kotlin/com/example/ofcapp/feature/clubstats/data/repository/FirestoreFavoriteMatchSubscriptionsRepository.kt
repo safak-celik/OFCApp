@@ -1,5 +1,6 @@
 package com.example.ofcapp.feature.clubstats.data.repository
 
+import com.example.ofcapp.core.auth.withLegacyFirebaseGate
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.feature.clubstats.domain.model.FavoriteMatchSubscription
 import com.example.ofcapp.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
@@ -20,38 +21,52 @@ class FirestoreFavoriteMatchSubscriptionsRepository(private val recentClubsRepos
     private var lastSyncedUserId: String? = null
     private var lastSyncedSubscriptions: List<FavoriteMatchSubscription>? = null
 
-    override suspend fun synchronize(): Result<Unit> = mutex.withLock {
+    override suspend fun synchronize(): Result<Unit> {
         try {
-            if (DemoTeam.isSession) return@withLock Result.success(Unit)
-            val uid = Firebase.auth.currentUser?.uid ?: error("Keine angemeldete Firebase-Session.")
-            val subscriptions = recentClubsRepository.loadMatchSubscriptions().getOrThrow()
-            if (lastSyncedUserId == uid && lastSyncedSubscriptions == subscriptions) return@withLock Result.success(Unit)
+            if (DemoTeam.isSession) return Result.success(Unit)
+            val originalUser = Firebase.auth.currentUser ?: error("Keine angemeldete Firebase-Session.")
+            check(originalUser.isAnonymous) { "Ein persönliches Konto kann nicht für alte Team-Benachrichtigungen verwendet werden." }
             withTimeout(15_000.milliseconds) {
-                check(Firebase.firestore.collection("app_sessions").document(uid).get().exists) {
-                    "Bitte anmelden, um Team-Benachrichtigungen zu synchronisieren."
+                withLegacyFirebaseGate {
+                    mutex.withLock {
+                        if (DemoTeam.isSession) return@withLock
+                        val user = Firebase.auth.currentUser ?: error("Keine angemeldete Firebase-Session.")
+                        check(user.isAnonymous && user.uid == originalUser.uid) { "Die Firebase-Sitzung hat sich geändert." }
+                        val uid = user.uid
+                        val subscriptions = recentClubsRepository.loadMatchSubscriptions().getOrThrow()
+                        if (lastSyncedUserId == uid && lastSyncedSubscriptions == subscriptions) return@withLock
+                        check(Firebase.firestore.collection("app_sessions").document(uid).get().exists) {
+                            "Bitte anmelden, um Team-Benachrichtigungen zu synchronisieren."
+                        }
+                        Firebase.firestore.collection("favorite_match_subscriptions").document(uid).set(
+                            mapOf(
+                                "clubs" to subscriptions.associate {
+                                    it.key to mapOf(
+                                        "clubId" to it.clubId,
+                                        "platform" to it.platform,
+                                        "displayName" to it.displayName,
+                                        "activationId" to it.activationId,
+                                    )
+                                },
+                            ),
+                        )
+                        lastSyncedUserId = uid
+                        lastSyncedSubscriptions = subscriptions
+                    }
                 }
-                Firebase.firestore.collection("favorite_match_subscriptions").document(uid).set(
-                    mapOf(
-                        "clubs" to subscriptions.associate {
-                            it.key to mapOf(
-                                "clubId" to it.clubId,
-                                "platform" to it.platform,
-                                "displayName" to it.displayName,
-                                "activationId" to it.activationId,
-                            )
-                        },
-                    ),
-                )
             }
-            lastSyncedUserId = uid
-            lastSyncedSubscriptions = subscriptions
-            Result.success(Unit)
+            return Result.success(Unit)
         } catch (error: TimeoutCancellationException) {
-            Result.failure(IllegalStateException("Team-Benachrichtigungen konnten nicht synchronisiert werden. Bitte erneut versuchen.", error))
+            return Result.failure(
+                IllegalStateException(
+                    "Team-Benachrichtigungen konnten nicht synchronisiert werden. Bitte erneut versuchen.",
+                    error,
+                ),
+            )
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
-            Result.failure(error)
+            return Result.failure(error)
         }
     }
 }

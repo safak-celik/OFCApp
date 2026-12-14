@@ -11,7 +11,9 @@ import kotlin.time.Clock
 actual object PushNotificationsBridge {
     actual suspend fun syncDeviceTokenToSession() {
         if (DemoTeam.isSession) return
-        val userId = Firebase.auth.currentUser?.uid ?: return
+        val user = Firebase.auth.currentUser ?: return
+        check(user.isAnonymous) { "A personal account cannot be used for legacy push notifications." }
+        val userId = user.uid
         val token = FirebaseMessaging.getInstance().token.await().trim()
         if (token.isEmpty()) return
 

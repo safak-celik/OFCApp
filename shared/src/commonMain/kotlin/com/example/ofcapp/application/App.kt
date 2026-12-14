@@ -60,8 +60,13 @@ import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
+import com.example.ofcapp.config.PersonalAccountsFeature
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
+import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
+import com.example.ofcapp.feature.account.presentation.PersonalAccountRoot
+import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
 import com.example.ofcapp.feature.poll.presentation.PollViewModel
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.ofcapp.notifications.FavoriteMatchNotificationNavigation
@@ -111,6 +116,7 @@ import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.feedback_prompt_title
 import ofcapp.composeapp.generated.resources.login_host_password_gate_title
 import ofcapp.composeapp.generated.resources.login_title
+import ofcapp.composeapp.generated.resources.login_welcome_personal_account
 import ofcapp.composeapp.generated.resources.poll_participant_selection_title
 import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.potd_participants_title
@@ -125,7 +131,10 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-fun App(openAvailabilitySignal: Int = 0) {
+fun App(
+    openAvailabilitySignal: Int = 0,
+    signInProviders: ProviderSignInLaunchers = ProviderSignInLaunchers(),
+) {
     val settingsScreenViewModel: SettingsScreenViewModel = rememberKoinGet()
     val profileSettingsState = settingsScreenViewModel.state
     val resolvedDarkTheme =
@@ -167,6 +176,7 @@ fun App(openAvailabilitySignal: Int = 0) {
         Box(modifier = Modifier.fillMaxSize()) {
             AppMainContent(
                 openAvailabilitySignal = openAvailabilitySignal,
+                signInProviders = signInProviders,
                 settingsScreenViewModel = settingsScreenViewModel,
                 darkTheme = resolvedDarkTheme,
             )
@@ -181,6 +191,7 @@ fun App(openAvailabilitySignal: Int = 0) {
 @Composable
 private fun AppMainContent(
     openAvailabilitySignal: Int = 0,
+    signInProviders: ProviderSignInLaunchers,
     settingsScreenViewModel: SettingsScreenViewModel,
     darkTheme: Boolean,
 ) {
@@ -196,6 +207,18 @@ private fun AppMainContent(
     SyncFavoriteMatchSubscriptions(loginState.isLoggedIn, loginState.selectedClubKey, loginState.selectedPlayer)
     val registerTeamViewModel: RegisterTeamScreenViewModel = rememberKoinGet()
     var authEntryScreen by rememberSaveable { mutableStateOf(AuthEntryScreen.WELCOME) }
+
+    // Restore after restart: a signed-in personal account opens the account flow instead of the legacy login.
+    if (PersonalAccountsFeature.enabled) {
+        val personalAccountRepository: PersonalAccountRepository = rememberKoinGet()
+        LaunchedEffect(loginState.isSessionResolved, loginState.isLoggedIn) {
+            if (loginState.isSessionResolved && !loginState.isLoggedIn) {
+                personalAccountRepository.currentAccount().onSuccess { account ->
+                    if (account != null) authEntryScreen = AuthEntryScreen.ACCOUNT
+                }
+            }
+        }
+    }
 
     LaunchedEffect(privacyConsentState.isConsentResolved, privacyConsentState.isAnalyticsEnabled) {
         AnalyticsManager.setTrackingEnabled(privacyConsentState.isConsentResolved && privacyConsentState.isAnalyticsEnabled)
@@ -253,6 +276,20 @@ private fun AppMainContent(
                                     loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
                                     authEntryScreen = AuthEntryScreen.LOGIN
                                 },
+                                onPersonalAccountClick = if (PersonalAccountsFeature.enabled) {
+                                    { authEntryScreen = AuthEntryScreen.ACCOUNT }
+                                } else {
+                                    null
+                                },
+                            )
+                        }
+                        AuthEntryScreen.ACCOUNT -> {
+                            val personalAccountViewModel: PersonalAccountViewModel = rememberKoinGet()
+                            PersonalAccountRoot(
+                                viewModel = personalAccountViewModel,
+                                providers = signInProviders,
+                                // Team registration and invitations attach here (plan steps 3 and 4).
+                                onAccountVerified = {},
                             )
                         }
                         AuthEntryScreen.REGISTER_TEAM -> {
@@ -321,6 +358,7 @@ private enum class AuthEntryScreen {
     WELCOME,
     REGISTER_TEAM,
     LOGIN,
+    ACCOUNT,
 }
 
 private data class CalendarHomeState(
@@ -341,6 +379,7 @@ private fun AuthEntryScaffold(
             AuthEntryScreen.WELCOME -> ""
             AuthEntryScreen.REGISTER_TEAM -> stringResource(Res.string.register_team_title)
             AuthEntryScreen.LOGIN -> stringResource(Res.string.login_title)
+            AuthEntryScreen.ACCOUNT -> stringResource(Res.string.login_welcome_personal_account)
         }
 
     Scaffold(

@@ -26,7 +26,8 @@ class RoutedPollRepository(private val real: PollRepository, private val demo: P
     override suspend fun isCurrentUserHost() = current().isCurrentUserHost()
     override suspend fun loadCurrentPollSummary() = current().loadCurrentPollSummary()
     override suspend fun loadPlayerRatings(playerName: String) = current().loadPlayerRatings(playerName)
-    override fun observePollState() = snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+    override fun observePollState() = snapshotFlow { LoginSessionStore.currentSession }.flatMapLatest { session ->
+        val club = session?.clubKey
         when {
             club == null -> emptyFlow()
             DemoTeam.isClub(club) -> demo.observePollState()
@@ -48,7 +49,8 @@ class RoutedPotdRepository(private val real: PotdRepository, private val demo: P
     override suspend fun isCurrentUserHost() = current().isCurrentUserHost()
     override suspend fun loadCurrentWinner() = current().loadCurrentWinner()
     override suspend fun loadPlayerPotdTitlesCount(playerName: String) = current().loadPlayerPotdTitlesCount(playerName)
-    override fun observePotdState() = snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+    override fun observePotdState() = snapshotFlow { LoginSessionStore.currentSession }.flatMapLatest { session ->
+        val club = session?.clubKey
         when {
             club == null -> emptyFlow()
             DemoTeam.isClub(club) -> demo.observePotdState()
@@ -60,7 +62,8 @@ class RoutedPotdRepository(private val real: PotdRepository, private val demo: P
 @OptIn(ExperimentalCoroutinesApi::class)
 class RoutedCalendarRepository(private val real: TeamCalendarRepository, private val demo: TeamCalendarRepository) : TeamCalendarRepository {
     private fun current() = if (DemoTeam.isSession) demo else real
-    override fun observeEvents() = snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+    override fun observeEvents() = snapshotFlow { LoginSessionStore.currentSession }.flatMapLatest { session ->
+        val club = session?.clubKey
         when {
             club == null -> emptyFlow()
             DemoTeam.isClub(club) -> demo.observeEvents()
