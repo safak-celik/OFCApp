@@ -592,4 +592,22 @@
     <string name="team_redeem_too_many">Çok fazla geçersiz kod. Lütfen bir saat sonra tekrar dene.</string>
     <string name="login_welcome_invitation">Davet kodum var</string>
     <string name="account_my_teams">Takımlarım</string>
+    <string name="team_hub_active">Aktif takım</string>
+    <string name="team_hub_details">Takım ve üyeler</string>
+    <string name="team_role_host">Yönetici</string>
+    <string name="team_role_member">Üye</string>
+    <string name="team_details_description_host">Yönetici olarak üyeleri, yönetici haklarını ve davetleri yönetirsin.</string>
+    <string name="team_details_description_member">Takımının tüm üyeleri.</string>
+    <string name="team_details_self">%1$s (sen)</string>
+    <string name="team_details_promote">Yönetici yap</string>
+    <string name="team_details_demote">Yönetici haklarını kaldır</string>
+    <string name="team_details_remove">Takımdan çıkar</string>
+    <string name="team_details_remove_text">%1$s takıma erişimini kaybeder. Oyuncu profili korunur ve yeniden davet edilebilir.</string>
+    <string name="team_details_leave">Takımdan ayrıl</string>
+    <string name="team_details_leave_text">%1$s takımından ayrılır ve erişimini kaybedersin. Yeniden katılmak için yeni bir davet gerekir.</string>
+    <string name="team_details_delete">Takımı sil</string>
+    <string name="team_details_delete_text">%1$s tüm üyelikler, oyuncu profilleri ve davetlerle birlikte kalıcı olarak silinecek. Bu geri alınamaz. Onaylamak için takımın adını gir.</string>
+    <string name="team_details_delete_confirm_label">Takım adı</string>
+    <string name="team_details_error_last_host">Son yönetici sensin. Önce başka bir yönetici ata veya takımı sil.</string>
+    <string name="team_details_error_confirmation">Girilen ad takımla eşleşmiyor.</string>
 </resources>

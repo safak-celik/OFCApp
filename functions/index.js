@@ -336,6 +336,9 @@ const TEAM_REGISTRY_ERROR_STATUS = {
   "invitation-expired": "failed-precondition",
   "already-member": "already-exists",
   "too-many-attempts": "resource-exhausted",
+  "member-not-found": "not-found",
+  "last-host": "failed-precondition",
+  "confirmation-mismatch": "invalid-argument",
 };
 
 // The registry re-verifies the raw ID token with revocation checks instead of trusting request.auth alone.
@@ -379,6 +382,9 @@ function teamRegistryCallable(operation, handler) {
 exports.createTeamInvitation = teamRegistryCallable("Create invitation", teamRegistry.createTeamInvitation);
 exports.revokeTeamInvitation = teamRegistryCallable("Revoke invitation", teamRegistry.revokeTeamInvitation);
 exports.redeemTeamInvitation = teamRegistryCallable("Redeem invitation", teamRegistry.redeemTeamInvitation);
+exports.setTeamMemberRole = teamRegistryCallable("Set member role", teamRegistry.setTeamMemberRole);
+exports.removeTeamMember = teamRegistryCallable("Remove member", teamRegistry.removeTeamMember);
+exports.deleteTeam = teamRegistryCallable("Delete team", teamRegistry.deleteTeam);
 
 exports.reportTeamDispute = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });

@@ -627,4 +627,22 @@
     <string name="team_redeem_too_many">Too many invalid codes. Please try again in an hour.</string>
     <string name="login_welcome_invitation">I have an invitation code</string>
     <string name="account_my_teams">My teams</string>
+    <string name="team_hub_active">Active team</string>
+    <string name="team_hub_details">Team &amp; members</string>
+    <string name="team_role_host">Host</string>
+    <string name="team_role_member">Member</string>
+    <string name="team_details_description_host">As a host you manage members, host rights and invitations.</string>
+    <string name="team_details_description_member">All members of your team.</string>
+    <string name="team_details_self">%1$s (you)</string>
+    <string name="team_details_promote">Make host</string>
+    <string name="team_details_demote">Remove host rights</string>
+    <string name="team_details_remove">Remove from team</string>
+    <string name="team_details_remove_text">%1$s loses access to the team. The player profile is kept and can be invited again.</string>
+    <string name="team_details_leave">Leave team</string>
+    <string name="team_details_leave_text">You leave %1$s and lose access. To rejoin you need a new invitation.</string>
+    <string name="team_details_delete">Delete team</string>
+    <string name="team_details_delete_text">%1$s will be permanently deleted with all memberships, player profiles and invitations. This cannot be undone. Enter the team name to confirm.</string>
+    <string name="team_details_delete_confirm_label">Team name</string>
+    <string name="team_details_error_last_host">You are the last host. Appoint another host first or delete the team.</string>
+    <string name="team_details_error_confirmation">The entered name does not match the team.</string>
 </resources>

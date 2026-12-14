@@ -1,15 +1,19 @@
 package com.example.ofcapp.feature.team.presentation.hub
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,9 +36,10 @@ import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.account_error
 import ofcapp.composeapp.generated.resources.common_retry
+import ofcapp.composeapp.generated.resources.team_hub_active
 import ofcapp.composeapp.generated.resources.team_hub_description
+import ofcapp.composeapp.generated.resources.team_hub_details
 import ofcapp.composeapp.generated.resources.team_hub_empty
-import ofcapp.composeapp.generated.resources.team_hub_manage_invitations
 import ofcapp.composeapp.generated.resources.team_hub_redeem
 import ofcapp.composeapp.generated.resources.team_hub_role_host
 import ofcapp.composeapp.generated.resources.team_hub_role_member
@@ -45,7 +50,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun TeamHubRoot(
     viewModel: TeamHubViewModel,
-    onManageInvitations: (TeamMembershipSummary) -> Unit,
+    onOpenDetails: (TeamMembershipSummary) -> Unit,
     onRegisterTeam: () -> Unit,
     onRedeemInvitation: () -> Unit,
 ) {
@@ -54,7 +59,8 @@ internal fun TeamHubRoot(
     TeamHubScreen(
         state = state,
         onRetry = viewModel::refresh,
-        onManageInvitations = onManageInvitations,
+        onSelect = { viewModel.select(it.teamId) },
+        onOpenDetails = onOpenDetails,
         onRegisterTeam = onRegisterTeam,
         onRedeemInvitation = onRedeemInvitation,
     )
@@ -64,7 +70,8 @@ internal fun TeamHubRoot(
 internal fun TeamHubScreen(
     state: TeamHubState,
     onRetry: () -> Unit,
-    onManageInvitations: (TeamMembershipSummary) -> Unit,
+    onSelect: (TeamMembershipSummary) -> Unit,
+    onOpenDetails: (TeamMembershipSummary) -> Unit,
     onRegisterTeam: () -> Unit,
     onRedeemInvitation: () -> Unit,
 ) {
@@ -81,7 +88,7 @@ internal fun TeamHubScreen(
             compact = true,
         )
         when {
-            state.isLoading -> CircularProgressIndicator()
+            state.isLoading || state.isSwitching -> CircularProgressIndicator()
             state.hasError -> {
                 TeamStatusText(stringResource(Res.string.account_error), isError = true)
                 TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
@@ -89,12 +96,23 @@ internal fun TeamHubScreen(
             state.teams.isEmpty() -> TeamStatusText(stringResource(Res.string.team_hub_empty), isError = false)
         }
         state.teams.forEach { team ->
+            val isActive = team.teamId == state.activeTeamId
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
+                    modifier = Modifier.fillMaxWidth().clickable(enabled = !state.isSwitching) { onSelect(team) }
+                        .padding(DimensionsImplementation.spacing.spacingS),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
-                    Text(team.displayName, style = MaterialTheme.typography.titleMedium)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(team.displayName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        if (isActive) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = stringResource(Res.string.team_hub_active),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
                     Text(
                         text = stringResource(
                             if (team.role == TeamRole.HOST) Res.string.team_hub_role_host else Res.string.team_hub_role_member,
@@ -103,13 +121,18 @@ internal fun TeamHubScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (team.role == TeamRole.HOST) {
-                        SecondaryButton(
-                            text = stringResource(Res.string.team_hub_manage_invitations),
-                            onClick = { onManageInvitations(team) },
-                            modifier = Modifier.fillMaxWidth(),
+                    if (isActive) {
+                        Text(
+                            text = stringResource(Res.string.team_hub_active),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
+                    SecondaryButton(
+                        text = stringResource(Res.string.team_hub_details),
+                        onClick = { onOpenDetails(team) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
         }
@@ -133,13 +156,15 @@ private fun TeamHubPreview() {
         TeamHubScreen(
             state = TeamHubState(
                 teams = listOf(
-                    TeamMembershipSummary("t1", "Pro Clubs United", TeamRole.HOST, "Alex"),
-                    TeamMembershipSummary("t2", "Riverside FC", TeamRole.MEMBER, "Alex"),
+                    TeamMembershipSummary("t1", "Pro Clubs United", TeamRole.HOST, "p1", "Alex"),
+                    TeamMembershipSummary("t2", "Riverside FC", TeamRole.MEMBER, "p2", "Alex"),
                 ),
+                activeTeamId = "t1",
                 isLoading = false,
             ),
             onRetry = {},
-            onManageInvitations = {},
+            onSelect = {},
+            onOpenDetails = {},
             onRegisterTeam = {},
             onRedeemInvitation = {},
         )

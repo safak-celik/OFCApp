@@ -345,7 +345,104 @@ async function redeemTeamInvitation(db, auth, idToken, input, now = Date.now) {
   }
 }
 
+function normalizeUid(uid) {
+  if (typeof uid !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(uid)) fail("invalid-argument");
+  return uid;
+}
+
+async function activeHostCount(transaction, teamRef) {
+  const hosts = await transaction.get(
+    teamRef.collection("members").where("role", "==", "host").where("status", "==", "active"),
+  );
+  return hosts.size;
+}
+
+/** Hosts promote members to host or demote hosts; the last active host cannot be demoted. */
+async function setTeamMemberRole(db, auth, idToken, input) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object" || !["host", "member"].includes(input.role)) fail("invalid-argument");
+  const teamRef = db.doc(`team_registry/${normalizeTeamId(input.teamId)}`);
+  const memberId = normalizeUid(input.memberId);
+  const memberRef = teamRef.collection("members").doc(memberId);
+  await db.runTransaction(async (transaction) => {
+    await requireActiveHost(transaction, teamRef, identity.uid);
+    const member = await transaction.get(memberRef);
+    if (!member.exists || member.get("status") !== "active") fail("member-not-found");
+    if (member.get("role") === input.role) return;
+    if (input.role === "member" && await activeHostCount(transaction, teamRef) <= 1) fail("last-host");
+    transaction.update(memberRef, { role: input.role });
+    transaction.set(db.doc(`account_teams/${memberId}/memberships/${teamRef.id}`), { role: input.role }, { merge: true });
+  });
+  return { ok: true };
+}
+
+/**
+ * Removes a member (hosts) or leaves the team (any member, memberId = own uid). The player profile becomes
+ * claimable again through a new invitation. The last active host cannot leave; they transfer or delete the team.
+ */
+async function removeTeamMember(db, auth, idToken, input, now = Date.now) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object") fail("invalid-argument");
+  const teamRef = db.doc(`team_registry/${normalizeTeamId(input.teamId)}`);
+  const memberId = normalizeUid(input.memberId);
+  const memberRef = teamRef.collection("members").doc(memberId);
+  await db.runTransaction(async (transaction) => {
+    if (memberId !== identity.uid) await requireActiveHost(transaction, teamRef, identity.uid);
+    const member = await transaction.get(memberRef);
+    if (!member.exists || member.get("status") !== "active") fail("member-not-found");
+    if (member.get("role") === "host" && await activeHostCount(transaction, teamRef) <= 1) fail("last-host");
+    const playerRef = teamRef.collection("players").doc(member.get("playerId"));
+    const player = await transaction.get(playerRef);
+    transaction.update(memberRef, { status: "removed", endedAtMs: now(), removedBy: identity.uid });
+    transaction.delete(db.doc(`account_teams/${memberId}/memberships/${teamRef.id}`));
+    if (player.exists && player.get("accountId") === memberId) transaction.update(playerRef, { accountId: null });
+  });
+  return { ok: true };
+}
+
+/**
+ * Deletes a team, its memberships, invitations and reservations so the club can be registered again.
+ * Feature data under clubs/{teamId} shares its namespace with legacy clubs and is therefore only deleted
+ * after the cutover. Also used when the last host deletes their account.
+ */
+async function deleteTeamData(db, teamId) {
+  const teamRef = db.doc(`team_registry/${teamId}`);
+  const [team, control, members, codes, emails, owners] = await Promise.all([
+    teamRef.get(),
+    db.doc("team_registration_control/state").get(),
+    teamRef.collection("members").get(),
+    db.collection("team_invitation_codes").where("teamId", "==", teamId).get(),
+    db.collection("team_registration_emails").where("teamId", "==", teamId).get(),
+    db.collection("team_registration_owners").where("teamId", "==", teamId).get(),
+  ]);
+  if (!team.exists) return;
+  const writer = db.bulkWriter();
+  members.docs.forEach((member) => writer.delete(db.doc(`account_teams/${member.id}/memberships/${teamId}`)));
+  [...codes.docs, ...emails.docs, ...owners.docs].forEach((doc) => writer.delete(doc.ref));
+  await writer.close();
+  if (control.get("legacyAccessDisabled") === true) await db.recursiveDelete(db.doc(`clubs/${teamId}`));
+  await db.recursiveDelete(teamRef);
+}
+
+async function deleteTeam(db, auth, idToken, input) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object") fail("invalid-argument");
+  const teamId = normalizeTeamId(input.teamId);
+  const teamRef = db.doc(`team_registry/${teamId}`);
+  // Mark first so no further invitation or membership change can start while data is removed.
+  await db.runTransaction(async (transaction) => {
+    const team = await requireActiveHost(transaction, teamRef, identity.uid);
+    if (typeof input.confirmName !== "string" || input.confirmName.trim() !== team.get("displayName")) {
+      fail("confirmation-mismatch");
+    }
+    transaction.update(teamRef, { status: "deleting", deletedBy: identity.uid });
+  });
+  await deleteTeamData(db, teamId);
+  return { ok: true };
+}
+
 module.exports = {
   TeamRegistryError, normalizeTeam, registerTeam, reportTeamDispute, verifyEaClub,
   createTeamInvitation, revokeTeamInvitation, redeemTeamInvitation,
+  setTeamMemberRole, removeTeamMember, deleteTeam, deleteTeamData,
 };

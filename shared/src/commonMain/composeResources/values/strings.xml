@@ -640,4 +640,22 @@
     <string name="team_redeem_too_many">Zu viele ungültige Codes. Bitte versuche es in einer Stunde erneut.</string>
     <string name="login_welcome_invitation">Ich habe einen Einladungscode</string>
     <string name="account_my_teams">Meine Mannschaften</string>
+    <string name="team_hub_active">Aktive Mannschaft</string>
+    <string name="team_hub_details">Mannschaft &amp; Mitglieder</string>
+    <string name="team_role_host">Host</string>
+    <string name="team_role_member">Mitglied</string>
+    <string name="team_details_description_host">Als Host verwaltest du Mitglieder, Host-Rechte und Einladungen.</string>
+    <string name="team_details_description_member">Alle Mitglieder deiner Mannschaft.</string>
+    <string name="team_details_self">%1$s (Du)</string>
+    <string name="team_details_promote">Zum Host machen</string>
+    <string name="team_details_demote">Host-Rechte entziehen</string>
+    <string name="team_details_remove">Aus Mannschaft entfernen</string>
+    <string name="team_details_remove_text">%1$s verliert den Zugang zur Mannschaft. Das Spielerprofil bleibt erhalten und kann neu eingeladen werden.</string>
+    <string name="team_details_leave">Mannschaft verlassen</string>
+    <string name="team_details_leave_text">Du verlässt %1$s und verlierst den Zugang. Für einen erneuten Beitritt brauchst du eine neue Einladung.</string>
+    <string name="team_details_delete">Mannschaft löschen</string>
+    <string name="team_details_delete_text">%1$s wird mit allen Mitgliedschaften, Spielerprofilen und Einladungen endgültig gelöscht. Das kann nicht rückgängig gemacht werden. Gib zur Bestätigung den Namen der Mannschaft ein.</string>
+    <string name="team_details_delete_confirm_label">Name der Mannschaft</string>
+    <string name="team_details_error_last_host">Du bist der letzte Host. Ernenne zuerst einen weiteren Host oder lösche die Mannschaft.</string>
+    <string name="team_details_error_confirmation">Der eingegebene Name stimmt nicht mit der Mannschaft überein.</string>
 </resources>

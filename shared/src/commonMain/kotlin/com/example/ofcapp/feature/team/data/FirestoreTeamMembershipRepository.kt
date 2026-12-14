@@ -20,6 +20,7 @@ class FirestoreTeamMembershipRepository : TeamMembershipRepository {
                     teamId = doc.id,
                     displayName = runCatching { doc.get<String>("displayName") }.getOrNull() ?: doc.id,
                     role = if (runCatching { doc.get<String>("role") }.getOrNull() == "host") TeamRole.HOST else TeamRole.MEMBER,
+                    playerId = runCatching { doc.get<String>("playerId") }.getOrNull().orEmpty(),
                     playerName = runCatching { doc.get<String>("playerName") }.getOrNull().orEmpty(),
                 )
             }.sortedBy { it.displayName.lowercase() },

@@ -45,13 +45,18 @@ import com.example.ofcapp.feature.poll.data.repository.FirestorePotdRepository
 import com.example.ofcapp.feature.poll.presentation.PollViewModel
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.ofcapp.feature.team.data.FirebaseTeamInvitationRepository
+import com.example.ofcapp.feature.team.data.FirebaseTeamManagementRepository
 import com.example.ofcapp.feature.team.data.FirebaseTeamRegistrationRepository
 import com.example.ofcapp.feature.team.data.FirestoreTeamMembershipRepository
+import com.example.ofcapp.feature.team.data.SettingsActiveTeamRepository
 import com.example.ofcapp.feature.team.domain.invitation.TeamInvitationRepository
+import com.example.ofcapp.feature.team.domain.management.TeamManagementRepository
+import com.example.ofcapp.feature.team.domain.membership.ActiveTeamRepository
 import com.example.ofcapp.feature.team.domain.membership.TeamMembershipRepository
 import com.example.ofcapp.feature.team.domain.membership.VerifiedAccountCheck
 import com.example.ofcapp.feature.team.domain.registration.EaClubDirectory
 import com.example.ofcapp.feature.team.domain.registration.PersonalTeamRegistrationRepository
+import com.example.ofcapp.feature.team.presentation.details.TeamDetailsViewModel
 import com.example.ofcapp.feature.team.presentation.hub.TeamHubViewModel
 import com.example.ofcapp.feature.team.presentation.invitation.RedeemInvitationViewModel
 import com.example.ofcapp.feature.team.presentation.invitation.TeamInvitationsViewModel
@@ -133,6 +138,8 @@ val appModule: Module =
         single<PersonalTeamRegistrationRepository> { FirebaseTeamRegistrationRepository(callable = get()) }
         single<TeamMembershipRepository> { FirestoreTeamMembershipRepository() }
         single<TeamInvitationRepository> { FirebaseTeamInvitationRepository(callable = get()) }
+        single<TeamManagementRepository> { FirebaseTeamManagementRepository(callable = get()) }
+        single<ActiveTeamRepository> { SettingsActiveTeamRepository(settings = get(), memberships = get()) }
         factory<VerifiedAccountCheck> {
             val accounts = get<PersonalAccountRepository>()
             VerifiedAccountCheck { accounts.currentAccount(refresh = true).getOrNull()?.isEmailVerified == true }
@@ -210,7 +217,8 @@ val appModule: Module =
         // ViewModels
         factory { PersonalAccountViewModel(repository = get()) }
         factory { TeamRegistrationViewModel(directory = get(), repository = get()) }
-        factory { TeamHubViewModel(repository = get()) }
+        factory { TeamHubViewModel(memberships = get(), activeTeam = get()) }
+        factory { TeamDetailsViewModel(repository = get(), activeTeam = get()) }
         factory { TeamInvitationsViewModel(repository = get()) }
         factory { RedeemInvitationViewModel(repository = get(), accountCheck = get()) }
         factory {

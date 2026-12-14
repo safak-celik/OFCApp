@@ -69,6 +69,8 @@ import com.example.ofcapp.feature.account.presentation.PersonalAccountRoot
 import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
 import com.example.ofcapp.feature.poll.presentation.PollViewModel
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
+import com.example.ofcapp.feature.team.presentation.details.TeamDetailsRoot
+import com.example.ofcapp.feature.team.presentation.details.TeamDetailsViewModel
 import com.example.ofcapp.feature.team.presentation.hub.TeamHubRoot
 import com.example.ofcapp.feature.team.presentation.hub.TeamHubViewModel
 import com.example.ofcapp.feature.team.presentation.invitation.RedeemInvitationRoot
@@ -134,6 +136,7 @@ import ofcapp.composeapp.generated.resources.register_team_title
 import ofcapp.composeapp.generated.resources.settings_experimental_title
 import ofcapp.composeapp.generated.resources.settings_title
 import ofcapp.composeapp.generated.resources.summary_title
+import ofcapp.composeapp.generated.resources.team_hub_details
 import ofcapp.composeapp.generated.resources.team_hub_title
 import ofcapp.composeapp.generated.resources.team_inv_title
 import ofcapp.composeapp.generated.resources.team_redeem_title
@@ -284,8 +287,10 @@ private fun AppMainContent(
                         }
                     } else if (authEntryScreen == AuthEntryScreen.TEAM_HUB) {
                         authEntryScreen = AuthEntryScreen.ACCOUNT
-                    } else if (authEntryScreen == AuthEntryScreen.TEAM_INVITATIONS) {
+                    } else if (authEntryScreen == AuthEntryScreen.TEAM_DETAILS) {
                         authEntryScreen = AuthEntryScreen.TEAM_HUB
+                    } else if (authEntryScreen == AuthEntryScreen.TEAM_INVITATIONS) {
+                        authEntryScreen = AuthEntryScreen.TEAM_DETAILS
                     } else if (authEntryScreen == AuthEntryScreen.REDEEM_INVITATION) {
                         redeemInvitationViewModel?.reset()
                         authEntryScreen = redeemReturnScreen
@@ -348,16 +353,26 @@ private fun AppMainContent(
                             val teamHubViewModel: TeamHubViewModel = rememberKoinGet()
                             TeamHubRoot(
                                 viewModel = teamHubViewModel,
-                                onManageInvitations = { team ->
+                                onOpenDetails = { team ->
                                     invitationsTeamId = team.teamId
                                     invitationsTeamName = team.displayName
-                                    authEntryScreen = AuthEntryScreen.TEAM_INVITATIONS
+                                    authEntryScreen = AuthEntryScreen.TEAM_DETAILS
                                 },
                                 onRegisterTeam = { authEntryScreen = AuthEntryScreen.TEAM_REGISTRATION },
                                 onRedeemInvitation = {
                                     redeemReturnScreen = AuthEntryScreen.TEAM_HUB
                                     authEntryScreen = AuthEntryScreen.REDEEM_INVITATION
                                 },
+                            )
+                        }
+                        AuthEntryScreen.TEAM_DETAILS -> {
+                            val teamDetailsViewModel: TeamDetailsViewModel = rememberKoinGet()
+                            TeamDetailsRoot(
+                                viewModel = teamDetailsViewModel,
+                                teamId = invitationsTeamId,
+                                teamName = invitationsTeamName,
+                                onManageInvitations = { authEntryScreen = AuthEntryScreen.TEAM_INVITATIONS },
+                                onTeamClosed = { authEntryScreen = AuthEntryScreen.TEAM_HUB },
                             )
                         }
                         AuthEntryScreen.TEAM_INVITATIONS -> {
@@ -463,6 +478,7 @@ private enum class AuthEntryScreen {
     ACCOUNT,
     TEAM_HUB,
     TEAM_REGISTRATION,
+    TEAM_DETAILS,
     TEAM_INVITATIONS,
     REDEEM_INVITATION,
 }
@@ -488,6 +504,7 @@ private fun AuthEntryScaffold(
             AuthEntryScreen.ACCOUNT -> stringResource(Res.string.login_welcome_personal_account)
             AuthEntryScreen.TEAM_REGISTRATION -> stringResource(Res.string.team_reg_title)
             AuthEntryScreen.TEAM_HUB -> stringResource(Res.string.team_hub_title)
+            AuthEntryScreen.TEAM_DETAILS -> stringResource(Res.string.team_hub_details)
             AuthEntryScreen.TEAM_INVITATIONS -> stringResource(Res.string.team_inv_title)
             AuthEntryScreen.REDEEM_INVITATION -> stringResource(Res.string.team_redeem_title)
         }
