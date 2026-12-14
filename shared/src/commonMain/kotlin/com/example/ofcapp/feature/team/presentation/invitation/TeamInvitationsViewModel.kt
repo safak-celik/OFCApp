@@ -7,15 +7,21 @@ import com.example.ofcapp.feature.team.domain.invitation.InvitationTarget
 import com.example.ofcapp.feature.team.domain.invitation.TeamInvitationException
 import com.example.ofcapp.feature.team.domain.invitation.TeamInvitationRepository
 import com.example.ofcapp.feature.team.domain.invitation.TeamRoster
+import com.example.ofcapp.feature.team.domain.registration.EaClub
+import com.example.ofcapp.feature.team.domain.registration.EaClubDirectory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal enum class InvitationMessage { PLAYER_EXISTS, PLAYER_CLAIMED, NOT_HOST, ERROR }
+internal enum class InvitationMessage { PLAYER_EXISTS, PLAYER_CLAIMED, NOT_HOST, EA_UNAVAILABLE, EA_NOTHING_NEW, ERROR }
+
+/** EA roster names offered for import; all are preselected. */
+internal data class EaImportState(val candidates: List<String>, val selected: Set<String>)
 
 internal data class TeamInvitationsState(
     val teamId: String = "",
+    val teamName: String = "",
     val roster: TeamRoster = TeamRoster(emptyList(), emptyList()),
     val isLoading: Boolean = true,
     val isBusy: Boolean = false,
@@ -24,6 +30,8 @@ internal data class TeamInvitationsState(
     val createdInvitation: CreatedInvitation? = null,
     val createdForPlayer: String = "",
     val message: InvitationMessage? = null,
+    val eaImport: EaImportState? = null,
+    val importedCount: Int? = null,
 )
 
 internal sealed interface TeamInvitationsAction {
@@ -32,14 +40,21 @@ internal sealed interface TeamInvitationsAction {
     data class CreateFor(val playerId: String, val playerName: String) : TeamInvitationsAction
     data class Revoke(val invitationId: String) : TeamInvitationsAction
     data object DismissCode : TeamInvitationsAction
+    data object LoadEaPlayers : TeamInvitationsAction
+    data class ToggleEaPlayer(val name: String) : TeamInvitationsAction
+    data object ConfirmEaImport : TeamInvitationsAction
+    data object CancelEaImport : TeamInvitationsAction
 }
 
-internal class TeamInvitationsViewModel(private val repository: TeamInvitationRepository) : ViewModel() {
+internal class TeamInvitationsViewModel(private val repository: TeamInvitationRepository, private val directory: EaClubDirectory) : ViewModel() {
     private val mutableState = MutableStateFlow(TeamInvitationsState())
     val state = mutableState.asStateFlow()
 
-    fun load(teamId: String) {
-        if (state.value.teamId != teamId) mutableState.value = TeamInvitationsState(teamId = teamId)
+    fun load(
+        teamId: String,
+        teamName: String,
+    ) {
+        if (state.value.teamId != teamId) mutableState.value = TeamInvitationsState(teamId = teamId, teamName = teamName)
         reload()
     }
 
@@ -54,6 +69,50 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
             is TeamInvitationsAction.CreateFor -> create(InvitationTarget.ExistingPlayer(action.playerId), action.playerName)
             is TeamInvitationsAction.Revoke -> revoke(action.invitationId)
             TeamInvitationsAction.DismissCode -> mutableState.update { it.copy(createdInvitation = null, createdForPlayer = "") }
+            TeamInvitationsAction.LoadEaPlayers -> loadEaPlayers()
+            is TeamInvitationsAction.ToggleEaPlayer -> mutableState.update { current ->
+                val pending = current.eaImport ?: return@update current
+                val selected = if (action.name in pending.selected) pending.selected - action.name else pending.selected + action.name
+                current.copy(eaImport = pending.copy(selected = selected))
+            }
+            TeamInvitationsAction.ConfirmEaImport -> importEaPlayers()
+            TeamInvitationsAction.CancelEaImport -> mutableState.update { it.copy(eaImport = null) }
+        }
+    }
+
+    private fun loadEaPlayers() {
+        val club = EaClub.fromTeamId(state.value.teamId, state.value.teamName)
+        if (club == null) {
+            mutableState.update { it.copy(message = InvitationMessage.EA_UNAVAILABLE) }
+            return
+        }
+        mutableState.update { it.copy(isBusy = true, message = null, importedCount = null, eaImport = null) }
+        viewModelScope.launch {
+            val names = directory.playerNames(club).getOrDefault(emptyList())
+            mutableState.update { current ->
+                val missing = current.roster.missingPlayers(names)
+                when {
+                    names.isEmpty() -> current.copy(isBusy = false, message = InvitationMessage.EA_UNAVAILABLE)
+                    missing.isEmpty() -> current.copy(isBusy = false, message = InvitationMessage.EA_NOTHING_NEW)
+                    else -> current.copy(isBusy = false, eaImport = EaImportState(missing, missing.toSet()))
+                }
+            }
+        }
+    }
+
+    private fun importEaPlayers() {
+        val pending = state.value.eaImport ?: return
+        val names = pending.candidates.filter { it in pending.selected }
+        if (names.isEmpty()) return
+        mutableState.update { it.copy(isBusy = true, message = null) }
+        viewModelScope.launch {
+            repository.importPlayers(state.value.teamId, names).fold(
+                onSuccess = { imported ->
+                    mutableState.update { it.copy(isBusy = false, eaImport = null, importedCount = imported.created) }
+                    reload()
+                },
+                onFailure = { error -> mutableState.update { it.copy(isBusy = false, message = error.toMessage()) } },
+            )
         }
     }
 

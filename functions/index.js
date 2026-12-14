@@ -219,6 +219,7 @@ function teamRegistryCallable(operation, handler) {
 }
 
 exports.createTeamInvitation = teamRegistryCallable("Create invitation", teamRegistry.createTeamInvitation);
+exports.importTeamPlayers = teamRegistryCallable("Import players", teamRegistry.importTeamPlayers);
 exports.revokeTeamInvitation = teamRegistryCallable("Revoke invitation", teamRegistry.revokeTeamInvitation);
 exports.redeemTeamInvitation = teamRegistryCallable("Redeem invitation", teamRegistry.redeemTeamInvitation);
 exports.setTeamMemberRole = teamRegistryCallable("Set member role", teamRegistry.setTeamMemberRole);

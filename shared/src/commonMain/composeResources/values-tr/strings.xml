@@ -576,6 +576,20 @@
     <string name="team_inv_code_hint">%1$s tarihine kadar geçerli. Kod yalnızca şimdi gösterilir. Doğrudan oyuncuya ilet.</string>
     <string name="team_inv_code_copy">Kodu kopyala</string>
     <string name="team_inv_done">Tamam</string>
+    <string name="team_inv_ea_load">EA kadrosundan oyuncuları aktar</string>
+    <string name="team_inv_ea_title">EA kadrosundaki oyuncular</string>
+    <string name="team_inv_ea_description">Seçilen oyuncular profil olarak oluşturulur. Ardından her oyuncu için bir davet kodu oluştur.</string>
+    <string name="team_inv_ea_cancel">İptal</string>
+    <string name="team_inv_ea_unavailable">EA kadrosuna şu anda ulaşılamıyor. Daha sonra tekrar dene veya oyuncuları elle ekle.</string>
+    <string name="team_inv_ea_nothing_new">EA kadrosundaki tüm oyuncular zaten takımda.</string>
+    <plurals name="team_inv_ea_confirm">
+        <item quantity="one">%1$d oyuncuyu aktar</item>
+        <item quantity="other">%1$d oyuncuyu aktar</item>
+    </plurals>
+    <plurals name="team_inv_ea_imported">
+        <item quantity="one">%1$d oyuncu aktarıldı.</item>
+        <item quantity="other">%1$d oyuncu aktarıldı.</item>
+    </plurals>
     <string name="team_inv_error_player_exists">Bu isimde bir oyuncu zaten var.</string>
     <string name="team_inv_error_player_claimed">Bu oyuncu zaten bir hesaba bağlı.</string>
     <string name="team_inv_error_not_host">Davetleri yalnızca yöneticiler yönetebilir.</string>

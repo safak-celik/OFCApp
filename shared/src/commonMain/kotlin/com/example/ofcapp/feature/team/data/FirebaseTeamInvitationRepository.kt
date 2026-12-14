@@ -3,6 +3,7 @@ package com.example.ofcapp.feature.team.data
 import com.example.ofcapp.core.data.network.FirebaseCallableClient
 import com.example.ofcapp.core.data.network.FirebaseCallableException
 import com.example.ofcapp.feature.team.domain.invitation.CreatedInvitation
+import com.example.ofcapp.feature.team.domain.invitation.ImportedPlayers
 import com.example.ofcapp.feature.team.domain.invitation.InvitationStatus
 import com.example.ofcapp.feature.team.domain.invitation.InvitationTarget
 import com.example.ofcapp.feature.team.domain.invitation.JoinedTeam
@@ -15,12 +16,15 @@ import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 
 class FirebaseTeamInvitationRepository(private val callable: FirebaseCallableClient) : TeamInvitationRepository {
     override suspend fun loadRoster(teamId: String): Result<TeamRoster> = result {
@@ -70,6 +74,23 @@ class FirebaseTeamInvitationRepository(private val callable: FirebaseCallableCli
             playerId = response.string("playerId"),
             code = response.string("code"),
             expiresAtMs = checkNotNull(response["expiresAtMs"]?.jsonPrimitive?.longOrNull) { "expiresAtMs missing" },
+        )
+    }
+
+    override suspend fun importPlayers(
+        teamId: String,
+        playerNames: List<String>,
+    ): Result<ImportedPlayers> = result {
+        val response = callable.call(
+            "importTeamPlayers",
+            buildJsonObject {
+                put("teamId", teamId)
+                putJsonArray("playerNames") { playerNames.forEach { add(it.trim()) } }
+            },
+        ).jsonObject
+        ImportedPlayers(
+            created = response["created"]?.jsonPrimitive?.intOrNull ?: 0,
+            skipped = response["skipped"]?.jsonPrimitive?.intOrNull ?: 0,
         )
     }
 

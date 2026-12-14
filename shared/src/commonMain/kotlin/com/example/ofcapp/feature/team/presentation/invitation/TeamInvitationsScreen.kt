@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +45,14 @@ import ofcapp.composeapp.generated.resources.team_inv_code_title
 import ofcapp.composeapp.generated.resources.team_inv_create
 import ofcapp.composeapp.generated.resources.team_inv_description
 import ofcapp.composeapp.generated.resources.team_inv_done
+import ofcapp.composeapp.generated.resources.team_inv_ea_cancel
+import ofcapp.composeapp.generated.resources.team_inv_ea_confirm
+import ofcapp.composeapp.generated.resources.team_inv_ea_description
+import ofcapp.composeapp.generated.resources.team_inv_ea_imported
+import ofcapp.composeapp.generated.resources.team_inv_ea_load
+import ofcapp.composeapp.generated.resources.team_inv_ea_nothing_new
+import ofcapp.composeapp.generated.resources.team_inv_ea_title
+import ofcapp.composeapp.generated.resources.team_inv_ea_unavailable
 import ofcapp.composeapp.generated.resources.team_inv_error_not_host
 import ofcapp.composeapp.generated.resources.team_inv_error_player_claimed
 import ofcapp.composeapp.generated.resources.team_inv_error_player_exists
@@ -52,6 +63,7 @@ import ofcapp.composeapp.generated.resources.team_inv_status_active
 import ofcapp.composeapp.generated.resources.team_inv_status_claimed
 import ofcapp.composeapp.generated.resources.team_inv_status_none
 import ofcapp.composeapp.generated.resources.team_inv_title
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 
@@ -62,7 +74,7 @@ internal fun TeamInvitationsRoot(
     teamName: String,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(viewModel, teamId) { viewModel.load(teamId) }
+    LaunchedEffect(viewModel, teamId) { viewModel.load(teamId, teamName) }
     TeamInvitationsScreen(state = state, teamName = teamName, onAction = viewModel::onAction)
 }
 
@@ -123,13 +135,30 @@ internal fun TeamInvitationsScreen(
                         InvitationMessage.PLAYER_EXISTS -> Res.string.team_inv_error_player_exists
                         InvitationMessage.PLAYER_CLAIMED -> Res.string.team_inv_error_player_claimed
                         InvitationMessage.NOT_HOST -> Res.string.team_inv_error_not_host
+                        InvitationMessage.EA_UNAVAILABLE -> Res.string.team_inv_ea_unavailable
+                        InvitationMessage.EA_NOTHING_NEW -> Res.string.team_inv_ea_nothing_new
                         InvitationMessage.ERROR -> Res.string.account_error
                     },
                 ),
                 isError = true,
             )
         }
+        state.importedCount?.let { count ->
+            TeamStatusText(pluralStringResource(Res.plurals.team_inv_ea_imported, count, count), isError = false)
+        }
         if (state.isLoading || state.isBusy) CircularProgressIndicator()
+
+        val eaImport = state.eaImport
+        if (eaImport != null) {
+            EaImportCard(pending = eaImport, isBusy = state.isBusy, onAction = onAction)
+        } else if (!state.isLoading) {
+            SecondaryButton(
+                text = stringResource(Res.string.team_inv_ea_load),
+                enabled = !state.isBusy,
+                onClick = { onAction(TeamInvitationsAction.LoadEaPlayers) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         state.roster.players.forEach { player ->
             val active = state.roster.activeInvitationFor(player.id, nowMs)
@@ -179,5 +208,49 @@ internal fun TeamInvitationsScreen(
             onClick = { onAction(TeamInvitationsAction.AddPlayer) },
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+@Composable
+private fun EaImportCard(
+    pending: EaImportState,
+    isBusy: Boolean,
+    onAction: (TeamInvitationsAction) -> Unit,
+) {
+    AppCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+        ) {
+            Text(stringResource(Res.string.team_inv_ea_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(Res.string.team_inv_ea_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            pending.candidates.forEach { name ->
+                Row(
+                    modifier = Modifier.fillMaxWidth().toggleable(
+                        value = name in pending.selected,
+                        enabled = !isBusy,
+                        role = Role.Checkbox,
+                        onValueChange = { onAction(TeamInvitationsAction.ToggleEaPlayer(name)) },
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = name in pending.selected, onCheckedChange = null, enabled = !isBusy)
+                    Text(name, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+            PrimaryButton(
+                text = pluralStringResource(Res.plurals.team_inv_ea_confirm, pending.selected.size, pending.selected.size),
+                enabled = !isBusy && pending.selected.isNotEmpty(),
+                onClick = { onAction(TeamInvitationsAction.ConfirmEaImport) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            TextButton(enabled = !isBusy, onClick = { onAction(TeamInvitationsAction.CancelEaImport) }) {
+                Text(stringResource(Res.string.team_inv_ea_cancel))
+            }
+        }
     }
 }

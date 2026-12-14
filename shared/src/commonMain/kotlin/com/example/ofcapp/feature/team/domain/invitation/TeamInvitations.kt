@@ -7,6 +7,12 @@ enum class InvitationStatus { ACTIVE, REDEEMED, REVOKED, REPLACED }
 data class TeamInvitation(val id: String, val playerId: String, val playerName: String, val status: InvitationStatus, val expiresAtMs: Long)
 
 data class TeamRoster(val players: List<TeamPlayer>, val invitations: List<TeamInvitation>) {
+    /** EA names that are not in the team yet (case-insensitive), in EA order without duplicates. */
+    fun missingPlayers(eaNames: List<String>): List<String> {
+        val known = players.mapTo(mutableSetOf()) { it.name.trim().lowercase() }
+        return eaNames.map(String::trim).filter { it.isNotEmpty() && known.add(it.lowercase()) }
+    }
+
     fun activeInvitationFor(
         playerId: String,
         nowMs: Long,
@@ -26,6 +32,8 @@ data class CreatedInvitation(val invitationId: String, val playerId: String, val
     override fun toString(): String = "CreatedInvitation(invitationId=$invitationId, playerId=$playerId, code=[redacted])"
 }
 
+data class ImportedPlayers(val created: Int, val skipped: Int)
+
 data class JoinedTeam(val teamId: String, val displayName: String, val playerName: String)
 
 interface TeamInvitationRepository {
@@ -35,6 +43,12 @@ interface TeamInvitationRepository {
         teamId: String,
         target: InvitationTarget,
     ): Result<CreatedInvitation>
+
+    /** Host-only: creates unclaimed player profiles; names already in the team are skipped by the server. */
+    suspend fun importPlayers(
+        teamId: String,
+        playerNames: List<String>,
+    ): Result<ImportedPlayers>
 
     suspend fun revoke(
         teamId: String,

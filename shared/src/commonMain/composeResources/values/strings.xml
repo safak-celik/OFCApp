@@ -624,6 +624,20 @@
     <string name="team_inv_code_hint">Gültig bis %1$s. Der Code wird nur jetzt angezeigt. Gib ihn direkt an den Spieler weiter.</string>
     <string name="team_inv_code_copy">Code kopieren</string>
     <string name="team_inv_done">Fertig</string>
+    <string name="team_inv_ea_load">Spieler aus EA-Kader übernehmen</string>
+    <string name="team_inv_ea_title">Spieler aus dem EA-Kader</string>
+    <string name="team_inv_ea_description">Ausgewählte Spieler werden als Profile angelegt. Einladungscodes erstellst du danach pro Spieler.</string>
+    <string name="team_inv_ea_cancel">Abbrechen</string>
+    <string name="team_inv_ea_unavailable">Der EA-Kader ist gerade nicht erreichbar. Versuche es später erneut oder lege Spieler manuell an.</string>
+    <string name="team_inv_ea_nothing_new">Alle Spieler aus dem EA-Kader sind bereits angelegt.</string>
+    <plurals name="team_inv_ea_confirm">
+        <item quantity="one">%1$d Spieler übernehmen</item>
+        <item quantity="other">%1$d Spieler übernehmen</item>
+    </plurals>
+    <plurals name="team_inv_ea_imported">
+        <item quantity="one">%1$d Spieler übernommen.</item>
+        <item quantity="other">%1$d Spieler übernommen.</item>
+    </plurals>
     <string name="team_inv_error_player_exists">Ein Spieler mit diesem Namen existiert bereits.</string>
     <string name="team_inv_error_player_claimed">Dieser Spieler ist bereits mit einem Konto verbunden.</string>
     <string name="team_inv_error_not_host">Nur Hosts können Einladungen verwalten.</string>

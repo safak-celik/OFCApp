@@ -268,6 +268,38 @@ async function createTeamInvitation(db, auth, idToken, input, now = Date.now) {
   return { invitationId: invitationRef.id, playerId, code, expiresAtMs };
 }
 
+const MAX_IMPORTED_PLAYERS = 60;
+
+/**
+ * Host-only: creates unclaimed player profiles for names from the EA roster. Names already in the team
+ * (case-insensitive) are skipped, so repeating the import is harmless. Invitations are created separately.
+ */
+async function importTeamPlayers(db, auth, idToken, input) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object" || !Array.isArray(input.playerNames) ||
+      !input.playerNames.length || input.playerNames.length > MAX_IMPORTED_PLAYERS) {
+    fail("invalid-argument");
+  }
+  const teamRef = db.doc(`team_registry/${normalizeTeamId(input.teamId)}`);
+  const names = input.playerNames.map(normalizePlayerName);
+
+  return db.runTransaction(async (transaction) => {
+    await requireActiveHost(transaction, teamRef, identity.uid);
+    const existing = await transaction.get(teamRef.collection("players"));
+    const known = new Set(existing.docs.map((doc) => String(doc.get("name") || "").toLowerCase()));
+    let created = 0;
+    names.forEach((name) => {
+      if (known.has(name.toLowerCase())) return;
+      known.add(name.toLowerCase());
+      transaction.create(teamRef.collection("players").doc(), {
+        name, accountId: null, source: "ea", createdAt: FieldValue.serverTimestamp(),
+      });
+      created += 1;
+    });
+    return { created, skipped: names.length - created };
+  });
+}
+
 async function revokeTeamInvitation(db, auth, idToken, input, now = Date.now) {
   const identity = await verifiedIdentity(auth, idToken);
   if (!input || typeof input !== "object") fail("invalid-argument");
@@ -534,7 +566,7 @@ async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubsc
 
 module.exports = {
   TeamRegistryError, normalizeTeam, registerTeam, reportTeamDispute, verifyEaClub,
-  createTeamInvitation, revokeTeamInvitation, redeemTeamInvitation,
+  createTeamInvitation, importTeamPlayers, revokeTeamInvitation, redeemTeamInvitation,
   setTeamMemberRole, removeTeamMember, deleteTeam, deleteTeamData,
   previewAccountDeletion, deleteAccount,
 };

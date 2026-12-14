@@ -208,7 +208,7 @@ val appModule: Module =
         factory { TeamHubViewModel(memberships = get(), activeTeam = get()) }
         factory { TeamSessionViewModel(personalTeamExit = get<PersonalTeamSessions>()) }
         factory { TeamDetailsViewModel(repository = get(), activeTeam = get()) }
-        factory { TeamInvitationsViewModel(repository = get()) }
+        factory { TeamInvitationsViewModel(repository = get(), directory = get()) }
         factory { RedeemInvitationViewModel(repository = get(), accountCheck = get()) }
         factory {
             AppConfigViewModel(

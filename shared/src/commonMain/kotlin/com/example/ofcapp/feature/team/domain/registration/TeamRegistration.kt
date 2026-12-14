@@ -1,6 +1,18 @@
 package com.example.ofcapp.feature.team.domain.registration
 
-data class EaClub(val eaClubId: String, val platform: String, val name: String)
+data class EaClub(val eaClubId: String, val platform: String, val name: String) {
+    companion object {
+        private val TEAM_ID = Regex("^(?:pt|ea)_(common-gen5|common-gen4|nx)_(\\d{1,20})$")
+
+        /** Team ids encode the EA club (`pt_<platform>_<eaClubId>`); null for ids that do not. */
+        fun fromTeamId(
+            teamId: String,
+            name: String,
+        ): EaClub? = TEAM_ID.matchEntire(teamId)?.let { match ->
+            EaClub(eaClubId = match.groupValues[2], platform = match.groupValues[1], name = name)
+        }
+    }
+}
 
 /** EA club lookup used by the registration; bound to the EA club search in the composition root. */
 interface EaClubDirectory {
