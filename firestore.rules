@@ -47,6 +47,10 @@ service cloud.firestore {
             allow read, write: if false;
         }
 
+        match /team_disputes/{disputeId} {
+            allow read, write: if false;
+        }
+
         function currentClubId() {
             return request.auth != null
                 ? get(/databases/$(database)/documents/app_sessions/$(request.auth.uid)).data.clubId

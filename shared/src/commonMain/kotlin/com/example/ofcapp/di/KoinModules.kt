@@ -5,6 +5,7 @@ import com.example.ofcapp.auth.PlayerRosterCache
 import com.example.ofcapp.config.AppConfigService
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.config.FirebaseAppConfigService
+import com.example.ofcapp.core.data.network.FirebaseCallableClient
 import com.example.ofcapp.data.repository.auth.DomainLoginRepository
 import com.example.ofcapp.data.repository.config.DomainAppConfigRepository
 import com.example.ofcapp.data.repository.feedback.DomainFeedbackRepository
@@ -43,6 +44,10 @@ import com.example.ofcapp.feature.poll.data.repository.FirestorePollRepository
 import com.example.ofcapp.feature.poll.data.repository.FirestorePotdRepository
 import com.example.ofcapp.feature.poll.presentation.PollViewModel
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
+import com.example.ofcapp.feature.team.data.FirebaseTeamRegistrationRepository
+import com.example.ofcapp.feature.team.domain.registration.EaClubDirectory
+import com.example.ofcapp.feature.team.domain.registration.PersonalTeamRegistrationRepository
+import com.example.ofcapp.feature.team.presentation.registration.TeamRegistrationViewModel
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.lineup.LineupViewModel
@@ -116,6 +121,14 @@ val appModule: Module =
 
         // Repositories
         single<PersonalAccountRepository> { FirebasePersonalAccountRepository() }
+        single { FirebaseCallableClient(httpClient = get()) }
+        single<PersonalTeamRegistrationRepository> { FirebaseTeamRegistrationRepository(callable = get()) }
+        factory<EaClubDirectory> {
+            ClubStatsEaClubDirectory(
+                searchClubs = get<DomainSearchClubsUseCase>(),
+                loadPlayerNames = get<DomainLoadClubPlayerNamesUseCase>(),
+            )
+        }
         single<com.example.ofcapp.auth.LoginRepository> { DemoLoginRepository(FirebaseLoginRepository()) }
         single<DomainLoginRepositoryContract> { DomainLoginRepository(legacyRepository = get<com.example.ofcapp.auth.LoginRepository>()) }
         single<AppConfigService> { FirebaseAppConfigService() }
@@ -182,6 +195,7 @@ val appModule: Module =
 
         // ViewModels
         factory { PersonalAccountViewModel(repository = get()) }
+        factory { TeamRegistrationViewModel(directory = get(), repository = get()) }
         factory {
             AppConfigViewModel(
                 checkAppStatusUseCase = get<DomainCheckAppStatusUseCase>(),

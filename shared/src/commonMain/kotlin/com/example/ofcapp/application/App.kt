@@ -69,6 +69,8 @@ import com.example.ofcapp.feature.account.presentation.PersonalAccountRoot
 import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
 import com.example.ofcapp.feature.poll.presentation.PollViewModel
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
+import com.example.ofcapp.feature.team.presentation.registration.TeamRegistrationRoot
+import com.example.ofcapp.feature.team.presentation.registration.TeamRegistrationViewModel
 import com.example.ofcapp.notifications.FavoriteMatchNotificationNavigation
 import com.example.ofcapp.notifications.SyncFavoriteMatchSubscriptions
 import com.example.ofcapp.presentation.feedback.AnimatedFeedbackScreen
@@ -126,6 +128,7 @@ import ofcapp.composeapp.generated.resources.register_team_title
 import ofcapp.composeapp.generated.resources.settings_experimental_title
 import ofcapp.composeapp.generated.resources.settings_title
 import ofcapp.composeapp.generated.resources.summary_title
+import ofcapp.composeapp.generated.resources.team_reg_title
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
@@ -207,6 +210,8 @@ private fun AppMainContent(
     SyncFavoriteMatchSubscriptions(loginState.isLoggedIn, loginState.selectedClubKey, loginState.selectedPlayer)
     val registerTeamViewModel: RegisterTeamScreenViewModel = rememberKoinGet()
     var authEntryScreen by rememberSaveable { mutableStateOf(AuthEntryScreen.WELCOME) }
+    val teamRegistrationViewModel: TeamRegistrationViewModel? =
+        if (PersonalAccountsFeature.enabled) rememberKoinGet<TeamRegistrationViewModel>() else null
 
     // Restore after restart: a signed-in personal account opens the account flow instead of the legacy login.
     if (PersonalAccountsFeature.enabled) {
@@ -255,7 +260,12 @@ private fun AppMainContent(
                 hideTopBar = authEntryScreen == AuthEntryScreen.REGISTER_TEAM &&
                     registerTeamViewModel.state.isRegistrationComplete,
                 onBackToWelcome = {
-                    if (authEntryScreen == AuthEntryScreen.REGISTER_TEAM &&
+                    if (authEntryScreen == AuthEntryScreen.TEAM_REGISTRATION) {
+                        if (teamRegistrationViewModel?.back() != true) {
+                            teamRegistrationViewModel?.reset()
+                            authEntryScreen = AuthEntryScreen.ACCOUNT
+                        }
+                    } else if (authEntryScreen == AuthEntryScreen.REGISTER_TEAM &&
                         registerTeamViewModel.state.step != RegistrationStep.TEAM
                     ) {
                         registerTeamViewModel.onEvent(RegisterTeamScreenEvent.PreviousStep)
@@ -288,9 +298,21 @@ private fun AppMainContent(
                             PersonalAccountRoot(
                                 viewModel = personalAccountViewModel,
                                 providers = signInProviders,
-                                // Team registration and invitations attach here (plan steps 3 and 4).
+                                // Invitations and team selection attach here (plan steps 4 and 5).
                                 onAccountVerified = {},
+                                onRegisterTeam = { authEntryScreen = AuthEntryScreen.TEAM_REGISTRATION },
                             )
+                        }
+                        AuthEntryScreen.TEAM_REGISTRATION -> {
+                            if (teamRegistrationViewModel != null) {
+                                TeamRegistrationRoot(
+                                    viewModel = teamRegistrationViewModel,
+                                    onFinished = {
+                                        teamRegistrationViewModel.reset()
+                                        authEntryScreen = AuthEntryScreen.ACCOUNT
+                                    },
+                                )
+                            }
                         }
                         AuthEntryScreen.REGISTER_TEAM -> {
                             RegisterTeamScreen(
@@ -359,6 +381,7 @@ private enum class AuthEntryScreen {
     REGISTER_TEAM,
     LOGIN,
     ACCOUNT,
+    TEAM_REGISTRATION,
 }
 
 private data class CalendarHomeState(
@@ -380,6 +403,7 @@ private fun AuthEntryScaffold(
             AuthEntryScreen.REGISTER_TEAM -> stringResource(Res.string.register_team_title)
             AuthEntryScreen.LOGIN -> stringResource(Res.string.login_title)
             AuthEntryScreen.ACCOUNT -> stringResource(Res.string.login_welcome_personal_account)
+            AuthEntryScreen.TEAM_REGISTRATION -> stringResource(Res.string.team_reg_title)
         }
 
     Scaffold(

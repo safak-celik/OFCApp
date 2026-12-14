@@ -96,6 +96,7 @@ import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.common_retry
 import ofcapp.composeapp.generated.resources.login_password_hide
 import ofcapp.composeapp.generated.resources.login_password_show
+import ofcapp.composeapp.generated.resources.team_reg_title
 import org.jetbrains.compose.resources.stringResource
 
 internal enum class PersonalAccountMode {
@@ -163,6 +164,7 @@ internal fun PersonalAccountRoot(
     viewModel: PersonalAccountViewModel,
     providers: ProviderSignInLaunchers,
     onAccountVerified: () -> Unit,
+    onRegisterTeam: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -186,6 +188,7 @@ internal fun PersonalAccountRoot(
         onAction = viewModel::onAction,
         isGoogleAvailable = providers.google != null,
         isAppleAvailable = providers.apple != null,
+        onRegisterTeam = onRegisterTeam,
     )
 }
 
@@ -206,6 +209,7 @@ internal fun PersonalAccountScreen(
     onAction: (PersonalAccountAction) -> Unit,
     isGoogleAvailable: Boolean = true,
     isAppleAvailable: Boolean = true,
+    onRegisterTeam: (() -> Unit)? = null,
 ) {
     val isSignedIn = state.mode == PersonalAccountMode.SIGNED_IN
     val isConfirmLink = state.mode == PersonalAccountMode.CONFIRM_LINK
@@ -367,6 +371,14 @@ internal fun PersonalAccountScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         } else if (isSignedIn) {
+            if (onRegisterTeam != null) {
+                PrimaryButton(
+                    text = stringResource(Res.string.team_reg_title),
+                    enabled = !state.isBusy,
+                    onClick = onRegisterTeam,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             SecondaryButton(
                 text = stringResource(Res.string.common_logout),
                 enabled = !state.isBusy,

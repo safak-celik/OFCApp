@@ -16,6 +16,7 @@ internal object Endpoint {
     const val EA_WEB_ORIGIN = "https://www.ea.com"
     const val EA_CLUBS_RANKINGS_PAGE_REFERRER = "$EA_CLUBS_PAGE_URL/rankings"
     const val REGISTER_TEAM_FUNCTION = "https://us-central1-ofcapp.cloudfunctions.net/registerTeam"
+    const val CLOUD_FUNCTIONS_BASE_URL = "https://us-central1-ofcapp.cloudfunctions.net"
 
     val EA_CLUB_SEARCH_ENDPOINTS = listOf(
         EA_CURRENT_SEASON_LEADERBOARD_SEARCH,

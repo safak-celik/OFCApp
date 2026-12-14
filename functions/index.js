@@ -1,9 +1,10 @@
 const admin = require("firebase-admin");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
-const { onRequest } = require("firebase-functions/v2/https");
+const { onCall, onRequest, HttpsError } = require("firebase-functions/v2/https");
 const { logger } = require("firebase-functions");
 const nodemailer = require("nodemailer");
+const teamRegistry = require("./team-registry");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -318,6 +319,54 @@ async function sendHostPasswordsEmail({ club, hostPlayers, email }, transporter)
     text,
   });
 }
+
+const TEAM_REGISTRY_ERROR_STATUS = {
+  "invalid-argument": "invalid-argument",
+  "unauthenticated": "unauthenticated",
+  "registration-unavailable": "failed-precondition",
+  "team-already-registered": "already-exists",
+  "owner-already-registered": "already-exists",
+  "ea-club-not-found": "not-found",
+  "dispute-limit": "resource-exhausted",
+};
+
+// The registry re-verifies the raw ID token with revocation checks instead of trusting request.auth alone.
+function bearerToken(request) {
+  const header = String(request.rawRequest?.headers?.authorization || "");
+  const match = /^Bearer\s+(.+)$/i.exec(header);
+  return match ? match[1].trim() : "";
+}
+
+function toHttpsError(error, operation) {
+  if (error instanceof teamRegistry.TeamRegistryError) {
+    const status = TEAM_REGISTRY_ERROR_STATUS[error.code] || "internal";
+    return new HttpsError(status, error.code, { reason: error.code });
+  }
+  logger.error(`${operation} failed`, { error: error?.message });
+  return new HttpsError("internal", "internal");
+}
+
+exports.registerPersonalTeam = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
+  try {
+    return await teamRegistry.registerTeam(admin.firestore(), admin.auth(), bearerToken(request), request.data, {
+      verifyClub: (eaClubId, platform) => teamRegistry.verifyEaClub(eaClubId, platform),
+    });
+  } catch (error) {
+    throw toHttpsError(error, "Personal team registration");
+  }
+});
+
+exports.reportTeamDispute = onCall(async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
+  try {
+    const result = await teamRegistry.reportTeamDispute(admin.firestore(), admin.auth(), bearerToken(request), request.data);
+    logger.warn("Team dispute reported", { disputeId: result.disputeId });
+    return result;
+  } catch (error) {
+    throw toHttpsError(error, "Team dispute");
+  }
+});
 
 exports.registerTeam = onRequest(async (request, response) => {
   response.set("Access-Control-Allow-Origin", "*");

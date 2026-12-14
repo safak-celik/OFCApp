@@ -1,0 +1,42 @@
+package com.example.ofcapp.feature.team.domain.registration
+
+data class EaClub(val eaClubId: String, val platform: String, val name: String)
+
+/** EA club lookup used by the registration; bound to the EA club search in the composition root. */
+interface EaClubDirectory {
+    suspend fun search(query: String): Result<List<EaClub>>
+
+    suspend fun playerNames(club: EaClub): Result<List<String>>
+}
+
+data class RegisteredTeam(val teamId: String, val playerId: String, val displayName: String)
+
+interface PersonalTeamRegistrationRepository {
+    /** Server-side and atomic: reserves club and registering email and makes the account host. */
+    suspend fun register(
+        club: EaClub,
+        playerName: String,
+    ): Result<RegisteredTeam>
+
+    /** Manual review request for a club that is already registered by someone else. */
+    suspend fun reportDispute(
+        club: EaClub,
+        message: String,
+    ): Result<Unit>
+}
+
+sealed class TeamRegistrationException(message: String) : Exception(message) {
+    class TeamAlreadyRegistered : TeamRegistrationException("This club is already registered.")
+
+    class OwnerAlreadyRegistered : TeamRegistrationException("This account or email already registered a team.")
+
+    class RegistrationUnavailable : TeamRegistrationException("Team registration is not enabled yet.")
+
+    class ClubNotFound : TeamRegistrationException("EA does not know this club.")
+
+    class AccountNotVerified : TeamRegistrationException("A verified personal account is required.")
+
+    class DisputeLimitReached : TeamRegistrationException("Too many open dispute reports.")
+
+    class InvalidInput : TeamRegistrationException("The registration data is invalid.")
+}
