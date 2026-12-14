@@ -26,6 +26,11 @@ sealed interface ProviderCredential {
 }
 
 /** An account with this email already exists with another sign-in method. Nothing was linked. */
+/** App rule for new email/password accounts (Firebase itself only requires 6 characters). */
+object PasswordPolicy {
+    const val MIN_LENGTH = 8
+}
+
 class AccountCollisionException(val email: String?) : Exception("An account with this email already exists.")
 
 /** The provider identity already belongs to a different account and cannot be linked. */

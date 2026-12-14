@@ -1,11 +1,15 @@
 package com.example.ofcapp.feature.account.presentation
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -14,11 +18,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.rounded.AccountCircle
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,18 +39,27 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
+import com.example.ofcapp.feature.account.domain.PasswordPolicy
 import com.example.ofcapp.feature.account.domain.ProviderResult
 import com.example.ofcapp.feature.account.domain.ProviderSignInLauncher
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
@@ -52,6 +67,7 @@ import com.example.ofcapp.feature.account.domain.SignInProvider
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.account_apple
@@ -63,6 +79,7 @@ import ofcapp.composeapp.generated.resources.account_email
 import ofcapp.composeapp.generated.resources.account_error
 import ofcapp.composeapp.generated.resources.account_error_invalid_email
 import ofcapp.composeapp.generated.resources.account_error_password
+import ofcapp.composeapp.generated.resources.account_error_password_short
 import ofcapp.composeapp.generated.resources.account_error_registration_unknown
 import ofcapp.composeapp.generated.resources.account_exists
 import ofcapp.composeapp.generated.resources.account_forgot_password
@@ -76,8 +93,9 @@ import ofcapp.composeapp.generated.resources.account_link_title
 import ofcapp.composeapp.generated.resources.account_linked
 import ofcapp.composeapp.generated.resources.account_my_teams
 import ofcapp.composeapp.generated.resources.account_not_verified
-import ofcapp.composeapp.generated.resources.account_or
+import ofcapp.composeapp.generated.resources.account_or_email
 import ofcapp.composeapp.generated.resources.account_password
+import ofcapp.composeapp.generated.resources.account_password_hint
 import ofcapp.composeapp.generated.resources.account_register
 import ofcapp.composeapp.generated.resources.account_registration_recovered
 import ofcapp.composeapp.generated.resources.account_reset
@@ -96,8 +114,11 @@ import ofcapp.composeapp.generated.resources.account_verify_sent
 import ofcapp.composeapp.generated.resources.account_verify_title
 import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.common_retry
+import ofcapp.composeapp.generated.resources.ic_apple_logo
+import ofcapp.composeapp.generated.resources.ic_google_logo
 import ofcapp.composeapp.generated.resources.login_password_hide
 import ofcapp.composeapp.generated.resources.login_password_show
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 internal enum class PersonalAccountMode {
@@ -113,6 +134,7 @@ internal enum class PersonalAccountMode {
 internal enum class PersonalAccountMessage {
     INVALID_EMAIL,
     MISSING_PASSWORD,
+    PASSWORD_TOO_SHORT,
     ERROR,
     REGISTRATION_UNKNOWN,
     REGISTRATION_RECOVERED,
@@ -185,6 +207,24 @@ internal fun PersonalAccountRoot(
             }
         }
     }
+    // Register and password reset are sub-steps of sign-in; system back returns there first.
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = state.mode == PersonalAccountMode.REGISTER || state.mode == PersonalAccountMode.RESET_PASSWORD,
+        onBackCompleted = { viewModel.onAction(PersonalAccountAction.ModeChanged(PersonalAccountMode.SIGN_IN)) },
+    )
+    // After tapping the link in the mail app the user returns here; continue as soon as the address is verified.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val isAwaitingVerification = state.mode == PersonalAccountMode.VERIFY_EMAIL
+    LaunchedEffect(viewModel, lifecycleOwner, isAwaitingVerification) {
+        if (!isAwaitingVerification) return@LaunchedEffect
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            while (true) {
+                viewModel.checkVerificationSilently()
+                delay(VERIFICATION_POLL_INTERVAL_MS)
+            }
+        }
+    }
     PersonalAccountScreen(
         state = state,
         onAction = viewModel::onAction,
@@ -194,6 +234,8 @@ internal fun PersonalAccountRoot(
         onDeleteAccount = onDeleteAccount,
     )
 }
+
+private const val VERIFICATION_POLL_INTERVAL_MS = 5_000L
 
 private suspend fun ProviderSignInLauncher?.launch(): ProviderResult {
     if (this == null) return ProviderResult.Failure
@@ -269,6 +311,54 @@ internal fun PersonalAccountScreen(
             }
         }
 
+        // Social sign-in first, as in most apps; email/password follows below.
+        val isCredentialMode = state.mode == PersonalAccountMode.SIGN_IN || state.mode == PersonalAccountMode.REGISTER
+        if (isCredentialMode && (isGoogleAvailable || isAppleAvailable)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+            ) {
+                if (isGoogleAvailable) {
+                    ProviderLogoButton(
+                        contentDescription = stringResource(Res.string.account_google),
+                        enabled = !state.isBusy,
+                        onClick = { onAction(PersonalAccountAction.Google) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Image(painter = painterResource(Res.drawable.ic_google_logo), contentDescription = null, modifier = Modifier.size(24.dp))
+                    }
+                }
+                if (isAppleAvailable) {
+                    ProviderLogoButton(
+                        contentDescription = stringResource(Res.string.account_apple),
+                        enabled = !state.isBusy,
+                        onClick = { onAction(PersonalAccountAction.Apple) },
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_apple_logo),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+            ) {
+                HorizontalDivider(modifier = Modifier.weight(1f))
+                Text(
+                    text = stringResource(Res.string.account_or_email),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                HorizontalDivider(modifier = Modifier.weight(1f))
+            }
+        }
+
         if (!isVerification && !isSignedIn && !isConfirmLink && state.mode != PersonalAccountMode.RESTORE) {
             OutlinedTextField(
                 value = state.email,
@@ -305,6 +395,17 @@ internal fun PersonalAccountScreen(
                     autoCorrectEnabled = false,
                 ),
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                supportingText = if (state.mode == PersonalAccountMode.REGISTER) {
+                    {
+                        val isLongEnough = state.password.length >= PasswordPolicy.MIN_LENGTH
+                        Text(
+                            text = stringResource(Res.string.account_password_hint, PasswordPolicy.MIN_LENGTH),
+                            color = if (isLongEnough) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                } else {
+                    null
+                },
                 trailingIcon = {
                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
                         Icon(
@@ -327,22 +428,7 @@ internal fun PersonalAccountScreen(
 
         state.message?.let { message ->
             Text(
-                text = stringResource(
-                    when (message) {
-                        PersonalAccountMessage.INVALID_EMAIL -> Res.string.account_error_invalid_email
-                        PersonalAccountMessage.MISSING_PASSWORD -> Res.string.account_error_password
-                        PersonalAccountMessage.ERROR -> Res.string.account_error
-                        PersonalAccountMessage.REGISTRATION_UNKNOWN -> Res.string.account_error_registration_unknown
-                        PersonalAccountMessage.REGISTRATION_RECOVERED -> Res.string.account_registration_recovered
-                        PersonalAccountMessage.ACCOUNT_CONFLICT -> Res.string.account_conflict
-                        PersonalAccountMessage.RESET_SENT -> Res.string.account_reset_sent
-                        PersonalAccountMessage.VERIFICATION_SENT -> Res.string.account_verify_sent
-                        PersonalAccountMessage.NOT_VERIFIED -> Res.string.account_not_verified
-                        PersonalAccountMessage.ACCOUNT_EXISTS -> Res.string.account_exists
-                        PersonalAccountMessage.CREDENTIAL_IN_USE -> Res.string.account_credential_in_use
-                        PersonalAccountMessage.LINKED -> Res.string.account_linked
-                    },
-                ),
+                text = message.text(),
                 color = if (state.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
@@ -417,30 +503,6 @@ internal fun PersonalAccountScreen(
                     Text(stringResource(Res.string.account_forgot_password))
                 }
             }
-            if (isGoogleAvailable || isAppleAvailable) {
-                HorizontalDivider()
-                Text(
-                    text = stringResource(Res.string.account_or),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (isGoogleAvailable) {
-                SecondaryButton(
-                    text = stringResource(Res.string.account_google),
-                    enabled = !state.isBusy,
-                    onClick = { onAction(PersonalAccountAction.Google) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            if (isAppleAvailable) {
-                SecondaryButton(
-                    text = stringResource(Res.string.account_apple),
-                    enabled = !state.isBusy,
-                    onClick = { onAction(PersonalAccountAction.Apple) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
             TextButton(
                 onClick = {
                     onAction(
@@ -469,6 +531,42 @@ internal fun PersonalAccountScreen(
                 Text(stringResource(Res.string.account_delete_title), color = MaterialTheme.colorScheme.error)
             }
         }
+    }
+}
+
+@Composable
+private fun PersonalAccountMessage.text(): String = when (this) {
+    PersonalAccountMessage.PASSWORD_TOO_SHORT -> stringResource(Res.string.account_error_password_short, PasswordPolicy.MIN_LENGTH)
+    PersonalAccountMessage.INVALID_EMAIL -> stringResource(Res.string.account_error_invalid_email)
+    PersonalAccountMessage.MISSING_PASSWORD -> stringResource(Res.string.account_error_password)
+    PersonalAccountMessage.ERROR -> stringResource(Res.string.account_error)
+    PersonalAccountMessage.REGISTRATION_UNKNOWN -> stringResource(Res.string.account_error_registration_unknown)
+    PersonalAccountMessage.REGISTRATION_RECOVERED -> stringResource(Res.string.account_registration_recovered)
+    PersonalAccountMessage.ACCOUNT_CONFLICT -> stringResource(Res.string.account_conflict)
+    PersonalAccountMessage.RESET_SENT -> stringResource(Res.string.account_reset_sent)
+    PersonalAccountMessage.VERIFICATION_SENT -> stringResource(Res.string.account_verify_sent)
+    PersonalAccountMessage.NOT_VERIFIED -> stringResource(Res.string.account_not_verified)
+    PersonalAccountMessage.ACCOUNT_EXISTS -> stringResource(Res.string.account_exists)
+    PersonalAccountMessage.CREDENTIAL_IN_USE -> stringResource(Res.string.account_credential_in_use)
+    PersonalAccountMessage.LINKED -> stringResource(Res.string.account_linked)
+}
+
+@Composable
+private fun ProviderLogoButton(
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    logo: @Composable () -> Unit,
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = appDesignStyle().surfaceColor),
+        modifier = modifier.height(56.dp).semantics { this.contentDescription = contentDescription },
+    ) {
+        logo()
     }
 }
 

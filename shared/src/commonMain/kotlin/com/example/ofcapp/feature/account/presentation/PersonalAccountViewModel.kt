@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.feature.account.domain.AccountCollisionException
 import com.example.ofcapp.feature.account.domain.CredentialInUseException
+import com.example.ofcapp.feature.account.domain.PasswordPolicy
 import com.example.ofcapp.feature.account.domain.PersonalAccount
 import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
 import com.example.ofcapp.feature.account.domain.ProviderCredential
 import com.example.ofcapp.feature.account.domain.ProviderFlowCancelledException
 import com.example.ofcapp.feature.account.domain.ProviderResult
 import com.example.ofcapp.feature.account.domain.SignInProvider
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,6 +37,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
     private var linkAccount: PersonalAccount? = null
     private var registrationRecoveryEmail: String? = null
     private var displayedAccountId: String? = null
+    private var silentCheck: Job? = null
 
     init {
         restoreAccount()
@@ -191,6 +194,10 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             showMessage(PersonalAccountMessage.MISSING_PASSWORD, isError = true)
             return
         }
+        if (current.mode == PersonalAccountMode.REGISTER && current.password.length < PasswordPolicy.MIN_LENGTH) {
+            showMessage(PersonalAccountMessage.PASSWORD_TOO_SHORT, isError = true)
+            return
+        }
         mutableState.update { it.copy(isBusy = true, message = null, password = "") }
         viewModelScope.launch {
             when (current.mode) {
@@ -294,6 +301,25 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                 },
                 onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
             )
+        }
+    }
+
+    /**
+     * Background check while the verification screen is visible. Stays silent: no spinner, no messages;
+     * it only moves on once the displayed account is verified. The button keeps the explicit check with feedback.
+     */
+    fun checkVerificationSilently() {
+        if (state.value.mode != PersonalAccountMode.VERIFY_EMAIL || state.value.isBusy || silentCheck?.isActive == true) return
+        silentCheck = viewModelScope.launch {
+            val account = repository.currentAccount(refresh = true).getOrNull() ?: return@launch
+            val current = state.value
+            if (account.isEmailVerified &&
+                account.id == displayedAccountId &&
+                current.mode == PersonalAccountMode.VERIFY_EMAIL &&
+                !current.isBusy
+            ) {
+                showAccount(account)
+            }
         }
     }
 

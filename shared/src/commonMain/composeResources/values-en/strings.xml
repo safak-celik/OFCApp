@@ -17,7 +17,9 @@
     <string name="account_register">Create account</string>
     <string name="account_use_existing">Already have an account? Sign in</string>
     <string name="account_forgot_password">Forgot password?</string>
-    <string name="account_or">Or continue with</string>
+    <string name="account_or_email">or with email</string>
+    <string name="account_password_hint">At least %1$d characters</string>
+    <string name="account_error_password_short">The password must have at least %1$d characters.</string>
     <string name="account_google">Continue with Google</string>
     <string name="account_apple">Continue with Apple</string>
     <string name="account_signed_in_title">Signed in</string>
@@ -660,6 +662,8 @@
     <string name="team_details_error_last_host">You are the last host. Appoint another host first or delete the team.</string>
     <string name="team_details_error_confirmation">The entered name does not match the team.</string>
     <string name="settings_switch_team">Switch team</string>
+    <string name="team_switch_manage">Manage teams</string>
+    <string name="team_switch_error">Teams could not be loaded or switched.</string>
     <string name="welcome_account">Sign in or register</string>
     <string name="welcome_demo">View demo</string>
     <string name="login_welcome_description">Great to have you here! Sign in with your personal account, register your team or join with an invitation code from your host.</string>

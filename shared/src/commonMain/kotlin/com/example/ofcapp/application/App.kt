@@ -51,6 +51,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.example.ofcapp.analytics.AnalyticsInvitation
 import com.example.ofcapp.analytics.AnalyticsManager
 import com.example.ofcapp.analytics.AnalyticsSource
@@ -490,6 +493,13 @@ private fun AuthEntryScaffold(
             AuthEntryScreen.REDEEM_INVITATION -> stringResource(Res.string.team_redeem_title)
             AuthEntryScreen.ACCOUNT_DELETION -> stringResource(Res.string.account_delete_title)
         }
+
+    // System back (Android gesture/button) takes the same step back as the arrow in the top bar.
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = currentScreen != AuthEntryScreen.WELCOME,
+        onBackCompleted = onBackToWelcome,
+    )
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,

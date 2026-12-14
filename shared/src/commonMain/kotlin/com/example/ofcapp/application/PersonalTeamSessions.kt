@@ -3,7 +3,9 @@ package com.example.ofcapp.application
 import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PersonalTeamExit
+import com.example.ofcapp.auth.PersonalTeamSwitcher
 import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.auth.TeamChoice
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase
@@ -23,7 +25,8 @@ class PersonalTeamSessions(
     private val activeTeam: ActiveTeamRepository,
     private val memberships: TeamMembershipRepository,
     private val loadDynamicClubConfig: LoadDynamicClubConfigUseCase,
-) : PersonalTeamExit {
+) : PersonalTeamExit,
+    PersonalTeamSwitcher {
     suspend fun activate(team: TeamMembershipSummary): Result<LoginSession> = try {
         val squad = memberships.loadSquad(team.teamId).getOrThrow()
         // Remote Config "blocked_clubs_json" lists EA club keys ("ea_<platform>_<id>"); it applies to their teams.
@@ -47,6 +50,17 @@ class PersonalTeamSessions(
         throw error
     } catch (error: Exception) {
         Result.failure(error)
+    }
+
+    override suspend fun teams(): Result<List<TeamChoice>> = memberships.myTeams().map { teams ->
+        val activeId = activeTeam.activeTeam.value?.teamId
+        teams.map { TeamChoice(teamId = it.teamId, displayName = it.displayName, isActive = it.teamId == activeId) }
+    }
+
+    // select() re-reads the membership first, so a failed switch keeps the current team open.
+    override suspend fun switchTo(teamId: String): Result<Unit> = activeTeam.select(teamId).map {
+        LoginSessionStore.clear()
+        ActiveClub.resetToDefault()
     }
 
     override suspend fun exit() {

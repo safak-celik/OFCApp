@@ -17,7 +17,9 @@
     <string name="account_register">Konto erstellen</string>
     <string name="account_use_existing">Bereits ein Konto? Anmelden</string>
     <string name="account_forgot_password">Passwort vergessen?</string>
-    <string name="account_or">Oder fortfahren mit</string>
+    <string name="account_or_email">oder mit E-Mail</string>
+    <string name="account_password_hint">Mindestens %1$d Zeichen</string>
+    <string name="account_error_password_short">Das Passwort muss mindestens %1$d Zeichen haben.</string>
     <string name="account_google">Mit Google fortfahren</string>
     <string name="account_apple">Mit Apple fortfahren</string>
     <string name="account_signed_in_title">Angemeldet</string>
@@ -673,6 +675,8 @@
     <string name="team_details_error_last_host">Du bist der letzte Host. Ernenne zuerst einen weiteren Host oder lösche die Mannschaft.</string>
     <string name="team_details_error_confirmation">Der eingegebene Name stimmt nicht mit der Mannschaft überein.</string>
     <string name="settings_switch_team">Mannschaft wechseln</string>
+    <string name="team_switch_manage">Mannschaften verwalten</string>
+    <string name="team_switch_error">Mannschaften konnten nicht geladen oder gewechselt werden.</string>
     <string name="welcome_account">Anmelden oder registrieren</string>
     <string name="welcome_demo">Demo ansehen</string>
     <string name="team_hub_blocked">Diese Mannschaft ist aktuell gesperrt.</string>

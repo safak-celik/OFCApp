@@ -17,7 +17,9 @@
     <string name="account_register">Hesap oluştur</string>
     <string name="account_use_existing">Zaten hesabın var mı? Giriş yap</string>
     <string name="account_forgot_password">Şifreni mi unuttun?</string>
-    <string name="account_or">Veya şununla devam et</string>
+    <string name="account_or_email">veya e-posta ile</string>
+    <string name="account_password_hint">En az %1$d karakter</string>
+    <string name="account_error_password_short">Şifre en az %1$d karakterden oluşmalı.</string>
     <string name="account_google">Google ile devam et</string>
     <string name="account_apple">Apple ile devam et</string>
     <string name="account_signed_in_title">Giriş yapıldı</string>
@@ -625,6 +627,8 @@
     <string name="team_details_error_last_host">Son yönetici sensin. Önce başka bir yönetici ata veya takımı sil.</string>
     <string name="team_details_error_confirmation">Girilen ad takımla eşleşmiyor.</string>
     <string name="settings_switch_team">Takım değiştir</string>
+    <string name="team_switch_manage">Takımları yönet</string>
+    <string name="team_switch_error">Takımlar yüklenemedi veya değiştirilemedi.</string>
     <string name="welcome_account">Giriş yap veya kaydol</string>
     <string name="welcome_demo">Demoyu görüntüle</string>
     <string name="login_welcome_description">Burada olmana sevindik! Kişisel hesabınla giriş yap, takımını kaydet veya yöneticinden aldığın davet koduyla katıl.</string>
