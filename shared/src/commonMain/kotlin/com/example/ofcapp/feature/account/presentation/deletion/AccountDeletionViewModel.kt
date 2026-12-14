@@ -1,6 +1,11 @@
 package com.example.ofcapp.feature.account.presentation.deletion
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsAuthMethod
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsParamKey
+import com.example.ofcapp.analytics.AuthAnalyticsEvent
+import com.example.ofcapp.analytics.trackAuthFlow
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.account.domain.AccountDeletionRepository
 import com.example.ofcapp.feature.account.domain.AppleTokenRevoker
@@ -12,6 +17,7 @@ import com.example.ofcapp.feature.account.domain.SignInProvider
 import com.example.ofcapp.feature.account.domain.SoleHostTeamsChangedException
 import com.example.ofcapp.feature.account.domain.WrongPasswordException
 import com.example.ofcapp.feature.account.presentation.ProviderRequest
+import com.example.ofcapp.feature.account.presentation.analyticsMethod
 import kotlinx.coroutines.launch
 
 /**
@@ -23,6 +29,9 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
     private var nextRequestId = 0L
     private var pendingRequestId: Long? = null
     private var appleTokenRevoker: AppleTokenRevoker? = null
+
+    // Method of the current re-authentication, for the result events.
+    private var reauthMethod: AnalyticsAuthMethod? = null
 
     init {
         load()
@@ -43,13 +52,20 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
     }
 
     private fun continueToReauthentication() {
-        if (state.isBusy || state.preview == null) return
+        val preview = state.preview
+        if (state.isBusy || preview == null) return
+        // Only the number of teams deleted with the account, never their names.
+        AnalyticsManager.logEvent(
+            AuthAnalyticsEvent.ACCOUNT_DELETION_CONFIRMED,
+            mapOf(AnalyticsParamKey.COUNT to preview.soleHostTeams.size.coerceIn(0, 100)),
+        )
         updateState { copy(step = AccountDeletionStep.REAUTHENTICATE, message = null) }
     }
 
     private fun deleteWithPassword() {
         val password = state.password
         if (state.isBusy || password.isEmpty()) return
+        reauthMethod = AnalyticsAuthMethod.PASSWORD
         updateState { copy(isBusy = true, message = null, password = "") }
         viewModelScope.launch {
             repository.reauthenticateWithPassword(password).fold(
@@ -63,6 +79,7 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
         if (state.isBusy) return
         val requestId = ++nextRequestId
         pendingRequestId = requestId
+        reauthMethod = provider.analyticsMethod
         updateState { copy(isBusy = true, message = null, providerRequest = ProviderRequest(requestId, provider)) }
     }
 
@@ -113,6 +130,7 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
         val teamIds = state.preview?.soleHostTeams.orEmpty().map { it.teamId }
         repository.deleteAccount(teamIds).fold(
             onSuccess = {
+                trackAuthFlow(AuthAnalyticsEvent.ACCOUNT_DELETED, method = reauthMethod)
                 updateState { copy(step = AccountDeletionStep.DONE, isBusy = false, isDeleted = true) }
             },
             onFailure = { fail(it) },
@@ -125,6 +143,7 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
             return
         }
         if (error is SoleHostTeamsChangedException) {
+            trackAuthFlow(AuthAnalyticsEvent.ACCOUNT_DELETION_FAILED, method = reauthMethod, reason = AccountDeletionMessage.TEAMS_CHANGED)
             // Another team lost its other hosts in the meantime: show the review again.
             updateState {
                 copy(step = AccountDeletionStep.REVIEW, confirmText = "", message = AccountDeletionMessage.TEAMS_CHANGED)
@@ -132,15 +151,12 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
             load()
             return
         }
-        updateState {
-            copy(
-                isBusy = false,
-                message = when (error) {
-                    is WrongPasswordException -> AccountDeletionMessage.WRONG_PASSWORD
-                    is RecentSignInRequiredException -> AccountDeletionMessage.SIGN_IN_AGAIN
-                    else -> AccountDeletionMessage.ERROR
-                },
-            )
+        val message = when (error) {
+            is WrongPasswordException -> AccountDeletionMessage.WRONG_PASSWORD
+            is RecentSignInRequiredException -> AccountDeletionMessage.SIGN_IN_AGAIN
+            else -> AccountDeletionMessage.ERROR
         }
+        trackAuthFlow(AuthAnalyticsEvent.ACCOUNT_DELETION_FAILED, method = reauthMethod, reason = message)
+        updateState { copy(isBusy = false, message = message) }
     }
 }

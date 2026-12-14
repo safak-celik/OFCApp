@@ -19,6 +19,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -46,6 +48,7 @@ internal fun RedeemInvitationRoot(
     onAccountRequired: (String) -> Unit,
     onFinished: () -> Unit,
 ) {
+    TrackScreenView(AnalyticsScreen.REDEEM_INVITATION)
     val state = viewModel.state
     val currentOnAccountRequired by rememberUpdatedState(onAccountRequired)
     LaunchedEffect(state.accountRequiredCode) {

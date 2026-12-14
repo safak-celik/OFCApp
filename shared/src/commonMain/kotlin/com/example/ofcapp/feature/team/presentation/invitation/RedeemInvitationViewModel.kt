@@ -1,6 +1,9 @@
 package com.example.ofcapp.feature.team.presentation.invitation
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.TeamAnalyticsEvent
+import com.example.ofcapp.analytics.trackAuthFlow
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.team.domain.invitation.InvitationCode
 import com.example.ofcapp.feature.team.domain.invitation.TeamInvitationException
@@ -31,24 +34,33 @@ internal class RedeemInvitationViewModel(private val repository: TeamInvitationR
     private fun submit() {
         val current = state
         if (current.isBusy || current.joinedTeam != null) return
+        AnalyticsManager.logEvent(TeamAnalyticsEvent.INVITATION_REDEEM_CLICKED)
         val code = InvitationCode.normalize(current.code)
         if (code == null) {
+            trackAuthFlow(TeamAnalyticsEvent.INVITATION_REDEEM_FAILED, reason = RedeemMessage.INVALID_FORMAT)
             updateState { copy(message = RedeemMessage.INVALID_FORMAT) }
             return
         }
         updateState { copy(isBusy = true, message = null) }
         viewModelScope.launch {
             if (!accountCheck.hasVerifiedAccount()) {
+                AnalyticsManager.logEvent(TeamAnalyticsEvent.INVITATION_ACCOUNT_REQUIRED)
                 updateState { copy(isBusy = false, accountRequiredCode = code) }
                 return@launch
             }
             repository.redeem(code).fold(
-                onSuccess = { team -> updateState { copy(isBusy = false, joinedTeam = team) } },
+                onSuccess = { team ->
+                    AnalyticsManager.logEvent(TeamAnalyticsEvent.INVITATION_REDEEMED)
+                    updateState { copy(isBusy = false, joinedTeam = team) }
+                },
                 onFailure = { error ->
                     if (error is TeamInvitationException.AccountNotVerified) {
+                        AnalyticsManager.logEvent(TeamAnalyticsEvent.INVITATION_ACCOUNT_REQUIRED)
                         updateState { copy(isBusy = false, accountRequiredCode = code) }
                     } else {
-                        updateState { copy(isBusy = false, message = error.toRedeemMessage()) }
+                        val message = error.toRedeemMessage()
+                        trackAuthFlow(TeamAnalyticsEvent.INVITATION_REDEEM_FAILED, reason = message)
+                        updateState { copy(isBusy = false, message = message) }
                     }
                 },
             )

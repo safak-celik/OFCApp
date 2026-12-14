@@ -1,6 +1,10 @@
 package com.example.ofcapp.feature.team.presentation.registration
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AuthAnalyticsEvent
+import com.example.ofcapp.analytics.TeamAnalyticsEvent
+import com.example.ofcapp.analytics.trackAuthFlow
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.team.domain.registration.EaClub
 import com.example.ofcapp.feature.team.domain.registration.EaClubDirectory
@@ -96,6 +100,7 @@ internal class TeamRegistrationViewModel(private val directory: EaClubDirectory,
     }
 
     private fun selectClub(club: EaClub) {
+        AnalyticsManager.logEvent(TeamAnalyticsEvent.REGISTRATION_CLUB_SELECTED)
         searchJob?.cancel()
         playersJob?.cancel()
         updateState {
@@ -131,15 +136,21 @@ internal class TeamRegistrationViewModel(private val directory: EaClubDirectory,
         val current = state
         val club = current.selectedClub ?: return
         if (current.step != TeamRegistrationStep.CONFIRM || current.playerName.isBlank()) return
+        AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUBMIT_CLICKED)
         updateState { copy(isBusy = true, message = null) }
         viewModelScope.launch {
             repository.register(club, current.playerName).fold(
                 onSuccess = { team ->
+                    AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUCCEEDED)
                     updateState {
                         copy(step = TeamRegistrationStep.DONE, registeredTeam = team, isBusy = false)
                     }
                 },
-                onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage()) } },
+                onFailure = { error ->
+                    val message = error.toMessage()
+                    trackAuthFlow(AuthAnalyticsEvent.REGISTER_FAILED, reason = message)
+                    updateState { copy(isBusy = false, message = message) }
+                },
             )
         }
     }
@@ -155,7 +166,10 @@ internal class TeamRegistrationViewModel(private val directory: EaClubDirectory,
         updateState { copy(isBusy = true, message = null) }
         viewModelScope.launch {
             repository.reportDispute(club, message).fold(
-                onSuccess = { updateState { copy(step = TeamRegistrationStep.DISPUTE_SENT, isBusy = false) } },
+                onSuccess = {
+                    AnalyticsManager.logEvent(TeamAnalyticsEvent.DISPUTE_SENT)
+                    updateState { copy(step = TeamRegistrationStep.DISPUTE_SENT, isBusy = false) }
+                },
                 onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage()) } },
             )
         }

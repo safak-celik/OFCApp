@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -71,6 +73,7 @@ internal fun TeamInvitationsRoot(
     teamId: String,
     teamName: String,
 ) {
+    TrackScreenView(AnalyticsScreen.TEAM_INVITATIONS)
     LaunchedEffect(viewModel, teamId) { viewModel.onEvent(TeamInvitationsEvent.Load(teamId, teamName)) }
     TeamInvitationsScreen(state = viewModel.state, teamName = teamName, onEvent = viewModel::onEvent)
 }

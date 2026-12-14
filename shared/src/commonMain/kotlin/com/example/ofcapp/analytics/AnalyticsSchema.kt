@@ -9,7 +9,6 @@ enum class AnalyticsScreen(val value: String) {
     POTD_VOTE("potd_vote_screen"),
     POLL_WAITING("poll_waiting_screen"),
     WHATS_NEW("whats_new_screen"),
-    LOGIN("login_screen"),
     HOME("home_screen"),
     POLL("poll_screen"),
     SURVEY("survey_screen"),
@@ -17,11 +16,22 @@ enum class AnalyticsScreen(val value: String) {
     CLUB_STATS("club_stats_screen"),
     SEARCH_TEAM("search_team_screen"),
     FEEDBACK("feedback_screen"),
-    HOST_PASSWORD_OVERVIEW("host_password_overview_screen"),
     PLAYER_RATINGS_DETAIL("player_ratings_detail_screen"),
     POTD("potd_screen"),
     SETTINGS("settings_screen"),
     TEAM_CALENDAR("team_calendar_screen"),
+    ACCOUNT_SIGN_IN("account_sign_in_screen"),
+    ACCOUNT_REGISTER("account_register_screen"),
+    ACCOUNT_RESET_PASSWORD("account_reset_password_screen"),
+    ACCOUNT_VERIFY_EMAIL("account_verify_email_screen"),
+    ACCOUNT_CORRECT_EMAIL("account_correct_email_screen"),
+    ACCOUNT_LINK_PROVIDER("account_link_provider_screen"),
+    ACCOUNT("account_screen"),
+    ACCOUNT_DELETION("account_deletion_screen"),
+    TEAM_HUB("team_hub_screen"),
+    TEAM_DETAILS("team_details_screen"),
+    TEAM_INVITATIONS("team_invitations_screen"),
+    REDEEM_INVITATION("redeem_invitation_screen"),
 }
 
 sealed interface AnalyticsEventName {
@@ -30,17 +40,48 @@ sealed interface AnalyticsEventName {
 
 enum class AuthAnalyticsEvent(override val value: String) : AnalyticsEventName {
     REGISTER_TEAM_CLICKED("auth_register_team_clicked"),
-    EXISTING_TEAM_CLICKED("auth_existing_team_clicked"),
     REGISTER_SUBMIT_CLICKED("auth_register_submit_clicked"),
     REGISTER_SUCCEEDED("auth_register_succeeded"),
     REGISTER_FAILED("auth_register_failed"),
-    SUPPORT_MAIL_CLICKED("auth_support_mail_clicked"),
     LOGIN_SUBMIT_CLICKED("auth_login_submit_clicked"),
     LOGIN_SUCCEEDED("auth_login_succeeded"),
     LOGIN_FAILED("auth_login_failed"),
     ACCOUNT_CLICKED("auth_account_clicked"),
     INVITATION_CLICKED("auth_invitation_clicked"),
     DEMO_CLICKED("auth_demo_clicked"),
+    ACCOUNT_REGISTER_CLICKED("auth_account_register_clicked"),
+    ACCOUNT_REGISTER_SUCCEEDED("auth_account_register_succeeded"),
+    ACCOUNT_REGISTER_FAILED("auth_account_register_failed"),
+    PASSWORD_RESET_REQUESTED("auth_password_reset_requested"),
+    VERIFICATION_RESENT("auth_verification_resent"),
+    EMAIL_VERIFIED("auth_email_verified"),
+    EMAIL_CORRECTION_STARTED("auth_email_correction_started"),
+    EMAIL_CORRECTION_COMPLETED("auth_email_correction_completed"),
+    PROVIDER_LINKED("auth_provider_linked"),
+    PROVIDER_LINK_FAILED("auth_provider_link_failed"),
+    PROVIDER_LINK_SKIPPED("auth_provider_link_skipped"),
+    SIGNED_OUT("auth_signed_out"),
+    ACCOUNT_DELETION_CONFIRMED("auth_account_deletion_confirmed"),
+    ACCOUNT_DELETED("auth_account_deleted"),
+    ACCOUNT_DELETION_FAILED("auth_account_deletion_failed"),
+}
+
+/** Personal teams: registration extras, overview, management and invitations. */
+enum class TeamAnalyticsEvent(override val value: String) : AnalyticsEventName {
+    REGISTRATION_CLUB_SELECTED("team_registration_club_selected"),
+    DISPUTE_SENT("team_dispute_sent"),
+    TEAM_SELECTED("team_selected"),
+    MEMBER_ROLE_CHANGED("team_member_role_changed"),
+    MEMBER_REMOVED("team_member_removed"),
+    TEAM_LEFT("team_left"),
+    TEAM_DELETED("team_deleted"),
+    INVITATION_CREATED("team_invitation_created"),
+    INVITATION_REVOKED("team_invitation_revoked"),
+    EA_PLAYERS_IMPORTED("team_ea_players_imported"),
+    INVITATION_REDEEM_CLICKED("team_invitation_redeem_clicked"),
+    INVITATION_REDEEMED("team_invitation_redeemed"),
+    INVITATION_REDEEM_FAILED("team_invitation_redeem_failed"),
+    INVITATION_ACCOUNT_REQUIRED("team_invitation_account_required"),
 }
 
 enum class PollAnalyticsEvent(override val value: String) : AnalyticsEventName {
@@ -65,7 +106,6 @@ enum class SettingsAnalyticsEvent(override val value: String) : AnalyticsEventNa
     ANALYTICS_CONSENT_UPDATED("settings_analytics_consent_updated"),
     THEME_MODE_CHANGED("settings_theme_mode_changed"),
     THEME_COLOR_MODE_CHANGED("settings_theme_color_mode_changed"),
-    HOST_PASSWORD_OVERVIEW_OPENED("settings_host_password_overview_opened"),
     FEEDBACK_OPENED("settings_feedback_opened"),
     LOGOUT_CLICKED("settings_logout_clicked"),
 }
@@ -122,6 +162,14 @@ enum class AnalyticsSource(val value: String) {
     HISTORY("history"),
     OWN_CLUB("own_club"),
     CLUB_DETAILS("club_details"),
+    TEAM_HUB("team_hub"),
+}
+
+/** How the user signed in, registered or confirmed an account action. */
+enum class AnalyticsAuthMethod(val value: String) {
+    PASSWORD("password"),
+    GOOGLE("google"),
+    APPLE("apple"),
 }
 
 enum class AnalyticsInvitation(val value: String) {
@@ -147,6 +195,8 @@ object AnalyticsParamKey {
     const val THEME_COLOR_MODE = "theme_color_mode"
     const val DIRECTION = "direction"
     const val REACTION = "reaction"
+    const val METHOD = "method"
+    const val REASON = "reason"
 }
 
 object AnalyticsParamValue {
@@ -156,4 +206,6 @@ object AnalyticsParamValue {
     const val NEXT = "next"
     const val LIKE = "like"
     const val DISLIKE = "dislike"
+    const val NEW_PLAYER = "new_player"
+    const val EXISTING_PLAYER = "existing_player"
 }

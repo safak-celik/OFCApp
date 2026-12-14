@@ -59,6 +59,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -146,6 +148,7 @@ internal fun PersonalAccountRoot(
     onDeleteAccount: (() -> Unit)? = null,
 ) {
     val state = viewModel.state
+    state.mode.analyticsScreen?.let { TrackScreenView(it) }
     LaunchedEffect(viewModel, preferredMode) { viewModel.onEvent(PersonalAccountEvent.PreferMode(preferredMode)) }
     val scope = rememberCoroutineScope()
     val currentOnAccountVerified by rememberUpdatedState(onAccountVerified)
@@ -201,6 +204,19 @@ internal fun PersonalAccountRoot(
 }
 
 private const val VERIFICATION_POLL_INTERVAL_MS = 5_000L
+
+/** Each mode is its own step for the user, so it is tracked as its own screen; restoring is not a screen. */
+private val PersonalAccountMode.analyticsScreen: AnalyticsScreen?
+    get() = when (this) {
+        PersonalAccountMode.RESTORE -> null
+        PersonalAccountMode.SIGN_IN -> AnalyticsScreen.ACCOUNT_SIGN_IN
+        PersonalAccountMode.REGISTER -> AnalyticsScreen.ACCOUNT_REGISTER
+        PersonalAccountMode.RESET_PASSWORD -> AnalyticsScreen.ACCOUNT_RESET_PASSWORD
+        PersonalAccountMode.VERIFY_EMAIL -> AnalyticsScreen.ACCOUNT_VERIFY_EMAIL
+        PersonalAccountMode.CORRECT_EMAIL -> AnalyticsScreen.ACCOUNT_CORRECT_EMAIL
+        PersonalAccountMode.SIGNED_IN -> AnalyticsScreen.ACCOUNT
+        PersonalAccountMode.CONFIRM_LINK -> AnalyticsScreen.ACCOUNT_LINK_PROVIDER
+    }
 
 @Composable
 internal fun PersonalAccountScreen(

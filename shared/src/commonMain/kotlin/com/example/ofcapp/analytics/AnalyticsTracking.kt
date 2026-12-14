@@ -73,3 +73,24 @@ internal fun trackMatchNotificationsToggled(enabled: Boolean) {
         mapOf(AnalyticsParamKey.ENABLED to enabled),
     )
 }
+
+/**
+ * Account and team flow events with bounded metadata only: the sign-in method and a reason derived from
+ * the screen's message enum (e.g. `invalid_credentials`, `network`). Never emails, names or codes.
+ */
+internal fun trackAuthFlow(
+    event: AnalyticsEventName,
+    method: AnalyticsAuthMethod? = null,
+    reason: Enum<*>? = null,
+) {
+    val params = buildMap<String, Any> {
+        if (method != null) put(AnalyticsParamKey.METHOD, method.value)
+        if (reason != null) put(AnalyticsParamKey.REASON, reason.name.lowercase())
+    }
+    AnalyticsManager.logEvent(event, params.ifEmpty { null })
+}
+
+/** A team was opened from the team overview or switched to via the top bar. */
+internal fun trackTeamSelected(source: AnalyticsSource) {
+    AnalyticsManager.logEvent(TeamAnalyticsEvent.TEAM_SELECTED, mapOf(AnalyticsParamKey.SOURCE to source.value))
+}

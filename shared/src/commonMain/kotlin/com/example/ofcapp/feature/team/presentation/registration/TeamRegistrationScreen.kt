@@ -35,6 +35,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.appDesignStyle
@@ -87,6 +89,7 @@ internal fun TeamRegistrationRoot(
     onFinished: () -> Unit,
     onExit: () -> Unit,
 ) {
+    TrackScreenView(AnalyticsScreen.REGISTER_TEAM)
     val state = viewModel.state
     val currentOnExit by rememberUpdatedState(onExit)
     LaunchedEffect(state.isExitRequested) {

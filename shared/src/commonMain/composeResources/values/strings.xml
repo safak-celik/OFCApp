@@ -419,12 +419,10 @@
     <string name="player_ratings_invalid_info_message">Ausgegraute Bewertungswerte werden nicht in die Durchschnittswertung einbezogen.</string>
 
     <!-- Login / Host Security -->
-    <string name="login_host_password_overview">Passwort-Übersicht anzeigen</string>
     <string name="login_host_password_gate_title">Passwort-Übersicht</string>
     <string name="host_password_player_count">%1$d Spieler</string>
     <string name="host_password_copy_copied">Kopiert</string>
     <string name="host_password_copy_action">Passwort kopieren</string>
-    <string name="host_password_overview_hint">Hier kannst du als Host die Passwörter deiner Teammitglieder kopieren und an sie verschicken.</string>
 
     <!-- Settings -->
     <string name="settings_title">Einstellungen</string>
@@ -467,7 +465,6 @@
     <string name="settings_theme_color_mode_cyber_description">Leuchtend, kontrastreich und futuristisch.</string>
     <string name="settings_theme_color_mode_stealth_description">Dunkel, reduziert und besonders dezent.</string>
     <string name="settings_theme_color_mode_crimson_description">Kraftvoll, intensiv und dynamisch.</string>
-    <string name="settings_host_password_overview_description">Als Host kannst du die Passwörter deiner Teamkollegen einsehen.</string>
     <string name="settings_password_search_user">Spieler suchen</string>
     <string name="settings_app_version">App-Version: %1$s</string>
 

@@ -1,6 +1,8 @@
 package com.example.ofcapp.feature.team.presentation.hub
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsSource
+import com.example.ofcapp.analytics.trackTeamSelected
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.team.domain.membership.ActiveTeamRepository
 import com.example.ofcapp.feature.team.domain.membership.TeamMembershipRepository
@@ -31,7 +33,10 @@ internal class TeamHubViewModel(private val memberships: TeamMembershipRepositor
         updateState { copy(isSwitching = true, hasError = false) }
         viewModelScope.launch {
             activeTeam.select(teamId).fold(
-                onSuccess = { team -> updateState { copy(activeTeamId = team.teamId, isSwitching = false) } },
+                onSuccess = { team ->
+                    trackTeamSelected(AnalyticsSource.TEAM_HUB)
+                    updateState { copy(activeTeamId = team.teamId, isSwitching = false) }
+                },
                 onFailure = {
                     updateState { copy(isSwitching = false, hasError = true) }
                     refresh()

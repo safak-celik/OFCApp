@@ -1,6 +1,10 @@
 package com.example.ofcapp.feature.account.presentation
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsAuthMethod
+import com.example.ofcapp.analytics.AnalyticsEventName
+import com.example.ofcapp.analytics.AuthAnalyticsEvent
+import com.example.ofcapp.analytics.trackAuthFlow
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.account.domain.AccountCollisionException
 import com.example.ofcapp.feature.account.domain.AccountDeletionRepository
@@ -28,6 +32,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
     private var nextRequestId = 0L
     private var pendingRequestId: Long? = null
     private var pendingRequestIsLink = false
+    private var pendingRequestProvider: SignInProvider? = null
 
     // Account signed in with its existing method while a provider link waits for explicit confirmation.
     private var linkAccount: PersonalAccount? = null
@@ -100,9 +105,13 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             PersonalAccountEvent.ResendVerification -> sendVerification()
             PersonalAccountEvent.SignOut -> signOut()
             PersonalAccountEvent.ConfirmLink -> state.pendingLink?.let { requestProvider(it, isLink = true) }
-            PersonalAccountEvent.SkipLink -> finishLink(message = null)
+            PersonalAccountEvent.SkipLink -> {
+                trackAuthFlow(AuthAnalyticsEvent.PROVIDER_LINK_SKIPPED, method = state.pendingLink?.analyticsMethod)
+                finishLink(message = null)
+            }
             PersonalAccountEvent.CancelLink -> updateState { copy(pendingLink = null, message = null) }
             PersonalAccountEvent.StartEmailCorrection -> if (state.mode == PersonalAccountMode.VERIFY_EMAIL) {
+                trackAuthFlow(AuthAnalyticsEvent.EMAIL_CORRECTION_STARTED)
                 updateState { copy(mode = PersonalAccountMode.CORRECT_EMAIL, password = "", message = null, isError = false) }
             }
             PersonalAccountEvent.CancelEmailCorrection -> if (state.mode == PersonalAccountMode.CORRECT_EMAIL) {
@@ -128,14 +137,29 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                 if (pendingRequestIsLink) link(result.credential) else signInWithProvider(result.credential)
             }
             ProviderResult.Cancelled -> updateState { copy(isBusy = false) }
-            ProviderResult.Failure -> showMessage(PersonalAccountMessage.ERROR, isError = true)
+            ProviderResult.Failure -> {
+                trackAuthFlow(
+                    if (pendingRequestIsLink) AuthAnalyticsEvent.PROVIDER_LINK_FAILED else AuthAnalyticsEvent.LOGIN_FAILED,
+                    method = pendingRequestProvider?.analyticsMethod,
+                    reason = PersonalAccountMessage.ERROR,
+                )
+                showMessage(PersonalAccountMessage.ERROR, isError = true)
+            }
         }
     }
 
     private suspend fun signInWithProvider(credential: ProviderCredential) {
+        val method = credential.provider.analyticsMethod
         repository.signInWithProvider(credential).fold(
-            onSuccess = { onSignedIn(it) },
+            onSuccess = {
+                trackAuthFlow(AuthAnalyticsEvent.LOGIN_SUCCEEDED, method = method)
+                onSignedIn(it)
+            },
             onFailure = { error ->
+                if (error !is ProviderFlowCancelledException) {
+                    val reason = if (error is AccountCollisionException) PersonalAccountMessage.ACCOUNT_EXISTS else error.toMessage()
+                    trackAuthFlow(AuthAnalyticsEvent.LOGIN_FAILED, method = method, reason = reason)
+                }
                 when (error) {
                     // Never link on a matching email alone: the user first proves the existing account.
                     is AccountCollisionException -> updateState {
@@ -160,12 +184,18 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             showMessage(PersonalAccountMessage.ERROR, isError = true)
             return
         }
+        val method = credential.provider.analyticsMethod
         repository.linkProvider(accountId, credential).fold(
             onSuccess = { account ->
+                trackAuthFlow(AuthAnalyticsEvent.PROVIDER_LINKED, method = method)
                 linkAccount = account
                 finishLink(PersonalAccountMessage.LINKED)
             },
             onFailure = { error ->
+                if (error !is ProviderFlowCancelledException) {
+                    val reason = if (error is CredentialInUseException) PersonalAccountMessage.CREDENTIAL_IN_USE else error.toMessage()
+                    trackAuthFlow(AuthAnalyticsEvent.PROVIDER_LINK_FAILED, method = method, reason = reason)
+                }
                 when (error) {
                     is ProviderFlowCancelledException -> updateState { copy(isBusy = false) }
                     is CredentialInUseException -> finishLink(PersonalAccountMessage.CREDENTIAL_IN_USE)
@@ -221,17 +251,19 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             deleteUnverifiedAccount(current.password)
             return
         }
+        val tracking = current.mode.passwordFlowEvents()
+        tracking?.let { trackAuthFlow(it.clicked, method = AnalyticsAuthMethod.PASSWORD) }
         val email = current.email.trim()
-        if (email.isBlank() || '@' !in email) {
-            showMessage(PersonalAccountMessage.INVALID_EMAIL, isError = true)
-            return
+        val validationError = when {
+            email.isBlank() || '@' !in email -> PersonalAccountMessage.INVALID_EMAIL
+            current.mode != PersonalAccountMode.RESET_PASSWORD && current.password.isEmpty() -> PersonalAccountMessage.MISSING_PASSWORD
+            current.mode == PersonalAccountMode.REGISTER && current.password.length < PasswordPolicy.MIN_LENGTH ->
+                PersonalAccountMessage.PASSWORD_TOO_SHORT
+            else -> null
         }
-        if (current.mode != PersonalAccountMode.RESET_PASSWORD && current.password.isEmpty()) {
-            showMessage(PersonalAccountMessage.MISSING_PASSWORD, isError = true)
-            return
-        }
-        if (current.mode == PersonalAccountMode.REGISTER && current.password.length < PasswordPolicy.MIN_LENGTH) {
-            showMessage(PersonalAccountMessage.PASSWORD_TOO_SHORT, isError = true)
+        if (validationError != null) {
+            tracking?.let { trackAuthFlow(it.failed, method = AnalyticsAuthMethod.PASSWORD, reason = validationError) }
+            showMessage(validationError, isError = true)
             return
         }
         // The password stays in the field until the step succeeded, so a failed attempt can be retried as is.
@@ -239,11 +271,18 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         viewModelScope.launch {
             when (current.mode) {
                 PersonalAccountMode.SIGN_IN -> repository.signIn(email, current.password).fold(
-                    onSuccess = { onSignedIn(it) },
-                    onFailure = { showError(it) },
+                    onSuccess = {
+                        trackAuthFlow(AuthAnalyticsEvent.LOGIN_SUCCEEDED, method = AnalyticsAuthMethod.PASSWORD)
+                        onSignedIn(it)
+                    },
+                    onFailure = {
+                        trackAuthFlow(AuthAnalyticsEvent.LOGIN_FAILED, method = AnalyticsAuthMethod.PASSWORD, reason = it.toMessage())
+                        showError(it)
+                    },
                 )
                 PersonalAccountMode.REGISTER -> repository.register(email, current.password).fold(
                     onSuccess = { account ->
+                        trackAuthFlow(AuthAnalyticsEvent.ACCOUNT_REGISTER_SUCCEEDED, method = AnalyticsAuthMethod.PASSWORD)
                         if (account.isEmailVerified) {
                             showAccount(account)
                         } else {
@@ -256,6 +295,12 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                         }
                     },
                     onFailure = { error ->
+                        val reason = when (error) {
+                            is AccountCollisionException -> PersonalAccountMessage.ACCOUNT_EXISTS
+                            is InvalidEmailException, is WeakPasswordException, is TooManyAttemptsException -> error.toMessage()
+                            else -> PersonalAccountMessage.REGISTRATION_UNKNOWN
+                        }
+                        trackAuthFlow(AuthAnalyticsEvent.ACCOUNT_REGISTER_FAILED, method = AnalyticsAuthMethod.PASSWORD, reason = reason)
                         when (error) {
                             // Keeps the password: most people then sign in with the one they just typed.
                             is AccountCollisionException -> {
@@ -270,7 +315,10 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                     },
                 )
                 PersonalAccountMode.RESET_PASSWORD -> repository.sendPasswordResetEmail(email).fold(
-                    onSuccess = { showMessage(PersonalAccountMessage.RESET_SENT, isError = false) },
+                    onSuccess = {
+                        trackAuthFlow(AuthAnalyticsEvent.PASSWORD_RESET_REQUESTED)
+                        showMessage(PersonalAccountMessage.RESET_SENT, isError = false)
+                    },
                     onFailure = { showError(it) },
                 )
                 PersonalAccountMode.VERIFY_EMAIL,
@@ -364,6 +412,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             )
             result.fold(
                 onSuccess = {
+                    trackAuthFlow(AuthAnalyticsEvent.EMAIL_CORRECTION_COMPLETED)
                     displayedAccountId = null
                     registrationRecoveryEmail = null
                     updateState {
@@ -431,7 +480,10 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         updateState { copy(isBusy = true, message = null) }
         viewModelScope.launch {
             repository.sendVerificationEmail(accountId).fold(
-                onSuccess = { showMessage(PersonalAccountMessage.VERIFICATION_SENT, isError = false) },
+                onSuccess = {
+                    trackAuthFlow(AuthAnalyticsEvent.VERIFICATION_RESENT)
+                    showMessage(PersonalAccountMessage.VERIFICATION_SENT, isError = false)
+                },
                 onFailure = { showError(it) },
             )
         }
@@ -447,6 +499,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         viewModelScope.launch {
             repository.signOut(accountId).fold(
                 onSuccess = {
+                    trackAuthFlow(AuthAnalyticsEvent.SIGNED_OUT)
                     registrationRecoveryEmail = null
                     displayedAccountId = null
                     linkAccount = null
@@ -473,10 +526,13 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         val requestId = ++nextRequestId
         pendingRequestId = requestId
         pendingRequestIsLink = isLink
+        pendingRequestProvider = provider
+        if (!isLink) trackAuthFlow(AuthAnalyticsEvent.LOGIN_SUBMIT_CLICKED, method = provider.analyticsMethod)
         updateState { copy(isBusy = true, password = "", message = null, providerRequest = ProviderRequest(requestId, provider)) }
     }
 
     private fun showAccount(account: PersonalAccount) {
+        if (account.isEmailVerified && state.mode == PersonalAccountMode.VERIFY_EMAIL) trackAuthFlow(AuthAnalyticsEvent.EMAIL_VERIFIED)
         displayedAccountId = account.id
         updateState {
             copy(
@@ -493,16 +549,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
     }
 
     private fun showError(error: Throwable) {
-        val message = when (error) {
-            is InvalidCredentialsException -> PersonalAccountMessage.INVALID_CREDENTIALS
-            is WrongPasswordException -> PersonalAccountMessage.WRONG_PASSWORD
-            is InvalidEmailException -> PersonalAccountMessage.INVALID_EMAIL
-            is WeakPasswordException -> PersonalAccountMessage.WEAK_PASSWORD
-            is TooManyAttemptsException -> PersonalAccountMessage.TOO_MANY_ATTEMPTS
-            is AccountNetworkException -> PersonalAccountMessage.NETWORK
-            else -> PersonalAccountMessage.ERROR
-        }
-        showMessage(message, isError = true)
+        showMessage(error.toMessage(), isError = true)
     }
 
     private fun showMessage(
@@ -512,3 +559,31 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         updateState { copy(isBusy = false, message = message, isError = isError) }
     }
 }
+
+private fun Throwable.toMessage(): PersonalAccountMessage = when (this) {
+    is InvalidCredentialsException -> PersonalAccountMessage.INVALID_CREDENTIALS
+    is WrongPasswordException -> PersonalAccountMessage.WRONG_PASSWORD
+    is InvalidEmailException -> PersonalAccountMessage.INVALID_EMAIL
+    is WeakPasswordException -> PersonalAccountMessage.WEAK_PASSWORD
+    is TooManyAttemptsException -> PersonalAccountMessage.TOO_MANY_ATTEMPTS
+    is AccountNetworkException -> PersonalAccountMessage.NETWORK
+    else -> PersonalAccountMessage.ERROR
+}
+
+private class PasswordFlowEvents(val clicked: AnalyticsEventName, val failed: AnalyticsEventName)
+
+/** Click/failure events of the email/password forms; the password reset only tracks its success. */
+private fun PersonalAccountMode.passwordFlowEvents(): PasswordFlowEvents? = when (this) {
+    PersonalAccountMode.SIGN_IN -> PasswordFlowEvents(AuthAnalyticsEvent.LOGIN_SUBMIT_CLICKED, AuthAnalyticsEvent.LOGIN_FAILED)
+    PersonalAccountMode.REGISTER -> PasswordFlowEvents(
+        AuthAnalyticsEvent.ACCOUNT_REGISTER_CLICKED,
+        AuthAnalyticsEvent.ACCOUNT_REGISTER_FAILED,
+    )
+    else -> null
+}
+
+internal val SignInProvider.analyticsMethod: AnalyticsAuthMethod
+    get() = when (this) {
+        SignInProvider.GOOGLE -> AnalyticsAuthMethod.GOOGLE
+        SignInProvider.APPLE -> AnalyticsAuthMethod.APPLE
+    }

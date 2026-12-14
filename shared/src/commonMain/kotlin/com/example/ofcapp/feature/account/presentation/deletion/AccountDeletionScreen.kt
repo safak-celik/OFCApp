@@ -30,6 +30,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.appDesignStyle
@@ -68,6 +70,7 @@ internal fun AccountDeletionRoot(
     providers: ProviderSignInLaunchers,
     onDeleted: () -> Unit,
 ) {
+    TrackScreenView(AnalyticsScreen.ACCOUNT_DELETION)
     val state = viewModel.state
     val scope = rememberCoroutineScope()
     val currentOnDeleted by rememberUpdatedState(onDeleted)

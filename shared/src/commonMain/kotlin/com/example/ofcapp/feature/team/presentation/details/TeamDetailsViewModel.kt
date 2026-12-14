@@ -1,6 +1,10 @@
 package com.example.ofcapp.feature.team.presentation.details
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsParamKey
+import com.example.ofcapp.analytics.AnalyticsParamValue
+import com.example.ofcapp.analytics.TeamAnalyticsEvent
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.team.domain.management.TeamManagementException
 import com.example.ofcapp.feature.team.domain.management.TeamManagementRepository
@@ -34,17 +38,23 @@ internal class TeamDetailsViewModel(private val repository: TeamManagementReposi
         if (state.isBusy) return
         when (event) {
             is TeamDetailsEvent.Load, TeamDetailsEvent.ConsumeTeamClosed -> Unit
-            is TeamDetailsEvent.Promote -> perform { repository.setRole(state.teamId, event.member.accountId, TeamRole.HOST) }
-            is TeamDetailsEvent.Demote -> perform { repository.setRole(state.teamId, event.member.accountId, TeamRole.MEMBER) }
+            is TeamDetailsEvent.Promote -> perform(TeamAnalyticsEvent.MEMBER_ROLE_CHANGED, roleParams(AnalyticsParamValue.HOST)) {
+                repository.setRole(state.teamId, event.member.accountId, TeamRole.HOST)
+            }
+            is TeamDetailsEvent.Demote -> perform(TeamAnalyticsEvent.MEMBER_ROLE_CHANGED, roleParams(AnalyticsParamValue.PLAYER)) {
+                repository.setRole(state.teamId, event.member.accountId, TeamRole.MEMBER)
+            }
             is TeamDetailsEvent.RequestRemove -> confirm(PendingConfirmation.RemoveMember(event.member))
             TeamDetailsEvent.RequestLeave -> confirm(PendingConfirmation.Leave)
             TeamDetailsEvent.RequestDelete -> confirm(PendingConfirmation.DeleteTeam)
             is TeamDetailsEvent.DeleteConfirmNameChanged -> updateState { copy(deleteConfirmName = event.value, message = null) }
             TeamDetailsEvent.Cancel -> updateState { copy(pending = null, deleteConfirmName = "") }
             TeamDetailsEvent.Confirm -> when (val pending = state.pending) {
-                is PendingConfirmation.RemoveMember -> perform { repository.removeMember(state.teamId, pending.member.accountId) }
-                PendingConfirmation.Leave -> perform(closesTeam = true) { repository.leave(state.teamId) }
-                PendingConfirmation.DeleteTeam -> perform(closesTeam = true) {
+                is PendingConfirmation.RemoveMember -> perform(TeamAnalyticsEvent.MEMBER_REMOVED) {
+                    repository.removeMember(state.teamId, pending.member.accountId)
+                }
+                PendingConfirmation.Leave -> perform(TeamAnalyticsEvent.TEAM_LEFT, closesTeam = true) { repository.leave(state.teamId) }
+                PendingConfirmation.DeleteTeam -> perform(TeamAnalyticsEvent.TEAM_DELETED, closesTeam = true) {
                     repository.deleteTeam(state.teamId, state.deleteConfirmName)
                 }
                 null -> Unit
@@ -65,7 +75,12 @@ internal class TeamDetailsViewModel(private val repository: TeamManagementReposi
         }
     }
 
+    private fun roleParams(role: String): Map<String, Any> = mapOf(AnalyticsParamKey.ROLE to role)
+
+    /** Runs a management operation; [analyticsEvent] is logged once it succeeded. */
     private fun perform(
+        analyticsEvent: TeamAnalyticsEvent,
+        analyticsParams: Map<String, Any>? = null,
         closesTeam: Boolean = false,
         operation: suspend () -> Result<Unit>,
     ) {
@@ -73,6 +88,7 @@ internal class TeamDetailsViewModel(private val repository: TeamManagementReposi
         viewModelScope.launch {
             operation().fold(
                 onSuccess = {
+                    AnalyticsManager.logEvent(analyticsEvent, analyticsParams)
                     updateState { copy(isBusy = false, pending = null, deleteConfirmName = "") }
                     if (closesTeam) {
                         if (activeTeam.activeTeam.value?.teamId == state.teamId) activeTeam.clear()

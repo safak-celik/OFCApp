@@ -411,12 +411,10 @@
     <string name="player_ratings_invalid_info_message">Gri olan değerlendirme değerleri ortalama hesabına dahil edilmez.</string>
 
     <!-- Login / Host Security -->
-    <string name="login_host_password_overview">Şifre özetini göster</string>
     <string name="login_host_password_gate_title">Şifre özetini</string>
     <string name="host_password_player_count">%1$d oyuncu</string>
     <string name="host_password_copy_copied">Kopyalandı</string>
     <string name="host_password_copy_action">Şifreyi kopyala</string>
-    <string name="host_password_overview_hint">Host olarak burada takım üyelerinin şifrelerini kopyalayıp onlara gönderebilirsin.</string>
 
 
     <!-- Settings -->
@@ -456,7 +454,6 @@
     <string name="settings_theme_color_mode_cyber_description">Parlak, yüksek kontrastlı ve fütüristik.</string>
     <string name="settings_theme_color_mode_stealth_description">Koyu, sade ve özellikle daha gizli bir görünüm.</string>
     <string name="settings_theme_color_mode_crimson_description">Güçlü, yoğun ve dinamik.</string>
-    <string name="settings_host_password_overview_description">Host olarak takım üyelerinin şifrelerini burada görüntüleyebilirsin.</string>
     <string name="settings_password_search_user">Oyuncu ara</string>
     <string name="settings_app_version">Uygulama sürümü: %1$s</string>
 

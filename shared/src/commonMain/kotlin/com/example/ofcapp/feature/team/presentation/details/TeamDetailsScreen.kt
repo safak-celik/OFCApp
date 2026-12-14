@@ -21,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.example.ofcapp.analytics.AnalyticsScreen
+import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -63,6 +65,7 @@ internal fun TeamDetailsRoot(
     onManageInvitations: () -> Unit,
     onTeamClosed: () -> Unit,
 ) {
+    TrackScreenView(AnalyticsScreen.TEAM_DETAILS)
     val state = viewModel.state
     val currentOnTeamClosed by rememberUpdatedState(onTeamClosed)
     LaunchedEffect(viewModel, teamId) { viewModel.onEvent(TeamDetailsEvent.Load(teamId, teamName)) }

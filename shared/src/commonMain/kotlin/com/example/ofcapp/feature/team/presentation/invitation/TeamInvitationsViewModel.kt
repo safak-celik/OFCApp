@@ -1,6 +1,10 @@
 package com.example.ofcapp.feature.team.presentation.invitation
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsParamKey
+import com.example.ofcapp.analytics.AnalyticsParamValue
+import com.example.ofcapp.analytics.TeamAnalyticsEvent
 import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.team.domain.invitation.InvitationTarget
 import com.example.ofcapp.feature.team.domain.invitation.TeamInvitationException
@@ -77,6 +81,10 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
         viewModelScope.launch {
             repository.importPlayers(state.teamId, names).fold(
                 onSuccess = { imported ->
+                    AnalyticsManager.logEvent(
+                        TeamAnalyticsEvent.EA_PLAYERS_IMPORTED,
+                        mapOf(AnalyticsParamKey.COUNT to imported.created.coerceIn(0, 100)),
+                    )
                     updateState { copy(isBusy = false, eaImport = null, importedCount = imported.created) }
                     reload()
                 },
@@ -103,6 +111,8 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
         viewModelScope.launch {
             repository.create(state.teamId, target).fold(
                 onSuccess = { created ->
+                    val kind = if (target is InvitationTarget.NewPlayer) AnalyticsParamValue.NEW_PLAYER else AnalyticsParamValue.EXISTING_PLAYER
+                    AnalyticsManager.logEvent(TeamAnalyticsEvent.INVITATION_CREATED, mapOf(AnalyticsParamKey.KIND to kind))
                     updateState {
                         copy(
                             isBusy = false,
@@ -123,6 +133,7 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
         viewModelScope.launch {
             repository.revoke(state.teamId, invitationId).fold(
                 onSuccess = {
+                    AnalyticsManager.logEvent(TeamAnalyticsEvent.INVITATION_REVOKED)
                     updateState { copy(isBusy = false) }
                     reload()
                 },

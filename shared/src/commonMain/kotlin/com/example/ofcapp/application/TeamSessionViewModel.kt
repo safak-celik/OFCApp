@@ -1,6 +1,8 @@
 package com.example.ofcapp.application
 
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.analytics.AnalyticsSource
+import com.example.ofcapp.analytics.trackTeamSelected
 import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PersonalTeamExit
@@ -58,7 +60,10 @@ class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, priva
         viewModelScope.launch {
             source.switchTo(teamId).fold(
                 // The session closes; the switcher keeps its state until the new team is entered.
-                onSuccess = { updateState { TeamSessionViewState(switcher = switcher) } },
+                onSuccess = {
+                    trackTeamSelected(AnalyticsSource.NAVIGATION)
+                    updateState { TeamSessionViewState(switcher = switcher) }
+                },
                 onFailure = { updateSwitcher { copy(isSwitching = false, hasError = true) } },
             )
         }
