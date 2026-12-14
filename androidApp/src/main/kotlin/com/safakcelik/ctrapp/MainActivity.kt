@@ -24,7 +24,7 @@ import com.example.ofcapp.feature.account.domain.ProviderResult
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
 import com.example.ofcapp.feature.account.domain.SignInProvider
 import com.example.ofcapp.notifications.FavoriteMatchNotificationNavigation
-import com.example.ofcapp.notifications.syncLegacyDeviceTokenToSession
+import com.example.ofcapp.notifications.syncDeviceTokenForCurrentUser
 import com.safakcelik.ctrapp.auth.requestGoogleCredential
 import com.safakcelik.ctrapp.auth.toProviderResult
 import com.safakcelik.ctrapp.notifications.EXTRA_OPEN_AVAILABILITY
@@ -59,11 +59,11 @@ class MainActivity : ComponentActivity() {
         requestNotificationPermissionIfNeeded()
         lifecycleScope.launch {
             try {
-                syncLegacyDeviceTokenToSession()
+                syncDeviceTokenForCurrentUser()
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
-                Log.w("MainActivity", "Failed to synchronize the legacy push token", error)
+                Log.w("MainActivity", "Failed to synchronize the push token", error)
             }
         }
 

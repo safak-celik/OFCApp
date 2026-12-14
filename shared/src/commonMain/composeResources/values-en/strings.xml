@@ -645,4 +645,10 @@
     <string name="team_details_delete_confirm_label">Team name</string>
     <string name="team_details_error_last_host">You are the last host. Appoint another host first or delete the team.</string>
     <string name="team_details_error_confirmation">The entered name does not match the team.</string>
+    <string name="settings_switch_team">Switch team</string>
+    <string name="welcome_account">Sign in or register</string>
+    <string name="welcome_demo">View demo</string>
+    <string name="login_welcome_description">Great to have you here! Sign in with your personal account, register your team or join with an invitation code from your host.</string>
+    <string name="team_hub_blocked">This team is currently blocked.</string>
+    <string name="team_hub_open_failed">The team could not be opened. Please try again.</string>
 </resources>

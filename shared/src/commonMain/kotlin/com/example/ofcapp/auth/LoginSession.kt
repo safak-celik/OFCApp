@@ -4,7 +4,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-data class LoginSession(val playerName: String, val isHost: Boolean, val clubKey: String)
+/**
+ * Active team context. [isPersonal] sessions come from a personal-account membership (team_registry);
+ * the others from the legacy player/PIN login with an anonymous Firebase user.
+ */
+data class LoginSession(val playerName: String, val isHost: Boolean, val clubKey: String, val isPersonal: Boolean = false)
 
 object LoginSessionStore {
     private var sessionState by mutableStateOf<LoginSession?>(null)
@@ -30,6 +34,10 @@ object LoginSessionStore {
 
     val isCurrentUserHost: Boolean
         get() = currentSession?.isHost == true
+
+    /** The active personal-account session, if any. */
+    val personalSession: LoginSession?
+        get() = currentSession?.takeIf { it.isPersonal }
 
     fun clear() {
         currentSession = null

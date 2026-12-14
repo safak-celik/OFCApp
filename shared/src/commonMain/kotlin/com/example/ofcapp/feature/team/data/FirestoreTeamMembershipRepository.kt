@@ -2,6 +2,7 @@ package com.example.ofcapp.feature.team.data
 
 import com.example.ofcapp.feature.team.domain.membership.TeamMembershipRepository
 import com.example.ofcapp.feature.team.domain.membership.TeamMembershipSummary
+import com.example.ofcapp.feature.team.domain.membership.TeamSquad
 import com.example.ofcapp.feature.team.domain.model.TeamRole
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
@@ -24,6 +25,28 @@ class FirestoreTeamMembershipRepository : TeamMembershipRepository {
                     playerName = runCatching { doc.get<String>("playerName") }.getOrNull().orEmpty(),
                 )
             }.sortedBy { it.displayName.lowercase() },
+        )
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        Result.failure(error)
+    }
+
+    override suspend fun loadSquad(teamId: String): Result<TeamSquad> = try {
+        val team = Firebase.firestore.collection("team_registry").document(teamId)
+        val teamSnapshot = team.get()
+        val players = team.collection("players").get().documents
+            .mapNotNull { runCatching { it.get<String>("name") }.getOrNull()?.trim()?.takeIf(String::isNotEmpty) }
+        val hosts = team.collection("members").where { "status" equalTo "active" }.get().documents
+            .filter { runCatching { it.get<String>("role") }.getOrNull() == "host" }
+            .mapNotNull { runCatching { it.get<String>("playerName") }.getOrNull()?.trim()?.takeIf(String::isNotEmpty) }
+        Result.success(
+            TeamSquad(
+                eaClubId = teamSnapshot.get<String>("eaClubId"),
+                platform = teamSnapshot.get<String>("platform"),
+                playerNames = players.distinct(),
+                hostNames = hosts.distinct(),
+            ),
         )
     } catch (error: CancellationException) {
         throw error

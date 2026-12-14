@@ -16,7 +16,8 @@ function token(uid) {
     sub: uid, user_id: uid, aud: project,
     iss: `https://securetoken.google.com/${project}`,
     iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600,
-    firebase: {sign_in_provider: "custom"},
+    email_verified: true,
+    firebase: {sign_in_provider: "password"},
   })}.`;
 }
 
@@ -71,7 +72,9 @@ test("team lineup presets enforce membership, host rights, schema and revisions"
     ["lineup-member", "Sam", "lineup-test-a", false],
     ["lineup-other", "Robin", "lineup-test-b", true],
   ]) {
-    await allowed("PATCH", `app_sessions/${uid}`, "owner", {playerName, clubId, isHost});
+    await allowed("PATCH", `team_registry/${clubId}/members/${uid}`, "owner", {
+      playerName, role: isHost ? "host" : "member", status: "active",
+    });
   }
   await allowed("PATCH", "clubs/lineup-test-a/lineup_visibility/current", "owner", {isPublic: true});
   await allowed("PATCH", "clubs/lineup-test-a/lineup/current", "owner", {

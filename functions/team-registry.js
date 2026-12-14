@@ -33,8 +33,9 @@ function normalizeTeam(input) {
     fail("invalid-argument");
   }
   const canonicalClubId = eaClubId.replace(/^0+(?=\d)/, "");
+  // "pt_" keeps personal teams apart from legacy club keys ("ea_..."), which share the clubs/{id} namespace.
   return {
-    id: `ea_${platform}_${canonicalClubId}`,
+    id: `pt_${platform}_${canonicalClubId}`,
     eaClubId: canonicalClubId,
     platform,
     displayName: displayName.trim(),
@@ -67,7 +68,7 @@ function normalizeClubReference(input) {
     fail("invalid-argument");
   }
   const canonicalClubId = eaClubId.replace(/^0+(?=\d)/, "");
-  return { id: `ea_${platform}_${canonicalClubId}`, eaClubId: canonicalClubId, platform };
+  return { id: `pt_${platform}_${canonicalClubId}`, eaClubId: canonicalClubId, platform };
 }
 
 /**
@@ -181,7 +182,8 @@ async function reportTeamDispute(db, auth, idToken, input) {
 }
 
 function normalizeTeamId(teamId) {
-  if (typeof teamId !== "string" || !/^ea_(common-gen5|common-gen4|nx)_\d{1,20}$/.test(teamId)) fail("invalid-argument");
+  // "ea_" ids only exist from registrations before the personal-team prefix was introduced.
+  if (typeof teamId !== "string" || !/^(pt|ea)_(common-gen5|common-gen4|nx)_\d{1,20}$/.test(teamId)) fail("invalid-argument");
   return teamId;
 }
 
@@ -402,8 +404,8 @@ async function removeTeamMember(db, auth, idToken, input, now = Date.now) {
 
 /**
  * Deletes a team, its memberships, invitations and reservations so the club can be registered again.
- * Feature data under clubs/{teamId} shares its namespace with legacy clubs and is therefore only deleted
- * after the cutover. Also used when the last host deletes their account.
+ * Feature data under clubs/{teamId} is deleted for "pt_" teams; early "ea_" ids share their key with legacy
+ * clubs, so their feature data is only deleted after the cutover. Also used when the last host deletes their account.
  */
 async function deleteTeamData(db, teamId) {
   const teamRef = db.doc(`team_registry/${teamId}`);
@@ -420,7 +422,9 @@ async function deleteTeamData(db, teamId) {
   members.docs.forEach((member) => writer.delete(db.doc(`account_teams/${member.id}/memberships/${teamId}`)));
   [...codes.docs, ...emails.docs, ...owners.docs].forEach((doc) => writer.delete(doc.ref));
   await writer.close();
-  if (control.get("legacyAccessDisabled") === true) await db.recursiveDelete(db.doc(`clubs/${teamId}`));
+  if (teamId.startsWith("pt_") || control.get("legacyAccessDisabled") === true) {
+    await db.recursiveDelete(db.doc(`clubs/${teamId}`));
+  }
   await db.recursiveDelete(teamRef);
 }
 

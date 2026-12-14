@@ -48,6 +48,7 @@ import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.SettingsAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.application.LocalFloatingBottomBarInset
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.SecondaryButton
@@ -64,7 +65,6 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.common_logout
-import ofcapp.composeapp.generated.resources.login_host_password_overview
 import ofcapp.composeapp.generated.resources.privacy_policy_description
 import ofcapp.composeapp.generated.resources.privacy_policy_title
 import ofcapp.composeapp.generated.resources.settings_analytics_description
@@ -74,11 +74,10 @@ import ofcapp.composeapp.generated.resources.settings_experimental_description
 import ofcapp.composeapp.generated.resources.settings_experimental_title
 import ofcapp.composeapp.generated.resources.settings_feedback_description
 import ofcapp.composeapp.generated.resources.settings_feedback_title
-import ofcapp.composeapp.generated.resources.settings_host_password_overview_description
 import ofcapp.composeapp.generated.resources.settings_section_app
 import ofcapp.composeapp.generated.resources.settings_section_appearance
 import ofcapp.composeapp.generated.resources.settings_section_privacy
-import ofcapp.composeapp.generated.resources.settings_section_team
+import ofcapp.composeapp.generated.resources.settings_switch_team
 import ofcapp.composeapp.generated.resources.settings_theme_card_description
 import ofcapp.composeapp.generated.resources.settings_theme_card_title
 import ofcapp.composeapp.generated.resources.settings_theme_color_card_description
@@ -108,14 +107,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun SettingsScreen(
     isAnalyticsEnabled: Boolean,
-    isCurrentUserHost: Boolean,
     selectedThemeMode: ProfileThemeMode,
     selectedThemeColorMode: ProfileThemeColorMode,
     onNavigateToExperimental: () -> Unit,
     onAnalyticsChanged: (Boolean) -> Unit,
     onThemeModeChanged: (ProfileThemeMode) -> Unit,
     onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
-    onNavigateToHostPasswordOverview: () -> Unit = {},
     onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
 ) {
@@ -124,7 +121,6 @@ fun SettingsScreen(
     val appVersionName = remember { getDisplayAppVersionName() }
     SettingsScreenContent(
         isAnalyticsEnabled = isAnalyticsEnabled,
-        isCurrentUserHost = isCurrentUserHost,
         selectedThemeMode = selectedThemeMode,
         selectedThemeColorMode = selectedThemeColorMode,
         onNavigateToExperimental = onNavigateToExperimental,
@@ -151,10 +147,6 @@ fun SettingsScreen(
             )
             onThemeColorModeChanged(mode)
         },
-        onNavigateToHostPasswordOverview = {
-            AnalyticsManager.logEvent(SettingsAnalyticsEvent.HOST_PASSWORD_OVERVIEW_OPENED)
-            onNavigateToHostPasswordOverview()
-        },
         onNavigateToFeedback = {
             AnalyticsManager.logEvent(SettingsAnalyticsEvent.FEEDBACK_OPENED)
             onNavigateToFeedback()
@@ -169,14 +161,12 @@ fun SettingsScreen(
 @Composable
 private fun SettingsScreenContent(
     isAnalyticsEnabled: Boolean,
-    isCurrentUserHost: Boolean,
     selectedThemeMode: ProfileThemeMode,
     selectedThemeColorMode: ProfileThemeColorMode,
     onNavigateToExperimental: () -> Unit,
     onAnalyticsChanged: (Boolean) -> Unit,
     onThemeModeChanged: (ProfileThemeMode) -> Unit,
     onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
-    onNavigateToHostPasswordOverview: () -> Unit,
     onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
     appVersionName: String,
@@ -239,20 +229,6 @@ private fun SettingsScreenContent(
                 onModeChanged = onThemeColorModeChanged,
             )
         }
-        if (isCurrentUserHost) {
-            item {
-                SettingsSectionHeader(stringResource(Res.string.settings_section_team))
-            }
-
-            item {
-                ActionCard(
-                    title = stringResource(Res.string.login_host_password_overview),
-                    description = stringResource(Res.string.settings_host_password_overview_description),
-                    onClick = onNavigateToHostPasswordOverview,
-                )
-            }
-        }
-
         item {
             SettingsSectionHeader(stringResource(Res.string.settings_section_app))
         }
@@ -283,7 +259,8 @@ private fun SettingsScreenContent(
 
         item {
             SecondaryButton(
-                text = stringResource(Res.string.common_logout),
+                // Personal accounts leave the team context and return to their team overview.
+                text = stringResource(if (LoginSessionStore.personalSession != null) Res.string.settings_switch_team else Res.string.common_logout),
                 onClick = onLogout,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -684,14 +661,12 @@ private fun SettingsScreenHostPreview() {
     AppPreview {
         SettingsScreenContent(
             isAnalyticsEnabled = true,
-            isCurrentUserHost = true,
             selectedThemeMode = ProfileThemeMode.SYSTEM,
             selectedThemeColorMode = ProfileThemeColorMode.GREEN,
             onNavigateToExperimental = {},
             onAnalyticsChanged = {},
             onThemeModeChanged = {},
             onThemeColorModeChanged = {},
-            onNavigateToHostPasswordOverview = {},
             onNavigateToFeedback = {},
             onLogout = {},
             appVersionName = "1.0.0",
@@ -705,14 +680,12 @@ private fun SettingsScreenPlayerPreview() {
     AppPreview {
         SettingsScreenContent(
             isAnalyticsEnabled = false,
-            isCurrentUserHost = false,
             selectedThemeMode = ProfileThemeMode.DARK,
             selectedThemeColorMode = ProfileThemeColorMode.CYBER,
             onNavigateToExperimental = {},
             onAnalyticsChanged = {},
             onThemeModeChanged = {},
             onThemeColorModeChanged = {},
-            onNavigateToHostPasswordOverview = {},
             onNavigateToFeedback = {},
             onLogout = {},
             appVersionName = "1.0.0",

@@ -5,9 +5,14 @@ import kotlinx.coroutines.flow.StateFlow
 
 data class TeamMembershipSummary(val teamId: String, val displayName: String, val role: TeamRole, val playerId: String, val playerName: String)
 
+/** What the app needs to work inside a team: EA club and the team's player and host names. */
+data class TeamSquad(val eaClubId: String, val platform: String, val playerNames: List<String>, val hostNames: List<String>)
+
 interface TeamMembershipRepository {
     /** Active memberships of the signed-in personal account. */
     suspend fun myTeams(): Result<List<TeamMembershipSummary>>
+
+    suspend fun loadSquad(teamId: String): Result<TeamSquad>
 }
 
 /**

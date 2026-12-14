@@ -151,12 +151,12 @@ test("two favorited opponents yield one delivery ID per user but platforms stay 
 
 test("send authorization is rechecked after removal, logout, re-enable and login changes", () => {
   const delivery = { subscriptions: [{ key: watcher.key, activationId: watcher.activationId, loginEpoch: watcher.loginEpoch }] };
-  const session = { playerName: "Player", clubId: "own-club", updatedAt: 123 };
+  const session = { loginEpoch: 123 };
   assert.ok(eligibleSubscription(delivery, [watcher], session));
   assert.equal(eligibleSubscription(delivery, [], session), undefined);
   assert.equal(eligibleSubscription(delivery, [watcher], null), null);
   assert.equal(eligibleSubscription(delivery, [{ ...watcher, activationId: "new" }], session), undefined);
-  assert.equal(eligibleSubscription(delivery, [watcher], { ...session, updatedAt: 456 }), undefined);
+  assert.equal(eligibleSubscription(delivery, [watcher], { ...session, loginEpoch: 456 }), undefined);
 });
 
 test("push includes the correct score, opponent, navigation data and per-match identifiers", () => {
@@ -197,7 +197,7 @@ function fakeStore() {
     async pendingDeliveries() { return [{ id: "delivery" }]; },
     async claimDelivery() {
       const entry = planPoll(planPoll(null, [], [watcher], now).checkpoint, matches(rawMatch()), [watcher], now).deliveries[0];
-      return { ...entry, token: "current-token", attempts: 1 };
+      return { ...entry, tokens: ["current-token"], attempts: 1 };
     },
     async completeDelivery(...args) { this.completed.push(args); },
   };

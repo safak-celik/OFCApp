@@ -22,7 +22,5 @@ private fun LegacyDynamicClubConfig.toDomain(): DynamicClubConfig = DynamicClubC
             displayName = club.displayName,
         )
     },
-    hostPlayersByClub = hostPlayersByClub,
-    passwordOverridesByClub = passwordOverridesByClub,
     blockedClubKeys = blockedClubKeys,
 )

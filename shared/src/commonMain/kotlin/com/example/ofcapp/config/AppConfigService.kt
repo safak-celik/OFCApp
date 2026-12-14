@@ -3,7 +3,6 @@ package com.example.ofcapp.config
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.remoteconfig.remoteConfig
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -18,12 +17,7 @@ interface AppConfigService {
     suspend fun loadDynamicClubConfig(forceRefresh: Boolean = false): Result<DynamicClubConfig>
 }
 
-data class DynamicClubConfig(
-    val clubs: List<ClubDefinition>,
-    val hostPlayersByClub: Map<String, List<String>>,
-    val passwordOverridesByClub: Map<String, Map<String, String>>,
-    val blockedClubKeys: Set<String>,
-)
+data class DynamicClubConfig(val clubs: List<ClubDefinition>, val blockedClubKeys: Set<String>)
 
 class FirebaseAppConfigService : AppConfigService {
     override suspend fun checkAppStatus(): Result<Boolean> = runCatching {
@@ -47,8 +41,6 @@ class FirebaseAppConfigService : AppConfigService {
         val remoteConfig = Firebase.remoteConfig
         remoteConfig.setDefaults(
             CLUBS_JSON_KEY to "{\"clubs\":[]}",
-            CLUB_HOSTS_JSON_KEY to "{\"hosts\":{}}",
-            CLUB_PASSWORDS_JSON_KEY to "{\"passwords\":{}}",
             BLOCKED_CLUBS_JSON_KEY to "{\"blocked\":[]}",
         )
         val fetchInterval = if (forceRefresh) 0.seconds else REMOTE_CONFIG_FETCH_INTERVAL
@@ -58,14 +50,10 @@ class FirebaseAppConfigService : AppConfigService {
         remoteConfig.fetchAndActivate()
 
         val clubsRaw = remoteConfig.getValue(CLUBS_JSON_KEY).asString()
-        val hostsRaw = remoteConfig.getValue(CLUB_HOSTS_JSON_KEY).asString()
-        val passwordsRaw = remoteConfig.getValue(CLUB_PASSWORDS_JSON_KEY).asString()
         val blockedClubsRaw = remoteConfig.getValue(BLOCKED_CLUBS_JSON_KEY).asString()
 
         DynamicClubConfig(
             clubs = parseDynamicClubs(clubsRaw),
-            hostPlayersByClub = parseHostOverrides(hostsRaw),
-            passwordOverridesByClub = parsePasswordOverrides(passwordsRaw),
             blockedClubKeys = parseBlockedClubKeys(blockedClubsRaw),
         )
     }
@@ -74,8 +62,6 @@ class FirebaseAppConfigService : AppConfigService {
         private const val APP_ACTIVE_KEY = "is_app_active"
         private const val BLOCKED_CLUBS_JSON_KEY = "blocked_clubs_json"
         private const val CLUBS_JSON_KEY = "clubs_catalog_json"
-        private const val CLUB_HOSTS_JSON_KEY = "club_hosts_json"
-        private const val CLUB_PASSWORDS_JSON_KEY = "club_password_overrides_json"
         private val REMOTE_CONFIG_FETCH_INTERVAL = 30.minutes
 
         private val configJson = Json { ignoreUnknownKeys = true }
@@ -141,53 +127,6 @@ class FirebaseAppConfigService : AppConfigService {
                     displayName = displayName,
                 )
             }
-        }
-    }
-
-    private fun parseHostOverrides(rawConfig: String): Map<String, List<String>> {
-        val normalizedRaw = rawConfig.trim()
-        if (normalizedRaw.isEmpty()) return emptyMap()
-
-        val hostsNode =
-            runCatching {
-                configJson
-                    .parseToJsonElement(normalizedRaw)
-                    .jsonObject["hosts"]
-                    ?.jsonObject
-                    .orEmpty()
-            }.getOrDefault(emptyMap())
-
-        return hostsNode.mapValues { (_, value) ->
-            (value as? JsonArray)
-                .orEmpty()
-                .mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim() }
-                .filter { it.isNotEmpty() }
-                .distinct()
-        }
-    }
-
-    private fun parsePasswordOverrides(rawConfig: String): Map<String, Map<String, String>> {
-        val normalizedRaw = rawConfig.trim()
-        if (normalizedRaw.isEmpty()) return emptyMap()
-
-        val passwordNode =
-            runCatching {
-                configJson
-                    .parseToJsonElement(normalizedRaw)
-                    .jsonObject["passwords"]
-                    ?.jsonObject
-                    .orEmpty()
-            }.getOrDefault(emptyMap())
-
-        return passwordNode.mapValues { (_, clubPasswordsNode) ->
-            (clubPasswordsNode as? JsonObject)
-                .orEmpty()
-                .mapNotNull { (playerName, passwordNode) ->
-                    val player = playerName.trim()
-                    val password = (passwordNode as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
-                    if (player.isEmpty() || password.isEmpty()) null else player to password
-                }
-                .toMap()
         }
     }
 }

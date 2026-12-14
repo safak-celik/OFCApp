@@ -610,4 +610,10 @@
     <string name="team_details_delete_confirm_label">Takım adı</string>
     <string name="team_details_error_last_host">Son yönetici sensin. Önce başka bir yönetici ata veya takımı sil.</string>
     <string name="team_details_error_confirmation">Girilen ad takımla eşleşmiyor.</string>
+    <string name="settings_switch_team">Takım değiştir</string>
+    <string name="welcome_account">Giriş yap veya kaydol</string>
+    <string name="welcome_demo">Demoyu görüntüle</string>
+    <string name="login_welcome_description">Burada olmana sevindik! Kişisel hesabınla giriş yap, takımını kaydet veya yöneticinden aldığın davet koduyla katıl.</string>
+    <string name="team_hub_blocked">Bu takım şu anda engellenmiş.</string>
+    <string name="team_hub_open_failed">Takım açılamadı. Lütfen tekrar dene.</string>
 </resources>

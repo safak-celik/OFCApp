@@ -81,7 +81,6 @@ import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdAction
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdActionState.Loading
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdEvent
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
-import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -173,7 +172,7 @@ fun AppTopBar(
     title: String,
     showBackButton: Boolean,
     playerDetailTopBarTrendUi: PlayerDetailTopBarTrendUi?,
-    loginViewModel: LoginViewModel,
+    sessionViewModel: TeamSessionViewModel,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
     onNavigateBack: () -> Unit,
@@ -189,7 +188,7 @@ fun AppTopBar(
         title = title,
         showBackButton = showBackButton,
         playerDetailTopBarTrendUi = playerDetailTopBarTrendUi,
-        currentPlayerName = loginViewModel.state.selectedPlayer,
+        currentPlayerName = sessionViewModel.state.selectedPlayer,
         canEndPoll = pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive,
         isEndingPoll = pollState.actionState is com.example.ofcapp.feature.poll.presentation.PollActionState.Loading &&
             pollState.actionState.action == PollAction.END_POLL,

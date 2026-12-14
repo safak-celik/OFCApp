@@ -1,27 +1,24 @@
 package com.example.ofcapp.di
 
-import com.example.ofcapp.auth.FirebaseLoginRepository
-import com.example.ofcapp.auth.PlayerRosterCache
+import com.example.ofcapp.application.PersonalTeamSessions
+import com.example.ofcapp.application.TeamSessionViewModel
 import com.example.ofcapp.config.AppConfigService
 import com.example.ofcapp.config.AppConfigViewModel
 import com.example.ofcapp.config.FirebaseAppConfigService
 import com.example.ofcapp.core.data.network.FirebaseCallableClient
-import com.example.ofcapp.data.repository.auth.DomainLoginRepository
+import com.example.ofcapp.data.repository.auth.SessionStoreLoginRepository
 import com.example.ofcapp.data.repository.config.DomainAppConfigRepository
 import com.example.ofcapp.data.repository.feedback.DomainFeedbackRepository
 import com.example.ofcapp.data.repository.lineup.FirestoreLineupRepository
-import com.example.ofcapp.data.repository.registerteam.TeamRegistrationSuccessHandlerAdapter
 import com.example.ofcapp.data.repository.teamcalendar.DomainTeamCalendarRepository
 import com.example.ofcapp.demo.DemoCalendarRepository
 import com.example.ofcapp.demo.DemoClubStatsRepository
-import com.example.ofcapp.demo.DemoLoginRepository
 import com.example.ofcapp.demo.DemoPollRepository
 import com.example.ofcapp.demo.DemoPotdRepository
 import com.example.ofcapp.demo.RoutedCalendarRepository
 import com.example.ofcapp.demo.RoutedPollRepository
 import com.example.ofcapp.demo.RoutedPotdRepository
 import com.example.ofcapp.domain.repository.LineupRepository
-import com.example.ofcapp.domain.repository.TeamRegistrationSuccessHandler
 import com.example.ofcapp.domain.time.CalendarDateProvider
 import com.example.ofcapp.domain.time.SystemCalendarDateProvider
 import com.example.ofcapp.feature.account.data.FirebasePersonalAccountRepository
@@ -64,12 +61,9 @@ import com.example.ofcapp.feature.team.presentation.registration.TeamRegistratio
 import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.lineup.LineupViewModel
-import com.example.ofcapp.presentation.login.LoginViewModel
-import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
 import com.example.ofcapp.presentation.onboarding.AppTourViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
-import com.example.ofcapp.presentation.settings.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.presentation.summary.SummaryViewModel
 import com.example.ofcapp.presentation.summary.details.PlayerRatingsDetailViewModel
 import com.example.ofcapp.presentation.survey.SurveyScreenViewModel
@@ -79,20 +73,15 @@ import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import org.koin.core.module.Module
 import org.koin.dsl.module
-import com.example.ofcapp.data.repository.registerteam.TeamRegistrationRepository as DataTeamRegistrationRepository
 import com.example.ofcapp.domain.repository.AppConfigRepository as DomainAppConfigRepositoryContract
 import com.example.ofcapp.domain.repository.FeedbackRepository as DomainFeedbackRepositoryContract
 import com.example.ofcapp.domain.repository.LoginRepository as DomainLoginRepositoryContract
 import com.example.ofcapp.domain.repository.TeamCalendarRepository as DomainTeamCalendarRepositoryContract
-import com.example.ofcapp.domain.repository.TeamRegistrationRepository as DomainTeamRegistrationRepositoryContract
 import com.example.ofcapp.domain.usecase.config.CheckAppStatusUseCase as DomainCheckAppStatusUseCase
 import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase as DomainLoadDynamicClubConfigUseCase
 import com.example.ofcapp.domain.usecase.feedback.SubmitAppFeedbackUseCase as DomainSubmitAppFeedbackUseCase
 import com.example.ofcapp.domain.usecase.home.LoadHomeDashboardUseCase as DomainLoadHomeDashboardUseCase
-import com.example.ofcapp.domain.usecase.login.LoginUseCase as DomainLoginUseCase
-import com.example.ofcapp.domain.usecase.login.LogoutUseCase as DomainLogoutUseCase
 import com.example.ofcapp.domain.usecase.login.RestoreSessionUseCase as DomainRestoreSessionUseCase
-import com.example.ofcapp.domain.usecase.registerteam.RegisterTeamUseCase as DomainRegisterTeamUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.BuildCalendarExportUseCase as DomainBuildCalendarExportUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.CreateTeamCalendarEventUseCase as DomainCreateTeamCalendarEventUseCase
 import com.example.ofcapp.domain.usecase.teamcalendar.DeleteTeamCalendarEventUseCase as DomainDeleteTeamCalendarEventUseCase
@@ -129,7 +118,6 @@ val appModule: Module =
     module {
         // Persistenter Key-Value-Speicher (SharedPrefs / NSUserDefaults / Preferences)
         single<Settings> { Settings() }
-        single { PlayerRosterCache(settings = get()) }
         single { HttpClient() }
 
         // Repositories
@@ -140,6 +128,8 @@ val appModule: Module =
         single<TeamInvitationRepository> { FirebaseTeamInvitationRepository(callable = get()) }
         single<TeamManagementRepository> { FirebaseTeamManagementRepository(callable = get()) }
         single<ActiveTeamRepository> { SettingsActiveTeamRepository(settings = get(), memberships = get()) }
+        factory { DomainLoadDynamicClubConfigUseCase(get()) }
+        single { PersonalTeamSessions(activeTeam = get(), memberships = get(), loadDynamicClubConfig = get()) }
         factory<VerifiedAccountCheck> {
             val accounts = get<PersonalAccountRepository>()
             VerifiedAccountCheck { accounts.currentAccount(refresh = true).getOrNull()?.isEmailVerified == true }
@@ -150,8 +140,7 @@ val appModule: Module =
                 loadPlayerNames = get<DomainLoadClubPlayerNamesUseCase>(),
             )
         }
-        single<com.example.ofcapp.auth.LoginRepository> { DemoLoginRepository(FirebaseLoginRepository()) }
-        single<DomainLoginRepositoryContract> { DomainLoginRepository(legacyRepository = get<com.example.ofcapp.auth.LoginRepository>()) }
+        single<DomainLoginRepositoryContract> { SessionStoreLoginRepository() }
         single<AppConfigService> { FirebaseAppConfigService() }
         single<DomainAppConfigRepositoryContract> { DomainAppConfigRepository(legacyService = get<AppConfigService>()) }
         single<DomainPollRepositoryContract> { RoutedPollRepository(FirestorePollRepository(), DemoPollRepository()) }
@@ -161,8 +150,6 @@ val appModule: Module =
         single<PlayerMatchHistoryRepository> { EaPlayerMatchHistoryRepository(get<DomainClubStatsRepositoryContract>()) }
         single<RecentClubsRepository> { SettingsRecentClubsRepository(settings = get()) }
         single<FavoriteMatchSubscriptionsRepository> { FirestoreFavoriteMatchSubscriptionsRepository(recentClubsRepository = get()) }
-        single<DomainTeamRegistrationRepositoryContract> { DataTeamRegistrationRepository() }
-        single<TeamRegistrationSuccessHandler> { TeamRegistrationSuccessHandlerAdapter() }
         single<DomainClubStatsRepositoryContract> {
             ClubStatsRepositoryAdapter(
                 dataSource = get<ClubStatsDataSource>(),
@@ -178,10 +165,7 @@ val appModule: Module =
 
         // Domain UseCases (new clean architecture path)
         factory { DomainRestoreSessionUseCase(get()) }
-        factory { DomainLoginUseCase(get()) }
-        factory { DomainLogoutUseCase(get()) }
         factory { DomainCheckAppStatusUseCase(get()) }
-        factory { DomainLoadDynamicClubConfigUseCase(get()) }
         factory { DomainStartPollAsHostUseCase(get()) }
         factory { DomainSubmitRatingsUseCase(get()) }
         factory { DomainObservePollStateUseCase(get()) }
@@ -212,36 +196,18 @@ val appModule: Module =
         factory { DomainToggleTeamCalendarReactionUseCase(get()) }
         factory { DomainBuildCalendarExportUseCase() }
         factory { DomainLoadHomeDashboardUseCase(get(), get(), get(), get()) }
-        factory { DomainRegisterTeamUseCase(get(), get()) }
 
         // ViewModels
         factory { PersonalAccountViewModel(repository = get()) }
         factory { TeamRegistrationViewModel(directory = get(), repository = get()) }
         factory { TeamHubViewModel(memberships = get(), activeTeam = get()) }
+        factory { TeamSessionViewModel(personalTeamExit = get<PersonalTeamSessions>()) }
         factory { TeamDetailsViewModel(repository = get(), activeTeam = get()) }
         factory { TeamInvitationsViewModel(repository = get()) }
         factory { RedeemInvitationViewModel(repository = get(), accountCheck = get()) }
         factory {
             AppConfigViewModel(
                 checkAppStatusUseCase = get<DomainCheckAppStatusUseCase>(),
-            )
-        }
-        factory {
-            LoginViewModel(
-                restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
-                loginUseCase = get<DomainLoginUseCase>(),
-                logoutUseCase = get<DomainLogoutUseCase>(),
-                clubStatsRepository = get(),
-                loadDynamicClubConfigUseCase = get<DomainLoadDynamicClubConfigUseCase>(),
-                playerRosterCache = get(),
-            )
-        }
-        factory {
-            RegisterTeamScreenViewModel(
-                searchClubsUseCase = get<DomainSearchClubsUseCase>(),
-                loadClubPlayerNamesUseCase = get<DomainLoadClubPlayerNamesUseCase>(),
-                registerTeamUseCase = get<DomainRegisterTeamUseCase>(),
-                playerRosterCache = get(),
             )
         }
         factory {
@@ -323,12 +289,6 @@ val appModule: Module =
                 repository = get(),
                 loadRecentPlayerMatchStatsUseCase = get<DomainLoadRecentPlayerMatchStatsUseCase>(),
                 lineupRepository = get(),
-            )
-        }
-        factory { params ->
-            HostPasswordOverviewViewModel(
-                selectedClubKey = params[0] as String,
-                clubStatsRepository = get(),
             )
         }
         factory {

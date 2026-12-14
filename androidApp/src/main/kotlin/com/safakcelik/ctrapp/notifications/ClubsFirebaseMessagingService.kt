@@ -13,7 +13,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.example.ofcapp.notifications.PushNotificationsBridge
+import com.example.ofcapp.notifications.syncDeviceTokenForCurrentUser
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import com.safakcelik.ctrapp.MainActivity
@@ -39,7 +39,7 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onNewToken(token: String) {
         serviceScope.launch {
-            runCatching { PushNotificationsBridge.syncDeviceTokenToSession() }
+            runCatching { syncDeviceTokenForCurrentUser() }
                 .onFailure { Log.w("PushNotifications", "Device token synchronization failed", it) }
         }
     }

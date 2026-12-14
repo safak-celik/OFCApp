@@ -27,41 +27,42 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.login_welcome_description
-import ofcapp.composeapp.generated.resources.login_welcome_existing_team
 import ofcapp.composeapp.generated.resources.login_welcome_invitation
-import ofcapp.composeapp.generated.resources.login_welcome_personal_account
-import ofcapp.composeapp.generated.resources.login_welcome_register_team
 import ofcapp.composeapp.generated.resources.login_welcome_title
+import ofcapp.composeapp.generated.resources.welcome_account
+import ofcapp.composeapp.generated.resources.welcome_demo
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun WelcomeScreen(
-    onRegisterTeamClick: () -> Unit,
-    onExistingTeamClick: () -> Unit,
-    onPersonalAccountClick: (() -> Unit)? = null,
-    onInvitationClick: (() -> Unit)? = null,
+    onAccountClick: () -> Unit,
+    onInvitationClick: () -> Unit,
+    onDemoClick: (() -> Unit)? = null,
 ) {
     TrackScreenView(AnalyticsScreen.WELCOME)
     WelcomeScreenContent(
-        onRegisterTeamClick = {
-            AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_TEAM_CLICKED)
-            onRegisterTeamClick()
+        onAccountClick = {
+            AnalyticsManager.logEvent(AuthAnalyticsEvent.ACCOUNT_CLICKED)
+            onAccountClick()
         },
-        onExistingTeamClick = {
-            AnalyticsManager.logEvent(AuthAnalyticsEvent.EXISTING_TEAM_CLICKED)
-            onExistingTeamClick()
+        onInvitationClick = {
+            AnalyticsManager.logEvent(AuthAnalyticsEvent.INVITATION_CLICKED)
+            onInvitationClick()
         },
-        onPersonalAccountClick = onPersonalAccountClick,
-        onInvitationClick = onInvitationClick,
+        onDemoClick = onDemoClick?.let { demo ->
+            {
+                AnalyticsManager.logEvent(AuthAnalyticsEvent.DEMO_CLICKED)
+                demo()
+            }
+        },
     )
 }
 
 @Composable
 private fun WelcomeScreenContent(
-    onRegisterTeamClick: () -> Unit,
-    onExistingTeamClick: () -> Unit,
-    onPersonalAccountClick: (() -> Unit)? = null,
-    onInvitationClick: (() -> Unit)? = null,
+    onAccountClick: () -> Unit,
+    onInvitationClick: () -> Unit,
+    onDemoClick: (() -> Unit)?,
 ) {
     Column(
         modifier =
@@ -85,23 +86,18 @@ private fun WelcomeScreenContent(
 
         PrimaryButton(
             enabled = true,
-            text = stringResource(Res.string.login_welcome_register_team),
-            onClick = onRegisterTeamClick,
+            text = stringResource(Res.string.welcome_account),
+            onClick = onAccountClick,
             modifier = Modifier.fillMaxWidth(),
         )
         SecondaryButton(
-            text = stringResource(Res.string.login_welcome_existing_team),
-            onClick = onExistingTeamClick,
+            text = stringResource(Res.string.login_welcome_invitation),
+            onClick = onInvitationClick,
             modifier = Modifier.fillMaxWidth(),
         )
-        if (onPersonalAccountClick != null) {
-            TextButton(onClick = onPersonalAccountClick) {
-                Text(stringResource(Res.string.login_welcome_personal_account))
-            }
-        }
-        if (onInvitationClick != null) {
-            TextButton(onClick = onInvitationClick) {
-                Text(stringResource(Res.string.login_welcome_invitation))
+        if (onDemoClick != null) {
+            TextButton(onClick = onDemoClick) {
+                Text(stringResource(Res.string.welcome_demo))
             }
         }
     }
@@ -112,8 +108,9 @@ private fun WelcomeScreenContent(
 private fun WelcomeScreenPreview() {
     AppPreview {
         WelcomeScreenContent(
-            onRegisterTeamClick = {},
-            onExistingTeamClick = {},
+            onAccountClick = {},
+            onInvitationClick = {},
+            onDemoClick = {},
         )
     }
 }

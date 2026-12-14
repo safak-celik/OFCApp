@@ -1,6 +1,6 @@
 package com.example.ofcapp.demo
 
-import com.example.ofcapp.auth.LoginRepository
+import com.example.ofcapp.application.TeamSessionViewModel
 import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.auth.PlayerDirectory
@@ -17,8 +17,12 @@ import com.example.ofcapp.feature.clubstats.domain.model.ProClubMatchType
 import com.example.ofcapp.feature.poll.domain.policy.RatingOutlierPolicy
 import com.example.ofcapp.feature.poll.domain.repository.PollRepository
 import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
@@ -65,32 +69,23 @@ class DemoTeamTest {
     }
 
     @Test
-    fun loginAndLogoutNeverDelegateDemoSession() = runTest {
-        var calls = 0
-        val real = object : LoginRepository {
-            override suspend fun restoreSession(): Result<LoginSession?> {
-                calls++
-                return Result.success(null)
-            }
-            override suspend fun login(
-                playerName: String,
-                password: String,
-            ): Result<LoginSession> {
-                calls++
-                return Result.failure(IllegalStateException())
-            }
-            override suspend fun logout(): Result<Unit> {
-                calls++
-                return Result.success(Unit)
-            }
+    fun demoSessionNeverUsesPersonalTeamExit() = runTest {
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        try {
+            var exits = 0
+            val session = TeamSessionViewModel(personalTeamExit = { exits++ })
+            session.startDemo()
+            val demo = LoginSessionStore.currentSession
+            assertEquals(DemoTeam.HOST, demo?.playerName)
+            assertTrue(demo?.isHost == true && demo.isPersonal.not())
+            assertTrue(session.state.isLoggedIn && session.state.isDemo)
+            session.logout()
+            assertEquals(null, LoginSessionStore.currentSession)
+            assertFalse(session.state.isLoggedIn)
+            assertEquals(0, exits)
+        } finally {
+            Dispatchers.resetMain()
         }
-        val login = DemoLoginRepository(real)
-        assertTrue(login.login(DemoTeam.HOST, "000000").isFailure)
-        assertTrue(login.login("Nobody", DemoTeam.PIN).isFailure)
-        assertTrue(login.login(DemoTeam.HOST, DemoTeam.PIN).getOrThrow().isHost)
-        assertEquals(DemoTeam.HOST, login.restoreSession().getOrThrow()?.playerName)
-        assertTrue(login.logout().isSuccess)
-        assertEquals(0, calls)
     }
 
     @Test

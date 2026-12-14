@@ -56,9 +56,6 @@ data object SummaryScreenRoute : AppRoute
 data object PollVoteSubmittedWaitingScreenRoute : AppRoute
 
 @Serializable
-data object HostPasswordOverviewRoute : AppRoute
-
-@Serializable
 data class PlayerRatingsDetailRoute(val playerName: String) : AppRoute
 
 @Serializable
@@ -91,7 +88,6 @@ internal val appNav3SerializersModule =
             subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())
             subclass(PotdVoteRoute::class, PotdVoteRoute.serializer())
             subclass(SummaryScreenRoute::class, SummaryScreenRoute.serializer())
-            subclass(HostPasswordOverviewRoute::class, HostPasswordOverviewRoute.serializer())
             subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
             subclass(ClubStatsRoute::class, ClubStatsRoute.serializer())
             subclass(ClubSearchRoute::class, ClubSearchRoute.serializer())

@@ -37,9 +37,11 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.account_error
 import ofcapp.composeapp.generated.resources.common_retry
 import ofcapp.composeapp.generated.resources.team_hub_active
+import ofcapp.composeapp.generated.resources.team_hub_blocked
 import ofcapp.composeapp.generated.resources.team_hub_description
 import ofcapp.composeapp.generated.resources.team_hub_details
 import ofcapp.composeapp.generated.resources.team_hub_empty
+import ofcapp.composeapp.generated.resources.team_hub_open_failed
 import ofcapp.composeapp.generated.resources.team_hub_redeem
 import ofcapp.composeapp.generated.resources.team_hub_role_host
 import ofcapp.composeapp.generated.resources.team_hub_role_member
@@ -47,9 +49,13 @@ import ofcapp.composeapp.generated.resources.team_hub_title
 import ofcapp.composeapp.generated.resources.team_reg_title
 import org.jetbrains.compose.resources.stringResource
 
+/** Why the last selected team could not be opened. */
+internal enum class TeamOpenError { BLOCKED, FAILED }
+
 @Composable
 internal fun TeamHubRoot(
     viewModel: TeamHubViewModel,
+    openError: TeamOpenError? = null,
     onOpenDetails: (TeamMembershipSummary) -> Unit,
     onRegisterTeam: () -> Unit,
     onRedeemInvitation: () -> Unit,
@@ -59,6 +65,7 @@ internal fun TeamHubRoot(
     TeamHubScreen(
         state = state,
         onRetry = viewModel::refresh,
+        openError = openError,
         onSelect = { viewModel.select(it.teamId) },
         onOpenDetails = onOpenDetails,
         onRegisterTeam = onRegisterTeam,
@@ -70,6 +77,7 @@ internal fun TeamHubRoot(
 internal fun TeamHubScreen(
     state: TeamHubState,
     onRetry: () -> Unit,
+    openError: TeamOpenError? = null,
     onSelect: (TeamMembershipSummary) -> Unit,
     onOpenDetails: (TeamMembershipSummary) -> Unit,
     onRegisterTeam: () -> Unit,
@@ -87,6 +95,12 @@ internal fun TeamHubScreen(
             icon = Icons.Rounded.Groups,
             compact = true,
         )
+        openError?.let { error ->
+            TeamStatusText(
+                stringResource(if (error == TeamOpenError.BLOCKED) Res.string.team_hub_blocked else Res.string.team_hub_open_failed),
+                isError = true,
+            )
+        }
         when {
             state.isLoading || state.isSwitching -> CircularProgressIndicator()
             state.hasError -> {

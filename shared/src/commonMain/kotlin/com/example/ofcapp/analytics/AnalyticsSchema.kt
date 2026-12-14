@@ -38,6 +38,9 @@ enum class AuthAnalyticsEvent(override val value: String) : AnalyticsEventName {
     LOGIN_SUBMIT_CLICKED("auth_login_submit_clicked"),
     LOGIN_SUCCEEDED("auth_login_succeeded"),
     LOGIN_FAILED("auth_login_failed"),
+    ACCOUNT_CLICKED("auth_account_clicked"),
+    INVITATION_CLICKED("auth_invitation_clicked"),
+    DEMO_CLICKED("auth_demo_clicked"),
 }
 
 enum class PollAnalyticsEvent(override val value: String) : AnalyticsEventName {

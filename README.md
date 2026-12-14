@@ -16,59 +16,13 @@ Der Plan zur Reduzierung unnötiger EA-, Firestore- und Firebase-Aufrufe steht i
 * [/iosApp](./iosApp/iosApp) contains the iOS application. Even if you’re sharing your UI with Compose Multiplatform,
   you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
 
-### Personal-account team registry foundation
+### Accounts and teams
 
-The new registry is isolated from the active legacy login. `team_registry/{teamId}` contains the
-team and its `members/{uid}` and `players/{playerId}` subcollections; `account_teams/{uid}/memberships`
-is the account's membership index. Active members with verified personal accounts can read their
-team records; clients cannot write team records, memberships, registration reservations or control
-documents. Demo data remains separate.
-
-The internal `functions/team-registry.js` transaction reserves the canonical EA club ID and platform,
-the registering Firebase account and a SHA-256 hash of its normalized verified email. It creates the
-team, host and player records together. The email reservation reflects the address at registration;
-account email changes and reservation updates must be coordinated before enabling registration.
-Provider aliases and private relay addresses cannot be reliably identified as one mailbox.
-
-This is not a callable endpoint: EA club verification, abuse protection, account and invitation flows,
-and migration to the new authorization model are still required. Registration fails closed unless
-`team_registration_control/state` explicitly enables it and records completion of the legacy reset
-and access cutover. These flags must not be set until those operations have actually completed.
-Existing `app_sessions` rules and the legacy registration function are unchanged, so this foundation
-does not secure or disable the old login. No deployment or production reset is performed by it.
-
-The personal-account domain contract, Firebase implementation and view model are registered in DI
-but are not connected to the app entry point. The implementation refuses to replace an existing
-Firebase session and does not automatically link accounts. The in-process gate coordinates
-personal operations with covered legacy paths, but not native OAuth or all session requests.
-Before enabling it, coordinate those operations and recovery. Firebase Auth has one shared current
-user, so an uncoordinated account switch could otherwise attach legacy session operations to the
-wrong identity. A failed or interrupted registration may also have succeeded on the server and
-must not be blindly repeated. Within the running process, an uncertain registration checks the
-current personal account before offering sign-in or email verification; a different account requires
-an explicit sign-out. Verification and sign-out are bound to the account shown in the UI. This does
-not replace durable recovery after process termination.
-
-Android also has an unconnected Credential Manager adapter for an explicit Google sign-in button.
-It requires the configured web OAuth client ID and returns a redacted credential without changing
-Firebase Auth. A localized account screen and its account view model are prepared but are not
-connected to the app entry point. They must not be activated until the legacy and personal Firebase
-sessions, pending provider operations and recovery are coordinated. The local Firebase configuration
-includes Google OAuth client IDs. Both iOS entitlements declare Sign in with Apple. The isolated
-iOS Apple adapter obtains an identity token with a fresh cryptographic nonce, but is not connected
-to the shared account UI or Firebase. The nonce remains in memory, so a process restart requires
-a new Apple sign-in attempt. The provider flows and iOS integration remain incomplete.
-Apple provider and email-relay configuration was
-performed separately in the developer consoles and still needs end-to-end verification.
-
-The legacy anonymous sign-in paths and personal account operations share an in-process auth gate.
-The legacy login, poll, POTD, feedback, calendar and lineup writes, favorite-match subscription sync,
-and push token sync hold it during their requests, and reject an already signed-in personal account.
-Independent legacy requests can run concurrently; identity changes wait for them to finish.
-Legacy Firestore snapshot listeners detach while an exclusive operation is pending and resume only
-for the same legacy session. On iOS the push gate is held until the native Firestore and
-topic-subscription callbacks complete. This is not a cutover: native provider flows are not covered,
-and interrupted operations have no persistent recovery yet.
+Users sign in with a personal Firebase account (email/password, Google or Apple). Teams, memberships, roles,
+player profiles and invitations live in `team_registry` and are written only by Cloud Functions
+(`functions/team-registry.js`); Firestore rules grant access to `clubs/{teamId}` data to active members only.
+A host registers the team's EA club and invites players with one-time codes; any account can belong to several teams.
+The bundled demo team opens without an account in debug builds.
 
 ### Build and Run Android Application
 
@@ -348,7 +302,7 @@ EA publication delays, delivery delays and downtime prevent an exact ten-minute 
 
 Outbox entries expire for sending after at most 24 hours and are TTL-deleted after seven days.
 Inactive club checkpoints are TTL-deleted after 30 days. Subscription documents are retained to
-support relogin; without an active `app_sessions` document they are not polled or sent to.
+support relogin; accounts without a registered device (`account_push/{uid}/devices`) are not polled or sent to.
 The collector processes up to 100 pending deliveries per cycle. An atomic club/type poll is
 limited to 400 new recipient deliveries; exceeding it is an explicit error with no checkpoint
 advance. Review capacity before expanding to large audiences. Existing team topics and the app's

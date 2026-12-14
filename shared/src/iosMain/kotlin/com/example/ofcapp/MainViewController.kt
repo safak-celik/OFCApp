@@ -4,7 +4,6 @@ import androidx.compose.ui.window.ComposeUIViewController
 import com.example.ofcapp.application.App
 import com.example.ofcapp.auth.NativeSignInBridge
 import com.example.ofcapp.auth.asLauncher
-import com.example.ofcapp.config.PersonalAccountsFeature
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.di.appModule
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
@@ -31,7 +30,6 @@ fun mainViewController(
     googleSignIn: NativeSignInBridge?,
 ): UIViewController {
     DemoTeam.enabled = debug
-    PersonalAccountsFeature.enabled = debug
     val signInProviders = ProviderSignInLaunchers(google = googleSignIn?.asLauncher(), apple = appleSignIn?.asLauncher())
     return ComposeUIViewController {
         // Ensure Koin is initialized before rendering

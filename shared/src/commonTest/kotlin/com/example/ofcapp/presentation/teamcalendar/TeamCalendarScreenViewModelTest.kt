@@ -314,11 +314,6 @@ class TeamCalendarScreenViewModelTest {
     private fun viewModel(isHost: Boolean = true): TeamCalendarScreenViewModel {
         val session = object : LoginRepository {
             override suspend fun restoreSession(): Result<LoginSession?> = Result.success(LoginSession("Alex", isHost, "club"))
-            override suspend fun login(
-                playerName: String,
-                password: String,
-            ): Result<LoginSession> = error("Unexpected login")
-            override suspend fun logout(): Result<Unit> = error("Unexpected logout")
         }
         return TeamCalendarScreenViewModel(
             RestoreSessionUseCase(session),

@@ -1,6 +1,6 @@
 package com.example.ofcapp.feature.clubstats.data.repository
 
-import com.example.ofcapp.core.auth.withLegacyFirebaseGate
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.feature.clubstats.domain.model.FavoriteMatchSubscription
 import com.example.ofcapp.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
@@ -25,19 +25,16 @@ class FirestoreFavoriteMatchSubscriptionsRepository(private val recentClubsRepos
         try {
             if (DemoTeam.isSession) return Result.success(Unit)
             val originalUser = Firebase.auth.currentUser ?: error("Keine angemeldete Firebase-Session.")
-            check(originalUser.isAnonymous) { "Ein persönliches Konto kann nicht für alte Team-Benachrichtigungen verwendet werden." }
+            check(LoginSessionStore.personalSession != null && !originalUser.isAnonymous) { "Bitte melde dich mit deinem Konto an." }
             withTimeout(15_000.milliseconds) {
-                withLegacyFirebaseGate {
+                run {
                     mutex.withLock {
                         if (DemoTeam.isSession) return@withLock
                         val user = Firebase.auth.currentUser ?: error("Keine angemeldete Firebase-Session.")
-                        check(user.isAnonymous && user.uid == originalUser.uid) { "Die Firebase-Sitzung hat sich geändert." }
+                        check(user.uid == originalUser.uid) { "Die Firebase-Sitzung hat sich geändert." }
                         val uid = user.uid
                         val subscriptions = recentClubsRepository.loadMatchSubscriptions().getOrThrow()
                         if (lastSyncedUserId == uid && lastSyncedSubscriptions == subscriptions) return@withLock
-                        check(Firebase.firestore.collection("app_sessions").document(uid).get().exists) {
-                            "Bitte anmelden, um Team-Benachrichtigungen zu synchronisieren."
-                        }
                         Firebase.firestore.collection("favorite_match_subscriptions").document(uid).set(
                             mapOf(
                                 "clubs" to subscriptions.associate {

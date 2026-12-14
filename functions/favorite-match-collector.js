@@ -100,10 +100,20 @@ function planPoll(previous, matches, watchers, now) {
   };
 }
 
-function eligibleSubscription(delivery, subscriptions, session) {
-  if (!session || !session.playerName || !session.clubId) return null;
+// Personal accounts receive favorite pushes on every registered device (account_push/{uid}/devices).
+// Signing out removes the device, so an account without devices cancels its pending deliveries.
+const ACCOUNT_LOGIN_EPOCH = "account";
+const PERMANENT_TOKEN_ERRORS = ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"];
+
+function deviceTokens(devices) {
+  return [...new Set(devices.docs.map((doc) => doc.get("token")).filter((token) => typeof token === "string" && token.trim())
+    .map((token) => token.trim()))];
+}
+
+function eligibleSubscription(delivery, subscriptions, account) {
+  if (!account) return null;
   return delivery.subscriptions.find((candidate) =>
-    candidate.loginEpoch === String(session.updatedAt || 0) &&
+    candidate.loginEpoch === String(account.loginEpoch) &&
     subscriptions.some((entry) => entry.key === candidate.key && entry.activationId === candidate.activationId));
 }
 
@@ -287,14 +297,18 @@ class FirestoreMatchStore {
   }
 
   async loadWatchers() {
-    const documents = await this.db.collection(SUBSCRIPTIONS).get();
+    const [documents, devices] = await Promise.all([
+      this.db.collection(SUBSCRIPTIONS).get(),
+      this.db.collectionGroup("devices").get(),
+    ]);
+    const accountsWithDevices = new Set(devices.docs
+      .filter((doc) => doc.ref.parent.parent?.parent?.id === "account_push" && typeof doc.get("token") === "string" && doc.get("token").trim())
+      .map((doc) => doc.ref.parent.parent.id));
     const watchers = [];
     for (let offset = 0; offset < documents.docs.length; offset += 100) {
       const chunk = documents.docs.slice(offset, offset + 100);
-      const sessions = await this.db.getAll(...chunk.map((doc) => this.db.doc(`app_sessions/${doc.id}`)));
-      chunk.forEach((doc, index) => {
-        const session = sessions[index].data();
-        if (!session?.playerName || !session.clubId) return;
+      chunk.forEach((doc) => {
+        if (!accountsWithDevices.has(doc.id)) return;
         let subscriptions;
         try {
           const clubs = doc.data().clubs;
@@ -305,7 +319,7 @@ class FirestoreMatchStore {
           return;
         }
         for (const entry of subscriptions) {
-          watchers.push({ ...entry, uid: doc.id, loginEpoch: String(session.updatedAt || 0) });
+          watchers.push({ ...entry, uid: doc.id, loginEpoch: ACCOUNT_LOGIN_EPOCH });
         }
       });
     }
@@ -369,36 +383,32 @@ class FirestoreMatchStore {
       const ref = this.db.doc(`${DELIVERIES}/${id}`);
       const delivery = (await transaction.get(ref)).data();
       if (!delivery || delivery.status !== "pending" || delivery.nextAttemptAt > now) return null;
-      const [preferences, session] = await transaction.getAll(
-        this.db.doc(`${SUBSCRIPTIONS}/${delivery.uid}`), this.db.doc(`app_sessions/${delivery.uid}`),
-      );
-      const subscription = eligibleSubscription(delivery, validateSubscriptions(Object.values(preferences.data()?.clubs || {})), session.data());
+      const preferences = await transaction.get(this.db.doc(`${SUBSCRIPTIONS}/${delivery.uid}`));
+      const tokens = deviceTokens(await transaction.get(this.db.collection(`account_push/${delivery.uid}/devices`)));
+      const account = tokens.length ? { loginEpoch: ACCOUNT_LOGIN_EPOCH } : null;
+      const subscription = eligibleSubscription(delivery, validateSubscriptions(Object.values(preferences.data()?.clubs || {})), account);
       if (delivery.expiresAt <= now || !subscription) {
         transaction.update(ref, { status: subscription ? "expired" : "cancelled", completedAt: now });
         return null;
       }
-      const token = session.data()?.fcmToken;
-      if (typeof token !== "string" || !token.trim()) {
-        transaction.update(ref, { nextAttemptAt: now + POLL_INTERVAL_MS, lastError: "No device token available" });
-        return null;
-      }
       transaction.update(ref, { deliveryOwner: this.owner, nextAttemptAt: now + DELIVERY_LEASE_MS, attempts: delivery.attempts + 1 });
-      return { ...delivery, id, subscription, token: token.trim(), attempts: delivery.attempts + 1 };
+      return { ...delivery, id, subscription, tokens, attempts: delivery.attempts + 1 };
     });
   }
 
-  async completeDelivery(delivery, status, now, errorCode = null) {
+  // invalidTokens: tokens FCM rejected permanently; only devices still holding exactly that token are removed,
+  // so a token rotated in the meantime is never deleted.
+  async completeDelivery(delivery, status, now, errorCode = null, invalidTokens = []) {
     await this.db.runTransaction(async (transaction) => {
       const ref = this.db.doc(`${DELIVERIES}/${delivery.id}`);
       const current = (await transaction.get(ref)).data();
-      const sessionRef = this.db.doc(`app_sessions/${delivery.uid}`);
-      const session = ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"].includes(errorCode)
-        ? (await transaction.get(sessionRef)).data() : null;
+      const devices = invalidTokens.length
+        ? await transaction.get(this.db.collection(`account_push/${delivery.uid}/devices`)) : null;
       if (current?.deliveryOwner !== this.owner || current.status !== "pending") return;
       transaction.update(ref, status === "pending"
         ? { nextAttemptAt: now + Math.min(60 * 60 * 1000, POLL_INTERVAL_MS * 2 ** Math.min(delivery.attempts - 1, 4)), lastError: errorCode }
         : { status, completedAt: now, lastError: errorCode });
-      if (session?.fcmToken === delivery.token) transaction.update(sessionRef, { fcmToken: "" });
+      devices?.docs.filter((doc) => invalidTokens.includes(doc.get("token"))).forEach((doc) => transaction.delete(doc.ref));
     });
   }
 }
@@ -439,18 +449,27 @@ async function runOnce({ store, messaging, fetcher = fetch, now = Date.now, log 
         if (!await store.acquireLease(now())) throw new Error("Collector lease lost");
         const delivery = await store.claimDelivery(candidate.id, now());
         if (!delivery) continue;
-        try {
-          await messaging.send(buildMessage(delivery, delivery.subscription, delivery.token));
-        } catch (error) {
-          const code = error.code || "messaging/unknown-error";
-          const permanent = ["messaging/registration-token-not-registered", "messaging/invalid-registration-token"].includes(code);
-          await store.completeDelivery(delivery, permanent ? "cancelled" : "pending", now(), code);
-          failures++;
-          log.error("Favorite match push failed", { deliveryId: delivery.id, code });
+        let sent = 0;
+        let lastCode = null;
+        const invalidTokens = [];
+        for (const token of delivery.tokens) {
+          try {
+            await messaging.send(buildMessage(delivery, delivery.subscription, token));
+            sent++;
+          } catch (error) {
+            lastCode = error.code || "messaging/unknown-error";
+            if (PERMANENT_TOKEN_ERRORS.includes(lastCode)) invalidTokens.push(token);
+          }
+        }
+        if (sent > 0) {
+          await store.completeDelivery(delivery, "sent", now(), lastCode, invalidTokens);
+          log.info("Favorite match push sent", { deliveryId: delivery.id, devices: sent });
           continue;
         }
-        await store.completeDelivery(delivery, "sent", now());
-        log.info("Favorite match push sent", { deliveryId: delivery.id });
+        const transient = invalidTokens.length < delivery.tokens.length;
+        await store.completeDelivery(delivery, transient ? "pending" : "cancelled", now(), lastCode, invalidTokens);
+        failures++;
+        log.error("Favorite match push failed", { deliveryId: delivery.id, code: lastCode });
       }
     }
     log.info("Favorite match collector cycle complete", { clubs: groups.size, failures, dryRun });

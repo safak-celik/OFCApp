@@ -8,6 +8,7 @@ import com.example.ofcapp.feature.account.domain.PersonalAccount
 import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
 import com.example.ofcapp.feature.account.domain.ProviderCredential
 import com.example.ofcapp.feature.account.domain.SignInProvider
+import com.example.ofcapp.notifications.PersonalPushRegistration
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.AuthCredential
 import dev.gitlive.firebase.auth.FirebaseAuthUserCollisionException
@@ -94,6 +95,7 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
 
     override suspend fun signOut(expectedAccountId: String): Result<Unit> = firebaseAuthResult {
         check(requirePersonalUser().uid == expectedAccountId) { "The signed-in account changed before sign-out." }
+        PersonalPushRegistration.unregister()
         auth.signOut()
         check(auth.currentUser == null) { "The signed-in account changed during sign-out." }
     }

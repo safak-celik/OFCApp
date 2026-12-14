@@ -23,14 +23,16 @@ Die Regeln gelten auf Paketebene innerhalb der aktuellen `:shared`-Struktur; Gra
 
 ## Domänen- und Datenfluss (wichtig vor Änderungen)
 - Club-Kontext ist global über `ActiveClub`/`ClubCatalog` (`shared/src/commonMain/kotlin/com/example/ofcapp/config/ClubConfig.kt`); viele Repositories lesen Firestore-Pfade dynamisch via `ActiveClub.current.firestoreId`.
-- Login ist anonymes Firebase Auth + Session-Dokument in `app_sessions/{uid}` (`shared/src/commonMain/kotlin/com/example/ofcapp/auth/LoginRepository.kt`); dort hängen `playerName`, `clubId`, `isHost` und FCM-Token.
+- Login über persönliche Firebase-Konten (E-Mail/Passwort, Google, Apple; `feature/account`). Mannschaften, Mitgliedschaften, Rollen und Spielerprofile liegen serverseitig in `team_registry/{teamId}` (+ `members/{uid}`, `players/{id}`, `invitations/{id}`) mit Index `account_teams/{uid}/memberships/{teamId}`; schreiben dürfen nur Cloud Functions (`functions/team-registry.js`). Team-IDs: `pt_<platform>_<eaClubId>`.
+- Wird eine Mannschaft geöffnet, setzt `application/PersonalTeamSessions` die gemeinsamen Sitzungsobjekte (`LoginSessionStore`, `ActiveClub`, Kader/Hosts in `PlayerDirectory`); `application/TeamSessionViewModel` steuert Hauptbereich, Demo-Einstieg und „Mannschaft wechseln“.
 - Poll/POTD/Availability sind club-namespaced unter `clubs/{clubId}/...`. Poll/POTD-UseCases liegen unter `shared/src/commonMain/kotlin/com/example/ofcapp/feature/poll/domain/usecase/`.
-- Firestore Rules erzwingen dieses Modell stark (`firestore.rules`), inklusive `app_sessions` als Quelle für Club-Mitgliedschaft und Host-Rechte.
+- Firestore Rules erzwingen dieses Modell (`firestore.rules`): Zugriff auf `clubs/{clubId}/...` nur für aktive Mitglieder aus `team_registry/{clubId}/members`, Host-Rechte und Spielername kommen von dort. Das frühere anonyme `app_sessions` ist gesperrt.
+- Registrierung neuer Mannschaften ist über `team_registration_control/state` gesteuert (`enabled`, `legacyResetComplete`, `legacyAccessDisabled`; vorher nur `testAccountIds`).
 - App-Disable/Club-Blocking kommt aus Firebase Remote Config (`shared/src/commonMain/kotlin/com/example/ofcapp/config/AppConfigService.kt`, Keys `is_app_active`, `blocked_clubs_json`).
 
 ## Push-Architektur
-- Client schreibt Token in `app_sessions` via `PushNotificationsBridge` (`shared/src/commonMain/kotlin/com/example/ofcapp/notifications/PushNotificationsBridge.kt` mit Android/iOS-Actuals in den jeweiligen Source Sets).
-- Cloud Functions (`functions/index.js`) reagieren auf `app_sessions/{uid}` und pflegen Topic-Subscriptions `team_<clubId>`.
+- Jedes Gerät eines Kontos schreibt sein FCM-Token nach `account_push/{uid}/devices/{deviceId}` (`notifications/PersonalPushRegistration.kt`; Android in Kotlin, iOS im `AppDelegate`). Beim Abmelden wird das Gerät entfernt.
+- Cloud Functions `syncAccountDeviceTopics`/`syncMembershipTopics` (`functions/index.js`) abonnieren alle Geräte für die Topics `team_<teamId>` aller aktiven Mitgliedschaften; der Favoriten-Collector stellt an alle Geräte des Kontos zu.
 - Availability-Start (`clubs/{clubId}/sessions/current_availability`) triggert Push; Android öffnet per Intent-Extra direkt den Availability-Tab (`androidApp/src/main/kotlin/com/safakcelik/ctrapp/notifications/NotificationNavigation.kt`).
 
 ## Externe Integrationen
@@ -48,9 +50,9 @@ Die Regeln gelten auf Paketebene innerhalb der aktuellen `:shared`-Struktur; Gra
 ## Projektkonventionen und Stolperfallen
 - Neue Navigationsroute immer an **zwei Stellen** ergänzen: sealed Route und Serializer-Registration in `shared/src/commonMain/kotlin/com/example/ofcapp/application/AppNavigation.kt`.
 - Neue ViewModels/UseCases/Repos immer im Koin-Modul registrieren, sonst Laufzeitfehler bei `rememberKoinGet()`.
-- Host-Rechte sind absichtlich doppelt abgesichert (SessionStore + Firestore `app_sessions` Fallback in Repositories).
-- Spieler/Passwörter leben bewusst in `shared/src/commonMain/kotlin/com/example/ofcapp/auth/PlayerDirectory.kt`; zusätzliche Dev-Snapshots werden per `scripts/generate-dev-passwords.mjs` und `scripts/generate-club-rosters.mjs` erzeugt.
-- Root-`package.json` enthält derzeit `dev:players` mit Verweis auf eine nicht vorhandene Datei (`scripts/fetch-club-player-lists.mjs`) – vor Nutzung erst prüfen/anpassen.
+- Host-Rechte: Die App nutzt die Rolle aus der Session für die UI; durchgesetzt werden sie serverseitig über die Rules und die Callable Functions.
+- `PlayerDirectory` ist nur noch der Kader-/Host-Speicher der aktiven Mannschaft (keine Passwörter mehr).
+- Der Demo-Modus (`DemoTeam`, nur Debug-Builds) startet ohne Konto über den Willkommens-Screen; Demo-Repositories greifen nie auf Firebase zu.
 
 ## Migration-Kontext (Otis)
 - Legacy-Migration von globalen Collections zu `clubs/otis_pro_clubs/*` ist dokumentiert in `MIGRATION_QUICKSTART.md` und `MIGRATION_GUIDE.md`.

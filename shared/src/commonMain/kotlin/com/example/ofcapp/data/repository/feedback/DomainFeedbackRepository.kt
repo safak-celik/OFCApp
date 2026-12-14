@@ -1,8 +1,9 @@
 package com.example.ofcapp.data.repository.feedback
 
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
-import com.example.ofcapp.core.auth.ensureLegacyFirebaseUserIdLocked
-import com.example.ofcapp.core.auth.legacyFirebaseResult
+import com.example.ofcapp.core.auth.requireTeamSessionUserId
+import com.example.ofcapp.core.auth.teamSessionResult
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.domain.model.feedback.AppFeedbackInput
 import com.example.ofcapp.domain.repository.FeedbackRepository
@@ -23,10 +24,10 @@ class DomainFeedbackRepository : FeedbackRepository {
             require(input.wishes.length <= 5000) { "Wunschtext darf maximal 5000 Zeichen lang sein." }
         }
         validation.exceptionOrNull()?.let { return Result.failure(it) }
-        return submitLegacyFeedback(input)
+        return submitTeamFeedback(input)
     }
 
-    private suspend fun submitLegacyFeedback(input: AppFeedbackInput): Result<Unit> = legacyFirebaseResult {
+    private suspend fun submitTeamFeedback(input: AppFeedbackInput): Result<Unit> = teamSessionResult {
         require(!DemoTeam.isSession) { "Feedback ist im Test-Team nicht verfügbar." }
 
         val uid = ensureUserId()
@@ -56,12 +57,7 @@ class DomainFeedbackRepository : FeedbackRepository {
             )
     }
 
-    private suspend fun ensureUserId(): String = ensureLegacyFirebaseUserIdLocked()
+    private suspend fun ensureUserId(): String = requireTeamSessionUserId()
 
-    private suspend fun currentPlayerName(): String? {
-        val uid = ensureUserId()
-        val snapshot = db.collection("app_sessions").document(uid).get()
-        if (!snapshot.exists) return null
-        return runCatching { snapshot.get<String>("playerName") }.getOrNull()?.trim()?.ifEmpty { null }
-    }
+    private fun currentPlayerName(): String? = LoginSessionStore.personalSession?.playerName?.trim()?.ifEmpty { null }
 }

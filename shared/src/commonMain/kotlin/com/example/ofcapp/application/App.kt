@@ -33,6 +33,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -60,7 +61,6 @@ import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.AppConfigEvent
 import com.example.ofcapp.config.AppConfigViewModel
-import com.example.ofcapp.config.PersonalAccountsFeature
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
@@ -69,10 +69,12 @@ import com.example.ofcapp.feature.account.presentation.PersonalAccountRoot
 import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
 import com.example.ofcapp.feature.poll.presentation.PollViewModel
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
+import com.example.ofcapp.feature.team.domain.membership.ActiveTeamRepository
 import com.example.ofcapp.feature.team.presentation.details.TeamDetailsRoot
 import com.example.ofcapp.feature.team.presentation.details.TeamDetailsViewModel
 import com.example.ofcapp.feature.team.presentation.hub.TeamHubRoot
 import com.example.ofcapp.feature.team.presentation.hub.TeamHubViewModel
+import com.example.ofcapp.feature.team.presentation.hub.TeamOpenError
 import com.example.ofcapp.feature.team.presentation.invitation.RedeemInvitationRoot
 import com.example.ofcapp.feature.team.presentation.invitation.RedeemInvitationViewModel
 import com.example.ofcapp.feature.team.presentation.invitation.TeamInvitationsRoot
@@ -87,13 +89,6 @@ import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.components.calendarInvitationCount
 import com.example.ofcapp.presentation.home.components.pendingCalendarEventIds
 import com.example.ofcapp.presentation.home.components.upcomingAcceptedCalendarEvents
-import com.example.ofcapp.presentation.login.LoginEvent
-import com.example.ofcapp.presentation.login.LoginScreen
-import com.example.ofcapp.presentation.login.LoginViewModel
-import com.example.ofcapp.presentation.login.register.RegisterTeamScreen
-import com.example.ofcapp.presentation.login.register.RegisterTeamScreenEvent
-import com.example.ofcapp.presentation.login.register.RegisterTeamScreenViewModel
-import com.example.ofcapp.presentation.login.register.RegistrationStep
 import com.example.ofcapp.presentation.login.welcome.WelcomeScreen
 import com.example.ofcapp.presentation.onboarding.AppTourEvent
 import com.example.ofcapp.presentation.onboarding.AppTourScreen
@@ -124,15 +119,12 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.feedback_prompt_title
-import ofcapp.composeapp.generated.resources.login_host_password_gate_title
-import ofcapp.composeapp.generated.resources.login_title
 import ofcapp.composeapp.generated.resources.login_welcome_personal_account
 import ofcapp.composeapp.generated.resources.poll_participant_selection_title
 import ofcapp.composeapp.generated.resources.poll_title
 import ofcapp.composeapp.generated.resources.potd_participants_title
 import ofcapp.composeapp.generated.resources.potd_title
 import ofcapp.composeapp.generated.resources.register_team_back
-import ofcapp.composeapp.generated.resources.register_team_title
 import ofcapp.composeapp.generated.resources.settings_experimental_title
 import ofcapp.composeapp.generated.resources.settings_title
 import ofcapp.composeapp.generated.resources.summary_title
@@ -217,15 +209,12 @@ private fun AppMainContent(
     val whatsNewViewModel: NewInTheAppViewModel = rememberKoinGet()
     val whatsNewState = whatsNewViewModel.state
 
-    val loginViewModel: LoginViewModel = rememberKoinGet()
-    val loginState = loginViewModel.state
-    SyncFavoriteMatchSubscriptions(loginState.isLoggedIn, loginState.selectedClubKey, loginState.selectedPlayer)
-    val registerTeamViewModel: RegisterTeamScreenViewModel = rememberKoinGet()
+    val sessionViewModel: TeamSessionViewModel = rememberKoinGet()
+    val sessionState = sessionViewModel.state
+    SyncFavoriteMatchSubscriptions(sessionState.isLoggedIn, sessionState.selectedClubKey, sessionState.selectedPlayer)
     var authEntryScreen by rememberSaveable { mutableStateOf(AuthEntryScreen.WELCOME) }
-    val teamRegistrationViewModel: TeamRegistrationViewModel? =
-        if (PersonalAccountsFeature.enabled) rememberKoinGet<TeamRegistrationViewModel>() else null
-    val redeemInvitationViewModel: RedeemInvitationViewModel? =
-        if (PersonalAccountsFeature.enabled) rememberKoinGet<RedeemInvitationViewModel>() else null
+    val teamRegistrationViewModel: TeamRegistrationViewModel = rememberKoinGet()
+    val redeemInvitationViewModel: RedeemInvitationViewModel = rememberKoinGet()
 
     // Invitation entered before sign-in; redeemed automatically once the account is verified.
     var pendingInvitationCode by rememberSaveable { mutableStateOf<String?>(null) }
@@ -233,16 +222,43 @@ private fun AppMainContent(
     var invitationsTeamId by rememberSaveable { mutableStateOf("") }
     var invitationsTeamName by rememberSaveable { mutableStateOf("") }
 
-    // Restore after restart: a signed-in personal account opens the account flow instead of the legacy login.
-    if (PersonalAccountsFeature.enabled) {
-        val personalAccountRepository: PersonalAccountRepository = rememberKoinGet()
-        LaunchedEffect(loginState.isSessionResolved, loginState.isLoggedIn) {
-            if (loginState.isSessionResolved && !loginState.isLoggedIn) {
-                personalAccountRepository.currentAccount().onSuccess { account ->
-                    if (account != null) authEntryScreen = AuthEntryScreen.ACCOUNT
+    val personalAccountRepository: PersonalAccountRepository = rememberKoinGet()
+    val activeTeamRepository: ActiveTeamRepository = rememberKoinGet()
+    val personalTeamSessions: PersonalTeamSessions = rememberKoinGet()
+    val activeTeam by activeTeamRepository.activeTeam.collectAsState()
+    var isStartupResolved by remember { mutableStateOf(false) }
+    var teamOpenError by remember { mutableStateOf<TeamOpenError?>(null) }
+
+    // On start and after leaving a team: verified accounts go to their teams and reopen the stored team.
+    LaunchedEffect(sessionState.isLoggedIn) {
+        if (sessionState.isLoggedIn) return@LaunchedEffect
+        val account = personalAccountRepository.currentAccount().getOrNull()
+        when {
+            account == null -> Unit
+            !account.isEmailVerified -> authEntryScreen = AuthEntryScreen.ACCOUNT
+            else -> {
+                if (authEntryScreen == AuthEntryScreen.WELCOME || authEntryScreen == AuthEntryScreen.ACCOUNT) {
+                    authEntryScreen = AuthEntryScreen.TEAM_HUB
                 }
+                activeTeamRepository.restore()
             }
         }
+        isStartupResolved = true
+    }
+
+    // Selecting (or restoring) a team opens the main app in that team's context.
+    LaunchedEffect(activeTeam, sessionState.isLoggedIn) {
+        val team = activeTeam ?: return@LaunchedEffect
+        if (sessionState.isLoggedIn) return@LaunchedEffect
+        personalTeamSessions.activate(team)
+            .onSuccess { session ->
+                teamOpenError = null
+                sessionViewModel.enter(session)
+            }
+            .onFailure { error ->
+                teamOpenError = if (error is TeamBlockedException) TeamOpenError.BLOCKED else TeamOpenError.FAILED
+                activeTeamRepository.clear()
+            }
     }
 
     LaunchedEffect(privacyConsentState.isConsentResolved, privacyConsentState.isAnalyticsEnabled) {
@@ -263,7 +279,8 @@ private fun AppMainContent(
 
     // Haupt-Inhalt ohne frühe returns, damit das ConsentSheet stabil darunter liegen kann.
     when {
-        !loginState.isSessionResolved -> {
+        // A selected team is being opened: keep the loading state instead of flashing the team overview.
+        !isStartupResolved || (activeTeam != null && !sessionState.isLoggedIn) -> {
             Surface(modifier = Modifier.fillMaxSize()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
@@ -274,38 +291,27 @@ private fun AppMainContent(
             }
         }
 
-        !loginState.isLoggedIn -> {
+        !sessionState.isLoggedIn -> {
             AuthEntryScaffold(
                 currentScreen = authEntryScreen,
-                hideTopBar = authEntryScreen == AuthEntryScreen.REGISTER_TEAM &&
-                    registerTeamViewModel.state.isRegistrationComplete,
                 onBackToWelcome = {
-                    if (authEntryScreen == AuthEntryScreen.TEAM_REGISTRATION) {
-                        if (teamRegistrationViewModel?.back() != true) {
-                            teamRegistrationViewModel?.reset()
+                    when (authEntryScreen) {
+                        AuthEntryScreen.TEAM_REGISTRATION -> if (!teamRegistrationViewModel.back()) {
+                            teamRegistrationViewModel.reset()
                             authEntryScreen = AuthEntryScreen.TEAM_HUB
                         }
-                    } else if (authEntryScreen == AuthEntryScreen.TEAM_HUB) {
-                        authEntryScreen = AuthEntryScreen.ACCOUNT
-                    } else if (authEntryScreen == AuthEntryScreen.TEAM_DETAILS) {
-                        authEntryScreen = AuthEntryScreen.TEAM_HUB
-                    } else if (authEntryScreen == AuthEntryScreen.TEAM_INVITATIONS) {
-                        authEntryScreen = AuthEntryScreen.TEAM_DETAILS
-                    } else if (authEntryScreen == AuthEntryScreen.REDEEM_INVITATION) {
-                        redeemInvitationViewModel?.reset()
-                        authEntryScreen = redeemReturnScreen
-                    } else if (authEntryScreen == AuthEntryScreen.ACCOUNT) {
-                        pendingInvitationCode = null
-                        authEntryScreen = AuthEntryScreen.WELCOME
-                    } else if (authEntryScreen == AuthEntryScreen.REGISTER_TEAM &&
-                        registerTeamViewModel.state.step != RegistrationStep.TEAM
-                    ) {
-                        registerTeamViewModel.onEvent(RegisterTeamScreenEvent.PreviousStep)
-                    } else {
-                        if (authEntryScreen == AuthEntryScreen.REGISTER_TEAM) {
-                            registerTeamViewModel.onEvent(RegisterTeamScreenEvent.Reset)
+                        AuthEntryScreen.TEAM_HUB -> authEntryScreen = AuthEntryScreen.ACCOUNT
+                        AuthEntryScreen.TEAM_DETAILS -> authEntryScreen = AuthEntryScreen.TEAM_HUB
+                        AuthEntryScreen.TEAM_INVITATIONS -> authEntryScreen = AuthEntryScreen.TEAM_DETAILS
+                        AuthEntryScreen.REDEEM_INVITATION -> {
+                            redeemInvitationViewModel.reset()
+                            authEntryScreen = redeemReturnScreen
                         }
-                        authEntryScreen = AuthEntryScreen.WELCOME
+                        AuthEntryScreen.ACCOUNT -> {
+                            pendingInvitationCode = null
+                            authEntryScreen = AuthEntryScreen.WELCOME
+                        }
+                        AuthEntryScreen.WELCOME -> Unit
                     }
                 },
             ) { screen ->
@@ -313,24 +319,12 @@ private fun AppMainContent(
                     when (screen) {
                         AuthEntryScreen.WELCOME -> {
                             WelcomeScreen(
-                                onRegisterTeamClick = { authEntryScreen = AuthEntryScreen.REGISTER_TEAM },
-                                onExistingTeamClick = {
-                                    loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
-                                    authEntryScreen = AuthEntryScreen.LOGIN
+                                onAccountClick = { authEntryScreen = AuthEntryScreen.ACCOUNT },
+                                onInvitationClick = {
+                                    redeemReturnScreen = AuthEntryScreen.WELCOME
+                                    authEntryScreen = AuthEntryScreen.REDEEM_INVITATION
                                 },
-                                onPersonalAccountClick = if (PersonalAccountsFeature.enabled) {
-                                    { authEntryScreen = AuthEntryScreen.ACCOUNT }
-                                } else {
-                                    null
-                                },
-                                onInvitationClick = if (PersonalAccountsFeature.enabled) {
-                                    {
-                                        redeemReturnScreen = AuthEntryScreen.WELCOME
-                                        authEntryScreen = AuthEntryScreen.REDEEM_INVITATION
-                                    }
-                                } else {
-                                    null
-                                },
+                                onDemoClick = if (DemoTeam.enabled) sessionViewModel::startDemo else null,
                             )
                         }
                         AuthEntryScreen.ACCOUNT -> {
@@ -343,7 +337,7 @@ private fun AppMainContent(
                                         pendingInvitationCode = null
                                         redeemReturnScreen = AuthEntryScreen.TEAM_HUB
                                         authEntryScreen = AuthEntryScreen.REDEEM_INVITATION
-                                        redeemInvitationViewModel?.resume(code)
+                                        redeemInvitationViewModel.resume(code)
                                     }
                                 },
                                 onOpenTeams = { authEntryScreen = AuthEntryScreen.TEAM_HUB },
@@ -353,6 +347,7 @@ private fun AppMainContent(
                             val teamHubViewModel: TeamHubViewModel = rememberKoinGet()
                             TeamHubRoot(
                                 viewModel = teamHubViewModel,
+                                openError = teamOpenError,
                                 onOpenDetails = { team ->
                                     invitationsTeamId = team.teamId
                                     invitationsTeamName = team.displayName
@@ -384,56 +379,24 @@ private fun AppMainContent(
                             )
                         }
                         AuthEntryScreen.REDEEM_INVITATION -> {
-                            if (redeemInvitationViewModel != null) {
-                                RedeemInvitationRoot(
-                                    viewModel = redeemInvitationViewModel,
-                                    onAccountRequired = { code ->
-                                        pendingInvitationCode = code
-                                        authEntryScreen = AuthEntryScreen.ACCOUNT
-                                    },
-                                    onFinished = {
-                                        redeemInvitationViewModel.reset()
-                                        authEntryScreen = AuthEntryScreen.TEAM_HUB
-                                    },
-                                )
-                            }
-                        }
-                        AuthEntryScreen.TEAM_REGISTRATION -> {
-                            if (teamRegistrationViewModel != null) {
-                                TeamRegistrationRoot(
-                                    viewModel = teamRegistrationViewModel,
-                                    onFinished = {
-                                        teamRegistrationViewModel.reset()
-                                        authEntryScreen = AuthEntryScreen.TEAM_HUB
-                                    },
-                                )
-                            }
-                        }
-                        AuthEntryScreen.REGISTER_TEAM -> {
-                            RegisterTeamScreen(
-                                viewModel = registerTeamViewModel,
-                                onTeamRegistered = { clubKey ->
-                                    loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
-                                    loginViewModel.onEvent(LoginEvent.SelectClub(clubKey))
-                                    authEntryScreen = AuthEntryScreen.LOGIN
-                                    registerTeamViewModel.onEvent(RegisterTeamScreenEvent.Reset)
+                            RedeemInvitationRoot(
+                                viewModel = redeemInvitationViewModel,
+                                onAccountRequired = { code ->
+                                    pendingInvitationCode = code
+                                    authEntryScreen = AuthEntryScreen.ACCOUNT
                                 },
-                                onLoginClick = {
-                                    loginViewModel.onEvent(LoginEvent.RefreshRegisteredClubs)
-                                    authEntryScreen = AuthEntryScreen.LOGIN
-                                    registerTeamViewModel.onEvent(RegisterTeamScreenEvent.Reset)
+                                onFinished = {
+                                    redeemInvitationViewModel.reset()
+                                    authEntryScreen = AuthEntryScreen.TEAM_HUB
                                 },
                             )
                         }
-                        AuthEntryScreen.LOGIN -> {
-                            LoginScreen(
-                                viewModel = loginViewModel,
-                                onLoginSuccess = {},
-                                onRegisterTeamClick = { searchQuery ->
-                                    registerTeamViewModel.onEvent(
-                                        RegisterTeamScreenEvent.UpdateTeamSearchQuery(searchQuery),
-                                    )
-                                    authEntryScreen = AuthEntryScreen.REGISTER_TEAM
+                        AuthEntryScreen.TEAM_REGISTRATION -> {
+                            TeamRegistrationRoot(
+                                viewModel = teamRegistrationViewModel,
+                                onFinished = {
+                                    teamRegistrationViewModel.reset()
+                                    authEntryScreen = AuthEntryScreen.TEAM_HUB
                                 },
                             )
                         }
@@ -454,7 +417,7 @@ private fun AppMainContent(
             }
 
             MainTabs(
-                loginViewModel = loginViewModel,
+                sessionViewModel = sessionViewModel,
                 openAvailabilitySignal = openAvailabilitySignal,
                 privacyConsentViewModel = privacyConsentViewModel,
                 settingsScreenViewModel = settingsScreenViewModel,
@@ -473,8 +436,6 @@ private fun AppMainContent(
 
 private enum class AuthEntryScreen {
     WELCOME,
-    REGISTER_TEAM,
-    LOGIN,
     ACCOUNT,
     TEAM_HUB,
     TEAM_REGISTRATION,
@@ -493,14 +454,11 @@ private data class CalendarHomeState(
 private fun AuthEntryScaffold(
     currentScreen: AuthEntryScreen,
     onBackToWelcome: () -> Unit,
-    hideTopBar: Boolean = false,
     content: @Composable (AuthEntryScreen) -> Unit,
 ) {
     val title =
         when (currentScreen) {
             AuthEntryScreen.WELCOME -> ""
-            AuthEntryScreen.REGISTER_TEAM -> stringResource(Res.string.register_team_title)
-            AuthEntryScreen.LOGIN -> stringResource(Res.string.login_title)
             AuthEntryScreen.ACCOUNT -> stringResource(Res.string.login_welcome_personal_account)
             AuthEntryScreen.TEAM_REGISTRATION -> stringResource(Res.string.team_reg_title)
             AuthEntryScreen.TEAM_HUB -> stringResource(Res.string.team_hub_title)
@@ -512,7 +470,7 @@ private fun AuthEntryScaffold(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            if (currentScreen != AuthEntryScreen.WELCOME && !hideTopBar) {
+            if (currentScreen != AuthEntryScreen.WELCOME) {
                 CenterAlignedTopAppBar(
                     colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                     title = { Text(text = title) },
@@ -578,9 +536,9 @@ private fun AppMaintenanceModePreview() {
 @Composable
 private fun AuthEntryScaffoldPreview() {
     AppPreview {
-        AuthEntryScaffold(currentScreen = AuthEntryScreen.LOGIN, onBackToWelcome = {}) {
+        AuthEntryScaffold(currentScreen = AuthEntryScreen.ACCOUNT, onBackToWelcome = {}) {
             AppScreenContainer {
-                Text(text = stringResource(Res.string.login_title), style = MaterialTheme.typography.titleLarge)
+                Text(text = stringResource(Res.string.login_welcome_personal_account), style = MaterialTheme.typography.titleLarge)
             }
         }
     }
@@ -588,7 +546,7 @@ private fun AuthEntryScaffoldPreview() {
 
 @Composable
 private fun MainTabs(
-    loginViewModel: LoginViewModel,
+    sessionViewModel: TeamSessionViewModel,
     openAvailabilitySignal: Int = 0,
     privacyConsentViewModel: PrivacyConsentViewModel,
     settingsScreenViewModel: SettingsScreenViewModel,
@@ -599,7 +557,7 @@ private fun MainTabs(
     val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
     val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
     val feedbackState = feedbackScreenViewModel.state
-    val loginState = loginViewModel.state
+    val loginState = sessionViewModel.state
     var dismissedPollId by rememberSaveable { mutableStateOf<String?>(null) }
     var dismissedPotdId by rememberSaveable { mutableStateOf<String?>(null) }
 
@@ -668,7 +626,6 @@ private fun MainTabs(
             ClubSearchRoute -> stringResource(Res.string.club_search_title)
             is ClubDetailsRoute -> currentRoute.displayName
             TeamCalenderScreenRoute -> "Team-Calender"
-            HostPasswordOverviewRoute -> stringResource(Res.string.login_host_password_gate_title)
             ProfileRoute -> stringResource(Res.string.settings_title)
             ExperimentalSettingsRoute -> stringResource(Res.string.settings_experimental_title)
             FeedbackRoute -> stringResource(Res.string.feedback_prompt_title)
@@ -750,7 +707,7 @@ private fun MainTabs(
                         title = title,
                         showBackButton = showBackButton,
                         playerDetailTopBarTrendUi = playerDetailTopBarTrendUiState.value,
-                        loginViewModel = loginViewModel,
+                        sessionViewModel = sessionViewModel,
                         pollViewModel = pollViewModel,
                         potdViewModel = potdViewModel,
                         onNavigateBack = { selectedBackStack.removeLastOrNull() },
@@ -790,7 +747,7 @@ private fun MainTabs(
                                     0 ->
                                         HomeTabNavigation(
                                             backStack = homeBackStack,
-                                            loginViewModel = loginViewModel,
+                                            sessionViewModel = sessionViewModel,
                                             pollViewModel = pollViewModel,
                                             potdViewModel = potdViewModel,
                                             rootPadding = rootPadding,
@@ -812,7 +769,7 @@ private fun MainTabs(
                                     1 ->
                                         SummaryTabNavigation(
                                             backStack = summaryBackStack,
-                                            loginViewModel = loginViewModel,
+                                            sessionViewModel = sessionViewModel,
                                             rootPadding = rootPadding,
                                             onPlayerDetailTopBarTrendChanged = { trendUi ->
                                                 playerDetailTopBarTrendUiState.value = trendUi

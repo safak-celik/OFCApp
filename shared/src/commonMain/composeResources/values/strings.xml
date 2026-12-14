@@ -81,7 +81,7 @@
     <string name="login_host_names_separator">oder</string>
     <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
     <string name="login_welcome_title">Willkommen in der Clubs Rating App</string>
-    <string name="login_welcome_description">Schön, dass du hier bist! Registriere jetzt dein Team, um gemeinsam loszulegen. Falls deine Mannschaft bereits von einem Host erstellt wurde, kannst du dich direkt anmelden.</string>
+    <string name="login_welcome_description">Schön, dass du hier bist! Melde dich mit deinem persönlichen Konto an, registriere deine Mannschaft oder tritt mit einem Einladungscode deines Hosts bei.</string>
     <string name="login_welcome_register_team">Team registrieren</string>
     <string name="login_welcome_existing_team">Team bereits registriert</string>
     <string name="login_welcome_personal_account">Persönliches Konto (Beta)</string>
@@ -658,4 +658,9 @@
     <string name="team_details_delete_confirm_label">Name der Mannschaft</string>
     <string name="team_details_error_last_host">Du bist der letzte Host. Ernenne zuerst einen weiteren Host oder lösche die Mannschaft.</string>
     <string name="team_details_error_confirmation">Der eingegebene Name stimmt nicht mit der Mannschaft überein.</string>
+    <string name="settings_switch_team">Mannschaft wechseln</string>
+    <string name="welcome_account">Anmelden oder registrieren</string>
+    <string name="welcome_demo">Demo ansehen</string>
+    <string name="team_hub_blocked">Diese Mannschaft ist aktuell gesperrt.</string>
+    <string name="team_hub_open_failed">Die Mannschaft konnte nicht geöffnet werden. Bitte versuche es erneut.</string>
 </resources>

@@ -41,8 +41,9 @@ function rawMatch(id) {
 function values(...clubs) {
   return { clubs: Object.fromEntries(clubs.map((entry) => [`ea_${entry.platform}_${entry.clubId}`, entry])) };
 }
+const device = "account_push/user/devices/device-1";
 async function seed(clubs = [club]) {
-  await db.doc("app_sessions/user").set({ playerName: "Player", clubId: "own-team", updatedAt: 123, fcmToken: "token-1" });
+  await db.doc(device).set({ token: "token-1", platform: "android", updatedAtMs: 1 });
   await db.doc("favorite_match_subscriptions/user").set(values(...clubs));
 }
 function jwt(uid, personal = false) {
@@ -60,16 +61,16 @@ function field(value) {
   if (typeof value === "boolean") return { booleanValue: value };
   return { mapValue: { fields: Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, field(entry)])) } };
 }
-async function writeAs(path, data, uid = "user") {
+async function writeAs(path, data, uid = "user", personal = true) {
   return fetch(`http://${host}/v1/projects/${projectId}/databases/(default)/documents/${path}`, {
     method: "PATCH",
-    headers: { Authorization: `Bearer ${jwt(uid)}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${jwt(uid, personal)}`, "Content-Type": "application/json" },
     body: JSON.stringify({ fields: Object.fromEntries(Object.entries(data).map(([key, value]) => [key, field(value)])) }),
   });
 }
 
-integration("rules permit only own subscriptions with an active app session", async () => {
-  assert.equal((await writeAs("favorite_match_subscriptions/user", values(club))).status, 403);
+integration("rules permit only own subscriptions of verified personal accounts", async () => {
+  assert.equal((await writeAs("favorite_match_subscriptions/user", values(club), "user", false)).status, 403);
   await seed();
   assert.equal((await writeAs("favorite_match_subscriptions/user", values(club))).status, 200);
   assert.equal((await writeAs("favorite_match_subscriptions/another-user", values(club))).status, 403);
@@ -145,7 +146,7 @@ integration("checkpoint, outbox and collector control are inaccessible to client
     async getUser(uid) { return { ...await auth.getUser(uid), disabled: true }; },
   }, "host", teamInput("1")), errorCode("unauthenticated"));
   const registration = await registerTeam(db, auth, "host", teamInput("0001"));
-  assert.equal(registration.teamId, "ea_common-gen5_1");
+  assert.equal(registration.teamId, "pt_common-gen5_1");
   await assert.rejects(registerTeam(db, auth, "another", teamInput("1")), errorCode("team-already-registered"));
   await assert.rejects(registerTeam(db, auth, "host", teamInput("2")), errorCode("owner-already-registered"));
   await assert.rejects(registerTeam(db, auth, "duplicate", teamInput("2")), errorCode("owner-already-registered"));
@@ -249,7 +250,7 @@ integration("division changes share the durable outbox, survive retries and canc
   assert.equal(queued.length, 1);
   assert.equal(queued[0].divisionChange.previousDivision, 4);
   const claimed = await store.claimDelivery(queued[0].id, now + 2);
-  assert.equal(claimed.token, "token-1");
+  assert.deepEqual(claimed.tokens, ["token-1"]);
   await store.completeDelivery(claimed, "pending", now + 2, "messaging/server-unavailable");
   const retryAt = (await db.doc(`favorite_match_deliveries/${queued[0].id}`).get()).data().nextAttemptAt;
   await store.acquireLease(retryAt);
@@ -315,7 +316,7 @@ async function queueResult() {
 integration("removed favorites and logout cancel already queued deliveries", async () => {
   for (const logout of [false, true]) {
     const result = await queueResult();
-    if (logout) await db.doc("app_sessions/user").delete();
+    if (logout) await db.doc(device).delete();
     else await db.doc("favorite_match_subscriptions/user").set(values());
     assert.equal(await store.claimDelivery(result.id, now), null);
     assert.equal((await db.doc(`favorite_match_deliveries/${result.id}`).get()).data().status, "cancelled");
@@ -326,12 +327,12 @@ integration("removed favorites and logout cancel already queued deliveries", asy
 
 integration("delivery uses the current token and old-token failures cannot erase a rotated token", async () => {
   const result = await queueResult();
-  await db.doc("app_sessions/user").update({ fcmToken: "token-2" });
+  await db.doc(device).update({ token: "token-2" });
   const delivery = await store.claimDelivery(result.id, now);
-  assert.equal(delivery.token, "token-2");
-  await db.doc("app_sessions/user").update({ fcmToken: "token-3" });
-  await store.completeDelivery(delivery, "cancelled", now, "messaging/registration-token-not-registered");
-  assert.equal((await db.doc("app_sessions/user").get()).data().fcmToken, "token-3");
+  assert.deepEqual(delivery.tokens, ["token-2"]);
+  await db.doc(device).update({ token: "token-3" });
+  await store.completeDelivery(delivery, "cancelled", now, "messaging/registration-token-not-registered", ["token-2"]);
+  assert.equal((await db.doc(device).get()).data().token, "token-3");
 });
 
 integration("unregistered current tokens are cleared and transient failures get a retry time", async () => {
@@ -341,18 +342,18 @@ integration("unregistered current tokens are cleared and transient failures get 
   assert.ok((await db.doc(`favorite_match_deliveries/${result.id}`).get()).data().nextAttemptAt > now);
   await db.doc(`favorite_match_deliveries/${result.id}`).update({ nextAttemptAt: now });
   const retry = await store.claimDelivery(result.id, now);
-  await store.completeDelivery(retry, "cancelled", now, "messaging/registration-token-not-registered");
-  assert.equal((await db.doc("app_sessions/user").get()).data().fcmToken, "");
-  await db.doc("app_sessions/user").update({ fcmToken: "invalid-token" });
+  await store.completeDelivery(retry, "cancelled", now, "messaging/registration-token-not-registered", ["token-1"]);
+  assert.equal((await db.doc(device).get()).exists, false);
+  await db.doc(device).set({ token: "invalid-token", platform: "android", updatedAtMs: 1 });
   await db.doc(`favorite_match_deliveries/${result.id}`).update({ status: "pending", nextAttemptAt: now });
   const invalid = await store.claimDelivery(result.id, now);
-  await store.completeDelivery(invalid, "cancelled", now, "messaging/invalid-registration-token");
-  assert.equal((await db.doc("app_sessions/user").get()).data().fcmToken, "");
+  await store.completeDelivery(invalid, "cancelled", now, "messaging/invalid-registration-token", ["invalid-token"]);
+  assert.equal((await db.doc(device).get()).exists, false);
 });
 
 integration("malformed subscriptions are logged and do not stop valid subscribers", async (context) => {
   await seed();
-  await db.doc("app_sessions/invalid-user").set({ playerName: "Player", clubId: "own-team", updatedAt: 123 });
+  await db.doc("account_push/invalid-user/devices/device-1").set({ token: "token-x", platform: "ios", updatedAtMs: 1 });
   const errors = [];
   context.mock.method(console, "error", (...args) => errors.push(args));
   for (const malformed of [{}, { clubs: [] }, values({ ...club, platform: "unknown" })]) {
