@@ -41,7 +41,13 @@
     <string name="account_reset_description">Gib deine E-Mail-Adresse ein. Wir senden dir einen Link zum Zurücksetzen deines Passworts.</string>
     <string name="account_reset">Link senden</string>
     <string name="account_verify_title">E-Mail bestätigen</string>
-    <string name="account_verify_description">Öffne den Bestätigungslink in deiner E-Mail und kehre anschließend hierher zurück.</string>
+    <string name="account_verify_description">Wir haben einen Bestätigungslink an %1$s geschickt. Öffne ihn und kehre anschließend hierher zurück.</string>
+    <string name="account_correct_email_link">Falsche E-Mail-Adresse?</string>
+    <string name="account_correct_email_title">E-Mail-Adresse korrigieren</string>
+    <string name="account_correct_email_description">Das noch unbestätigte Konto für %1$s wird gelöscht. Danach registrierst du dich mit der richtigen Adresse neu. Bestätige mit deinem Passwort.</string>
+    <string name="account_correct_email_submit">Konto löschen und neu registrieren</string>
+    <string name="account_correct_email_cancel">Abbrechen</string>
+    <string name="account_correct_email_done">Das Konto wurde gelöscht. Korrigiere deine E-Mail-Adresse und registriere dich erneut.</string>
     <string name="account_verify">Bestätigung prüfen</string>
     <string name="account_verify_resend">E-Mail erneut senden</string>
     <string name="calendar_export_action">Zum Kalender hinzufügen</string>

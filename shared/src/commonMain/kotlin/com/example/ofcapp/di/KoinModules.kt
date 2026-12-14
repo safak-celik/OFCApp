@@ -202,7 +202,7 @@ val appModule: Module =
         factory { DomainLoadHomeDashboardUseCase(get(), get(), get(), get()) }
 
         // ViewModels
-        factory { PersonalAccountViewModel(repository = get()) }
+        factory { PersonalAccountViewModel(repository = get(), deletion = get()) }
         factory { AccountDeletionViewModel(repository = get()) }
         factory { TeamRegistrationViewModel(directory = get(), repository = get()) }
         factory { TeamHubViewModel(memberships = get(), activeTeam = get()) }

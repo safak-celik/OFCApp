@@ -78,7 +78,14 @@ import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.account_apple
 import ofcapp.composeapp.generated.resources.account_conflict
+import ofcapp.composeapp.generated.resources.account_correct_email_cancel
+import ofcapp.composeapp.generated.resources.account_correct_email_description
+import ofcapp.composeapp.generated.resources.account_correct_email_done
+import ofcapp.composeapp.generated.resources.account_correct_email_link
+import ofcapp.composeapp.generated.resources.account_correct_email_submit
+import ofcapp.composeapp.generated.resources.account_correct_email_title
 import ofcapp.composeapp.generated.resources.account_credential_in_use
+import ofcapp.composeapp.generated.resources.account_delete_error_wrong_password
 import ofcapp.composeapp.generated.resources.account_delete_title
 import ofcapp.composeapp.generated.resources.account_description
 import ofcapp.composeapp.generated.resources.account_email
@@ -139,6 +146,9 @@ internal enum class PersonalAccountMode {
     REGISTER,
     RESET_PASSWORD,
     VERIFY_EMAIL,
+
+    /** Typo in the email: delete the unverified account and register again. */
+    CORRECT_EMAIL,
     SIGNED_IN,
     CONFIRM_LINK,
 }
@@ -148,6 +158,8 @@ internal enum class PersonalAccountMessage {
     MISSING_PASSWORD,
     PASSWORD_TOO_SHORT,
     INVALID_CREDENTIALS,
+    WRONG_PASSWORD,
+    EMAIL_CORRECTION_READY,
     WEAK_PASSWORD,
     TOO_MANY_ATTEMPTS,
     NETWORK,
@@ -196,6 +208,8 @@ internal sealed interface PersonalAccountAction {
     data object ConfirmLink : PersonalAccountAction
     data object SkipLink : PersonalAccountAction
     data object CancelLink : PersonalAccountAction
+    data object StartEmailCorrection : PersonalAccountAction
+    data object CancelEmailCorrection : PersonalAccountAction
 }
 
 @Composable
@@ -225,11 +239,20 @@ internal fun PersonalAccountRoot(
             }
         }
     }
-    // Register and password reset are sub-steps of sign-in; system back returns there first.
+    // Register and password reset are sub-steps of sign-in, the email correction one of the verification;
+    // system back returns there first.
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = state.mode == PersonalAccountMode.REGISTER || state.mode == PersonalAccountMode.RESET_PASSWORD,
-        onBackCompleted = { viewModel.onAction(PersonalAccountAction.ModeChanged(PersonalAccountMode.SIGN_IN)) },
+        isBackEnabled = state.mode == PersonalAccountMode.REGISTER ||
+            state.mode == PersonalAccountMode.RESET_PASSWORD ||
+            state.mode == PersonalAccountMode.CORRECT_EMAIL,
+        onBackCompleted = {
+            if (state.mode == PersonalAccountMode.CORRECT_EMAIL) {
+                viewModel.onAction(PersonalAccountAction.CancelEmailCorrection)
+            } else {
+                viewModel.onAction(PersonalAccountAction.ModeChanged(PersonalAccountMode.SIGN_IN))
+            }
+        },
     )
     // After tapping the link in the mail app the user returns here; continue as soon as the address is verified.
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -280,9 +303,11 @@ internal fun PersonalAccountScreen(
     val pendingProviderName = state.pendingLink?.displayName.orEmpty()
     val isVerification = state.mode == PersonalAccountMode.VERIFY_EMAIL
     val isReset = state.mode == PersonalAccountMode.RESET_PASSWORD
+    val isCorrectEmail = state.mode == PersonalAccountMode.CORRECT_EMAIL
     val title = when (state.mode) {
         PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset_title
         PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify_title
+        PersonalAccountMode.CORRECT_EMAIL -> Res.string.account_correct_email_title
         PersonalAccountMode.SIGNED_IN -> Res.string.account_signed_in_title
         PersonalAccountMode.CONFIRM_LINK -> Res.string.account_link_title
         PersonalAccountMode.SIGN_IN -> Res.string.account_sign_in
@@ -291,7 +316,8 @@ internal fun PersonalAccountScreen(
     }
     val description = when (state.mode) {
         PersonalAccountMode.RESET_PASSWORD -> stringResource(Res.string.account_reset_description)
-        PersonalAccountMode.VERIFY_EMAIL -> stringResource(Res.string.account_verify_description)
+        PersonalAccountMode.VERIFY_EMAIL -> stringResource(Res.string.account_verify_description, state.email)
+        PersonalAccountMode.CORRECT_EMAIL -> stringResource(Res.string.account_correct_email_description, state.email)
         PersonalAccountMode.SIGNED_IN -> stringResource(Res.string.account_signed_in_description, state.email)
         PersonalAccountMode.CONFIRM_LINK -> stringResource(Res.string.account_link_description, pendingProviderName, state.email)
         PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
@@ -303,6 +329,7 @@ internal fun PersonalAccountScreen(
         PersonalAccountMode.REGISTER -> Res.string.account_register
         PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset
         PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify
+        PersonalAccountMode.CORRECT_EMAIL -> Res.string.account_correct_email_submit
         PersonalAccountMode.SIGNED_IN, PersonalAccountMode.CONFIRM_LINK -> null
     }
     val fieldColor = appDesignStyle().surfaceColor
@@ -385,7 +412,7 @@ internal fun PersonalAccountScreen(
             }
         }
 
-        if (!isVerification && !isSignedIn && !isConfirmLink && state.mode != PersonalAccountMode.RESTORE) {
+        if (!isVerification && !isCorrectEmail && !isSignedIn && !isConfirmLink && state.mode != PersonalAccountMode.RESTORE) {
             OutlinedTextField(
                 value = state.email,
                 onValueChange = { onAction(PersonalAccountAction.EmailChanged(it)) },
@@ -512,6 +539,10 @@ internal fun PersonalAccountScreen(
                 onClick = { onAction(PersonalAccountAction.SignOut) },
                 modifier = Modifier.fillMaxWidth(),
             )
+        } else if (isCorrectEmail) {
+            TextButton(onClick = { onAction(PersonalAccountAction.CancelEmailCorrection) }, enabled = !state.isBusy) {
+                Text(stringResource(Res.string.account_correct_email_cancel))
+            }
         } else if (isVerification || state.accountConflict) {
             if (isVerification) {
                 SecondaryButton(
@@ -520,6 +551,9 @@ internal fun PersonalAccountScreen(
                     onClick = { onAction(PersonalAccountAction.ResendVerification) },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                TextButton(onClick = { onAction(PersonalAccountAction.StartEmailCorrection) }, enabled = !state.isBusy) {
+                    Text(stringResource(Res.string.account_correct_email_link))
+                }
             }
             TextButton(onClick = { onAction(PersonalAccountAction.SignOut) }, enabled = !state.isBusy) {
                 Text(stringResource(Res.string.common_logout))
@@ -577,6 +611,8 @@ private fun PersonalAccountMessage.text(): String = when (this) {
     PersonalAccountMessage.INVALID_EMAIL -> stringResource(Res.string.account_error_invalid_email)
     PersonalAccountMessage.MISSING_PASSWORD -> stringResource(Res.string.account_error_password)
     PersonalAccountMessage.INVALID_CREDENTIALS -> stringResource(Res.string.account_error_credentials)
+    PersonalAccountMessage.WRONG_PASSWORD -> stringResource(Res.string.account_delete_error_wrong_password)
+    PersonalAccountMessage.EMAIL_CORRECTION_READY -> stringResource(Res.string.account_correct_email_done)
     PersonalAccountMessage.WEAK_PASSWORD -> stringResource(Res.string.account_error_weak_password)
     PersonalAccountMessage.TOO_MANY_ATTEMPTS -> stringResource(Res.string.account_error_too_many_attempts)
     PersonalAccountMessage.NETWORK -> stringResource(Res.string.account_error_network)

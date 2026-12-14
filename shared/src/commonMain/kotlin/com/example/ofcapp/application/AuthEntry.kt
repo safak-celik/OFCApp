@@ -1,0 +1,260 @@
+package com.example.ofcapp.application
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
+import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
+import com.example.ofcapp.feature.account.presentation.PersonalAccountMode
+import com.example.ofcapp.feature.account.presentation.PersonalAccountRoot
+import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
+import com.example.ofcapp.feature.account.presentation.deletion.AccountDeletionRoot
+import com.example.ofcapp.feature.account.presentation.deletion.AccountDeletionViewModel
+import com.example.ofcapp.feature.team.presentation.details.TeamDetailsRoot
+import com.example.ofcapp.feature.team.presentation.details.TeamDetailsViewModel
+import com.example.ofcapp.feature.team.presentation.hub.TeamHubRoot
+import com.example.ofcapp.feature.team.presentation.hub.TeamHubViewModel
+import com.example.ofcapp.feature.team.presentation.hub.TeamOpenError
+import com.example.ofcapp.feature.team.presentation.invitation.RedeemInvitationRoot
+import com.example.ofcapp.feature.team.presentation.invitation.RedeemInvitationViewModel
+import com.example.ofcapp.feature.team.presentation.invitation.TeamInvitationsRoot
+import com.example.ofcapp.feature.team.presentation.invitation.TeamInvitationsViewModel
+import com.example.ofcapp.feature.team.presentation.registration.TeamRegistrationRoot
+import com.example.ofcapp.feature.team.presentation.registration.TeamRegistrationViewModel
+import com.example.ofcapp.presentation.login.welcome.WelcomeScreen
+import com.example.ofcapp.utils.appScreenTransition
+import com.example.ofcapp.utils.preview.AppPreview
+import com.example.ofcapp.utils.preview.ScreenPreviews
+import com.example.ofcapp.utils.rememberKoinGet
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.account_delete_title
+import ofcapp.composeapp.generated.resources.auth_title_account
+import ofcapp.composeapp.generated.resources.auth_title_join
+import ofcapp.composeapp.generated.resources.login_welcome_personal_account
+import ofcapp.composeapp.generated.resources.register_team_back
+import ofcapp.composeapp.generated.resources.team_hub_details
+import ofcapp.composeapp.generated.resources.team_hub_title
+import ofcapp.composeapp.generated.resources.team_inv_title
+import ofcapp.composeapp.generated.resources.team_redeem_title
+import ofcapp.composeapp.generated.resources.team_reg_title
+import ofcapp.composeapp.generated.resources.welcome_choice_sign_in
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * Everything before a team is open: welcome, account, team overview, registration and invitations.
+ * Navigation decisions live in [AuthFlow]; this only wires the screens to its transitions.
+ */
+@Composable
+internal fun AuthEntryContent(
+    flow: AuthFlow,
+    signInProviders: ProviderSignInLaunchers,
+    teamOpenError: TeamOpenError?,
+    onStartDemo: (() -> Unit)?,
+    onAccountDeleted: () -> Unit,
+) {
+    val teamRegistrationViewModel: TeamRegistrationViewModel = rememberKoinGet()
+    val redeemInvitationViewModel: RedeemInvitationViewModel = rememberKoinGet()
+
+    AuthEntryScaffold(
+        currentScreen = flow.screen,
+        intent = flow.intent,
+        journeyStep = flow.journeyStep,
+        onBack = {
+            when (flow.screen) {
+                // The registration wizard has its own steps; leave it only from the first one.
+                AuthEntryScreen.TEAM_REGISTRATION -> if (!teamRegistrationViewModel.back()) {
+                    teamRegistrationViewModel.reset()
+                    flow.back()
+                }
+                AuthEntryScreen.REDEEM_INVITATION -> {
+                    redeemInvitationViewModel.reset()
+                    flow.back()
+                }
+                else -> flow.back()
+            }
+        },
+    ) { screen ->
+        AppScreenContainer {
+            when (screen) {
+                AuthEntryScreen.WELCOME -> WelcomeScreen(
+                    onSignInClick = flow::chooseSignIn,
+                    onRegisterTeamClick = flow::chooseRegisterTeam,
+                    onInvitationClick = flow::chooseJoinWithCode,
+                    onDemoClick = onStartDemo,
+                )
+                AuthEntryScreen.ACCOUNT -> {
+                    val personalAccountViewModel: PersonalAccountViewModel = rememberKoinGet()
+                    PersonalAccountRoot(
+                        viewModel = personalAccountViewModel,
+                        preferredMode = if (flow.prefersRegistration) PersonalAccountMode.REGISTER else PersonalAccountMode.SIGN_IN,
+                        providers = signInProviders,
+                        onAccountVerified = {
+                            flow.onAccountVerified()?.let(redeemInvitationViewModel::resume)
+                        },
+                        onOpenTeams = flow::openTeams,
+                        onDeleteAccount = flow::openAccountDeletion,
+                    )
+                }
+                AuthEntryScreen.ACCOUNT_DELETION -> {
+                    val accountDeletionViewModel: AccountDeletionViewModel = rememberKoinGet()
+                    AccountDeletionRoot(
+                        viewModel = accountDeletionViewModel,
+                        providers = signInProviders,
+                        onDeleted = {
+                            onAccountDeleted()
+                            flow.onAccountDeleted()
+                        },
+                    )
+                }
+                AuthEntryScreen.TEAM_HUB -> {
+                    val teamHubViewModel: TeamHubViewModel = rememberKoinGet()
+                    TeamHubRoot(
+                        viewModel = teamHubViewModel,
+                        openError = teamOpenError,
+                        onOpenDetails = { team -> flow.openTeamDetails(AuthFlowTeam(team.teamId, team.displayName)) },
+                        onRegisterTeam = flow::openTeamRegistration,
+                        onRedeemInvitation = flow::openRedeemFromHub,
+                    )
+                }
+                AuthEntryScreen.TEAM_DETAILS -> {
+                    val teamDetailsViewModel: TeamDetailsViewModel = rememberKoinGet()
+                    TeamDetailsRoot(
+                        viewModel = teamDetailsViewModel,
+                        teamId = flow.selectedTeam?.id.orEmpty(),
+                        teamName = flow.selectedTeam?.name.orEmpty(),
+                        onManageInvitations = flow::openInvitations,
+                        onTeamClosed = flow::onTeamClosed,
+                    )
+                }
+                AuthEntryScreen.TEAM_INVITATIONS -> {
+                    val teamInvitationsViewModel: TeamInvitationsViewModel = rememberKoinGet()
+                    TeamInvitationsRoot(
+                        viewModel = teamInvitationsViewModel,
+                        teamId = flow.selectedTeam?.id.orEmpty(),
+                        teamName = flow.selectedTeam?.name.orEmpty(),
+                    )
+                }
+                AuthEntryScreen.REDEEM_INVITATION -> RedeemInvitationRoot(
+                    viewModel = redeemInvitationViewModel,
+                    onAccountRequired = flow::requireAccountForInvitation,
+                    onFinished = {
+                        redeemInvitationViewModel.reset()
+                        flow.onInvitationRedeemed()
+                    },
+                )
+                AuthEntryScreen.TEAM_REGISTRATION -> TeamRegistrationRoot(
+                    viewModel = teamRegistrationViewModel,
+                    onFinished = {
+                        teamRegistrationViewModel.reset()
+                        flow.onTeamRegistered()
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AuthEntryScaffold(
+    currentScreen: AuthEntryScreen,
+    onBack: () -> Unit,
+    intent: AuthIntent?,
+    journeyStep: JourneyStep?,
+    content: @Composable (AuthEntryScreen) -> Unit,
+) {
+    val title =
+        when (currentScreen) {
+            AuthEntryScreen.WELCOME -> ""
+            AuthEntryScreen.ACCOUNT -> stringResource(
+                when (intent) {
+                    AuthIntent.SIGN_IN -> Res.string.welcome_choice_sign_in
+                    AuthIntent.REGISTER_TEAM -> Res.string.team_reg_title
+                    AuthIntent.JOIN_WITH_CODE -> Res.string.auth_title_join
+                    null -> Res.string.auth_title_account
+                },
+            )
+            AuthEntryScreen.TEAM_REGISTRATION -> stringResource(Res.string.team_reg_title)
+            AuthEntryScreen.TEAM_HUB -> stringResource(Res.string.team_hub_title)
+            AuthEntryScreen.TEAM_DETAILS -> stringResource(Res.string.team_hub_details)
+            AuthEntryScreen.TEAM_INVITATIONS -> stringResource(Res.string.team_inv_title)
+            AuthEntryScreen.REDEEM_INVITATION -> stringResource(
+                if (intent == AuthIntent.JOIN_WITH_CODE) Res.string.auth_title_join else Res.string.team_redeem_title,
+            )
+            AuthEntryScreen.ACCOUNT_DELETION -> stringResource(Res.string.account_delete_title)
+        }
+
+    // System back (Android gesture/button) takes the same step back as the arrow in the top bar.
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = currentScreen != AuthEntryScreen.WELCOME,
+        onBackCompleted = onBack,
+    )
+
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            if (currentScreen != AuthEntryScreen.WELCOME) {
+                Column {
+                    CenterAlignedTopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                        title = { Text(text = title) },
+                        navigationIcon = {
+                            IconButton(onClick = onBack) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(Res.string.register_team_back),
+                                )
+                            }
+                        },
+                    )
+                    journeyStep?.let { JourneyStepBanner(step = it) }
+                }
+            }
+        },
+    ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            AnimatedContent(
+                targetState = currentScreen,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    appScreenTransition(forward = targetState.ordinal > initialState.ordinal)
+                },
+                label = "AuthEntryScreenTransition",
+            ) { targetScreen ->
+                content(targetScreen)
+            }
+        }
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun AuthEntryScaffoldPreview() {
+    AppPreview {
+        AuthEntryScaffold(
+            currentScreen = AuthEntryScreen.ACCOUNT,
+            onBack = {},
+            intent = AuthIntent.REGISTER_TEAM,
+            journeyStep = AuthJourney.registerAccount,
+        ) {
+            AppScreenContainer {
+                Text(text = stringResource(Res.string.login_welcome_personal_account), style = MaterialTheme.typography.titleLarge)
+            }
+        }
+    }
+}

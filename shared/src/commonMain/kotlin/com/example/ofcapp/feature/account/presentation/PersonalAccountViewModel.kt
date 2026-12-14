@@ -3,6 +3,7 @@ package com.example.ofcapp.feature.account.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.feature.account.domain.AccountCollisionException
+import com.example.ofcapp.feature.account.domain.AccountDeletionRepository
 import com.example.ofcapp.feature.account.domain.AccountNetworkException
 import com.example.ofcapp.feature.account.domain.CredentialInUseException
 import com.example.ofcapp.feature.account.domain.InvalidCredentialsException
@@ -16,6 +17,7 @@ import com.example.ofcapp.feature.account.domain.ProviderResult
 import com.example.ofcapp.feature.account.domain.SignInProvider
 import com.example.ofcapp.feature.account.domain.TooManyAttemptsException
 import com.example.ofcapp.feature.account.domain.WeakPasswordException
+import com.example.ofcapp.feature.account.domain.WrongPasswordException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +31,8 @@ internal sealed interface PersonalAccountEvent {
     data object AccountVerified : PersonalAccountEvent
 }
 
-internal class PersonalAccountViewModel(private val repository: PersonalAccountRepository) : ViewModel() {
+internal class PersonalAccountViewModel(private val repository: PersonalAccountRepository, private val deletion: AccountDeletionRepository) :
+    ViewModel() {
     private val mutableState = MutableStateFlow(PersonalAccountScreenState(mode = PersonalAccountMode.RESTORE, isBusy = true))
     val state = mutableState.asStateFlow()
     private val eventChannel = Channel<PersonalAccountEvent>(Channel.BUFFERED)
@@ -100,6 +103,12 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             PersonalAccountAction.ConfirmLink -> state.value.pendingLink?.let { requestProvider(it, isLink = true) }
             PersonalAccountAction.SkipLink -> finishLink(message = null)
             PersonalAccountAction.CancelLink -> mutableState.update { it.copy(pendingLink = null, message = null) }
+            PersonalAccountAction.StartEmailCorrection -> if (state.value.mode == PersonalAccountMode.VERIFY_EMAIL) {
+                mutableState.update { it.copy(mode = PersonalAccountMode.CORRECT_EMAIL, password = "", message = null, isError = false) }
+            }
+            PersonalAccountAction.CancelEmailCorrection -> if (state.value.mode == PersonalAccountMode.CORRECT_EMAIL) {
+                mutableState.update { it.copy(mode = PersonalAccountMode.VERIFY_EMAIL, password = "", message = null, isError = false) }
+            }
         }
     }
 
@@ -203,6 +212,10 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             refreshAccount()
             return
         }
+        if (current.mode == PersonalAccountMode.CORRECT_EMAIL) {
+            deleteUnverifiedAccount(current.password)
+            return
+        }
         val email = current.email.trim()
         if (email.isBlank() || '@' !in email) {
             showMessage(PersonalAccountMessage.INVALID_EMAIL, isError = true)
@@ -256,6 +269,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                     onFailure = { showError(it) },
                 )
                 PersonalAccountMode.VERIFY_EMAIL,
+                PersonalAccountMode.CORRECT_EMAIL,
                 PersonalAccountMode.RESTORE,
                 PersonalAccountMode.SIGNED_IN,
                 PersonalAccountMode.CONFIRM_LINK,
@@ -309,6 +323,57 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                 }
                 showMessage(PersonalAccountMessage.REGISTRATION_RECOVERED, isError = false)
             }
+        }
+    }
+
+    /**
+     * Typo in the email: the still unverified account is deleted (after confirming the password) so the
+     * address is free again, and registration starts over with the old address prefilled for correcting.
+     */
+    private fun deleteUnverifiedAccount(password: String) {
+        if (password.isEmpty()) {
+            showMessage(PersonalAccountMessage.MISSING_PASSWORD, isError = true)
+            return
+        }
+        mutableState.update { it.copy(isBusy = true, message = null) }
+        viewModelScope.launch {
+            val account = repository.currentAccount(refresh = true).getOrElse {
+                showError(it)
+                return@launch
+            }
+            when {
+                account == null || account.id != displayedAccountId -> {
+                    showMessage(PersonalAccountMessage.ERROR, isError = true)
+                    return@launch
+                }
+                // Verified in the meantime: nothing to correct any more.
+                account.isEmailVerified -> {
+                    showAccount(account)
+                    return@launch
+                }
+            }
+            // An unverified account cannot have joined or registered a team, so no team is deleted with it.
+            val result = deletion.reauthenticateWithPassword(password).fold(
+                onSuccess = { deletion.deleteAccount(soleHostTeamIds = emptyList()) },
+                onFailure = { Result.failure(it) },
+            )
+            result.fold(
+                onSuccess = {
+                    displayedAccountId = null
+                    registrationRecoveryEmail = null
+                    mutableState.update {
+                        it.copy(
+                            mode = PersonalAccountMode.REGISTER,
+                            password = "",
+                            isBusy = false,
+                            accountConflict = false,
+                            message = PersonalAccountMessage.EMAIL_CORRECTION_READY,
+                            isError = false,
+                        )
+                    }
+                },
+                onFailure = { showError(it) },
+            )
         }
     }
 
@@ -428,6 +493,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
     private fun showError(error: Throwable) {
         val message = when (error) {
             is InvalidCredentialsException -> PersonalAccountMessage.INVALID_CREDENTIALS
+            is WrongPasswordException -> PersonalAccountMessage.WRONG_PASSWORD
             is InvalidEmailException -> PersonalAccountMessage.INVALID_EMAIL
             is WeakPasswordException -> PersonalAccountMessage.WEAK_PASSWORD
             is TooManyAttemptsException -> PersonalAccountMessage.TOO_MANY_ATTEMPTS

@@ -41,7 +41,13 @@
     <string name="account_reset_description">E-posta adresini gir, şifreni sıfırlaman için sana bir bağlantı gönderelim.</string>
     <string name="account_reset">Bağlantı gönder</string>
     <string name="account_verify_title">E-postanı doğrula</string>
-    <string name="account_verify_description">E-postandaki doğrulama bağlantısını aç ve ardından buraya dön.</string>
+    <string name="account_verify_description">%1$s adresine bir doğrulama bağlantısı gönderdik. Bağlantıyı aç ve ardından buraya geri dön.</string>
+    <string name="account_correct_email_link">E-posta adresi yanlış mı?</string>
+    <string name="account_correct_email_title">E-posta adresini düzelt</string>
+    <string name="account_correct_email_description">%1$s için henüz doğrulanmamış hesap silinecek. Ardından doğru adresle yeniden kayıt ol. Şifrenle onayla.</string>
+    <string name="account_correct_email_submit">Hesabı sil ve yeniden kayıt ol</string>
+    <string name="account_correct_email_cancel">İptal</string>
+    <string name="account_correct_email_done">Hesap silindi. E-posta adresini düzelt ve yeniden kayıt ol.</string>
     <string name="account_verify">Doğrulamayı kontrol et</string>
     <string name="account_verify_resend">E-postayı tekrar gönder</string>
     <string name="calendar_export_action">Takvime ekle</string>

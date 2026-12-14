@@ -41,7 +41,13 @@
     <string name="account_reset_description">Enter your email address and we will send you a password reset link.</string>
     <string name="account_reset">Send link</string>
     <string name="account_verify_title">Verify your email</string>
-    <string name="account_verify_description">Open the verification link in your email, then return here.</string>
+    <string name="account_verify_description">We sent a confirmation link to %1$s. Open it and then come back here.</string>
+    <string name="account_correct_email_link">Wrong email address?</string>
+    <string name="account_correct_email_title">Correct email address</string>
+    <string name="account_correct_email_description">The unconfirmed account for %1$s will be deleted. Then register again with the correct address. Confirm with your password.</string>
+    <string name="account_correct_email_submit">Delete account and register again</string>
+    <string name="account_correct_email_cancel">Cancel</string>
+    <string name="account_correct_email_done">The account was deleted. Correct your email address and register again.</string>
     <string name="account_verify">Check verification</string>
     <string name="account_verify_resend">Resend email</string>
     <string name="calendar_export_action">Add to calendar</string>
