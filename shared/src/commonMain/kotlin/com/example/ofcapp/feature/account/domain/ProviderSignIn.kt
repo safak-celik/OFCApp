@@ -15,4 +15,8 @@ fun interface ProviderSignInLauncher {
 }
 
 /** Provided by the platform entry points; a missing launcher hides the provider button. */
-data class ProviderSignInLaunchers(val google: ProviderSignInLauncher? = null, val apple: ProviderSignInLauncher? = null)
+data class ProviderSignInLaunchers(
+    val google: ProviderSignInLauncher? = null,
+    val apple: ProviderSignInLauncher? = null,
+    val appleTokenRevoker: AppleTokenRevoker? = null,
+)

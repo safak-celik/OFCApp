@@ -56,7 +56,7 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
         releaseAnonymousSession()
         collisionAsAccountExists(email = null) {
             when (credential) {
-                is ProviderCredential.FirebaseWebFlow -> runFirebaseWebFlow(credential.provider.firebaseId, link = false)
+                is ProviderCredential.FirebaseWebFlow -> runFirebaseWebFlow(credential.provider.firebaseId, WebFlowMode.SIGN_IN)
                 else -> auth.signInWithCredential(credential.toFirebaseCredential())
             }
         }
@@ -71,7 +71,7 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
         check(user.uid == expectedAccountId) { "The signed-in account changed before linking." }
         try {
             when (credential) {
-                is ProviderCredential.FirebaseWebFlow -> runFirebaseWebFlow(credential.provider.firebaseId, link = true)
+                is ProviderCredential.FirebaseWebFlow -> runFirebaseWebFlow(credential.provider.firebaseId, WebFlowMode.LINK)
                 else -> user.linkWithCredential(credential.toFirebaseCredential())
             }
         } catch (_: FirebaseAuthUserCollisionException) {
@@ -137,13 +137,13 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
     }
 }
 
-private val SignInProvider.firebaseId: String
+internal val SignInProvider.firebaseId: String
     get() = when (this) {
         SignInProvider.GOOGLE -> "google.com"
         SignInProvider.APPLE -> "apple.com"
     }
 
-private fun ProviderCredential.toFirebaseCredential(): AuthCredential = when (this) {
+internal fun ProviderCredential.toFirebaseCredential(): AuthCredential = when (this) {
     is ProviderCredential.Google -> {
         require(idToken.isNotBlank()) { "Google identity token is missing." }
         GoogleAuthProvider.credential(idToken, accessToken?.takeIf { it.isNotBlank() })

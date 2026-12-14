@@ -445,8 +445,96 @@ async function deleteTeam(db, auth, idToken, input) {
   return { ok: true };
 }
 
+const RECENT_SIGN_IN_SECONDS = 5 * 60;
+
+// Account deletion works for every personal account, also with an unverified email address.
+async function accountIdentity(auth, idToken) {
+  if (typeof idToken !== "string" || !idToken || idToken.length > 16384) fail("unauthenticated");
+  const token = await auth.verifyIdToken(idToken, true);
+  if (typeof token.uid !== "string" || !token.uid || token.uid.includes("/") ||
+      !token.firebase?.sign_in_provider || token.firebase.sign_in_provider === "anonymous") {
+    fail("unauthenticated");
+  }
+  return { uid: token.uid, authTime: Number(token.auth_time) || 0 };
+}
+
+/** Teams in which the account is the only active host; they end with the account unless a host is appointed. */
+async function soleHostTeams(db, uid) {
+  const memberships = await db.collection(`account_teams/${uid}/memberships`).where("status", "==", "active").get();
+  const result = [];
+  for (const membership of memberships.docs) {
+    if (membership.get("role") !== "host") continue;
+    const members = await db.collection(`team_registry/${membership.id}/members`).where("status", "==", "active").get();
+    const hosts = members.docs.filter((member) => member.get("role") === "host");
+    if (hosts.length === 1 && hosts[0].id === uid) {
+      result.push({ teamId: membership.id, displayName: membership.get("displayName") || "", memberCount: members.size });
+    }
+  }
+  return { soleHostTeams: result, membershipCount: memberships.size };
+}
+
+async function previewAccountDeletion(db, auth, idToken) {
+  const identity = await accountIdentity(auth, idToken);
+  return soleHostTeams(db, identity.uid);
+}
+
+/**
+ * Deletes the personal account. Teams in which it is the only host are deleted only when listed in
+ * input.deleteTeams (explicit confirmation in the app); other memberships end and their player profiles stay with
+ * the team. Requires a sign-in within the last five minutes.
+ */
+async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubscribe = async () => {} } = {}) {
+  const identity = await accountIdentity(auth, idToken);
+  if (Math.floor(now() / 1000) - identity.authTime > RECENT_SIGN_IN_SECONDS) fail("recent-sign-in-required");
+  const confirmed = Array.isArray(input?.deleteTeams) ? input.deleteTeams.filter((id) => typeof id === "string") : [];
+  const { soleHostTeams: lastHostTeams } = await soleHostTeams(db, identity.uid);
+  if (lastHostTeams.some((team) => !confirmed.includes(team.teamId))) fail("last-host");
+
+  // Unsubscribe the devices from all team topics first: the topic triggers would otherwise race with the deletions.
+  const memberships = await db.collection(`account_teams/${identity.uid}/memberships`).get();
+  const devices = await db.collection(`account_push/${identity.uid}/devices`).get();
+  const tokens = [...new Set(devices.docs.map((doc) => doc.get("token")).filter((token) => typeof token === "string" && token))];
+  if (tokens.length) {
+    for (const membership of memberships.docs) await unsubscribe(tokens, membership.id);
+  }
+
+  for (const team of lastHostTeams) {
+    await db.doc(`team_registry/${team.teamId}`).update({ status: "deleting", deletedBy: identity.uid });
+    await deleteTeamData(db, team.teamId);
+  }
+
+  const deletedTeams = new Set(lastHostTeams.map((team) => team.teamId));
+  for (const membership of memberships.docs.filter((doc) => !deletedTeams.has(doc.id))) {
+    const teamRef = db.doc(`team_registry/${membership.id}`);
+    await db.runTransaction(async (transaction) => {
+      const member = await transaction.get(teamRef.collection("members").doc(identity.uid));
+      if (!member.exists) return;
+      const playerRef = teamRef.collection("players").doc(member.get("playerId"));
+      const player = await transaction.get(playerRef);
+      transaction.update(member.ref, { status: "removed", endedAtMs: now(), removedBy: identity.uid });
+      if (player.exists && player.get("accountId") === identity.uid) transaction.update(playerRef, { accountId: null });
+    });
+  }
+
+  const disputes = await db.collection("team_disputes").where("accountId", "==", identity.uid).get();
+  const writer = db.bulkWriter();
+  disputes.docs.forEach((doc) => writer.delete(doc.ref));
+  for (const path of [
+    `favorite_match_subscriptions/${identity.uid}`, `team_invitation_attempts/${identity.uid}`,
+    `team_registration_owners/${identity.uid}`,
+  ]) {
+    writer.delete(db.doc(path));
+  }
+  await writer.close();
+  await db.recursiveDelete(db.doc(`account_teams/${identity.uid}`));
+  await db.recursiveDelete(db.doc(`account_push/${identity.uid}`));
+  await auth.deleteUser(identity.uid);
+  return { ok: true };
+}
+
 module.exports = {
   TeamRegistryError, normalizeTeam, registerTeam, reportTeamDispute, verifyEaClub,
   createTeamInvitation, revokeTeamInvitation, redeemTeamInvitation,
   setTeamMemberRole, removeTeamMember, deleteTeam, deleteTeamData,
+  previewAccountDeletion, deleteAccount,
 };

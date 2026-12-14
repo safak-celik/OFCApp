@@ -57,6 +57,7 @@ import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.account_apple
 import ofcapp.composeapp.generated.resources.account_conflict
 import ofcapp.composeapp.generated.resources.account_credential_in_use
+import ofcapp.composeapp.generated.resources.account_delete_title
 import ofcapp.composeapp.generated.resources.account_description
 import ofcapp.composeapp.generated.resources.account_email
 import ofcapp.composeapp.generated.resources.account_error
@@ -165,6 +166,7 @@ internal fun PersonalAccountRoot(
     providers: ProviderSignInLaunchers,
     onAccountVerified: () -> Unit,
     onOpenTeams: (() -> Unit)? = null,
+    onDeleteAccount: (() -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
@@ -189,6 +191,7 @@ internal fun PersonalAccountRoot(
         isGoogleAvailable = providers.google != null,
         isAppleAvailable = providers.apple != null,
         onOpenTeams = onOpenTeams,
+        onDeleteAccount = onDeleteAccount,
     )
 }
 
@@ -210,6 +213,7 @@ internal fun PersonalAccountScreen(
     isGoogleAvailable: Boolean = true,
     isAppleAvailable: Boolean = true,
     onOpenTeams: (() -> Unit)? = null,
+    onDeleteAccount: (() -> Unit)? = null,
 ) {
     val isSignedIn = state.mode == PersonalAccountMode.SIGNED_IN
     val isConfirmLink = state.mode == PersonalAccountMode.CONFIRM_LINK
@@ -456,6 +460,13 @@ internal fun PersonalAccountScreen(
                         if (state.mode == PersonalAccountMode.SIGN_IN) Res.string.account_register else Res.string.account_use_existing,
                     ),
                 )
+            }
+        }
+
+        // Signed-in accounts, verified or not, can always delete themselves.
+        if (onDeleteAccount != null && (isSignedIn || isVerification) && !state.accountConflict) {
+            TextButton(onClick = onDeleteAccount, enabled = !state.isBusy) {
+                Text(stringResource(Res.string.account_delete_title), color = MaterialTheme.colorScheme.error)
             }
         }
     }

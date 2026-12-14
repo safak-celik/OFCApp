@@ -19,6 +19,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.feature.clubstats.presentation.ClubStatsViewModel
@@ -75,6 +76,7 @@ fun HomeTabNavigation(
     settingsScreenViewModel: SettingsScreenViewModel,
     privacyConsentViewModel: PrivacyConsentViewModel,
     onNavigateToSummary: () -> Unit,
+    onDeleteAccount: () -> Unit,
     rootPadding: PaddingValues,
     pendingCalendarEventCount: Int,
     upcomingCalendarEvents: List<CalendarEventUiModel>,
@@ -219,6 +221,8 @@ fun HomeTabNavigation(
                     },
                     onNavigateToFeedback = { backStack.add(FeedbackRoute) },
                     onLogout = { sessionViewModel.logout() },
+                    // Deleting an account is only possible for personal accounts, not in the demo team.
+                    onDeleteAccount = if (LoginSessionStore.personalSession != null) onDeleteAccount else null,
                 )
             }
             entry<ExperimentalSettingsRoute> {

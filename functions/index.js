@@ -177,6 +177,7 @@ const TEAM_REGISTRY_ERROR_STATUS = {
   "member-not-found": "not-found",
   "last-host": "failed-precondition",
   "confirmation-mismatch": "invalid-argument",
+  "recent-sign-in-required": "failed-precondition",
 };
 
 // The registry re-verifies the raw ID token with revocation checks instead of trusting request.auth alone.
@@ -223,6 +224,11 @@ exports.redeemTeamInvitation = teamRegistryCallable("Redeem invitation", teamReg
 exports.setTeamMemberRole = teamRegistryCallable("Set member role", teamRegistry.setTeamMemberRole);
 exports.removeTeamMember = teamRegistryCallable("Remove member", teamRegistry.removeTeamMember);
 exports.deleteTeam = teamRegistryCallable("Delete team", teamRegistry.deleteTeam);
+exports.previewAccountDeletion = teamRegistryCallable("Preview account deletion", teamRegistry.previewAccountDeletion);
+exports.deleteAccount = teamRegistryCallable("Delete account", (db, auth, token, data) =>
+  teamRegistry.deleteAccount(db, auth, token, data, {
+    unsubscribe: (tokens, teamId) => changeTopicSubscription(false, tokens, normalizeTopic(teamId), { operation: "delete-account" }),
+  }));
 
 exports.reportTeamDispute = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });

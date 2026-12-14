@@ -663,4 +663,20 @@
     <string name="welcome_demo">Demo ansehen</string>
     <string name="team_hub_blocked">Diese Mannschaft ist aktuell gesperrt.</string>
     <string name="team_hub_open_failed">Die Mannschaft konnte nicht geöffnet werden. Bitte versuche es erneut.</string>
+    <string name="account_delete_title">Konto löschen</string>
+    <string name="account_delete_description">Dein Konto und deine Mitgliedschaften werden endgültig gelöscht. Deine Spielerprofile bleiben in den Mannschaften erhalten und können neu vergeben werden.</string>
+    <string name="account_delete_teams_description">Du bist der einzige Host dieser Mannschaften. Sie werden mit allen Daten gelöscht. Möchtest du eine Mannschaft behalten, ernenne vorher einen weiteren Host.</string>
+    <string name="account_delete_team_entry">%1$s (%2$d Mitglieder)</string>
+    <string name="account_delete_confirm_word">LÖSCHEN</string>
+    <string name="account_delete_confirm_label">Zur Bestätigung %1$s eingeben</string>
+    <string name="account_delete_continue">Weiter</string>
+    <string name="account_delete_reauth_description">Bestätige die Löschung, indem du dich erneut anmeldest.</string>
+    <string name="account_delete_submit">Konto endgültig löschen</string>
+    <string name="account_delete_with_google">Mit Google bestätigen und löschen</string>
+    <string name="account_delete_with_apple">Mit Apple bestätigen und löschen</string>
+    <string name="account_delete_done_title">Konto gelöscht</string>
+    <string name="account_delete_done_description">Dein Konto und deine persönlichen Daten wurden gelöscht.</string>
+    <string name="account_delete_error_wrong_password">Das Passwort ist falsch.</string>
+    <string name="account_delete_error_sign_in_again">Bitte melde dich erneut an, um die Löschung zu bestätigen.</string>
+    <string name="account_delete_error_teams_changed">Deine Host-Rollen haben sich geändert. Bitte prüfe die Übersicht erneut.</string>
 </resources>

@@ -2,8 +2,10 @@ package com.example.ofcapp
 
 import androidx.compose.ui.window.ComposeUIViewController
 import com.example.ofcapp.application.App
+import com.example.ofcapp.auth.AppleTokenRevokeBridge
 import com.example.ofcapp.auth.NativeSignInBridge
 import com.example.ofcapp.auth.asLauncher
+import com.example.ofcapp.auth.asRevoker
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.di.appModule
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
@@ -28,9 +30,14 @@ fun mainViewController(
     debug: Boolean,
     appleSignIn: NativeSignInBridge?,
     googleSignIn: NativeSignInBridge?,
+    appleTokenRevoke: AppleTokenRevokeBridge?,
 ): UIViewController {
     DemoTeam.enabled = debug
-    val signInProviders = ProviderSignInLaunchers(google = googleSignIn?.asLauncher(), apple = appleSignIn?.asLauncher())
+    val signInProviders = ProviderSignInLaunchers(
+        google = googleSignIn?.asLauncher(),
+        apple = appleSignIn?.asLauncher(),
+        appleTokenRevoker = appleTokenRevoke?.asRevoker(),
+    )
     return ComposeUIViewController {
         // Ensure Koin is initialized before rendering
         @Suppress("UNUSED_VARIABLE")

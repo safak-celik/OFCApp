@@ -651,4 +651,20 @@
     <string name="login_welcome_description">Great to have you here! Sign in with your personal account, register your team or join with an invitation code from your host.</string>
     <string name="team_hub_blocked">This team is currently blocked.</string>
     <string name="team_hub_open_failed">The team could not be opened. Please try again.</string>
+    <string name="account_delete_title">Delete account</string>
+    <string name="account_delete_description">Your account and memberships will be deleted permanently. Your player profiles stay with the teams and can be assigned again.</string>
+    <string name="account_delete_teams_description">You are the only host of these teams. They will be deleted with all their data. To keep a team, appoint another host first.</string>
+    <string name="account_delete_team_entry">%1$s (%2$d members)</string>
+    <string name="account_delete_confirm_word">DELETE</string>
+    <string name="account_delete_confirm_label">Type %1$s to confirm</string>
+    <string name="account_delete_continue">Continue</string>
+    <string name="account_delete_reauth_description">Confirm the deletion by signing in again.</string>
+    <string name="account_delete_submit">Delete account permanently</string>
+    <string name="account_delete_with_google">Confirm with Google and delete</string>
+    <string name="account_delete_with_apple">Confirm with Apple and delete</string>
+    <string name="account_delete_done_title">Account deleted</string>
+    <string name="account_delete_done_description">Your account and your personal data were deleted.</string>
+    <string name="account_delete_error_wrong_password">The password is wrong.</string>
+    <string name="account_delete_error_sign_in_again">Please sign in again to confirm the deletion.</string>
+    <string name="account_delete_error_teams_changed">Your host roles changed. Please review the overview again.</string>
 </resources>

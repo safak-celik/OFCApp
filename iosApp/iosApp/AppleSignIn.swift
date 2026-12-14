@@ -1,5 +1,6 @@
 import AuthenticationServices
 import ComposeApp
+import FirebaseAuth
 import CryptoKit
 import Foundation
 import Security
@@ -60,7 +61,9 @@ final class AppleSignIn: NSObject, ASAuthorizationControllerDelegate {
             finish(.failure(.invalidCredential))
             return
         }
-        finish(.success(ProviderCredentialApple(identityToken: token, rawNonce: nonce)))
+        // The authorization code is needed to revoke the Apple token when the account is deleted.
+        let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
+        finish(.success(ProviderCredentialApple(identityToken: token, rawNonce: nonce, authorizationCode: code)))
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
@@ -118,6 +121,18 @@ final class AppleSignInBridgeImpl: NSObject, NativeSignInBridge {
                     callback.onFailure()
                 }
             }
+        }
+    }
+}
+
+/// Revokes the Sign in with Apple token before the account is deleted (App Store requirement).
+final class AppleTokenRevokeBridgeImpl: NSObject, AppleTokenRevokeBridge {
+    func revoke(authorizationCode: String, callback: AppleTokenRevokeCallback) {
+        Auth.auth().revokeToken(withAuthorizationCode: authorizationCode) { error in
+            if let error {
+                print("Apple token revocation failed: \(error.localizedDescription)")
+            }
+            callback.onComplete(success: error == nil)
         }
     }
 }

@@ -616,4 +616,20 @@
     <string name="login_welcome_description">Burada olmana sevindik! Kişisel hesabınla giriş yap, takımını kaydet veya yöneticinden aldığın davet koduyla katıl.</string>
     <string name="team_hub_blocked">Bu takım şu anda engellenmiş.</string>
     <string name="team_hub_open_failed">Takım açılamadı. Lütfen tekrar dene.</string>
+    <string name="account_delete_title">Hesabı sil</string>
+    <string name="account_delete_description">Hesabın ve üyeliklerin kalıcı olarak silinecek. Oyuncu profillerin takımlarda kalır ve yeniden atanabilir.</string>
+    <string name="account_delete_teams_description">Bu takımların tek yöneticisi sensin. Takımlar tüm verileriyle birlikte silinecek. Bir takımı korumak istiyorsan önce başka bir yönetici ata.</string>
+    <string name="account_delete_team_entry">%1$s (%2$d üye)</string>
+    <string name="account_delete_confirm_word">SİL</string>
+    <string name="account_delete_confirm_label">Onaylamak için %1$s yaz</string>
+    <string name="account_delete_continue">Devam</string>
+    <string name="account_delete_reauth_description">Silme işlemini yeniden giriş yaparak onayla.</string>
+    <string name="account_delete_submit">Hesabı kalıcı olarak sil</string>
+    <string name="account_delete_with_google">Google ile onayla ve sil</string>
+    <string name="account_delete_with_apple">Apple ile onayla ve sil</string>
+    <string name="account_delete_done_title">Hesap silindi</string>
+    <string name="account_delete_done_description">Hesabın ve kişisel verilerin silindi.</string>
+    <string name="account_delete_error_wrong_password">Şifre yanlış.</string>
+    <string name="account_delete_error_sign_in_again">Silme işlemini onaylamak için lütfen yeniden giriş yap.</string>
+    <string name="account_delete_error_teams_changed">Yönetici rollerin değişti. Lütfen özeti tekrar kontrol et.</string>
 </resources>

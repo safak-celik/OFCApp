@@ -21,9 +21,12 @@ import com.example.ofcapp.demo.RoutedPotdRepository
 import com.example.ofcapp.domain.repository.LineupRepository
 import com.example.ofcapp.domain.time.CalendarDateProvider
 import com.example.ofcapp.domain.time.SystemCalendarDateProvider
+import com.example.ofcapp.feature.account.data.FirebaseAccountDeletionRepository
 import com.example.ofcapp.feature.account.data.FirebasePersonalAccountRepository
+import com.example.ofcapp.feature.account.domain.AccountDeletionRepository
 import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
 import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
+import com.example.ofcapp.feature.account.presentation.deletion.AccountDeletionViewModel
 import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsDataSource
 import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsRepositoryAdapter
 import com.example.ofcapp.feature.clubstats.data.repository.EaClubStatsRepository
@@ -125,6 +128,7 @@ val appModule: Module =
         single { FirebaseCallableClient(httpClient = get()) }
         single<PersonalTeamRegistrationRepository> { FirebaseTeamRegistrationRepository(callable = get()) }
         single<TeamMembershipRepository> { FirestoreTeamMembershipRepository() }
+        single<AccountDeletionRepository> { FirebaseAccountDeletionRepository(callable = get()) }
         single<TeamInvitationRepository> { FirebaseTeamInvitationRepository(callable = get()) }
         single<TeamManagementRepository> { FirebaseTeamManagementRepository(callable = get()) }
         single<ActiveTeamRepository> { SettingsActiveTeamRepository(settings = get(), memberships = get()) }
@@ -199,6 +203,7 @@ val appModule: Module =
 
         // ViewModels
         factory { PersonalAccountViewModel(repository = get()) }
+        factory { AccountDeletionViewModel(repository = get()) }
         factory { TeamRegistrationViewModel(directory = get(), repository = get()) }
         factory { TeamHubViewModel(memberships = get(), activeTeam = get()) }
         factory { TeamSessionViewModel(personalTeamExit = get<PersonalTeamSessions>()) }

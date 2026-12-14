@@ -14,7 +14,8 @@ sealed interface ProviderCredential {
         override fun toString(): String = "Google([redacted])"
     }
 
-    class Apple(val identityToken: String, val rawNonce: String) : ProviderCredential {
+    /** [authorizationCode] allows revoking the Apple token when the account is deleted. */
+    class Apple(val identityToken: String, val rawNonce: String, val authorizationCode: String? = null) : ProviderCredential {
         override val provider: SignInProvider get() = SignInProvider.APPLE
 
         override fun toString(): String = "Apple([redacted])"

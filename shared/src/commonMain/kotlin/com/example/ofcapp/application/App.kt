@@ -67,6 +67,8 @@ import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
 import com.example.ofcapp.feature.account.presentation.PersonalAccountRoot
 import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
+import com.example.ofcapp.feature.account.presentation.deletion.AccountDeletionRoot
+import com.example.ofcapp.feature.account.presentation.deletion.AccountDeletionViewModel
 import com.example.ofcapp.feature.poll.presentation.PollViewModel
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.ofcapp.feature.team.domain.membership.ActiveTeamRepository
@@ -116,6 +118,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.account_delete_title
 import ofcapp.composeapp.generated.resources.app_session_loading
 import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.feedback_prompt_title
@@ -311,6 +314,7 @@ private fun AppMainContent(
                             pendingInvitationCode = null
                             authEntryScreen = AuthEntryScreen.WELCOME
                         }
+                        AuthEntryScreen.ACCOUNT_DELETION -> authEntryScreen = AuthEntryScreen.ACCOUNT
                         AuthEntryScreen.WELCOME -> Unit
                     }
                 },
@@ -341,6 +345,19 @@ private fun AppMainContent(
                                     }
                                 },
                                 onOpenTeams = { authEntryScreen = AuthEntryScreen.TEAM_HUB },
+                                onDeleteAccount = { authEntryScreen = AuthEntryScreen.ACCOUNT_DELETION },
+                            )
+                        }
+                        AuthEntryScreen.ACCOUNT_DELETION -> {
+                            val accountDeletionViewModel: AccountDeletionViewModel = rememberKoinGet()
+                            AccountDeletionRoot(
+                                viewModel = accountDeletionViewModel,
+                                providers = signInProviders,
+                                onDeleted = {
+                                    activeTeamRepository.clear()
+                                    pendingInvitationCode = null
+                                    authEntryScreen = AuthEntryScreen.WELCOME
+                                },
                             )
                         }
                         AuthEntryScreen.TEAM_HUB -> {
@@ -418,6 +435,11 @@ private fun AppMainContent(
 
             MainTabs(
                 sessionViewModel = sessionViewModel,
+                onDeleteAccount = {
+                    // Leave the team first; the deletion flow runs outside the main app.
+                    authEntryScreen = AuthEntryScreen.ACCOUNT_DELETION
+                    sessionViewModel.logout()
+                },
                 openAvailabilitySignal = openAvailabilitySignal,
                 privacyConsentViewModel = privacyConsentViewModel,
                 settingsScreenViewModel = settingsScreenViewModel,
@@ -442,6 +464,7 @@ private enum class AuthEntryScreen {
     TEAM_DETAILS,
     TEAM_INVITATIONS,
     REDEEM_INVITATION,
+    ACCOUNT_DELETION,
 }
 
 private data class CalendarHomeState(
@@ -465,6 +488,7 @@ private fun AuthEntryScaffold(
             AuthEntryScreen.TEAM_DETAILS -> stringResource(Res.string.team_hub_details)
             AuthEntryScreen.TEAM_INVITATIONS -> stringResource(Res.string.team_inv_title)
             AuthEntryScreen.REDEEM_INVITATION -> stringResource(Res.string.team_redeem_title)
+            AuthEntryScreen.ACCOUNT_DELETION -> stringResource(Res.string.account_delete_title)
         }
 
     Scaffold(
@@ -550,6 +574,7 @@ private fun MainTabs(
     openAvailabilitySignal: Int = 0,
     privacyConsentViewModel: PrivacyConsentViewModel,
     settingsScreenViewModel: SettingsScreenViewModel,
+    onDeleteAccount: () -> Unit,
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = rememberKoinGet()
@@ -752,6 +777,7 @@ private fun MainTabs(
                                             potdViewModel = potdViewModel,
                                             rootPadding = rootPadding,
                                             onNavigateToSummary = { selectedTabIndex = 1 },
+                                            onDeleteAccount = onDeleteAccount,
                                             settingsScreenViewModel = settingsScreenViewModel,
                                             privacyConsentViewModel = privacyConsentViewModel,
                                             pendingCalendarEventCount = calendarInvitationCount(

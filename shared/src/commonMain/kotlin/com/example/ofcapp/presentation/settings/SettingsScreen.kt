@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +65,7 @@ import com.example.ofcapp.utils.AppTextStyles
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.account_delete_title
 import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.privacy_policy_description
 import ofcapp.composeapp.generated.resources.privacy_policy_title
@@ -115,6 +117,7 @@ fun SettingsScreen(
     onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
     onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
+    onDeleteAccount: (() -> Unit)? = null,
 ) {
     TrackScreenView(AnalyticsScreen.SETTINGS)
 
@@ -155,6 +158,7 @@ fun SettingsScreen(
             AnalyticsManager.logEvent(SettingsAnalyticsEvent.LOGOUT_CLICKED)
             onLogout()
         },
+        onDeleteAccount = onDeleteAccount,
     )
 }
 
@@ -169,6 +173,7 @@ private fun SettingsScreenContent(
     onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
     onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
+    onDeleteAccount: (() -> Unit)? = null,
     appVersionName: String,
     onConsentSheetOpened: () -> Unit = {},
 ) {
@@ -264,6 +269,14 @@ private fun SettingsScreenContent(
                 onClick = onLogout,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+
+        if (onDeleteAccount != null) {
+            item {
+                TextButton(onClick = onDeleteAccount, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(Res.string.account_delete_title), color = MaterialTheme.colorScheme.error)
+                }
+            }
         }
     }
 

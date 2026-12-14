@@ -27,12 +27,14 @@ class FirebaseCallableException(val status: String, val reason: String?, message
  * so no additional Firebase Functions SDK is needed on Android or iOS.
  */
 class FirebaseCallableClient(private val httpClient: HttpClient) {
+    /** [forceRefreshToken] fetches a fresh ID token, e.g. so the server sees a sign-in that just happened. */
     suspend fun call(
         name: String,
         data: JsonObject,
+        forceRefreshToken: Boolean = false,
     ): JsonElement {
         val user = checkNotNull(Firebase.auth.currentUser) { "No signed-in account." }
-        val token = user.getIdToken(false).orEmpty()
+        val token = user.getIdToken(forceRefreshToken).orEmpty()
         check(token.isNotBlank()) { "No ID token available." }
 
         val response = httpClient.post("${Endpoint.CLOUD_FUNCTIONS_BASE_URL}/$name") {

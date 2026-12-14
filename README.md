@@ -538,11 +538,11 @@ Linktexte sind in Deutsch, Englisch und Türkisch lokalisiert.
 
 Die Seite ist noch ein Entwurf und darf mit den sichtbaren Platzhaltern nicht als
 fertige Datenschutzerklärung veröffentlicht werden. Vor dem Deployment müssen
-mindestens Verantwortlicher und Kontakt, konkrete Empfänger (einschließlich
-SMTP-Anbieter), Rechtsgrundlagen, tatsächliche Analytics-Erhebung, Speicher- und
-Löschfristen sowie die Plattformunterschiede bei Push-Tokens geprüft und ergänzt
-werden. Auch Drittlandübermittlungen und der Umgang mit anonymen Firebase-Auth-
-Kennungen sind zu klären. Der HTML-Entwurf enthält dazu Prüfhilfen. Eine rechtliche
+mindestens Verantwortlicher und Kontakt, konkrete Empfänger, Rechtsgrundlagen,
+tatsächliche Analytics-Erhebung sowie Speicher- und Löschfristen geprüft und ergänzt
+werden. Auch Drittlandübermittlungen sind zu klären. Die Anleitung zur Kontolöschung
+(für Google Play als Web-Link erforderlich) liegt unter `privacy-site/konto-loeschen/index.html`
+und ist nach dem Hosting-Deploy unter `https://ofcapp.web.app/konto-loeschen/` erreichbar. Der HTML-Entwurf enthält dazu Prüfhilfen. Eine rechtliche
 Prüfung bleibt erforderlich.
 
 Die Seite lässt sich lokal ansehen, ohne sie öffentlich bereitzustellen:

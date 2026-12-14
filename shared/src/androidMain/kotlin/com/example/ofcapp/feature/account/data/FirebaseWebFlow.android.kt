@@ -31,15 +31,17 @@ object FirebaseWebFlowActivity {
 
 internal actual suspend fun runFirebaseWebFlow(
     providerId: String,
-    link: Boolean,
+    mode: WebFlowMode,
 ) {
     val activity = FirebaseWebFlowActivity.require()
     val provider = OAuthProvider.newBuilder(providerId).setScopes(listOf("email")).build()
     val auth = FirebaseAuth.getInstance()
-    val task = if (link) {
-        checkNotNull(auth.currentUser) { "No personal account is signed in." }.startActivityForLinkWithProvider(activity, provider)
-    } else {
-        auth.startActivityForSignInWithProvider(activity, provider)
+    val task = when (mode) {
+        WebFlowMode.SIGN_IN -> auth.startActivityForSignInWithProvider(activity, provider)
+        WebFlowMode.LINK -> checkNotNull(auth.currentUser) { "No personal account is signed in." }
+            .startActivityForLinkWithProvider(activity, provider)
+        WebFlowMode.REAUTHENTICATE -> checkNotNull(auth.currentUser) { "No personal account is signed in." }
+            .startActivityForReauthenticateWithProvider(activity, provider)
     }
     try {
         task.awaitResult()
