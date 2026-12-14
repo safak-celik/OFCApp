@@ -19,7 +19,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -47,28 +46,24 @@ internal fun RedeemInvitationRoot(
     onAccountRequired: (String) -> Unit,
     onFinished: () -> Unit,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val state = viewModel.state
     val currentOnAccountRequired by rememberUpdatedState(onAccountRequired)
-    LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is RedeemInvitationEvent.AccountRequired -> currentOnAccountRequired(event.code)
-            }
-        }
+    LaunchedEffect(state.accountRequiredCode) {
+        val code = state.accountRequiredCode ?: return@LaunchedEffect
+        viewModel.onEvent(RedeemInvitationEvent.ConsumeAccountRequired)
+        currentOnAccountRequired(code)
     }
     RedeemInvitationScreen(
         state = state,
-        onCodeChanged = viewModel::onCodeChanged,
-        onSubmit = viewModel::submit,
+        onEvent = viewModel::onEvent,
         onFinished = onFinished,
     )
 }
 
 @Composable
 internal fun RedeemInvitationScreen(
-    state: RedeemInvitationState,
-    onCodeChanged: (String) -> Unit,
-    onSubmit: () -> Unit,
+    state: RedeemInvitationViewState,
+    onEvent: (RedeemInvitationEvent) -> Unit,
     onFinished: () -> Unit,
 ) {
     Column(
@@ -99,7 +94,7 @@ internal fun RedeemInvitationScreen(
         )
         TeamTextField(
             value = state.code,
-            onValueChange = onCodeChanged,
+            onValueChange = { onEvent(RedeemInvitationEvent.CodeChanged(it)) },
             label = stringResource(Res.string.team_redeem_label),
             enabled = !state.isBusy,
             capitalization = KeyboardCapitalization.Characters,
@@ -123,7 +118,7 @@ internal fun RedeemInvitationScreen(
         PrimaryButton(
             text = stringResource(Res.string.team_redeem_submit),
             enabled = !state.isBusy && state.code.isNotBlank(),
-            onClick = onSubmit,
+            onClick = { onEvent(RedeemInvitationEvent.Submit) },
             modifier = Modifier.fillMaxWidth(),
         )
     }

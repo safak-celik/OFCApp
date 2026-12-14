@@ -1,55 +1,25 @@
 package com.example.ofcapp.feature.account.presentation.deletion
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.ofcapp.feature.account.domain.AccountDeletionPreview
+import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.account.domain.AccountDeletionRepository
 import com.example.ofcapp.feature.account.domain.AppleTokenRevoker
 import com.example.ofcapp.feature.account.domain.ProviderCredential
 import com.example.ofcapp.feature.account.domain.ProviderFlowCancelledException
 import com.example.ofcapp.feature.account.domain.ProviderResult
-import com.example.ofcapp.feature.account.domain.ReauthMethod
 import com.example.ofcapp.feature.account.domain.RecentSignInRequiredException
 import com.example.ofcapp.feature.account.domain.SignInProvider
 import com.example.ofcapp.feature.account.domain.SoleHostTeamsChangedException
 import com.example.ofcapp.feature.account.domain.WrongPasswordException
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.update
+import com.example.ofcapp.feature.account.presentation.ProviderRequest
 import kotlinx.coroutines.launch
-
-internal enum class AccountDeletionStep { REVIEW, REAUTHENTICATE, DONE }
-
-internal enum class AccountDeletionMessage { WRONG_PASSWORD, SIGN_IN_AGAIN, TEAMS_CHANGED, ERROR }
-
-internal data class AccountDeletionState(
-    val step: AccountDeletionStep = AccountDeletionStep.REVIEW,
-    val preview: AccountDeletionPreview? = null,
-    val methods: List<ReauthMethod> = emptyList(),
-    val confirmText: String = "",
-    val password: String = "",
-    val isBusy: Boolean = true,
-    val message: AccountDeletionMessage? = null,
-) {
-    override fun toString(): String = "AccountDeletionState(step=$step, isBusy=$isBusy, message=$message)"
-}
-
-internal sealed interface AccountDeletionEvent {
-    data class RequestProvider(val requestId: Long, val provider: SignInProvider) : AccountDeletionEvent
-    data object Deleted : AccountDeletionEvent
-}
 
 /**
  * Review (what happens to which team) → explicit confirmation → fresh sign-in → server deletion.
  * Teams in which the account is the only host are deleted with it; the review lists them.
  */
-internal class AccountDeletionViewModel(private val repository: AccountDeletionRepository) : ViewModel() {
-    private val mutableState = MutableStateFlow(AccountDeletionState())
-    val state = mutableState.asStateFlow()
-    private val eventChannel = Channel<AccountDeletionEvent>(Channel.BUFFERED)
-    val events = eventChannel.receiveAsFlow()
+internal class AccountDeletionViewModel(private val repository: AccountDeletionRepository) :
+    BaseViewModel<AccountDeletionViewState, AccountDeletionEvent>(initialState = AccountDeletionViewState()) {
     private var nextRequestId = 0L
     private var pendingRequestId: Long? = null
     private var appleTokenRevoker: AppleTokenRevoker? = null
@@ -58,24 +28,29 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
         load()
     }
 
-    fun attachAppleTokenRevoker(revoker: AppleTokenRevoker?) {
-        appleTokenRevoker = revoker
+    override fun onEvent(event: AccountDeletionEvent) {
+        when (event) {
+            is AccountDeletionEvent.AttachAppleTokenRevoker -> appleTokenRevoker = event.revoker
+            is AccountDeletionEvent.ConfirmTextChanged -> updateState { copy(confirmText = event.value, message = null) }
+            is AccountDeletionEvent.PasswordChanged -> updateState { copy(password = event.value, message = null) }
+            AccountDeletionEvent.ContinueToReauthentication -> continueToReauthentication()
+            AccountDeletionEvent.DeleteWithPassword -> deleteWithPassword()
+            is AccountDeletionEvent.DeleteWithProvider -> requestProvider(event.provider)
+            is AccountDeletionEvent.ProviderResultReceived -> onProviderResult(event.requestId, event.result)
+            AccountDeletionEvent.ConsumeProviderRequest -> updateState { copy(providerRequest = null) }
+            AccountDeletionEvent.ConsumeDeleted -> updateState { copy(isDeleted = false) }
+        }
     }
 
-    fun onConfirmTextChanged(value: String) = mutableState.update { it.copy(confirmText = value, message = null) }
-
-    fun onPasswordChanged(value: String) = mutableState.update { it.copy(password = value, message = null) }
-
-    /** The screen checks the typed confirmation word, which is localized. */
-    fun continueToReauthentication() {
-        if (state.value.isBusy || state.value.preview == null) return
-        mutableState.update { it.copy(step = AccountDeletionStep.REAUTHENTICATE, message = null) }
+    private fun continueToReauthentication() {
+        if (state.isBusy || state.preview == null) return
+        updateState { copy(step = AccountDeletionStep.REAUTHENTICATE, message = null) }
     }
 
-    fun deleteWithPassword() {
-        val password = state.value.password
-        if (state.value.isBusy || password.isEmpty()) return
-        mutableState.update { it.copy(isBusy = true, message = null, password = "") }
+    private fun deleteWithPassword() {
+        val password = state.password
+        if (state.isBusy || password.isEmpty()) return
+        updateState { copy(isBusy = true, message = null, password = "") }
         viewModelScope.launch {
             repository.reauthenticateWithPassword(password).fold(
                 onSuccess = { delete() },
@@ -84,15 +59,14 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
         }
     }
 
-    fun requestProvider(provider: SignInProvider) {
-        if (state.value.isBusy) return
+    private fun requestProvider(provider: SignInProvider) {
+        if (state.isBusy) return
         val requestId = ++nextRequestId
         pendingRequestId = requestId
-        mutableState.update { it.copy(isBusy = true, message = null) }
-        viewModelScope.launch { eventChannel.send(AccountDeletionEvent.RequestProvider(requestId, provider)) }
+        updateState { copy(isBusy = true, message = null, providerRequest = ProviderRequest(requestId, provider)) }
     }
 
-    fun onProviderResult(
+    private fun onProviderResult(
         requestId: Long,
         result: ProviderResult,
     ) {
@@ -108,18 +82,18 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
                     onFailure = { fail(it) },
                 )
             }
-            ProviderResult.Cancelled -> mutableState.update { it.copy(isBusy = false) }
+            ProviderResult.Cancelled -> updateState { copy(isBusy = false) }
             ProviderResult.Failure -> fail(IllegalStateException("Provider sign-in failed."))
         }
     }
 
     private fun load() {
-        mutableState.update { it.copy(isBusy = true, message = null) }
+        updateState { copy(isBusy = true, message = null) }
         viewModelScope.launch {
             val preview = repository.preview()
             val methods = repository.reauthMethods()
-            mutableState.update {
-                it.copy(
+            updateState {
+                copy(
                     preview = preview.getOrNull(),
                     methods = methods.getOrDefault(emptyList()),
                     isBusy = false,
@@ -136,11 +110,10 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
     }
 
     private suspend fun delete() {
-        val teamIds = state.value.preview?.soleHostTeams.orEmpty().map { it.teamId }
+        val teamIds = state.preview?.soleHostTeams.orEmpty().map { it.teamId }
         repository.deleteAccount(teamIds).fold(
             onSuccess = {
-                mutableState.update { it.copy(step = AccountDeletionStep.DONE, isBusy = false) }
-                eventChannel.send(AccountDeletionEvent.Deleted)
+                updateState { copy(step = AccountDeletionStep.DONE, isBusy = false, isDeleted = true) }
             },
             onFailure = { fail(it) },
         )
@@ -148,19 +121,19 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
 
     private fun fail(error: Throwable) {
         if (error is ProviderFlowCancelledException) {
-            mutableState.update { it.copy(isBusy = false) }
+            updateState { copy(isBusy = false) }
             return
         }
         if (error is SoleHostTeamsChangedException) {
             // Another team lost its other hosts in the meantime: show the review again.
-            mutableState.update {
-                it.copy(step = AccountDeletionStep.REVIEW, confirmText = "", message = AccountDeletionMessage.TEAMS_CHANGED)
+            updateState {
+                copy(step = AccountDeletionStep.REVIEW, confirmText = "", message = AccountDeletionMessage.TEAMS_CHANGED)
             }
             load()
             return
         }
-        mutableState.update {
-            it.copy(
+        updateState {
+            copy(
                 isBusy = false,
                 message = when (error) {
                     is WrongPasswordException -> AccountDeletionMessage.WRONG_PASSWORD

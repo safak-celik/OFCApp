@@ -27,13 +27,14 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.appDesignStyle
@@ -84,15 +85,22 @@ import org.jetbrains.compose.resources.stringResource
 internal fun TeamRegistrationRoot(
     viewModel: TeamRegistrationViewModel,
     onFinished: () -> Unit,
+    onExit: () -> Unit,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    TeamRegistrationScreen(state = state, onAction = viewModel::onAction, onFinished = onFinished)
+    val state = viewModel.state
+    val currentOnExit by rememberUpdatedState(onExit)
+    LaunchedEffect(state.isExitRequested) {
+        if (!state.isExitRequested) return@LaunchedEffect
+        viewModel.onEvent(TeamRegistrationEvent.ConsumeExit)
+        currentOnExit()
+    }
+    TeamRegistrationScreen(state = state, onEvent = viewModel::onEvent, onFinished = onFinished)
 }
 
 @Composable
 internal fun TeamRegistrationScreen(
-    state: TeamRegistrationState,
-    onAction: (TeamRegistrationAction) -> Unit,
+    state: TeamRegistrationViewState,
+    onEvent: (TeamRegistrationEvent) -> Unit,
     onFinished: () -> Unit,
 ) {
     Column(
@@ -102,9 +110,9 @@ internal fun TeamRegistrationScreen(
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
         when (state.step) {
-            TeamRegistrationStep.SEARCH -> SearchStep(state, onAction)
-            TeamRegistrationStep.PLAYER -> PlayerStep(state, onAction)
-            TeamRegistrationStep.CONFIRM -> ConfirmStep(state, onAction)
+            TeamRegistrationStep.SEARCH -> SearchStep(state, onEvent)
+            TeamRegistrationStep.PLAYER -> PlayerStep(state, onEvent)
+            TeamRegistrationStep.CONFIRM -> ConfirmStep(state, onEvent)
             TeamRegistrationStep.DONE -> {
                 AppStateHeader(
                     title = stringResource(Res.string.team_reg_done_title),
@@ -117,7 +125,7 @@ internal fun TeamRegistrationScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            TeamRegistrationStep.DISPUTE -> DisputeStep(state, onAction)
+            TeamRegistrationStep.DISPUTE -> DisputeStep(state, onEvent)
             TeamRegistrationStep.DISPUTE_SENT -> {
                 AppStateHeader(
                     title = stringResource(Res.string.team_reg_dispute_sent_title),
@@ -136,8 +144,8 @@ internal fun TeamRegistrationScreen(
 
 @Composable
 private fun SearchStep(
-    state: TeamRegistrationState,
-    onAction: (TeamRegistrationAction) -> Unit,
+    state: TeamRegistrationViewState,
+    onEvent: (TeamRegistrationEvent) -> Unit,
 ) {
     AppStateHeader(
         title = stringResource(Res.string.team_reg_title),
@@ -147,7 +155,7 @@ private fun SearchStep(
     )
     RegistrationTextField(
         value = state.query,
-        onValueChange = { onAction(TeamRegistrationAction.QueryChanged(it)) },
+        onValueChange = { onEvent(TeamRegistrationEvent.QueryChanged(it)) },
         label = stringResource(Res.string.team_reg_search_label),
         enabled = true,
     )
@@ -159,7 +167,7 @@ private fun SearchStep(
     state.results.forEach { club ->
         AppCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
-                modifier = Modifier.clickable { onAction(TeamRegistrationAction.SelectClub(club)) },
+                modifier = Modifier.clickable { onEvent(TeamRegistrationEvent.SelectClub(club)) },
                 headlineContent = { Text(club.name) },
                 supportingContent = { Text(platformLabel(club.platform)) },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f)),
@@ -170,8 +178,8 @@ private fun SearchStep(
 
 @Composable
 private fun PlayerStep(
-    state: TeamRegistrationState,
-    onAction: (TeamRegistrationAction) -> Unit,
+    state: TeamRegistrationViewState,
+    onEvent: (TeamRegistrationEvent) -> Unit,
 ) {
     AppStateHeader(
         title = stringResource(Res.string.team_reg_player_title),
@@ -183,12 +191,12 @@ private fun PlayerStep(
     state.players.forEach { player ->
         AppCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
-                modifier = Modifier.clickable { onAction(TeamRegistrationAction.PlayerNameChanged(player)) },
+                modifier = Modifier.clickable { onEvent(TeamRegistrationEvent.PlayerNameChanged(player)) },
                 headlineContent = { Text(player) },
                 leadingContent = {
                     RadioButton(
                         selected = state.playerName == player,
-                        onClick = { onAction(TeamRegistrationAction.PlayerNameChanged(player)) },
+                        onClick = { onEvent(TeamRegistrationEvent.PlayerNameChanged(player)) },
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f)),
@@ -199,7 +207,7 @@ private fun PlayerStep(
         MessageText(state.message)
         RegistrationTextField(
             value = state.playerName,
-            onValueChange = { onAction(TeamRegistrationAction.PlayerNameChanged(it)) },
+            onValueChange = { onEvent(TeamRegistrationEvent.PlayerNameChanged(it)) },
             label = stringResource(Res.string.team_reg_player_manual),
             enabled = true,
         )
@@ -207,15 +215,15 @@ private fun PlayerStep(
     PrimaryButton(
         text = stringResource(Res.string.team_reg_continue),
         enabled = state.playerName.isNotBlank() && !state.isLoadingPlayers,
-        onClick = { onAction(TeamRegistrationAction.Continue) },
+        onClick = { onEvent(TeamRegistrationEvent.Continue) },
         modifier = Modifier.fillMaxWidth(),
     )
 }
 
 @Composable
 private fun ConfirmStep(
-    state: TeamRegistrationState,
-    onAction: (TeamRegistrationAction) -> Unit,
+    state: TeamRegistrationViewState,
+    onEvent: (TeamRegistrationEvent) -> Unit,
 ) {
     val club = state.selectedClub ?: return
     AppStateHeader(
@@ -239,14 +247,14 @@ private fun ConfirmStep(
     PrimaryButton(
         text = stringResource(Res.string.team_reg_title),
         enabled = !state.isBusy,
-        onClick = { onAction(TeamRegistrationAction.Submit) },
+        onClick = { onEvent(TeamRegistrationEvent.Submit) },
         modifier = Modifier.fillMaxWidth(),
     )
     if (state.message == TeamRegistrationMessage.TEAM_TAKEN) {
         SecondaryButton(
             text = stringResource(Res.string.team_reg_dispute_open),
             enabled = !state.isBusy,
-            onClick = { onAction(TeamRegistrationAction.OpenDispute) },
+            onClick = { onEvent(TeamRegistrationEvent.OpenDispute) },
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -254,8 +262,8 @@ private fun ConfirmStep(
 
 @Composable
 private fun DisputeStep(
-    state: TeamRegistrationState,
-    onAction: (TeamRegistrationAction) -> Unit,
+    state: TeamRegistrationViewState,
+    onEvent: (TeamRegistrationEvent) -> Unit,
 ) {
     AppStateHeader(
         title = stringResource(Res.string.team_reg_dispute_open),
@@ -265,7 +273,7 @@ private fun DisputeStep(
     )
     RegistrationTextField(
         value = state.disputeMessage,
-        onValueChange = { onAction(TeamRegistrationAction.DisputeMessageChanged(it)) },
+        onValueChange = { onEvent(TeamRegistrationEvent.DisputeMessageChanged(it)) },
         label = stringResource(Res.string.team_reg_dispute_label),
         enabled = !state.isBusy,
         singleLine = false,
@@ -275,7 +283,7 @@ private fun DisputeStep(
     PrimaryButton(
         text = stringResource(Res.string.team_reg_dispute_send),
         enabled = !state.isBusy && state.disputeMessage.isNotBlank(),
-        onClick = { onAction(TeamRegistrationAction.SendDispute) },
+        onClick = { onEvent(TeamRegistrationEvent.SendDispute) },
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -365,13 +373,13 @@ private fun platformLabel(platform: String): String = when (platform) {
 private fun TeamRegistrationConfirmPreview() {
     AppPreview {
         TeamRegistrationScreen(
-            state = TeamRegistrationState(
+            state = TeamRegistrationViewState(
                 step = TeamRegistrationStep.CONFIRM,
                 selectedClub = EaClub("123", "common-gen5", "Pro Clubs United"),
                 playerName = "Alex",
                 message = TeamRegistrationMessage.TEAM_TAKEN,
             ),
-            onAction = {},
+            onEvent = {},
             onFinished = {},
         )
     }
@@ -382,11 +390,11 @@ private fun TeamRegistrationConfirmPreview() {
 private fun TeamRegistrationDonePreview() {
     AppPreview {
         TeamRegistrationScreen(
-            state = TeamRegistrationState(
+            state = TeamRegistrationViewState(
                 step = TeamRegistrationStep.DONE,
                 registeredTeam = RegisteredTeam("ea_common-gen5_123", "p1", "Pro Clubs United"),
             ),
-            onAction = {},
+            onEvent = {},
             onFinished = {},
         )
     }

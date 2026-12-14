@@ -1,5 +1,6 @@
 package com.example.ofcapp.demo
 
+import com.example.ofcapp.application.TeamSessionEvent
 import com.example.ofcapp.application.TeamSessionViewModel
 import com.example.ofcapp.auth.LoginSession
 import com.example.ofcapp.auth.LoginSessionStore
@@ -74,12 +75,12 @@ class DemoTeamTest {
         try {
             var exits = 0
             val session = TeamSessionViewModel(personalTeamExit = { exits++ })
-            session.startDemo()
+            session.onEvent(TeamSessionEvent.StartDemo)
             val demo = LoginSessionStore.currentSession
             assertEquals(DemoTeam.HOST, demo?.playerName)
             assertTrue(demo?.isHost == true && demo.isPersonal.not())
             assertTrue(session.state.isLoggedIn && session.state.isDemo)
-            session.logout()
+            session.onEvent(TeamSessionEvent.Logout)
             assertEquals(null, LoginSessionStore.currentSession)
             assertFalse(session.state.isLoggedIn)
             assertEquals(0, exits)

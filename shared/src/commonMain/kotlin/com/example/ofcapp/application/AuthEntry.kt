@@ -30,10 +30,12 @@ import com.example.ofcapp.feature.team.presentation.details.TeamDetailsViewModel
 import com.example.ofcapp.feature.team.presentation.hub.TeamHubRoot
 import com.example.ofcapp.feature.team.presentation.hub.TeamHubViewModel
 import com.example.ofcapp.feature.team.presentation.hub.TeamOpenError
+import com.example.ofcapp.feature.team.presentation.invitation.RedeemInvitationEvent
 import com.example.ofcapp.feature.team.presentation.invitation.RedeemInvitationRoot
 import com.example.ofcapp.feature.team.presentation.invitation.RedeemInvitationViewModel
 import com.example.ofcapp.feature.team.presentation.invitation.TeamInvitationsRoot
 import com.example.ofcapp.feature.team.presentation.invitation.TeamInvitationsViewModel
+import com.example.ofcapp.feature.team.presentation.registration.TeamRegistrationEvent
 import com.example.ofcapp.feature.team.presentation.registration.TeamRegistrationRoot
 import com.example.ofcapp.feature.team.presentation.registration.TeamRegistrationViewModel
 import com.example.ofcapp.presentation.login.welcome.WelcomeScreen
@@ -76,13 +78,10 @@ internal fun AuthEntryContent(
         journeyStep = flow.journeyStep,
         onBack = {
             when (flow.screen) {
-                // The registration wizard has its own steps; leave it only from the first one.
-                AuthEntryScreen.TEAM_REGISTRATION -> if (!teamRegistrationViewModel.back()) {
-                    teamRegistrationViewModel.reset()
-                    flow.back()
-                }
+                // The registration wizard has its own steps; it requests leaving on the first one (see onExit).
+                AuthEntryScreen.TEAM_REGISTRATION -> teamRegistrationViewModel.onEvent(TeamRegistrationEvent.Back)
                 AuthEntryScreen.REDEEM_INVITATION -> {
-                    redeemInvitationViewModel.reset()
+                    redeemInvitationViewModel.onEvent(RedeemInvitationEvent.Reset)
                     flow.back()
                 }
                 else -> flow.back()
@@ -104,7 +103,7 @@ internal fun AuthEntryContent(
                         preferredMode = if (flow.prefersRegistration) PersonalAccountMode.REGISTER else PersonalAccountMode.SIGN_IN,
                         providers = signInProviders,
                         onAccountVerified = {
-                            flow.onAccountVerified()?.let(redeemInvitationViewModel::resume)
+                            flow.onAccountVerified()?.let { code -> redeemInvitationViewModel.onEvent(RedeemInvitationEvent.Resume(code)) }
                         },
                         onOpenTeams = flow::openTeams,
                         onDeleteAccount = flow::openAccountDeletion,
@@ -153,15 +152,19 @@ internal fun AuthEntryContent(
                     viewModel = redeemInvitationViewModel,
                     onAccountRequired = flow::requireAccountForInvitation,
                     onFinished = {
-                        redeemInvitationViewModel.reset()
+                        redeemInvitationViewModel.onEvent(RedeemInvitationEvent.Reset)
                         flow.onInvitationRedeemed()
                     },
                 )
                 AuthEntryScreen.TEAM_REGISTRATION -> TeamRegistrationRoot(
                     viewModel = teamRegistrationViewModel,
                     onFinished = {
-                        teamRegistrationViewModel.reset()
+                        teamRegistrationViewModel.onEvent(TeamRegistrationEvent.Reset)
                         flow.onTeamRegistered()
+                    },
+                    onExit = {
+                        teamRegistrationViewModel.onEvent(TeamRegistrationEvent.Reset)
+                        flow.back()
                     },
                 )
             }

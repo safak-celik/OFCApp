@@ -21,7 +21,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -64,23 +63,21 @@ internal fun TeamDetailsRoot(
     onManageInvitations: () -> Unit,
     onTeamClosed: () -> Unit,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val state = viewModel.state
     val currentOnTeamClosed by rememberUpdatedState(onTeamClosed)
-    LaunchedEffect(viewModel, teamId) { viewModel.load(teamId, teamName) }
-    LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
-            when (event) {
-                TeamDetailsEvent.TeamClosed -> currentOnTeamClosed()
-            }
-        }
+    LaunchedEffect(viewModel, teamId) { viewModel.onEvent(TeamDetailsEvent.Load(teamId, teamName)) }
+    LaunchedEffect(state.isTeamClosed) {
+        if (!state.isTeamClosed) return@LaunchedEffect
+        viewModel.onEvent(TeamDetailsEvent.ConsumeTeamClosed)
+        currentOnTeamClosed()
     }
-    TeamDetailsScreen(state = state, onAction = viewModel::onAction, onManageInvitations = onManageInvitations)
+    TeamDetailsScreen(state = state, onEvent = viewModel::onEvent, onManageInvitations = onManageInvitations)
 }
 
 @Composable
 internal fun TeamDetailsScreen(
-    state: TeamDetailsState,
-    onAction: (TeamDetailsAction) -> Unit,
+    state: TeamDetailsViewState,
+    onEvent: (TeamDetailsEvent) -> Unit,
     onManageInvitations: () -> Unit,
 ) {
     Column(
@@ -121,24 +118,24 @@ internal fun TeamDetailsScreen(
             )
         }
 
-        state.members.forEach { member -> MemberCard(member, canManage = state.isHost, enabled = !state.isBusy, onAction = onAction) }
+        state.members.forEach { member -> MemberCard(member, canManage = state.isHost, enabled = !state.isBusy, onEvent = onEvent) }
 
         if (!state.isLoading) {
             SecondaryButton(
                 text = stringResource(Res.string.team_details_leave),
                 enabled = !state.isBusy,
-                onClick = { onAction(TeamDetailsAction.RequestLeave) },
+                onClick = { onEvent(TeamDetailsEvent.RequestLeave) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
         if (state.isHost) {
-            TextButton(enabled = !state.isBusy, onClick = { onAction(TeamDetailsAction.RequestDelete) }) {
+            TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamDetailsEvent.RequestDelete) }) {
                 Text(stringResource(Res.string.team_details_delete), color = MaterialTheme.colorScheme.error)
             }
         }
     }
 
-    state.pending?.let { pending -> ConfirmationDialog(state, pending, onAction) }
+    state.pending?.let { pending -> ConfirmationDialog(state, pending, onEvent) }
 }
 
 @Composable
@@ -146,7 +143,7 @@ private fun MemberCard(
     member: TeamMember,
     canManage: Boolean,
     enabled: Boolean,
-    onAction: (TeamDetailsAction) -> Unit,
+    onEvent: (TeamDetailsEvent) -> Unit,
 ) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -165,16 +162,16 @@ private fun MemberCard(
             if (canManage) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
                     if (member.role == TeamRole.HOST) {
-                        TextButton(enabled = enabled, onClick = { onAction(TeamDetailsAction.Demote(member)) }) {
+                        TextButton(enabled = enabled, onClick = { onEvent(TeamDetailsEvent.Demote(member)) }) {
                             Text(stringResource(Res.string.team_details_demote))
                         }
                     } else {
-                        TextButton(enabled = enabled, onClick = { onAction(TeamDetailsAction.Promote(member)) }) {
+                        TextButton(enabled = enabled, onClick = { onEvent(TeamDetailsEvent.Promote(member)) }) {
                             Text(stringResource(Res.string.team_details_promote))
                         }
                     }
                     if (!member.isSelf) {
-                        TextButton(enabled = enabled, onClick = { onAction(TeamDetailsAction.RequestRemove(member)) }) {
+                        TextButton(enabled = enabled, onClick = { onEvent(TeamDetailsEvent.RequestRemove(member)) }) {
                             Text(stringResource(Res.string.team_details_remove), color = MaterialTheme.colorScheme.error)
                         }
                     }
@@ -186,13 +183,13 @@ private fun MemberCard(
 
 @Composable
 private fun ConfirmationDialog(
-    state: TeamDetailsState,
+    state: TeamDetailsViewState,
     pending: PendingConfirmation,
-    onAction: (TeamDetailsAction) -> Unit,
+    onEvent: (TeamDetailsEvent) -> Unit,
 ) {
     val isDelete = pending == PendingConfirmation.DeleteTeam
     AlertDialog(
-        onDismissRequest = { if (!state.isBusy) onAction(TeamDetailsAction.Cancel) },
+        onDismissRequest = { if (!state.isBusy) onEvent(TeamDetailsEvent.Cancel) },
         title = {
             Text(
                 stringResource(
@@ -216,7 +213,7 @@ private fun ConfirmationDialog(
                 if (isDelete) {
                     TeamTextField(
                         value = state.deleteConfirmName,
-                        onValueChange = { onAction(TeamDetailsAction.DeleteConfirmNameChanged(it)) },
+                        onValueChange = { onEvent(TeamDetailsEvent.DeleteConfirmNameChanged(it)) },
                         label = stringResource(Res.string.team_details_delete_confirm_label),
                         enabled = !state.isBusy,
                     )
@@ -226,7 +223,7 @@ private fun ConfirmationDialog(
         confirmButton = {
             TextButton(
                 enabled = !state.isBusy && (!isDelete || state.deleteConfirmName.trim() == state.teamName),
-                onClick = { onAction(TeamDetailsAction.Confirm) },
+                onClick = { onEvent(TeamDetailsEvent.Confirm) },
             ) {
                 Text(
                     stringResource(
@@ -241,7 +238,7 @@ private fun ConfirmationDialog(
             }
         },
         dismissButton = {
-            TextButton(enabled = !state.isBusy, onClick = { onAction(TeamDetailsAction.Cancel) }) {
+            TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamDetailsEvent.Cancel) }) {
                 Text(stringResource(Res.string.button_cancel))
             }
         },
@@ -253,7 +250,7 @@ private fun ConfirmationDialog(
 private fun TeamDetailsPreview() {
     AppPreview {
         TeamDetailsScreen(
-            state = TeamDetailsState(
+            state = TeamDetailsViewState(
                 teamId = "t1",
                 teamName = "Pro Clubs United",
                 members = listOf(
@@ -262,7 +259,7 @@ private fun TeamDetailsPreview() {
                 ),
                 isLoading = false,
             ),
-            onAction = {},
+            onEvent = {},
             onManageInvitations = {},
         )
     }

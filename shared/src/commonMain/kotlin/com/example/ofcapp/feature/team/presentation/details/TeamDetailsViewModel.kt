@@ -1,86 +1,51 @@
 package com.example.ofcapp.feature.team.presentation.details
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.team.domain.management.TeamManagementException
 import com.example.ofcapp.feature.team.domain.management.TeamManagementRepository
-import com.example.ofcapp.feature.team.domain.management.TeamMember
 import com.example.ofcapp.feature.team.domain.membership.ActiveTeamRepository
 import com.example.ofcapp.feature.team.domain.model.TeamRole
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal enum class TeamDetailsMessage { LAST_HOST, NOT_HOST, CONFIRMATION_MISMATCH, ERROR }
+internal class TeamDetailsViewModel(private val repository: TeamManagementRepository, private val activeTeam: ActiveTeamRepository) :
+    BaseViewModel<TeamDetailsViewState, TeamDetailsEvent>(initialState = TeamDetailsViewState()) {
 
-/** Destructive actions wait for an explicit confirmation in the UI. */
-internal sealed interface PendingConfirmation {
-    data class RemoveMember(val member: TeamMember) : PendingConfirmation
-    data object Leave : PendingConfirmation
-    data object DeleteTeam : PendingConfirmation
-}
-
-internal data class TeamDetailsState(
-    val teamId: String = "",
-    val teamName: String = "",
-    val members: List<TeamMember> = emptyList(),
-    val isLoading: Boolean = true,
-    val isBusy: Boolean = false,
-    val pending: PendingConfirmation? = null,
-    val deleteConfirmName: String = "",
-    val message: TeamDetailsMessage? = null,
-) {
-    val isHost: Boolean get() = members.any { it.isSelf && it.role == TeamRole.HOST }
-}
-
-internal sealed interface TeamDetailsAction {
-    data class Promote(val member: TeamMember) : TeamDetailsAction
-    data class Demote(val member: TeamMember) : TeamDetailsAction
-    data class RequestRemove(val member: TeamMember) : TeamDetailsAction
-    data object RequestLeave : TeamDetailsAction
-    data object RequestDelete : TeamDetailsAction
-    data class DeleteConfirmNameChanged(val value: String) : TeamDetailsAction
-    data object Confirm : TeamDetailsAction
-    data object Cancel : TeamDetailsAction
-}
-
-internal sealed interface TeamDetailsEvent {
-    /** The account is no longer part of the team (left or deleted). */
-    data object TeamClosed : TeamDetailsEvent
-}
-
-internal class TeamDetailsViewModel(private val repository: TeamManagementRepository, private val activeTeam: ActiveTeamRepository) : ViewModel() {
-    private val mutableState = MutableStateFlow(TeamDetailsState())
-    val state = mutableState.asStateFlow()
-    private val eventChannel = Channel<TeamDetailsEvent>(Channel.BUFFERED)
-    val events = eventChannel.receiveAsFlow()
-
-    fun load(
+    private fun load(
         teamId: String,
         teamName: String,
     ) {
-        if (state.value.teamId != teamId) mutableState.value = TeamDetailsState(teamId = teamId, teamName = teamName)
+        if (state.teamId != teamId) updateState { TeamDetailsViewState(teamId = teamId, teamName = teamName) }
         reload()
     }
 
-    fun onAction(action: TeamDetailsAction) {
-        if (state.value.isBusy) return
-        when (action) {
-            is TeamDetailsAction.Promote -> perform { repository.setRole(state.value.teamId, action.member.accountId, TeamRole.HOST) }
-            is TeamDetailsAction.Demote -> perform { repository.setRole(state.value.teamId, action.member.accountId, TeamRole.MEMBER) }
-            is TeamDetailsAction.RequestRemove -> confirm(PendingConfirmation.RemoveMember(action.member))
-            TeamDetailsAction.RequestLeave -> confirm(PendingConfirmation.Leave)
-            TeamDetailsAction.RequestDelete -> confirm(PendingConfirmation.DeleteTeam)
-            is TeamDetailsAction.DeleteConfirmNameChanged -> mutableState.update { it.copy(deleteConfirmName = action.value, message = null) }
-            TeamDetailsAction.Cancel -> mutableState.update { it.copy(pending = null, deleteConfirmName = "") }
-            TeamDetailsAction.Confirm -> when (val pending = state.value.pending) {
-                is PendingConfirmation.RemoveMember -> perform { repository.removeMember(state.value.teamId, pending.member.accountId) }
-                PendingConfirmation.Leave -> perform(closesTeam = true) { repository.leave(state.value.teamId) }
+    override fun onEvent(event: TeamDetailsEvent) {
+        when (event) {
+            is TeamDetailsEvent.Load -> {
+                load(event.teamId, event.teamName)
+                return
+            }
+            TeamDetailsEvent.ConsumeTeamClosed -> {
+                updateState { copy(isTeamClosed = false) }
+                return
+            }
+            else -> Unit
+        }
+        if (state.isBusy) return
+        when (event) {
+            is TeamDetailsEvent.Load, TeamDetailsEvent.ConsumeTeamClosed -> Unit
+            is TeamDetailsEvent.Promote -> perform { repository.setRole(state.teamId, event.member.accountId, TeamRole.HOST) }
+            is TeamDetailsEvent.Demote -> perform { repository.setRole(state.teamId, event.member.accountId, TeamRole.MEMBER) }
+            is TeamDetailsEvent.RequestRemove -> confirm(PendingConfirmation.RemoveMember(event.member))
+            TeamDetailsEvent.RequestLeave -> confirm(PendingConfirmation.Leave)
+            TeamDetailsEvent.RequestDelete -> confirm(PendingConfirmation.DeleteTeam)
+            is TeamDetailsEvent.DeleteConfirmNameChanged -> updateState { copy(deleteConfirmName = event.value, message = null) }
+            TeamDetailsEvent.Cancel -> updateState { copy(pending = null, deleteConfirmName = "") }
+            TeamDetailsEvent.Confirm -> when (val pending = state.pending) {
+                is PendingConfirmation.RemoveMember -> perform { repository.removeMember(state.teamId, pending.member.accountId) }
+                PendingConfirmation.Leave -> perform(closesTeam = true) { repository.leave(state.teamId) }
                 PendingConfirmation.DeleteTeam -> perform(closesTeam = true) {
-                    repository.deleteTeam(state.value.teamId, state.value.deleteConfirmName)
+                    repository.deleteTeam(state.teamId, state.deleteConfirmName)
                 }
                 null -> Unit
             }
@@ -88,14 +53,14 @@ internal class TeamDetailsViewModel(private val repository: TeamManagementReposi
     }
 
     private fun confirm(pending: PendingConfirmation) {
-        mutableState.update { it.copy(pending = pending, deleteConfirmName = "", message = null) }
+        updateState { copy(pending = pending, deleteConfirmName = "", message = null) }
     }
 
     private fun reload() {
         viewModelScope.launch {
-            repository.loadMembers(state.value.teamId).fold(
-                onSuccess = { members -> mutableState.update { it.copy(members = members, isLoading = false) } },
-                onFailure = { mutableState.update { it.copy(isLoading = false, message = TeamDetailsMessage.ERROR) } },
+            repository.loadMembers(state.teamId).fold(
+                onSuccess = { members -> updateState { copy(members = members, isLoading = false) } },
+                onFailure = { updateState { copy(isLoading = false, message = TeamDetailsMessage.ERROR) } },
             )
         }
     }
@@ -104,23 +69,23 @@ internal class TeamDetailsViewModel(private val repository: TeamManagementReposi
         closesTeam: Boolean = false,
         operation: suspend () -> Result<Unit>,
     ) {
-        mutableState.update { it.copy(isBusy = true, message = null) }
+        updateState { copy(isBusy = true, message = null) }
         viewModelScope.launch {
             operation().fold(
                 onSuccess = {
-                    mutableState.update { it.copy(isBusy = false, pending = null, deleteConfirmName = "") }
+                    updateState { copy(isBusy = false, pending = null, deleteConfirmName = "") }
                     if (closesTeam) {
-                        if (activeTeam.activeTeam.value?.teamId == state.value.teamId) activeTeam.clear()
-                        eventChannel.send(TeamDetailsEvent.TeamClosed)
+                        if (activeTeam.activeTeam.value?.teamId == state.teamId) activeTeam.clear()
+                        updateState { copy(isTeamClosed = true) }
                     } else {
                         // Role changes of the own account must reach the active context as well.
-                        if (activeTeam.activeTeam.value?.teamId == state.value.teamId) activeTeam.select(state.value.teamId)
+                        if (activeTeam.activeTeam.value?.teamId == state.teamId) activeTeam.select(state.teamId)
                         reload()
                     }
                 },
                 onFailure = { error ->
-                    mutableState.update {
-                        it.copy(
+                    updateState {
+                        copy(
                             isBusy = false,
                             message = when (error) {
                                 is TeamManagementException.LastHost -> TeamDetailsMessage.LAST_HOST

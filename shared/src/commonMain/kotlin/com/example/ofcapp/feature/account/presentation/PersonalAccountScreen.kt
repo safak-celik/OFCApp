@@ -55,7 +55,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -66,13 +65,10 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.feature.account.domain.PasswordPolicy
-import com.example.ofcapp.feature.account.domain.ProviderResult
-import com.example.ofcapp.feature.account.domain.ProviderSignInLauncher
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
 import com.example.ofcapp.feature.account.domain.SignInProvider
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
@@ -140,78 +136,6 @@ import ofcapp.composeapp.generated.resources.login_password_show
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-internal enum class PersonalAccountMode {
-    RESTORE,
-    SIGN_IN,
-    REGISTER,
-    RESET_PASSWORD,
-    VERIFY_EMAIL,
-
-    /** Typo in the email: delete the unverified account and register again. */
-    CORRECT_EMAIL,
-    SIGNED_IN,
-    CONFIRM_LINK,
-}
-
-internal enum class PersonalAccountMessage {
-    INVALID_EMAIL,
-    MISSING_PASSWORD,
-    PASSWORD_TOO_SHORT,
-    INVALID_CREDENTIALS,
-    WRONG_PASSWORD,
-    EMAIL_CORRECTION_READY,
-    WEAK_PASSWORD,
-    TOO_MANY_ATTEMPTS,
-    NETWORK,
-    ERROR,
-    REGISTRATION_UNKNOWN,
-    REGISTRATION_RECOVERED,
-    ACCOUNT_CONFLICT,
-    RESET_SENT,
-    VERIFICATION_SENT,
-    NOT_VERIFIED,
-    ACCOUNT_EXISTS,
-    CREDENTIAL_IN_USE,
-    LINKED,
-}
-
-internal data class PersonalAccountScreenState(
-    val mode: PersonalAccountMode = PersonalAccountMode.SIGN_IN,
-    val email: String = "",
-    val password: String = "",
-    val isBusy: Boolean = false,
-    val message: PersonalAccountMessage? = null,
-    val isError: Boolean = false,
-    val accountConflict: Boolean = false,
-    // Provider waiting to be linked after the user signed in with the existing method.
-    val pendingLink: SignInProvider? = null,
-) {
-    override fun toString(): String =
-        "PersonalAccountScreenState(mode=$mode, email=[redacted], password=[redacted], isBusy=$isBusy, isError=$isError)"
-}
-
-internal sealed interface PersonalAccountAction {
-    class EmailChanged(val value: String) : PersonalAccountAction {
-        override fun toString(): String = "EmailChanged([redacted])"
-    }
-
-    class PasswordChanged(val value: String) : PersonalAccountAction {
-        override fun toString(): String = "PasswordChanged([redacted])"
-    }
-
-    data class ModeChanged(val mode: PersonalAccountMode) : PersonalAccountAction
-    data object Submit : PersonalAccountAction
-    data object Google : PersonalAccountAction
-    data object Apple : PersonalAccountAction
-    data object ResendVerification : PersonalAccountAction
-    data object SignOut : PersonalAccountAction
-    data object ConfirmLink : PersonalAccountAction
-    data object SkipLink : PersonalAccountAction
-    data object CancelLink : PersonalAccountAction
-    data object StartEmailCorrection : PersonalAccountAction
-    data object CancelEmailCorrection : PersonalAccountAction
-}
-
 @Composable
 internal fun PersonalAccountRoot(
     viewModel: PersonalAccountViewModel,
@@ -221,23 +145,23 @@ internal fun PersonalAccountRoot(
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(viewModel, preferredMode) { viewModel.preferMode(preferredMode) }
+    val state = viewModel.state
+    LaunchedEffect(viewModel, preferredMode) { viewModel.onEvent(PersonalAccountEvent.PreferMode(preferredMode)) }
     val scope = rememberCoroutineScope()
     val currentOnAccountVerified by rememberUpdatedState(onAccountVerified)
-    LaunchedEffect(viewModel, providers) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is PersonalAccountEvent.RequestProvider -> scope.launch {
-                    val launcher = when (event.provider) {
-                        SignInProvider.GOOGLE -> providers.google
-                        SignInProvider.APPLE -> providers.apple
-                    }
-                    viewModel.onProviderResult(event.requestId, launcher.launch())
-                }
-                PersonalAccountEvent.AccountVerified -> currentOnAccountVerified()
-            }
+    // The platform sign-in runs in the screen scope, so consuming the request does not cancel it.
+    LaunchedEffect(state.providerRequest) {
+        val request = state.providerRequest ?: return@LaunchedEffect
+        viewModel.onEvent(PersonalAccountEvent.ConsumeProviderRequest)
+        scope.launch {
+            val result = providers.launch(request.provider)
+            viewModel.onEvent(PersonalAccountEvent.ProviderResultReceived(request.id, result))
         }
+    }
+    LaunchedEffect(state.isAccountVerified) {
+        if (!state.isAccountVerified) return@LaunchedEffect
+        viewModel.onEvent(PersonalAccountEvent.ConsumeAccountVerified)
+        currentOnAccountVerified()
     }
     // Register and password reset are sub-steps of sign-in, the email correction one of the verification;
     // system back returns there first.
@@ -248,9 +172,9 @@ internal fun PersonalAccountRoot(
             state.mode == PersonalAccountMode.CORRECT_EMAIL,
         onBackCompleted = {
             if (state.mode == PersonalAccountMode.CORRECT_EMAIL) {
-                viewModel.onAction(PersonalAccountAction.CancelEmailCorrection)
+                viewModel.onEvent(PersonalAccountEvent.CancelEmailCorrection)
             } else {
-                viewModel.onAction(PersonalAccountAction.ModeChanged(PersonalAccountMode.SIGN_IN))
+                viewModel.onEvent(PersonalAccountEvent.ModeChanged(PersonalAccountMode.SIGN_IN))
             }
         },
     )
@@ -261,14 +185,14 @@ internal fun PersonalAccountRoot(
         if (!isAwaitingVerification) return@LaunchedEffect
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
-                viewModel.checkVerificationSilently()
+                viewModel.onEvent(PersonalAccountEvent.CheckVerificationSilently)
                 delay(VERIFICATION_POLL_INTERVAL_MS)
             }
         }
     }
     PersonalAccountScreen(
         state = state,
-        onAction = viewModel::onAction,
+        onEvent = viewModel::onEvent,
         isGoogleAvailable = providers.google != null,
         isAppleAvailable = providers.apple != null,
         onOpenTeams = onOpenTeams,
@@ -278,21 +202,10 @@ internal fun PersonalAccountRoot(
 
 private const val VERIFICATION_POLL_INTERVAL_MS = 5_000L
 
-private suspend fun ProviderSignInLauncher?.launch(): ProviderResult {
-    if (this == null) return ProviderResult.Failure
-    return try {
-        signIn()
-    } catch (error: CancellationException) {
-        throw error
-    } catch (_: Exception) {
-        ProviderResult.Failure
-    }
-}
-
 @Composable
 internal fun PersonalAccountScreen(
-    state: PersonalAccountScreenState,
-    onAction: (PersonalAccountAction) -> Unit,
+    state: PersonalAccountViewState,
+    onEvent: (PersonalAccountEvent) -> Unit,
     isGoogleAvailable: Boolean = true,
     isAppleAvailable: Boolean = true,
     onOpenTeams: (() -> Unit)? = null,
@@ -336,7 +249,7 @@ internal fun PersonalAccountScreen(
     val focusManager = LocalFocusManager.current
     val submitFromKeyboard = {
         focusManager.clearFocus()
-        if (!state.isBusy) onAction(PersonalAccountAction.Submit)
+        if (!state.isBusy) onEvent(PersonalAccountEvent.Submit)
     }
 
     Column(
@@ -359,7 +272,7 @@ internal fun PersonalAccountScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
-            TextButton(onClick = { onAction(PersonalAccountAction.CancelLink) }, enabled = !state.isBusy) {
+            TextButton(onClick = { onEvent(PersonalAccountEvent.CancelLink) }, enabled = !state.isBusy) {
                 Text(stringResource(Res.string.account_link_cancel))
             }
         }
@@ -375,7 +288,7 @@ internal fun PersonalAccountScreen(
                     ProviderLogoButton(
                         contentDescription = stringResource(Res.string.account_google),
                         enabled = !state.isBusy,
-                        onClick = { onAction(PersonalAccountAction.Google) },
+                        onClick = { onEvent(PersonalAccountEvent.Google) },
                         modifier = Modifier.weight(1f),
                     ) {
                         Image(painter = painterResource(Res.drawable.ic_google_logo), contentDescription = null, modifier = Modifier.size(24.dp))
@@ -385,7 +298,7 @@ internal fun PersonalAccountScreen(
                     ProviderLogoButton(
                         contentDescription = stringResource(Res.string.account_apple),
                         enabled = !state.isBusy,
-                        onClick = { onAction(PersonalAccountAction.Apple) },
+                        onClick = { onEvent(PersonalAccountEvent.Apple) },
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(
@@ -415,7 +328,7 @@ internal fun PersonalAccountScreen(
         if (!isVerification && !isCorrectEmail && !isSignedIn && !isConfirmLink && state.mode != PersonalAccountMode.RESTORE) {
             OutlinedTextField(
                 value = state.email,
-                onValueChange = { onAction(PersonalAccountAction.EmailChanged(it)) },
+                onValueChange = { onEvent(PersonalAccountEvent.EmailChanged(it)) },
                 // Lets password managers (Google, iCloud Keychain) offer saved accounts.
                 modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username + ContentType.EmailAddress },
                 enabled = !state.isBusy,
@@ -444,7 +357,7 @@ internal fun PersonalAccountScreen(
             var passwordVisible by remember { mutableStateOf(false) }
             OutlinedTextField(
                 value = state.password,
-                onValueChange = { onAction(PersonalAccountAction.PasswordChanged(it)) },
+                onValueChange = { onEvent(PersonalAccountEvent.PasswordChanged(it)) },
                 // "New password" on registration makes password managers suggest and save a strong one.
                 modifier = Modifier.fillMaxWidth().semantics {
                     contentType = if (state.mode == PersonalAccountMode.REGISTER) ContentType.NewPassword else ContentType.Password
@@ -506,7 +419,7 @@ internal fun PersonalAccountScreen(
             PrimaryButton(
                 text = stringResource(submit),
                 enabled = !state.isBusy,
-                onClick = { onAction(PersonalAccountAction.Submit) },
+                onClick = { onEvent(PersonalAccountEvent.Submit) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -515,13 +428,13 @@ internal fun PersonalAccountScreen(
             PrimaryButton(
                 text = stringResource(Res.string.account_link_confirm, pendingProviderName),
                 enabled = !state.isBusy,
-                onClick = { onAction(PersonalAccountAction.ConfirmLink) },
+                onClick = { onEvent(PersonalAccountEvent.ConfirmLink) },
                 modifier = Modifier.fillMaxWidth(),
             )
             SecondaryButton(
                 text = stringResource(Res.string.account_link_skip),
                 enabled = !state.isBusy,
-                onClick = { onAction(PersonalAccountAction.SkipLink) },
+                onClick = { onEvent(PersonalAccountEvent.SkipLink) },
                 modifier = Modifier.fillMaxWidth(),
             )
         } else if (isSignedIn) {
@@ -536,11 +449,11 @@ internal fun PersonalAccountScreen(
             SecondaryButton(
                 text = stringResource(Res.string.common_logout),
                 enabled = !state.isBusy,
-                onClick = { onAction(PersonalAccountAction.SignOut) },
+                onClick = { onEvent(PersonalAccountEvent.SignOut) },
                 modifier = Modifier.fillMaxWidth(),
             )
         } else if (isCorrectEmail) {
-            TextButton(onClick = { onAction(PersonalAccountAction.CancelEmailCorrection) }, enabled = !state.isBusy) {
+            TextButton(onClick = { onEvent(PersonalAccountEvent.CancelEmailCorrection) }, enabled = !state.isBusy) {
                 Text(stringResource(Res.string.account_correct_email_cancel))
             }
         } else if (isVerification || state.accountConflict) {
@@ -548,19 +461,19 @@ internal fun PersonalAccountScreen(
                 SecondaryButton(
                     text = stringResource(Res.string.account_verify_resend),
                     enabled = !state.isBusy,
-                    onClick = { onAction(PersonalAccountAction.ResendVerification) },
+                    onClick = { onEvent(PersonalAccountEvent.ResendVerification) },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                TextButton(onClick = { onAction(PersonalAccountAction.StartEmailCorrection) }, enabled = !state.isBusy) {
+                TextButton(onClick = { onEvent(PersonalAccountEvent.StartEmailCorrection) }, enabled = !state.isBusy) {
                     Text(stringResource(Res.string.account_correct_email_link))
                 }
             }
-            TextButton(onClick = { onAction(PersonalAccountAction.SignOut) }, enabled = !state.isBusy) {
+            TextButton(onClick = { onEvent(PersonalAccountEvent.SignOut) }, enabled = !state.isBusy) {
                 Text(stringResource(Res.string.common_logout))
             }
         } else if (isReset) {
             TextButton(
-                onClick = { onAction(PersonalAccountAction.ModeChanged(PersonalAccountMode.SIGN_IN)) },
+                onClick = { onEvent(PersonalAccountEvent.ModeChanged(PersonalAccountMode.SIGN_IN)) },
                 enabled = !state.isBusy,
             ) {
                 Text(stringResource(Res.string.account_use_existing))
@@ -568,7 +481,7 @@ internal fun PersonalAccountScreen(
         } else if (state.mode != PersonalAccountMode.RESTORE) {
             if (state.mode == PersonalAccountMode.SIGN_IN) {
                 TextButton(
-                    onClick = { onAction(PersonalAccountAction.ModeChanged(PersonalAccountMode.RESET_PASSWORD)) },
+                    onClick = { onEvent(PersonalAccountEvent.ModeChanged(PersonalAccountMode.RESET_PASSWORD)) },
                     enabled = !state.isBusy,
                 ) {
                     Text(stringResource(Res.string.account_forgot_password))
@@ -576,8 +489,8 @@ internal fun PersonalAccountScreen(
             }
             TextButton(
                 onClick = {
-                    onAction(
-                        PersonalAccountAction.ModeChanged(
+                    onEvent(
+                        PersonalAccountEvent.ModeChanged(
                             if (state.mode == PersonalAccountMode.SIGN_IN) {
                                 PersonalAccountMode.REGISTER
                             } else {
@@ -652,8 +565,8 @@ private fun ProviderLogoButton(
 private fun PersonalAccountScreenPreview() {
     AppPreview {
         PersonalAccountScreen(
-            state = PersonalAccountScreenState(email = "alex@example.com"),
-            onAction = {},
+            state = PersonalAccountViewState(email = "alex@example.com"),
+            onEvent = {},
         )
     }
 }

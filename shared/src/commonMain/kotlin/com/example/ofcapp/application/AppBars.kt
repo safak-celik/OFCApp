@@ -210,10 +210,10 @@ fun AppTopBar(
         onNavigateBack = onNavigateBack,
         onNavigateToProfile = onNavigateToProfile,
         onNavigateToClubSearch = onNavigateToClubSearch,
-        teamSwitcher = sessionViewModel.switcher.takeIf { sessionViewModel.state.isPersonal },
-        onOpenTeamSwitcher = sessionViewModel::loadTeams,
-        onSelectTeam = sessionViewModel::switchTeam,
-        onManageTeams = sessionViewModel::logout,
+        teamSwitcher = sessionViewModel.state.switcher.takeIf { sessionViewModel.state.isPersonal },
+        onOpenTeamSwitcher = { sessionViewModel.onEvent(TeamSessionEvent.LoadTeams) },
+        onSelectTeam = { sessionViewModel.onEvent(TeamSessionEvent.SwitchTeam(it)) },
+        onManageTeams = { sessionViewModel.onEvent(TeamSessionEvent.Logout) },
         onEndPoll = {
             pollViewModel.onEvent(PollEvent.EndPollAsHost)
             onNavigateToHomeScreen()

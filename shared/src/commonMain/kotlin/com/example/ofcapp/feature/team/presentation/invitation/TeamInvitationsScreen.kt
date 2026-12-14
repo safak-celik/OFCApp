@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -26,7 +25,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -73,16 +71,15 @@ internal fun TeamInvitationsRoot(
     teamId: String,
     teamName: String,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(viewModel, teamId) { viewModel.load(teamId, teamName) }
-    TeamInvitationsScreen(state = state, teamName = teamName, onAction = viewModel::onAction)
+    LaunchedEffect(viewModel, teamId) { viewModel.onEvent(TeamInvitationsEvent.Load(teamId, teamName)) }
+    TeamInvitationsScreen(state = viewModel.state, teamName = teamName, onEvent = viewModel::onEvent)
 }
 
 @Composable
 internal fun TeamInvitationsScreen(
-    state: TeamInvitationsState,
+    state: TeamInvitationsViewState,
     teamName: String,
-    onAction: (TeamInvitationsAction) -> Unit,
+    onEvent: (TeamInvitationsEvent) -> Unit,
 ) {
     val nowMs = Clock.System.now().toEpochMilliseconds()
     Column(
@@ -121,7 +118,7 @@ internal fun TeamInvitationsScreen(
                         onClick = { clipboard.setText(AnnotatedString(formatted)) },
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    TextButton(onClick = { onAction(TeamInvitationsAction.DismissCode) }) {
+                    TextButton(onClick = { onEvent(TeamInvitationsEvent.DismissCode) }) {
                         Text(stringResource(Res.string.team_inv_done))
                     }
                 }
@@ -150,12 +147,12 @@ internal fun TeamInvitationsScreen(
 
         val eaImport = state.eaImport
         if (eaImport != null) {
-            EaImportCard(pending = eaImport, isBusy = state.isBusy, onAction = onAction)
+            EaImportCard(pending = eaImport, isBusy = state.isBusy, onEvent = onEvent)
         } else if (!state.isLoading) {
             SecondaryButton(
                 text = stringResource(Res.string.team_inv_ea_load),
                 enabled = !state.isBusy,
-                onClick = { onAction(TeamInvitationsAction.LoadEaPlayers) },
+                onClick = { onEvent(TeamInvitationsEvent.LoadEaPlayers) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -181,12 +178,12 @@ internal fun TeamInvitationsScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
                             TextButton(
                                 enabled = !state.isBusy,
-                                onClick = { onAction(TeamInvitationsAction.CreateFor(player.id, player.name)) },
+                                onClick = { onEvent(TeamInvitationsEvent.CreateFor(player.id, player.name)) },
                             ) {
                                 Text(stringResource(if (active != null) Res.string.team_inv_replace else Res.string.team_inv_create))
                             }
                             if (active != null) {
-                                TextButton(enabled = !state.isBusy, onClick = { onAction(TeamInvitationsAction.Revoke(active.id)) }) {
+                                TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamInvitationsEvent.Revoke(active.id)) }) {
                                     Text(stringResource(Res.string.team_inv_revoke))
                                 }
                             }
@@ -198,14 +195,14 @@ internal fun TeamInvitationsScreen(
 
         TeamTextField(
             value = state.newPlayerName,
-            onValueChange = { onAction(TeamInvitationsAction.NewPlayerNameChanged(it)) },
+            onValueChange = { onEvent(TeamInvitationsEvent.NewPlayerNameChanged(it)) },
             label = stringResource(Res.string.team_inv_new_player),
             enabled = !state.isBusy,
         )
         PrimaryButton(
             text = stringResource(Res.string.team_inv_add_player),
             enabled = !state.isBusy && state.newPlayerName.isNotBlank(),
-            onClick = { onAction(TeamInvitationsAction.AddPlayer) },
+            onClick = { onEvent(TeamInvitationsEvent.AddPlayer) },
             modifier = Modifier.fillMaxWidth(),
         )
     }
@@ -215,7 +212,7 @@ internal fun TeamInvitationsScreen(
 private fun EaImportCard(
     pending: EaImportState,
     isBusy: Boolean,
-    onAction: (TeamInvitationsAction) -> Unit,
+    onEvent: (TeamInvitationsEvent) -> Unit,
 ) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -234,7 +231,7 @@ private fun EaImportCard(
                         value = name in pending.selected,
                         enabled = !isBusy,
                         role = Role.Checkbox,
-                        onValueChange = { onAction(TeamInvitationsAction.ToggleEaPlayer(name)) },
+                        onValueChange = { onEvent(TeamInvitationsEvent.ToggleEaPlayer(name)) },
                     ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -245,10 +242,10 @@ private fun EaImportCard(
             PrimaryButton(
                 text = pluralStringResource(Res.plurals.team_inv_ea_confirm, pending.selected.size, pending.selected.size),
                 enabled = !isBusy && pending.selected.isNotEmpty(),
-                onClick = { onAction(TeamInvitationsAction.ConfirmEaImport) },
+                onClick = { onEvent(TeamInvitationsEvent.ConfirmEaImport) },
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(enabled = !isBusy, onClick = { onAction(TeamInvitationsAction.CancelEaImport) }) {
+            TextButton(enabled = !isBusy, onClick = { onEvent(TeamInvitationsEvent.CancelEaImport) }) {
                 Text(stringResource(Res.string.team_inv_ea_cancel))
             }
         }

@@ -19,10 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.buttons.PrimaryButton
@@ -60,13 +58,11 @@ internal fun TeamHubRoot(
     onRegisterTeam: () -> Unit,
     onRedeemInvitation: () -> Unit,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(viewModel) { viewModel.refresh() }
+    LaunchedEffect(viewModel) { viewModel.onEvent(TeamHubEvent.Refresh) }
     TeamHubScreen(
-        state = state,
-        onRetry = viewModel::refresh,
+        state = viewModel.state,
+        onEvent = viewModel::onEvent,
         openError = openError,
-        onSelect = { viewModel.select(it.teamId) },
         onOpenDetails = onOpenDetails,
         onRegisterTeam = onRegisterTeam,
         onRedeemInvitation = onRedeemInvitation,
@@ -75,10 +71,9 @@ internal fun TeamHubRoot(
 
 @Composable
 internal fun TeamHubScreen(
-    state: TeamHubState,
-    onRetry: () -> Unit,
+    state: TeamHubViewState,
+    onEvent: (TeamHubEvent) -> Unit,
     openError: TeamOpenError? = null,
-    onSelect: (TeamMembershipSummary) -> Unit,
     onOpenDetails: (TeamMembershipSummary) -> Unit,
     onRegisterTeam: () -> Unit,
     onRedeemInvitation: () -> Unit,
@@ -105,7 +100,7 @@ internal fun TeamHubScreen(
             state.isLoading || state.isSwitching -> CircularProgressIndicator()
             state.hasError -> {
                 TeamStatusText(stringResource(Res.string.account_error), isError = true)
-                TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
+                TextButton(onClick = { onEvent(TeamHubEvent.Refresh) }) { Text(stringResource(Res.string.common_retry)) }
             }
             state.teams.isEmpty() -> TeamStatusText(stringResource(Res.string.team_hub_empty), isError = false)
         }
@@ -113,7 +108,7 @@ internal fun TeamHubScreen(
             val isActive = team.teamId == state.activeTeamId
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = !state.isSwitching) { onSelect(team) }
+                    modifier = Modifier.fillMaxWidth().clickable(enabled = !state.isSwitching) { onEvent(TeamHubEvent.Select(team.teamId)) }
                         .padding(DimensionsImplementation.spacing.spacingS),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
@@ -168,7 +163,7 @@ internal fun TeamHubScreen(
 private fun TeamHubPreview() {
     AppPreview {
         TeamHubScreen(
-            state = TeamHubState(
+            state = TeamHubViewState(
                 teams = listOf(
                     TeamMembershipSummary("t1", "Pro Clubs United", TeamRole.HOST, "p1", "Alex"),
                     TeamMembershipSummary("t2", "Riverside FC", TeamRole.MEMBER, "p2", "Alex"),
@@ -176,8 +171,7 @@ private fun TeamHubPreview() {
                 activeTeamId = "t1",
                 isLoading = false,
             ),
-            onRetry = {},
-            onSelect = {},
+            onEvent = {},
             onOpenDetails = {},
             onRegisterTeam = {},
             onRedeemInvitation = {},

@@ -30,18 +30,16 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.feature.account.domain.ProviderResult
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
 import com.example.ofcapp.feature.account.domain.ReauthMethod
 import com.example.ofcapp.feature.account.domain.SignInProvider
-import kotlinx.coroutines.CancellationException
+import com.example.ofcapp.feature.account.presentation.launch
 import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.account_delete_confirm_label
@@ -70,51 +68,41 @@ internal fun AccountDeletionRoot(
     providers: ProviderSignInLaunchers,
     onDeleted: () -> Unit,
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val state = viewModel.state
     val scope = rememberCoroutineScope()
     val currentOnDeleted by rememberUpdatedState(onDeleted)
     LaunchedEffect(viewModel, providers) {
-        viewModel.attachAppleTokenRevoker(providers.appleTokenRevoker)
-        viewModel.events.collect { event ->
-            when (event) {
-                is AccountDeletionEvent.RequestProvider -> scope.launch {
-                    val launcher = if (event.provider == SignInProvider.GOOGLE) providers.google else providers.apple
-                    val result = try {
-                        launcher?.signIn() ?: ProviderResult.Failure
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (_: Exception) {
-                        ProviderResult.Failure
-                    }
-                    viewModel.onProviderResult(event.requestId, result)
-                }
-                AccountDeletionEvent.Deleted -> currentOnDeleted()
-            }
+        viewModel.onEvent(AccountDeletionEvent.AttachAppleTokenRevoker(providers.appleTokenRevoker))
+    }
+    // The platform sign-in runs in the screen scope, so consuming the request does not cancel it.
+    LaunchedEffect(state.providerRequest) {
+        val request = state.providerRequest ?: return@LaunchedEffect
+        viewModel.onEvent(AccountDeletionEvent.ConsumeProviderRequest)
+        scope.launch {
+            val result = providers.launch(request.provider)
+            viewModel.onEvent(AccountDeletionEvent.ProviderResultReceived(request.id, result))
         }
+    }
+    LaunchedEffect(state.isDeleted) {
+        if (!state.isDeleted) return@LaunchedEffect
+        viewModel.onEvent(AccountDeletionEvent.ConsumeDeleted)
+        currentOnDeleted()
     }
     AccountDeletionScreen(
         state = state,
         isGoogleAvailable = providers.google != null,
         isAppleAvailable = providers.apple != null,
-        onConfirmTextChanged = viewModel::onConfirmTextChanged,
-        onContinue = viewModel::continueToReauthentication,
-        onPasswordChanged = viewModel::onPasswordChanged,
-        onDeleteWithPassword = viewModel::deleteWithPassword,
-        onDeleteWithProvider = viewModel::requestProvider,
+        onEvent = viewModel::onEvent,
         onDone = onDeleted,
     )
 }
 
 @Composable
 internal fun AccountDeletionScreen(
-    state: AccountDeletionState,
+    state: AccountDeletionViewState,
     isGoogleAvailable: Boolean,
     isAppleAvailable: Boolean,
-    onConfirmTextChanged: (String) -> Unit,
-    onContinue: () -> Unit,
-    onPasswordChanged: (String) -> Unit,
-    onDeleteWithPassword: () -> Unit,
-    onDeleteWithProvider: (SignInProvider) -> Unit,
+    onEvent: (AccountDeletionEvent) -> Unit,
     onDone: () -> Unit,
 ) {
     val fieldColor = appDesignStyle().surfaceColor
@@ -190,7 +178,7 @@ internal fun AccountDeletionScreen(
             val confirmWord = stringResource(Res.string.account_delete_confirm_word)
             OutlinedTextField(
                 value = state.confirmText,
-                onValueChange = onConfirmTextChanged,
+                onValueChange = { onEvent(AccountDeletionEvent.ConfirmTextChanged(it)) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isBusy,
                 label = { Text(stringResource(Res.string.account_delete_confirm_label, confirmWord)) },
@@ -202,7 +190,7 @@ internal fun AccountDeletionScreen(
             PrimaryButton(
                 text = stringResource(Res.string.account_delete_continue),
                 enabled = !state.isBusy && state.preview != null && state.confirmText.trim().equals(confirmWord, ignoreCase = true),
-                onClick = onContinue,
+                onClick = { onEvent(AccountDeletionEvent.ContinueToReauthentication) },
                 modifier = Modifier.fillMaxWidth(),
             )
             return@Column
@@ -211,7 +199,7 @@ internal fun AccountDeletionScreen(
         if (ReauthMethod.PASSWORD in state.methods) {
             OutlinedTextField(
                 value = state.password,
-                onValueChange = onPasswordChanged,
+                onValueChange = { onEvent(AccountDeletionEvent.PasswordChanged(it)) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isBusy,
                 label = { Text(stringResource(Res.string.account_password)) },
@@ -224,7 +212,7 @@ internal fun AccountDeletionScreen(
             PrimaryButton(
                 text = stringResource(Res.string.account_delete_submit),
                 enabled = !state.isBusy && state.password.isNotEmpty(),
-                onClick = onDeleteWithPassword,
+                onClick = { onEvent(AccountDeletionEvent.DeleteWithPassword) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -232,7 +220,7 @@ internal fun AccountDeletionScreen(
             SecondaryButton(
                 text = stringResource(Res.string.account_delete_with_google),
                 enabled = !state.isBusy,
-                onClick = { onDeleteWithProvider(SignInProvider.GOOGLE) },
+                onClick = { onEvent(AccountDeletionEvent.DeleteWithProvider(SignInProvider.GOOGLE)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -240,7 +228,7 @@ internal fun AccountDeletionScreen(
             SecondaryButton(
                 text = stringResource(Res.string.account_delete_with_apple),
                 enabled = !state.isBusy,
-                onClick = { onDeleteWithProvider(SignInProvider.APPLE) },
+                onClick = { onEvent(AccountDeletionEvent.DeleteWithProvider(SignInProvider.APPLE)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }

@@ -1,78 +1,54 @@
 package com.example.ofcapp.feature.team.presentation.invitation
 
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.ofcapp.base.BaseViewModel
 import com.example.ofcapp.feature.team.domain.invitation.InvitationCode
-import com.example.ofcapp.feature.team.domain.invitation.JoinedTeam
 import com.example.ofcapp.feature.team.domain.invitation.TeamInvitationException
 import com.example.ofcapp.feature.team.domain.invitation.TeamInvitationRepository
 import com.example.ofcapp.feature.team.domain.membership.VerifiedAccountCheck
-import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-internal enum class RedeemMessage { INVALID_FORMAT, INVALID, EXPIRED, ALREADY_MEMBER, TOO_MANY_ATTEMPTS, ERROR }
-
-internal data class RedeemInvitationState(
-    val code: String = "",
-    val isBusy: Boolean = false,
-    val joinedTeam: JoinedTeam? = null,
-    val message: RedeemMessage? = null,
-)
-
-internal sealed interface RedeemInvitationEvent {
-    /** No verified account yet: sign in or register first, then come back with this code. */
-    data class AccountRequired(val code: String) : RedeemInvitationEvent
-}
-
 internal class RedeemInvitationViewModel(private val repository: TeamInvitationRepository, private val accountCheck: VerifiedAccountCheck) :
-    ViewModel() {
-    private val mutableState = MutableStateFlow(RedeemInvitationState())
-    val state = mutableState.asStateFlow()
-    private val eventChannel = Channel<RedeemInvitationEvent>(Channel.BUFFERED)
-    val events = eventChannel.receiveAsFlow()
-
-    fun onCodeChanged(value: String) {
-        if (state.value.isBusy) return
-        mutableState.update { it.copy(code = value.uppercase().take(InvitationCode.LENGTH + 2), message = null) }
+    BaseViewModel<RedeemInvitationViewState, RedeemInvitationEvent>(initialState = RedeemInvitationViewState()) {
+    override fun onEvent(event: RedeemInvitationEvent) {
+        when (event) {
+            is RedeemInvitationEvent.CodeChanged -> changeCode(event.value)
+            RedeemInvitationEvent.Submit -> submit()
+            is RedeemInvitationEvent.Resume -> {
+                updateState { RedeemInvitationViewState(code = InvitationCode.format(event.code)) }
+                submit()
+            }
+            RedeemInvitationEvent.Reset -> updateState { RedeemInvitationViewState() }
+            RedeemInvitationEvent.ConsumeAccountRequired -> updateState { copy(accountRequiredCode = null) }
+        }
     }
 
-    /** Continues a redemption that was interrupted by sign-in or registration. */
-    fun resume(code: String) {
-        mutableState.value = RedeemInvitationState(code = InvitationCode.format(code))
-        submit()
+    private fun changeCode(value: String) {
+        if (state.isBusy) return
+        updateState { copy(code = value.uppercase().take(InvitationCode.LENGTH + 2), message = null) }
     }
 
-    fun reset() {
-        mutableState.value = RedeemInvitationState()
-    }
-
-    fun submit() {
-        val current = state.value
+    private fun submit() {
+        val current = state
         if (current.isBusy || current.joinedTeam != null) return
         val code = InvitationCode.normalize(current.code)
         if (code == null) {
-            mutableState.update { it.copy(message = RedeemMessage.INVALID_FORMAT) }
+            updateState { copy(message = RedeemMessage.INVALID_FORMAT) }
             return
         }
-        mutableState.update { it.copy(isBusy = true, message = null) }
+        updateState { copy(isBusy = true, message = null) }
         viewModelScope.launch {
             if (!accountCheck.hasVerifiedAccount()) {
-                mutableState.update { it.copy(isBusy = false) }
-                eventChannel.send(RedeemInvitationEvent.AccountRequired(code))
+                updateState { copy(isBusy = false, accountRequiredCode = code) }
                 return@launch
             }
             repository.redeem(code).fold(
-                onSuccess = { team -> mutableState.update { it.copy(isBusy = false, joinedTeam = team) } },
+                onSuccess = { team -> updateState { copy(isBusy = false, joinedTeam = team) } },
                 onFailure = { error ->
                     if (error is TeamInvitationException.AccountNotVerified) {
-                        mutableState.update { it.copy(isBusy = false) }
-                        eventChannel.send(RedeemInvitationEvent.AccountRequired(code))
+                        updateState { copy(isBusy = false, accountRequiredCode = code) }
                     } else {
-                        mutableState.update { it.copy(isBusy = false, message = error.toRedeemMessage()) }
+                        updateState { copy(isBusy = false, message = error.toRedeemMessage()) }
                     }
                 },
             )

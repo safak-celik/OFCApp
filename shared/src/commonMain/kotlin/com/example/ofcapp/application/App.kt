@@ -211,7 +211,7 @@ private fun AppMainContent(
         personalTeamSessions.activate(team)
             .onSuccess { session ->
                 teamOpenError = null
-                sessionViewModel.enter(session)
+                sessionViewModel.onEvent(TeamSessionEvent.Enter(session))
             }
             .onFailure { error ->
                 teamOpenError = if (error is TeamBlockedException) TeamOpenError.BLOCKED else TeamOpenError.FAILED
@@ -254,7 +254,7 @@ private fun AppMainContent(
                 flow = authFlow,
                 signInProviders = signInProviders,
                 teamOpenError = teamOpenError,
-                onStartDemo = if (DemoTeam.enabled) sessionViewModel::startDemo else null,
+                onStartDemo = if (DemoTeam.enabled) ({ sessionViewModel.onEvent(TeamSessionEvent.StartDemo) }) else null,
                 onAccountDeleted = activeTeamRepository::clear,
             )
         }
@@ -275,7 +275,7 @@ private fun AppMainContent(
                 onDeleteAccount = {
                     // Leave the team first; the deletion flow runs outside the main app.
                     authFlow.openAccountDeletion()
-                    sessionViewModel.logout()
+                    sessionViewModel.onEvent(TeamSessionEvent.Logout)
                 },
                 openAvailabilitySignal = openAvailabilitySignal,
                 privacyConsentViewModel = privacyConsentViewModel,
