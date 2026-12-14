@@ -59,7 +59,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.appDesignStyle
@@ -205,19 +204,6 @@ internal fun PersonalAccountRoot(
 
 private const val VERIFICATION_POLL_INTERVAL_MS = 5_000L
 
-/** Each mode is its own step for the user, so it is tracked as its own screen; restoring is not a screen. */
-private val PersonalAccountMode.analyticsScreen: AnalyticsScreen?
-    get() = when (this) {
-        PersonalAccountMode.RESTORE -> null
-        PersonalAccountMode.SIGN_IN -> AnalyticsScreen.ACCOUNT_SIGN_IN
-        PersonalAccountMode.REGISTER -> AnalyticsScreen.ACCOUNT_REGISTER
-        PersonalAccountMode.RESET_PASSWORD -> AnalyticsScreen.ACCOUNT_RESET_PASSWORD
-        PersonalAccountMode.VERIFY_EMAIL -> AnalyticsScreen.ACCOUNT_VERIFY_EMAIL
-        PersonalAccountMode.CORRECT_EMAIL -> AnalyticsScreen.ACCOUNT_CORRECT_EMAIL
-        PersonalAccountMode.SIGNED_IN -> AnalyticsScreen.ACCOUNT
-        PersonalAccountMode.CONFIRM_LINK -> AnalyticsScreen.ACCOUNT_LINK_PROVIDER
-    }
-
 @Composable
 internal fun PersonalAccountScreen(
     state: PersonalAccountViewState,
@@ -294,8 +280,7 @@ internal fun PersonalAccountScreen(
         }
 
         // Social sign-in first, as in most apps; email/password follows below.
-        val isCredentialMode = state.mode == PersonalAccountMode.SIGN_IN || state.mode == PersonalAccountMode.REGISTER
-        if (isCredentialMode && (isGoogleAvailable || isAppleAvailable)) {
+        if (state.showsProviderButtons(isGoogleAvailable, isAppleAvailable)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
@@ -341,7 +326,7 @@ internal fun PersonalAccountScreen(
             }
         }
 
-        if (!isVerification && !isCorrectEmail && !isSignedIn && !isConfirmLink && state.mode != PersonalAccountMode.RESTORE) {
+        if (state.showsEmailField) {
             OutlinedTextField(
                 value = state.email,
                 onValueChange = { onEvent(PersonalAccountEvent.EmailChanged(it)) },
@@ -369,7 +354,7 @@ internal fun PersonalAccountScreen(
             )
         }
 
-        if (!isReset && !isVerification && !isSignedIn && !isConfirmLink && state.mode != PersonalAccountMode.RESTORE) {
+        if (state.showsPasswordField) {
             var passwordVisible by remember { mutableStateOf(false) }
             OutlinedTextField(
                 value = state.password,
@@ -526,7 +511,7 @@ internal fun PersonalAccountScreen(
         }
 
         // Signed-in accounts, verified or not, can always delete themselves.
-        if (onDeleteAccount != null && (isSignedIn || isVerification) && !state.accountConflict) {
+        if (onDeleteAccount != null && state.canOfferAccountDeletion) {
             TextButton(onClick = onDeleteAccount, enabled = !state.isBusy) {
                 Text(stringResource(Res.string.account_delete_title), color = MaterialTheme.colorScheme.error)
             }

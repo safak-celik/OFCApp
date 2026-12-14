@@ -120,7 +120,7 @@ internal fun RedeemInvitationScreen(
         if (state.isBusy) CircularProgressIndicator()
         PrimaryButton(
             text = stringResource(Res.string.team_redeem_submit),
-            enabled = !state.isBusy && state.code.isNotBlank(),
+            enabled = state.canSubmit,
             onClick = { onEvent(RedeemInvitationEvent.Submit) },
             modifier = Modifier.fillMaxWidth(),
         )

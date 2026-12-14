@@ -13,3 +13,7 @@ internal data class RedeemInvitationViewState(
     /** No verified account yet: sign in or register first, then come back with this code. Consumed by the screen. */
     val accountRequiredCode: String? = null,
 ) : BaseViewState
+
+/** The format is checked on submit so the user gets a message instead of a silently disabled button. */
+internal val RedeemInvitationViewState.canSubmit: Boolean
+    get() = !isBusy && code.isNotBlank()

@@ -104,8 +104,9 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
         }
     }
 
-    private fun load() {
-        updateState { copy(isBusy = true, message = null) }
+    /** [notice] stays visible after reloading, e.g. why the review is shown again. */
+    private fun load(notice: AccountDeletionMessage? = null) {
+        updateState { copy(isBusy = true, message = notice) }
         viewModelScope.launch {
             val preview = repository.preview()
             val methods = repository.reauthMethods()
@@ -114,7 +115,7 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
                     preview = preview.getOrNull(),
                     methods = methods.getOrDefault(emptyList()),
                     isBusy = false,
-                    message = if (preview.isFailure || methods.isFailure) AccountDeletionMessage.ERROR else null,
+                    message = if (preview.isFailure || methods.isFailure) AccountDeletionMessage.ERROR else notice,
                 )
             }
         }
@@ -145,10 +146,8 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
         if (error is SoleHostTeamsChangedException) {
             trackAuthFlow(AuthAnalyticsEvent.ACCOUNT_DELETION_FAILED, method = reauthMethod, reason = AccountDeletionMessage.TEAMS_CHANGED)
             // Another team lost its other hosts in the meantime: show the review again.
-            updateState {
-                copy(step = AccountDeletionStep.REVIEW, confirmText = "", message = AccountDeletionMessage.TEAMS_CHANGED)
-            }
-            load()
+            updateState { copy(step = AccountDeletionStep.REVIEW, confirmText = "") }
+            load(notice = AccountDeletionMessage.TEAMS_CHANGED)
             return
         }
         val message = when (error) {

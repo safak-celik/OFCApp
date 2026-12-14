@@ -27,3 +27,11 @@ internal data class TeamDetailsViewState(
 ) : BaseViewState {
     val isHost: Boolean get() = members.any { it.isSelf && it.role == TeamRole.HOST }
 }
+
+/** Deleting the team additionally needs the exact team name typed (surrounding spaces ignored). */
+internal val TeamDetailsViewState.canConfirmPending: Boolean
+    get() = !isBusy && (pending != PendingConfirmation.DeleteTeam || deleteConfirmName.trim() == teamName)
+
+/** Hosts remove other members; the own account leaves the team instead. */
+internal val TeamMember.canBeRemoved: Boolean
+    get() = !isSelf

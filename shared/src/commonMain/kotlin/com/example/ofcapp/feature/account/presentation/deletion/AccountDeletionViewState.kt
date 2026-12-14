@@ -24,3 +24,19 @@ internal data class AccountDeletionViewState(
 ) : BaseViewState {
     override fun toString(): String = "AccountDeletionViewState(step=$step, isBusy=$isBusy, message=$message)"
 }
+
+/** Continue only after the review loaded and the localized confirmation word was typed (case and spaces ignored). */
+internal fun AccountDeletionViewState.canContinue(confirmWord: String): Boolean =
+    !isBusy && preview != null && confirmText.trim().equals(confirmWord, ignoreCase = true)
+
+internal val AccountDeletionViewState.offersPassword: Boolean
+    get() = ReauthMethod.PASSWORD in methods
+
+internal val AccountDeletionViewState.canDeleteWithPassword: Boolean
+    get() = !isBusy && password.isNotEmpty()
+
+/** A provider is offered when the account uses it and the platform can run its sign-in. */
+internal fun AccountDeletionViewState.offersProvider(
+    method: ReauthMethod,
+    isPlatformAvailable: Boolean,
+): Boolean = method != ReauthMethod.PASSWORD && method in methods && isPlatformAvailable

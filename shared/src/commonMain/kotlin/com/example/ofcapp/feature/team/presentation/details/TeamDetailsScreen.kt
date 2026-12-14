@@ -173,7 +173,7 @@ private fun MemberCard(
                             Text(stringResource(Res.string.team_details_promote))
                         }
                     }
-                    if (!member.isSelf) {
+                    if (member.canBeRemoved) {
                         TextButton(enabled = enabled, onClick = { onEvent(TeamDetailsEvent.RequestRemove(member)) }) {
                             Text(stringResource(Res.string.team_details_remove), color = MaterialTheme.colorScheme.error)
                         }
@@ -225,7 +225,7 @@ private fun ConfirmationDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = !state.isBusy && (!isDelete || state.deleteConfirmName.trim() == state.teamName),
+                enabled = state.canConfirmPending,
                 onClick = { onEvent(TeamDetailsEvent.Confirm) },
             ) {
                 Text(

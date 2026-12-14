@@ -1,5 +1,6 @@
 package com.example.ofcapp.feature.account.presentation
 
+import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.feature.account.domain.SignInProvider
 
@@ -55,3 +56,34 @@ internal data class PersonalAccountViewState(
 ) : BaseViewState {
     override fun toString(): String = "PersonalAccountViewState(mode=$mode, email=[redacted], password=[redacted], isBusy=$isBusy, isError=$isError)"
 }
+
+/** Email field: every form that asks for the address; hidden once an account is shown or being confirmed. */
+internal val PersonalAccountViewState.showsEmailField: Boolean
+    get() = mode == PersonalAccountMode.SIGN_IN || mode == PersonalAccountMode.REGISTER || mode == PersonalAccountMode.RESET_PASSWORD
+
+/** Password field: sign-in and registration, plus the confirmation before deleting a mistyped account. */
+internal val PersonalAccountViewState.showsPasswordField: Boolean
+    get() = mode == PersonalAccountMode.SIGN_IN || mode == PersonalAccountMode.REGISTER || mode == PersonalAccountMode.CORRECT_EMAIL
+
+/** Google/Apple buttons on the sign-in and registration form, if the platform offers at least one of them. */
+internal fun PersonalAccountViewState.showsProviderButtons(
+    isGoogleAvailable: Boolean,
+    isAppleAvailable: Boolean,
+): Boolean = (mode == PersonalAccountMode.SIGN_IN || mode == PersonalAccountMode.REGISTER) && (isGoogleAvailable || isAppleAvailable)
+
+/** Signed-in accounts, verified or not, can always delete themselves; not while another account is active. */
+internal val PersonalAccountViewState.canOfferAccountDeletion: Boolean
+    get() = (mode == PersonalAccountMode.SIGNED_IN || mode == PersonalAccountMode.VERIFY_EMAIL) && !accountConflict
+
+/** Each mode is its own step for the user, so it is tracked as its own screen; restoring is not a screen. */
+internal val PersonalAccountMode.analyticsScreen: AnalyticsScreen?
+    get() = when (this) {
+        PersonalAccountMode.RESTORE -> null
+        PersonalAccountMode.SIGN_IN -> AnalyticsScreen.ACCOUNT_SIGN_IN
+        PersonalAccountMode.REGISTER -> AnalyticsScreen.ACCOUNT_REGISTER
+        PersonalAccountMode.RESET_PASSWORD -> AnalyticsScreen.ACCOUNT_RESET_PASSWORD
+        PersonalAccountMode.VERIFY_EMAIL -> AnalyticsScreen.ACCOUNT_VERIFY_EMAIL
+        PersonalAccountMode.CORRECT_EMAIL -> AnalyticsScreen.ACCOUNT_CORRECT_EMAIL
+        PersonalAccountMode.SIGNED_IN -> AnalyticsScreen.ACCOUNT
+        PersonalAccountMode.CONFIRM_LINK -> AnalyticsScreen.ACCOUNT_LINK_PROVIDER
+    }

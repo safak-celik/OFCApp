@@ -192,14 +192,14 @@ internal fun AccountDeletionScreen(
             )
             PrimaryButton(
                 text = stringResource(Res.string.account_delete_continue),
-                enabled = !state.isBusy && state.preview != null && state.confirmText.trim().equals(confirmWord, ignoreCase = true),
+                enabled = state.canContinue(confirmWord),
                 onClick = { onEvent(AccountDeletionEvent.ContinueToReauthentication) },
                 modifier = Modifier.fillMaxWidth(),
             )
             return@Column
         }
 
-        if (ReauthMethod.PASSWORD in state.methods) {
+        if (state.offersPassword) {
             OutlinedTextField(
                 value = state.password,
                 onValueChange = { onEvent(AccountDeletionEvent.PasswordChanged(it)) },
@@ -214,12 +214,12 @@ internal fun AccountDeletionScreen(
             )
             PrimaryButton(
                 text = stringResource(Res.string.account_delete_submit),
-                enabled = !state.isBusy && state.password.isNotEmpty(),
+                enabled = state.canDeleteWithPassword,
                 onClick = { onEvent(AccountDeletionEvent.DeleteWithPassword) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (ReauthMethod.GOOGLE in state.methods && isGoogleAvailable) {
+        if (state.offersProvider(ReauthMethod.GOOGLE, isGoogleAvailable)) {
             SecondaryButton(
                 text = stringResource(Res.string.account_delete_with_google),
                 enabled = !state.isBusy,
@@ -227,7 +227,7 @@ internal fun AccountDeletionScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        if (ReauthMethod.APPLE in state.methods && isAppleAvailable) {
+        if (state.offersProvider(ReauthMethod.APPLE, isAppleAvailable)) {
             SecondaryButton(
                 text = stringResource(Res.string.account_delete_with_apple),
                 enabled = !state.isBusy,

@@ -12,17 +12,20 @@ internal class TeamHubViewModel(private val memberships: TeamMembershipRepositor
     BaseViewModel<TeamHubViewState, TeamHubEvent>(initialState = TeamHubViewState()) {
     override fun onEvent(event: TeamHubEvent) {
         when (event) {
-            TeamHubEvent.Refresh -> refresh()
+            TeamHubEvent.Refresh -> refresh(keepError = false)
             is TeamHubEvent.Select -> select(event.teamId)
         }
     }
 
-    private fun refresh() {
-        updateState { copy(isLoading = true, hasError = false) }
+    /** [keepError] keeps the error of a failed switch visible next to the reloaded teams. */
+    private fun refresh(keepError: Boolean) {
+        updateState { copy(isLoading = true, hasError = keepError) }
         viewModelScope.launch {
             val restored = activeTeam.restore().getOrNull()
             memberships.myTeams().fold(
-                onSuccess = { teams -> updateState { TeamHubViewState(teams = teams, activeTeamId = restored?.teamId, isLoading = false) } },
+                onSuccess = { teams ->
+                    updateState { TeamHubViewState(teams = teams, activeTeamId = restored?.teamId, isLoading = false, hasError = keepError) }
+                },
                 onFailure = { updateState { copy(isLoading = false, hasError = true) } },
             )
         }
@@ -38,8 +41,8 @@ internal class TeamHubViewModel(private val memberships: TeamMembershipRepositor
                     updateState { copy(activeTeamId = team.teamId, isSwitching = false) }
                 },
                 onFailure = {
-                    updateState { copy(isSwitching = false, hasError = true) }
-                    refresh()
+                    updateState { copy(isSwitching = false) }
+                    refresh(keepError = true)
                 },
             )
         }

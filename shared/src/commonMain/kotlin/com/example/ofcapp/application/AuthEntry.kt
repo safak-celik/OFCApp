@@ -55,6 +55,7 @@ import ofcapp.composeapp.generated.resources.team_inv_title
 import ofcapp.composeapp.generated.resources.team_redeem_title
 import ofcapp.composeapp.generated.resources.team_reg_title
 import ofcapp.composeapp.generated.resources.welcome_choice_sign_in
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -180,26 +181,7 @@ private fun AuthEntryScaffold(
     journeyStep: JourneyStep?,
     content: @Composable (AuthEntryScreen) -> Unit,
 ) {
-    val title =
-        when (currentScreen) {
-            AuthEntryScreen.WELCOME -> ""
-            AuthEntryScreen.ACCOUNT -> stringResource(
-                when (intent) {
-                    AuthIntent.SIGN_IN -> Res.string.welcome_choice_sign_in
-                    AuthIntent.REGISTER_TEAM -> Res.string.team_reg_title
-                    AuthIntent.JOIN_WITH_CODE -> Res.string.auth_title_join
-                    null -> Res.string.auth_title_account
-                },
-            )
-            AuthEntryScreen.TEAM_REGISTRATION -> stringResource(Res.string.team_reg_title)
-            AuthEntryScreen.TEAM_HUB -> stringResource(Res.string.team_hub_title)
-            AuthEntryScreen.TEAM_DETAILS -> stringResource(Res.string.team_hub_details)
-            AuthEntryScreen.TEAM_INVITATIONS -> stringResource(Res.string.team_inv_title)
-            AuthEntryScreen.REDEEM_INVITATION -> stringResource(
-                if (intent == AuthIntent.JOIN_WITH_CODE) Res.string.auth_title_join else Res.string.team_redeem_title,
-            )
-            AuthEntryScreen.ACCOUNT_DELETION -> stringResource(Res.string.account_delete_title)
-        }
+    val title = authEntryTitle(currentScreen, intent)?.let { stringResource(it) }.orEmpty()
 
     // System back (Android gesture/button) takes the same step back as the arrow in the top bar.
     NavigationBackHandler(
@@ -260,4 +242,24 @@ private fun AuthEntryScaffoldPreview() {
             }
         }
     }
+}
+
+/** Top bar title; the account and code screens name the journey chosen on the welcome screen. Welcome has no bar. */
+internal fun authEntryTitle(
+    screen: AuthEntryScreen,
+    intent: AuthIntent?,
+): StringResource? = when (screen) {
+    AuthEntryScreen.WELCOME -> null
+    AuthEntryScreen.ACCOUNT -> when (intent) {
+        AuthIntent.SIGN_IN -> Res.string.welcome_choice_sign_in
+        AuthIntent.REGISTER_TEAM -> Res.string.team_reg_title
+        AuthIntent.JOIN_WITH_CODE -> Res.string.auth_title_join
+        null -> Res.string.auth_title_account
+    }
+    AuthEntryScreen.TEAM_REGISTRATION -> Res.string.team_reg_title
+    AuthEntryScreen.TEAM_HUB -> Res.string.team_hub_title
+    AuthEntryScreen.TEAM_DETAILS -> Res.string.team_hub_details
+    AuthEntryScreen.TEAM_INVITATIONS -> Res.string.team_inv_title
+    AuthEntryScreen.REDEEM_INVITATION -> if (intent == AuthIntent.JOIN_WITH_CODE) Res.string.auth_title_join else Res.string.team_redeem_title
+    AuthEntryScreen.ACCOUNT_DELETION -> Res.string.account_delete_title
 }
