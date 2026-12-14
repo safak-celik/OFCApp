@@ -235,7 +235,7 @@ private fun AppMainContent(
     }
 
     LaunchedEffect(privacyConsentState.isConsentResolved, privacyConsentState.isAnalyticsEnabled) {
-        AnalyticsManager.setTrackingEnabled(privacyConsentState.isConsentResolved && privacyConsentState.isAnalyticsEnabled)
+        AnalyticsManager.applyConsent(privacyConsentState.isConsentResolved && privacyConsentState.isAnalyticsEnabled)
     }
 
     // Onboarding-Tour beim ersten Start anzeigen – VOR der Session-Prüfung,
