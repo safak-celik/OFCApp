@@ -25,6 +25,11 @@
     <string name="account_forgot_password">Passwort vergessen?</string>
     <string name="account_or_email">oder mit E-Mail</string>
     <string name="account_password_hint">Mindestens %1$d Zeichen</string>
+    <string name="account_password_strength_weak">Schwach</string>
+    <string name="account_password_strength_fair">Mittel</string>
+    <string name="account_password_strength_strong">Stark</string>
+    <string name="account_password_strength">Passwortstärke: %1$s</string>
+    <string name="account_password_manager_tip">Tipp: Ein Passwortmanager erstellt starke Passwörter und merkt sie sich für dich.</string>
     <string name="account_error_password_short">Das Passwort muss mindestens %1$d Zeichen haben.</string>
     <string name="account_google">Mit Google fortfahren</string>
     <string name="account_apple">Mit Apple fortfahren</string>
@@ -107,8 +112,6 @@
     <string name="login_host_names_separator">oder</string>
     <string name="login_non_host_contact_hint">Du bist nicht der Host deines Teams. Bitte kontaktiere den Host deines Teams, um dein Kennwort zu erhalten: %1$s</string>
     <string name="login_welcome_title">Willkommen in der Clubs Rating App</string>
-    <string name="login_welcome_register_team">Team registrieren</string>
-    <string name="login_welcome_existing_team">Team bereits registriert</string>
     <string name="login_welcome_personal_account">Persönliches Konto (Beta)</string>
     <string name="register_team_title">Team registrieren</string>
     <string name="register_team_step_team_title">Mannschaft auswählen</string>
@@ -594,7 +597,7 @@
     <string name="calendar_day_saturday">Sa</string>
     <string name="calendar_day_sunday">So</string>
     <string name="team_reg_title">Mannschaft registrieren</string>
-    <string name="team_reg_search_description">Suche deinen EA-Club. Wer registriert, wird Host der Mannschaft. Pro E-Mail-Adresse kann nur eine Mannschaft registriert werden.</string>
+    <string name="team_reg_search_description">Suche deinen EA-Club. Wer registriert, wird Host der Mannschaft.</string>
     <string name="team_reg_search_label">Clubname</string>
     <string name="team_reg_search_hint">Gib mindestens 3 Zeichen ein.</string>
     <string name="team_reg_quota">Du hast %1$d von %2$d möglichen Mannschaften registriert.</string>
@@ -667,7 +670,7 @@
     <string name="team_inv_error_player_claimed">Dieser Spieler ist bereits mit einem Konto verbunden.</string>
     <string name="team_inv_error_not_host">Nur Hosts können Einladungen verwalten.</string>
     <string name="team_redeem_title">Einladungscode einlösen</string>
-    <string name="team_redeem_description">Gib den Code ein, den du von deinem Host bekommen hast. Falls nötig meldest du dich danach an oder erstellst ein Konto.</string>
+    <string name="team_redeem_description">Gib den Code ein, den du von deinem Host bekommen hast.</string>
     <string name="team_redeem_label">Einladungscode</string>
     <string name="team_redeem_submit">Mannschaft beitreten</string>
     <string name="team_redeem_done_title">Willkommen im Team</string>
@@ -721,14 +724,15 @@
     <string name="welcome_choice_heading">Was möchtest du tun?</string>
     <string name="welcome_choice_sign_in">Anmelden</string>
     <string name="welcome_choice_sign_in_hint">Du hast schon ein Konto.</string>
+    <string name="welcome_choice_new">Neu hier?</string>
     <string name="welcome_choice_register">Mannschaft registrieren</string>
-    <string name="welcome_choice_register_hint">Du bist Host und legst deinen Club neu in der App an.</string>
+    <string name="welcome_choice_register_hint">Du verwaltest die Mannschaft als Host und lädst deine Mitspieler ein.</string>
     <string name="welcome_choice_join">Einladungscode eingeben</string>
-    <string name="welcome_choice_join_hint">Dein Host hat dir einen Code geschickt.</string>
+    <string name="welcome_choice_join_hint">Dein Host – der Verwalter deiner Mannschaft – hat dir einen Code geschickt.</string>
     <string name="journey_step">Schritt %1$d von %2$d</string>
     <string name="journey_register_account_hint">Danach wählst du deinen Club aus und wirst Host der Mannschaft.</string>
     <string name="journey_register_club">Club auswählen</string>
-    <string name="journey_register_club_hint">Wähle deinen Club bei EA und deinen Spielernamen.</string>
+    <string name="journey_register_club_hint">Danach bist du Host und kannst deine Mitspieler einladen.</string>
     <string name="journey_join_code">Code eingeben</string>
     <string name="journey_join_code_hint">Danach meldest du dich an oder erstellst ein Konto.</string>
     <string name="journey_join_account">Konto erstellen oder anmelden</string>
@@ -737,5 +741,6 @@
     <string name="auth_title_join">Einladung annehmen</string>
     <string name="auth_title_account">Mein Konto</string>
     <string name="account_register_description">Mit einem Konto bist du mit all deinen Mannschaften verbunden.</string>
+    <string name="account_register_privacy">Mit dem Erstellen eines Kontos – auch über Google oder Apple – verarbeiten wir deine Daten gemäß unserer Datenschutzerklärung.</string>
     <string name="account_no_account">Noch kein Konto? Konto erstellen</string>
 </resources>

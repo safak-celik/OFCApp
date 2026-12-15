@@ -159,6 +159,7 @@ internal class FakeEaClubDirectory(
 internal class FakeTeamRegistrationRepository : PersonalTeamRegistrationRepository {
     var registerResult: Result<RegisteredTeam> = Result.success(RegisteredTeam(TEAM_ID, "p1", TEAM_NAME))
     var disputeResult: Result<Unit> = Result.success(Unit)
+    var availabilityResult: Result<Boolean> = Result.success(true)
     var quotaResult: Result<RegistrationQuota> = Result.success(RegistrationQuota(used = 0, max = 2))
     val registrations = mutableListOf<Pair<EaClub, String>>()
     val disputes = mutableListOf<String>()
@@ -170,6 +171,8 @@ internal class FakeTeamRegistrationRepository : PersonalTeamRegistrationReposito
         registrations += club to playerName
         return registerResult
     }
+
+    override suspend fun isClubAvailable(club: EaClub): Result<Boolean> = availabilityResult
 
     override suspend fun quota(): Result<RegistrationQuota> = quotaResult
 

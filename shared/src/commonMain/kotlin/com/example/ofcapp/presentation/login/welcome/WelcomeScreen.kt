@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.Login
 import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Key
@@ -37,6 +36,7 @@ import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
+import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
@@ -45,6 +45,7 @@ import ofcapp.composeapp.generated.resources.login_welcome_title
 import ofcapp.composeapp.generated.resources.welcome_choice_heading
 import ofcapp.composeapp.generated.resources.welcome_choice_join
 import ofcapp.composeapp.generated.resources.welcome_choice_join_hint
+import ofcapp.composeapp.generated.resources.welcome_choice_new
 import ofcapp.composeapp.generated.resources.welcome_choice_register
 import ofcapp.composeapp.generated.resources.welcome_choice_register_hint
 import ofcapp.composeapp.generated.resources.welcome_choice_sign_in
@@ -102,11 +103,28 @@ private fun WelcomeScreenContent(
             icon = Icons.Rounded.Groups,
             compact = true,
         )
-        WelcomeChoiceCard(
-            icon = Icons.AutoMirrored.Rounded.Login,
-            title = stringResource(Res.string.welcome_choice_sign_in),
-            hint = stringResource(Res.string.welcome_choice_sign_in_hint),
-            onClick = onSignInClick,
+        // Signing in is what returning users come for, so it is the one filled button on the screen.
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+        ) {
+            PrimaryButton(
+                text = stringResource(Res.string.welcome_choice_sign_in),
+                onClick = onSignInClick,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = stringResource(Res.string.welcome_choice_sign_in_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = stringResource(Res.string.welcome_choice_new),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.fillMaxWidth().padding(top = DimensionsImplementation.spacing.spacingXS),
         )
         WelcomeChoiceCard(
             icon = Icons.Rounded.AddCircle,

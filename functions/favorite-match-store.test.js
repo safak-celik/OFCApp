@@ -107,6 +107,7 @@ integration("checkpoint, outbox and collector control are inaccessible to client
 
   const {
     registerTeam, TeamRegistryError, createTeamInvitation, previewTeamInvitation, teamRegistrationQuota,
+    checkTeamAvailability,
   } = require("./team-registry");
   const users = {
     host: "host@example.test", duplicate: "HOST@example.test", another: "another@example.test",
@@ -168,6 +169,13 @@ integration("checkpoint, outbox and collector control are inaccessible to client
   // Three attempts with one email address at the same time: exactly two get through.
   assert.equal(emailRace.filter((result) => result.status === "fulfilled").length, 2);
   assert.equal(emailRace.filter((result) => result.status === "rejected" && errorCode("owner-already-registered")(result.reason)).length, 1);
+
+  // A club that is already registered is known as soon as it is picked.
+  const club = (eaClubId) => ({ eaClubId, platform: "common-gen5" });
+  assert.deepEqual(await checkTeamAvailability(db, auth, "another", club("1")), { available: false });
+  assert.deepEqual(await checkTeamAvailability(db, auth, "another", club("0001")), { available: false });
+  assert.deepEqual(await checkTeamAvailability(db, auth, "another", club("987654")), { available: true });
+  await assert.rejects(checkTeamAvailability(db, auth, "another", { eaClubId: "x", platform: "common-gen5" }), errorCode("invalid-argument"));
 
   // Remaining registrations are shown before the wizard starts.
   assert.deepEqual(await teamRegistrationQuota(db, auth, "host"), { used: 2, max: 2 });

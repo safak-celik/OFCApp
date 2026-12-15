@@ -39,6 +39,8 @@ internal data class TeamRegistrationViewState(
     val playerName: String = "",
     val disputeMessage: String = "",
     val registeredTeam: RegisteredTeam? = null,
+    /** Somebody registered the selected club already; the user can report a conflict instead of going on. */
+    val isClubTaken: Boolean = false,
     /** How many more teams the account may register; null while unknown (the server enforces it either way). */
     val quota: RegistrationQuota? = null,
     val isBusy: Boolean = false,

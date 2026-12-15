@@ -213,6 +213,21 @@ private fun PlayerStep(
         icon = Icons.Rounded.Person,
         compact = true,
     )
+    if (state.isClubTaken) {
+        // Entering a player name for a club that is taken would only end in a rejection.
+        Text(
+            text = stringResource(Res.string.team_reg_error_team_taken),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+        )
+        SecondaryButton(
+            text = stringResource(Res.string.team_reg_dispute_open),
+            onClick = { onEvent(TeamRegistrationEvent.OpenDispute) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        return
+    }
     if (state.isLoadingPlayers) CircularProgressIndicator()
     state.players.forEach { player ->
         AppCard(modifier = Modifier.fillMaxWidth()) {

@@ -36,6 +36,9 @@ interface PersonalTeamRegistrationRepository {
         playerName: String,
     ): Result<RegisteredTeam>
 
+    /** Whether the club is still free; asked when it is picked so a taken club leads to the conflict report right away. */
+    suspend fun isClubAvailable(club: EaClub): Result<Boolean>
+
     /** How many teams this account may still register; shown before the registration starts. */
     suspend fun quota(): Result<RegistrationQuota>
 

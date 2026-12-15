@@ -109,6 +109,37 @@ class TeamRegistrationViewModelTest {
     }
 
     @Test
+    fun aTakenClubLeadsStraightToTheConflictReport() = runTest {
+        repository.availabilityResult = Result.success(false)
+        val vm = withSelectedClub()
+
+        assertTrue(vm.state.isClubTaken)
+        assertEquals(TeamRegistrationStep.PLAYER, vm.state.step)
+
+        vm.onEvent(TeamRegistrationEvent.OpenDispute)
+        assertEquals(TeamRegistrationStep.DISPUTE, vm.state.step)
+        // Back returns to the club, not to a confirmation the user never saw.
+        vm.onEvent(TeamRegistrationEvent.Back)
+        assertEquals(TeamRegistrationStep.PLAYER, vm.state.step)
+        vm.onEvent(TeamRegistrationEvent.Back)
+        assertEquals(TeamRegistrationStep.SEARCH, vm.state.step)
+
+        // Picking another club starts from a clean slate.
+        repository.availabilityResult = Result.success(true)
+        vm.onEvent(TeamRegistrationEvent.SelectClub(eaClub))
+        advanceUntilIdle()
+        assertFalse(vm.state.isClubTaken)
+    }
+
+    @Test
+    fun aFailedAvailabilityCheckDoesNotBlockTheRegistration() = runTest {
+        repository.availabilityResult = Result.failure(IllegalStateException("offline"))
+        val vm = withSelectedClub()
+        assertFalse(vm.state.isClubTaken)
+        assertEquals(TeamRegistrationStep.PLAYER, vm.state.step)
+    }
+
+    @Test
     fun theRemainingPlacesAreKnownBeforeTheWizardStarts() = runTest {
         repository.quotaResult = Result.success(RegistrationQuota(used = 1, max = 2))
         val vm = viewModel()

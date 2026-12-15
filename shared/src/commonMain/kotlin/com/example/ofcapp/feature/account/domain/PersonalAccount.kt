@@ -29,7 +29,36 @@ sealed interface ProviderCredential {
 /** Minimum length for new passwords; the same rule is enforced by the Firebase project's password policy. */
 object PasswordPolicy {
     const val MIN_LENGTH = 8
+
+    /**
+     * Advisory only: what the user sees while typing. It never blocks a registration, the minimum length above is
+     * the only rule (length matters more than character mixes). Long phrases and mixed characters score higher,
+     * very common passwords and one-character repeats always count as weak.
+     */
+    fun strengthOf(password: String): PasswordStrength {
+        if (password.length < MIN_LENGTH) return PasswordStrength.WEAK
+        if (password.lowercase() in COMMON_PASSWORDS || password.toSet().size <= 2) return PasswordStrength.WEAK
+        val characterClasses = listOf<(Char) -> Boolean>(
+            { it.isLowerCase() },
+            { it.isUpperCase() },
+            { it.isDigit() },
+            { !it.isLetterOrDigit() },
+        ).count { matches -> password.any(matches) }
+        val score = (if (password.length >= LONG_LENGTH) 1 else 0) +
+            (if (password.length >= VERY_LONG_LENGTH) 1 else 0) +
+            (if (characterClasses >= 3) 1 else 0)
+        return if (score >= 2) PasswordStrength.STRONG else PasswordStrength.FAIR
+    }
+
+    private const val LONG_LENGTH = 12
+    private const val VERY_LONG_LENGTH = 16
+    private val COMMON_PASSWORDS = setOf(
+        "password", "password1", "passwort", "passwort1", "12345678", "123456789", "1234567890", "qwertz123", "qwerty123",
+        "qwertyui", "11111111", "iloveyou", "abcd1234", "fifa2024", "fifa2025",
+    )
 }
+
+enum class PasswordStrength { WEAK, FAIR, STRONG }
 
 /** An account with this email already exists with another sign-in method. Nothing was linked. */
 class AccountCollisionException(val email: String?) : Exception("An account with this email already exists.")

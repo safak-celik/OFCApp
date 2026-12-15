@@ -2,6 +2,7 @@ package com.example.ofcapp.feature.account.presentation
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -51,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -84,8 +88,10 @@ import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.feature.account.domain.PasswordPolicy
+import com.example.ofcapp.feature.account.domain.PasswordStrength
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
 import com.example.ofcapp.feature.account.domain.SignInProvider
+import com.example.ofcapp.presentation.privacy.PrivacyPolicyTextLink
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import kotlinx.coroutines.delay
@@ -139,8 +145,14 @@ import ofcapp.composeapp.generated.resources.account_or_email
 import ofcapp.composeapp.generated.resources.account_password
 import ofcapp.composeapp.generated.resources.account_password_confirm
 import ofcapp.composeapp.generated.resources.account_password_hint
+import ofcapp.composeapp.generated.resources.account_password_manager_tip
+import ofcapp.composeapp.generated.resources.account_password_strength
+import ofcapp.composeapp.generated.resources.account_password_strength_fair
+import ofcapp.composeapp.generated.resources.account_password_strength_strong
+import ofcapp.composeapp.generated.resources.account_password_strength_weak
 import ofcapp.composeapp.generated.resources.account_register
 import ofcapp.composeapp.generated.resources.account_register_description
+import ofcapp.composeapp.generated.resources.account_register_privacy
 import ofcapp.composeapp.generated.resources.account_registration_recovered
 import ofcapp.composeapp.generated.resources.account_reset
 import ofcapp.composeapp.generated.resources.account_reset_description
@@ -164,7 +176,6 @@ import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.common_retry
 import ofcapp.composeapp.generated.resources.ic_apple_logo
 import ofcapp.composeapp.generated.resources.ic_google_logo
-import ofcapp.composeapp.generated.resources.journey_join_account_hint_team
 import ofcapp.composeapp.generated.resources.login_password_hide
 import ofcapp.composeapp.generated.resources.login_password_show
 import org.jetbrains.compose.resources.StringResource
@@ -179,8 +190,6 @@ internal fun PersonalAccountRoot(
     onAccountVerified: () -> Unit,
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
-    journeyHint: StringResource? = null,
-    invitationTeamName: String? = null,
     showSessionInvalid: Boolean = false,
     onSessionInvalidShown: () -> Unit = {},
 ) {
@@ -243,8 +252,6 @@ internal fun PersonalAccountRoot(
         isAppleAvailable = providers.apple != null,
         onOpenTeams = onOpenTeams,
         onDeleteAccount = onDeleteAccount,
-        journeyHint = journeyHint,
-        invitationTeamName = invitationTeamName,
     )
 }
 
@@ -259,8 +266,6 @@ internal fun PersonalAccountScreen(
     isAppleAvailable: Boolean = true,
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
-    journeyHint: StringResource? = null,
-    invitationTeamName: String? = null,
 ) {
     val focusManager = LocalFocusManager.current
     val errorField = state.errorField
@@ -299,7 +304,7 @@ internal fun PersonalAccountScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
-        AccountHeader(state = state, journeyHint = journeyHint, invitationTeamName = invitationTeamName)
+        AccountHeader(state = state)
         PendingLinkNotice(state = state, emit = emit)
         ProviderSection(
             state = state,
@@ -326,6 +331,7 @@ internal fun PersonalAccountScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        if (state.mode == PersonalAccountMode.REGISTER) RegisterPrivacyNotice()
         AccountModeActions(state = state, onOpenTeams = onOpenTeams, emit = emit)
 
         // Signed-in accounts, verified or not, can always delete themselves.
@@ -364,11 +370,7 @@ private val PersonalAccountMode.submitLabel: StringResource?
     }
 
 @Composable
-private fun AccountHeader(
-    state: PersonalAccountViewState,
-    journeyHint: StringResource?,
-    invitationTeamName: String?,
-) {
+private fun AccountHeader(state: PersonalAccountViewState) {
     val description = when (state.mode) {
         PersonalAccountMode.RESET_PASSWORD -> stringResource(Res.string.account_reset_description)
         PersonalAccountMode.VERIFY_EMAIL -> stringResource(Res.string.account_verify_description, state.email)
@@ -380,13 +382,8 @@ private fun AccountHeader(
             state.pendingLink?.displayName.orEmpty(),
             state.email,
         )
-        // Inside a journey the forms explain what happens next instead of the generic account text.
-        PersonalAccountMode.SIGN_IN, PersonalAccountMode.REGISTER -> when {
-            invitationTeamName != null -> stringResource(Res.string.journey_join_account_hint_team, invitationTeamName)
-            journeyHint != null -> stringResource(journeyHint)
-            state.mode == PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
-            else -> stringResource(Res.string.account_description)
-        }
+        PersonalAccountMode.SIGN_IN -> stringResource(Res.string.account_description)
+        PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
         PersonalAccountMode.RESTORE -> stringResource(Res.string.account_description)
     }
     val title = stringResource(state.mode.titleLabel)
@@ -537,6 +534,7 @@ private fun AccountFields(
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
             trailingIcon = { PasswordVisibilityToggle(visible = passwordVisible, onToggle = { passwordVisible = !passwordVisible }) },
         )
+        if (state.mode == PersonalAccountMode.REGISTER) PasswordGuidance(state.password)
         // Creating an account: the password is typed twice, so a typo does not lock the user out.
         if (state.showsConfirmPasswordField) {
             AccountTextField(
@@ -574,6 +572,46 @@ private fun AccountFields(
                 }
             }
         }
+    }
+}
+
+/** Registration only: a password manager tip while the field is empty, a strength meter once the user types. */
+@Composable
+private fun PasswordGuidance(password: String) {
+    if (password.isEmpty()) {
+        Text(
+            text = stringResource(Res.string.account_password_manager_tip),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        return
+    }
+    val strength = PasswordPolicy.strengthOf(password)
+    val (filled, color, label) = when (strength) {
+        PasswordStrength.WEAK -> Triple(1, MaterialTheme.colorScheme.error, Res.string.account_password_strength_weak)
+        PasswordStrength.FAIR -> Triple(2, MaterialTheme.colorScheme.tertiary, Res.string.account_password_strength_fair)
+        PasswordStrength.STRONG -> Triple(3, MaterialTheme.colorScheme.primary, Res.string.account_password_strength_strong)
+    }
+    val text = stringResource(Res.string.account_password_strength, stringResource(label))
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
+            repeat(3) { index ->
+                Box(
+                    modifier = Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp))
+                        .background(if (index < filled) color else MaterialTheme.colorScheme.surfaceVariant),
+                )
+            }
+        }
+        // Spoken only when the level changes, not on every key press.
+        Text(
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            color = color,
+        )
     }
 }
 
@@ -620,6 +658,23 @@ private fun AccountProgress(
         Box(modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp), contentAlignment = Alignment.Center) {
             if (showsSpinner) CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
         }
+    }
+}
+
+/** Shown where an account is created, whatever the method: how the data is handled, with the full policy one tap away. */
+@Composable
+private fun RegisterPrivacyNotice() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+    ) {
+        Text(
+            text = stringResource(Res.string.account_register_privacy),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        PrivacyPolicyTextLink()
     }
 }
 

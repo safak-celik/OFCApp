@@ -76,6 +76,7 @@ internal fun AuthEntryContent(
         currentScreen = flow.screen,
         intent = flow.intent,
         journeyStep = flow.journeyStep,
+        invitationTeamName = flow.invitationTeamName,
         onBack = {
             when (flow.screen) {
                 // The registration wizard has its own steps; it requests leaving on the first one (see onExit).
@@ -107,8 +108,6 @@ internal fun AuthEntryContent(
                         },
                         onOpenTeams = flow::openTeams,
                         onDeleteAccount = flow::openAccountDeletion,
-                        journeyHint = flow.journeyStep?.hint,
-                        invitationTeamName = flow.invitationTeamName,
                         showSessionInvalid = flow.isSessionInvalid,
                         onSessionInvalidShown = flow::onSessionInvalidShown,
                     )
@@ -182,6 +181,7 @@ private fun AuthEntryScaffold(
     onBack: () -> Unit,
     intent: AuthIntent?,
     journeyStep: JourneyStep?,
+    invitationTeamName: String? = null,
     content: @Composable (AuthEntryScreen) -> Unit,
 ) {
     val title = authEntryTitle(currentScreen, intent)?.let { stringResource(it) }.orEmpty()
@@ -210,7 +210,7 @@ private fun AuthEntryScaffold(
                             }
                         },
                     )
-                    journeyStep?.let { JourneyStepBanner(step = it) }
+                    journeyStep?.let { JourneyStepBanner(step = it, teamName = invitationTeamName) }
                 }
             }
         },

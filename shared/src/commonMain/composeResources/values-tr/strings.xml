@@ -25,6 +25,11 @@
     <string name="account_forgot_password">Şifreni mi unuttun?</string>
     <string name="account_or_email">veya e-posta ile</string>
     <string name="account_password_hint">En az %1$d karakter</string>
+    <string name="account_password_strength_weak">Zayıf</string>
+    <string name="account_password_strength_fair">Orta</string>
+    <string name="account_password_strength_strong">Güçlü</string>
+    <string name="account_password_strength">Şifre gücü: %1$s</string>
+    <string name="account_password_manager_tip">İpucu: Bir şifre yöneticisi güçlü şifreler oluşturur ve senin için saklar.</string>
     <string name="account_error_password_short">Şifre en az %1$d karakterden oluşmalı.</string>
     <string name="account_google">Google ile devam et</string>
     <string name="account_apple">Apple ile devam et</string>
@@ -107,8 +112,6 @@
     <string name="login_host_names_separator">veya</string>
     <string name="login_non_host_contact_hint">Takımının hostu değilsin. Şifreni almak için takım hostuyla iletişime geç: %1$s</string>
     <string name="login_welcome_title">Hoş geldin Clubs Team Rating App'e</string>
-    <string name="login_welcome_register_team">Takımı kaydet</string>
-    <string name="login_welcome_existing_team">Takım zaten kayıtlı</string>
     <string name="login_welcome_personal_account">Kişisel hesap (beta)</string>
     <string name="register_team_title">Takımı kaydet</string>
     <string name="register_team_search_label">Takım ara</string>
@@ -547,7 +550,7 @@
     <string name="calendar_day_saturday">Cmt</string>
     <string name="calendar_day_sunday">Paz</string>
     <string name="team_reg_title">Takım kaydet</string>
-    <string name="team_reg_search_description">EA kulübünü ara. Kaydı yapan kişi takımın yöneticisi olur. Her e-posta adresiyle yalnızca bir takım kaydedilebilir.</string>
+    <string name="team_reg_search_description">EA kulübünü ara. Kaydı yapan kişi takımın yöneticisi olur.</string>
     <string name="team_reg_search_label">Kulüp adı</string>
     <string name="team_reg_search_hint">En az 3 karakter gir.</string>
     <string name="team_reg_quota">Kaydedebileceğin %2$d takımdan %1$d tanesini kaydettin.</string>
@@ -620,7 +623,7 @@
     <string name="team_inv_error_player_claimed">Bu oyuncu zaten bir hesaba bağlı.</string>
     <string name="team_inv_error_not_host">Davetleri yalnızca yöneticiler yönetebilir.</string>
     <string name="team_redeem_title">Davet kodu kullan</string>
-    <string name="team_redeem_description">Yöneticinden aldığın kodu gir. Gerekirse ardından giriş yapar veya hesap oluşturursun.</string>
+    <string name="team_redeem_description">Yöneticinden aldığın kodu gir.</string>
     <string name="team_redeem_label">Davet kodu</string>
     <string name="team_redeem_submit">Takıma katıl</string>
     <string name="team_redeem_done_title">Takıma hoş geldin</string>
@@ -674,14 +677,15 @@
     <string name="welcome_choice_heading">Ne yapmak istiyorsun?</string>
     <string name="welcome_choice_sign_in">Giriş yap</string>
     <string name="welcome_choice_sign_in_hint">Zaten bir hesabın var.</string>
+    <string name="welcome_choice_new">Yeni misin?</string>
     <string name="welcome_choice_register">Takım kaydet</string>
-    <string name="welcome_choice_register_hint">Hostsun ve kulübünü uygulamaya ekliyorsun.</string>
+    <string name="welcome_choice_register_hint">Takımı yönetici (host) olarak yönetir ve takım arkadaşlarını davet edersin.</string>
     <string name="welcome_choice_join">Davet kodu gir</string>
-    <string name="welcome_choice_join_hint">Hostun sana bir kod gönderdi.</string>
+    <string name="welcome_choice_join_hint">Takımını yöneten kişi olan hostun sana bir kod gönderdi.</string>
     <string name="journey_step">Adım %1$d / %2$d</string>
     <string name="journey_register_account_hint">Ardından kulübünü seçer ve takımın hostu olursun.</string>
     <string name="journey_register_club">Kulüp seç</string>
-    <string name="journey_register_club_hint">EA\'deki kulübünü ve oyuncu adını seç.</string>
+    <string name="journey_register_club_hint">Ardından yönetici olursun ve takım arkadaşlarını davet edebilirsin.</string>
     <string name="journey_join_code">Kodu gir</string>
     <string name="journey_join_code_hint">Ardından giriş yaparsın veya hesap oluşturursun.</string>
     <string name="journey_join_account">Hesap oluştur veya giriş yap</string>
@@ -690,5 +694,6 @@
     <string name="auth_title_join">Daveti kabul et</string>
     <string name="auth_title_account">Hesabım</string>
     <string name="account_register_description">Bir hesapla tüm takımlarınla bağlantıda kalırsın.</string>
+    <string name="account_register_privacy">Hesap oluşturduğunda – Google veya Apple ile de olsa – verilerini gizlilik politikamıza göre işleriz.</string>
     <string name="account_no_account">Henüz hesabın yok mu? Hesap oluştur</string>
 </resources>

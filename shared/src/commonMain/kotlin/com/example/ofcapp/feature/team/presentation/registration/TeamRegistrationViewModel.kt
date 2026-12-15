@@ -25,6 +25,7 @@ internal class TeamRegistrationViewModel(
 ) : BaseViewModel<TeamRegistrationViewState, TeamRegistrationEvent>(initialState = TeamRegistrationViewState()) {
     private var searchJob: Job? = null
     private var playersJob: Job? = null
+    private var availabilityJob: Job? = null
 
     init {
         loadQuota()
@@ -68,7 +69,8 @@ internal class TeamRegistrationViewModel(
             }
             TeamRegistrationStep.PLAYER -> TeamRegistrationStep.SEARCH
             TeamRegistrationStep.CONFIRM -> TeamRegistrationStep.PLAYER
-            TeamRegistrationStep.DISPUTE -> TeamRegistrationStep.CONFIRM
+            // A conflict found while picking the club comes from the player step, not from the confirmation.
+            TeamRegistrationStep.DISPUTE -> if (current.isClubTaken) TeamRegistrationStep.PLAYER else TeamRegistrationStep.CONFIRM
         }
         updateState { copy(step = previous, message = null) }
     }
@@ -86,6 +88,7 @@ internal class TeamRegistrationViewModel(
     private fun reset() {
         searchJob?.cancel()
         playersJob?.cancel()
+        availabilityJob?.cancel()
         updateState { TeamRegistrationViewState() }
         // A team may just have been registered (or deleted): the remaining places changed.
         loadQuota()
@@ -133,16 +136,24 @@ internal class TeamRegistrationViewModel(
         AnalyticsManager.logEvent(TeamAnalyticsEvent.REGISTRATION_CLUB_SELECTED)
         searchJob?.cancel()
         playersJob?.cancel()
+        availabilityJob?.cancel()
         updateState {
             copy(
                 step = TeamRegistrationStep.PLAYER,
                 selectedClub = club,
+                isClubTaken = false,
                 players = emptyList(),
                 playerName = "",
                 isSearching = false,
                 isLoadingPlayers = true,
                 message = null,
             )
+        }
+        // If the check fails nothing changes: registering still reports a taken club at the end.
+        availabilityJob = viewModelScope.launch {
+            repository.isClubAvailable(club).onSuccess { isAvailable ->
+                if (state.selectedClub == club && !isAvailable) updateState { copy(isClubTaken = true) }
+            }
         }
         playersJob = viewModelScope.launch {
             val players = directory.playerNames(club).getOrDefault(emptyList())

@@ -8,6 +8,7 @@ import com.example.ofcapp.feature.team.domain.registration.RegisteredTeam
 import com.example.ofcapp.feature.team.domain.registration.RegistrationQuota
 import com.example.ofcapp.feature.team.domain.registration.TeamRegistrationException
 import kotlinx.coroutines.CancellationException
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
@@ -34,6 +35,17 @@ class FirebaseTeamRegistrationRepository(private val callable: FirebaseCallableC
             playerId = checkNotNull(result["playerId"]?.jsonPrimitive?.contentOrNull) { "playerId missing" },
             displayName = result["displayName"]?.jsonPrimitive?.contentOrNull ?: club.name,
         )
+    }
+
+    override suspend fun isClubAvailable(club: EaClub): Result<Boolean> = callableResult {
+        val result = callable.call(
+            "checkTeamAvailability",
+            buildJsonObject {
+                put("eaClubId", club.eaClubId)
+                put("platform", club.platform)
+            },
+        ).jsonObject
+        checkNotNull(result["available"]?.jsonPrimitive?.booleanOrNull) { "available missing" }
     }
 
     override suspend fun quota(): Result<RegistrationQuota> = callableResult {

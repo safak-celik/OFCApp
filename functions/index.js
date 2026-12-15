@@ -234,6 +234,7 @@ exports.revokeTeamInvitation = teamRegistryCallable("Revoke invitation", teamReg
 exports.redeemTeamInvitation = teamRegistryCallable("Redeem invitation", teamRegistry.redeemTeamInvitation);
 exports.getTeamRegistrationQuota = teamRegistryCallable("Team registration quota", (db, auth, token) =>
   teamRegistry.teamRegistrationQuota(db, auth, token));
+exports.checkTeamAvailability = teamRegistryCallable("Check team availability", teamRegistry.checkTeamAvailability);
 exports.setTeamMemberRole = teamRegistryCallable("Set member role", teamRegistry.setTeamMemberRole);
 exports.removeTeamMember = teamRegistryCallable("Remove member", teamRegistry.removeTeamMember);
 exports.deleteTeam = teamRegistryCallable("Delete team", teamRegistry.deleteTeam);

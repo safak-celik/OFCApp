@@ -20,6 +20,7 @@ import com.example.ofcapp.dimensions.DimensionsImplementation
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.journey_join_account
 import ofcapp.composeapp.generated.resources.journey_join_account_hint
+import ofcapp.composeapp.generated.resources.journey_join_account_hint_team
 import ofcapp.composeapp.generated.resources.journey_join_code
 import ofcapp.composeapp.generated.resources.journey_join_code_hint
 import ofcapp.composeapp.generated.resources.journey_register_account_hint
@@ -32,21 +33,38 @@ import org.jetbrains.compose.resources.stringResource
 /** What the user chose on the welcome screen; it decides titles, step hints and where the flow continues. */
 internal enum class AuthIntent { SIGN_IN, REGISTER_TEAM, JOIN_WITH_CODE }
 
-internal data class JourneyStep(val number: Int, val total: Int, val label: StringResource, val hint: StringResource)
+internal data class JourneyStep(
+    val number: Int,
+    val total: Int,
+    val label: StringResource,
+    val hint: StringResource,
+    /** Variant of [hint] that names the team once it is known (takes the team name as its only argument). */
+    val hintWithTeam: StringResource? = null,
+)
 
 internal object AuthJourney {
     // The account step offers registration and sign-in, so its label names both.
     val registerAccount = JourneyStep(1, 2, Res.string.journey_join_account, Res.string.journey_register_account_hint)
     val registerClub = JourneyStep(2, 2, Res.string.journey_register_club, Res.string.journey_register_club_hint)
     val joinCode = JourneyStep(1, 2, Res.string.journey_join_code, Res.string.journey_join_code_hint)
-    val joinAccount = JourneyStep(2, 2, Res.string.journey_join_account, Res.string.journey_join_account_hint)
+    val joinAccount = JourneyStep(
+        2,
+        2,
+        Res.string.journey_join_account,
+        Res.string.journey_join_account_hint,
+        Res.string.journey_join_account_hint_team,
+    )
 }
 
-/** Compact progress banner below the top bar: "Step 1 of 2 · Create account". The hint is shown by the step's screen. */
+/**
+ * Compact progress banner below the top bar: "Step 1 of 2 · Create account" and what comes next. This is the only
+ * place that explains the journey, the screens below keep to their own task.
+ */
 @Composable
 internal fun JourneyStepBanner(
     step: JourneyStep,
     modifier: Modifier = Modifier,
+    teamName: String? = null,
 ) {
     Column(
         modifier = modifier.fillMaxWidth()
@@ -64,6 +82,12 @@ internal fun JourneyStepBanner(
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.primary,
+        )
+        val namedHint = step.hintWithTeam
+        Text(
+            text = if (teamName != null && namedHint != null) stringResource(namedHint, teamName) else stringResource(step.hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

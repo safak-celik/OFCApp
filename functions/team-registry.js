@@ -188,6 +188,17 @@ async function registerTeam(db, auth, idToken, input, { verifyClub = null } = {}
 }
 
 /** Manual review path for a club that is already registered by someone else. Stored server-only. */
+/**
+ * Whether nobody has registered this EA club yet, asked as soon as a club is picked so a taken club leads to the
+ * conflict report right away instead of after the whole wizard. Registering still decides atomically.
+ */
+async function checkTeamAvailability(db, auth, idToken, input) {
+  await verifiedIdentity(auth, idToken);
+  const club = normalizeClubReference(input);
+  const team = await db.doc(`team_registry/${club.id}`).get();
+  return { available: !team.exists };
+}
+
 async function reportTeamDispute(db, auth, idToken, input) {
   const identity = await verifiedIdentity(auth, idToken);
   const club = normalizeClubReference(input);
@@ -639,7 +650,7 @@ async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubsc
 module.exports = {
   TeamRegistryError, normalizeTeam, registerTeam, reportTeamDispute, verifyEaClub,
   createTeamInvitation, importTeamPlayers, revokeTeamInvitation, redeemTeamInvitation, previewTeamInvitation,
-  teamRegistrationQuota,
+  teamRegistrationQuota, checkTeamAvailability,
   setTeamMemberRole, removeTeamMember, deleteTeam, deleteTeamData,
   previewAccountDeletion, deleteAccount,
 };
