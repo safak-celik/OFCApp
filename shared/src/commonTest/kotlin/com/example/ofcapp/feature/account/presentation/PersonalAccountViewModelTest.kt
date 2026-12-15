@@ -15,6 +15,7 @@ import com.example.ofcapp.feature.account.domain.WrongPasswordException
 import com.example.ofcapp.feature.account.domain.usecase.LinkProviderUseCase
 import com.example.ofcapp.feature.account.domain.usecase.RegisterWithPasswordUseCase
 import com.example.ofcapp.feature.account.domain.usecase.SignInWithProviderUseCase
+import com.example.ofcapp.feature.account.domain.usecase.ValidateAccountInputUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -555,6 +556,7 @@ class PersonalAccountViewModelTest {
             RegisterWithPasswordUseCase(repository),
             SignInWithProviderUseCase(repository),
             LinkProviderUseCase(repository),
+            ValidateAccountInputUseCase(),
         ).also { store.put("account", it) }
         advanceUntilIdle()
         return vm

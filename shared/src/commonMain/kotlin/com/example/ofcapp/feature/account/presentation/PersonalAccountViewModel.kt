@@ -12,7 +12,6 @@ import com.example.ofcapp.feature.account.domain.AccountNetworkException
 import com.example.ofcapp.feature.account.domain.AccountSessionInvalidException
 import com.example.ofcapp.feature.account.domain.InvalidCredentialsException
 import com.example.ofcapp.feature.account.domain.InvalidEmailException
-import com.example.ofcapp.feature.account.domain.PasswordPolicy
 import com.example.ofcapp.feature.account.domain.PersonalAccount
 import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
 import com.example.ofcapp.feature.account.domain.ProviderCredential
@@ -21,6 +20,7 @@ import com.example.ofcapp.feature.account.domain.SignInProvider
 import com.example.ofcapp.feature.account.domain.TooManyAttemptsException
 import com.example.ofcapp.feature.account.domain.WeakPasswordException
 import com.example.ofcapp.feature.account.domain.WrongPasswordException
+import com.example.ofcapp.feature.account.domain.usecase.AccountInputProblem
 import com.example.ofcapp.feature.account.domain.usecase.LinkProviderOutcome
 import com.example.ofcapp.feature.account.domain.usecase.LinkProviderUseCase
 import com.example.ofcapp.feature.account.domain.usecase.ProviderSignInOutcome
@@ -28,6 +28,7 @@ import com.example.ofcapp.feature.account.domain.usecase.RegisterWithPasswordUse
 import com.example.ofcapp.feature.account.domain.usecase.RegistrationOutcome
 import com.example.ofcapp.feature.account.domain.usecase.RegistrationRecovery
 import com.example.ofcapp.feature.account.domain.usecase.SignInWithProviderUseCase
+import com.example.ofcapp.feature.account.domain.usecase.ValidateAccountInputUseCase
 import com.example.ofcapp.feature.account.domain.usecase.classifyRegistrationRecovery
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -39,6 +40,7 @@ internal class PersonalAccountViewModel(
     private val registerWithPassword: RegisterWithPasswordUseCase,
     private val signInWithProvider: SignInWithProviderUseCase,
     private val linkProvider: LinkProviderUseCase,
+    private val validateInput: ValidateAccountInputUseCase,
 ) : BaseViewModel<PersonalAccountViewState, PersonalAccountEvent>(
     initialState = PersonalAccountViewState(mode = PersonalAccountMode.RESTORE, isBusy = true),
 ) {
@@ -278,15 +280,12 @@ internal class PersonalAccountViewModel(
         val tracking = current.mode.passwordFlowEvents()
         tracking?.let { trackAuthFlow(it.clicked, method = AnalyticsAuthMethod.PASSWORD) }
         val email = current.email.trim()
-        val validationError = when {
-            email.isBlank() || '@' !in email -> PersonalAccountMessage.INVALID_EMAIL
-            current.mode != PersonalAccountMode.RESET_PASSWORD && current.password.isEmpty() -> PersonalAccountMessage.MISSING_PASSWORD
-            current.mode == PersonalAccountMode.REGISTER && current.password.length < PasswordPolicy.MIN_LENGTH ->
-                PersonalAccountMessage.PASSWORD_TOO_SHORT
-            current.mode == PersonalAccountMode.REGISTER && current.confirmPassword != current.password ->
-                PersonalAccountMessage.PASSWORD_MISMATCH
-            else -> null
+        val problem = when (current.mode) {
+            PersonalAccountMode.REGISTER -> validateInput.forRegistration(email, current.password, current.confirmPassword)
+            PersonalAccountMode.RESET_PASSWORD -> validateInput.forPasswordReset(email)
+            else -> validateInput.forSignIn(email, current.password)
         }
+        val validationError = problem?.toMessage()
         if (validationError != null) {
             tracking?.let { trackAuthFlow(it.failed, method = AnalyticsAuthMethod.PASSWORD, reason = validationError) }
             showMessage(validationError, isError = true)
@@ -588,12 +587,10 @@ internal class PersonalAccountViewModel(
     private fun changeEmail(current: PersonalAccountViewState) {
         val accountId = displayedAccountId
         val newEmail = current.newEmail.trim()
-        val validationError = when {
-            accountId == null -> PersonalAccountMessage.ERROR
-            newEmail.isBlank() || '@' !in newEmail -> PersonalAccountMessage.INVALID_EMAIL
-            newEmail.equals(current.email, ignoreCase = true) -> PersonalAccountMessage.EMAIL_UNCHANGED
-            current.password.isEmpty() -> PersonalAccountMessage.MISSING_PASSWORD
-            else -> null
+        val validationError = if (accountId == null) {
+            PersonalAccountMessage.ERROR
+        } else {
+            validateInput.forEmailChange(newEmail, current.email, current.password)?.toMessage()
         }
         if (validationError != null || accountId == null) {
             showMessage(validationError ?: PersonalAccountMessage.ERROR, isError = true)
@@ -714,3 +711,11 @@ internal val SignInProvider.analyticsMethod: AnalyticsAuthMethod
     }
 
 private const val RESEND_COOLDOWN_SECONDS = 30
+
+private fun AccountInputProblem.toMessage(): PersonalAccountMessage = when (this) {
+    AccountInputProblem.INVALID_EMAIL -> PersonalAccountMessage.INVALID_EMAIL
+    AccountInputProblem.MISSING_PASSWORD -> PersonalAccountMessage.MISSING_PASSWORD
+    AccountInputProblem.PASSWORD_TOO_SHORT -> PersonalAccountMessage.PASSWORD_TOO_SHORT
+    AccountInputProblem.PASSWORD_MISMATCH -> PersonalAccountMessage.PASSWORD_MISMATCH
+    AccountInputProblem.EMAIL_UNCHANGED -> PersonalAccountMessage.EMAIL_UNCHANGED
+}
