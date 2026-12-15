@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -43,17 +45,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -233,6 +241,7 @@ internal fun PersonalAccountRoot(
 }
 
 private const val VERIFICATION_POLL_INTERVAL_MS = 5_000L
+private val MaxFormWidth = 480.dp
 
 @Composable
 internal fun PersonalAccountScreen(
@@ -244,52 +253,18 @@ internal fun PersonalAccountScreen(
     onDeleteAccount: (() -> Unit)? = null,
     journeyHint: StringResource? = null,
 ) {
-    val isSignedIn = state.mode == PersonalAccountMode.SIGNED_IN
-    val isConfirmLink = state.mode == PersonalAccountMode.CONFIRM_LINK
-    val pendingProviderName = state.pendingLink?.displayName.orEmpty()
-    val isVerification = state.mode == PersonalAccountMode.VERIFY_EMAIL
-    val isReset = state.mode == PersonalAccountMode.RESET_PASSWORD
-    val isCorrectEmail = state.mode == PersonalAccountMode.CORRECT_EMAIL
-    val title = when (state.mode) {
-        PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset_title
-        PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify_title
-        PersonalAccountMode.CORRECT_EMAIL -> Res.string.account_correct_email_title
-        PersonalAccountMode.CHANGE_EMAIL -> Res.string.account_change_email_title
-        PersonalAccountMode.SIGNED_IN -> Res.string.account_signed_in_title
-        PersonalAccountMode.CONFIRM_LINK -> Res.string.account_link_title
-        PersonalAccountMode.SIGN_IN -> Res.string.account_sign_in
-        PersonalAccountMode.REGISTER -> Res.string.account_register
-        PersonalAccountMode.RESTORE -> Res.string.account_title
-    }
-    val description = when (state.mode) {
-        PersonalAccountMode.RESET_PASSWORD -> stringResource(Res.string.account_reset_description)
-        PersonalAccountMode.VERIFY_EMAIL -> stringResource(Res.string.account_verify_description, state.email)
-        PersonalAccountMode.CORRECT_EMAIL -> stringResource(Res.string.account_correct_email_description, state.email)
-        PersonalAccountMode.CHANGE_EMAIL -> stringResource(Res.string.account_change_email_description, state.email)
-        PersonalAccountMode.SIGNED_IN -> stringResource(Res.string.account_signed_in_description, state.email)
-        PersonalAccountMode.CONFIRM_LINK -> stringResource(Res.string.account_link_description, pendingProviderName, state.email)
-        // Inside a journey the forms explain what happens next instead of the generic account text.
-        PersonalAccountMode.SIGN_IN, PersonalAccountMode.REGISTER -> when {
-            journeyHint != null -> stringResource(journeyHint)
-            state.mode == PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
-            else -> stringResource(Res.string.account_description)
-        }
-        PersonalAccountMode.RESTORE -> stringResource(Res.string.account_description)
-    }
-    val submit = when (state.mode) {
-        PersonalAccountMode.RESTORE -> Res.string.common_retry
-        PersonalAccountMode.SIGN_IN -> Res.string.account_sign_in
-        PersonalAccountMode.REGISTER -> Res.string.account_register
-        PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset
-        PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify
-        PersonalAccountMode.CORRECT_EMAIL -> Res.string.account_correct_email_submit
-        PersonalAccountMode.CHANGE_EMAIL -> Res.string.account_change_email_submit
-        PersonalAccountMode.SIGNED_IN, PersonalAccountMode.CONFIRM_LINK -> null
-    }
     val focusManager = LocalFocusManager.current
     val errorField = state.errorField
     // Remembers which button started the running request, so the spinner appears inside that button.
-    var lastAction by remember { mutableStateOf(BusyAction.OTHER) }
+    var lastAction by rememberSaveable(
+        stateSaver = Saver<BusyAction, String>(save = { it.name }, restore = { BusyAction.valueOf(it) }),
+    ) { mutableStateOf(BusyAction.OTHER) }
+    // Focus moves to the field an input error belongs to.
+    val fieldFocus = remember { AccountField.entries.associateWith { FocusRequester() } }
+    LaunchedEffect(errorField, state.message, state.isBusy) {
+        if (state.isBusy) return@LaunchedEffect
+        errorField?.let { fieldFocus.getValue(it).requestFocus() }
+    }
     val emit: (PersonalAccountEvent) -> Unit = { event ->
         when (event) {
             PersonalAccountEvent.Submit -> lastAction = BusyAction.SUBMIT
@@ -304,176 +279,35 @@ internal fun PersonalAccountScreen(
         focusManager.clearFocus()
         if (!state.isBusy) emit(PersonalAccountEvent.Submit)
     }
+    val submit = state.mode.submitLabel
+    val isSubmitLoading = state.isBusy && lastAction == BusyAction.SUBMIT && submit != null
 
     Column(
+        // The whole width scrolls, but the form itself stays centred and readable on tablets and desktop.
         modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())
+            .wrapContentWidth(Alignment.CenterHorizontally).widthIn(max = MaxFormWidth).fillMaxWidth()
             .padding(vertical = DimensionsImplementation.spacing.spacingS),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
-        if (state.mode.isForm) {
-            FormHeader(title = stringResource(title), description = description)
-        } else {
-            AppStateHeader(
-                title = stringResource(title),
-                description = description,
-                icon = Icons.Rounded.AccountCircle,
-                compact = true,
-            )
-        }
-
-        if (state.pendingLink != null && !isConfirmLink) {
-            Text(
-                text = stringResource(Res.string.account_link_pending, pendingProviderName),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-            )
-            TextButton(onClick = { emit(PersonalAccountEvent.CancelLink) }, enabled = !state.isBusy) {
-                Text(stringResource(Res.string.account_link_cancel))
-            }
-        }
-
-        // Social sign-in first, as in most apps; email/password follows below.
-        if (state.showsProviderButtons(isGoogleAvailable, isAppleAvailable)) {
-            if (isGoogleAvailable) {
-                GoogleSignInButton(
-                    enabled = !state.isBusy,
-                    isLoading = state.isBusy && lastAction == BusyAction.GOOGLE,
-                    onClick = { emit(PersonalAccountEvent.Google) },
-                )
-            }
-            if (isAppleAvailable) {
-                AppleSignInButton(
-                    enabled = !state.isBusy,
-                    isLoading = state.isBusy && lastAction == BusyAction.APPLE,
-                    onClick = { emit(PersonalAccountEvent.Apple) },
-                )
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = DimensionsImplementation.spacing.spacingXXS),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
-            ) {
-                HorizontalDivider(modifier = Modifier.weight(1f))
-                Text(
-                    text = stringResource(Res.string.account_or_email),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                HorizontalDivider(modifier = Modifier.weight(1f))
-            }
-        }
-
-        if (state.showsEmailField) {
-            AccountTextField(
-                value = state.email,
-                onValueChange = { emit(PersonalAccountEvent.EmailChanged(it)) },
-                label = stringResource(Res.string.account_email),
-                leadingIcon = Icons.Rounded.Email,
-                enabled = !state.isBusy,
-                error = if (errorField == AccountField.EMAIL) state.message?.text() else null,
-                // Lets password managers (Google, iCloud Keychain) offer saved accounts.
-                contentType = ContentType.Username + ContentType.EmailAddress,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    keyboardType = KeyboardType.Email,
-                    autoCorrectEnabled = false,
-                    imeAction = if (isReset) ImeAction.Send else ImeAction.Next,
-                ),
-                keyboardActions = KeyboardActions(
-                    onNext = { focusManager.moveFocus(FocusDirection.Down) },
-                    onSend = { submitFromKeyboard() },
-                ),
-            )
-        }
-
-        if (state.showsNewEmailField) {
-            AccountTextField(
-                value = state.newEmail,
-                onValueChange = { emit(PersonalAccountEvent.NewEmailChanged(it)) },
-                label = stringResource(Res.string.account_change_email_new),
-                leadingIcon = Icons.Rounded.Email,
-                enabled = !state.isBusy,
-                error = if (errorField == AccountField.NEW_EMAIL) state.message?.text() else null,
-                contentType = ContentType.EmailAddress,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    keyboardType = KeyboardType.Email,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Next,
-                ),
-                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-            )
-        }
-
-        if (state.showsPasswordField) {
-            var passwordVisible by remember { mutableStateOf(false) }
-            val isRegister = state.mode == PersonalAccountMode.REGISTER
-            val isLongEnough = state.password.length >= PasswordPolicy.MIN_LENGTH
-            AccountTextField(
-                value = state.password,
-                onValueChange = { emit(PersonalAccountEvent.PasswordChanged(it)) },
-                label = stringResource(Res.string.account_password),
-                leadingIcon = Icons.Rounded.Lock,
-                enabled = !state.isBusy,
-                error = if (errorField == AccountField.PASSWORD) state.message?.text() else null,
-                hint = if (isRegister) stringResource(Res.string.account_password_hint, PasswordPolicy.MIN_LENGTH) else null,
-                isHintFulfilled = isRegister && isLongEnough,
-                // "New password" on registration makes password managers suggest and save a strong one.
-                contentType = if (isRegister) ContentType.NewPassword else ContentType.Password,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    keyboardType = KeyboardType.Password,
-                    autoCorrectEnabled = false,
-                    imeAction = ImeAction.Done,
-                ),
-                keyboardActions = KeyboardActions(onDone = { submitFromKeyboard() }),
-                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                trailingIcon = {
-                    IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                        Icon(
-                            imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                            contentDescription = stringResource(
-                                if (passwordVisible) Res.string.login_password_hide else Res.string.login_password_show,
-                            ),
-                        )
-                    }
-                },
-            )
-            // Where people look for it: right below the password field.
-            if (state.mode == PersonalAccountMode.SIGN_IN) {
-                Box(
-                    // Pulls the link up to the field, closing the column spacing.
-                    modifier = Modifier.fillMaxWidth().offset(y = -DimensionsImplementation.spacing.spacingS),
-                    contentAlignment = Alignment.CenterEnd,
-                ) {
-                    TextButton(
-                        onClick = { emit(PersonalAccountEvent.ModeChanged(PersonalAccountMode.RESET_PASSWORD)) },
-                        enabled = !state.isBusy,
-                    ) {
-                        Text(stringResource(Res.string.account_forgot_password))
-                    }
-                }
-            }
-        }
-
-        if (errorField == null) {
-            state.message?.let { message ->
-                Text(
-                    text = message.text(),
-                    color = if (state.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
-
-        val isSubmitLoading = state.isBusy && lastAction == BusyAction.SUBMIT && submit != null
-        // Requests without their own button (restoring, signing out, resending) keep the standalone spinner.
-        if (state.isBusy && !isSubmitLoading && lastAction != BusyAction.GOOGLE && lastAction != BusyAction.APPLE) {
-            CircularProgressIndicator()
-        }
+        AccountHeader(state = state, journeyHint = journeyHint)
+        PendingLinkNotice(state = state, emit = emit)
+        ProviderSection(
+            state = state,
+            isGoogleAvailable = isGoogleAvailable,
+            isAppleAvailable = isAppleAvailable,
+            lastAction = lastAction,
+            emit = emit,
+        )
+        AccountFields(
+            state = state,
+            fieldFocus = fieldFocus,
+            emit = emit,
+            onNext = { focusManager.moveFocus(FocusDirection.Down) },
+            onSubmit = submitFromKeyboard,
+        )
+        AccountStatusMessage(state = state)
+        AccountProgress(state = state, isSubmitLoading = isSubmitLoading, lastAction = lastAction)
         if (submit != null) {
             PrimaryButton(
                 text = stringResource(submit),
@@ -483,92 +317,7 @@ internal fun PersonalAccountScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-
-        if (isConfirmLink) {
-            PrimaryButton(
-                text = stringResource(Res.string.account_link_confirm, pendingProviderName),
-                enabled = !state.isBusy,
-                onClick = { emit(PersonalAccountEvent.ConfirmLink) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            SecondaryButton(
-                text = stringResource(Res.string.account_link_skip),
-                enabled = !state.isBusy,
-                onClick = { emit(PersonalAccountEvent.SkipLink) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-        } else if (isSignedIn) {
-            if (onOpenTeams != null) {
-                PrimaryButton(
-                    text = stringResource(Res.string.account_my_teams),
-                    enabled = !state.isBusy,
-                    onClick = onOpenTeams,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-            SecondaryButton(
-                text = stringResource(Res.string.common_logout),
-                enabled = !state.isBusy,
-                onClick = { emit(PersonalAccountEvent.SignOut) },
-                modifier = Modifier.fillMaxWidth(),
-            )
-            if (state.canOfferEmailChange) {
-                TextButton(onClick = { emit(PersonalAccountEvent.StartEmailChange) }, enabled = !state.isBusy) {
-                    Text(stringResource(Res.string.account_change_email_link))
-                }
-            }
-        } else if (state.mode == PersonalAccountMode.CHANGE_EMAIL) {
-            TextButton(onClick = { emit(PersonalAccountEvent.CancelEmailChange) }, enabled = !state.isBusy) {
-                Text(stringResource(Res.string.account_correct_email_cancel))
-            }
-        } else if (isCorrectEmail) {
-            TextButton(onClick = { emit(PersonalAccountEvent.CancelEmailCorrection) }, enabled = !state.isBusy) {
-                Text(stringResource(Res.string.account_correct_email_cancel))
-            }
-        } else if (isVerification || state.accountConflict) {
-            if (isVerification) {
-                SecondaryButton(
-                    text = stringResource(Res.string.account_verify_resend),
-                    enabled = !state.isBusy,
-                    onClick = { emit(PersonalAccountEvent.ResendVerification) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                TextButton(onClick = { emit(PersonalAccountEvent.StartEmailCorrection) }, enabled = !state.isBusy) {
-                    Text(stringResource(Res.string.account_correct_email_link))
-                }
-            }
-            TextButton(onClick = { emit(PersonalAccountEvent.SignOut) }, enabled = !state.isBusy) {
-                Text(stringResource(Res.string.common_logout))
-            }
-        } else if (isReset) {
-            TextButton(
-                onClick = { emit(PersonalAccountEvent.ModeChanged(PersonalAccountMode.SIGN_IN)) },
-                enabled = !state.isBusy,
-            ) {
-                Text(stringResource(Res.string.account_use_existing))
-            }
-        } else if (state.mode != PersonalAccountMode.RESTORE) {
-            TextButton(
-                onClick = {
-                    onEvent(
-                        PersonalAccountEvent.ModeChanged(
-                            if (state.mode == PersonalAccountMode.SIGN_IN) {
-                                PersonalAccountMode.REGISTER
-                            } else {
-                                PersonalAccountMode.SIGN_IN
-                            },
-                        ),
-                    )
-                },
-                enabled = !state.isBusy,
-            ) {
-                Text(
-                    stringResource(
-                        if (state.mode == PersonalAccountMode.SIGN_IN) Res.string.account_no_account else Res.string.account_use_existing,
-                    ),
-                )
-            }
-        }
+        AccountModeActions(state = state, onOpenTeams = onOpenTeams, emit = emit)
 
         // Signed-in accounts, verified or not, can always delete themselves.
         if (onDeleteAccount != null && state.canOfferAccountDeletion) {
@@ -576,6 +325,379 @@ internal fun PersonalAccountScreen(
                 Text(stringResource(Res.string.account_delete_title), color = MaterialTheme.colorScheme.error)
             }
         }
+    }
+}
+
+private val PersonalAccountMode.titleLabel: StringResource
+    get() = when (this) {
+        PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset_title
+        PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify_title
+        PersonalAccountMode.CORRECT_EMAIL -> Res.string.account_correct_email_title
+        PersonalAccountMode.CHANGE_EMAIL -> Res.string.account_change_email_title
+        PersonalAccountMode.SIGNED_IN -> Res.string.account_signed_in_title
+        PersonalAccountMode.CONFIRM_LINK -> Res.string.account_link_title
+        PersonalAccountMode.SIGN_IN -> Res.string.account_sign_in
+        PersonalAccountMode.REGISTER -> Res.string.account_register
+        PersonalAccountMode.RESTORE -> Res.string.account_title
+    }
+
+/** Label of the main button of the step; null for steps that bring their own buttons. */
+private val PersonalAccountMode.submitLabel: StringResource?
+    get() = when (this) {
+        PersonalAccountMode.RESTORE -> Res.string.common_retry
+        PersonalAccountMode.SIGN_IN -> Res.string.account_sign_in
+        PersonalAccountMode.REGISTER -> Res.string.account_register
+        PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset
+        PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify
+        PersonalAccountMode.CORRECT_EMAIL -> Res.string.account_correct_email_submit
+        PersonalAccountMode.CHANGE_EMAIL -> Res.string.account_change_email_submit
+        PersonalAccountMode.SIGNED_IN, PersonalAccountMode.CONFIRM_LINK -> null
+    }
+
+@Composable
+private fun AccountHeader(
+    state: PersonalAccountViewState,
+    journeyHint: StringResource?,
+) {
+    val description = when (state.mode) {
+        PersonalAccountMode.RESET_PASSWORD -> stringResource(Res.string.account_reset_description)
+        PersonalAccountMode.VERIFY_EMAIL -> stringResource(Res.string.account_verify_description, state.email)
+        PersonalAccountMode.CORRECT_EMAIL -> stringResource(Res.string.account_correct_email_description, state.email)
+        PersonalAccountMode.CHANGE_EMAIL -> stringResource(Res.string.account_change_email_description, state.email)
+        PersonalAccountMode.SIGNED_IN -> stringResource(Res.string.account_signed_in_description, state.email)
+        PersonalAccountMode.CONFIRM_LINK -> stringResource(
+            Res.string.account_link_description,
+            state.pendingLink?.displayName.orEmpty(),
+            state.email,
+        )
+        // Inside a journey the forms explain what happens next instead of the generic account text.
+        PersonalAccountMode.SIGN_IN, PersonalAccountMode.REGISTER -> when {
+            journeyHint != null -> stringResource(journeyHint)
+            state.mode == PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
+            else -> stringResource(Res.string.account_description)
+        }
+        PersonalAccountMode.RESTORE -> stringResource(Res.string.account_description)
+    }
+    val title = stringResource(state.mode.titleLabel)
+    if (state.mode.isForm) {
+        FormHeader(title = title, description = description)
+    } else {
+        AppStateHeader(
+            title = title,
+            description = description,
+            icon = Icons.Rounded.AccountCircle,
+            compact = true,
+        )
+    }
+}
+
+/** Reminder that a Google/Apple sign-in waits to be linked, shown while the user signs in the existing way. */
+@Composable
+private fun PendingLinkNotice(
+    state: PersonalAccountViewState,
+    emit: (PersonalAccountEvent) -> Unit,
+) {
+    val pendingLink = state.pendingLink
+    if (pendingLink == null || state.mode == PersonalAccountMode.CONFIRM_LINK) return
+    Text(
+        text = stringResource(Res.string.account_link_pending, pendingLink.displayName),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+    )
+    TextButton(onClick = { emit(PersonalAccountEvent.CancelLink) }, enabled = !state.isBusy) {
+        Text(stringResource(Res.string.account_link_cancel))
+    }
+}
+
+/** Social sign-in first, as in most apps; email/password follows below. */
+@Composable
+private fun ProviderSection(
+    state: PersonalAccountViewState,
+    isGoogleAvailable: Boolean,
+    isAppleAvailable: Boolean,
+    lastAction: BusyAction,
+    emit: (PersonalAccountEvent) -> Unit,
+) {
+    if (!state.showsProviderButtons(isGoogleAvailable, isAppleAvailable)) return
+    if (isGoogleAvailable) {
+        GoogleSignInButton(
+            enabled = !state.isBusy,
+            isLoading = state.isBusy && lastAction == BusyAction.GOOGLE,
+            onClick = { emit(PersonalAccountEvent.Google) },
+        )
+    }
+    if (isAppleAvailable) {
+        AppleSignInButton(
+            enabled = !state.isBusy,
+            isLoading = state.isBusy && lastAction == BusyAction.APPLE,
+            onClick = { emit(PersonalAccountEvent.Apple) },
+        )
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = DimensionsImplementation.spacing.spacingXXS),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+    ) {
+        HorizontalDivider(modifier = Modifier.weight(1f))
+        Text(
+            text = stringResource(Res.string.account_or_email),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        HorizontalDivider(modifier = Modifier.weight(1f))
+    }
+}
+
+/** Email, new email and password fields; each one only in the steps that ask for it. */
+@Composable
+private fun AccountFields(
+    state: PersonalAccountViewState,
+    fieldFocus: Map<AccountField, FocusRequester>,
+    emit: (PersonalAccountEvent) -> Unit,
+    onNext: () -> Unit,
+    onSubmit: () -> Unit,
+) {
+    val errorField = state.errorField
+    if (state.showsEmailField) {
+        AccountTextField(
+            value = state.email,
+            onValueChange = { emit(PersonalAccountEvent.EmailChanged(it)) },
+            label = stringResource(Res.string.account_email),
+            leadingIcon = Icons.Rounded.Email,
+            enabled = !state.isBusy,
+            error = if (errorField == AccountField.EMAIL) state.message?.text() else null,
+            focusRequester = fieldFocus.getValue(AccountField.EMAIL),
+            // Lets password managers (Google, iCloud Keychain) offer saved accounts.
+            contentType = ContentType.Username + ContentType.EmailAddress,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                keyboardType = KeyboardType.Email,
+                autoCorrectEnabled = false,
+                imeAction = if (state.mode == PersonalAccountMode.RESET_PASSWORD) ImeAction.Send else ImeAction.Next,
+            ),
+            keyboardActions = KeyboardActions(onNext = { onNext() }, onSend = { onSubmit() }),
+        )
+    }
+
+    if (state.showsNewEmailField) {
+        AccountTextField(
+            value = state.newEmail,
+            onValueChange = { emit(PersonalAccountEvent.NewEmailChanged(it)) },
+            label = stringResource(Res.string.account_change_email_new),
+            leadingIcon = Icons.Rounded.Email,
+            enabled = !state.isBusy,
+            error = if (errorField == AccountField.NEW_EMAIL) state.message?.text() else null,
+            focusRequester = fieldFocus.getValue(AccountField.NEW_EMAIL),
+            contentType = ContentType.EmailAddress,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                keyboardType = KeyboardType.Email,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Next,
+            ),
+            keyboardActions = KeyboardActions(onNext = { onNext() }),
+        )
+    }
+
+    if (state.showsPasswordField) {
+        var passwordVisible by rememberSaveable { mutableStateOf(false) }
+        val isRegister = state.mode == PersonalAccountMode.REGISTER
+        val isLongEnough = state.password.length >= PasswordPolicy.MIN_LENGTH
+        AccountTextField(
+            value = state.password,
+            onValueChange = { emit(PersonalAccountEvent.PasswordChanged(it)) },
+            label = stringResource(Res.string.account_password),
+            leadingIcon = Icons.Rounded.Lock,
+            enabled = !state.isBusy,
+            error = if (errorField == AccountField.PASSWORD) state.message?.text() else null,
+            hint = if (isRegister) stringResource(Res.string.account_password_hint, PasswordPolicy.MIN_LENGTH) else null,
+            isHintFulfilled = isRegister && isLongEnough,
+            focusRequester = fieldFocus.getValue(AccountField.PASSWORD),
+            // "New password" on registration makes password managers suggest and save a strong one.
+            contentType = if (isRegister) ContentType.NewPassword else ContentType.Password,
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.None,
+                keyboardType = KeyboardType.Password,
+                autoCorrectEnabled = false,
+                imeAction = ImeAction.Done,
+            ),
+            keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+            trailingIcon = {
+                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                    Icon(
+                        imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                        contentDescription = stringResource(
+                            if (passwordVisible) Res.string.login_password_hide else Res.string.login_password_show,
+                        ),
+                    )
+                }
+            },
+        )
+        // Where people look for it: right below the password field.
+        if (state.mode == PersonalAccountMode.SIGN_IN) {
+            Box(
+                // Pulls the link up to the field, closing the column spacing.
+                modifier = Modifier.fillMaxWidth().offset(y = -DimensionsImplementation.spacing.spacingS),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                TextButton(
+                    onClick = { emit(PersonalAccountEvent.ModeChanged(PersonalAccountMode.RESET_PASSWORD)) },
+                    enabled = !state.isBusy,
+                ) {
+                    Text(stringResource(Res.string.account_forgot_password))
+                }
+            }
+        }
+    }
+}
+
+/** Messages that do not belong to a single field (those are shown at the field). */
+@Composable
+private fun AccountStatusMessage(state: PersonalAccountViewState) {
+    if (state.errorField != null) return
+    val message = state.message ?: return
+    Text(
+        // Read out by screen readers as soon as it appears (errors and confirmations alike).
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        text = message.text(),
+        color = if (state.isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+    )
+}
+
+/** Spinner for requests without their own button (restoring, signing out, resending). */
+@Composable
+private fun AccountProgress(
+    state: PersonalAccountViewState,
+    isSubmitLoading: Boolean,
+    lastAction: BusyAction,
+) {
+    val showsSpinner = state.isBusy && !isSubmitLoading && lastAction != BusyAction.GOOGLE && lastAction != BusyAction.APPLE
+    if (state.mode.isForm) {
+        if (showsSpinner) CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
+    } else {
+        // Status steps reserve the slot so the buttons below do not jump when the spinner appears.
+        Box(modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp), contentAlignment = Alignment.Center) {
+            if (showsSpinner) CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
+        }
+    }
+}
+
+/** Buttons below the main one; which ones depends on the step. */
+@Composable
+private fun AccountModeActions(
+    state: PersonalAccountViewState,
+    onOpenTeams: (() -> Unit)?,
+    emit: (PersonalAccountEvent) -> Unit,
+) {
+    when {
+        state.mode == PersonalAccountMode.CONFIRM_LINK -> ConfirmLinkActions(state, emit)
+        state.mode == PersonalAccountMode.SIGNED_IN -> SignedInActions(state, onOpenTeams, emit)
+        state.mode == PersonalAccountMode.CHANGE_EMAIL ->
+            CancelAction(state, PersonalAccountEvent.CancelEmailChange, emit)
+        state.mode == PersonalAccountMode.CORRECT_EMAIL ->
+            CancelAction(state, PersonalAccountEvent.CancelEmailCorrection, emit)
+        state.mode == PersonalAccountMode.VERIFY_EMAIL || state.accountConflict -> VerificationActions(state, emit)
+        state.mode == PersonalAccountMode.RESET_PASSWORD -> SwitchModeAction(state, PersonalAccountMode.SIGN_IN, emit)
+        state.mode == PersonalAccountMode.SIGN_IN -> SwitchModeAction(state, PersonalAccountMode.REGISTER, emit)
+        state.mode == PersonalAccountMode.REGISTER -> SwitchModeAction(state, PersonalAccountMode.SIGN_IN, emit)
+    }
+}
+
+@Composable
+private fun ConfirmLinkActions(
+    state: PersonalAccountViewState,
+    emit: (PersonalAccountEvent) -> Unit,
+) {
+    PrimaryButton(
+        text = stringResource(Res.string.account_link_confirm, state.pendingLink?.displayName.orEmpty()),
+        enabled = !state.isBusy,
+        onClick = { emit(PersonalAccountEvent.ConfirmLink) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    SecondaryButton(
+        text = stringResource(Res.string.account_link_skip),
+        enabled = !state.isBusy,
+        onClick = { emit(PersonalAccountEvent.SkipLink) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun SignedInActions(
+    state: PersonalAccountViewState,
+    onOpenTeams: (() -> Unit)?,
+    emit: (PersonalAccountEvent) -> Unit,
+) {
+    if (onOpenTeams != null) {
+        PrimaryButton(
+            text = stringResource(Res.string.account_my_teams),
+            enabled = !state.isBusy,
+            onClick = onOpenTeams,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+    SecondaryButton(
+        text = stringResource(Res.string.common_logout),
+        enabled = !state.isBusy,
+        onClick = { emit(PersonalAccountEvent.SignOut) },
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (state.canOfferEmailChange) {
+        TextButton(onClick = { emit(PersonalAccountEvent.StartEmailChange) }, enabled = !state.isBusy) {
+            Text(stringResource(Res.string.account_change_email_link))
+        }
+    }
+}
+
+@Composable
+private fun VerificationActions(
+    state: PersonalAccountViewState,
+    emit: (PersonalAccountEvent) -> Unit,
+) {
+    if (state.mode == PersonalAccountMode.VERIFY_EMAIL) {
+        SecondaryButton(
+            text = stringResource(Res.string.account_verify_resend),
+            enabled = !state.isBusy,
+            onClick = { emit(PersonalAccountEvent.ResendVerification) },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        TextButton(onClick = { emit(PersonalAccountEvent.StartEmailCorrection) }, enabled = !state.isBusy) {
+            Text(stringResource(Res.string.account_correct_email_link))
+        }
+    }
+    TextButton(onClick = { emit(PersonalAccountEvent.SignOut) }, enabled = !state.isBusy) {
+        Text(stringResource(Res.string.common_logout))
+    }
+}
+
+@Composable
+private fun CancelAction(
+    state: PersonalAccountViewState,
+    event: PersonalAccountEvent,
+    emit: (PersonalAccountEvent) -> Unit,
+) {
+    TextButton(onClick = { emit(event) }, enabled = !state.isBusy) {
+        Text(stringResource(Res.string.account_correct_email_cancel))
+    }
+}
+
+/** Link between the sign-in and registration form (and back from the password reset). */
+@Composable
+private fun SwitchModeAction(
+    state: PersonalAccountViewState,
+    target: PersonalAccountMode,
+    emit: (PersonalAccountEvent) -> Unit,
+) {
+    TextButton(onClick = { emit(PersonalAccountEvent.ModeChanged(target)) }, enabled = !state.isBusy) {
+        Text(
+            stringResource(
+                if (target == PersonalAccountMode.REGISTER) Res.string.account_no_account else Res.string.account_use_existing,
+            ),
+        )
     }
 }
 
@@ -636,6 +758,7 @@ private fun AccountTextField(
     leadingIcon: ImageVector,
     enabled: Boolean,
     error: String?,
+    focusRequester: FocusRequester,
     contentType: ContentType,
     keyboardOptions: KeyboardOptions,
     keyboardActions: KeyboardActions,
@@ -648,7 +771,7 @@ private fun AccountTextField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = Modifier.fillMaxWidth().semantics { this.contentType = contentType },
+        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).semantics { this.contentType = contentType },
         enabled = enabled,
         label = { Text(label) },
         leadingIcon = { Icon(leadingIcon, contentDescription = null) },
