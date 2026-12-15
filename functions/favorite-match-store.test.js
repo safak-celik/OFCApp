@@ -148,8 +148,10 @@ integration("checkpoint, outbox and collector control are inaccessible to client
   const registration = await registerTeam(db, auth, "host", teamInput("0001"));
   assert.equal(registration.teamId, "pt_common-gen5_1");
   await assert.rejects(registerTeam(db, auth, "another", teamInput("1")), errorCode("team-already-registered"));
-  await assert.rejects(registerTeam(db, auth, "host", teamInput("2")), errorCode("owner-already-registered"));
-  await assert.rejects(registerTeam(db, auth, "duplicate", teamInput("2")), errorCode("owner-already-registered"));
+  // Up to two teams per account; the same email address (other account) shares that limit.
+  await registerTeam(db, auth, "host", teamInput("2"));
+  await assert.rejects(registerTeam(db, auth, "host", teamInput("6")), errorCode("owner-already-registered"));
+  await assert.rejects(registerTeam(db, auth, "duplicate", teamInput("6")), errorCode("owner-already-registered"));
   const race = await Promise.allSettled([
     registerTeam(db, auth, "racer1", teamInput("3")),
     registerTeam(db, auth, "racer2", teamInput("3")),
@@ -159,8 +161,10 @@ integration("checkpoint, outbox and collector control are inaccessible to client
   const emailRace = await Promise.allSettled([
     registerTeam(db, auth, "same1", teamInput("4")),
     registerTeam(db, auth, "same2", teamInput("5")),
+    registerTeam(db, auth, "same1", teamInput("7")),
   ]);
-  assert.equal(emailRace.filter((result) => result.status === "fulfilled").length, 1);
+  // Three attempts with one email address at the same time: exactly two get through.
+  assert.equal(emailRace.filter((result) => result.status === "fulfilled").length, 2);
   assert.equal(emailRace.filter((result) => result.status === "rejected" && errorCode("owner-already-registered")(result.reason)).length, 1);
 
   const api = `http://${host}/v1/projects/${projectId}/databases/(default)/documents`;

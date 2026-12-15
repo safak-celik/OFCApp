@@ -17,6 +17,8 @@
     <string name="account_description">Sign in or create an account to stay connected with your teams.</string>
     <string name="account_email">Email address</string>
     <string name="account_password">Password</string>
+    <string name="account_password_confirm">Confirm password</string>
+    <string name="account_error_password_mismatch">The passwords do not match.</string>
     <string name="account_sign_in">Sign in</string>
     <string name="account_register">Create account</string>
     <string name="account_use_existing">Already have an account? Sign in</string>
@@ -602,7 +604,7 @@
     <string name="team_reg_error_no_results">No club found.</string>
     <string name="team_reg_error_players">The player list could not be loaded. Enter your player name yourself.</string>
     <string name="team_reg_error_team_taken">This club is already registered. If it belongs to you, you can report a conflict.</string>
-    <string name="team_reg_error_owner_taken">Your account or email address has already registered a team.</string>
+    <string name="team_reg_error_owner_taken">Your account or email address has already registered the maximum of 2 teams.</string>
     <string name="team_reg_error_unavailable">Registering new teams is not enabled yet.</string>
     <string name="team_reg_error_club_not_found">EA does not know this club.</string>
     <string name="team_reg_error_not_verified">Please verify your email address first.</string>

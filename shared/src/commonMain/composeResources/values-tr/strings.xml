@@ -17,6 +17,8 @@
     <string name="account_description">Takımlarınla bağlantıda kalmak için giriş yap veya bir hesap oluştur.</string>
     <string name="account_email">E-posta adresi</string>
     <string name="account_password">Şifre</string>
+    <string name="account_password_confirm">Şifreyi doğrula</string>
+    <string name="account_error_password_mismatch">Şifreler eşleşmiyor.</string>
     <string name="account_sign_in">Giriş yap</string>
     <string name="account_register">Hesap oluştur</string>
     <string name="account_use_existing">Zaten hesabın var mı? Giriş yap</string>
@@ -567,7 +569,7 @@
     <string name="team_reg_error_no_results">Kulüp bulunamadı.</string>
     <string name="team_reg_error_players">Oyuncu listesi yüklenemedi. Oyuncu adını kendin gir.</string>
     <string name="team_reg_error_team_taken">Bu kulüp zaten kayıtlı. Sana aitse anlaşmazlık bildirebilirsin.</string>
-    <string name="team_reg_error_owner_taken">Hesabınla veya e-posta adresinle zaten bir takım kaydedildi.</string>
+    <string name="team_reg_error_owner_taken">Hesabınla veya e-posta adresinle zaten izin verilen en fazla 2 takım kaydedildi.</string>
     <string name="team_reg_error_unavailable">Yeni takım kaydı henüz etkinleştirilmedi.</string>
     <string name="team_reg_error_club_not_found">EA bu kulübü tanımıyor.</string>
     <string name="team_reg_error_not_verified">Lütfen önce e-posta adresini doğrula.</string>

@@ -125,6 +125,27 @@ class PersonalAccountViewModelTest {
     }
 
     @Test
+    fun registrationRequiresTheSamePasswordTwice() = runTest {
+        val vm = viewModel()
+        vm.onEvent(PersonalAccountEvent.ModeChanged(PersonalAccountMode.REGISTER))
+        vm.fill()
+        vm.onEvent(PersonalAccountEvent.ConfirmPasswordChanged("secret124"))
+        vm.onEvent(PersonalAccountEvent.Submit)
+        advanceUntilIdle()
+
+        assertEquals(PersonalAccountMessage.PASSWORD_MISMATCH, vm.state.message)
+        assertEquals(AccountField.CONFIRM_PASSWORD, vm.state.errorField)
+        assertTrue(repository.calls.isEmpty())
+
+        vm.onEvent(PersonalAccountEvent.ConfirmPasswordChanged(PASSWORD))
+        vm.onEvent(PersonalAccountEvent.Submit)
+        advanceUntilIdle()
+
+        assertTrue(repository.calls.isNotEmpty())
+        assertEquals("", vm.state.confirmPassword)
+    }
+
+    @Test
     fun invalidInputIsRejectedBeforeAnyRequest() = runTest {
         val recorder = AnalyticsRecorder()
         try {
@@ -509,6 +530,8 @@ class PersonalAccountViewModelTest {
     ) {
         onEvent(PersonalAccountEvent.EmailChanged(email))
         onEvent(PersonalAccountEvent.PasswordChanged(password))
+        // Only the registration form asks for it; the other forms ignore it.
+        onEvent(PersonalAccountEvent.ConfirmPasswordChanged(password))
     }
 
     private companion object {

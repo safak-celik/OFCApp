@@ -2,6 +2,8 @@ const { createHash, randomBytes } = require("node:crypto");
 
 const PLATFORMS = ["common-gen5", "common-gen4", "nx"];
 const MAX_OPEN_DISPUTES_PER_ACCOUNT = 3;
+// Teams one account (and one email address) may have registered at the same time.
+const MAX_TEAMS_PER_OWNER = 2;
 // 32 symbols without 0/O/1/I; 10 symbols = 50 bits. 256 is a multiple of 32, so byte & 31 is uniform.
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 10;
@@ -122,28 +124,40 @@ async function registerTeam(db, auth, idToken, input, { verifyClub = null } = {}
   const emailHash = createHash("sha256").update(identity.email).digest("hex");
   const controlRef = db.doc("team_registration_control/state");
   const teamRef = db.doc(`team_registry/${team.id}`);
-  const ownerRef = db.doc(`team_registration_owners/${identity.uid}`);
-  const emailRef = db.doc(`team_registration_emails/${emailHash}`);
+  // One reservation document per team. The documents without a team suffix are from the time of the one-team
+  // limit; they still count as one team each until that team is deleted.
+  const legacyOwnerRef = db.doc(`team_registration_owners/${identity.uid}`);
+  const legacyEmailRef = db.doc(`team_registration_emails/${emailHash}`);
+  const ownerRef = db.doc(`team_registration_owners/${identity.uid}_${team.id}`);
+  const emailRef = db.doc(`team_registration_emails/${emailHash}_${team.id}`);
   const memberRef = teamRef.collection("members").doc(identity.uid);
   const playerRef = teamRef.collection("players").doc();
   const membershipRef = db.doc(`account_teams/${identity.uid}/memberships/${team.id}`);
 
   await db.runTransaction(async (transaction) => {
-    const [control, existingTeam, existingOwner, existingEmail] = await transaction.getAll(
-      controlRef, teamRef, ownerRef, emailRef,
+    const [control, existingTeam, legacyOwner, legacyEmail] = await transaction.getAll(
+      controlRef, teamRef, legacyOwnerRef, legacyEmailRef,
     );
+    const [ownedByAccount, ownedByEmail] = await Promise.all([
+      transaction.get(db.collection("team_registration_owners").where("accountId", "==", identity.uid)),
+      transaction.get(db.collection("team_registration_emails").where("emailHash", "==", emailHash)),
+    ]);
     const mode = registrationMode(control, identity.uid);
     if (!mode) fail("registration-unavailable");
     if (existingTeam.exists) fail("team-already-registered");
-    if (existingOwner.exists || existingEmail.exists) fail("owner-already-registered");
+    const registeredTeams = Math.max(
+      ownedByAccount.size + (legacyOwner.exists ? 1 : 0),
+      ownedByEmail.size + (legacyEmail.exists ? 1 : 0),
+    );
+    if (registeredTeams >= MAX_TEAMS_PER_OWNER) fail("owner-already-registered");
     const now = FieldValue.serverTimestamp();
     transaction.create(teamRef, {
       eaClubId: team.eaClubId, platform: team.platform, displayName: team.displayName,
       eaVerified: ea.verified === true, registeredBy: identity.uid,
       preCutoverTest: mode === "pre-cutover-test", status: "active", createdAt: now,
     });
-    transaction.create(ownerRef, { teamId: team.id, createdAt: now });
-    transaction.create(emailRef, { teamId: team.id, accountId: identity.uid, createdAt: now });
+    transaction.create(ownerRef, { teamId: team.id, accountId: identity.uid, createdAt: now });
+    transaction.create(emailRef, { teamId: team.id, accountId: identity.uid, emailHash, createdAt: now });
     transaction.create(playerRef, {
       name: team.playerName, accountId: identity.uid, createdAt: now,
     });
@@ -548,9 +562,12 @@ async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubsc
     });
   }
 
-  const disputes = await db.collection("team_disputes").where("accountId", "==", identity.uid).get();
+  const [disputes, reservations] = await Promise.all([
+    db.collection("team_disputes").where("accountId", "==", identity.uid).get(),
+    db.collection("team_registration_owners").where("accountId", "==", identity.uid).get(),
+  ]);
   const writer = db.bulkWriter();
-  disputes.docs.forEach((doc) => writer.delete(doc.ref));
+  [...disputes.docs, ...reservations.docs].forEach((doc) => writer.delete(doc.ref));
   for (const path of [
     `favorite_match_subscriptions/${identity.uid}`, `team_invitation_attempts/${identity.uid}`,
     `team_registration_owners/${identity.uid}`,

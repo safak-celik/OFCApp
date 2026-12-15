@@ -12,6 +12,10 @@ internal sealed interface PersonalAccountEvent : BaseEvent {
         override fun toString(): String = "PasswordChanged([redacted])"
     }
 
+    class ConfirmPasswordChanged(val value: String) : PersonalAccountEvent {
+        override fun toString(): String = "ConfirmPasswordChanged([redacted])"
+    }
+
     data class ModeChanged(val mode: PersonalAccountMode) : PersonalAccountEvent
     data object Submit : PersonalAccountEvent
     data object Google : PersonalAccountEvent

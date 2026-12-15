@@ -24,6 +24,7 @@ internal enum class PersonalAccountMessage {
     INVALID_EMAIL,
     MISSING_PASSWORD,
     PASSWORD_TOO_SHORT,
+    PASSWORD_MISMATCH,
     INVALID_CREDENTIALS,
     WRONG_PASSWORD,
     SESSION_INVALID,
@@ -50,6 +51,8 @@ internal data class PersonalAccountViewState(
     val mode: PersonalAccountMode = PersonalAccountMode.SIGN_IN,
     val email: String = "",
     val password: String = "",
+    /** Second entry of the new password on registration. */
+    val confirmPassword: String = "",
     val isBusy: Boolean = false,
     val message: PersonalAccountMessage? = null,
     val isError: Boolean = false,
@@ -78,6 +81,10 @@ internal val PersonalAccountViewState.showsPasswordField: Boolean
         mode == PersonalAccountMode.REGISTER ||
         mode == PersonalAccountMode.CORRECT_EMAIL ||
         mode == PersonalAccountMode.CHANGE_EMAIL
+
+/** Repeats the new password; only when creating an account, where a typo would lock the user out. */
+internal val PersonalAccountViewState.showsConfirmPasswordField: Boolean
+    get() = mode == PersonalAccountMode.REGISTER
 
 /** New address field, only while changing the email. */
 internal val PersonalAccountViewState.showsNewEmailField: Boolean
@@ -133,7 +140,7 @@ internal val PersonalAccountMode.isForm: Boolean
         this == PersonalAccountMode.CORRECT_EMAIL ||
         this == PersonalAccountMode.CHANGE_EMAIL
 
-internal enum class AccountField { EMAIL, NEW_EMAIL, PASSWORD }
+internal enum class AccountField { EMAIL, NEW_EMAIL, PASSWORD, CONFIRM_PASSWORD }
 
 /** Input errors are shown at the field they concern; everything else stays a message below the form. */
 internal val PersonalAccountViewState.errorField: AccountField?
@@ -147,12 +154,14 @@ internal val PersonalAccountViewState.errorField: AccountField?
             PersonalAccountMessage.WEAK_PASSWORD,
             PersonalAccountMessage.WRONG_PASSWORD,
             -> AccountField.PASSWORD
+            PersonalAccountMessage.PASSWORD_MISMATCH -> AccountField.CONFIRM_PASSWORD
             else -> null
         }
         val isVisible = when (field) {
             AccountField.EMAIL -> showsEmailField
             AccountField.NEW_EMAIL -> showsNewEmailField
             AccountField.PASSWORD -> showsPasswordField
+            AccountField.CONFIRM_PASSWORD -> showsConfirmPasswordField
             null -> false
         }
         return field.takeIf { isVisible }

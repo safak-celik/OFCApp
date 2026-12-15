@@ -88,7 +88,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         preferredMode = mode
         val current = state
         if (!current.isBusy && (current.mode == PersonalAccountMode.SIGN_IN || current.mode == PersonalAccountMode.REGISTER)) {
-            updateState { copy(mode = mode, password = "", message = null, isError = false) }
+            updateState { copy(mode = mode, password = "", confirmPassword = "", message = null, isError = false) }
         }
     }
 
@@ -98,8 +98,9 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         when (event) {
             is PersonalAccountEvent.EmailChanged -> updateState { copy(email = event.value, message = null) }
             is PersonalAccountEvent.PasswordChanged -> updateState { copy(password = event.value, message = null) }
+            is PersonalAccountEvent.ConfirmPasswordChanged -> updateState { copy(confirmPassword = event.value, message = null) }
             is PersonalAccountEvent.ModeChanged -> updateState {
-                copy(mode = event.mode, password = "", message = null, isError = false)
+                copy(mode = event.mode, password = "", confirmPassword = "", message = null, isError = false)
             }
             PersonalAccountEvent.Submit -> submit()
             PersonalAccountEvent.Google -> requestProvider(SignInProvider.GOOGLE, isLink = false)
@@ -273,6 +274,8 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
             current.mode != PersonalAccountMode.RESET_PASSWORD && current.password.isEmpty() -> PersonalAccountMessage.MISSING_PASSWORD
             current.mode == PersonalAccountMode.REGISTER && current.password.length < PasswordPolicy.MIN_LENGTH ->
                 PersonalAccountMessage.PASSWORD_TOO_SHORT
+            current.mode == PersonalAccountMode.REGISTER && current.confirmPassword != current.password ->
+                PersonalAccountMessage.PASSWORD_MISMATCH
             else -> null
         }
         if (validationError != null) {
@@ -301,7 +304,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                             showAccount(account)
                         } else {
                             displayedAccountId = account.id
-                            updateState { copy(mode = PersonalAccountMode.VERIFY_EMAIL, password = "") }
+                            updateState { copy(mode = PersonalAccountMode.VERIFY_EMAIL, password = "", confirmPassword = "") }
                             repository.sendVerificationEmail(account.id).fold(
                                 onSuccess = { showMessage(PersonalAccountMessage.VERIFICATION_SENT, isError = false) },
                                 onFailure = { showError(it) },
@@ -434,6 +437,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                         copy(
                             mode = PersonalAccountMode.REGISTER,
                             password = "",
+                            confirmPassword = "",
                             isBusy = false,
                             accountConflict = false,
                             message = PersonalAccountMessage.EMAIL_CORRECTION_READY,

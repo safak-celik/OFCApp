@@ -117,6 +117,7 @@ import ofcapp.composeapp.generated.resources.account_error_credentials
 import ofcapp.composeapp.generated.resources.account_error_invalid_email
 import ofcapp.composeapp.generated.resources.account_error_network
 import ofcapp.composeapp.generated.resources.account_error_password
+import ofcapp.composeapp.generated.resources.account_error_password_mismatch
 import ofcapp.composeapp.generated.resources.account_error_password_short
 import ofcapp.composeapp.generated.resources.account_error_registration_unknown
 import ofcapp.composeapp.generated.resources.account_error_too_many_attempts
@@ -136,6 +137,7 @@ import ofcapp.composeapp.generated.resources.account_no_account
 import ofcapp.composeapp.generated.resources.account_not_verified
 import ofcapp.composeapp.generated.resources.account_or_email
 import ofcapp.composeapp.generated.resources.account_password
+import ofcapp.composeapp.generated.resources.account_password_confirm
 import ofcapp.composeapp.generated.resources.account_password_hint
 import ofcapp.composeapp.generated.resources.account_register
 import ofcapp.composeapp.generated.resources.account_register_description
@@ -520,21 +522,34 @@ private fun AccountFields(
                 capitalization = KeyboardCapitalization.None,
                 keyboardType = KeyboardType.Password,
                 autoCorrectEnabled = false,
-                imeAction = ImeAction.Done,
+                imeAction = if (isRegister) ImeAction.Next else ImeAction.Done,
             ),
-            keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+            keyboardActions = KeyboardActions(onNext = { onNext() }, onDone = { onSubmit() }),
             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-            trailingIcon = {
-                IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                    Icon(
-                        imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                        contentDescription = stringResource(
-                            if (passwordVisible) Res.string.login_password_hide else Res.string.login_password_show,
-                        ),
-                    )
-                }
-            },
+            trailingIcon = { PasswordVisibilityToggle(visible = passwordVisible, onToggle = { passwordVisible = !passwordVisible }) },
         )
+        // Creating an account: the password is typed twice, so a typo does not lock the user out.
+        if (state.showsConfirmPasswordField) {
+            AccountTextField(
+                value = state.confirmPassword,
+                onValueChange = { emit(PersonalAccountEvent.ConfirmPasswordChanged(it)) },
+                label = stringResource(Res.string.account_password_confirm),
+                leadingIcon = Icons.Rounded.Lock,
+                enabled = !state.isBusy,
+                error = if (errorField == AccountField.CONFIRM_PASSWORD) state.message?.text() else null,
+                focusRequester = fieldFocus.getValue(AccountField.CONFIRM_PASSWORD),
+                contentType = ContentType.NewPassword,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    keyboardType = KeyboardType.Password,
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(onDone = { onSubmit() }),
+                visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                trailingIcon = { PasswordVisibilityToggle(visible = passwordVisible, onToggle = { passwordVisible = !passwordVisible }) },
+            )
+        }
         // Where people look for it: right below the password field.
         if (state.mode == PersonalAccountMode.SIGN_IN) {
             Box(
@@ -550,6 +565,19 @@ private fun AccountFields(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PasswordVisibilityToggle(
+    visible: Boolean,
+    onToggle: () -> Unit,
+) {
+    IconButton(onClick = onToggle) {
+        Icon(
+            imageVector = if (visible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+            contentDescription = stringResource(if (visible) Res.string.login_password_hide else Res.string.login_password_show),
+        )
     }
 }
 
@@ -704,6 +732,7 @@ private fun SwitchModeAction(
 @Composable
 private fun PersonalAccountMessage.text(): String = when (this) {
     PersonalAccountMessage.PASSWORD_TOO_SHORT -> stringResource(Res.string.account_error_password_short, PasswordPolicy.MIN_LENGTH)
+    PersonalAccountMessage.PASSWORD_MISMATCH -> stringResource(Res.string.account_error_password_mismatch)
     PersonalAccountMessage.INVALID_EMAIL -> stringResource(Res.string.account_error_invalid_email)
     PersonalAccountMessage.MISSING_PASSWORD -> stringResource(Res.string.account_error_password)
     PersonalAccountMessage.INVALID_CREDENTIALS -> stringResource(Res.string.account_error_credentials)

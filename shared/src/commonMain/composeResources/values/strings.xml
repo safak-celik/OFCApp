@@ -17,6 +17,8 @@
     <string name="account_description">Melde dich an oder erstelle ein Konto, um mit deinen Mannschaften verbunden zu bleiben.</string>
     <string name="account_email">E-Mail-Adresse</string>
     <string name="account_password">Passwort</string>
+    <string name="account_password_confirm">Passwort bestätigen</string>
+    <string name="account_error_password_mismatch">Die Passwörter stimmen nicht überein.</string>
     <string name="account_sign_in">Anmelden</string>
     <string name="account_register">Konto erstellen</string>
     <string name="account_use_existing">Bereits ein Konto? Anmelden</string>
@@ -614,7 +616,7 @@
     <string name="team_reg_error_no_results">Kein Club gefunden.</string>
     <string name="team_reg_error_players">Die Spielerliste konnte nicht geladen werden. Gib deinen Spielernamen selbst ein.</string>
     <string name="team_reg_error_team_taken">Dieser Club ist bereits registriert. Gehört er zu dir, kannst du einen Konflikt melden.</string>
-    <string name="team_reg_error_owner_taken">Mit deinem Konto oder deiner E-Mail-Adresse wurde bereits eine Mannschaft registriert.</string>
+    <string name="team_reg_error_owner_taken">Mit deinem Konto oder deiner E-Mail-Adresse wurden bereits 2 Mannschaften registriert (Maximum).</string>
     <string name="team_reg_error_unavailable">Die Registrierung neuer Mannschaften ist noch nicht freigeschaltet.</string>
     <string name="team_reg_error_club_not_found">EA kennt diesen Club nicht.</string>
     <string name="team_reg_error_not_verified">Bitte bestätige zuerst deine E-Mail-Adresse.</string>
