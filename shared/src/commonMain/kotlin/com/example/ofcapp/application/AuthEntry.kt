@@ -16,6 +16,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -28,6 +32,7 @@ import com.example.ofcapp.feature.account.presentation.PersonalAccountRoot
 import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
 import com.example.ofcapp.feature.account.presentation.deletion.AccountDeletionRoot
 import com.example.ofcapp.feature.account.presentation.deletion.AccountDeletionViewModel
+import com.example.ofcapp.feature.account.presentation.stepTitle
 import com.example.ofcapp.feature.team.presentation.details.TeamDetailsRoot
 import com.example.ofcapp.feature.team.presentation.details.TeamDetailsViewModel
 import com.example.ofcapp.feature.team.presentation.hub.TeamHubRoot
@@ -74,12 +79,16 @@ internal fun AuthEntryContent(
 ) {
     val teamRegistrationViewModel: TeamRegistrationViewModel = rememberKoinGet()
     val redeemInvitationViewModel: RedeemInvitationViewModel = rememberKoinGet()
+    // The account screen has steps of its own (reset, verify, ...); its step back is also what the top bar arrow does there.
+    var accountStepBack by remember { mutableStateOf<(() -> Unit)?>(null) }
+    var accountMode by remember { mutableStateOf<PersonalAccountMode?>(null) }
 
     AuthEntryScaffold(
         currentScreen = flow.screen,
         intent = flow.intent,
         journeyStep = flow.journeyStep,
         invitationTeamName = flow.invitationTeamName,
+        accountMode = accountMode,
         onOpenAccount = flow::openAccount,
         onBack = {
             when (flow.screen) {
@@ -89,6 +98,7 @@ internal fun AuthEntryContent(
                     redeemInvitationViewModel.onEvent(RedeemInvitationEvent.Reset)
                     flow.back()
                 }
+                AuthEntryScreen.ACCOUNT -> accountStepBack?.invoke() ?: flow.back()
                 else -> flow.back()
             }
         },
@@ -113,6 +123,8 @@ internal fun AuthEntryContent(
                         onOpenTeams = flow::openTeams,
                         onDeleteAccount = flow::openAccountDeletion,
                         onSignedInChanged = flow::onAccountSignedIn,
+                        onBackActionChanged = { accountStepBack = it },
+                        onModeChanged = { accountMode = it },
                         showSessionInvalid = flow.isSessionInvalid,
                         onSessionInvalidShown = flow::onSessionInvalidShown,
                     )
@@ -187,10 +199,11 @@ private fun AuthEntryScaffold(
     intent: AuthIntent?,
     journeyStep: JourneyStep?,
     invitationTeamName: String? = null,
+    accountMode: PersonalAccountMode? = null,
     onOpenAccount: () -> Unit = {},
     content: @Composable (AuthEntryScreen) -> Unit,
 ) {
-    val title = authEntryTitle(currentScreen, intent)?.let { stringResource(it) }.orEmpty()
+    val title = authEntryTitle(currentScreen, intent, accountMode)?.let { stringResource(it) }.orEmpty()
 
     // System back (Android gesture/button) takes the same step back as the arrow in the top bar.
     NavigationBackHandler(
@@ -273,9 +286,11 @@ private fun AuthEntryScaffoldPreview() {
 internal fun authEntryTitle(
     screen: AuthEntryScreen,
     intent: AuthIntent?,
+    accountMode: PersonalAccountMode? = null,
 ): StringResource? = when (screen) {
     AuthEntryScreen.WELCOME -> null
-    AuthEntryScreen.ACCOUNT -> when (intent) {
+    // A sub-step of the account (reset, verify, ...) names itself; otherwise the title names the journey.
+    AuthEntryScreen.ACCOUNT -> accountMode?.stepTitle ?: when (intent) {
         // The sign-in form carries its own headline; a second title in the bar would repeat it.
         AuthIntent.SIGN_IN -> null
         AuthIntent.REGISTER_TEAM -> Res.string.team_reg_title

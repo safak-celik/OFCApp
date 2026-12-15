@@ -42,6 +42,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -191,6 +192,10 @@ internal fun PersonalAccountRoot(
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
     onSignedInChanged: (Boolean) -> Unit = {},
+    /** Hands the caller the step back inside the screen (null on the first step), so its top bar arrow can take it too. */
+    onBackActionChanged: ((() -> Unit)?) -> Unit = {},
+    /** The step the screen is on (null once it leaves), so the host can title its top bar after it. */
+    onModeChanged: (PersonalAccountMode?) -> Unit = {},
     showSessionInvalid: Boolean = false,
     onSessionInvalidShown: () -> Unit = {},
 ) {
@@ -226,17 +231,30 @@ internal fun PersonalAccountRoot(
     // Sub-steps (switching to the other form, password reset, email correction/change) go back one step first;
     // on the form the user came for, back leaves the screen.
     val backTarget = state.mode.backTarget(entryMode = preferredMode)
-    NavigationBackHandler(
-        state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = backTarget != null,
-        onBackCompleted = {
+    val stepBack: (() -> Unit)? = backTarget?.let { target ->
+        {
             when (state.mode) {
                 PersonalAccountMode.CORRECT_EMAIL -> viewModel.onEvent(PersonalAccountEvent.CancelEmailCorrection)
                 PersonalAccountMode.CHANGE_EMAIL -> viewModel.onEvent(PersonalAccountEvent.CancelEmailChange)
-                else -> backTarget?.let { viewModel.onEvent(PersonalAccountEvent.ModeChanged(it)) }
+                else -> viewModel.onEvent(PersonalAccountEvent.ModeChanged(target))
             }
-        },
+        }
+    }
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = stepBack != null,
+        onBackCompleted = { stepBack?.invoke() },
     )
+    val currentOnModeChanged by rememberUpdatedState(onModeChanged)
+    DisposableEffect(state.mode) {
+        currentOnModeChanged(state.mode)
+        onDispose { currentOnModeChanged(null) }
+    }
+    val currentOnBackActionChanged by rememberUpdatedState(onBackActionChanged)
+    DisposableEffect(state.mode, backTarget) {
+        currentOnBackActionChanged(stepBack)
+        onDispose { currentOnBackActionChanged(null) }
+    }
     // After tapping the link in the mail app the user returns here; continue as soon as the address is verified.
     val lifecycleOwner = LocalLifecycleOwner.current
     val isAwaitingVerification = state.mode == PersonalAccountMode.VERIFY_EMAIL
@@ -390,7 +408,8 @@ private fun AccountHeader(state: PersonalAccountViewState) {
         PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
         PersonalAccountMode.RESTORE -> stringResource(Res.string.account_description)
     }
-    val title = stringResource(state.mode.titleLabel)
+    // Sub-steps carry their title in the top bar of the host; the header then only explains.
+    val title = if (state.mode.stepTitle != null) null else stringResource(state.mode.titleLabel)
     if (state.mode.isForm) {
         FormHeader(title = title, description = description)
     } else {
@@ -862,14 +881,14 @@ private enum class BusyAction { SUBMIT, GOOGLE, APPLE, OTHER }
 /** Compact, start-aligned header for forms; the icon header is reserved for status steps. */
 @Composable
 private fun FormHeader(
-    title: String,
+    title: String?,
     description: String,
 ) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = DimensionsImplementation.spacing.spacingXXS),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
     ) {
-        Text(text = title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
+        if (title != null) Text(text = title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
         Text(text = description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

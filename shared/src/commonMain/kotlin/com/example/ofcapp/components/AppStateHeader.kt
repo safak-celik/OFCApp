@@ -22,7 +22,7 @@ import com.example.ofcapp.utils.preview.ComponentPreviews
 
 @Composable
 fun AppStateHeader(
-    title: String,
+    title: String?,
     description: String,
     icon: ImageVector,
     modifier: Modifier = Modifier,
@@ -52,11 +52,13 @@ fun AppStateHeader(
                 modifier = Modifier.align(Alignment.Center).size(if (compact) 28.dp else 36.dp),
             )
         }
-        Text(
-            text = title,
-            style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center,
-        )
+        if (title != null) {
+            Text(
+                text = title,
+                style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
         Text(
             text = description,
             style = if (compact) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,

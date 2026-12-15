@@ -3,6 +3,13 @@ package com.example.ofcapp.feature.account.presentation
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.feature.account.domain.SignInProvider
+import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.account_change_email_title
+import ofcapp.composeapp.generated.resources.account_correct_email_title
+import ofcapp.composeapp.generated.resources.account_link_title
+import ofcapp.composeapp.generated.resources.account_reset_title
+import ofcapp.composeapp.generated.resources.account_verify_title
+import org.jetbrains.compose.resources.StringResource
 
 internal enum class PersonalAccountMode {
     RESTORE,
@@ -133,6 +140,20 @@ internal fun PersonalAccountMode.backTarget(entryMode: PersonalAccountMode): Per
     PersonalAccountMode.CHANGE_EMAIL -> PersonalAccountMode.SIGNED_IN
     PersonalAccountMode.RESTORE, PersonalAccountMode.VERIFY_EMAIL, PersonalAccountMode.SIGNED_IN, PersonalAccountMode.CONFIRM_LINK -> null
 }
+
+/**
+ * Title of a sub-step (reset, verify, correct, change, link) for the top bar of the host screen; null on the main steps.
+ * The screen then leaves the title out of its own header, so it is not shown twice.
+ */
+internal val PersonalAccountMode.stepTitle: StringResource?
+    get() = when (this) {
+        PersonalAccountMode.RESET_PASSWORD -> Res.string.account_reset_title
+        PersonalAccountMode.VERIFY_EMAIL -> Res.string.account_verify_title
+        PersonalAccountMode.CORRECT_EMAIL -> Res.string.account_correct_email_title
+        PersonalAccountMode.CHANGE_EMAIL -> Res.string.account_change_email_title
+        PersonalAccountMode.CONFIRM_LINK -> Res.string.account_link_title
+        PersonalAccountMode.RESTORE, PersonalAccountMode.SIGN_IN, PersonalAccountMode.REGISTER, PersonalAccountMode.SIGNED_IN -> null
+    }
 
 /** Forms get a compact text header; status steps (verification, signed in, linking) keep the icon header. */
 internal val PersonalAccountMode.isForm: Boolean

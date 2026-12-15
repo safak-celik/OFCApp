@@ -1,6 +1,9 @@
 package com.example.ofcapp.application
 
+import com.example.ofcapp.feature.account.presentation.PersonalAccountMode
 import ofcapp.composeapp.generated.resources.Res
+import ofcapp.composeapp.generated.resources.account_reset_title
+import ofcapp.composeapp.generated.resources.account_verify_title
 import ofcapp.composeapp.generated.resources.auth_title_account
 import ofcapp.composeapp.generated.resources.auth_title_join
 import ofcapp.composeapp.generated.resources.team_redeem_title
@@ -22,6 +25,18 @@ class AuthEntryTest {
         assertEquals(Res.string.team_reg_title, authEntryTitle(AuthEntryScreen.ACCOUNT, AuthIntent.REGISTER_TEAM))
         assertEquals(Res.string.auth_title_join, authEntryTitle(AuthEntryScreen.ACCOUNT, AuthIntent.JOIN_WITH_CODE))
         assertEquals(Res.string.auth_title_account, authEntryTitle(AuthEntryScreen.ACCOUNT, null))
+    }
+
+    @Test
+    fun accountSubStepsNameThemselvesInTheTopBar() {
+        assertEquals(Res.string.account_reset_title, authEntryTitle(AuthEntryScreen.ACCOUNT, AuthIntent.SIGN_IN, PersonalAccountMode.RESET_PASSWORD))
+        assertEquals(
+            Res.string.account_verify_title,
+            authEntryTitle(AuthEntryScreen.ACCOUNT, AuthIntent.REGISTER_TEAM, PersonalAccountMode.VERIFY_EMAIL),
+        )
+        // Main steps keep the title of the journey.
+        assertEquals(Res.string.team_reg_title, authEntryTitle(AuthEntryScreen.ACCOUNT, AuthIntent.REGISTER_TEAM, PersonalAccountMode.REGISTER))
+        assertNull(authEntryTitle(AuthEntryScreen.ACCOUNT, AuthIntent.SIGN_IN, PersonalAccountMode.SIGN_IN))
     }
 
     @Test
