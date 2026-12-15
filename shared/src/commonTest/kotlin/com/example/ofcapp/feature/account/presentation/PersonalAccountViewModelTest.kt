@@ -12,6 +12,9 @@ import com.example.ofcapp.feature.account.domain.ProviderResult
 import com.example.ofcapp.feature.account.domain.SignInProvider
 import com.example.ofcapp.feature.account.domain.WeakPasswordException
 import com.example.ofcapp.feature.account.domain.WrongPasswordException
+import com.example.ofcapp.feature.account.domain.usecase.LinkProviderUseCase
+import com.example.ofcapp.feature.account.domain.usecase.RegisterWithPasswordUseCase
+import com.example.ofcapp.feature.account.domain.usecase.SignInWithProviderUseCase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -546,7 +549,13 @@ class PersonalAccountViewModelTest {
     }
 
     private fun TestScope.viewModel(): PersonalAccountViewModel {
-        val vm = PersonalAccountViewModel(repository, deletion).also { store.put("account", it) }
+        val vm = PersonalAccountViewModel(
+            repository,
+            deletion,
+            RegisterWithPasswordUseCase(repository),
+            SignInWithProviderUseCase(repository),
+            LinkProviderUseCase(repository),
+        ).also { store.put("account", it) }
         advanceUntilIdle()
         return vm
     }

@@ -25,6 +25,9 @@ import com.example.ofcapp.feature.account.data.FirebaseAccountDeletionRepository
 import com.example.ofcapp.feature.account.data.FirebasePersonalAccountRepository
 import com.example.ofcapp.feature.account.domain.AccountDeletionRepository
 import com.example.ofcapp.feature.account.domain.PersonalAccountRepository
+import com.example.ofcapp.feature.account.domain.usecase.LinkProviderUseCase
+import com.example.ofcapp.feature.account.domain.usecase.RegisterWithPasswordUseCase
+import com.example.ofcapp.feature.account.domain.usecase.SignInWithProviderUseCase
 import com.example.ofcapp.feature.account.presentation.PersonalAccountViewModel
 import com.example.ofcapp.feature.account.presentation.deletion.AccountDeletionViewModel
 import com.example.ofcapp.feature.clubstats.data.repository.ClubStatsDataSource
@@ -202,7 +205,18 @@ val appModule: Module =
         factory { DomainLoadHomeDashboardUseCase(get(), get(), get(), get()) }
 
         // ViewModels
-        factory { PersonalAccountViewModel(repository = get(), deletion = get()) }
+        factory { RegisterWithPasswordUseCase(repository = get()) }
+        factory { SignInWithProviderUseCase(repository = get()) }
+        factory { LinkProviderUseCase(repository = get()) }
+        factory {
+            PersonalAccountViewModel(
+                repository = get(),
+                deletion = get(),
+                registerWithPassword = get(),
+                signInWithProvider = get(),
+                linkProvider = get(),
+            )
+        }
         factory { AccountDeletionViewModel(repository = get()) }
         factory { TeamRegistrationViewModel(directory = get(), repository = get(), activeTeam = get()) }
         factory { TeamHubViewModel(memberships = get(), activeTeam = get()) }
