@@ -152,6 +152,23 @@ class PersonalAccountViewModelTest {
     }
 
     @Test
+    fun aWrongPasswordLeadsToTheResetWithTheAddressKept() = runTest {
+        repository.signInResult = Result.failure(InvalidCredentialsException())
+        val vm = viewModel()
+        vm.fill()
+        vm.onEvent(PersonalAccountEvent.Submit)
+        advanceUntilIdle()
+        assertEquals(PersonalAccountMessage.INVALID_CREDENTIALS, vm.state.message)
+
+        vm.onEvent(PersonalAccountEvent.ModeChanged(PersonalAccountMode.RESET_PASSWORD))
+
+        assertEquals(PersonalAccountMode.RESET_PASSWORD, vm.state.mode)
+        assertEquals(EMAIL, vm.state.email)
+        assertEquals("", vm.state.password)
+        assertNull(vm.state.message)
+    }
+
+    @Test
     fun invalidInputIsRejectedBeforeAnyRequest() = runTest {
         val recorder = AnalyticsRecorder()
         try {

@@ -324,7 +324,7 @@ internal fun PersonalAccountScreen(
             onNext = { focusManager.moveFocus(FocusDirection.Down) },
             onSubmit = submitFromKeyboard,
         )
-        AccountStatusMessage(state = state)
+        AccountStatusMessage(state = state, emit = emit)
         AccountProgress(state = state, isSubmitLoading = isSubmitLoading, lastAction = lastAction)
         if (submit != null) {
             PrimaryButton(
@@ -634,7 +634,10 @@ private fun PasswordVisibilityToggle(
 
 /** Messages that do not belong to a single field (those are shown at the field). */
 @Composable
-private fun AccountStatusMessage(state: PersonalAccountViewState) {
+private fun AccountStatusMessage(
+    state: PersonalAccountViewState,
+    emit: (PersonalAccountEvent) -> Unit,
+) {
     if (state.errorField != null) return
     val message = state.message ?: return
     Text(
@@ -645,6 +648,15 @@ private fun AccountStatusMessage(state: PersonalAccountViewState) {
         style = MaterialTheme.typography.bodyMedium,
         textAlign = TextAlign.Center,
     )
+    // A wrong password is most often a forgotten one: the way out is right here, with the address kept.
+    if (message == PersonalAccountMessage.INVALID_CREDENTIALS && state.mode == PersonalAccountMode.SIGN_IN) {
+        TextButton(
+            onClick = { emit(PersonalAccountEvent.ModeChanged(PersonalAccountMode.RESET_PASSWORD)) },
+            enabled = !state.isBusy,
+        ) {
+            Text(stringResource(Res.string.account_reset_title))
+        }
+    }
 }
 
 /** Spinner for requests without their own button (restoring, signing out, resending). */
