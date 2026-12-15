@@ -21,6 +21,12 @@ interface EaClubDirectory {
     suspend fun playerNames(club: EaClub): Result<List<String>>
 }
 
+/** Teams the account has registered so far and the most it may have. */
+data class RegistrationQuota(val used: Int, val max: Int) {
+    val remaining: Int get() = (max - used).coerceAtLeast(0)
+    val isFull: Boolean get() = remaining == 0
+}
+
 data class RegisteredTeam(val teamId: String, val playerId: String, val displayName: String)
 
 interface PersonalTeamRegistrationRepository {
@@ -29,6 +35,9 @@ interface PersonalTeamRegistrationRepository {
         club: EaClub,
         playerName: String,
     ): Result<RegisteredTeam>
+
+    /** How many teams this account may still register; shown before the registration starts. */
+    suspend fun quota(): Result<RegistrationQuota>
 
     /** Manual review request for a club that is already registered by someone else. */
     suspend fun reportDispute(

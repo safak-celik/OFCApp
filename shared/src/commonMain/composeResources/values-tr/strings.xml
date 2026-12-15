@@ -61,6 +61,9 @@
     <string name="account_change_email_in_use">Bu e-posta adresi zaten başka bir hesaba ait.</string>
     <string name="account_verify">Doğrulamayı kontrol et</string>
     <string name="account_verify_resend">E-postayı tekrar gönder</string>
+    <string name="account_verify_open_mail">Posta uygulamasını aç</string>
+    <string name="account_verify_resend_wait">E-postayı tekrar gönder (%1$d sn)</string>
+    <string name="account_verify_tip">E-posta yok mu? Spam klasörüne bak. Bağlantıyı başka bir cihazda da açabilirsin – ardından burada “Doğrulamayı kontrol et” düğmesine dokun.</string>
     <string name="calendar_export_action">Takvime ekle</string>
     <string name="calendar_export_close">Kapat</string>
     <string name="calendar_export_hint">Tek seferlik aktarım: değişiklikler ve iptaller eşitlenmez. Tekrar eklemek aynı etkinliğin bir kopyasını oluşturabilir.</string>
@@ -547,6 +550,8 @@
     <string name="team_reg_search_description">EA kulübünü ara. Kaydı yapan kişi takımın yöneticisi olur. Her e-posta adresiyle yalnızca bir takım kaydedilebilir.</string>
     <string name="team_reg_search_label">Kulüp adı</string>
     <string name="team_reg_search_hint">En az 3 karakter gir.</string>
+    <string name="team_reg_quota">Kaydedebileceğin %2$d takımdan %1$d tanesini kaydettin.</string>
+    <string name="team_reg_quota_full">En fazla %1$d takım sınırına ulaştın. Yeni bir takım kaydetmek için takımlarından birini sil.</string>
     <string name="team_reg_player_title">Oyuncu profilin</string>
     <string name="team_reg_player_description">%1$s kulübündeki oyuncunu seç.</string>
     <string name="team_reg_player_manual">Oyuncu adı</string>
@@ -559,6 +564,7 @@
     <string name="team_reg_done_title">Takım kaydedildi</string>
     <string name="team_reg_done_description">Artık %1$s takımının yöneticisisin.</string>
     <string name="team_reg_done_button">Tamam</string>
+    <string name="team_open_button">Takıma git</string>
     <string name="team_reg_dispute_open">Anlaşmazlık bildir</string>
     <string name="team_reg_dispute_description">%1$s zaten kayıtlı. Kulübün neden sana ait olduğunu kısaca açıkla. Durumu manuel olarak inceler ve e-posta adresine yanıt veririz.</string>
     <string name="team_reg_dispute_label">Mesajın</string>
@@ -680,6 +686,7 @@
     <string name="journey_join_code_hint">Ardından giriş yaparsın veya hesap oluşturursun.</string>
     <string name="journey_join_account">Hesap oluştur veya giriş yap</string>
     <string name="journey_join_account_hint">Ardından takıma otomatik olarak katılırsın.</string>
+    <string name="journey_join_account_hint_team">Ardından otomatik olarak %1$s takımına katılırsın.</string>
     <string name="auth_title_join">Daveti kabul et</string>
     <string name="auth_title_account">Hesabım</string>
     <string name="account_register_description">Bir hesapla tüm takımlarınla bağlantıda kalırsın.</string>

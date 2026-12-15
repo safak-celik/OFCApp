@@ -108,6 +108,7 @@ internal fun AuthEntryContent(
                         onOpenTeams = flow::openTeams,
                         onDeleteAccount = flow::openAccountDeletion,
                         journeyHint = flow.journeyStep?.hint,
+                        invitationTeamName = flow.invitationTeamName,
                         showSessionInvalid = flow.isSessionInvalid,
                         onSessionInvalidShown = flow::onSessionInvalidShown,
                     )

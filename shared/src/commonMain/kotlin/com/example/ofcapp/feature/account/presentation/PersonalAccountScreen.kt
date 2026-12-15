@@ -154,13 +154,17 @@ import ofcapp.composeapp.generated.resources.account_title
 import ofcapp.composeapp.generated.resources.account_use_existing
 import ofcapp.composeapp.generated.resources.account_verify
 import ofcapp.composeapp.generated.resources.account_verify_description
+import ofcapp.composeapp.generated.resources.account_verify_open_mail
 import ofcapp.composeapp.generated.resources.account_verify_resend
+import ofcapp.composeapp.generated.resources.account_verify_resend_wait
 import ofcapp.composeapp.generated.resources.account_verify_sent
+import ofcapp.composeapp.generated.resources.account_verify_tip
 import ofcapp.composeapp.generated.resources.account_verify_title
 import ofcapp.composeapp.generated.resources.common_logout
 import ofcapp.composeapp.generated.resources.common_retry
 import ofcapp.composeapp.generated.resources.ic_apple_logo
 import ofcapp.composeapp.generated.resources.ic_google_logo
+import ofcapp.composeapp.generated.resources.journey_join_account_hint_team
 import ofcapp.composeapp.generated.resources.login_password_hide
 import ofcapp.composeapp.generated.resources.login_password_show
 import org.jetbrains.compose.resources.StringResource
@@ -176,6 +180,7 @@ internal fun PersonalAccountRoot(
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
     journeyHint: StringResource? = null,
+    invitationTeamName: String? = null,
     showSessionInvalid: Boolean = false,
     onSessionInvalidShown: () -> Unit = {},
 ) {
@@ -239,6 +244,7 @@ internal fun PersonalAccountRoot(
         onOpenTeams = onOpenTeams,
         onDeleteAccount = onDeleteAccount,
         journeyHint = journeyHint,
+        invitationTeamName = invitationTeamName,
     )
 }
 
@@ -254,6 +260,7 @@ internal fun PersonalAccountScreen(
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
     journeyHint: StringResource? = null,
+    invitationTeamName: String? = null,
 ) {
     val focusManager = LocalFocusManager.current
     val errorField = state.errorField
@@ -292,7 +299,7 @@ internal fun PersonalAccountScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
-        AccountHeader(state = state, journeyHint = journeyHint)
+        AccountHeader(state = state, journeyHint = journeyHint, invitationTeamName = invitationTeamName)
         PendingLinkNotice(state = state, emit = emit)
         ProviderSection(
             state = state,
@@ -360,6 +367,7 @@ private val PersonalAccountMode.submitLabel: StringResource?
 private fun AccountHeader(
     state: PersonalAccountViewState,
     journeyHint: StringResource?,
+    invitationTeamName: String?,
 ) {
     val description = when (state.mode) {
         PersonalAccountMode.RESET_PASSWORD -> stringResource(Res.string.account_reset_description)
@@ -374,6 +382,7 @@ private fun AccountHeader(
         )
         // Inside a journey the forms explain what happens next instead of the generic account text.
         PersonalAccountMode.SIGN_IN, PersonalAccountMode.REGISTER -> when {
+            invitationTeamName != null -> stringResource(Res.string.journey_join_account_hint_team, invitationTeamName)
             journeyHint != null -> stringResource(journeyHint)
             state.mode == PersonalAccountMode.REGISTER -> stringResource(Res.string.account_register_description)
             else -> stringResource(Res.string.account_description)
@@ -687,11 +696,30 @@ private fun VerificationActions(
     emit: (PersonalAccountEvent) -> Unit,
 ) {
     if (state.mode == PersonalAccountMode.VERIFY_EMAIL) {
+        val openMailApp = rememberMailAppOpener()
+        if (openMailApp != null) {
+            SecondaryButton(
+                text = stringResource(Res.string.account_verify_open_mail),
+                onClick = openMailApp,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        val isCoolingDown = state.resendCooldownSeconds > 0
         SecondaryButton(
-            text = stringResource(Res.string.account_verify_resend),
-            enabled = !state.isBusy,
+            text = if (isCoolingDown) {
+                stringResource(Res.string.account_verify_resend_wait, state.resendCooldownSeconds)
+            } else {
+                stringResource(Res.string.account_verify_resend)
+            },
+            enabled = !state.isBusy && !isCoolingDown,
             onClick = { emit(PersonalAccountEvent.ResendVerification) },
             modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            text = stringResource(Res.string.account_verify_tip),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
         TextButton(onClick = { emit(PersonalAccountEvent.StartEmailCorrection) }, enabled = !state.isBusy) {
             Text(stringResource(Res.string.account_correct_email_link))

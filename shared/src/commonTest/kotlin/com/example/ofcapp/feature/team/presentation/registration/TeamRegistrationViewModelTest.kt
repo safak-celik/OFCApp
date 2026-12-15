@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelStore
 import com.example.ofcapp.analytics.AnalyticsRecorder
 import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.analytics.TeamAnalyticsEvent
+import com.example.ofcapp.feature.team.domain.registration.RegistrationQuota
 import com.example.ofcapp.feature.team.domain.registration.TeamRegistrationException
+import com.example.ofcapp.feature.team.presentation.FakeActiveTeamRepository
 import com.example.ofcapp.feature.team.presentation.FakeEaClubDirectory
 import com.example.ofcapp.feature.team.presentation.FakeTeamRegistrationRepository
 import com.example.ofcapp.feature.team.presentation.TEAM_ID
@@ -23,6 +25,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -30,6 +33,7 @@ class TeamRegistrationViewModelTest {
     private val store = ViewModelStore()
     private val directory = FakeEaClubDirectory()
     private val repository = FakeTeamRegistrationRepository()
+    private val activeTeam = FakeActiveTeamRepository()
 
     @BeforeTest
     fun setUp() {
@@ -105,6 +109,64 @@ class TeamRegistrationViewModelTest {
     }
 
     @Test
+    fun theRemainingPlacesAreKnownBeforeTheWizardStarts() = runTest {
+        repository.quotaResult = Result.success(RegistrationQuota(used = 1, max = 2))
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertEquals(RegistrationQuota(used = 1, max = 2), vm.state.quota)
+        assertEquals(1, vm.state.quota?.remaining)
+        assertFalse(vm.state.quota?.isFull ?: true)
+
+        // After a registration the numbers are read again.
+        repository.quotaResult = Result.success(RegistrationQuota(used = 2, max = 2))
+        vm.onEvent(TeamRegistrationEvent.Reset)
+        advanceUntilIdle()
+        assertTrue(vm.state.quota?.isFull == true)
+    }
+
+    @Test
+    fun anUnknownQuotaDoesNotBlockTheRegistration() = runTest {
+        repository.quotaResult = Result.failure(IllegalStateException("offline"))
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertNull(vm.state.quota)
+        vm.onEvent(TeamRegistrationEvent.QueryChanged("pro"))
+        assertEquals("pro", vm.state.query)
+    }
+
+    @Test
+    fun openingTheRegisteredTeamSelectsItAndFinishesTheRegistration() = runTest {
+        val vm = confirmed()
+        vm.onEvent(TeamRegistrationEvent.Submit)
+        advanceUntilIdle()
+
+        vm.onEvent(TeamRegistrationEvent.OpenTeam)
+        advanceUntilIdle()
+
+        assertEquals(listOf(TEAM_ID), activeTeam.selected)
+        assertEquals(TEAM_ID, activeTeam.activeTeam.value?.teamId)
+        assertTrue(vm.state.isFinishRequested)
+        assertFalse(vm.state.isBusy)
+
+        vm.onEvent(TeamRegistrationEvent.ConsumeFinish)
+        assertFalse(vm.state.isFinishRequested)
+    }
+
+    @Test
+    fun theRegistrationFinishesEvenWhenOpeningTheTeamFails() = runTest {
+        activeTeam.selectFailure = IllegalStateException("offline")
+        val vm = confirmed()
+        vm.onEvent(TeamRegistrationEvent.Submit)
+        advanceUntilIdle()
+
+        vm.onEvent(TeamRegistrationEvent.OpenTeam)
+        advanceUntilIdle()
+
+        assertNull(activeTeam.activeTeam.value)
+        assertTrue(vm.state.isFinishRequested)
+    }
+
+    @Test
     fun confirmedRegistrationMakesTheAccountHostAndIsTracked() = runTest {
         val recorder = AnalyticsRecorder()
         try {
@@ -173,7 +235,9 @@ class TeamRegistrationViewModelTest {
         assertEquals(TeamRegistrationViewState(), vm.state)
     }
 
-    private fun viewModel(): TeamRegistrationViewModel = TeamRegistrationViewModel(directory, repository).also { store.put("registration", it) }
+    private fun viewModel(): TeamRegistrationViewModel = TeamRegistrationViewModel(directory, repository, activeTeam).also {
+        store.put("registration", it)
+    }
 
     private fun TestScope.withSelectedClub(): TeamRegistrationViewModel {
         val vm = viewModel()

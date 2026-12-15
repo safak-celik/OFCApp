@@ -105,7 +105,9 @@ integration("checkpoint, outbox and collector control are inaccessible to client
     assert.equal(response.status, 403);
   }
 
-  const { registerTeam, TeamRegistryError } = require("./team-registry");
+  const {
+    registerTeam, TeamRegistryError, createTeamInvitation, previewTeamInvitation, teamRegistrationQuota,
+  } = require("./team-registry");
   const users = {
     host: "host@example.test", duplicate: "HOST@example.test", another: "another@example.test",
     racer1: "racer1@example.test", racer2: "racer2@example.test",
@@ -166,6 +168,33 @@ integration("checkpoint, outbox and collector control are inaccessible to client
   // Three attempts with one email address at the same time: exactly two get through.
   assert.equal(emailRace.filter((result) => result.status === "fulfilled").length, 2);
   assert.equal(emailRace.filter((result) => result.status === "rejected" && errorCode("owner-already-registered")(result.reason)).length, 1);
+
+  // Remaining registrations are shown before the wizard starts.
+  assert.deepEqual(await teamRegistrationQuota(db, auth, "host"), { used: 2, max: 2 });
+  assert.deepEqual(await teamRegistrationQuota(db, auth, "racer1"), { used: 1, max: 2 });
+  assert.deepEqual(await teamRegistrationQuota(db, auth, "another"), { used: 0, max: 2 });
+
+  // A code can be looked up without an account; only the team name comes back and nothing is consumed.
+  const invitation = await createTeamInvitation(db, auth, "host", { teamId: registration.teamId, playerName: "Sam" });
+  assert.deepEqual(await previewTeamInvitation(db, { code: invitation.code }, { ip: "203.0.113.5" }), {
+    teamName: "Team",
+  });
+  assert.deepEqual(await previewTeamInvitation(db, { code: invitation.code }, { ip: "203.0.113.5" }), {
+    teamName: "Team",
+  });
+  await assert.rejects(previewTeamInvitation(db, { code: "AAAAAAAAAA" }), errorCode("invitation-invalid"));
+  await assert.rejects(previewTeamInvitation(db, { code: "short" }), errorCode("invitation-invalid"));
+  await assert.rejects(
+    previewTeamInvitation(db, { code: invitation.code }, { now: () => Date.now() + 8 * 24 * 60 * 60 * 1000 }),
+    errorCode("invitation-expired"),
+  );
+  // Guessing from one address is blocked after too many unknown codes.
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await assert.rejects(previewTeamInvitation(db, { code: "BBBBBBBBBB" }, { ip: "198.51.100.9" }), errorCode("invitation-invalid"));
+  }
+  await assert.rejects(
+    previewTeamInvitation(db, { code: invitation.code }, { ip: "198.51.100.9" }), errorCode("too-many-attempts"),
+  );
 
   const api = `http://${host}/v1/projects/${projectId}/databases/(default)/documents`;
   const requestAs = (method, path, uid, personal = true) => fetch(`${api}/${path}`, {

@@ -36,6 +36,7 @@ internal class AuthFlow private constructor(
     redeemReturnScreen: AuthEntryScreen,
     selectedTeam: AuthFlowTeam?,
     isSessionInvalid: Boolean,
+    invitationTeamName: String? = null,
 ) {
     constructor() : this(AuthEntryScreen.WELCOME, null, null, AuthEntryScreen.WELCOME, null, false)
 
@@ -55,6 +56,10 @@ internal class AuthFlow private constructor(
 
     // Invitation entered before sign-in; redeemed automatically once the account is verified.
     private var pendingInvitationCode by mutableStateOf(pendingInvitationCode)
+
+    /** Team of the pending invitation, shown on the account step ("Afterwards you join X"). */
+    var invitationTeamName by mutableStateOf(invitationTeamName)
+        private set
 
     // Where back leads from the code screen: welcome (start of the journey) or the team overview.
     private var redeemReturnScreen by mutableStateOf(redeemReturnScreen)
@@ -113,6 +118,7 @@ internal class AuthFlow private constructor(
         when {
             code != null -> {
                 pendingInvitationCode = null
+                invitationTeamName = null
                 intent = null
                 redeemReturnScreen = AuthEntryScreen.TEAM_HUB
                 screen = AuthEntryScreen.REDEEM_INVITATION
@@ -130,6 +136,7 @@ internal class AuthFlow private constructor(
     /** Deleted, disabled or revoked elsewhere: start over with the sign-in, wherever the user was. */
     fun onSessionInvalid() {
         pendingInvitationCode = null
+        invitationTeamName = null
         intent = null
         isSessionInvalid = true
         screen = AuthEntryScreen.ACCOUNT
@@ -145,6 +152,7 @@ internal class AuthFlow private constructor(
 
     fun onAccountDeleted() {
         pendingInvitationCode = null
+        invitationTeamName = null
         intent = null
         screen = AuthEntryScreen.WELCOME
     }
@@ -185,8 +193,12 @@ internal class AuthFlow private constructor(
     }
 
     /** The code is valid but needs an account first; it is redeemed after verification. */
-    fun requireAccountForInvitation(code: String) {
+    fun requireAccountForInvitation(
+        code: String,
+        teamName: String? = null,
+    ) {
         pendingInvitationCode = code
+        invitationTeamName = teamName
         screen = AuthEntryScreen.ACCOUNT
     }
 
@@ -200,6 +212,7 @@ internal class AuthFlow private constructor(
             AuthEntryScreen.WELCOME -> Unit
             AuthEntryScreen.ACCOUNT -> {
                 pendingInvitationCode = null
+                invitationTeamName = null
                 if (intent == AuthIntent.JOIN_WITH_CODE) {
                     // Back to the code step of the same journey.
                     redeemReturnScreen = AuthEntryScreen.WELCOME
@@ -235,6 +248,7 @@ internal class AuthFlow private constructor(
                     flow.selectedTeam?.id,
                     flow.selectedTeam?.name,
                     flow.isSessionInvalid.toString(),
+                    flow.invitationTeamName,
                 )
             },
             restore = { values ->
@@ -246,6 +260,7 @@ internal class AuthFlow private constructor(
                     redeemReturnScreen = AuthEntryScreen.valueOf(checkNotNull(values[3])),
                     selectedTeam = teamId?.let { AuthFlowTeam(it, values[5].orEmpty()) },
                     isSessionInvalid = values.getOrNull(6) == "true",
+                    invitationTeamName = values.getOrNull(7),
                 )
             },
         )

@@ -61,6 +61,9 @@
     <string name="account_change_email_in_use">This email address already belongs to another account.</string>
     <string name="account_verify">Check verification</string>
     <string name="account_verify_resend">Resend email</string>
+    <string name="account_verify_open_mail">Open mail app</string>
+    <string name="account_verify_resend_wait">Resend email (%1$d s)</string>
+    <string name="account_verify_tip">No email yet? Check your spam folder. You can also open the link on another device – then tap “Check verification” here.</string>
     <string name="calendar_export_action">Add to calendar</string>
     <string name="calendar_export_close">Close</string>
     <string name="calendar_export_hint">One-time export: changes and cancellations are not synced. Adding it again may create a duplicate.</string>
@@ -582,6 +585,8 @@
     <string name="team_reg_search_description">Search for your EA club. Whoever registers becomes the team host. Only one team can be registered per email address.</string>
     <string name="team_reg_search_label">Club name</string>
     <string name="team_reg_search_hint">Enter at least 3 characters.</string>
+    <string name="team_reg_quota">You have registered %1$d of %2$d possible teams.</string>
+    <string name="team_reg_quota_full">You have reached the maximum of %1$d teams. Delete one of your teams to register a new one.</string>
     <string name="team_reg_player_title">Your player profile</string>
     <string name="team_reg_player_description">Choose your player at %1$s.</string>
     <string name="team_reg_player_manual">Player name</string>
@@ -594,6 +599,7 @@
     <string name="team_reg_done_title">Team registered</string>
     <string name="team_reg_done_description">You are now the host of %1$s.</string>
     <string name="team_reg_done_button">Done</string>
+    <string name="team_open_button">Open team</string>
     <string name="team_reg_dispute_open">Report a conflict</string>
     <string name="team_reg_dispute_description">%1$s is already registered. Briefly explain why the club belongs to you. We review the case manually and reply to your email address.</string>
     <string name="team_reg_dispute_label">Your message</string>
@@ -715,6 +721,7 @@
     <string name="journey_join_code_hint">Next you sign in or create an account.</string>
     <string name="journey_join_account">Create account or sign in</string>
     <string name="journey_join_account_hint">Then you join the team automatically.</string>
+    <string name="journey_join_account_hint_team">Afterwards you join %1$s automatically.</string>
     <string name="auth_title_join">Accept invitation</string>
     <string name="auth_title_account">My account</string>
     <string name="account_register_description">With an account you stay connected with all your teams.</string>

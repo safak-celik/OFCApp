@@ -18,6 +18,7 @@ import com.example.ofcapp.feature.team.domain.registration.EaClub
 import com.example.ofcapp.feature.team.domain.registration.EaClubDirectory
 import com.example.ofcapp.feature.team.domain.registration.PersonalTeamRegistrationRepository
 import com.example.ofcapp.feature.team.domain.registration.RegisteredTeam
+import com.example.ofcapp.feature.team.domain.registration.RegistrationQuota
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal const val TEAM_ID = "pt_common-gen5_111"
@@ -95,11 +96,18 @@ internal class FakeInvitationRepository(var roster: TeamRoster = TeamRoster(list
     TeamInvitationRepository {
     var createResult: Result<CreatedInvitation> = Result.success(CreatedInvitation("inv-1", "p2", "ABCDE23456", expiresAtMs = Long.MAX_VALUE))
     var redeemResult: Result<JoinedTeam> = Result.success(JoinedTeam(TEAM_ID, TEAM_NAME, "Sam"))
+    var previewResult: Result<String> = Result.success(TEAM_NAME)
+    val previewed = mutableListOf<String>()
     var revokeResult: Result<Unit> = Result.success(Unit)
     val created = mutableListOf<InvitationTarget>()
     val imported = mutableListOf<List<String>>()
     val redeemed = mutableListOf<String>()
     var rosterLoads = 0
+
+    override suspend fun previewTeamName(code: String): Result<String> {
+        previewed += code
+        return previewResult
+    }
 
     override suspend fun loadRoster(teamId: String): Result<TeamRoster> {
         rosterLoads++
@@ -151,6 +159,7 @@ internal class FakeEaClubDirectory(
 internal class FakeTeamRegistrationRepository : PersonalTeamRegistrationRepository {
     var registerResult: Result<RegisteredTeam> = Result.success(RegisteredTeam(TEAM_ID, "p1", TEAM_NAME))
     var disputeResult: Result<Unit> = Result.success(Unit)
+    var quotaResult: Result<RegistrationQuota> = Result.success(RegistrationQuota(used = 0, max = 2))
     val registrations = mutableListOf<Pair<EaClub, String>>()
     val disputes = mutableListOf<String>()
 
@@ -161,6 +170,8 @@ internal class FakeTeamRegistrationRepository : PersonalTeamRegistrationReposito
         registrations += club to playerName
         return registerResult
     }
+
+    override suspend fun quota(): Result<RegistrationQuota> = quotaResult
 
     override suspend fun reportDispute(
         club: EaClub,

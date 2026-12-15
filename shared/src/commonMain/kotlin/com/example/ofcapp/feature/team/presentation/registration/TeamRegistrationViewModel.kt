@@ -2,10 +2,13 @@ package com.example.ofcapp.feature.team.presentation.registration
 
 import androidx.lifecycle.viewModelScope
 import com.example.ofcapp.analytics.AnalyticsManager
+import com.example.ofcapp.analytics.AnalyticsSource
 import com.example.ofcapp.analytics.AuthAnalyticsEvent
 import com.example.ofcapp.analytics.TeamAnalyticsEvent
 import com.example.ofcapp.analytics.trackAuthFlow
+import com.example.ofcapp.analytics.trackTeamSelected
 import com.example.ofcapp.base.BaseViewModel
+import com.example.ofcapp.feature.team.domain.membership.ActiveTeamRepository
 import com.example.ofcapp.feature.team.domain.registration.EaClub
 import com.example.ofcapp.feature.team.domain.registration.EaClubDirectory
 import com.example.ofcapp.feature.team.domain.registration.PersonalTeamRegistrationRepository
@@ -15,16 +18,24 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.milliseconds
 
-internal class TeamRegistrationViewModel(private val directory: EaClubDirectory, private val repository: PersonalTeamRegistrationRepository) :
-    BaseViewModel<TeamRegistrationViewState, TeamRegistrationEvent>(initialState = TeamRegistrationViewState()) {
+internal class TeamRegistrationViewModel(
+    private val directory: EaClubDirectory,
+    private val repository: PersonalTeamRegistrationRepository,
+    private val activeTeam: ActiveTeamRepository,
+) : BaseViewModel<TeamRegistrationViewState, TeamRegistrationEvent>(initialState = TeamRegistrationViewState()) {
     private var searchJob: Job? = null
     private var playersJob: Job? = null
+
+    init {
+        loadQuota()
+    }
 
     override fun onEvent(event: TeamRegistrationEvent) {
         when (event) {
             TeamRegistrationEvent.Back -> back()
             TeamRegistrationEvent.Reset -> reset()
             TeamRegistrationEvent.ConsumeExit -> updateState { copy(isExitRequested = false) }
+            TeamRegistrationEvent.ConsumeFinish -> updateState { copy(isFinishRequested = false) }
             else -> onInput(event)
         }
     }
@@ -32,7 +43,8 @@ internal class TeamRegistrationViewModel(private val directory: EaClubDirectory,
     private fun onInput(event: TeamRegistrationEvent) {
         if (state.isBusy) return
         when (event) {
-            TeamRegistrationEvent.Back, TeamRegistrationEvent.Reset, TeamRegistrationEvent.ConsumeExit -> Unit
+            TeamRegistrationEvent.Back, TeamRegistrationEvent.Reset, TeamRegistrationEvent.ConsumeExit, TeamRegistrationEvent.ConsumeFinish -> Unit
+            TeamRegistrationEvent.OpenTeam -> openTeam()
             is TeamRegistrationEvent.QueryChanged -> search(event.value)
             is TeamRegistrationEvent.SelectClub -> selectClub(event.club)
             is TeamRegistrationEvent.PlayerNameChanged -> updateState { copy(playerName = event.value) }
@@ -61,10 +73,28 @@ internal class TeamRegistrationViewModel(private val directory: EaClubDirectory,
         updateState { copy(step = previous, message = null) }
     }
 
+    /** Opens the new team right away; if that fails the user continues in the team overview and taps it there. */
+    private fun openTeam() {
+        val team = state.registeredTeam ?: return
+        updateState { copy(isBusy = true) }
+        viewModelScope.launch {
+            activeTeam.select(team.teamId).onSuccess { trackTeamSelected(AnalyticsSource.TEAM_HUB) }
+            updateState { copy(isBusy = false, isFinishRequested = true) }
+        }
+    }
+
     private fun reset() {
         searchJob?.cancel()
         playersJob?.cancel()
         updateState { TeamRegistrationViewState() }
+        // A team may just have been registered (or deleted): the remaining places changed.
+        loadQuota()
+    }
+
+    private fun loadQuota() {
+        viewModelScope.launch {
+            repository.quota().onSuccess { quota -> updateState { copy(quota = quota) } }
+        }
     }
 
     private fun search(query: String) {

@@ -16,8 +16,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
@@ -183,6 +185,31 @@ class PersonalAccountViewModelTest {
         assertFalse(vm.state.isError)
         assertEquals("", vm.state.password)
         assertEquals(listOf("register", "verification"), repository.calls)
+    }
+
+    @Test
+    fun theVerificationMailCanOnlyBeRequestedAgainAfterTheCooldown() = runTest {
+        val vm = viewModel()
+        vm.onEvent(PersonalAccountEvent.PreferMode(PersonalAccountMode.REGISTER))
+        vm.fill()
+        vm.onEvent(PersonalAccountEvent.Submit)
+        runCurrent()
+
+        assertEquals(30, vm.state.resendCooldownSeconds)
+        vm.onEvent(PersonalAccountEvent.ResendVerification)
+        runCurrent()
+        assertEquals(listOf("register", "verification"), repository.calls)
+
+        advanceTimeBy(10_500)
+        assertEquals(20, vm.state.resendCooldownSeconds)
+
+        advanceTimeBy(20_000)
+        runCurrent()
+        assertEquals(0, vm.state.resendCooldownSeconds)
+        vm.onEvent(PersonalAccountEvent.ResendVerification)
+        runCurrent()
+        assertEquals(listOf("register", "verification", "verification"), repository.calls)
+        assertEquals(30, vm.state.resendCooldownSeconds)
     }
 
     @Test

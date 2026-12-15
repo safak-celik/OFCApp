@@ -24,6 +24,7 @@ import com.example.ofcapp.feature.account.domain.TooManyAttemptsException
 import com.example.ofcapp.feature.account.domain.WeakPasswordException
 import com.example.ofcapp.feature.account.domain.WrongPasswordException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 internal class PersonalAccountViewModel(private val repository: PersonalAccountRepository, private val deletion: AccountDeletionRepository) :
@@ -40,6 +41,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
     private var registrationRecoveryEmail: String? = null
     private var displayedAccountId: String? = null
     private var silentCheck: Job? = null
+    private var resendCooldown: Job? = null
 
     // Mode shown when no account is signed in; the entry point decides (sign in vs. create account).
     private var preferredMode = PersonalAccountMode.SIGN_IN
@@ -306,7 +308,10 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
                             displayedAccountId = account.id
                             updateState { copy(mode = PersonalAccountMode.VERIFY_EMAIL, password = "", confirmPassword = "") }
                             repository.sendVerificationEmail(account.id).fold(
-                                onSuccess = { showMessage(PersonalAccountMessage.VERIFICATION_SENT, isError = false) },
+                                onSuccess = {
+                                    startResendCooldown()
+                                    showMessage(PersonalAccountMessage.VERIFICATION_SENT, isError = false)
+                                },
                                 onFailure = { showError(it) },
                             )
                         }
@@ -496,6 +501,7 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
     }
 
     private fun sendVerification() {
+        if (state.resendCooldownSeconds > 0) return
         val accountId = displayedAccountId
         if (accountId == null) {
             showMessage(PersonalAccountMessage.ERROR, isError = true)
@@ -505,11 +511,24 @@ internal class PersonalAccountViewModel(private val repository: PersonalAccountR
         viewModelScope.launch {
             repository.sendVerificationEmail(accountId).fold(
                 onSuccess = {
+                    startResendCooldown()
                     trackAuthFlow(AuthAnalyticsEvent.VERIFICATION_RESENT)
                     showMessage(PersonalAccountMessage.VERIFICATION_SENT, isError = false)
                 },
                 onFailure = { showError(it) },
             )
+        }
+    }
+
+    /** A fresh mail just went out: asking for the next one right away only fills the inbox and hits the server limits. */
+    private fun startResendCooldown() {
+        resendCooldown?.cancel()
+        updateState { copy(resendCooldownSeconds = RESEND_COOLDOWN_SECONDS) }
+        resendCooldown = viewModelScope.launch {
+            while (state.resendCooldownSeconds > 0) {
+                delay(1_000)
+                updateState { copy(resendCooldownSeconds = (resendCooldownSeconds - 1).coerceAtLeast(0)) }
+            }
         }
     }
 
@@ -682,3 +701,5 @@ internal val SignInProvider.analyticsMethod: AnalyticsAuthMethod
         SignInProvider.GOOGLE -> AnalyticsAuthMethod.GOOGLE
         SignInProvider.APPLE -> AnalyticsAuthMethod.APPLE
     }
+
+private const val RESEND_COOLDOWN_SECONDS = 30

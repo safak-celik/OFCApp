@@ -5,10 +5,12 @@ import com.example.ofcapp.core.data.network.FirebaseCallableException
 import com.example.ofcapp.feature.team.domain.registration.EaClub
 import com.example.ofcapp.feature.team.domain.registration.PersonalTeamRegistrationRepository
 import com.example.ofcapp.feature.team.domain.registration.RegisteredTeam
+import com.example.ofcapp.feature.team.domain.registration.RegistrationQuota
 import com.example.ofcapp.feature.team.domain.registration.TeamRegistrationException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -31,6 +33,14 @@ class FirebaseTeamRegistrationRepository(private val callable: FirebaseCallableC
             teamId = checkNotNull(result["teamId"]?.jsonPrimitive?.contentOrNull) { "teamId missing" },
             playerId = checkNotNull(result["playerId"]?.jsonPrimitive?.contentOrNull) { "playerId missing" },
             displayName = result["displayName"]?.jsonPrimitive?.contentOrNull ?: club.name,
+        )
+    }
+
+    override suspend fun quota(): Result<RegistrationQuota> = callableResult {
+        val result = callable.call("getTeamRegistrationQuota", buildJsonObject { }).jsonObject
+        RegistrationQuota(
+            used = checkNotNull(result["used"]?.jsonPrimitive?.intOrNull) { "used missing" },
+            max = checkNotNull(result["max"]?.jsonPrimitive?.intOrNull) { "max missing" },
         )
     }
 

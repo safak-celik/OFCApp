@@ -31,20 +31,27 @@ class FirebaseCallableClient(
     private val httpClient: HttpClient,
     private val appCheckToken: suspend () -> String? = { AppCheckTokens.provider?.token() },
 ) {
-    /** [forceRefreshToken] fetches a fresh ID token, e.g. so the server sees a sign-in that just happened. */
+    /**
+     * [forceRefreshToken] fetches a fresh ID token, e.g. so the server sees a sign-in that just happened.
+     * [signedIn] = false is for the few functions that run before an account exists; no ID token is sent then.
+     */
     suspend fun call(
         name: String,
         data: JsonObject,
         forceRefreshToken: Boolean = false,
+        signedIn: Boolean = true,
     ): JsonElement {
-        val user = checkNotNull(Firebase.auth.currentUser) { "No signed-in account." }
-        val token = user.getIdToken(forceRefreshToken).orEmpty()
-        check(token.isNotBlank()) { "No ID token available." }
+        val token = if (signedIn) {
+            val user = checkNotNull(Firebase.auth.currentUser) { "No signed-in account." }
+            user.getIdToken(forceRefreshToken).orEmpty().also { check(it.isNotBlank()) { "No ID token available." } }
+        } else {
+            null
+        }
         val appCheck = currentAppCheckToken()
 
         val response = httpClient.post("${Endpoint.CLOUD_FUNCTIONS_BASE_URL}/$name") {
             contentType(ContentType.Application.Json)
-            header(HttpHeaders.Authorization, "Bearer $token")
+            if (token != null) header(HttpHeaders.Authorization, "Bearer $token")
             if (appCheck != null) header(APP_CHECK_HEADER, appCheck)
             setBody(buildJsonObject { put("data", data) }.toString())
         }

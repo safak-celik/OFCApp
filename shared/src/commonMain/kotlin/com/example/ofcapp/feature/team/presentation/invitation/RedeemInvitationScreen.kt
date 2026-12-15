@@ -28,6 +28,7 @@ import com.example.ofcapp.feature.team.presentation.TeamStatusText
 import com.example.ofcapp.feature.team.presentation.TeamTextField
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.account_error
+import ofcapp.composeapp.generated.resources.team_open_button
 import ofcapp.composeapp.generated.resources.team_redeem_already_member
 import ofcapp.composeapp.generated.resources.team_redeem_description
 import ofcapp.composeapp.generated.resources.team_redeem_done_description
@@ -39,27 +40,32 @@ import ofcapp.composeapp.generated.resources.team_redeem_label
 import ofcapp.composeapp.generated.resources.team_redeem_submit
 import ofcapp.composeapp.generated.resources.team_redeem_title
 import ofcapp.composeapp.generated.resources.team_redeem_too_many
-import ofcapp.composeapp.generated.resources.team_reg_done_button
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun RedeemInvitationRoot(
     viewModel: RedeemInvitationViewModel,
-    onAccountRequired: (String) -> Unit,
+    onAccountRequired: (code: String, teamName: String?) -> Unit,
     onFinished: () -> Unit,
 ) {
     TrackScreenView(AnalyticsScreen.REDEEM_INVITATION)
     val state = viewModel.state
     val currentOnAccountRequired by rememberUpdatedState(onAccountRequired)
+    val currentOnFinished by rememberUpdatedState(onFinished)
+    LaunchedEffect(state.isFinishRequested) {
+        if (!state.isFinishRequested) return@LaunchedEffect
+        viewModel.onEvent(RedeemInvitationEvent.ConsumeFinish)
+        currentOnFinished()
+    }
     LaunchedEffect(state.accountRequiredCode) {
         val code = state.accountRequiredCode ?: return@LaunchedEffect
+        val teamName = state.accountRequiredTeamName
         viewModel.onEvent(RedeemInvitationEvent.ConsumeAccountRequired)
-        currentOnAccountRequired(code)
+        currentOnAccountRequired(code, teamName)
     }
     RedeemInvitationScreen(
         state = state,
         onEvent = viewModel::onEvent,
-        onFinished = onFinished,
     )
 }
 
@@ -67,7 +73,6 @@ internal fun RedeemInvitationRoot(
 internal fun RedeemInvitationScreen(
     state: RedeemInvitationViewState,
     onEvent: (RedeemInvitationEvent) -> Unit,
-    onFinished: () -> Unit,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())
@@ -83,8 +88,10 @@ internal fun RedeemInvitationScreen(
                 icon = Icons.Rounded.Check,
             )
             PrimaryButton(
-                text = stringResource(Res.string.team_reg_done_button),
-                onClick = onFinished,
+                text = stringResource(Res.string.team_open_button),
+                enabled = !state.isBusy,
+                isLoading = state.isBusy,
+                onClick = { onEvent(RedeemInvitationEvent.OpenTeam) },
                 modifier = Modifier.fillMaxWidth(),
             )
             return@Column

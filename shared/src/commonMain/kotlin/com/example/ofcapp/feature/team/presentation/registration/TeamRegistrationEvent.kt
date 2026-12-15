@@ -16,5 +16,10 @@ internal sealed interface TeamRegistrationEvent : BaseEvent {
     /** One step back inside the wizard; on the first step it requests leaving the registration. */
     data object Back : TeamRegistrationEvent
     data object Reset : TeamRegistrationEvent
+
+    /** Opens the team that was just registered; the caller leaves the registration afterwards. */
+    data object OpenTeam : TeamRegistrationEvent
+
+    data object ConsumeFinish : TeamRegistrationEvent
     data object ConsumeExit : TeamRegistrationEvent
 }

@@ -70,6 +70,10 @@ service cloud.firestore {
             allow read, write: if false;
         }
 
+        match /team_invitation_preview_attempts/{callerKey} {
+            allow read, write: if false;
+        }
+
         // Push tokens of personal accounts, one document per app installation.
         // Cloud Functions subscribe them to the topics of the account's active memberships.
         match /account_push/{uid}/devices/{deviceId} {

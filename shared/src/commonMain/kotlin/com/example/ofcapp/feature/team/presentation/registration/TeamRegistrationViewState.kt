@@ -3,6 +3,7 @@ package com.example.ofcapp.feature.team.presentation.registration
 import com.example.ofcapp.base.BaseViewState
 import com.example.ofcapp.feature.team.domain.registration.EaClub
 import com.example.ofcapp.feature.team.domain.registration.RegisteredTeam
+import com.example.ofcapp.feature.team.domain.registration.RegistrationQuota
 
 internal enum class TeamRegistrationStep {
     SEARCH,
@@ -38,8 +39,12 @@ internal data class TeamRegistrationViewState(
     val playerName: String = "",
     val disputeMessage: String = "",
     val registeredTeam: RegisteredTeam? = null,
+    /** How many more teams the account may register; null while unknown (the server enforces it either way). */
+    val quota: RegistrationQuota? = null,
     val isBusy: Boolean = false,
     val message: TeamRegistrationMessage? = null,
     /** Back was pressed on the first step: the caller leaves the registration. Consumed by the screen. */
     val isExitRequested: Boolean = false,
+    /** The registered team was opened (or could not be); the caller continues with the team overview. Consumed by the screen. */
+    val isFinishRequested: Boolean = false,
 ) : BaseViewState

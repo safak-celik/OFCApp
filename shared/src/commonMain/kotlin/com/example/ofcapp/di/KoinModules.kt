@@ -204,12 +204,12 @@ val appModule: Module =
         // ViewModels
         factory { PersonalAccountViewModel(repository = get(), deletion = get()) }
         factory { AccountDeletionViewModel(repository = get()) }
-        factory { TeamRegistrationViewModel(directory = get(), repository = get()) }
+        factory { TeamRegistrationViewModel(directory = get(), repository = get(), activeTeam = get()) }
         factory { TeamHubViewModel(memberships = get(), activeTeam = get()) }
         factory { TeamSessionViewModel(personalTeamExit = get<PersonalTeamSessions>(), teamSwitcher = get<PersonalTeamSessions>()) }
         factory { TeamDetailsViewModel(repository = get(), activeTeam = get()) }
         factory { TeamInvitationsViewModel(repository = get(), directory = get()) }
-        factory { RedeemInvitationViewModel(repository = get(), accountCheck = get()) }
+        factory { RedeemInvitationViewModel(repository = get(), accountCheck = get(), activeTeam = get()) }
         factory {
             AppConfigViewModel(
                 checkAppStatusUseCase = get<DomainCheckAppStatusUseCase>(),

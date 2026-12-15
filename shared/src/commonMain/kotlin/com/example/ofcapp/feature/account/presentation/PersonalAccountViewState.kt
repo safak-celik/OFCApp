@@ -67,6 +67,8 @@ internal data class PersonalAccountViewState(
     val providerRequest: ProviderRequest? = null,
     /** The account is ready (verified); the caller continues its journey. Consumed by the screen. */
     val isAccountVerified: Boolean = false,
+    /** Seconds until the verification email may be requested again; 0 when it may be sent. */
+    val resendCooldownSeconds: Int = 0,
 ) : BaseViewState {
     override fun toString(): String = "PersonalAccountViewState(mode=$mode, email=[redacted], password=[redacted], isBusy=$isBusy, isError=$isError)"
 }

@@ -232,6 +232,8 @@ exports.createTeamInvitation = teamRegistryCallable("Create invitation", teamReg
 exports.importTeamPlayers = teamRegistryCallable("Import players", teamRegistry.importTeamPlayers);
 exports.revokeTeamInvitation = teamRegistryCallable("Revoke invitation", teamRegistry.revokeTeamInvitation);
 exports.redeemTeamInvitation = teamRegistryCallable("Redeem invitation", teamRegistry.redeemTeamInvitation);
+exports.getTeamRegistrationQuota = teamRegistryCallable("Team registration quota", (db, auth, token) =>
+  teamRegistry.teamRegistrationQuota(db, auth, token));
 exports.setTeamMemberRole = teamRegistryCallable("Set member role", teamRegistry.setTeamMemberRole);
 exports.removeTeamMember = teamRegistryCallable("Remove member", teamRegistry.removeTeamMember);
 exports.deleteTeam = teamRegistryCallable("Delete team", teamRegistry.deleteTeam);
@@ -240,6 +242,20 @@ exports.deleteAccount = teamRegistryCallable("Delete account", (db, auth, token,
   teamRegistry.deleteAccount(db, auth, token, data, {
     unsubscribe: (tokens, teamId) => changeTopicSubscription(false, tokens, normalizeTopic(teamId), { operation: "delete-account" }),
   }));
+
+// Before the account exists there is no sign-in to check: the code is looked up on its own and the caller's
+// address (hashed) is rate limited. Only the team name is returned.
+exports.previewTeamInvitation = onCall(CALLABLE_OPTIONS, async (request) => {
+  logMissingAppCheck(request, "Preview invitation");
+  try {
+    const forwarded = String(request.rawRequest?.headers?.["x-forwarded-for"] || "").split(",")[0].trim();
+    return await teamRegistry.previewTeamInvitation(admin.firestore(), request.data, {
+      ip: forwarded || request.rawRequest?.ip || "",
+    });
+  } catch (error) {
+    throw toHttpsError(error, "Preview invitation");
+  }
+});
 
 exports.reportTeamDispute = onCall(CALLABLE_OPTIONS, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });

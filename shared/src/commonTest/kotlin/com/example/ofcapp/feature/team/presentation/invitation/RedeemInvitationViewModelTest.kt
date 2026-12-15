@@ -7,6 +7,7 @@ import com.example.ofcapp.analytics.TeamAnalyticsEvent
 import com.example.ofcapp.feature.team.domain.invitation.JoinedTeam
 import com.example.ofcapp.feature.team.domain.invitation.TeamInvitationException
 import com.example.ofcapp.feature.team.domain.membership.VerifiedAccountCheck
+import com.example.ofcapp.feature.team.presentation.FakeActiveTeamRepository
 import com.example.ofcapp.feature.team.presentation.FakeInvitationRepository
 import com.example.ofcapp.feature.team.presentation.TEAM_ID
 import com.example.ofcapp.feature.team.presentation.TEAM_NAME
@@ -21,6 +22,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -28,6 +30,7 @@ import kotlin.test.assertTrue
 class RedeemInvitationViewModelTest {
     private val store = ViewModelStore()
     private val repository = FakeInvitationRepository()
+    private val activeTeam = FakeActiveTeamRepository()
     private var hasVerifiedAccount = true
 
     @BeforeTest
@@ -81,9 +84,31 @@ class RedeemInvitationViewModelTest {
         advanceUntilIdle()
 
         assertEquals(CODE, vm.state.accountRequiredCode)
+        assertEquals(TEAM_NAME, vm.state.accountRequiredTeamName)
+        assertEquals(listOf(CODE), repository.previewed)
         assertTrue(repository.redeemed.isEmpty())
         vm.onEvent(RedeemInvitationEvent.ConsumeAccountRequired)
         assertNull(vm.state.accountRequiredCode)
+        assertNull(vm.state.accountRequiredTeamName)
+    }
+
+    @Test
+    fun aWrongCodeIsRejectedBeforeAnyoneCreatesAnAccount() = runTest {
+        hasVerifiedAccount = false
+        repository.previewResult = Result.failure(TeamInvitationException.InvalidCode())
+        val vm = viewModel()
+        vm.onEvent(RedeemInvitationEvent.CodeChanged(CODE_INPUT))
+        vm.onEvent(RedeemInvitationEvent.Submit)
+        advanceUntilIdle()
+
+        assertEquals(RedeemMessage.INVALID, vm.state.message)
+        assertNull(vm.state.accountRequiredCode)
+        assertFalse(vm.state.isBusy)
+
+        repository.previewResult = Result.failure(TeamInvitationException.Expired())
+        vm.onEvent(RedeemInvitationEvent.Submit)
+        advanceUntilIdle()
+        assertEquals(RedeemMessage.EXPIRED, vm.state.message)
     }
 
     @Test
@@ -127,8 +152,24 @@ class RedeemInvitationViewModelTest {
         assertEquals(RedeemInvitationViewState(), vm.state)
     }
 
+    @Test
+    fun openingTheJoinedTeamSelectsItAndFinishesTheCodeStep() = runTest {
+        val vm = viewModel()
+        vm.onEvent(RedeemInvitationEvent.Resume(CODE))
+        advanceUntilIdle()
+
+        vm.onEvent(RedeemInvitationEvent.OpenTeam)
+        advanceUntilIdle()
+
+        assertEquals(listOf(TEAM_ID), activeTeam.selected)
+        assertTrue(vm.state.isFinishRequested)
+
+        vm.onEvent(RedeemInvitationEvent.ConsumeFinish)
+        assertTrue(!vm.state.isFinishRequested)
+    }
+
     private fun viewModel(): RedeemInvitationViewModel =
-        RedeemInvitationViewModel(repository, VerifiedAccountCheck { hasVerifiedAccount }).also { store.put("redeem", it) }
+        RedeemInvitationViewModel(repository, VerifiedAccountCheck { hasVerifiedAccount }, activeTeam).also { store.put("redeem", it) }
 
     private companion object {
         const val CODE = "ABCDE23456"

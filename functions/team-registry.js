@@ -10,6 +10,8 @@ const CODE_LENGTH = 10;
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const REDEEM_WINDOW_MS = 60 * 60 * 1000;
 const MAX_FAILED_REDEEMS_PER_WINDOW = 10;
+// Looking a code up before sign-in is limited per caller address, not per account.
+const MAX_FAILED_PREVIEWS_PER_WINDOW = 20;
 const { FieldValue } = require("firebase-admin/firestore");
 
 class TeamRegistryError extends Error {
@@ -116,6 +118,32 @@ function registrationMode(control, uid) {
   return null;
 }
 
+/**
+ * Teams the account or its email address currently has registered. One reservation document per team; the
+ * documents without a team suffix are from the time of the one-team limit and still count as one team each until
+ * that team is deleted. [read] is `transaction.get` inside a transaction, or a plain read outside of one.
+ */
+async function registeredTeamCount(read, db, uid, emailHash) {
+  const [legacyOwner, legacyEmail, ownedByAccount, ownedByEmail] = await Promise.all([
+    read(db.doc(`team_registration_owners/${uid}`)),
+    read(db.doc(`team_registration_emails/${emailHash}`)),
+    read(db.collection("team_registration_owners").where("accountId", "==", uid)),
+    read(db.collection("team_registration_emails").where("emailHash", "==", emailHash)),
+  ]);
+  return Math.max(
+    ownedByAccount.size + (legacyOwner.exists ? 1 : 0),
+    ownedByEmail.size + (legacyEmail.exists ? 1 : 0),
+  );
+}
+
+/** How many teams the signed-in account may still register, so the app can show it before the wizard starts. */
+async function teamRegistrationQuota(db, auth, idToken) {
+  const identity = await verifiedIdentity(auth, idToken);
+  const emailHash = createHash("sha256").update(identity.email).digest("hex");
+  const used = await registeredTeamCount((target) => target.get(), db, identity.uid, emailHash);
+  return { used: Math.min(used, MAX_TEAMS_PER_OWNER), max: MAX_TEAMS_PER_OWNER };
+}
+
 async function registerTeam(db, auth, idToken, input, { verifyClub = null } = {}) {
   const identity = await verifiedIdentity(auth, idToken);
   const team = normalizeTeam(input);
@@ -124,10 +152,6 @@ async function registerTeam(db, auth, idToken, input, { verifyClub = null } = {}
   const emailHash = createHash("sha256").update(identity.email).digest("hex");
   const controlRef = db.doc("team_registration_control/state");
   const teamRef = db.doc(`team_registry/${team.id}`);
-  // One reservation document per team. The documents without a team suffix are from the time of the one-team
-  // limit; they still count as one team each until that team is deleted.
-  const legacyOwnerRef = db.doc(`team_registration_owners/${identity.uid}`);
-  const legacyEmailRef = db.doc(`team_registration_emails/${emailHash}`);
   const ownerRef = db.doc(`team_registration_owners/${identity.uid}_${team.id}`);
   const emailRef = db.doc(`team_registration_emails/${emailHash}_${team.id}`);
   const memberRef = teamRef.collection("members").doc(identity.uid);
@@ -135,20 +159,11 @@ async function registerTeam(db, auth, idToken, input, { verifyClub = null } = {}
   const membershipRef = db.doc(`account_teams/${identity.uid}/memberships/${team.id}`);
 
   await db.runTransaction(async (transaction) => {
-    const [control, existingTeam, legacyOwner, legacyEmail] = await transaction.getAll(
-      controlRef, teamRef, legacyOwnerRef, legacyEmailRef,
-    );
-    const [ownedByAccount, ownedByEmail] = await Promise.all([
-      transaction.get(db.collection("team_registration_owners").where("accountId", "==", identity.uid)),
-      transaction.get(db.collection("team_registration_emails").where("emailHash", "==", emailHash)),
-    ]);
+    const [control, existingTeam] = await transaction.getAll(controlRef, teamRef);
+    const registeredTeams = await registeredTeamCount((target) => transaction.get(target), db, identity.uid, emailHash);
     const mode = registrationMode(control, identity.uid);
     if (!mode) fail("registration-unavailable");
     if (existingTeam.exists) fail("team-already-registered");
-    const registeredTeams = Math.max(
-      ownedByAccount.size + (legacyOwner.exists ? 1 : 0),
-      ownedByEmail.size + (legacyEmail.exists ? 1 : 0),
-    );
     if (registeredTeams >= MAX_TEAMS_PER_OWNER) fail("owner-already-registered");
     const now = FieldValue.serverTimestamp();
     transaction.create(teamRef, {
@@ -329,8 +344,11 @@ async function revokeTeamInvitation(db, auth, idToken, input, now = Date.now) {
 }
 
 async function recordFailedRedeem(db, uid, now) {
-  const ref = db.doc(`team_invitation_attempts/${uid}`);
-  await db.runTransaction(async (transaction) => {
+  await recordFailedAttempt(db.doc(`team_invitation_attempts/${uid}`), now);
+}
+
+async function recordFailedAttempt(ref, now) {
+  await ref.firestore.runTransaction(async (transaction) => {
     const attempts = await transaction.get(ref);
     const windowStartMs = attempts.exists ? attempts.get("windowStartMs") : 0;
     const fresh = now - windowStartMs > REDEEM_WINDOW_MS;
@@ -388,6 +406,43 @@ async function redeemTeamInvitation(db, auth, idToken, input, now = Date.now) {
   } catch (error) {
     if (error instanceof TeamRegistryError && ["invitation-invalid", "invitation-expired"].includes(error.code)) {
       await recordFailedRedeem(db, identity.uid, nowMs);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Shows which team a code belongs to before the invited person has an account. Reveals only the team name and
+ * never changes anything. Unknown codes count against the caller's address (hashed), like failed redemptions do
+ * for accounts.
+ */
+async function previewTeamInvitation(db, input, { ip = "", now = Date.now } = {}) {
+  const nowMs = now();
+  const callerKey = createHash("sha256").update(`preview:${ip || "unknown"}`).digest("hex");
+  const attemptsRef = db.doc(`team_invitation_preview_attempts/${callerKey}`);
+  const attempts = await attemptsRef.get();
+  if (attempts.exists && nowMs - attempts.get("windowStartMs") <= REDEEM_WINDOW_MS &&
+      attempts.get("failures") >= MAX_FAILED_PREVIEWS_PER_WINDOW) {
+    fail("too-many-attempts");
+  }
+  try {
+    const code = normalizeInvitationCode(input?.code);
+    if (!code) fail("invitation-invalid");
+    const lookup = await db.doc(`team_invitation_codes/${invitationCodeHash(code)}`).get();
+    if (!lookup.exists) fail("invitation-invalid");
+    const teamRef = db.doc(`team_registry/${lookup.get("teamId")}`);
+    const [team, invitation] = await Promise.all([
+      teamRef.get(), teamRef.collection("invitations").doc(lookup.get("invitationId")).get(),
+    ]);
+    if (!team.exists || team.get("status") !== "active" || !invitation.exists ||
+        invitation.get("status") !== "active") {
+      fail("invitation-invalid");
+    }
+    if (invitation.get("expiresAtMs") < nowMs) fail("invitation-expired");
+    return { teamName: team.get("displayName") };
+  } catch (error) {
+    if (error instanceof TeamRegistryError && ["invitation-invalid", "invitation-expired"].includes(error.code)) {
+      await recordFailedAttempt(attemptsRef, nowMs);
     }
     throw error;
   }
@@ -583,7 +638,8 @@ async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubsc
 
 module.exports = {
   TeamRegistryError, normalizeTeam, registerTeam, reportTeamDispute, verifyEaClub,
-  createTeamInvitation, importTeamPlayers, revokeTeamInvitation, redeemTeamInvitation,
+  createTeamInvitation, importTeamPlayers, revokeTeamInvitation, redeemTeamInvitation, previewTeamInvitation,
+  teamRegistrationQuota,
   setTeamMemberRole, removeTeamMember, deleteTeam, deleteTeamData,
   previewAccountDeletion, deleteAccount,
 };

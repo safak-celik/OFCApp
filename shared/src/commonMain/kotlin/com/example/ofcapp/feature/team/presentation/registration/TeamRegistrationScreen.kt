@@ -49,6 +49,7 @@ import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.account_error
+import ofcapp.composeapp.generated.resources.team_open_button
 import ofcapp.composeapp.generated.resources.team_reg_club
 import ofcapp.composeapp.generated.resources.team_reg_confirm_description
 import ofcapp.composeapp.generated.resources.team_reg_confirm_title
@@ -77,6 +78,8 @@ import ofcapp.composeapp.generated.resources.team_reg_player
 import ofcapp.composeapp.generated.resources.team_reg_player_description
 import ofcapp.composeapp.generated.resources.team_reg_player_manual
 import ofcapp.composeapp.generated.resources.team_reg_player_title
+import ofcapp.composeapp.generated.resources.team_reg_quota
+import ofcapp.composeapp.generated.resources.team_reg_quota_full
 import ofcapp.composeapp.generated.resources.team_reg_search_description
 import ofcapp.composeapp.generated.resources.team_reg_search_hint
 import ofcapp.composeapp.generated.resources.team_reg_search_label
@@ -92,6 +95,12 @@ internal fun TeamRegistrationRoot(
     TrackScreenView(AnalyticsScreen.REGISTER_TEAM)
     val state = viewModel.state
     val currentOnExit by rememberUpdatedState(onExit)
+    val currentOnFinished by rememberUpdatedState(onFinished)
+    LaunchedEffect(state.isFinishRequested) {
+        if (!state.isFinishRequested) return@LaunchedEffect
+        viewModel.onEvent(TeamRegistrationEvent.ConsumeFinish)
+        currentOnFinished()
+    }
     LaunchedEffect(state.isExitRequested) {
         if (!state.isExitRequested) return@LaunchedEffect
         viewModel.onEvent(TeamRegistrationEvent.ConsumeExit)
@@ -123,8 +132,10 @@ internal fun TeamRegistrationScreen(
                     icon = Icons.Rounded.Check,
                 )
                 PrimaryButton(
-                    text = stringResource(Res.string.team_reg_done_button),
-                    onClick = onFinished,
+                    text = stringResource(Res.string.team_open_button),
+                    enabled = !state.isBusy,
+                    isLoading = state.isBusy,
+                    onClick = { onEvent(TeamRegistrationEvent.OpenTeam) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -156,6 +167,18 @@ private fun SearchStep(
         icon = Icons.Rounded.Search,
         compact = true,
     )
+    val quota = state.quota
+    if (quota != null && quota.isFull) {
+        // Searching would only end in a rejection at the last step.
+        Text(
+            text = stringResource(Res.string.team_reg_quota_full, quota.max),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            textAlign = TextAlign.Center,
+        )
+        return
+    }
+    if (quota != null) HintText(stringResource(Res.string.team_reg_quota, quota.used, quota.max))
     RegistrationTextField(
         value = state.query,
         onValueChange = { onEvent(TeamRegistrationEvent.QueryChanged(it)) },

@@ -117,6 +117,10 @@ class FirebaseTeamInvitationRepository(private val callable: FirebaseCallableCli
         )
     }
 
+    override suspend fun previewTeamName(code: String): Result<String> = result {
+        callable.call("previewTeamInvitation", buildJsonObject { put("code", code) }, signedIn = false).jsonObject.string("teamName")
+    }
+
     private suspend fun <T> result(block: suspend () -> T): Result<T> = try {
         Result.success(block())
     } catch (error: CancellationException) {

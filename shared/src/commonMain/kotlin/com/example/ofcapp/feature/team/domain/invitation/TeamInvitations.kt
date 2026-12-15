@@ -56,6 +56,9 @@ interface TeamInvitationRepository {
     ): Result<Unit>
 
     suspend fun redeem(code: String): Result<JoinedTeam>
+
+    /** Works without an account: the name of the team a valid code belongs to; nothing is redeemed. */
+    suspend fun previewTeamName(code: String): Result<String>
 }
 
 sealed class TeamInvitationException(message: String) : Exception(message) {

@@ -47,6 +47,21 @@ class AuthFlowTest {
     }
 
     @Test
+    fun theTeamOfThePendingInvitationIsKnownUntilTheAccountIsReady() {
+        val flow = AuthFlow()
+        flow.chooseJoinWithCode()
+        flow.requireAccountForInvitation("ABCDE23456", "Pro Clubs United")
+        assertEquals("Pro Clubs United", flow.invitationTeamName)
+
+        flow.back()
+        assertNull(flow.invitationTeamName)
+
+        flow.requireAccountForInvitation("ABCDE23456", "Pro Clubs United")
+        flow.onAccountVerified()
+        assertNull(flow.invitationTeamName)
+    }
+
+    @Test
     fun backFromTheAccountStepOfAnInvitationReturnsToTheCode() {
         val flow = AuthFlow()
         flow.chooseJoinWithCode()
@@ -140,7 +155,7 @@ class AuthFlowTest {
     fun stateSurvivesSavingAndRestoring() {
         val flow = AuthFlow()
         flow.chooseJoinWithCode()
-        flow.requireAccountForInvitation("ABCDE23456")
+        flow.requireAccountForInvitation("ABCDE23456", "Pro Clubs United")
         flow.openTeamDetails(AuthFlowTeam("pt_common-gen5_111", "Pro Clubs United"))
 
         val saved = assertNotNull(with(AuthFlow.Saver) { SaverScope { true }.save(flow) })
@@ -150,6 +165,7 @@ class AuthFlowTest {
         assertEquals(flow.intent, restored.intent)
         assertEquals(flow.selectedTeam, restored.selectedTeam)
         assertEquals(flow.isSessionInvalid, restored.isSessionInvalid)
+        assertEquals("Pro Clubs United", restored.invitationTeamName)
         assertEquals("ABCDE23456", restored.onAccountVerified())
     }
 }
