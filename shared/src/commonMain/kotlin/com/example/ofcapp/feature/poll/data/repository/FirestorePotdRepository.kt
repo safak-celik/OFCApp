@@ -1,14 +1,15 @@
 package com.example.ofcapp.feature.poll.data.repository
 
-import com.example.ofcapp.auth.PlayerDirectory
+import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
+import com.example.ofcapp.core.auth.guardTeamSessionSnapshots
+import com.example.ofcapp.core.auth.teamSessionResult
 import com.example.ofcapp.feature.poll.domain.model.PotdSession
 import com.example.ofcapp.feature.poll.domain.model.PotdWinner
 import com.example.ofcapp.feature.poll.domain.policy.PotdVotingPolicy
 import com.example.ofcapp.feature.poll.domain.repository.PotdRepository
 import com.example.ofcapp.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
-import dev.gitlive.firebase.auth.auth
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.flow.Flow
@@ -18,7 +19,6 @@ import kotlin.time.Clock
 
 class FirestorePotdRepository : PotdRepository {
     private val db = Firebase.firestore
-    private val auth = Firebase.auth
     private val clubDoc get() = db.collection("clubs").document(ActiveClub.current.firestoreId)
     private val currentPotdDoc get() = clubDoc.collection("sessions").document("current_potd")
     private val roundsCollection get() = clubDoc.collection("potd_rounds")
@@ -30,7 +30,7 @@ class FirestorePotdRepository : PotdRepository {
     override suspend fun startPotdAsHost(
         durationMs: Long,
         selectedParticipants: List<String>,
-    ): Result<Long> = runCatching {
+    ): Result<Long> = teamSessionResult {
         val existingSnapshot = currentPotdDoc.get()
         if (existingSnapshot.exists) {
             val existingPotdId = resolvePotdId(existingSnapshot)
@@ -65,7 +65,7 @@ class FirestorePotdRepository : PotdRepository {
         endTimeMs
     }
 
-    override suspend fun submitVote(selectedPlayerName: String): Result<Unit> = runCatching {
+    override suspend fun submitVote(selectedPlayerName: String): Result<Unit> = teamSessionResult {
         val voterName = currentPlayerNameRequired().trim()
 
         val pollSnapshot = currentPotdDoc.get()
@@ -104,7 +104,7 @@ class FirestorePotdRepository : PotdRepository {
         )
     }
 
-    override suspend fun endPotdAsHost(): Result<Unit> = runCatching {
+    override suspend fun endPotdAsHost(): Result<Unit> = teamSessionResult {
         val snapshot = currentPotdDoc.get()
         if (snapshot.exists) {
             val potdId = resolvePotdId(snapshot)
@@ -116,13 +116,13 @@ class FirestorePotdRepository : PotdRepository {
         }
     }
 
-    override suspend fun hasUserVoted(): Result<Boolean> = runCatching {
+    override suspend fun hasUserVoted(): Result<Boolean> = teamSessionResult {
         val voterId = currentVoterId()
         val snapshot = currentPotdDoc.get()
-        if (!snapshot.exists) return@runCatching false
+        if (!snapshot.exists) return@teamSessionResult false
 
         val isActive = runCatching { snapshot.get<Boolean>("isActive") }.getOrDefault(false)
-        if (!isActive) return@runCatching false
+        if (!isActive) return@teamSessionResult false
 
         val potdId = resolvePotdId(snapshot)
         val voteDoc =
@@ -134,17 +134,17 @@ class FirestorePotdRepository : PotdRepository {
         voteDoc.get().exists
     }
 
-    override suspend fun isCurrentUserHost(): Result<Boolean> = runCatching {
+    override suspend fun isCurrentUserHost(): Result<Boolean> = teamSessionResult {
         isCurrentUserHostInternal()
     }
 
-    override suspend fun loadCurrentWinner(): Result<PotdWinner?> = runCatching {
+    override suspend fun loadCurrentWinner(): Result<PotdWinner?> = teamSessionResult {
         val snapshot = stateCollection.document("current_winner").get()
-        if (!snapshot.exists) return@runCatching null
+        if (!snapshot.exists) return@teamSessionResult null
 
         val playerName = runCatching { snapshot.get<String>("playerName") }.getOrDefault("")
         val potdId = runCatching { snapshot.get<String>("potdId") }.getOrDefault("")
-        if (playerName.isBlank() || potdId.isBlank()) return@runCatching null
+        if (playerName.isBlank() || potdId.isBlank()) return@teamSessionResult null
 
         PotdWinner(
             playerName = playerName,
@@ -154,7 +154,7 @@ class FirestorePotdRepository : PotdRepository {
         )
     }
 
-    override suspend fun loadPlayerPotdTitlesCount(playerName: String): Result<Int> = runCatching {
+    override suspend fun loadPlayerPotdTitlesCount(playerName: String): Result<Int> = teamSessionResult {
         val normalizedPlayerName = playerName.trim()
 
         winnersCollection.get().documents
@@ -165,7 +165,7 @@ class FirestorePotdRepository : PotdRepository {
             }
     }
 
-    override fun observePotdState(): Flow<Result<PotdSession>> = currentPotdDoc.snapshots
+    override fun observePotdState(): Flow<Result<PotdSession>> = currentPotdDoc.snapshots.guardTeamSessionSnapshots()
         .map { snapshot ->
             if (!snapshot.exists) {
                 Result.success(
@@ -299,40 +299,10 @@ class FirestorePotdRepository : PotdRepository {
         .filter { it.isNotEmpty() }
         .distinct()
 
-    private suspend fun isCurrentUserHostInternal(): Boolean {
-        val userId = ensureUserId()
-        val sessionSnapshot = db.collection("app_sessions").document(userId).get()
-        if (!sessionSnapshot.exists) return false
-
-        val sessionClubId =
-            runCatching { sessionSnapshot.get<String>("clubId") }
-                .getOrNull()
-                .orEmpty()
-                .trim()
-        if (sessionClubId.isNotEmpty() && sessionClubId != activeClubId) {
-            return false
-        }
-
-        val playerName =
-            runCatching { sessionSnapshot.get<String>("playerName") }
-                .getOrDefault("")
-                .trim()
-        if (playerName.isEmpty()) return false
-
-        val resolvedClubKey =
-            when {
-                sessionClubId.isNotEmpty() && PlayerDirectory.isPlayerKnown(playerName, sessionClubId) -> sessionClubId
-                else -> PlayerDirectory.findClubForPlayer(playerName)?.key.orEmpty()
-            }
-        return !(resolvedClubKey.isEmpty() || resolvedClubKey != ActiveClub.current.key) && PlayerDirectory.isHost(playerName, resolvedClubKey)
-    }
-
-    private suspend fun ensureUserId(): String {
-        auth.currentUser?.uid?.let { return it }
-
-        auth.signInAnonymously()
-        return auth.currentUser?.uid
-            ?: throw IllegalStateException("Kein eingeloggter User verfügbar.")
+    // Personal sessions carry the server-side role; Firestore rules enforce it independently.
+    private fun isCurrentUserHostInternal(): Boolean {
+        val session = LoginSessionStore.personalSession ?: return false
+        return session.isHost && session.clubKey == activeClubId
     }
 
     private suspend fun currentVoterId(): String {
@@ -341,10 +311,8 @@ class FirestorePotdRepository : PotdRepository {
         return voterId
     }
 
-    private suspend fun currentPlayerNameRequired(): String {
-        val userId = ensureUserId()
-        val sessionSnapshot = db.collection("app_sessions").document(userId).get()
-        val playerName = runCatching { sessionSnapshot.get<String>("playerName") }.getOrNull()?.trim().orEmpty()
+    private fun currentPlayerNameRequired(): String {
+        val playerName = LoginSessionStore.personalSession?.playerName?.trim().orEmpty()
         require(playerName.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
         return playerName
     }

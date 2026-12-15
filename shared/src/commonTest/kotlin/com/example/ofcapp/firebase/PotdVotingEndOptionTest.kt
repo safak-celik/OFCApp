@@ -66,11 +66,6 @@ class PotdVotingEndOptionTest {
         val repository = FakePotdRepository()
         val loginRepository = object : LoginRepository {
             override suspend fun restoreSession(): Result<LoginSession?> = Result.success(LoginSession("Alex", true, club.key))
-            override suspend fun login(
-                playerName: String,
-                password: String,
-            ): Result<LoginSession> = error("Unexpected login")
-            override suspend fun logout(): Result<Unit> = error("Unexpected logout")
         }
         val viewModel = PotdViewModel(
             RestoreSessionUseCase(loginRepository),
@@ -117,11 +112,6 @@ class PotdVotingEndOptionTest {
         val repository = FakePotdRepository()
         val loginRepository = object : LoginRepository {
             override suspend fun restoreSession(): Result<LoginSession?> = Result.success(LoginSession("Alex", true, club.key))
-            override suspend fun login(
-                playerName: String,
-                password: String,
-            ): Result<LoginSession> = error("Unexpected login")
-            override suspend fun logout(): Result<Unit> = error("Unexpected logout")
         }
         val viewModel = PotdViewModel(
             RestoreSessionUseCase(loginRepository),
@@ -151,11 +141,6 @@ class PotdVotingEndOptionTest {
             val repository = FakePotdRepository()
             val loginRepository = object : LoginRepository {
                 override suspend fun restoreSession(): Result<LoginSession?> = Result.success(LoginSession("Alex", true, club.key))
-                override suspend fun login(
-                    playerName: String,
-                    password: String,
-                ): Result<LoginSession> = error("Unexpected login")
-                override suspend fun logout(): Result<Unit> = error("Unexpected logout")
             }
             val viewModel = PotdViewModel(
                 RestoreSessionUseCase(loginRepository),

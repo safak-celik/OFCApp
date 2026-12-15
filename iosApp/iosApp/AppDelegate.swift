@@ -200,65 +200,27 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
 
     private func persistFcmToken(_ token: String) {
         if DemoTeam.shared.isSession { return }
-        guard let userId = Auth.auth().currentUser?.uid else {
-            print("Skipping FCM token sync because there is no signed-in Firebase user")
+        guard let user = Auth.auth().currentUser, !user.isAnonymous else {
+            print("Skipping FCM token sync because no personal account is signed in")
             return
         }
-
-        let sessionRef = Firestore.firestore().collection("app_sessions").document(userId)
-        sessionRef.getDocument { snapshot, error in
-            if DemoTeam.shared.isSession { return }
-            if let error {
-                print("Loading app session for FCM sync failed: \(error.localizedDescription)")
-                return
-            }
-
-            guard let snapshot, snapshot.exists else {
-                print("Skipping FCM token sync because app_sessions/\(userId) does not exist")
-                return
-            }
-
-            let clubId = (snapshot.data()?["clubId"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let topic = self.topicNameForClub(clubId)
-
-            sessionRef.setData(
-                [
-                    "fcmToken": token,
-                    "platform": "ios",
-                    "fcmTokenUpdatedAt": Int(Date().timeIntervalSince1970 * 1000),
-                ],
-                merge: true,
-            ) { error in
-                if let error {
-                    print("Persisting FCM token failed: \(error.localizedDescription)")
-                    return
-                }
-
-                let maskedTokenPrefix = token.prefix(12)
-                print("Persisted iOS FCM token to session: \(maskedTokenPrefix)...")
-
-                guard !topic.isEmpty else {
-                    print("Skipping local iOS topic subscribe because clubId is empty")
-                    return
-                }
-
-                Messaging.messaging().subscribe(toTopic: topic) { subscribeError in
-                    if let subscribeError {
-                        print("Local iOS topic subscribe failed for \(topic): \(subscribeError.localizedDescription)")
-                        return
-                    }
-                    print("Local iOS topic subscribe succeeded for \(topic)")
-                }
-            }
-        }
+        persistPersonalDeviceToken(token, user: user)
     }
 
-    private func topicNameForClub(_ clubId: String) -> String {
-        let normalized = clubId.lowercased().replacingOccurrences(
-            of: "[^a-z0-9_-]",
-            with: "_",
-            options: .regularExpression,
-        )
-        return normalized.isEmpty ? "" : "team_\(normalized)"
+    /// Personal accounts: one document per installation; Cloud Functions subscribe it to all team topics.
+    /// The device id matches the shared Kotlin code (identifierForVendor) so sign-out can remove it.
+    private func persistPersonalDeviceToken(_ token: String, user: FirebaseAuth.User) {
+        guard user.isEmailVerified, let deviceId = UIDevice.current.identifierForVendor?.uuidString else { return }
+        Firestore.firestore().collection("account_push").document(user.uid)
+            .collection("devices").document(deviceId)
+            .setData([
+                "token": token,
+                "platform": "ios",
+                "updatedAtMs": Int64(Date().timeIntervalSince1970 * 1000),
+            ]) { error in
+                if let error {
+                    print("Personal device token sync failed: \(error.localizedDescription)")
+                }
+            }
     }
 }

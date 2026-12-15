@@ -1,0 +1,656 @@
+const { createHash, randomBytes } = require("node:crypto");
+
+const PLATFORMS = ["common-gen5", "common-gen4", "nx"];
+const MAX_OPEN_DISPUTES_PER_ACCOUNT = 3;
+// Teams one account (and one email address) may have registered at the same time.
+const MAX_TEAMS_PER_OWNER = 2;
+// 32 symbols without 0/O/1/I; 10 symbols = 50 bits. 256 is a multiple of 32, so byte & 31 is uniform.
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const CODE_LENGTH = 10;
+const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const REDEEM_WINDOW_MS = 60 * 60 * 1000;
+const MAX_FAILED_REDEEMS_PER_WINDOW = 10;
+// Looking a code up before sign-in is limited per caller address, not per account.
+const MAX_FAILED_PREVIEWS_PER_WINDOW = 20;
+const { FieldValue } = require("firebase-admin/firestore");
+
+class TeamRegistryError extends Error {
+  constructor(code) {
+    super(code);
+    this.name = "TeamRegistryError";
+    this.code = code;
+  }
+}
+
+function fail(code) {
+  throw new TeamRegistryError(code);
+}
+
+function normalizeTeam(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) fail("invalid-argument");
+  const { eaClubId, platform, displayName, playerName } = input;
+  if (typeof eaClubId !== "string" || !/^\d{1,20}$/.test(eaClubId) ||
+      typeof platform !== "string" || !PLATFORMS.includes(platform) ||
+      typeof displayName !== "string" || !displayName.trim() || displayName.trim().length > 120 ||
+      typeof playerName !== "string" || !playerName.trim() || playerName.trim().length > 120 ||
+      /[\u0000-\u001f\u007f]/.test(displayName + playerName)) {
+    fail("invalid-argument");
+  }
+  const canonicalClubId = eaClubId.replace(/^0+(?=\d)/, "");
+  // "pt_" keeps personal teams apart from legacy club keys ("ea_..."), which share the clubs/{id} namespace.
+  return {
+    id: `pt_${platform}_${canonicalClubId}`,
+    eaClubId: canonicalClubId,
+    platform,
+    displayName: displayName.trim(),
+    playerName: playerName.trim(),
+  };
+}
+
+async function verifiedIdentity(auth, idToken) {
+  if (typeof idToken !== "string" || !idToken || idToken.length > 16384) fail("unauthenticated");
+  const token = await auth.verifyIdToken(idToken, true);
+  if (typeof token.uid !== "string" || !token.uid || token.uid.includes("/") ||
+      typeof token.email !== "string" || !token.email.trim() || token.email_verified !== true ||
+      !token.firebase?.sign_in_provider || token.firebase.sign_in_provider === "anonymous") {
+    fail("unauthenticated");
+  }
+  const user = await auth.getUser(token.uid);
+  if (user.uid !== token.uid || user.disabled || user.emailVerified !== true ||
+      typeof user.email !== "string" || !user.email.trim() ||
+      user.email.trim().toLowerCase() !== token.email.trim().toLowerCase()) {
+    fail("unauthenticated");
+  }
+  return { uid: token.uid, email: user.email.trim().toLowerCase() };
+}
+
+function normalizeClubReference(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) fail("invalid-argument");
+  const { eaClubId, platform } = input;
+  if (typeof eaClubId !== "string" || !/^\d{1,20}$/.test(eaClubId) ||
+      typeof platform !== "string" || !PLATFORMS.includes(platform)) {
+    fail("invalid-argument");
+  }
+  const canonicalClubId = eaClubId.replace(/^0+(?=\d)/, "");
+  return { id: `pt_${platform}_${canonicalClubId}`, eaClubId: canonicalClubId, platform };
+}
+
+/**
+ * Looks the club up at EA. Returns { verified: true, name } when EA knows it, { verified: false } when EA is
+ * unreachable (403/timeouts are common), and fails with "ea-club-not-found" when EA answers without the club.
+ * Existence does not prove membership; contested clubs go through reportTeamDispute.
+ */
+async function verifyEaClub(eaClubId, platform, fetcher = fetch) {
+  let payload;
+  try {
+    const url = new URL("https://proclubs.ea.com/api/fc/clubs/info");
+    url.searchParams.set("platform", platform);
+    url.searchParams.set("clubIds", eaClubId);
+    const response = await fetcher(url, {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "Mozilla/5.0 (OFCApp)",
+        Referer: `https://www.ea.com/de-de/games/ea-sports-fc/clubs/overview?clubId=${eaClubId}&platform=${platform}`,
+        Origin: "https://www.ea.com",
+      },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return { verified: false };
+    payload = await response.json();
+  } catch {
+    return { verified: false };
+  }
+  const entry = payload && typeof payload === "object" ? payload[eaClubId] : null;
+  const name = typeof entry?.name === "string" ? entry.name.trim() : "";
+  if (!name) fail("ea-club-not-found");
+  return { verified: true, name: name.slice(0, 120) };
+}
+
+function registrationMode(control, uid) {
+  if (!control.exists) return null;
+  if (control.get("enabled") === true && control.get("legacyResetComplete") === true &&
+      control.get("legacyAccessDisabled") === true) {
+    return "live";
+  }
+  // Before the cutover only explicitly listed test accounts may register; their teams are marked for cleanup.
+  const testAccounts = control.get("testAccountIds");
+  if (Array.isArray(testAccounts) && testAccounts.includes(uid)) return "pre-cutover-test";
+  return null;
+}
+
+/**
+ * Teams the account or its email address currently has registered. One reservation document per team; the
+ * documents without a team suffix are from the time of the one-team limit and still count as one team each until
+ * that team is deleted. [read] is `transaction.get` inside a transaction, or a plain read outside of one.
+ */
+async function registeredTeamCount(read, db, uid, emailHash) {
+  const [legacyOwner, legacyEmail, ownedByAccount, ownedByEmail] = await Promise.all([
+    read(db.doc(`team_registration_owners/${uid}`)),
+    read(db.doc(`team_registration_emails/${emailHash}`)),
+    read(db.collection("team_registration_owners").where("accountId", "==", uid)),
+    read(db.collection("team_registration_emails").where("emailHash", "==", emailHash)),
+  ]);
+  return Math.max(
+    ownedByAccount.size + (legacyOwner.exists ? 1 : 0),
+    ownedByEmail.size + (legacyEmail.exists ? 1 : 0),
+  );
+}
+
+/** How many teams the signed-in account may still register, so the app can show it before the wizard starts. */
+async function teamRegistrationQuota(db, auth, idToken) {
+  const identity = await verifiedIdentity(auth, idToken);
+  const emailHash = createHash("sha256").update(identity.email).digest("hex");
+  const used = await registeredTeamCount((target) => target.get(), db, identity.uid, emailHash);
+  return { used: Math.min(used, MAX_TEAMS_PER_OWNER), max: MAX_TEAMS_PER_OWNER };
+}
+
+async function registerTeam(db, auth, idToken, input, { verifyClub = null } = {}) {
+  const identity = await verifiedIdentity(auth, idToken);
+  const team = normalizeTeam(input);
+  const ea = verifyClub ? await verifyClub(team.eaClubId, team.platform) : { verified: false };
+  if (ea.verified) team.displayName = ea.name;
+  const emailHash = createHash("sha256").update(identity.email).digest("hex");
+  const controlRef = db.doc("team_registration_control/state");
+  const teamRef = db.doc(`team_registry/${team.id}`);
+  const ownerRef = db.doc(`team_registration_owners/${identity.uid}_${team.id}`);
+  const emailRef = db.doc(`team_registration_emails/${emailHash}_${team.id}`);
+  const memberRef = teamRef.collection("members").doc(identity.uid);
+  const playerRef = teamRef.collection("players").doc();
+  const membershipRef = db.doc(`account_teams/${identity.uid}/memberships/${team.id}`);
+
+  await db.runTransaction(async (transaction) => {
+    const [control, existingTeam] = await transaction.getAll(controlRef, teamRef);
+    const registeredTeams = await registeredTeamCount((target) => transaction.get(target), db, identity.uid, emailHash);
+    const mode = registrationMode(control, identity.uid);
+    if (!mode) fail("registration-unavailable");
+    if (existingTeam.exists) fail("team-already-registered");
+    if (registeredTeams >= MAX_TEAMS_PER_OWNER) fail("owner-already-registered");
+    const now = FieldValue.serverTimestamp();
+    transaction.create(teamRef, {
+      eaClubId: team.eaClubId, platform: team.platform, displayName: team.displayName,
+      eaVerified: ea.verified === true, registeredBy: identity.uid,
+      preCutoverTest: mode === "pre-cutover-test", status: "active", createdAt: now,
+    });
+    transaction.create(ownerRef, { teamId: team.id, accountId: identity.uid, createdAt: now });
+    transaction.create(emailRef, { teamId: team.id, accountId: identity.uid, emailHash, createdAt: now });
+    transaction.create(playerRef, {
+      name: team.playerName, accountId: identity.uid, createdAt: now,
+    });
+    transaction.create(memberRef, {
+      playerId: playerRef.id, playerName: team.playerName, role: "host", status: "active", createdAt: now,
+    });
+    transaction.create(membershipRef, {
+      status: "active", role: "host", displayName: team.displayName,
+      playerId: playerRef.id, playerName: team.playerName, createdAt: now,
+    });
+  });
+  return { teamId: team.id, playerId: playerRef.id, displayName: team.displayName };
+}
+
+/** Manual review path for a club that is already registered by someone else. Stored server-only. */
+/**
+ * Whether nobody has registered this EA club yet, asked as soon as a club is picked so a taken club leads to the
+ * conflict report right away instead of after the whole wizard. Registering still decides atomically.
+ */
+async function checkTeamAvailability(db, auth, idToken, input) {
+  await verifiedIdentity(auth, idToken);
+  const club = normalizeClubReference(input);
+  const team = await db.doc(`team_registry/${club.id}`).get();
+  return { available: !team.exists };
+}
+
+async function reportTeamDispute(db, auth, idToken, input) {
+  const identity = await verifiedIdentity(auth, idToken);
+  const club = normalizeClubReference(input);
+  const message = typeof input.message === "string" ? input.message.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim() : "";
+  if (message.length < 10 || message.length > 1000) fail("invalid-argument");
+
+  const openDisputes = await db.collection("team_disputes")
+    .where("accountId", "==", identity.uid)
+    .where("status", "==", "open")
+    .limit(MAX_OPEN_DISPUTES_PER_ACCOUNT)
+    .get();
+  if (openDisputes.size >= MAX_OPEN_DISPUTES_PER_ACCOUNT) fail("dispute-limit");
+
+  const team = await db.doc(`team_registry/${club.id}`).get();
+  const dispute = await db.collection("team_disputes").add({
+    teamId: club.id, eaClubId: club.eaClubId, platform: club.platform, teamExists: team.exists,
+    accountId: identity.uid, email: identity.email, message, status: "open",
+    createdAt: FieldValue.serverTimestamp(),
+  });
+  return { disputeId: dispute.id };
+}
+
+function normalizeTeamId(teamId) {
+  // "ea_" ids only exist from registrations before the personal-team prefix was introduced.
+  if (typeof teamId !== "string" || !/^(pt|ea)_(common-gen5|common-gen4|nx)_\d{1,20}$/.test(teamId)) fail("invalid-argument");
+  return teamId;
+}
+
+function normalizeDocId(id) {
+  if (typeof id !== "string" || !/^[A-Za-z0-9]{1,40}$/.test(id)) fail("invalid-argument");
+  return id;
+}
+
+function normalizePlayerName(name) {
+  if (typeof name !== "string") fail("invalid-argument");
+  const trimmed = name.trim();
+  if (!trimmed || trimmed.length > 120 || /[\u0000-\u001f\u007f]/.test(trimmed)) fail("invalid-argument");
+  return trimmed;
+}
+
+function generateInvitationCode() {
+  return [...randomBytes(CODE_LENGTH)].map((byte) => CODE_ALPHABET[byte & 31]).join("");
+}
+
+function normalizeInvitationCode(input) {
+  const code = typeof input === "string" ? input.toUpperCase().replace(/[\s-]/g, "") : "";
+  return new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`).test(code) ? code : null;
+}
+
+function invitationCodeHash(code) {
+  return createHash("sha256").update(code).digest("hex");
+}
+
+async function requireActiveHost(transaction, teamRef, uid) {
+  const [team, member] = await transaction.getAll(teamRef, teamRef.collection("members").doc(uid));
+  if (!team.exists || team.get("status") !== "active") fail("team-not-found");
+  if (!member.exists || member.get("status") !== "active" || member.get("role") !== "host") fail("not-host");
+  return team;
+}
+
+/**
+ * Creates a one-time code for an unclaimed player profile (existing playerId or a new playerName).
+ * An active invitation of the same player is replaced. Only the hash is stored; the code is returned once.
+ */
+async function createTeamInvitation(db, auth, idToken, input, now = Date.now) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object") fail("invalid-argument");
+  const teamId = normalizeTeamId(input.teamId);
+  const teamRef = db.doc(`team_registry/${teamId}`);
+  const existingPlayerId = input.playerId == null ? null : normalizeDocId(input.playerId);
+  const newPlayerName = existingPlayerId ? null : normalizePlayerName(input.playerName);
+  const code = generateInvitationCode();
+  const codeRef = db.doc(`team_invitation_codes/${invitationCodeHash(code)}`);
+  const invitationRef = teamRef.collection("invitations").doc();
+  const createdAtMs = now();
+  const expiresAtMs = createdAtMs + INVITATION_TTL_MS;
+
+  const playerId = await db.runTransaction(async (transaction) => {
+    await requireActiveHost(transaction, teamRef, identity.uid);
+    let playerRef;
+    let playerName;
+    if (existingPlayerId) {
+      playerRef = teamRef.collection("players").doc(existingPlayerId);
+      const player = await transaction.get(playerRef);
+      if (!player.exists) fail("invalid-argument");
+      if (player.get("accountId")) fail("player-already-claimed");
+      playerName = player.get("name");
+    } else {
+      const sameName = await transaction.get(teamRef.collection("players").where("name", "==", newPlayerName).limit(1));
+      if (!sameName.empty) fail("player-exists");
+      playerRef = teamRef.collection("players").doc();
+      playerName = newPlayerName;
+    }
+    const active = await transaction.get(
+      teamRef.collection("invitations").where("playerId", "==", playerRef.id).where("status", "==", "active"),
+    );
+    if (!existingPlayerId) {
+      transaction.create(playerRef, { name: playerName, accountId: null, createdAt: FieldValue.serverTimestamp() });
+    }
+    active.docs.forEach((doc) => transaction.update(doc.ref, { status: "replaced", endedAtMs: createdAtMs }));
+    transaction.create(invitationRef, {
+      playerId: playerRef.id, playerName, status: "active", createdBy: identity.uid, createdAtMs, expiresAtMs,
+    });
+    transaction.create(codeRef, { teamId, invitationId: invitationRef.id });
+    return playerRef.id;
+  });
+  return { invitationId: invitationRef.id, playerId, code, expiresAtMs };
+}
+
+const MAX_IMPORTED_PLAYERS = 60;
+
+/**
+ * Host-only: creates unclaimed player profiles for names from the EA roster. Names already in the team
+ * (case-insensitive) are skipped, so repeating the import is harmless. Invitations are created separately.
+ */
+async function importTeamPlayers(db, auth, idToken, input) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object" || !Array.isArray(input.playerNames) ||
+      !input.playerNames.length || input.playerNames.length > MAX_IMPORTED_PLAYERS) {
+    fail("invalid-argument");
+  }
+  const teamRef = db.doc(`team_registry/${normalizeTeamId(input.teamId)}`);
+  const names = input.playerNames.map(normalizePlayerName);
+
+  return db.runTransaction(async (transaction) => {
+    await requireActiveHost(transaction, teamRef, identity.uid);
+    const existing = await transaction.get(teamRef.collection("players"));
+    const known = new Set(existing.docs.map((doc) => String(doc.get("name") || "").toLowerCase()));
+    let created = 0;
+    names.forEach((name) => {
+      if (known.has(name.toLowerCase())) return;
+      known.add(name.toLowerCase());
+      transaction.create(teamRef.collection("players").doc(), {
+        name, accountId: null, source: "ea", createdAt: FieldValue.serverTimestamp(),
+      });
+      created += 1;
+    });
+    return { created, skipped: names.length - created };
+  });
+}
+
+async function revokeTeamInvitation(db, auth, idToken, input, now = Date.now) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object") fail("invalid-argument");
+  const teamRef = db.doc(`team_registry/${normalizeTeamId(input.teamId)}`);
+  const invitationRef = teamRef.collection("invitations").doc(normalizeDocId(input.invitationId));
+  await db.runTransaction(async (transaction) => {
+    await requireActiveHost(transaction, teamRef, identity.uid);
+    const invitation = await transaction.get(invitationRef);
+    if (!invitation.exists || invitation.get("status") !== "active") fail("invitation-invalid");
+    transaction.update(invitationRef, { status: "revoked", endedAtMs: now(), revokedBy: identity.uid });
+  });
+  return { ok: true };
+}
+
+async function recordFailedRedeem(db, uid, now) {
+  await recordFailedAttempt(db.doc(`team_invitation_attempts/${uid}`), now);
+}
+
+async function recordFailedAttempt(ref, now) {
+  await ref.firestore.runTransaction(async (transaction) => {
+    const attempts = await transaction.get(ref);
+    const windowStartMs = attempts.exists ? attempts.get("windowStartMs") : 0;
+    const fresh = now - windowStartMs > REDEEM_WINDOW_MS;
+    transaction.set(ref, {
+      windowStartMs: fresh ? now : windowStartMs,
+      failures: fresh ? 1 : (attempts.get("failures") || 0) + 1,
+    });
+  });
+}
+
+/** Joins the team with the invited player profile. Any verified personal account may hold several memberships. */
+async function redeemTeamInvitation(db, auth, idToken, input, now = Date.now) {
+  const identity = await verifiedIdentity(auth, idToken);
+  const nowMs = now();
+  const attempts = await db.doc(`team_invitation_attempts/${identity.uid}`).get();
+  if (attempts.exists && nowMs - attempts.get("windowStartMs") <= REDEEM_WINDOW_MS &&
+      attempts.get("failures") >= MAX_FAILED_REDEEMS_PER_WINDOW) {
+    fail("too-many-attempts");
+  }
+  try {
+    const code = normalizeInvitationCode(input?.code);
+    if (!code) fail("invitation-invalid");
+    const codeRef = db.doc(`team_invitation_codes/${invitationCodeHash(code)}`);
+    return await db.runTransaction(async (transaction) => {
+      const lookup = await transaction.get(codeRef);
+      if (!lookup.exists) fail("invitation-invalid");
+      const teamRef = db.doc(`team_registry/${lookup.get("teamId")}`);
+      const invitationRef = teamRef.collection("invitations").doc(lookup.get("invitationId"));
+      const memberRef = teamRef.collection("members").doc(identity.uid);
+      const [team, invitation, member] = await transaction.getAll(teamRef, invitationRef, memberRef);
+      if (!team.exists || team.get("status") !== "active" || !invitation.exists ||
+          invitation.get("status") !== "active") {
+        fail("invitation-invalid");
+      }
+      if (invitation.get("expiresAtMs") < nowMs) fail("invitation-expired");
+      if (member.exists && member.get("status") === "active") fail("already-member");
+      const playerRef = teamRef.collection("players").doc(invitation.get("playerId"));
+      const player = await transaction.get(playerRef);
+      if (!player.exists || player.get("accountId")) fail("invitation-invalid");
+
+      const playerName = player.get("name");
+      const displayName = team.get("displayName");
+      transaction.update(playerRef, { accountId: identity.uid, claimedAtMs: nowMs });
+      transaction.set(memberRef, {
+        playerId: playerRef.id, playerName, role: "member", status: "active", createdAt: FieldValue.serverTimestamp(),
+      });
+      transaction.set(db.doc(`account_teams/${identity.uid}/memberships/${teamRef.id}`), {
+        status: "active", role: "member", displayName, playerId: playerRef.id, playerName,
+        createdAt: FieldValue.serverTimestamp(),
+      });
+      transaction.update(invitationRef, { status: "redeemed", redeemedBy: identity.uid, endedAtMs: nowMs });
+      transaction.delete(codeRef);
+      return { teamId: teamRef.id, displayName, playerName };
+    });
+  } catch (error) {
+    if (error instanceof TeamRegistryError && ["invitation-invalid", "invitation-expired"].includes(error.code)) {
+      await recordFailedRedeem(db, identity.uid, nowMs);
+    }
+    throw error;
+  }
+}
+
+/**
+ * Shows which team a code belongs to before the invited person has an account. Reveals only the team name and
+ * never changes anything. Unknown codes count against the caller's address (hashed), like failed redemptions do
+ * for accounts.
+ */
+async function previewTeamInvitation(db, input, { ip = "", now = Date.now } = {}) {
+  const nowMs = now();
+  const callerKey = createHash("sha256").update(`preview:${ip || "unknown"}`).digest("hex");
+  const attemptsRef = db.doc(`team_invitation_preview_attempts/${callerKey}`);
+  const attempts = await attemptsRef.get();
+  if (attempts.exists && nowMs - attempts.get("windowStartMs") <= REDEEM_WINDOW_MS &&
+      attempts.get("failures") >= MAX_FAILED_PREVIEWS_PER_WINDOW) {
+    fail("too-many-attempts");
+  }
+  try {
+    const code = normalizeInvitationCode(input?.code);
+    if (!code) fail("invitation-invalid");
+    const lookup = await db.doc(`team_invitation_codes/${invitationCodeHash(code)}`).get();
+    if (!lookup.exists) fail("invitation-invalid");
+    const teamRef = db.doc(`team_registry/${lookup.get("teamId")}`);
+    const [team, invitation] = await Promise.all([
+      teamRef.get(), teamRef.collection("invitations").doc(lookup.get("invitationId")).get(),
+    ]);
+    if (!team.exists || team.get("status") !== "active" || !invitation.exists ||
+        invitation.get("status") !== "active") {
+      fail("invitation-invalid");
+    }
+    if (invitation.get("expiresAtMs") < nowMs) fail("invitation-expired");
+    return { teamName: team.get("displayName") };
+  } catch (error) {
+    if (error instanceof TeamRegistryError && ["invitation-invalid", "invitation-expired"].includes(error.code)) {
+      await recordFailedAttempt(attemptsRef, nowMs);
+    }
+    throw error;
+  }
+}
+
+function normalizeUid(uid) {
+  if (typeof uid !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(uid)) fail("invalid-argument");
+  return uid;
+}
+
+async function activeHostCount(transaction, teamRef) {
+  const hosts = await transaction.get(
+    teamRef.collection("members").where("role", "==", "host").where("status", "==", "active"),
+  );
+  return hosts.size;
+}
+
+/** Hosts promote members to host or demote hosts; the last active host cannot be demoted. */
+async function setTeamMemberRole(db, auth, idToken, input) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object" || !["host", "member"].includes(input.role)) fail("invalid-argument");
+  const teamRef = db.doc(`team_registry/${normalizeTeamId(input.teamId)}`);
+  const memberId = normalizeUid(input.memberId);
+  const memberRef = teamRef.collection("members").doc(memberId);
+  await db.runTransaction(async (transaction) => {
+    await requireActiveHost(transaction, teamRef, identity.uid);
+    const member = await transaction.get(memberRef);
+    if (!member.exists || member.get("status") !== "active") fail("member-not-found");
+    if (member.get("role") === input.role) return;
+    if (input.role === "member" && await activeHostCount(transaction, teamRef) <= 1) fail("last-host");
+    transaction.update(memberRef, { role: input.role });
+    transaction.set(db.doc(`account_teams/${memberId}/memberships/${teamRef.id}`), { role: input.role }, { merge: true });
+  });
+  return { ok: true };
+}
+
+/**
+ * Removes a member (hosts) or leaves the team (any member, memberId = own uid). The player profile becomes
+ * claimable again through a new invitation. The last active host cannot leave; they transfer or delete the team.
+ */
+async function removeTeamMember(db, auth, idToken, input, now = Date.now) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object") fail("invalid-argument");
+  const teamRef = db.doc(`team_registry/${normalizeTeamId(input.teamId)}`);
+  const memberId = normalizeUid(input.memberId);
+  const memberRef = teamRef.collection("members").doc(memberId);
+  await db.runTransaction(async (transaction) => {
+    if (memberId !== identity.uid) await requireActiveHost(transaction, teamRef, identity.uid);
+    const member = await transaction.get(memberRef);
+    if (!member.exists || member.get("status") !== "active") fail("member-not-found");
+    if (member.get("role") === "host" && await activeHostCount(transaction, teamRef) <= 1) fail("last-host");
+    const playerRef = teamRef.collection("players").doc(member.get("playerId"));
+    const player = await transaction.get(playerRef);
+    transaction.update(memberRef, { status: "removed", endedAtMs: now(), removedBy: identity.uid });
+    transaction.delete(db.doc(`account_teams/${memberId}/memberships/${teamRef.id}`));
+    if (player.exists && player.get("accountId") === memberId) transaction.update(playerRef, { accountId: null });
+  });
+  return { ok: true };
+}
+
+/**
+ * Deletes a team, its memberships, invitations and reservations so the club can be registered again.
+ * Feature data under clubs/{teamId} is deleted for "pt_" teams; early "ea_" ids share their key with legacy
+ * clubs, so their feature data is only deleted after the cutover. Also used when the last host deletes their account.
+ */
+async function deleteTeamData(db, teamId) {
+  const teamRef = db.doc(`team_registry/${teamId}`);
+  const [team, control, members, codes, emails, owners] = await Promise.all([
+    teamRef.get(),
+    db.doc("team_registration_control/state").get(),
+    teamRef.collection("members").get(),
+    db.collection("team_invitation_codes").where("teamId", "==", teamId).get(),
+    db.collection("team_registration_emails").where("teamId", "==", teamId).get(),
+    db.collection("team_registration_owners").where("teamId", "==", teamId).get(),
+  ]);
+  if (!team.exists) return;
+  const writer = db.bulkWriter();
+  members.docs.forEach((member) => writer.delete(db.doc(`account_teams/${member.id}/memberships/${teamId}`)));
+  [...codes.docs, ...emails.docs, ...owners.docs].forEach((doc) => writer.delete(doc.ref));
+  await writer.close();
+  if (teamId.startsWith("pt_") || control.get("legacyAccessDisabled") === true) {
+    await db.recursiveDelete(db.doc(`clubs/${teamId}`));
+  }
+  await db.recursiveDelete(teamRef);
+}
+
+async function deleteTeam(db, auth, idToken, input) {
+  const identity = await verifiedIdentity(auth, idToken);
+  if (!input || typeof input !== "object") fail("invalid-argument");
+  const teamId = normalizeTeamId(input.teamId);
+  const teamRef = db.doc(`team_registry/${teamId}`);
+  // Mark first so no further invitation or membership change can start while data is removed.
+  await db.runTransaction(async (transaction) => {
+    const team = await requireActiveHost(transaction, teamRef, identity.uid);
+    if (typeof input.confirmName !== "string" || input.confirmName.trim() !== team.get("displayName")) {
+      fail("confirmation-mismatch");
+    }
+    transaction.update(teamRef, { status: "deleting", deletedBy: identity.uid });
+  });
+  await deleteTeamData(db, teamId);
+  return { ok: true };
+}
+
+const RECENT_SIGN_IN_SECONDS = 5 * 60;
+
+// Account deletion works for every personal account, also with an unverified email address.
+async function accountIdentity(auth, idToken) {
+  if (typeof idToken !== "string" || !idToken || idToken.length > 16384) fail("unauthenticated");
+  const token = await auth.verifyIdToken(idToken, true);
+  if (typeof token.uid !== "string" || !token.uid || token.uid.includes("/") ||
+      !token.firebase?.sign_in_provider || token.firebase.sign_in_provider === "anonymous") {
+    fail("unauthenticated");
+  }
+  return { uid: token.uid, authTime: Number(token.auth_time) || 0 };
+}
+
+/** Teams in which the account is the only active host; they end with the account unless a host is appointed. */
+async function soleHostTeams(db, uid) {
+  const memberships = await db.collection(`account_teams/${uid}/memberships`).where("status", "==", "active").get();
+  const result = [];
+  for (const membership of memberships.docs) {
+    if (membership.get("role") !== "host") continue;
+    const members = await db.collection(`team_registry/${membership.id}/members`).where("status", "==", "active").get();
+    const hosts = members.docs.filter((member) => member.get("role") === "host");
+    if (hosts.length === 1 && hosts[0].id === uid) {
+      result.push({ teamId: membership.id, displayName: membership.get("displayName") || "", memberCount: members.size });
+    }
+  }
+  return { soleHostTeams: result, membershipCount: memberships.size };
+}
+
+async function previewAccountDeletion(db, auth, idToken) {
+  const identity = await accountIdentity(auth, idToken);
+  return soleHostTeams(db, identity.uid);
+}
+
+/**
+ * Deletes the personal account. Teams in which it is the only host are deleted only when listed in
+ * input.deleteTeams (explicit confirmation in the app); other memberships end and their player profiles stay with
+ * the team. Requires a sign-in within the last five minutes.
+ */
+async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubscribe = async () => {} } = {}) {
+  const identity = await accountIdentity(auth, idToken);
+  if (Math.floor(now() / 1000) - identity.authTime > RECENT_SIGN_IN_SECONDS) fail("recent-sign-in-required");
+  const confirmed = Array.isArray(input?.deleteTeams) ? input.deleteTeams.filter((id) => typeof id === "string") : [];
+  const { soleHostTeams: lastHostTeams } = await soleHostTeams(db, identity.uid);
+  if (lastHostTeams.some((team) => !confirmed.includes(team.teamId))) fail("last-host");
+
+  // Unsubscribe the devices from all team topics first: the topic triggers would otherwise race with the deletions.
+  const memberships = await db.collection(`account_teams/${identity.uid}/memberships`).get();
+  const devices = await db.collection(`account_push/${identity.uid}/devices`).get();
+  const tokens = [...new Set(devices.docs.map((doc) => doc.get("token")).filter((token) => typeof token === "string" && token))];
+  if (tokens.length) {
+    for (const membership of memberships.docs) await unsubscribe(tokens, membership.id);
+  }
+
+  for (const team of lastHostTeams) {
+    await db.doc(`team_registry/${team.teamId}`).update({ status: "deleting", deletedBy: identity.uid });
+    await deleteTeamData(db, team.teamId);
+  }
+
+  const deletedTeams = new Set(lastHostTeams.map((team) => team.teamId));
+  for (const membership of memberships.docs.filter((doc) => !deletedTeams.has(doc.id))) {
+    const teamRef = db.doc(`team_registry/${membership.id}`);
+    await db.runTransaction(async (transaction) => {
+      const member = await transaction.get(teamRef.collection("members").doc(identity.uid));
+      if (!member.exists) return;
+      const playerRef = teamRef.collection("players").doc(member.get("playerId"));
+      const player = await transaction.get(playerRef);
+      transaction.update(member.ref, { status: "removed", endedAtMs: now(), removedBy: identity.uid });
+      if (player.exists && player.get("accountId") === identity.uid) transaction.update(playerRef, { accountId: null });
+    });
+  }
+
+  const [disputes, reservations] = await Promise.all([
+    db.collection("team_disputes").where("accountId", "==", identity.uid).get(),
+    db.collection("team_registration_owners").where("accountId", "==", identity.uid).get(),
+  ]);
+  const writer = db.bulkWriter();
+  [...disputes.docs, ...reservations.docs].forEach((doc) => writer.delete(doc.ref));
+  for (const path of [
+    `favorite_match_subscriptions/${identity.uid}`, `team_invitation_attempts/${identity.uid}`,
+    `team_registration_owners/${identity.uid}`,
+  ]) {
+    writer.delete(db.doc(path));
+  }
+  await writer.close();
+  await db.recursiveDelete(db.doc(`account_teams/${identity.uid}`));
+  await db.recursiveDelete(db.doc(`account_push/${identity.uid}`));
+  await auth.deleteUser(identity.uid);
+  return { ok: true };
+}
+
+module.exports = {
+  TeamRegistryError, normalizeTeam, registerTeam, reportTeamDispute, verifyEaClub,
+  createTeamInvitation, importTeamPlayers, revokeTeamInvitation, redeemTeamInvitation, previewTeamInvitation,
+  teamRegistrationQuota, checkTeamAvailability,
+  setTeamMemberRole, removeTeamMember, deleteTeam, deleteTeamData,
+  previewAccountDeletion, deleteAccount,
+};

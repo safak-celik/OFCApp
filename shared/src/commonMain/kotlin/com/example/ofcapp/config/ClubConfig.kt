@@ -114,20 +114,24 @@ object ClubCatalog {
 object ActiveClub {
     private var currentClub: ClubDefinition = ClubCatalog.default
 
+    internal var revision: Long = 0
+        private set
+
     val current: ClubDefinition
         get() = currentClub
 
     fun setCurrent(club: ClubDefinition) {
+        if (currentClub != club) revision++
         currentClub = club
     }
 
     fun setCurrentByKey(clubKey: String): Boolean {
         val targetClub = ClubCatalog.findByKey(clubKey) ?: return false
-        currentClub = targetClub
+        setCurrent(targetClub)
         return true
     }
 
     fun resetToDefault() {
-        currentClub = ClubCatalog.default
+        setCurrent(ClubCatalog.default)
     }
 }

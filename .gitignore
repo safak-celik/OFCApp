@@ -34,3 +34,9 @@ keys/
 *.service-account.json
 functions/.env
 functions/.env.*
+
+# Kotlin SwiftPM import build artifacts
+.swiftpm-locks/
+
+# Local developer output (may contain generated legacy password files)
+local/

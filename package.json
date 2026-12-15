@@ -7,11 +7,9 @@
     "migrate": "node migrate-otis-data.js",
     "cleanup": "node cleanup-legacy-otis-data.js",
     "test:lineup-rules": "node --test scripts/test-lineup-rules.mjs",
-    "dev:passwords": "node scripts/generate-dev-passwords.mjs",
-    "dev:host-passwords:remote": "node scripts/generate-remote-host-passwords.mjs",
-    "dev:host-passwords:csv": "node scripts/export-host-passwords-csv.mjs",
-    "dev:players": "node scripts/fetch-club-player-lists.mjs",
-    "dev:rosters": "node scripts/generate-club-rosters.mjs"
+    "reset:inventory": "node scripts/legacy-reset.mjs inventory",
+    "reset:delete": "node scripts/legacy-reset.mjs delete",
+    "reset:finalize": "node scripts/legacy-reset.mjs finalize"
   },
   "dependencies": {
     "firebase-admin": "^12.0.0"

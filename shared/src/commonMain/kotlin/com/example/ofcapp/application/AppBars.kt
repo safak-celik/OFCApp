@@ -36,10 +36,17 @@ import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -54,8 +61,11 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,7 +91,6 @@ import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdAction
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdActionState.Loading
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdEvent
 import com.example.ofcapp.feature.poll.presentation.playeroftheday.PotdViewModel
-import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.summary.details.PlayerTrendDirection
 import com.example.ofcapp.utils.AppColors
 import com.example.ofcapp.utils.AppTextStyles
@@ -96,6 +105,9 @@ import kotlinx.coroutines.launch
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.club_search_title
 import ofcapp.composeapp.generated.resources.poll_end_action
+import ofcapp.composeapp.generated.resources.settings_switch_team
+import ofcapp.composeapp.generated.resources.team_switch_error
+import ofcapp.composeapp.generated.resources.team_switch_manage
 import org.jetbrains.compose.resources.stringResource
 
 private val ClassicBottomBarHeight = 76.dp
@@ -173,7 +185,7 @@ fun AppTopBar(
     title: String,
     showBackButton: Boolean,
     playerDetailTopBarTrendUi: PlayerDetailTopBarTrendUi?,
-    loginViewModel: LoginViewModel,
+    sessionViewModel: TeamSessionViewModel,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
     onNavigateBack: () -> Unit,
@@ -189,7 +201,7 @@ fun AppTopBar(
         title = title,
         showBackButton = showBackButton,
         playerDetailTopBarTrendUi = playerDetailTopBarTrendUi,
-        currentPlayerName = loginViewModel.state.selectedPlayer,
+        currentPlayerName = sessionViewModel.state.selectedPlayer,
         canEndPoll = pollState.isCurrentUserHost && pollState.votingStatus.isVotingActive,
         isEndingPoll = pollState.actionState is com.example.ofcapp.feature.poll.presentation.PollActionState.Loading &&
             pollState.actionState.action == PollAction.END_POLL,
@@ -198,6 +210,10 @@ fun AppTopBar(
         onNavigateBack = onNavigateBack,
         onNavigateToProfile = onNavigateToProfile,
         onNavigateToClubSearch = onNavigateToClubSearch,
+        teamSwitcher = sessionViewModel.state.switcher.takeIf { sessionViewModel.state.isPersonal },
+        onOpenTeamSwitcher = { sessionViewModel.onEvent(TeamSessionEvent.LoadTeams) },
+        onSelectTeam = { sessionViewModel.onEvent(TeamSessionEvent.SwitchTeam(it)) },
+        onManageTeams = { sessionViewModel.onEvent(TeamSessionEvent.Logout) },
         onEndPoll = {
             pollViewModel.onEvent(PollEvent.EndPollAsHost)
             onNavigateToHomeScreen()
@@ -222,6 +238,11 @@ internal fun AppTopBarContent(
     onNavigateToClubSearch: () -> Unit,
     onEndPoll: () -> Unit,
     onEndPotd: () -> Unit,
+    // Null hides the team picker (demo team).
+    teamSwitcher: TeamSwitcherState? = null,
+    onOpenTeamSwitcher: () -> Unit = {},
+    onSelectTeam: (String) -> Unit = {},
+    onManageTeams: () -> Unit = {},
 ) {
     val style = appDesignStyle()
     CenterAlignedTopAppBar(
@@ -364,6 +385,14 @@ internal fun AppTopBarContent(
                 }
 
                 HomeScreenRoute -> {
+                    if (teamSwitcher != null) {
+                        TeamSwitcherButton(
+                            state = teamSwitcher,
+                            onOpen = onOpenTeamSwitcher,
+                            onSelectTeam = onSelectTeam,
+                            onManageTeams = onManageTeams,
+                        )
+                    }
                     IconButton(onClick = onNavigateToProfile) {
                         Icon(Icons.Default.Settings, contentDescription = null)
                     }
@@ -373,6 +402,101 @@ internal fun AppTopBarContent(
             }
         },
     )
+}
+
+@Composable
+private fun TeamSwitcherButton(
+    state: TeamSwitcherState,
+    onOpen: () -> Unit,
+    onSelectTeam: (String) -> Unit,
+    onManageTeams: () -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val glassContainerColor = appDesignStyle().surfaceColor
+    val spacing = DimensionsImplementation.spacing
+    Box {
+        IconButton(
+            enabled = !state.isSwitching,
+            onClick = {
+                expanded = true
+                onOpen()
+            },
+        ) {
+            if (state.isSwitching) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            } else {
+                Icon(Icons.Default.SwapHoriz, contentDescription = stringResource(Res.string.settings_switch_team))
+            }
+        }
+        // Same surface, shape and elevation as the other dropdown menus of the app (e.g. the event type picker).
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = glassContainerColor,
+            shape = MaterialTheme.shapes.medium,
+            tonalElevation = spacing.spacing3XS,
+            shadowElevation = spacing.spacingXXS,
+        ) {
+            Text(
+                text = stringResource(Res.string.settings_switch_team),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = spacing.spacingS, vertical = spacing.spacingXXS),
+            )
+            when {
+                state.isLoading && state.teams.isEmpty() -> Box(
+                    modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),
+                    contentAlignment = Alignment.Center,
+                ) { CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) }
+
+                state.hasError -> Text(
+                    text = stringResource(Res.string.team_switch_error),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = spacing.spacingS, vertical = spacing.spacingXXS),
+                )
+            }
+            state.teams.forEach { team ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = team.displayName,
+                            fontWeight = if (team.isActive) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Groups,
+                            contentDescription = null,
+                            tint = if (team.isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                    trailingIcon = if (team.isActive) {
+                        { Icon(Icons.Default.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary) }
+                    } else {
+                        null
+                    },
+                    enabled = !state.isSwitching,
+                    onClick = {
+                        expanded = false
+                        if (!team.isActive) onSelectTeam(team.teamId)
+                    },
+                )
+            }
+            HorizontalDivider()
+            DropdownMenuItem(
+                text = { Text(stringResource(Res.string.team_switch_manage)) },
+                leadingIcon = { Icon(Icons.Default.Groups, contentDescription = null) },
+                enabled = !state.isSwitching,
+                onClick = {
+                    expanded = false
+                    onManageTeams()
+                },
+            )
+        }
+    }
 }
 
 @Composable

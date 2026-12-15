@@ -426,13 +426,6 @@ private class FakeLoginRepository : LoginRepository {
         requests++
         return sessionResult
     }
-
-    override suspend fun login(
-        playerName: String,
-        password: String,
-    ): Result<LoginSession> = error("Not used")
-
-    override suspend fun logout(): Result<Unit> = error("Not used")
 }
 
 private class FakePollRepository : PollRepository {

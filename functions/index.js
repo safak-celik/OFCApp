@@ -1,9 +1,9 @@
 const admin = require("firebase-admin");
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
-const { onRequest } = require("firebase-functions/v2/https");
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { logger } = require("firebase-functions");
-const nodemailer = require("nodemailer");
+const teamRegistry = require("./team-registry");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -46,9 +46,6 @@ function shouldSendAvailabilityNotification(beforeData, afterData) {
 }
 
 const AVAILABILITY_TIME_ZONE = "Europe/Berlin";
-const PASSWORD_MODULO = 1000000;
-const CLUBS_PARAM_KEY = "clubs_catalog_json";
-const HOSTS_PARAM_KEY = "club_hosts_json";
 
 function dateLabelInBerlin(epochMillis) {
   const parts = new Intl.DateTimeFormat("de-DE", {
@@ -161,195 +158,115 @@ function normalizeTeamEventType(typeValue) {
   }
 }
 
-function normalizePlayerName(name) {
-  return String(name || "").trim().toLowerCase().replace(/\s+/g, "");
+const TEAM_REGISTRY_ERROR_STATUS = {
+  "invalid-argument": "invalid-argument",
+  "unauthenticated": "unauthenticated",
+  "registration-unavailable": "failed-precondition",
+  "team-already-registered": "already-exists",
+  "owner-already-registered": "already-exists",
+  "ea-club-not-found": "not-found",
+  "dispute-limit": "resource-exhausted",
+  "team-not-found": "not-found",
+  "not-host": "permission-denied",
+  "player-already-claimed": "failed-precondition",
+  "player-exists": "already-exists",
+  "invitation-invalid": "not-found",
+  "invitation-expired": "failed-precondition",
+  "already-member": "already-exists",
+  "too-many-attempts": "resource-exhausted",
+  "member-not-found": "not-found",
+  "last-host": "failed-precondition",
+  "confirmation-mismatch": "invalid-argument",
+  "recent-sign-in-required": "failed-precondition",
+};
+
+// The registry re-verifies the raw ID token with revocation checks instead of trusting request.auth alone.
+function bearerToken(request) {
+  const header = String(request.rawRequest?.headers?.authorization || "");
+  const match = /^Bearer\s+(.+)$/i.exec(header);
+  return match ? match[1].trim() : "";
 }
 
-function generatePasswordFor(playerName) {
-  const normalizedName = normalizePlayerName(playerName);
-  let raw = 7;
-  for (const char of normalizedName) {
-    raw = ((raw * 31) + char.codePointAt(0)) & 0x7fffffff;
-  }
-  return String(raw % PASSWORD_MODULO).padStart(6, "0");
+// App Check: the apps send a token with every call. Enforcement stays off (requests without a valid token are
+// only logged) until all app versions in the stores send tokens; then deploy with APP_CHECK_ENFORCED=true.
+const CALLABLE_OPTIONS = { enforceAppCheck: process.env.APP_CHECK_ENFORCED === "true" };
+
+function logMissingAppCheck(request, operation) {
+  if (!request.app) logger.info("Callable without valid App Check token", { operation, appCheck: "missing_or_invalid" });
 }
 
-function parseJsonValue(rawValue, fallback) {
-  if (!rawValue || typeof rawValue !== "string") {
-    return fallback;
+function toHttpsError(error, operation) {
+  if (error instanceof teamRegistry.TeamRegistryError) {
+    const status = TEAM_REGISTRY_ERROR_STATUS[error.code] || "internal";
+    return new HttpsError(status, error.code, { reason: error.code });
   }
+  logger.error(`${operation} failed`, { error: error?.message });
+  return new HttpsError("internal", "internal");
+}
 
+exports.registerPersonalTeam = onCall(CALLABLE_OPTIONS, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
+  logMissingAppCheck(request, "Personal team registration");
   try {
-    return JSON.parse(rawValue);
+    return await teamRegistry.registerTeam(admin.firestore(), admin.auth(), bearerToken(request), request.data, {
+      verifyClub: (eaClubId, platform) => teamRegistry.verifyEaClub(eaClubId, platform),
+    });
   } catch (error) {
-    logger.warn("Remote Config JSON could not be parsed", { error: error.message });
-    return fallback;
+    throw toHttpsError(error, "Personal team registration");
   }
-}
+});
 
-function getRemoteConfigParameterValue(parameter) {
-  const defaultValue = parameter?.defaultValue?.value;
-  return typeof defaultValue === "string" ? defaultValue : "";
-}
-
-function normalizeStringArray(value) {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return [...new Set(value.map((item) => String(item || "").trim()).filter(Boolean))];
-}
-
-function validateRegistrationPayload(payload) {
-  const club = payload?.club || {};
-  const normalizedClub = {
-    key: String(club.key || "").trim(),
-    eaClubId: String(club.eaClubId || "").trim(),
-    platform: String(club.platform || "").trim(),
-    displayName: String(club.displayName || "").trim(),
-  };
-  const players = normalizeStringArray(payload?.players);
-  const hostPlayers = normalizeStringArray(payload?.hostPlayers);
-  const email = String(payload?.email || "").trim();
-
-  if (!normalizedClub.key || !normalizedClub.eaClubId || !normalizedClub.platform || !normalizedClub.displayName) {
-    throw new Error("Mannschaftsdaten sind unvollstaendig.");
-  }
-  if (players.length === 0) {
-    throw new Error("Spielerliste darf nicht leer sein.");
-  }
-  if (hostPlayers.length === 0) {
-    throw new Error("Mindestens ein Host-Nutzer muss gewaehlt werden.");
-  }
-  if (!hostPlayers.every((host) => players.includes(host))) {
-    throw new Error("Host-Nutzer muessen Teil der Spielerliste sein.");
-  }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new Error("Bitte eine gueltige E-Mail-Adresse angeben.");
-  }
-
-  return { club: normalizedClub, players, hostPlayers, email };
-}
-
-async function updateRegistrationRemoteConfig({ club, hostPlayers }) {
-  const remoteConfig = admin.remoteConfig();
-  const template = await remoteConfig.getTemplate();
-  const parameters = template.parameters || {};
-
-  const clubsConfig = parseJsonValue(getRemoteConfigParameterValue(parameters[CLUBS_PARAM_KEY]), { clubs: [] });
-  const hostsConfig = parseJsonValue(getRemoteConfigParameterValue(parameters[HOSTS_PARAM_KEY]), { hosts: {} });
-
-  const clubs = Array.isArray(clubsConfig.clubs) ? clubsConfig.clubs : [];
-  const clubsByKey = new Map();
-  for (const existingClub of clubs) {
-    const key = String(existingClub?.key || "").trim();
-    if (!key) {
-      continue;
+function teamRegistryCallable(operation, handler) {
+  return onCall(CALLABLE_OPTIONS, async (request) => {
+    if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
+    logMissingAppCheck(request, operation);
+    try {
+      return await handler(admin.firestore(), admin.auth(), bearerToken(request), request.data);
+    } catch (error) {
+      throw toHttpsError(error, operation);
     }
-    clubsByKey.set(key, {
-      key,
-      eaClubId: String(existingClub?.eaClubId || "").trim(),
-      platform: String(existingClub?.platform || "").trim(),
-      displayName: String(existingClub?.displayName || "").trim(),
-    });
-  }
-  clubsByKey.set(club.key, club);
-
-  const hosts = hostsConfig.hosts && typeof hostsConfig.hosts === "object" ? hostsConfig.hosts : {};
-  hosts[club.key] = hostPlayers;
-
-  template.parameters = {
-    ...parameters,
-    [CLUBS_PARAM_KEY]: {
-      ...parameters[CLUBS_PARAM_KEY],
-      defaultValue: {
-        value: JSON.stringify({
-          clubs: [...clubsByKey.values()].sort((a, b) => a.displayName.localeCompare(b.displayName, "de")),
-        }),
-      },
-    },
-    [HOSTS_PARAM_KEY]: {
-      ...parameters[HOSTS_PARAM_KEY],
-      defaultValue: {
-        value: JSON.stringify({ hosts }),
-      },
-    },
-  };
-
-  await remoteConfig.publishTemplate(template);
-}
-
-function createMailTransporter() {
-  const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT || "587");
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-
-  if (!host || !user || !pass) {
-    throw new Error("SMTP ist nicht konfiguriert. Bitte SMTP_HOST, SMTP_PORT, SMTP_USER und SMTP_PASS setzen.");
-  }
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass },
   });
 }
 
-async function sendHostPasswordsEmail({ club, hostPlayers, email }, transporter) {
-  const from = process.env.SMTP_FROM || process.env.SMTP_USER;
-  const passwordLines = hostPlayers
-    .map((playerName) => `- ${playerName}: ${generatePasswordFor(playerName)}`)
-    .join("\n");
-  const text = [
-    `Dein Team "${club.displayName}" wurde registriert.`,
-    "",
-    "Host-Kennwoerter:",
-    passwordLines,
-    "",
-    "Die Kennwoerter wurden automatisch generiert.",
-  ].join("\n");
+exports.createTeamInvitation = teamRegistryCallable("Create invitation", teamRegistry.createTeamInvitation);
+exports.importTeamPlayers = teamRegistryCallable("Import players", teamRegistry.importTeamPlayers);
+exports.revokeTeamInvitation = teamRegistryCallable("Revoke invitation", teamRegistry.revokeTeamInvitation);
+exports.redeemTeamInvitation = teamRegistryCallable("Redeem invitation", teamRegistry.redeemTeamInvitation);
+exports.getTeamRegistrationQuota = teamRegistryCallable("Team registration quota", (db, auth, token) =>
+  teamRegistry.teamRegistrationQuota(db, auth, token));
+exports.checkTeamAvailability = teamRegistryCallable("Check team availability", teamRegistry.checkTeamAvailability);
+exports.setTeamMemberRole = teamRegistryCallable("Set member role", teamRegistry.setTeamMemberRole);
+exports.removeTeamMember = teamRegistryCallable("Remove member", teamRegistry.removeTeamMember);
+exports.deleteTeam = teamRegistryCallable("Delete team", teamRegistry.deleteTeam);
+exports.previewAccountDeletion = teamRegistryCallable("Preview account deletion", teamRegistry.previewAccountDeletion);
+exports.deleteAccount = teamRegistryCallable("Delete account", (db, auth, token, data) =>
+  teamRegistry.deleteAccount(db, auth, token, data, {
+    unsubscribe: (tokens, teamId) => changeTopicSubscription(false, tokens, normalizeTopic(teamId), { operation: "delete-account" }),
+  }));
 
-  await transporter.sendMail({
-    from,
-    to: email,
-    subject: `Host-Kennwoerter fuer ${club.displayName}`,
-    text,
-  });
-}
-
-exports.registerTeam = onRequest(async (request, response) => {
-  response.set("Access-Control-Allow-Origin", "*");
-  response.set("Access-Control-Allow-Headers", "Content-Type");
-  response.set("Access-Control-Allow-Methods", "POST, OPTIONS");
-
-  if (request.method === "OPTIONS") {
-    response.status(204).send("");
-    return;
-  }
-
-  if (request.method !== "POST") {
-    response.status(405).json({ success: false, message: "Method not allowed." });
-    return;
-  }
-
+// Before the account exists there is no sign-in to check: the code is looked up on its own and the caller's
+// address (hashed) is rate limited. Only the team name is returned.
+exports.previewTeamInvitation = onCall(CALLABLE_OPTIONS, async (request) => {
+  logMissingAppCheck(request, "Preview invitation");
   try {
-    const payload = typeof request.body === "string" ? JSON.parse(request.body) : request.body;
-    const registration = validateRegistrationPayload(payload);
-    const mailTransporter = createMailTransporter();
-
-    await updateRegistrationRemoteConfig(registration);
-    await sendHostPasswordsEmail(registration, mailTransporter);
-
-    response.json({ success: true, emailSent: true });
-  } catch (error) {
-    logger.error("Team registration failed", { error: error.message });
-    response.status(400).json({
-      success: false,
-      emailSent: false,
-      message: error.message || "Team-Registrierung fehlgeschlagen.",
+    const forwarded = String(request.rawRequest?.headers?.["x-forwarded-for"] || "").split(",")[0].trim();
+    return await teamRegistry.previewTeamInvitation(admin.firestore(), request.data, {
+      ip: forwarded || request.rawRequest?.ip || "",
     });
+  } catch (error) {
+    throw toHttpsError(error, "Preview invitation");
+  }
+});
+
+exports.reportTeamDispute = onCall(CALLABLE_OPTIONS, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated", { reason: "unauthenticated" });
+  logMissingAppCheck(request, "Team dispute");
+  try {
+    const result = await teamRegistry.reportTeamDispute(admin.firestore(), admin.auth(), bearerToken(request), request.data);
+    logger.warn("Team dispute reported", { disputeId: result.disputeId });
+    return result;
+  } catch (error) {
+    throw toHttpsError(error, "Team dispute");
   }
 });
 
@@ -392,66 +309,55 @@ function buildTeamEventTimeLabel(data) {
   return `Am ${dateLabel} um ${timeLabel}`;
 }
 
-exports.syncTeamTopicSubscription = onDocumentWritten(
-  "app_sessions/{uid}",
+// Every device token of an account is subscribed to the topics of all its active memberships.
+async function activeTeamTopics(db, uid) {
+  const memberships = await db.collection(`account_teams/${uid}/memberships`).where("status", "==", "active").get();
+  return memberships.docs.map((doc) => normalizeTopic(doc.id)).filter(Boolean);
+}
+
+async function deviceTokens(db, uid) {
+  const devices = await db.collection(`account_push/${uid}/devices`).get();
+  return [...new Set(devices.docs.map((doc) => getTrimmedString(doc.data(), "token")).filter(Boolean))];
+}
+
+async function changeTopicSubscription(subscribe, tokens, topic, context) {
+  if (!tokens.length || !topic) return;
+  const messaging = admin.messaging();
+  try {
+    const response = subscribe
+      ? await messaging.subscribeToTopic(tokens, topic)
+      : await messaging.unsubscribeFromTopic(tokens, topic);
+    if (response.failureCount > 0) {
+      logger.warn("Topic subscription change partially failed", { ...context, topic, subscribe, failures: response.failureCount });
+    }
+  } catch (error) {
+    logger.error("Topic subscription change failed", { ...context, topic, subscribe, errorMessage: error?.message || String(error) });
+  }
+}
+
+exports.syncAccountDeviceTopics = onDocumentWritten(
+  "account_push/{uid}/devices/{deviceId}",
   async (event) => {
-    const beforeData = event.data.before.exists ? event.data.before.data() : null;
-    const afterData = event.data.after.exists ? event.data.after.data() : null;
-
-    const beforeToken = getTrimmedString(beforeData, "fcmToken");
-    const afterToken = getTrimmedString(afterData, "fcmToken");
-    const beforeTopic = normalizeTopic(getTrimmedString(beforeData, "clubId"));
-    const afterTopic = normalizeTopic(getTrimmedString(afterData, "clubId"));
-
-    const messaging = admin.messaging();
-    const platform = getTrimmedString(afterData, "platform") || getTrimmedString(beforeData, "platform") || "unknown";
-
-    logger.info("Evaluating team topic sync", {
-      uid: event.params.uid,
-      platform,
-      hasBeforeToken: Boolean(beforeToken),
-      hasAfterToken: Boolean(afterToken),
-      beforeTopic,
-      afterTopic,
-    });
-
-    const shouldUnsubscribe = beforeToken && beforeTopic && (!afterData || beforeToken !== afterToken || beforeTopic !== afterTopic);
-    if (shouldUnsubscribe) {
-      try {
-        await messaging.unsubscribeFromTopic([beforeToken], beforeTopic);
-        logger.info("Unsubscribed token from team topic", { uid: event.params.uid, beforeTopic, platform });
-      } catch (error) {
-        logger.error("Failed to unsubscribe token from team topic", {
-          uid: event.params.uid,
-          beforeTopic,
-          platform,
-          errorMessage: error?.message || String(error),
-        });
-      }
+    const beforeToken = getTrimmedString(event.data.before.exists ? event.data.before.data() : null, "token");
+    const afterToken = getTrimmedString(event.data.after.exists ? event.data.after.data() : null, "token");
+    if (beforeToken === afterToken) return;
+    const topics = await activeTeamTopics(admin.firestore(), event.params.uid);
+    const context = { uid: event.params.uid };
+    for (const topic of topics) {
+      if (beforeToken) await changeTopicSubscription(false, [beforeToken], topic, context);
+      if (afterToken) await changeTopicSubscription(true, [afterToken], topic, context);
     }
+  },
+);
 
-    const shouldSubscribe = afterToken && afterTopic && (beforeToken !== afterToken || beforeTopic !== afterTopic);
-    if (shouldSubscribe) {
-      try {
-        await messaging.subscribeToTopic([afterToken], afterTopic);
-        logger.info("Subscribed token to team topic", { uid: event.params.uid, afterTopic, platform });
-      } catch (error) {
-        logger.error("Failed to subscribe token to team topic", {
-          uid: event.params.uid,
-          afterTopic,
-          platform,
-          errorMessage: error?.message || String(error),
-        });
-      }
-    }
-
-    if (!afterToken) {
-      logger.warn("No FCM token present in app session after write", {
-        uid: event.params.uid,
-        platform,
-        afterTopic,
-      });
-    }
+exports.syncMembershipTopics = onDocumentWritten(
+  "account_teams/{uid}/memberships/{teamId}",
+  async (event) => {
+    const wasActive = event.data.before.exists && event.data.before.data()?.status === "active";
+    const isActive = event.data.after.exists && event.data.after.data()?.status === "active";
+    if (wasActive === isActive) return;
+    const tokens = await deviceTokens(admin.firestore(), event.params.uid);
+    await changeTopicSubscription(isActive, tokens, normalizeTopic(event.params.teamId), { uid: event.params.uid });
   },
 );
 

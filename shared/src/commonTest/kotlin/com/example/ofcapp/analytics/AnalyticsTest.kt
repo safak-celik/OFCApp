@@ -30,7 +30,7 @@ class AnalyticsTest {
         val events: List<AnalyticsEventName> =
             AuthAnalyticsEvent.entries + PollAnalyticsEvent.entries + PotdAnalyticsEvent.entries +
                 SettingsAnalyticsEvent.entries + TeamCalendarAnalyticsEvent.entries +
-                BannerAnalyticsEvent.entries + FeatureAnalyticsEvent.entries
+                BannerAnalyticsEvent.entries + FeatureAnalyticsEvent.entries + TeamAnalyticsEvent.entries
         assertEquals(events.size, events.map { it.value }.toSet().size)
         assertTrue(events.all { it.value.matches(Regex("[a-z][a-z0-9_]{0,39}")) })
         assertEquals(AnalyticsScreen.entries.size, AnalyticsScreen.entries.map { it.value }.toSet().size)

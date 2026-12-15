@@ -41,16 +41,18 @@ function rawMatch(id) {
 function values(...clubs) {
   return { clubs: Object.fromEntries(clubs.map((entry) => [`ea_${entry.platform}_${entry.clubId}`, entry])) };
 }
+const device = "account_push/user/devices/device-1";
 async function seed(clubs = [club]) {
-  await db.doc("app_sessions/user").set({ playerName: "Player", clubId: "own-team", updatedAt: 123, fcmToken: "token-1" });
+  await db.doc(device).set({ token: "token-1", platform: "android", updatedAtMs: 1 });
   await db.doc("favorite_match_subscriptions/user").set(values(...clubs));
 }
-function jwt(uid) {
+function jwt(uid, personal = false) {
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
   return `${encode({ alg: "none", typ: "JWT" })}.${encode({
     sub: uid, user_id: uid, aud: projectId, iss: `https://securetoken.google.com/${projectId}`,
     iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600,
-    firebase: { sign_in_provider: "anonymous", identities: {} },
+    email_verified: personal,
+    firebase: { sign_in_provider: personal ? "password" : "anonymous", identities: {} },
   })}.`;
 }
 function field(value) {
@@ -59,16 +61,16 @@ function field(value) {
   if (typeof value === "boolean") return { booleanValue: value };
   return { mapValue: { fields: Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, field(entry)])) } };
 }
-async function writeAs(path, data, uid = "user") {
+async function writeAs(path, data, uid = "user", personal = true) {
   return fetch(`http://${host}/v1/projects/${projectId}/databases/(default)/documents/${path}`, {
     method: "PATCH",
-    headers: { Authorization: `Bearer ${jwt(uid)}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${jwt(uid, personal)}`, "Content-Type": "application/json" },
     body: JSON.stringify({ fields: Object.fromEntries(Object.entries(data).map(([key, value]) => [key, field(value)])) }),
   });
 }
 
-integration("rules permit only own subscriptions with an active app session", async () => {
-  assert.equal((await writeAs("favorite_match_subscriptions/user", values(club))).status, 403);
+integration("rules permit only own subscriptions of verified personal accounts", async () => {
+  assert.equal((await writeAs("favorite_match_subscriptions/user", values(club), "user", false)).status, 403);
   await seed();
   assert.equal((await writeAs("favorite_match_subscriptions/user", values(club))).status, 200);
   assert.equal((await writeAs("favorite_match_subscriptions/another-user", values(club))).status, 403);
@@ -102,6 +104,137 @@ integration("checkpoint, outbox and collector control are inaccessible to client
     });
     assert.equal(response.status, 403);
   }
+
+  const {
+    registerTeam, TeamRegistryError, createTeamInvitation, previewTeamInvitation, teamRegistrationQuota,
+    checkTeamAvailability,
+  } = require("./team-registry");
+  const users = {
+    host: "host@example.test", duplicate: "HOST@example.test", another: "another@example.test",
+    racer1: "racer1@example.test", racer2: "racer2@example.test",
+    same1: "same@example.test", same2: "SAME@example.test",
+  };
+  const auth = {
+    async verifyIdToken(uid, checkRevoked) {
+      assert.equal(checkRevoked, true);
+      return {
+        uid, email: users[uid], email_verified: true, firebase: { sign_in_provider: "password" },
+      };
+    },
+    async getUser(uid) {
+      return { uid, email: users[uid], emailVerified: true, disabled: false };
+    },
+  };
+  const teamInput = (id) => ({
+    eaClubId: id, platform: "common-gen5", displayName: "Team", playerName: "Player",
+  });
+  const errorCode = (code) => (error) => error instanceof TeamRegistryError && error.code === code;
+  await assert.rejects(registerTeam(db, auth, "host", teamInput("1")), errorCode("registration-unavailable"));
+  await db.doc("team_registration_control/state").set({ enabled: true, legacyResetComplete: true });
+  await assert.rejects(registerTeam(db, auth, "host", teamInput("1")), errorCode("registration-unavailable"));
+  await db.doc("team_registration_control/state").set({
+    enabled: true, legacyResetComplete: true, legacyAccessDisabled: true,
+  });
+  for (const change of [
+    { email_verified: false }, { firebase: { sign_in_provider: "anonymous" } }, { email: "other@example.test" },
+  ]) {
+    const invalidAuth = {
+      ...auth,
+      async verifyIdToken(uid, checkRevoked) { return { ...await auth.verifyIdToken(uid, checkRevoked), ...change }; },
+    };
+    await assert.rejects(registerTeam(db, invalidAuth, "host", teamInput("1")), errorCode("unauthenticated"));
+  }
+  await assert.rejects(registerTeam(db, {
+    ...auth,
+    async getUser(uid) { return { ...await auth.getUser(uid), disabled: true }; },
+  }, "host", teamInput("1")), errorCode("unauthenticated"));
+  const registration = await registerTeam(db, auth, "host", teamInput("0001"));
+  assert.equal(registration.teamId, "pt_common-gen5_1");
+  await assert.rejects(registerTeam(db, auth, "another", teamInput("1")), errorCode("team-already-registered"));
+  // Up to two teams per account; the same email address (other account) shares that limit.
+  await registerTeam(db, auth, "host", teamInput("2"));
+  await assert.rejects(registerTeam(db, auth, "host", teamInput("6")), errorCode("owner-already-registered"));
+  await assert.rejects(registerTeam(db, auth, "duplicate", teamInput("6")), errorCode("owner-already-registered"));
+  const race = await Promise.allSettled([
+    registerTeam(db, auth, "racer1", teamInput("3")),
+    registerTeam(db, auth, "racer2", teamInput("3")),
+  ]);
+  assert.equal(race.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(race.filter((result) => result.status === "rejected" && errorCode("team-already-registered")(result.reason)).length, 1);
+  const emailRace = await Promise.allSettled([
+    registerTeam(db, auth, "same1", teamInput("4")),
+    registerTeam(db, auth, "same2", teamInput("5")),
+    registerTeam(db, auth, "same1", teamInput("7")),
+  ]);
+  // Three attempts with one email address at the same time: exactly two get through.
+  assert.equal(emailRace.filter((result) => result.status === "fulfilled").length, 2);
+  assert.equal(emailRace.filter((result) => result.status === "rejected" && errorCode("owner-already-registered")(result.reason)).length, 1);
+
+  // A club that is already registered is known as soon as it is picked.
+  const club = (eaClubId) => ({ eaClubId, platform: "common-gen5" });
+  assert.deepEqual(await checkTeamAvailability(db, auth, "another", club("1")), { available: false });
+  assert.deepEqual(await checkTeamAvailability(db, auth, "another", club("0001")), { available: false });
+  assert.deepEqual(await checkTeamAvailability(db, auth, "another", club("987654")), { available: true });
+  await assert.rejects(checkTeamAvailability(db, auth, "another", { eaClubId: "x", platform: "common-gen5" }), errorCode("invalid-argument"));
+
+  // Remaining registrations are shown before the wizard starts.
+  assert.deepEqual(await teamRegistrationQuota(db, auth, "host"), { used: 2, max: 2 });
+  assert.deepEqual(await teamRegistrationQuota(db, auth, "racer1"), { used: 1, max: 2 });
+  assert.deepEqual(await teamRegistrationQuota(db, auth, "another"), { used: 0, max: 2 });
+
+  // A code can be looked up without an account; only the team name comes back and nothing is consumed.
+  const invitation = await createTeamInvitation(db, auth, "host", { teamId: registration.teamId, playerName: "Sam" });
+  assert.deepEqual(await previewTeamInvitation(db, { code: invitation.code }, { ip: "203.0.113.5" }), {
+    teamName: "Team",
+  });
+  assert.deepEqual(await previewTeamInvitation(db, { code: invitation.code }, { ip: "203.0.113.5" }), {
+    teamName: "Team",
+  });
+  await assert.rejects(previewTeamInvitation(db, { code: "AAAAAAAAAA" }), errorCode("invitation-invalid"));
+  await assert.rejects(previewTeamInvitation(db, { code: "short" }), errorCode("invitation-invalid"));
+  await assert.rejects(
+    previewTeamInvitation(db, { code: invitation.code }, { now: () => Date.now() + 8 * 24 * 60 * 60 * 1000 }),
+    errorCode("invitation-expired"),
+  );
+  // Guessing from one address is blocked after too many unknown codes.
+  for (let attempt = 0; attempt < 20; attempt += 1) {
+    await assert.rejects(previewTeamInvitation(db, { code: "BBBBBBBBBB" }, { ip: "198.51.100.9" }), errorCode("invitation-invalid"));
+  }
+  await assert.rejects(
+    previewTeamInvitation(db, { code: invitation.code }, { ip: "198.51.100.9" }), errorCode("too-many-attempts"),
+  );
+
+  const api = `http://${host}/v1/projects/${projectId}/databases/(default)/documents`;
+  const requestAs = (method, path, uid, personal = true) => fetch(`${api}/${path}`, {
+    method,
+    headers: { Authorization: ["Bearer", jwt(uid, personal)].join(" "), "Content-Type": "application/json" },
+    ...(method === "PATCH" ? { body: JSON.stringify({ fields: { role: { stringValue: "host" } } }) } : {}),
+  });
+  const teamPath = `team_registry/${registration.teamId}`;
+  const ownIndex = `account_teams/host/memberships/${registration.teamId}`;
+  const secondTeam = "team_registry/ea_common-gen4_7";
+  await db.doc(secondTeam).set({ status: "active" });
+  await db.doc(`${secondTeam}/members/host`).set({ status: "active", role: "member", playerName: "Player" });
+  await db.doc("account_teams/host/memberships/ea_common-gen4_7").set({ status: "active" });
+  assert.equal((await requestAs("GET", teamPath, "host")).status, 200);
+  assert.equal((await requestAs("GET", secondTeam, "host")).status, 200);
+  assert.equal((await requestAs("GET", `${teamPath}/members/host`, "host")).status, 200);
+  assert.equal((await requestAs("GET", `${teamPath}/players/${registration.playerId}`, "host")).status, 200);
+  assert.equal((await requestAs("GET", ownIndex, "host")).status, 200);
+  assert.equal((await requestAs("GET", teamPath, "another")).status, 403);
+  assert.equal((await requestAs("GET", teamPath, "host", false)).status, 403);
+  assert.equal((await requestAs("GET", ownIndex, "another")).status, 403);
+  for (const path of [
+    teamPath, `${teamPath}/members/host`, `${teamPath}/players/${registration.playerId}`, ownIndex,
+    "team_registration_owners/host", "team_registration_control/state", "team_registration_emails/arbitrary",
+  ]) {
+    assert.equal((await requestAs("PATCH", path, "host")).status, 403);
+    assert.equal((await requestAs("DELETE", path, "host")).status, 403);
+  }
+  assert.equal((await requestAs("GET", "team_registration_owners/host", "host")).status, 403);
+  assert.equal((await requestAs("GET", "team_registration_control/state", "host")).status, 403);
+  await db.doc(`${teamPath}/members/host`).update({ status: "inactive" });
+  assert.equal((await requestAs("GET", teamPath, "host")).status, 403);
 });
 
 integration("complete collector cycle baselines history then sends only unseen results", async () => {
@@ -158,7 +291,7 @@ integration("division changes share the durable outbox, survive retries and canc
   assert.equal(queued.length, 1);
   assert.equal(queued[0].divisionChange.previousDivision, 4);
   const claimed = await store.claimDelivery(queued[0].id, now + 2);
-  assert.equal(claimed.token, "token-1");
+  assert.deepEqual(claimed.tokens, ["token-1"]);
   await store.completeDelivery(claimed, "pending", now + 2, "messaging/server-unavailable");
   const retryAt = (await db.doc(`favorite_match_deliveries/${queued[0].id}`).get()).data().nextAttemptAt;
   await store.acquireLease(retryAt);
@@ -224,7 +357,7 @@ async function queueResult() {
 integration("removed favorites and logout cancel already queued deliveries", async () => {
   for (const logout of [false, true]) {
     const result = await queueResult();
-    if (logout) await db.doc("app_sessions/user").delete();
+    if (logout) await db.doc(device).delete();
     else await db.doc("favorite_match_subscriptions/user").set(values());
     assert.equal(await store.claimDelivery(result.id, now), null);
     assert.equal((await db.doc(`favorite_match_deliveries/${result.id}`).get()).data().status, "cancelled");
@@ -235,12 +368,12 @@ integration("removed favorites and logout cancel already queued deliveries", asy
 
 integration("delivery uses the current token and old-token failures cannot erase a rotated token", async () => {
   const result = await queueResult();
-  await db.doc("app_sessions/user").update({ fcmToken: "token-2" });
+  await db.doc(device).update({ token: "token-2" });
   const delivery = await store.claimDelivery(result.id, now);
-  assert.equal(delivery.token, "token-2");
-  await db.doc("app_sessions/user").update({ fcmToken: "token-3" });
-  await store.completeDelivery(delivery, "cancelled", now, "messaging/registration-token-not-registered");
-  assert.equal((await db.doc("app_sessions/user").get()).data().fcmToken, "token-3");
+  assert.deepEqual(delivery.tokens, ["token-2"]);
+  await db.doc(device).update({ token: "token-3" });
+  await store.completeDelivery(delivery, "cancelled", now, "messaging/registration-token-not-registered", ["token-2"]);
+  assert.equal((await db.doc(device).get()).data().token, "token-3");
 });
 
 integration("unregistered current tokens are cleared and transient failures get a retry time", async () => {
@@ -250,18 +383,18 @@ integration("unregistered current tokens are cleared and transient failures get 
   assert.ok((await db.doc(`favorite_match_deliveries/${result.id}`).get()).data().nextAttemptAt > now);
   await db.doc(`favorite_match_deliveries/${result.id}`).update({ nextAttemptAt: now });
   const retry = await store.claimDelivery(result.id, now);
-  await store.completeDelivery(retry, "cancelled", now, "messaging/registration-token-not-registered");
-  assert.equal((await db.doc("app_sessions/user").get()).data().fcmToken, "");
-  await db.doc("app_sessions/user").update({ fcmToken: "invalid-token" });
+  await store.completeDelivery(retry, "cancelled", now, "messaging/registration-token-not-registered", ["token-1"]);
+  assert.equal((await db.doc(device).get()).exists, false);
+  await db.doc(device).set({ token: "invalid-token", platform: "android", updatedAtMs: 1 });
   await db.doc(`favorite_match_deliveries/${result.id}`).update({ status: "pending", nextAttemptAt: now });
   const invalid = await store.claimDelivery(result.id, now);
-  await store.completeDelivery(invalid, "cancelled", now, "messaging/invalid-registration-token");
-  assert.equal((await db.doc("app_sessions/user").get()).data().fcmToken, "");
+  await store.completeDelivery(invalid, "cancelled", now, "messaging/invalid-registration-token", ["invalid-token"]);
+  assert.equal((await db.doc(device).get()).exists, false);
 });
 
 integration("malformed subscriptions are logged and do not stop valid subscribers", async (context) => {
   await seed();
-  await db.doc("app_sessions/invalid-user").set({ playerName: "Player", clubId: "own-team", updatedAt: 123 });
+  await db.doc("account_push/invalid-user/devices/device-1").set({ token: "token-x", platform: "ios", updatedAtMs: 1 });
   const errors = [];
   context.mock.method(console, "error", (...args) => errors.push(args));
   for (const malformed of [{}, { clubs: [] }, values({ ...club, platform: "unknown" })]) {

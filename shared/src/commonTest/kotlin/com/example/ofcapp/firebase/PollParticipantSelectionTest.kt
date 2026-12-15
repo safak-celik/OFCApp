@@ -65,7 +65,7 @@ class PollParticipantSelectionTest {
         Dispatchers.setMain(StandardTestDispatcher())
         ActiveClub.setCurrent(club)
         LoginSessionStore.currentSession = com.example.ofcapp.auth.LoginSession("Alex", false, club.key)
-        PlayerDirectory.applyHostOverrides(originalHosts + (club.key to emptyList()))
+        PlayerDirectory.registerHostPlayersForClub(club.key, emptyList())
         PlayerDirectory.syncPlayersFromServer(club.key, listOf("Alex", "Sam"))
         Snapshot.sendApplyNotifications()
     }
@@ -73,7 +73,7 @@ class PollParticipantSelectionTest {
     @AfterTest
     fun tearDown() {
         viewModels.clear()
-        PlayerDirectory.applyHostOverrides(originalHosts)
+        originalHosts.forEach { (key, hosts) -> PlayerDirectory.registerHostPlayersForClub(key, hosts) }
         LoginSessionStore.currentSession = originalSession
         ActiveClub.setCurrent(originalClub)
         Snapshot.sendApplyNotifications()
@@ -88,11 +88,6 @@ class PollParticipantSelectionTest {
         }
         val loginRepository = object : LoginRepository {
             override suspend fun restoreSession(): Result<LoginSession?> = restoredSession.await()
-            override suspend fun login(
-                playerName: String,
-                password: String,
-            ): Result<LoginSession> = error("Unexpected login")
-            override suspend fun logout(): Result<Unit> = error("Unexpected logout")
         }
         val viewModel = SurveyScreenViewModel(
             RestoreSessionUseCase(loginRepository),
@@ -297,7 +292,7 @@ class PollParticipantSelectionTest {
         val viewModel = createViewModel(repository)
         advanceUntilIdle()
         viewModel.onEvent(PollEvent.ToggleParticipantSelection("Alex"))
-        PlayerDirectory.applyHostOverrides(originalHosts + (club.key to emptyList()))
+        PlayerDirectory.registerHostPlayersForClub(club.key, emptyList())
         advanceUntilIdle()
 
         assertFalse(viewModel.state.canEditParticipants)
@@ -438,12 +433,6 @@ class PollParticipantSelectionTest {
         } else {
             Result.success(LoginSessionStore.currentSession?.let { LoginSession(it.playerName, it.isHost, it.clubKey) })
         }
-
-        override suspend fun login(
-            playerName: String,
-            password: String,
-        ): Result<LoginSession> = error("Unexpected login")
-        override suspend fun logout(): Result<Unit> = error("Unexpected logout")
     }
 
     private class FakePollRepository : PollRepository {

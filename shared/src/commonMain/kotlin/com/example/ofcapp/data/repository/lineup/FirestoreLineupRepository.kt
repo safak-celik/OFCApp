@@ -4,6 +4,8 @@ import androidx.compose.runtime.snapshotFlow
 import com.example.ofcapp.auth.LoginSessionStore
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.config.ClubDefinition
+import com.example.ofcapp.core.auth.guardTeamSessionSnapshots
+import com.example.ofcapp.core.auth.requireTeamSessionUserId
 import com.example.ofcapp.demo.DemoTeam
 import com.example.ofcapp.demo.requireHost
 import com.example.ofcapp.domain.repository.LineupException
@@ -83,18 +85,20 @@ class FirestoreLineupRepository :
         .collection("lineup_visibility")
         .document("current")
 
-    override fun observeVisibility(): Flow<Result<Boolean>> = snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+    override fun observeVisibility(): Flow<Result<Boolean>> = snapshotFlow { LoginSessionStore.currentSession }.flatMapLatest { session ->
+        val club = session?.clubKey
         when {
             club == null -> emptyFlow()
             DemoTeam.isClub(club) -> demoVisibility.map { Result.success(it) }
-            else -> visibilityDoc(club).snapshots
+            else -> visibilityDoc(club).snapshots.guardTeamSessionSnapshots()
                 .map { snapshot -> runCatching { snapshot.exists && snapshot.get<Boolean>("isPublic") } }
                 .catch { emit(Result.failure(it)) }
         }
     }
 
     override fun observePublicLineup(club: ClubDefinition): Flow<Result<SavedLineup?>> =
-        snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { sessionClub ->
+        snapshotFlow { LoginSessionStore.currentSession }.flatMapLatest { session ->
+            val sessionClub = session?.clubKey
             when {
                 sessionClub == null -> emptyFlow()
                 DemoTeam.isClub(sessionClub) && DemoTeam.isClub(club.key) ->
@@ -103,7 +107,7 @@ class FirestoreLineupRepository :
                     flowOf(Result.success(DemoTeam.findFixture(club.key)?.let { demoOpponentLineups[it.club.key] }))
                 DemoTeam.isClub(sessionClub) || DemoTeam.isDemoClub(club.key) ->
                     flowOf(Result.failure(IllegalStateException("Diese Mannschaft ist offline nicht verfügbar.")))
-                else -> visibilityDoc(club.firestoreId).snapshots.flatMapLatest { visibility ->
+                else -> visibilityDoc(club.firestoreId).snapshots.guardTeamSessionSnapshots().flatMapLatest { visibility ->
                     if (!visibility.exists || !visibility.get<Boolean>("isPublic")) {
                         flowOf(Result.success(null))
                     } else {
@@ -113,7 +117,7 @@ class FirestoreLineupRepository :
             }
         }
 
-    override suspend fun setVisibility(isPublic: Boolean): Result<Unit> = lineupResult {
+    override suspend fun setVisibility(isPublic: Boolean): Result<Unit> = lineupResult(requireSession = true) {
         if (DemoTeam.isSession) {
             requireHost()
             if (isPublic) require(demoLineup.value != null) { "Speichere zuerst eine Aufstellung." }
@@ -128,7 +132,8 @@ class FirestoreLineupRepository :
         visibilityDoc(ActiveClub.current.firestoreId).set(mapOf("isPublic" to isPublic))
     }
 
-    override fun observeLineup(): Flow<Result<SavedLineup?>> = snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+    override fun observeLineup(): Flow<Result<SavedLineup?>> = snapshotFlow { LoginSessionStore.currentSession }.flatMapLatest { session ->
+        val club = session?.clubKey
         when {
             club == null -> emptyFlow()
             DemoTeam.isClub(club) -> demoLineup.map { Result.success(it) }
@@ -136,7 +141,7 @@ class FirestoreLineupRepository :
         }
     }
 
-    private fun observeLineup(clubId: String): Flow<Result<SavedLineup?>> = lineupDoc(clubId).snapshots
+    private fun observeLineup(clubId: String): Flow<Result<SavedLineup?>> = lineupDoc(clubId).snapshots.guardTeamSessionSnapshots()
         .map { snapshot ->
             runCatching {
                 if (!snapshot.exists) {
@@ -155,7 +160,7 @@ class FirestoreLineupRepository :
     override suspend fun saveLineup(
         clubId: String,
         lineup: SavedLineup,
-    ): Result<SavedLineup> = lineupResult {
+    ): Result<SavedLineup> = lineupResult(requireSession = true) {
         val author = requireClubHost(clubId)
         lineup.validate()
         val now = maxOf(Clock.System.now().toEpochMilliseconds(), lineup.revision + 1)
@@ -182,12 +187,13 @@ class FirestoreLineupRepository :
         saved
     }
 
-    override fun observePresets(): Flow<Result<List<LineupPreset>>> =
-        snapshotFlow { LoginSessionStore.currentSession?.clubKey }.flatMapLatest { club ->
+    override fun observePresets(): Flow<Result<List<LineupPreset>>> = snapshotFlow { LoginSessionStore.currentSession }
+        .flatMapLatest { session ->
+            val club = session?.clubKey
             when {
                 club == null -> flowOf(Result.success(emptyList()))
                 DemoTeam.isClub(club) -> demoPresets.map { Result.success(it) }
-                else -> presetCollection(club).snapshots.map { snapshot ->
+                else -> presetCollection(club).snapshots.guardTeamSessionSnapshots().map { snapshot ->
                     lineupResult { snapshot.documents.map { it.readPreset() }.sortedBy { it.name.lowercase() } }
                 }.catch { emit(Result.failure(it)) }
             }
@@ -198,7 +204,7 @@ class FirestoreLineupRepository :
         name: String,
         lineup: SavedLineup,
         existing: LineupPreset?,
-    ): Result<LineupPreset> = lineupResult {
+    ): Result<LineupPreset> = lineupResult(requireSession = true) {
         val author = requireClubHost(clubId)
         val validName = validateLineupName(name)
         lineup.validate()
@@ -241,7 +247,7 @@ class FirestoreLineupRepository :
     override suspend fun deletePreset(
         clubId: String,
         preset: LineupPreset,
-    ): Result<Unit> = lineupResult {
+    ): Result<Unit> = lineupResult(requireSession = true) {
         requireClubHost(clubId)
         if (DemoTeam.isClub(clubId)) {
             checkRevision(demoPresets.value.find { it.id == preset.id }?.revision ?: 0, preset.revision)
@@ -273,7 +279,11 @@ private fun checkRevision(
     if (actual != expected) throw LineupException(LineupFailure.CONFLICT)
 }
 
-private suspend fun <T> lineupResult(block: suspend () -> T): Result<T> = try {
+private suspend fun <T> lineupResult(
+    requireSession: Boolean = false,
+    block: suspend () -> T,
+): Result<T> = try {
+    if (requireSession && !DemoTeam.isSession) requireTeamSessionUserId()
     val value = block()
     currentCoroutineContext().ensureActive()
     Result.success(value)

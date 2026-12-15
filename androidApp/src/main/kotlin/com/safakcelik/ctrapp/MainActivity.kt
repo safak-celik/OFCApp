@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -17,11 +18,19 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.ofcapp.application.App
+import com.example.ofcapp.feature.account.data.FirebaseWebFlowActivity
+import com.example.ofcapp.feature.account.domain.ProviderCredential
+import com.example.ofcapp.feature.account.domain.ProviderResult
+import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
+import com.example.ofcapp.feature.account.domain.SignInProvider
 import com.example.ofcapp.notifications.FavoriteMatchNotificationNavigation
-import com.example.ofcapp.notifications.PushNotificationsBridge
+import com.example.ofcapp.notifications.syncDeviceTokenForCurrentUser
+import com.safakcelik.ctrapp.auth.requestGoogleCredential
+import com.safakcelik.ctrapp.auth.toProviderResult
 import com.safakcelik.ctrapp.notifications.EXTRA_OPEN_AVAILABILITY
 import com.safakcelik.ctrapp.notifications.openFavoriteMatchFromIntent
 import com.safakcelik.ctrapp.notifications.shouldOpenAvailabilityFromIntent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -33,6 +42,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        FirebaseWebFlowActivity.attach(this)
 
         clearLauncherBadgeNotifications()
         consumeNotificationNavigationIntent(intent)
@@ -48,12 +58,29 @@ class MainActivity : ComponentActivity() {
 
         requestNotificationPermissionIfNeeded()
         lifecycleScope.launch {
-            runCatching { PushNotificationsBridge.syncDeviceTokenToSession() }
+            try {
+                syncDeviceTokenForCurrentUser()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.w("MainActivity", "Failed to synchronize the push token", error)
+            }
         }
 
+        val signInProviders =
+            ProviderSignInLaunchers(
+                google = { requestGoogleCredential(this, getString(R.string.default_web_client_id)).toProviderResult() },
+                // Android has no native Apple flow; Firebase runs the web flow inside the repository.
+                apple = { ProviderResult.Success(ProviderCredential.FirebaseWebFlow(SignInProvider.APPLE)) },
+            )
         setContent {
-            App(openAvailabilitySignal = openAvailabilitySignal)
+            App(openAvailabilitySignal = openAvailabilitySignal, signInProviders = signInProviders)
         }
+    }
+
+    override fun onDestroy() {
+        FirebaseWebFlowActivity.detach(this)
+        super.onDestroy()
     }
 
     override fun onResume() {

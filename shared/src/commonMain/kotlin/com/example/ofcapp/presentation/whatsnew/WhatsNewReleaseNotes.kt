@@ -43,6 +43,37 @@ object WhatsNewReleaseNotes {
             )
 
         // ----------------------------------------------------------------
+        // Version 3.0.0 – persönliche Konten
+        // ----------------------------------------------------------------
+        "3.0.0" ->
+            listOf(
+                NewFeaturePageUiModel(
+                    title = "Version 3.0 – dein eigenes Konto 🎉",
+                    description =
+                    "Schluss mit Team-Passwörtern: Du meldest dich jetzt mit deinem persönlichen Konto an – per E-Mail, Google oder Apple. " +
+                        "Sicherer für dein Team und auf all deinen Geräten gleich.",
+                ),
+                NewFeaturePageUiModel(
+                    title = "Einladungscode statt Passwort 🔑",
+                    description =
+                    "Hosts laden Mitspieler jetzt per Einladungscode ein – auf Wunsch direkt aus dem EA-Kader. " +
+                        "Code eingeben, Konto anlegen, und du bist automatisch in deiner Mannschaft.",
+                ),
+                NewFeaturePageUiModel(
+                    title = "Mehrere Mannschaften, ein Konto 🔄",
+                    description =
+                    "Du spielst in mehreren Teams? Wechsle oben auf der Startseite mit einem Tipp zwischen deinen Mannschaften. " +
+                        "Hosts verwalten Rollen und Mitglieder unter „Meine Mannschaften“.",
+                ),
+                NewFeaturePageUiModel(
+                    title = "Deine Daten, deine Kontrolle 🛡️",
+                    description =
+                    "Dein Konto verwaltest du selbst: E-Mail-Adresse ändern (bei Anmeldung per E-Mail) oder das Konto vollständig löschen – " +
+                        "jederzeit und direkt in der App.",
+                ),
+            )
+
+        // ----------------------------------------------------------------
         // Zukünftige Versionen hier ergänzen:
         // "2.1.3" -> listOf(...)
         // ----------------------------------------------------------------

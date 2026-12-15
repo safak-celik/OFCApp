@@ -16,8 +16,18 @@ object AnalyticsManager {
         Firebase.analytics.logEvent(name = name, parameters = params)
     }
 
+    // The SDK's own collection (first_open, sessions, device data) is off by default in AndroidManifest/Info.plist
+    // and only switched on here, so nothing is collected before the user agreed.
+    internal var collectionSwitch: (Boolean) -> Unit = { enabled -> Firebase.analytics.setAnalyticsCollectionEnabled(enabled) }
+
     fun setTrackingEnabled(enabled: Boolean) {
         isConsentGranted = enabled
+    }
+
+    /** Applies the user's analytics decision to the app's events and to the Firebase SDK's automatic collection. */
+    fun applyConsent(enabled: Boolean) {
+        setTrackingEnabled(enabled)
+        collectionSwitch(enabled)
     }
 
     fun logScreen(screenName: String) {

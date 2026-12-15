@@ -20,7 +20,6 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.ofcapp.auth.LoginSessionStore
-import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ClubCatalog
 import com.example.ofcapp.config.ClubDefinition
 import com.example.ofcapp.feature.clubstats.presentation.ClubStatsViewModel
@@ -45,8 +44,6 @@ import com.example.ofcapp.presentation.feedback.FeedbackScreenViewModel
 import com.example.ofcapp.presentation.home.HomeScreen
 import com.example.ofcapp.presentation.home.HomeViewModel
 import com.example.ofcapp.presentation.lineup.LineupViewModel
-import com.example.ofcapp.presentation.login.LoginEvent
-import com.example.ofcapp.presentation.login.LoginViewModel
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent.AcceptAnalytics
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentEvent.DeclineAnalytics
 import com.example.ofcapp.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
@@ -54,8 +51,6 @@ import com.example.ofcapp.presentation.settings.ExperimentalSettingsScreen
 import com.example.ofcapp.presentation.settings.SettingsScreen
 import com.example.ofcapp.presentation.settings.SettingsScreenEvent
 import com.example.ofcapp.presentation.settings.SettingsScreenViewModel
-import com.example.ofcapp.presentation.settings.hostpasswordoverview.HostPasswordOverviewScreen
-import com.example.ofcapp.presentation.settings.hostpasswordoverview.HostPasswordOverviewViewModel
 import com.example.ofcapp.presentation.summary.SummaryScreen
 import com.example.ofcapp.presentation.summary.SummaryViewModel
 import com.example.ofcapp.presentation.summary.details.PlayerRatingsDetailScreen
@@ -75,12 +70,13 @@ import org.koin.core.parameter.parametersOf
 @Composable
 fun HomeTabNavigation(
     backStack: NavBackStack<NavKey>,
-    loginViewModel: LoginViewModel,
+    sessionViewModel: TeamSessionViewModel,
     pollViewModel: PollViewModel,
     potdViewModel: PotdViewModel,
     settingsScreenViewModel: SettingsScreenViewModel,
     privacyConsentViewModel: PrivacyConsentViewModel,
     onNavigateToSummary: () -> Unit,
+    onDeleteAccount: () -> Unit,
     rootPadding: PaddingValues,
     pendingCalendarEventCount: Int,
     upcomingCalendarEvents: List<CalendarEventUiModel>,
@@ -88,7 +84,7 @@ fun HomeTabNavigation(
     onNavigateToTeamCalendar: () -> Unit,
     onDismissCalendarInvitation: () -> Unit,
 ) {
-    val loginState = loginViewModel.state
+    val loginState = sessionViewModel.state
     val profileSettingsState = settingsScreenViewModel.state
     val privacyConsentState = privacyConsentViewModel.state
     var feedbackClosing by remember { mutableStateOf(false) }
@@ -203,13 +199,8 @@ fun HomeTabNavigation(
                 )
             }
             entry<ProfileRoute> {
-                val isCurrentUserHost =
-                    loginState.selectedPlayer.isNotBlank() &&
-                        loginState.selectedClubKey.isNotBlank() &&
-                        PlayerDirectory.isHost(loginState.selectedPlayer, loginState.selectedClubKey)
                 SettingsScreen(
                     isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
-                    isCurrentUserHost = isCurrentUserHost,
                     selectedThemeMode = profileSettingsState.themeMode,
                     selectedThemeColorMode = profileSettingsState.themeColorMode,
                     onNavigateToExperimental = { backStack.add(ExperimentalSettingsRoute) },
@@ -228,9 +219,10 @@ fun HomeTabNavigation(
                     onThemeColorModeChanged = { mode ->
                         settingsScreenViewModel.onEvent(SettingsScreenEvent.SetThemeColorMode(mode))
                     },
-                    onNavigateToHostPasswordOverview = { backStack.add(HostPasswordOverviewRoute) },
                     onNavigateToFeedback = { backStack.add(FeedbackRoute) },
-                    onLogout = { loginViewModel.onEvent(LoginEvent.Logout) },
+                    onLogout = { sessionViewModel.onEvent(TeamSessionEvent.Logout) },
+                    // Deleting an account is only possible for personal accounts, not in the demo team.
+                    onDeleteAccount = if (LoginSessionStore.personalSession != null) onDeleteAccount else null,
                 )
             }
             entry<ExperimentalSettingsRoute> {
@@ -256,14 +248,6 @@ fun HomeTabNavigation(
                     viewModel = feedbackViewModel,
                     onDismiss = { feedbackClosing = true },
                     onSubmitted = { feedbackClosing = true },
-                )
-            }
-            entry<HostPasswordOverviewRoute> {
-                val hostPasswordOverviewViewModel: HostPasswordOverviewViewModel = rememberKoinGet(
-                    LoginSessionStore.currentClubKey,
-                )
-                HostPasswordOverviewScreen(
-                    viewModel = hostPasswordOverviewViewModel,
                 )
             }
         }
@@ -298,11 +282,11 @@ fun HomeTabNavigation(
 @Composable
 fun SummaryTabNavigation(
     backStack: NavBackStack<NavKey>,
-    loginViewModel: LoginViewModel,
+    sessionViewModel: TeamSessionViewModel,
     rootPadding: PaddingValues,
     onPlayerDetailTopBarTrendChanged: (PlayerDetailTopBarTrendUi?) -> Unit,
 ) {
-    val loginState = loginViewModel.state
+    val loginState = sessionViewModel.state
 
     val decorators =
         listOf<NavEntryDecorator<NavKey>>(
