@@ -1,7 +1,6 @@
 package com.example.ofcapp.feature.team.presentation
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -11,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.appDesignStyle
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -34,7 +32,7 @@ internal fun TeamTextField(
         label = { Text(label) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(capitalization = capitalization, autoCorrectEnabled = false),
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.medium,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = fieldColor,
             unfocusedContainerColor = fieldColor,

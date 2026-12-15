@@ -1,5 +1,6 @@
 package com.example.ofcapp.feature.team.presentation.invitation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,15 +15,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -32,8 +35,10 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppCard
+import com.example.ofcapp.components.AppGlassSurface
 import com.example.ofcapp.components.AppStateHeader
 import com.example.ofcapp.components.PlayerSelectionCard
+import com.example.ofcapp.components.appDesignStyle
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
@@ -46,6 +51,7 @@ import com.example.ofcapp.feature.team.domain.invitation.TeamPlayer
 import com.example.ofcapp.feature.team.domain.invitation.TeamRoster
 import com.example.ofcapp.feature.team.presentation.TeamStatusText
 import com.example.ofcapp.feature.team.presentation.formatDate
+import com.example.ofcapp.utils.LocalLiquidGlassEnabled
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ScreenPreviews
 import ofcapp.composeapp.generated.resources.Res
@@ -163,11 +169,13 @@ private fun CreatedCodeCard(
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
     val formatted = InvitationCode.format(created.code)
-    Surface(
+    AppGlassSurface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.primaryContainer,
+        legacyContainerColor = MaterialTheme.colorScheme.primaryContainer,
+        legacyBorder = null,
         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        glassContainerColor = MaterialTheme.colorScheme.primaryContainer,
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
@@ -319,7 +327,7 @@ private fun RosterPlayerCard(
             if (status != PlayerInviteStatus.CLAIMED) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (activeInvitation != null) {
@@ -327,12 +335,12 @@ private fun RosterPlayerCard(
                             Text(stringResource(Res.string.team_inv_revoke))
                         }
                     }
-                    FilledTonalButton(
+                    SecondaryButton(
+                        text = stringResource(if (activeInvitation != null) Res.string.team_inv_replace else Res.string.team_inv_create),
                         enabled = !isBusy,
                         onClick = { onEvent(TeamInvitationsEvent.CreateFor(player.id, player.name)) },
-                    ) {
-                        Text(stringResource(if (activeInvitation != null) Res.string.team_inv_replace else Res.string.team_inv_create))
-                    }
+                        modifier = Modifier.weight(1f),
+                    )
                 }
             }
         }
@@ -351,11 +359,11 @@ private fun PlayerInitial(
         PlayerInviteStatus.INVITED -> colors.tertiaryContainer to colors.onTertiaryContainer
         PlayerInviteStatus.OPEN -> colors.surfaceVariant to colors.onSurfaceVariant
     }
+    val gloss = appDesignStyle().glossBrush
     Box(
-        modifier = Modifier.size(40.dp),
+        modifier = Modifier.size(40.dp).clip(CircleShape).background(background).drawBehind { drawRect(gloss) },
         contentAlignment = Alignment.Center,
     ) {
-        Surface(shape = CircleShape, color = background, modifier = Modifier.size(40.dp)) {}
         Text(
             text = name.trim().take(1).uppercase(),
             style = MaterialTheme.typography.titleMedium,
@@ -410,5 +418,27 @@ private fun TeamInvitationsCodePreview() {
             teamName = "Pro Clubs United",
             onEvent = {},
         )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun TeamInvitationsGlassPreview() {
+    AppPreview {
+        CompositionLocalProvider(LocalLiquidGlassEnabled provides true) {
+            TeamInvitationsScreen(
+                state = TeamInvitationsViewState(
+                    teamId = "pt_common-gen5_111",
+                    teamName = "Pro Clubs United",
+                    roster = previewRoster,
+                    isLoading = false,
+                    eaImport = EaImportState(candidates = listOf("Sam", "Jordan"), selected = setOf("Sam", "Jordan")),
+                    createdInvitation = CreatedInvitation("i2", "p2", "ABCDE23456", PREVIEW_EXPIRES_AT_MS),
+                    createdForPlayer = "Kim",
+                ),
+                teamName = "Pro Clubs United",
+                onEvent = {},
+            )
+        }
     }
 }

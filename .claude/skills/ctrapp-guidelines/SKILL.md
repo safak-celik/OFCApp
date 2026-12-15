@@ -52,7 +52,14 @@ Ergänzt `AGENTS.md` (Architektur, Abhängigkeitsregeln) um die Muster, die im C
 ## UI / Design
 - Abstände ausschließlich über `DimensionsImplementation.spacing.*`, Farben/Typografie über `MaterialTheme`, nie feste Farben/Hex.
 - Wiederverwenden: `AppCard`, `AppStateHeader`, `PrimaryButton`/`SecondaryButton`, `PlayerSelectionCard`, `components/Skeleton.kt`, `TeamStatusText`, `AppPreview`. Neue wiederverwendbare Bausteine nach `components/`.
-- Ladezustände mit Skeletons statt reinem Spinner, wo Listen geladen werden. Dark Mode und große Schrift mitdenken.
+- **Glossy-/Liquid-Glass-Design ist Pflicht mitzudenken.** Die App hat zwei Looks, umgeschaltet über `LocalLiquidGlassEnabled` (`utils/AppTheme.kt`, Parameter `liquidGlassEnabled`): Legacy (Material-Flächen mit Outline) und Glass (getönte Flächen, weicher Glanz, Schatten). Jede neue oder geänderte UI muss in **beiden** Modi gut aussehen.
+  - Flächen, Rahmen, Glanz und Spezialfarben kommen aus `appDesignStyle()` (`components/AppGlassSurface.kt`): `containerColor`, `surfaceColor`, `glossBrush`, `fillBrush`, `selectionCard*`, `filterChipContainerColor`, `floatingActionButton*` usw. Dort nachsehen, bevor eigene Farben entstehen; fehlt etwas, das Feld dort ergänzen (beide Modi bedienen).
+  - Karten/Container bevorzugt über `AppCard`/`AppGlassSurface` (Parameter `legacy…` für den Altmodus) oder `Modifier.appGlassBackground(...)`. Eigene Flächen: Glanz per `Modifier.drawBehind { drawRect(style.glossBrush) }` auf die gefüllte Fläche legen, Form `MaterialTheme.shapes.*`, Schatten über `style`/Spacing-Tokens.
+  - Popups/Dropdowns (`DropdownMenu`, `ExposedDropdownMenu`): `containerColor = appDesignStyle().surfaceColor`, `shape = MaterialTheme.shapes.medium`, `tonalElevation = spacing3XS`, `shadowElevation = spacingXXS`, Einträge mit Icon (Vorbild: `EventTypePicker`).
+  - Buttons nur über `PrimaryButton`/`SecondaryButton`/`AppFloatingActionButton` (haben Glanz und Rahmen eingebaut), keine nackten `Button`/`FilledTonalButton` für Hauptaktionen.
+  - Auf Glass-Flächen keine harten Outlines, keine zusätzlichen Vollflächen-Farben über dem Glanz; Kontrast in Hell und Dunkel prüfen (`isAppInDarkTheme()`).
+  - Previews: `AppPreview` startet mit `liquidGlassEnabled = false`. Zusätzlich eine Glass-Variante anbieten: `AppPreview { CompositionLocalProvider(LocalLiquidGlassEnabled provides true) { … } }`.
+- Ladezustände mit Skeletons statt reinem Spinner, wo Listen geladen werden. Dark Mode, große Schrift und beide Design-Modi (Legacy/Glass) mitdenken.
 
 ## Strings & Lokalisierung
 - Alle Nutzertexte in `shared/src/commonMain/composeResources/values/strings.xml` (Deutsch, Default) **und** `values-en`, `values-tr`. Nie hartcodierte Texte im Composable.

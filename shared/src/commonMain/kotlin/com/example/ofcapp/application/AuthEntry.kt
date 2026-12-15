@@ -20,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import com.example.ofcapp.components.appDesignStyle
+import com.example.ofcapp.components.appGlassBackground
 import com.example.ofcapp.feature.account.domain.ProviderSignInLaunchers
 import com.example.ofcapp.feature.account.presentation.PersonalAccountMode
 import com.example.ofcapp.feature.account.presentation.PersonalAccountRoot
@@ -198,13 +200,16 @@ private fun AuthEntryScaffold(
         onBackCompleted = onBack,
     )
 
+    val style = appDesignStyle()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             if (currentScreen != AuthEntryScreen.WELCOME) {
                 Column {
+                    // Same top bar surface as the main app, so the glass gradient continues without a seam.
                     CenterAlignedTopAppBar(
-                        colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                        modifier = Modifier.appGlassBackground(),
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = style.topBarContainerColor),
                         title = { Text(text = title) },
                         navigationIcon = {
                             if (currentScreen != AuthEntryScreen.TEAM_HUB) {
