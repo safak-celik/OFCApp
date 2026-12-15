@@ -53,20 +53,34 @@ class TeamInvitationsViewModelTest {
     }
 
     @Test
-    fun newPlayerGetsACodeThatIsShownUntilDismissed() = runTest {
+    fun theEaPlayersAreOfferedRightAfterLoading() = runTest {
+        val vm = loaded()
+        assertEquals(listOf("Sam", "Kim"), vm.state.eaImport?.candidates)
+        assertEquals(setOf("Sam", "Kim"), vm.state.eaImport?.selected)
+        assertNull(vm.state.message)
+    }
+
+    @Test
+    fun nothingNewOnEaStaysSilentWhenOfferedAutomatically() = runTest {
+        directory.players = Result.success(listOf("alex"))
+        val vm = loaded()
+        assertNull(vm.state.eaImport)
+        assertNull(vm.state.message)
+    }
+
+    @Test
+    fun invitingAPlayerShowsTheCodeUntilDismissed() = runTest {
         val recorder = AnalyticsRecorder()
         try {
             val vm = loaded()
-            vm.onEvent(TeamInvitationsEvent.NewPlayerNameChanged("  Sam "))
-            vm.onEvent(TeamInvitationsEvent.AddPlayer)
+            vm.onEvent(TeamInvitationsEvent.CreateFor("p1", "Alex"))
             advanceUntilIdle()
 
-            assertEquals(listOf<InvitationTarget>(InvitationTarget.NewPlayer("Sam")), repository.created)
+            assertEquals(listOf<InvitationTarget>(InvitationTarget.ExistingPlayer("p1")), repository.created)
             assertEquals("ABCDE23456", vm.state.createdInvitation?.code)
-            assertEquals("Sam", vm.state.createdForPlayer)
-            assertEquals("", vm.state.newPlayerName)
+            assertEquals("Alex", vm.state.createdForPlayer)
             assertEquals(
-                listOf<Pair<String, Map<String, Any>?>>(TeamAnalyticsEvent.INVITATION_CREATED.value to mapOf("kind" to "new_player")),
+                listOf<Pair<String, Map<String, Any>?>>(TeamAnalyticsEvent.INVITATION_CREATED.value to mapOf("kind" to "existing_player")),
                 recorder.events,
             )
 
@@ -78,32 +92,10 @@ class TeamInvitationsViewModelTest {
     }
 
     @Test
-    fun blankPlayerNameCreatesNothing() = runTest {
-        val vm = loaded()
-        vm.onEvent(TeamInvitationsEvent.NewPlayerNameChanged("   "))
-        vm.onEvent(TeamInvitationsEvent.AddPlayer)
-        advanceUntilIdle()
-        assertTrue(repository.created.isEmpty())
-    }
-
-    @Test
-    fun existingPlayerIsInvitedByProfileAndKeepsTheTypedName() = runTest {
-        val vm = loaded()
-        vm.onEvent(TeamInvitationsEvent.NewPlayerNameChanged("Kim"))
-        vm.onEvent(TeamInvitationsEvent.CreateFor("p1", "Alex"))
-        advanceUntilIdle()
-
-        assertEquals(listOf<InvitationTarget>(InvitationTarget.ExistingPlayer("p1")), repository.created)
-        assertEquals("Alex", vm.state.createdForPlayer)
-        assertEquals("Kim", vm.state.newPlayerName)
-    }
-
-    @Test
     fun rejectedInvitationShowsTheReason() = runTest {
         repository.createResult = Result.failure(TeamInvitationException.PlayerExists())
         val vm = loaded()
-        vm.onEvent(TeamInvitationsEvent.NewPlayerNameChanged("Alex"))
-        vm.onEvent(TeamInvitationsEvent.AddPlayer)
+        vm.onEvent(TeamInvitationsEvent.CreateFor("p1", "Alex"))
         advanceUntilIdle()
         assertEquals(InvitationMessage.PLAYER_EXISTS, vm.state.message)
         assertFalse(vm.state.isBusy)

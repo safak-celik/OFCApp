@@ -15,7 +15,6 @@ internal data class TeamInvitationsViewState(
     val roster: TeamRoster = TeamRoster(emptyList(), emptyList()),
     val isLoading: Boolean = true,
     val isBusy: Boolean = false,
-    val newPlayerName: String = "",
     // Shown once; the server only keeps a hash of the code.
     val createdInvitation: CreatedInvitation? = null,
     val createdForPlayer: String = "",

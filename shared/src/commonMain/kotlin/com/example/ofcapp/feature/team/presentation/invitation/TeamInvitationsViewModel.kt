@@ -21,7 +21,7 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
         teamName: String,
     ) {
         if (state.teamId != teamId) updateState { TeamInvitationsViewState(teamId = teamId, teamName = teamName) }
-        reload()
+        reload(offerEaPlayers = true)
     }
 
     override fun onEvent(event: TeamInvitationsEvent) {
@@ -32,15 +32,10 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
         if (state.isBusy) return
         when (event) {
             is TeamInvitationsEvent.Load -> Unit
-            is TeamInvitationsEvent.NewPlayerNameChanged -> updateState { copy(newPlayerName = event.value, message = null) }
-            TeamInvitationsEvent.AddPlayer -> {
-                val name = state.newPlayerName.trim()
-                if (name.isNotEmpty()) create(InvitationTarget.NewPlayer(name), name)
-            }
-            is TeamInvitationsEvent.CreateFor -> create(InvitationTarget.ExistingPlayer(event.playerId), event.playerName)
+            is TeamInvitationsEvent.CreateFor -> create(event.playerId, event.playerName)
             is TeamInvitationsEvent.Revoke -> revoke(event.invitationId)
             TeamInvitationsEvent.DismissCode -> updateState { copy(createdInvitation = null, createdForPlayer = "") }
-            TeamInvitationsEvent.LoadEaPlayers -> loadEaPlayers()
+            TeamInvitationsEvent.LoadEaPlayers -> loadEaPlayers(explainNothingNew = true)
             is TeamInvitationsEvent.ToggleEaPlayer -> updateState {
                 val current = this
                 val pending = current.eaImport ?: return@updateState current
@@ -52,7 +47,8 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
         }
     }
 
-    private fun loadEaPlayers() {
+    /** [explainNothingNew]: an explicit retry says why nothing is offered; the automatic offer stays silent. */
+    private fun loadEaPlayers(explainNothingNew: Boolean) {
         val club = EaClub.fromTeamId(state.teamId, state.teamName)
         if (club == null) {
             updateState { copy(message = InvitationMessage.EA_UNAVAILABLE) }
@@ -66,7 +62,10 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
                 val missing = current.roster.missingPlayers(names)
                 when {
                     names.isEmpty() -> current.copy(isBusy = false, message = InvitationMessage.EA_UNAVAILABLE)
-                    missing.isEmpty() -> current.copy(isBusy = false, message = InvitationMessage.EA_NOTHING_NEW)
+                    missing.isEmpty() -> current.copy(
+                        isBusy = false,
+                        message = InvitationMessage.EA_NOTHING_NEW.takeIf { explainNothingNew },
+                    )
                     else -> current.copy(isBusy = false, eaImport = EaImportState(missing, missing.toSet()))
                 }
             }
@@ -93,34 +92,33 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
         }
     }
 
-    private fun reload() {
+    private fun reload(offerEaPlayers: Boolean = false) {
         val teamId = state.teamId
         viewModelScope.launch {
             repository.loadRoster(teamId).fold(
-                onSuccess = { roster -> updateState { copy(roster = roster, isLoading = false) } },
+                onSuccess = { roster ->
+                    updateState { copy(roster = roster, isLoading = false) }
+                    if (offerEaPlayers) loadEaPlayers(explainNothingNew = false)
+                },
                 onFailure = { error -> updateState { copy(isLoading = false, message = error.toMessage()) } },
             )
         }
     }
 
     private fun create(
-        target: InvitationTarget,
+        playerId: String,
         playerName: String,
     ) {
+        val target = InvitationTarget.ExistingPlayer(playerId)
         updateState { copy(isBusy = true, message = null, createdInvitation = null) }
         viewModelScope.launch {
             repository.create(state.teamId, target).fold(
                 onSuccess = { created ->
-                    val kind = if (target is InvitationTarget.NewPlayer) AnalyticsParamValue.NEW_PLAYER else AnalyticsParamValue.EXISTING_PLAYER
-                    AnalyticsManager.logEvent(TeamAnalyticsEvent.INVITATION_CREATED, mapOf(AnalyticsParamKey.KIND to kind))
-                    updateState {
-                        copy(
-                            isBusy = false,
-                            createdInvitation = created,
-                            createdForPlayer = playerName,
-                            newPlayerName = if (target is InvitationTarget.NewPlayer) "" else newPlayerName,
-                        )
-                    }
+                    AnalyticsManager.logEvent(
+                        TeamAnalyticsEvent.INVITATION_CREATED,
+                        mapOf(AnalyticsParamKey.KIND to AnalyticsParamValue.EXISTING_PLAYER),
+                    )
+                    updateState { copy(isBusy = false, createdInvitation = created, createdForPlayer = playerName) }
                     reload()
                 },
                 onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage()) } },
