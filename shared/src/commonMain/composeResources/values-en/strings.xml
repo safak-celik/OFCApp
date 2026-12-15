@@ -621,6 +621,7 @@
     <string name="team_reg_error_invalid">Please check your input. The message needs 10 to 1000 characters.</string>
     <string name="team_hub_title">My teams</string>
     <string name="team_hub_description">All teams your account belongs to.</string>
+    <string name="team_hub_loading">Loading your teams…</string>
     <string name="team_hub_empty">You are not in a team yet. Redeem an invitation code or register your team.</string>
     <string name="team_hub_role_host">Host · Player: %1$s</string>
     <string name="team_hub_role_member">Member · Player: %1$s</string>

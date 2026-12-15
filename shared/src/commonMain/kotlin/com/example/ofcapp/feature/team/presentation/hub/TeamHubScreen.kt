@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,12 +22,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.unit.dp
 import com.example.ofcapp.analytics.AnalyticsScreen
 import com.example.ofcapp.analytics.TrackScreenView
 import com.example.ofcapp.components.AppCard
 import com.example.ofcapp.components.AppStateHeader
+import com.example.ofcapp.components.SkeletonBlock
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
+import com.example.ofcapp.components.rememberSkeletonColor
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.feature.team.domain.membership.TeamMembershipSummary
 import com.example.ofcapp.feature.team.domain.model.TeamRole
@@ -41,6 +49,7 @@ import ofcapp.composeapp.generated.resources.team_hub_blocked
 import ofcapp.composeapp.generated.resources.team_hub_description
 import ofcapp.composeapp.generated.resources.team_hub_details
 import ofcapp.composeapp.generated.resources.team_hub_empty
+import ofcapp.composeapp.generated.resources.team_hub_loading
 import ofcapp.composeapp.generated.resources.team_hub_open_failed
 import ofcapp.composeapp.generated.resources.team_hub_redeem
 import ofcapp.composeapp.generated.resources.team_hub_role_host
@@ -100,6 +109,8 @@ internal fun TeamHubScreen(
             )
         }
         when {
+            // First load: placeholders in the shape of the team cards. Later refreshes and switching keep the list.
+            state.isLoading && state.teams.isEmpty() -> TeamHubSkeleton()
             state.isLoading || state.isSwitching -> CircularProgressIndicator()
             state.hasError -> {
                 TeamStatusText(stringResource(Res.string.account_error), isError = true)
@@ -161,6 +172,33 @@ internal fun TeamHubScreen(
     }
 }
 
+/** Two team cards as placeholders: name, role line and the details button, as in the real card. */
+@Composable
+private fun TeamHubSkeleton() {
+    val label = stringResource(Res.string.team_hub_loading)
+    val color = rememberSkeletonColor()
+    Column(
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {
+            contentDescription = label
+            liveRegion = LiveRegionMode.Polite
+        },
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+    ) {
+        repeat(2) {
+            AppCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingS),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+                ) {
+                    SkeletonBlock(color, Modifier.fillMaxWidth(0.6f).height(22.dp))
+                    SkeletonBlock(color, Modifier.fillMaxWidth(0.8f).height(16.dp))
+                    SkeletonBlock(color, Modifier.fillMaxWidth().height(40.dp))
+                }
+            }
+        }
+    }
+}
+
 @ScreenPreviews
 @Composable
 private fun TeamHubPreview() {
@@ -174,6 +212,20 @@ private fun TeamHubPreview() {
                 activeTeamId = "t1",
                 isLoading = false,
             ),
+            onEvent = {},
+            onOpenDetails = {},
+            onRegisterTeam = {},
+            onRedeemInvitation = {},
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun TeamHubLoadingPreview() {
+    AppPreview {
+        TeamHubScreen(
+            state = TeamHubViewState(isLoading = true),
             onEvent = {},
             onOpenDetails = {},
             onRegisterTeam = {},

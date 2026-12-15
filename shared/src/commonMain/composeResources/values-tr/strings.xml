@@ -586,6 +586,7 @@
     <string name="team_reg_error_invalid">Lütfen girişlerini kontrol et. Mesaj 10 ile 1000 karakter arasında olmalı.</string>
     <string name="team_hub_title">Takımlarım</string>
     <string name="team_hub_description">Hesabının ait olduğu tüm takımlar.</string>
+    <string name="team_hub_loading">Takımlar yükleniyor…</string>
     <string name="team_hub_empty">Henüz bir takımda değilsin. Bir davet kodu kullan veya takımını kaydet.</string>
     <string name="team_hub_role_host">Yönetici · Oyuncu: %1$s</string>
     <string name="team_hub_role_member">Üye · Oyuncu: %1$s</string>

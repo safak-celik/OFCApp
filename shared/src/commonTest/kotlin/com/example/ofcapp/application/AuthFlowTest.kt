@@ -87,10 +87,39 @@ class AuthFlowTest {
         flow.onAccountVerified()
         assertEquals(AuthEntryScreen.TEAM_HUB, flow.screen)
 
-        flow.back()
+        flow.openAccount()
         assertEquals(AuthEntryScreen.ACCOUNT, flow.screen)
         flow.onAccountVerified()
         assertEquals(AuthEntryScreen.ACCOUNT, flow.screen)
+    }
+
+    @Test
+    fun theTeamOverviewIsTheRootOfASignedInAccount() {
+        val flow = AuthFlow()
+        flow.chooseSignIn()
+        flow.onAccountVerified()
+        assertEquals(AuthEntryScreen.TEAM_HUB, flow.screen)
+
+        // No step back into the account form: the overview is the home screen.
+        flow.back()
+        assertEquals(AuthEntryScreen.TEAM_HUB, flow.screen)
+
+        // The account is reached from the top bar and leads back to the overview.
+        flow.openAccount()
+        flow.onAccountSignedIn(true)
+        flow.back()
+        assertEquals(AuthEntryScreen.TEAM_HUB, flow.screen)
+    }
+
+    @Test
+    fun backFromTheAccountFormAfterSigningOutStillLeadsToTheWelcomeScreen() {
+        val flow = AuthFlow()
+        flow.openTeams()
+        flow.openAccount()
+        flow.onAccountSignedIn(true)
+        flow.onAccountSignedIn(false)
+        flow.back()
+        assertEquals(AuthEntryScreen.WELCOME, flow.screen)
     }
 
     @Test
@@ -119,7 +148,7 @@ class AuthFlowTest {
         flow.back()
         assertEquals(AuthEntryScreen.TEAM_HUB, flow.screen)
         flow.back()
-        assertEquals(AuthEntryScreen.ACCOUNT, flow.screen)
+        assertEquals(AuthEntryScreen.TEAM_HUB, flow.screen)
     }
 
     @Test

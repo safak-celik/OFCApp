@@ -190,6 +190,7 @@ internal fun PersonalAccountRoot(
     onAccountVerified: () -> Unit,
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
+    onSignedInChanged: (Boolean) -> Unit = {},
     showSessionInvalid: Boolean = false,
     onSessionInvalidShown: () -> Unit = {},
 ) {
@@ -203,6 +204,9 @@ internal fun PersonalAccountRoot(
         currentOnSessionInvalidShown()
     }
     LaunchedEffect(viewModel, preferredMode) { viewModel.onEvent(PersonalAccountEvent.PreferMode(preferredMode)) }
+    // The caller decides where back leads: from a signed-in account that is the team overview.
+    val currentOnSignedInChanged by rememberUpdatedState(onSignedInChanged)
+    LaunchedEffect(state.mode) { currentOnSignedInChanged(state.mode == PersonalAccountMode.SIGNED_IN) }
     val scope = rememberCoroutineScope()
     val currentOnAccountVerified by rememberUpdatedState(onAccountVerified)
     // The platform sign-in runs in the screen scope, so consuming the request does not cancel it.

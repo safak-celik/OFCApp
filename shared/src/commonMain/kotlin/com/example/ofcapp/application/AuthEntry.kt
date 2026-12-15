@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -77,6 +78,7 @@ internal fun AuthEntryContent(
         intent = flow.intent,
         journeyStep = flow.journeyStep,
         invitationTeamName = flow.invitationTeamName,
+        onOpenAccount = flow::openAccount,
         onBack = {
             when (flow.screen) {
                 // The registration wizard has its own steps; it requests leaving on the first one (see onExit).
@@ -108,6 +110,7 @@ internal fun AuthEntryContent(
                         },
                         onOpenTeams = flow::openTeams,
                         onDeleteAccount = flow::openAccountDeletion,
+                        onSignedInChanged = flow::onAccountSignedIn,
                         showSessionInvalid = flow.isSessionInvalid,
                         onSessionInvalidShown = flow::onSessionInvalidShown,
                     )
@@ -182,6 +185,7 @@ private fun AuthEntryScaffold(
     intent: AuthIntent?,
     journeyStep: JourneyStep?,
     invitationTeamName: String? = null,
+    onOpenAccount: () -> Unit = {},
     content: @Composable (AuthEntryScreen) -> Unit,
 ) {
     val title = authEntryTitle(currentScreen, intent)?.let { stringResource(it) }.orEmpty()
@@ -189,7 +193,8 @@ private fun AuthEntryScaffold(
     // System back (Android gesture/button) takes the same step back as the arrow in the top bar.
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = currentScreen != AuthEntryScreen.WELCOME,
+        // Welcome and the team overview are the roots: back there leaves the app like on any home screen.
+        isBackEnabled = currentScreen != AuthEntryScreen.WELCOME && currentScreen != AuthEntryScreen.TEAM_HUB,
         onBackCompleted = onBack,
     )
 
@@ -202,11 +207,23 @@ private fun AuthEntryScaffold(
                         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
                         title = { Text(text = title) },
                         navigationIcon = {
-                            IconButton(onClick = onBack) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(Res.string.register_team_back),
-                                )
+                            if (currentScreen != AuthEntryScreen.TEAM_HUB) {
+                                IconButton(onClick = onBack) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                        contentDescription = stringResource(Res.string.register_team_back),
+                                    )
+                                }
+                            }
+                        },
+                        actions = {
+                            if (currentScreen == AuthEntryScreen.TEAM_HUB) {
+                                IconButton(onClick = onOpenAccount) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AccountCircle,
+                                        contentDescription = stringResource(Res.string.auth_title_account),
+                                    )
+                                }
                             }
                         },
                     )

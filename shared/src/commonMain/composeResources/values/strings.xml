@@ -633,6 +633,7 @@
     <string name="team_reg_error_invalid">Bitte prüfe deine Eingaben. Die Nachricht braucht 10 bis 1000 Zeichen.</string>
     <string name="team_hub_title">Meine Mannschaften</string>
     <string name="team_hub_description">Hier siehst du alle Mannschaften, denen dein Konto angehört.</string>
+    <string name="team_hub_loading">Mannschaften werden geladen …</string>
     <string name="team_hub_empty">Du bist noch in keiner Mannschaft. Löse einen Einladungscode ein oder registriere deine Mannschaft.</string>
     <string name="team_hub_role_host">Host · Spieler: %1$s</string>
     <string name="team_hub_role_member">Mitglied · Spieler: %1$s</string>

@@ -54,6 +54,10 @@ internal class AuthFlow private constructor(
     var isSessionInvalid by mutableStateOf(isSessionInvalid)
         private set
 
+    /** The account screen currently shows a signed-in account; going back from it then leads to the teams. */
+    var isAccountSignedIn by mutableStateOf(false)
+        private set
+
     // Invitation entered before sign-in; redeemed automatically once the account is verified.
     private var pendingInvitationCode by mutableStateOf(pendingInvitationCode)
 
@@ -146,6 +150,16 @@ internal class AuthFlow private constructor(
         isSessionInvalid = false
     }
 
+    /** Reported by the account screen whenever it shows (or stops showing) a signed-in account. */
+    fun onAccountSignedIn(signedIn: Boolean) {
+        isAccountSignedIn = signedIn
+    }
+
+    /** From the team overview: the signed-in account with logout, email change and deletion. */
+    fun openAccount() {
+        screen = AuthEntryScreen.ACCOUNT
+    }
+
     fun openAccountDeletion() {
         screen = AuthEntryScreen.ACCOUNT_DELETION
     }
@@ -210,7 +224,10 @@ internal class AuthFlow private constructor(
     fun back() {
         when (screen) {
             AuthEntryScreen.WELCOME -> Unit
-            AuthEntryScreen.ACCOUNT -> {
+            AuthEntryScreen.ACCOUNT -> if (isAccountSignedIn) {
+                // The signed-in account was opened from the teams (or is the next step after them): back means there.
+                screen = AuthEntryScreen.TEAM_HUB
+            } else {
                 pendingInvitationCode = null
                 invitationTeamName = null
                 if (intent == AuthIntent.JOIN_WITH_CODE) {
@@ -222,7 +239,8 @@ internal class AuthFlow private constructor(
                     screen = AuthEntryScreen.WELCOME
                 }
             }
-            AuthEntryScreen.TEAM_HUB -> screen = AuthEntryScreen.ACCOUNT
+            // The team overview is the home of a signed-in account; the account is reached from its top bar.
+            AuthEntryScreen.TEAM_HUB -> Unit
             AuthEntryScreen.TEAM_REGISTRATION -> {
                 intent = null
                 screen = AuthEntryScreen.TEAM_HUB
