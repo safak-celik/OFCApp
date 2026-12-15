@@ -412,6 +412,8 @@ private fun TeamSwitcherButton(
     onManageTeams: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val glassContainerColor = appDesignStyle().surfaceColor
+    val spacing = DimensionsImplementation.spacing
     Box {
         IconButton(
             enabled = !state.isSwitching,
@@ -426,16 +428,24 @@ private fun TeamSwitcherButton(
                 Icon(Icons.Default.SwapHoriz, contentDescription = stringResource(Res.string.settings_switch_team))
             }
         }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        // Same surface, shape and elevation as the other dropdown menus of the app (e.g. the event type picker).
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = glassContainerColor,
+            shape = MaterialTheme.shapes.medium,
+            tonalElevation = spacing.spacing3XS,
+            shadowElevation = spacing.spacingXXS,
+        ) {
             Text(
                 text = stringResource(Res.string.settings_switch_team),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = spacing.spacingS, vertical = spacing.spacingXXS),
             )
             when {
                 state.isLoading && state.teams.isEmpty() -> Box(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),
                     contentAlignment = Alignment.Center,
                 ) { CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) }
 
@@ -443,7 +453,7 @@ private fun TeamSwitcherButton(
                     text = stringResource(Res.string.team_switch_error),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = spacing.spacingS, vertical = spacing.spacingXXS),
                 )
             }
             state.teams.forEach { team ->
@@ -454,6 +464,13 @@ private fun TeamSwitcherButton(
                             fontWeight = if (team.isActive) FontWeight.Bold else FontWeight.Normal,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            Icons.Default.Groups,
+                            contentDescription = null,
+                            tint = if (team.isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     },
                     trailingIcon = if (team.isActive) {

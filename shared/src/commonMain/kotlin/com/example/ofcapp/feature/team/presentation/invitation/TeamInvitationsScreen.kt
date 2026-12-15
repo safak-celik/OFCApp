@@ -37,7 +37,6 @@ import com.example.ofcapp.components.PlayerSelectionCard
 import com.example.ofcapp.components.buttons.PrimaryButton
 import com.example.ofcapp.components.buttons.SecondaryButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
-import com.example.ofcapp.dimensions.VerticalSpacerM
 import com.example.ofcapp.dimensions.VerticalSpacerS
 import com.example.ofcapp.feature.team.domain.invitation.CreatedInvitation
 import com.example.ofcapp.feature.team.domain.invitation.InvitationCode
