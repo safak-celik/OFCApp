@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SportsSoccer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -38,9 +38,9 @@ import clubsrating.composeapp.generated.resources.club_stats_match_unknown_oppon
 import clubsrating.composeapp.generated.resources.club_stats_recent_results_empty
 import clubsrating.composeapp.generated.resources.club_stats_recent_results_empty_desc
 import clubsrating.composeapp.generated.resources.club_stats_recent_results_title
-import clubsrating.composeapp.generated.resources.club_stats_results_unavailable
-import clubsrating.composeapp.generated.resources.club_stats_unavailable_desc
 import clubsrating.composeapp.generated.resources.common_retry
+import clubsrating.composeapp.generated.resources.not_loaded_desc
+import clubsrating.composeapp.generated.resources.not_loaded_results
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.buttons.FilterButton
 import com.example.clubsrating.config.ClubDefinition
@@ -107,9 +107,9 @@ fun RecentResultsSection(
 
     if (hasError) {
         ClubStatsStateCard(
-            title = stringResource(Res.string.club_stats_results_unavailable),
-            description = stringResource(Res.string.club_stats_unavailable_desc),
-            icon = Icons.Outlined.CloudOff,
+            title = stringResource(Res.string.not_loaded_results),
+            description = stringResource(Res.string.not_loaded_desc),
+            icon = Icons.Outlined.Refresh,
             actionLabel = stringResource(Res.string.common_retry),
             onAction = onRetry,
         )

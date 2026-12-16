@@ -3,11 +3,14 @@ package com.example.clubsrating.feature.account.presentation
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.account_change_email_title
 import clubsrating.composeapp.generated.resources.account_correct_email_title
+import clubsrating.composeapp.generated.resources.account_error_sign_out
 import clubsrating.composeapp.generated.resources.account_link_title
 import clubsrating.composeapp.generated.resources.account_reset_title
 import clubsrating.composeapp.generated.resources.account_verify_title
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.feature.account.domain.SignInProvider
 import org.jetbrains.compose.resources.StringResource
 
@@ -64,6 +67,8 @@ internal data class PersonalAccountViewState(
     val isBusy: Boolean = false,
     val message: PersonalAccountMessage? = null,
     val isError: Boolean = false,
+    /** Changes with every failure, so that the same one twice in a row is reported twice. */
+    val failureId: Int = 0,
     val accountConflict: Boolean = false,
     // Provider waiting to be linked after the user signed in with the existing method.
     val pendingLink: SignInProvider? = null,
@@ -163,6 +168,18 @@ internal val PersonalAccountMode.isForm: Boolean
         this == PersonalAccountMode.RESET_PASSWORD ||
         this == PersonalAccountMode.CORRECT_EMAIL ||
         this == PersonalAccountMode.CHANGE_EMAIL
+
+/** Failures that have nothing to do with the input are shown in the app-wide error sheet. */
+internal val PersonalAccountViewState.sheetError: ScreenError?
+    get() {
+        if (!isError) return null
+        return when (message) {
+            PersonalAccountMessage.NETWORK -> ScreenError(AppError.NO_INTERNET)
+            PersonalAccountMessage.ERROR -> ScreenError(AppError.UNKNOWN)
+            PersonalAccountMessage.SIGN_OUT_FAILED -> ScreenError(AppError.UNKNOWN, description = Res.string.account_error_sign_out)
+            else -> null
+        }
+    }
 
 internal enum class AccountField { EMAIL, NEW_EMAIL, PASSWORD, CONFIRM_PASSWORD }
 

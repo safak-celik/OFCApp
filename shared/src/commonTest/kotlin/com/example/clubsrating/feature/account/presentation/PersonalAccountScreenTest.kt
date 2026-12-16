@@ -1,6 +1,7 @@
 package com.example.clubsrating.feature.account.presentation
 
 import com.example.clubsrating.analytics.AnalyticsScreen
+import com.example.clubsrating.core.error.AppError
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -142,5 +143,17 @@ class PersonalAccountScreenTest {
                 isError = true,
             ).errorField,
         )
+    }
+
+    @Test
+    fun onlyFailuresThatAreNotAboutTheInputGoToTheErrorSheet() {
+        fun sheetErrorFor(message: PersonalAccountMessage) = PersonalAccountViewState(message = message, isError = true).sheetError
+
+        assertEquals(AppError.NO_INTERNET, sheetErrorFor(PersonalAccountMessage.NETWORK)?.error)
+        assertEquals(AppError.UNKNOWN, sheetErrorFor(PersonalAccountMessage.ERROR)?.error)
+        assertNull(sheetErrorFor(PersonalAccountMessage.INVALID_CREDENTIALS))
+        assertNull(sheetErrorFor(PersonalAccountMessage.WRONG_PASSWORD))
+        assertNull(sheetErrorFor(PersonalAccountMessage.ACCOUNT_EXISTS))
+        assertNull(PersonalAccountViewState(message = PersonalAccountMessage.RESET_SENT).sheetError)
     }
 }

@@ -74,6 +74,7 @@ import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.AppConfigEvent
 import com.example.clubsrating.config.AppConfigViewModel
 import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.account.domain.AccountSessionInvalidException
@@ -206,6 +207,18 @@ private fun AppMainContent(
     val activeTeam by activeTeamRepository.activeTeam.collectAsState()
     var isStartupResolved by remember { mutableStateOf(false) }
     var teamOpenError by remember { mutableStateOf<TeamOpenError?>(null) }
+    var teamOpenFailure by remember { mutableStateOf<AppError?>(null) }
+    ReportActionError(
+        key = "team_open",
+        error = teamOpenFailure?.let { ScreenError(it) },
+        onDismiss = { teamOpenFailure = null },
+    )
+    ReportActionError(
+        key = "team_switch",
+        error = sessionState.switcher.switchFailure?.let { ScreenError(it.error) },
+        occurrence = sessionState.switcher.switchFailure?.id,
+        onDismiss = { sessionViewModel.onEvent(TeamSessionEvent.DismissSwitchError) },
+    )
     val pendingCalendarNotification by TeamCalendarNotificationNavigation.pending.collectAsStateWithLifecycle()
     var attemptedCalendarSwitch by remember { mutableStateOf<String?>(null) }
     var verifiedCalendarRequest by remember { mutableStateOf<String?>(null) }
@@ -245,10 +258,13 @@ private fun AppMainContent(
         personalTeamSessions.activate(team)
             .onSuccess { session ->
                 teamOpenError = null
+                teamOpenFailure = null
                 sessionViewModel.onEvent(TeamSessionEvent.Enter(session))
             }
             .onFailure { error ->
-                teamOpenError = if (error is TeamBlockedException) TeamOpenError.BLOCKED else TeamOpenError.FAILED
+                // A blocked team is explained on the overview; anything else is a failure for the error sheet.
+                teamOpenError = TeamOpenError.BLOCKED.takeIf { error is TeamBlockedException }
+                teamOpenFailure = if (error is TeamBlockedException) null else error.toAppError()
                 activeTeamRepository.clear()
                 pendingCalendarNotification?.takeIf { it.teamId == team.teamId }?.let {
                     TeamCalendarNotificationNavigation.consume(it.requestId)

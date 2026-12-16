@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -14,10 +14,10 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import clubsrating.composeapp.generated.resources.Res
-import clubsrating.composeapp.generated.resources.club_stats_unavailable_desc
-import clubsrating.composeapp.generated.resources.club_stats_unavailable_title
 import clubsrating.composeapp.generated.resources.common_retry
 import clubsrating.composeapp.generated.resources.lineup_builder_title
+import clubsrating.composeapp.generated.resources.not_loaded_desc
+import clubsrating.composeapp.generated.resources.not_loaded_stats
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.AnalyticsSource
 import com.example.clubsrating.analytics.TrackScreenView
@@ -81,7 +81,7 @@ internal fun ClubDetailsScreenContent(
     onMatchDetailsOpened: () -> Unit = {},
 ) {
     val bottomInset = LocalFloatingBottomBarInset.current
-    val unavailableMessage = stringResource(Res.string.club_stats_unavailable_title)
+    val unavailableMessage = stringResource(Res.string.not_loaded_stats)
     val listState = rememberLazyListState()
     val loadedStats = state.stats?.takeIf { !state.isLoadingLineup }
     val showHeaderWithoutStats =
@@ -277,8 +277,8 @@ private fun ClubDetailsUnavailableItem(
 ) {
     ClubStatsStateCard(
         title = title,
-        description = stringResource(Res.string.club_stats_unavailable_desc),
-        icon = Icons.Outlined.CloudOff,
+        description = stringResource(Res.string.not_loaded_desc),
+        icon = Icons.Outlined.Refresh,
         actionLabel = stringResource(Res.string.common_retry),
         onAction = onRefresh,
     )

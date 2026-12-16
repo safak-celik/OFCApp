@@ -13,6 +13,8 @@ sealed interface TeamSessionEvent : BaseEvent {
     /** Opens another team directly; the app shows the loading state while the new team is activated. */
     data class SwitchTeam(val teamId: String) : TeamSessionEvent
 
+    data object DismissSwitchError : TeamSessionEvent
+
     /** Opens the bundled demo team without an account; demo repositories never touch Firebase. */
     data object StartDemo : TeamSessionEvent
 

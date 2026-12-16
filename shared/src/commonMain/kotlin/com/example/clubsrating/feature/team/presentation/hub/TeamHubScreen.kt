@@ -35,7 +35,6 @@ import clubsrating.composeapp.generated.resources.team_hub_description
 import clubsrating.composeapp.generated.resources.team_hub_details
 import clubsrating.composeapp.generated.resources.team_hub_empty
 import clubsrating.composeapp.generated.resources.team_hub_loading
-import clubsrating.composeapp.generated.resources.team_hub_open_failed
 import clubsrating.composeapp.generated.resources.team_hub_redeem
 import clubsrating.composeapp.generated.resources.team_hub_role_host
 import clubsrating.composeapp.generated.resources.team_hub_role_member
@@ -60,7 +59,7 @@ import com.example.clubsrating.utils.preview.ScreenPreviews
 import org.jetbrains.compose.resources.stringResource
 
 /** Why the last selected team could not be opened. */
-internal enum class TeamOpenError { BLOCKED, FAILED }
+internal enum class TeamOpenError { BLOCKED, }
 
 @Composable
 internal fun TeamHubRoot(
@@ -110,12 +109,7 @@ internal fun TeamHubScreen(
             icon = Icons.Rounded.Groups,
             compact = true,
         )
-        openError?.let { error ->
-            TeamStatusText(
-                stringResource(if (error == TeamOpenError.BLOCKED) Res.string.team_hub_blocked else Res.string.team_hub_open_failed),
-                isError = true,
-            )
-        }
+        if (openError == TeamOpenError.BLOCKED) TeamStatusText(stringResource(Res.string.team_hub_blocked), isError = true)
         when {
             // First load: placeholders in the shape of the team cards. Later refreshes and switching keep the list.
             state.isLoading && state.teams.isEmpty() -> TeamHubSkeleton()

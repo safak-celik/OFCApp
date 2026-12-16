@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -70,8 +71,6 @@ import clubsrating.composeapp.generated.resources.button_close
 import clubsrating.composeapp.generated.resources.club_compare_title
 import clubsrating.composeapp.generated.resources.club_search_empty
 import clubsrating.composeapp.generated.resources.club_search_empty_desc
-import clubsrating.composeapp.generated.resources.club_search_error
-import clubsrating.composeapp.generated.resources.club_search_error_desc
 import clubsrating.composeapp.generated.resources.club_search_favorite_add
 import clubsrating.composeapp.generated.resources.club_search_favorite_remove
 import clubsrating.composeapp.generated.resources.club_search_favorites_error
@@ -117,6 +116,8 @@ import clubsrating.composeapp.generated.resources.club_stats_stat_unavailable
 import clubsrating.composeapp.generated.resources.club_stats_stat_win_rate
 import clubsrating.composeapp.generated.resources.common_clear_text
 import clubsrating.composeapp.generated.resources.common_retry
+import clubsrating.composeapp.generated.resources.not_loaded_desc
+import clubsrating.composeapp.generated.resources.not_loaded_search
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.AnalyticsSource
 import com.example.clubsrating.analytics.TrackScreenView
@@ -455,9 +456,9 @@ internal fun ClubSearchScreenContent(
                     if (state.error != null) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             ClubStatsStateCard(
-                                title = stringResource(Res.string.club_search_error),
-                                description = stringResource(Res.string.club_search_error_desc),
-                                icon = Icons.Outlined.CloudOff,
+                                title = stringResource(Res.string.not_loaded_search),
+                                description = stringResource(Res.string.not_loaded_desc),
+                                icon = Icons.Outlined.Refresh,
                                 actionLabel = stringResource(Res.string.common_retry),
                                 onAction = { onEvent(ClubSearchEvent.Retry) },
                             )

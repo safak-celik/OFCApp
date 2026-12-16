@@ -9,7 +9,9 @@ import com.example.clubsrating.auth.PersonalTeamExit
 import com.example.clubsrating.auth.PersonalTeamSwitcher
 import com.example.clubsrating.auth.PlayerDirectory
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
 import com.example.clubsrating.config.ActiveClub
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.demo.DemoTeam
 import kotlinx.coroutines.launch
 
@@ -24,6 +26,7 @@ class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, priva
             is TeamSessionEvent.Enter -> enter(event.session)
             TeamSessionEvent.LoadTeams -> loadTeams()
             is TeamSessionEvent.SwitchTeam -> switchTeam(event.teamId)
+            TeamSessionEvent.DismissSwitchError -> updateSwitcher { copy(switchFailure = null) }
             TeamSessionEvent.StartDemo -> startDemo()
             TeamSessionEvent.Logout -> logout()
         }
@@ -53,10 +56,12 @@ class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, priva
         }
     }
 
+    private var failureCount = 0
+
     private fun switchTeam(teamId: String) {
         val source = teamSwitcher ?: return
         if (state.switcher.isSwitching || teamId == state.selectedClubKey) return
-        updateSwitcher { copy(isSwitching = true, hasError = false) }
+        updateSwitcher { copy(isSwitching = true, hasError = false, switchFailure = null) }
         launchAction {
             source.switchTo(teamId).fold(
                 // The session closes; the switcher keeps its state until the new team is entered.
@@ -64,7 +69,9 @@ class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, priva
                     trackTeamSelected(AnalyticsSource.NAVIGATION)
                     updateState { TeamSessionViewState(switcher = switcher) }
                 },
-                onFailure = { updateSwitcher { copy(isSwitching = false, hasError = true) } },
+                onFailure = { error ->
+                    updateSwitcher { copy(isSwitching = false, hasError = true, switchFailure = ActionFailure(error.toAppError(), ++failureCount)) }
+                },
             )
         }
     }

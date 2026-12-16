@@ -94,6 +94,7 @@ internal class PersonalAccountViewModel(
             PersonalAccountEvent.CheckVerificationSilently -> checkVerificationSilently()
             PersonalAccountEvent.ConsumeProviderRequest -> updateState { copy(providerRequest = null) }
             PersonalAccountEvent.ConsumeAccountVerified -> updateState { copy(isAccountVerified = false) }
+            PersonalAccountEvent.DismissError -> updateState { copy(message = null, isError = false) }
             PersonalAccountEvent.ShowSessionInvalid -> showMessage(PersonalAccountMessage.SESSION_INVALID, isError = true)
             else -> onInput(event)
         }
@@ -148,6 +149,7 @@ internal class PersonalAccountViewModel(
             PersonalAccountEvent.CheckVerificationSilently,
             PersonalAccountEvent.ConsumeProviderRequest,
             PersonalAccountEvent.ConsumeAccountVerified,
+            PersonalAccountEvent.DismissError,
             PersonalAccountEvent.ShowSessionInvalid,
             -> Unit
         }
@@ -678,7 +680,7 @@ internal class PersonalAccountViewModel(
         message: PersonalAccountMessage,
         isError: Boolean,
     ) {
-        updateState { copy(isBusy = false, message = message, isError = isError) }
+        updateState { copy(isBusy = false, message = message, isError = isError, failureId = if (isError) failureId + 1 else failureId) }
     }
 }
 

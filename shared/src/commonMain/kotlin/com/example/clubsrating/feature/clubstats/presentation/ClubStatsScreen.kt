@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Share
@@ -67,8 +68,6 @@ import clubsrating.composeapp.generated.resources.club_stats_filter_assists
 import clubsrating.composeapp.generated.resources.club_stats_players_unavailable
 import clubsrating.composeapp.generated.resources.club_stats_stat_unavailable
 import clubsrating.composeapp.generated.resources.club_stats_top_performers
-import clubsrating.composeapp.generated.resources.club_stats_unavailable_desc
-import clubsrating.composeapp.generated.resources.club_stats_unavailable_title
 import clubsrating.composeapp.generated.resources.common_retry
 import clubsrating.composeapp.generated.resources.lineup_builder_title
 import clubsrating.composeapp.generated.resources.lineup_cancel
@@ -84,6 +83,8 @@ import clubsrating.composeapp.generated.resources.lineup_public_notice
 import clubsrating.composeapp.generated.resources.lineup_public_toggle
 import clubsrating.composeapp.generated.resources.lineup_save_formation
 import clubsrating.composeapp.generated.resources.lineup_share
+import clubsrating.composeapp.generated.resources.not_loaded_desc
+import clubsrating.composeapp.generated.resources.not_loaded_stats
 import clubsrating.composeapp.generated.resources.player_detail_assists
 import clubsrating.composeapp.generated.resources.player_detail_goals
 import clubsrating.composeapp.generated.resources.player_detail_pass_success_rate
@@ -899,9 +900,9 @@ fun EmptyClubStatsScreenComponent(onRetryClick: () -> Unit) {
             ),
     ) {
         ClubStatsStateCard(
-            title = stringResource(Res.string.club_stats_unavailable_title),
-            description = stringResource(Res.string.club_stats_unavailable_desc),
-            icon = Icons.Outlined.CloudOff,
+            title = stringResource(Res.string.not_loaded_stats),
+            description = stringResource(Res.string.not_loaded_desc),
+            icon = Icons.Outlined.Refresh,
             actionLabel = stringResource(Res.string.common_retry),
             onAction = onRetryClick,
         )

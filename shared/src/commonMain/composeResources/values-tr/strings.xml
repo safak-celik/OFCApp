@@ -654,7 +654,6 @@
     <string name="team_switch_error">Takımlar yüklenemedi veya değiştirilemedi.</string>
     <string name="welcome_demo">Demoyu görüntüle</string>
     <string name="team_hub_blocked">Bu takım şu anda engellenmiş.</string>
-    <string name="team_hub_open_failed">Takım açılamadı. Lütfen tekrar dene.</string>
     <string name="account_delete_title">Hesabı sil</string>
     <string name="account_delete_description">Hesabın ve üyeliklerin kalıcı olarak silinecek. Oyuncu profillerin takımlarda kalır ve yeniden atanabilir.</string>
     <string name="account_delete_teams_description">Bu takımların tek yöneticisi sensin. Takımlar tüm verileriyle birlikte silinecek. Bir takımı korumak istiyorsan önce başka bir yönetici ata.</string>
@@ -715,4 +714,9 @@
     <string name="error_sheet_send_pending_desc">Tekrar çevrimiçi olduğunda oyun gönderilecek. Oylama daha önce biterse oyun sayılmaz.</string>
     <string name="player_stats_unavailable">Bu oyuncu için şu anda istatistik yok.</string>
     <string name="club_compare_partial_error">Bazı değerler yüklenemedi.</string>
+    <string name="not_loaded_calendar">Etkinlikler yüklenmedi</string>
+    <string name="not_loaded_search">Sonuçlar yüklenmedi</string>
+    <string name="not_loaded_stats">İstatistikler yüklenmedi</string>
+    <string name="not_loaded_results">Maçlar yüklenmedi</string>
+    <string name="not_loaded_desc">İstediğin zaman tekrar deneyebilirsin.</string>
 </resources>

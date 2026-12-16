@@ -50,4 +50,6 @@ internal sealed interface PersonalAccountEvent : BaseEvent {
     data object ConsumeProviderRequest : PersonalAccountEvent
 
     data object ConsumeAccountVerified : PersonalAccountEvent
+
+    data object DismissError : PersonalAccountEvent
 }

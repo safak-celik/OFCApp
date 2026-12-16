@@ -701,7 +701,6 @@
     <string name="team_switch_error">Mannschaften konnten nicht geladen oder gewechselt werden.</string>
     <string name="welcome_demo">Demo ansehen</string>
     <string name="team_hub_blocked">Diese Mannschaft ist aktuell gesperrt.</string>
-    <string name="team_hub_open_failed">Die Mannschaft konnte nicht geöffnet werden. Bitte versuche es erneut.</string>
     <string name="account_delete_title">Konto löschen</string>
     <string name="account_delete_description">Dein Konto und deine Mitgliedschaften werden endgültig gelöscht. Deine Spielerprofile bleiben in den Mannschaften erhalten und können neu vergeben werden.</string>
     <string name="account_delete_teams_description">Du bist der einzige Host dieser Mannschaften. Sie werden mit allen Daten gelöscht. Möchtest du eine Mannschaft behalten, ernenne vorher einen weiteren Host.</string>
@@ -762,4 +761,9 @@
     <string name="error_sheet_send_pending_desc">Deine Stimme wird gesendet, sobald du wieder online bist. Endet die Abstimmung vorher, zählt sie nicht.</string>
     <string name="player_stats_unavailable">Für diesen Spieler sind gerade keine Statistiken verfügbar.</string>
     <string name="club_compare_partial_error">Einige Werte konnten nicht geladen werden.</string>
+    <string name="not_loaded_calendar">Keine Termine geladen</string>
+    <string name="not_loaded_search">Keine Ergebnisse geladen</string>
+    <string name="not_loaded_stats">Keine Statistiken geladen</string>
+    <string name="not_loaded_results">Keine Spiele geladen</string>
+    <string name="not_loaded_desc">Du kannst es jederzeit noch einmal versuchen.</string>
 </resources>

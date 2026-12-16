@@ -689,7 +689,6 @@
     <string name="team_switch_error">Teams could not be loaded or switched.</string>
     <string name="welcome_demo">View demo</string>
     <string name="team_hub_blocked">This team is currently blocked.</string>
-    <string name="team_hub_open_failed">The team could not be opened. Please try again.</string>
     <string name="account_delete_title">Delete account</string>
     <string name="account_delete_description">Your account and memberships will be deleted permanently. Your player profiles stay with the teams and can be assigned again.</string>
     <string name="account_delete_teams_description">You are the only host of these teams. They will be deleted with all their data. To keep a team, appoint another host first.</string>
@@ -750,4 +749,9 @@
     <string name="error_sheet_send_pending_desc">Your vote will be sent once you are back online. If the vote ends before that, it won\'t count.</string>
     <string name="player_stats_unavailable">No stats are available for this player right now.</string>
     <string name="club_compare_partial_error">Some values could not be loaded.</string>
+    <string name="not_loaded_calendar">No events loaded</string>
+    <string name="not_loaded_search">No results loaded</string>
+    <string name="not_loaded_stats">No stats loaded</string>
+    <string name="not_loaded_results">No matches loaded</string>
+    <string name="not_loaded_desc">You can try again at any time.</string>
 </resources>

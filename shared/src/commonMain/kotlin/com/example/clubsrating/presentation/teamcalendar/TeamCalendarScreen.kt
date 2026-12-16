@@ -14,7 +14,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,12 +42,13 @@ import clubsrating.composeapp.generated.resources.calendar_empty_title
 import clubsrating.composeapp.generated.resources.calendar_export_error
 import clubsrating.composeapp.generated.resources.calendar_export_invalid_time
 import clubsrating.composeapp.generated.resources.calendar_export_unavailable
-import clubsrating.composeapp.generated.resources.calendar_load_error
 import clubsrating.composeapp.generated.resources.calendar_notification_event_unavailable
 import clubsrating.composeapp.generated.resources.calendar_pending_title
 import clubsrating.composeapp.generated.resources.calendar_upcoming_title
 import clubsrating.composeapp.generated.resources.common_retry
 import clubsrating.composeapp.generated.resources.event_add
+import clubsrating.composeapp.generated.resources.not_loaded_calendar
+import clubsrating.composeapp.generated.resources.not_loaded_desc
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.AnalyticsParamKey
 import com.example.clubsrating.analytics.AnalyticsParamValue
@@ -308,9 +309,9 @@ private fun TeamCalendarEventList(
                 AppCard {
                     Column(modifier = Modifier.padding(spacing.spacingS)) {
                         AppStateHeader(
-                            title = stringResource(Res.string.calendar_load_error),
-                            description = stringResource(loadError.description),
-                            icon = Icons.Outlined.CloudOff,
+                            title = stringResource(Res.string.not_loaded_calendar),
+                            description = stringResource(Res.string.not_loaded_desc),
+                            icon = Icons.Outlined.Refresh,
                             compact = true,
                         )
                         TextButton(
