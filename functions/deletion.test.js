@@ -255,6 +255,79 @@ integration("account deletion removes own disputes, reservations and attempt cou
   for (const path of paths("kim")) assert.equal(await exists(path), true, path);
 });
 
+// Feedback holds the account id, the player name and free text.
+
+const feedback = (team, uid, id = "1") => `clubs/${team}/app_feedback/${id}_${uid}`;
+async function writeFeedback(team, uid, id = "1") {
+  await db.doc(feedback(team, uid, id)).set({ uid, playerName: uid, wishes: `text from ${uid}` });
+}
+
+integration("account deletion removes the feedback the account wrote, in all of its teams", async () => {
+  await seedTeam(A, { host: "host", alex: "member" });
+  await seedTeam(B, { host: "host", alex: "member" });
+  await writeFeedback(A, "alex");
+  await writeFeedback(A, "alex", "2");
+  await writeFeedback(B, "alex");
+  await deleteAccount("alex");
+  for (const path of [feedback(A, "alex"), feedback(A, "alex", "2"), feedback(B, "alex")]) {
+    assert.equal(await exists(path), false, path);
+  }
+});
+
+integration("account deletion removes feedback from a team the account had already left", async () => {
+  await seedTeam(A, { host: "host", alex: "member" });
+  await writeFeedback(A, "alex");
+  await registry.removeTeamMember(db, auth, "alex", { teamId: A, memberId: "alex" });
+  assert.equal(await exists(`account_teams/alex/memberships/${A}`), false);
+  await deleteAccount("alex");
+  assert.equal(await exists(feedback(A, "alex")), false);
+});
+
+integration("account deletion removes feedback under a club that has no document of its own", async () => {
+  await writeFeedback("some_old_club", "alex");
+  assert.equal(await exists("clubs/some_old_club"), false);
+  await deleteAccount("alex");
+  assert.equal(await exists(feedback("some_old_club", "alex")), false);
+});
+
+integration("account deletion leaves the feedback of teammates alone", async () => {
+  await seedTeam(A, { host: "host", alex: "member", kim: "member" });
+  await writeFeedback(A, "alex");
+  await writeFeedback(A, "kim");
+  await deleteAccount("alex");
+  assert.equal(await exists(feedback(A, "kim")), true);
+  assert.equal(await exists(feedback(A, "host")), false);
+  await assertIntact(A);
+});
+
+integration("a refused account deletion keeps the feedback", async () => {
+  await seedTeam(A, { alex: "host", sam: "member" });
+  await writeFeedback(A, "alex");
+  await rejects(deleteAccount("alex"), "last-host");
+  assert.equal(await exists(feedback(A, "alex")), true);
+});
+
+integration("the sign-in is not deleted while feedback could not be removed, so the deletion can be retried", async () => {
+  await seedTeam(A, { host: "host", alex: "member" });
+  await writeFeedback(A, "alex");
+  let armed = true;
+  const failing = new Proxy(db, {
+    get(target, property) {
+      if (property === "batch" && armed) {
+        return () => ({ delete() {}, async commit() { armed = false; throw new Error("simulated outage"); } });
+      }
+      const value = target[property];
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  await assert.rejects(deleteAccount("alex", [], {}, failing), /simulated outage/);
+  assert.deepEqual(deletedUsers, []);
+  assert.equal(await exists(feedback(A, "alex")), true);
+  await deleteAccount("alex");
+  assert.equal(await exists(feedback(A, "alex")), false);
+  assert.deepEqual(deletedUsers, ["alex"]);
+});
+
 integration("account deletion requires a sign-in within the last five minutes", async () => {
   await seedTeam(A, { stale: "host" });
   await rejects(deleteAccount("stale", [A]), "recent-sign-in-required");

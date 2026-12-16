@@ -695,9 +695,30 @@ async function leaveAllTeams(db, uid, confirmed, now) {
 }
 
 /**
+ * Deletes the app feedback the account wrote; it holds the account id, the player name and free text. Goes through
+ * the clubs instead of a collection group query: that also finds teams the account left long ago, and needs no index.
+ */
+async function deleteFeedbackBy(db, uid) {
+  const clubs = await db.collection("clubs").listDocuments();
+  const found = [];
+  for (let i = 0; i < clubs.length; i += 20) {
+    const snapshots = await Promise.all(
+      clubs.slice(i, i + 20).map((club) => club.collection("app_feedback").where("uid", "==", uid).get()),
+    );
+    snapshots.forEach((snapshot) => found.push(...snapshot.docs));
+  }
+  // Batches reject when a write fails, so the account is not reported as deleted with feedback left behind.
+  for (let i = 0; i < found.length; i += 400) {
+    const batch = db.batch();
+    found.slice(i, i + 400).forEach((doc) => batch.delete(doc.ref));
+    await batch.commit();
+  }
+}
+
+/**
  * Deletes the personal account. Teams in which it is the only host are deleted only when listed in
  * input.deleteTeams (explicit confirmation in the app); other memberships end and their player profiles stay with
- * the team. Requires a sign-in within the last five minutes.
+ * the team, the account's app feedback is deleted. Requires a sign-in within the last five minutes.
  */
 async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubscribe = async () => {} } = {}) {
   const identity = await accountIdentity(auth, idToken);
@@ -718,6 +739,7 @@ async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubsc
   }
 
   for (const teamId of teamsToDelete) await deleteTeamData(db, teamId, identity.uid);
+  await deleteFeedbackBy(db, identity.uid);
 
   const [disputes, reservations] = await Promise.all([
     db.collection("team_disputes").where("accountId", "==", identity.uid).get(),
