@@ -22,12 +22,12 @@ fun getSigningProperty(key: String): String? = System.getenv(key)
     ?: project.findProperty(key)?.toString()
     ?: localProperties.getProperty(key)
 
-val resolvedVersionCode = rootProject.extra["ofcapp.androidVersionCode"] as Int
-val resolvedVersionName = rootProject.extra["ofcapp.androidVersionName"] as String
-val androidPackageName = "com.safakcelik.ctrapp"
+val resolvedVersionCode = rootProject.extra["clubsrating.androidVersionCode"] as Int
+val resolvedVersionName = rootProject.extra["clubsrating.androidVersionName"] as String
+val androidApplicationId = "com.safakcelik.ctrapp"
 
 android {
-    namespace = androidPackageName
+    namespace = "com.safakcelik.clubsrating"
     compileSdk {
         version = release(libs.versions.android.compileSdk.get().toInt()) {
             minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
@@ -35,7 +35,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = androidPackageName
+        applicationId = androidApplicationId
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = resolvedVersionCode

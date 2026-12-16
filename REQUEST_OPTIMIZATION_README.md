@@ -172,12 +172,12 @@ ungeachtet des SDK-Mindestintervalls.
 
 ## Relevante Dateien
 
-- EA: `shared/src/commonMain/kotlin/com/example/ofcapp/data/repository/clubstats/ClubStatsRepository.kt`
-- EA-Spielerhistorie: `shared/src/commonMain/kotlin/com/example/ofcapp/data/repository/clubstats/EaPlayerMatchHistoryRepository.kt`
-- Home-Ladevorgang: `shared/src/commonMain/kotlin/com/example/ofcapp/domain/usecase/home/LoadHomeDashboardUseCase.kt`
-- Clubsuche: `shared/src/commonMain/kotlin/com/example/ofcapp/presentation/clubstats/search/ClubSearchViewModel.kt`
-- Poll-Historie: `shared/src/commonMain/kotlin/com/example/ofcapp/data/repository/poll/DomainPollRepository.kt`
-- POTD: `shared/src/commonMain/kotlin/com/example/ofcapp/data/repository/potd/DomainPotdRepository.kt`
-- Teamkalender: `shared/src/commonMain/kotlin/com/example/ofcapp/data/repository/teamcalendar/DomainTeamCalendarRepository.kt`
-- Session/Push: `shared/src/commonMain/kotlin/com/example/ofcapp/auth/LoginRepository.kt`
-- Remote Config: `shared/src/commonMain/kotlin/com/example/ofcapp/config/AppConfigService.kt`
+- EA: `clubsrating`
+- EA-Spielerhistorie: `clubsrating`
+- Home-Ladevorgang: `clubsrating`
+- Clubsuche: `clubsrating`
+- Poll-Historie: `clubsrating`
+- POTD: `clubsrating`
+- Teamkalender: `clubsrating`
+- Session/Push: `clubsrating`
+- Remote Config: `clubsrating`

@@ -35,8 +35,8 @@ val resolvedVersionCode =
     }
 val resolvedVersionName = explicitVersionName ?: defaultVersionName
 
-extra["ofcapp.androidVersionCode"] = resolvedVersionCode
-extra["ofcapp.androidVersionName"] = resolvedVersionName
+extra["clubsrating.androidVersionCode"] = resolvedVersionCode
+extra["clubsrating.androidVersionName"] = resolvedVersionName
 
 fun escapeKotlinString(value: String): String = value.replace("\\", "\\\\").replace("\"", "\\\"")
 
@@ -57,11 +57,11 @@ val iosVersionNameForDisplay =
         ?: resolvedVersionName
 
 val generatedAppVersionFile =
-    rootProject.file("shared/src/commonMain/kotlin/com/example/ofcapp/config/AppVersionValues.kt")
+    rootProject.file("shared/src/commonMain/kotlin/com/example/clubsrating/config/AppVersionValues.kt")
 generatedAppVersionFile.parentFile.mkdirs()
 generatedAppVersionFile.writeText(
     buildString {
-        appendLine("package com.example.ofcapp.config")
+        appendLine("package com.example.clubsrating.config")
         appendLine()
         appendLine("const val ANDROID_APP_VERSION_NAME = \"${escapeKotlinString(androidVersionNameForDisplay)}\"")
         appendLine("const val IOS_APP_VERSION_NAME = \"${escapeKotlinString(iosVersionNameForDisplay)}\"")

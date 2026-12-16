@@ -104,7 +104,7 @@ ungeprüften Platzhaltern ist zu vermeiden.
 Relevante Dateien sind `presentation/onboarding/googleanalytics/PrivacyConsentScreen.kt`
 und `presentation/settings/SettingsScreen.kt` sowie
 `presentation/privacy/PrivacyPolicyLink.kt` unter
-`shared/src/commonMain/kotlin/com/example/ofcapp/`; Hosting und Seitentext liegen in
+`clubsrating`; Hosting und Seitentext liegen in
 `firebase.json` und `privacy-site/datenschutz/index.html`.
 
 ### Kontolöschung
@@ -126,7 +126,7 @@ Anonymes Firebase Auth bedeutet nicht, dass sämtliche verarbeiteten Daten anony
 - [ ] Logout und Kontolöschung als unterschiedliche Aktionen beibehalten.
 
 Relevante Implementierung:
-`shared/src/commonMain/kotlin/com/example/ofcapp/auth/LoginRepository.kt`.
+`clubsrating`.
 
 ### Login und persönliche Passwörter
 
@@ -146,7 +146,7 @@ wurden nicht live geprüft.
 | Die Registrierung kann vorhandene Club-/Host-Zuordnungen ohne Berechtigungsprüfung im Anwendungscode überschreiben. | `functions/index.js` | Bestehende Clubs vor unberechtigten Änderungen schützen und Host-Änderungen serverseitig autorisieren. |
 
 Die Kotlin-Pfade in dieser Tabelle liegen unter
-`shared/src/commonMain/kotlin/com/example/ofcapp/`.
+`clubsrating`.
 Eine stärkere Passwortregel oder das Ausblenden der Host-Passwortübersicht allein
 behebt diese Berechtigungslücken nicht.
 
@@ -228,7 +228,7 @@ Ein ATT-Dialog ist nicht allein wegen Firebase Analytics erforderlich. Er wird
 relevant, wenn die tatsächliche Nutzung unter Apples Tracking-Definition fällt.
 
 Relevante Datei:
-`shared/src/commonMain/kotlin/com/example/ofcapp/analytics/AnalyticsManager.kt`.
+`clubsrating`.
 
 ### Apple Privacy Manifest
 

@@ -26,7 +26,7 @@ dependencies {
 }
 
 compose.resources {
-    packageOfResClass = "ofcapp.composeapp.generated.resources"
+    packageOfResClass = "clubsrating.composeapp.generated.resources"
 }
 
 kotlin {
@@ -35,7 +35,7 @@ kotlin {
     }
 
     androidLibrary {
-        namespace = "com.example.ofcapp.shared"
+        namespace = "com.example.clubsrating.shared"
         compileSdk {
             version = release(libs.versions.android.compileSdk.get().toInt()) {
                 minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
