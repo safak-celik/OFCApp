@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 object PlayerDirectory {
     private val playersByClub = mutableMapOf<String, List<String>>()
     private val hostsByClub = mutableMapOf<String, Set<String>>()
+    private val registeredByClub = mutableMapOf<String, List<String>>()
     private val rosterRevision = MutableStateFlow(0L)
 
     val players: List<String>
@@ -27,6 +28,20 @@ object PlayerDirectory {
         val names = playerNames.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { normalize(it) }
         playersByClub[normalizeKey(clubKey)] = names
         notifyClubContextChanged()
+    }
+
+    /** Names of the players with an active account; the others can be rated but never vote. */
+    fun syncRegisteredPlayers(
+        clubKey: String,
+        playerNames: List<String>,
+    ) {
+        registeredByClub[normalizeKey(clubKey)] = playerNames.map { it.trim() }.filter { it.isNotEmpty() }.distinctBy { normalize(it) }
+        notifyClubContextChanged()
+    }
+
+    fun registeredPlayersForClub(clubKey: String = ActiveClub.current.key): List<String> {
+        if (DemoTeam.isClub(clubKey)) return DemoTeam.players
+        return registeredByClub[normalizeKey(clubKey)].orEmpty()
     }
 
     fun registerHostPlayersForClub(

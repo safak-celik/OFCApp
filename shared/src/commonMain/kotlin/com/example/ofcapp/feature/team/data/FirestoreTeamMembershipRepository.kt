@@ -37,8 +37,11 @@ class FirestoreTeamMembershipRepository : TeamMembershipRepository {
         val teamSnapshot = team.get()
         val players = team.collection("players").get().documents
             .mapNotNull { runCatching { it.get<String>("name") }.getOrNull()?.trim()?.takeIf(String::isNotEmpty) }
-        val hosts = team.collection("members").where { "status" equalTo "active" }.get().documents
+        val members = team.collection("members").where { "status" equalTo "active" }.get().documents
+        val hosts = members
             .filter { runCatching { it.get<String>("role") }.getOrNull() == "host" }
+            .mapNotNull { runCatching { it.get<String>("playerName") }.getOrNull()?.trim()?.takeIf(String::isNotEmpty) }
+        val memberNames = members
             .mapNotNull { runCatching { it.get<String>("playerName") }.getOrNull()?.trim()?.takeIf(String::isNotEmpty) }
         Result.success(
             TeamSquad(
@@ -46,6 +49,7 @@ class FirestoreTeamMembershipRepository : TeamMembershipRepository {
                 platform = teamSnapshot.get<String>("platform"),
                 playerNames = players.distinct(),
                 hostNames = hosts.distinct(),
+                memberNames = memberNames.distinct(),
             ),
         )
     } catch (error: CancellationException) {

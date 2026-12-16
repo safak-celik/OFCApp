@@ -12,9 +12,13 @@ import com.example.ofcapp.domain.usecase.config.LoadDynamicClubConfigUseCase
 import com.example.ofcapp.feature.team.domain.membership.ActiveTeamRepository
 import com.example.ofcapp.feature.team.domain.membership.TeamMembershipRepository
 import com.example.ofcapp.feature.team.domain.membership.TeamMembershipSummary
+import com.example.ofcapp.feature.team.domain.membership.TeamSquad
 import com.example.ofcapp.feature.team.domain.model.TeamRole
+import com.example.ofcapp.feature.team.domain.registration.EaClub
+import com.example.ofcapp.feature.team.domain.registration.EaClubDirectory
 import com.example.ofcapp.notifications.PersonalPushRegistration
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Hands a personal-account membership to the team features through the shared session objects:
@@ -25,6 +29,7 @@ class PersonalTeamSessions(
     private val activeTeam: ActiveTeamRepository,
     private val memberships: TeamMembershipRepository,
     private val loadDynamicClubConfig: LoadDynamicClubConfigUseCase,
+    private val eaClubDirectory: EaClubDirectory,
 ) : PersonalTeamExit,
     PersonalTeamSwitcher {
     suspend fun activate(team: TeamMembershipSummary): Result<LoginSession> = try {
@@ -34,7 +39,8 @@ class PersonalTeamSessions(
         if (ClubDefinition.eaSearchKey(squad.platform, squad.eaClubId) in blockedKeys || team.teamId.lowercase() in blockedKeys) {
             throw TeamBlockedException()
         }
-        PlayerDirectory.syncPlayersFromServer(team.teamId, squad.playerNames)
+        PlayerDirectory.syncPlayersFromServer(team.teamId, squad.playerNames + loadEaRosterNames(squad, team))
+        PlayerDirectory.syncRegisteredPlayers(team.teamId, squad.memberNames)
         PlayerDirectory.registerHostPlayersForClub(team.teamId, squad.hostNames)
         ActiveClub.setCurrent(ClubDefinition(team.teamId, squad.eaClubId, squad.platform, team.displayName))
         val session = LoginSession(
@@ -69,6 +75,23 @@ class PersonalTeamSessions(
         activeTeam.clear()
     }
 
+    /**
+     * Everyone on the EA roster can be picked for a poll, also players who never installed the app. Best effort:
+     * when EA does not answer in time, only the team's stored player profiles are offered.
+     */
+    private suspend fun loadEaRosterNames(
+        squad: TeamSquad,
+        team: TeamMembershipSummary,
+    ): List<String> = try {
+        withTimeoutOrNull(EA_ROSTER_TIMEOUT_MS) {
+            eaClubDirectory.playerNames(EaClub(squad.eaClubId, squad.platform, team.displayName)).getOrNull()
+        }.orEmpty()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        emptyList()
+    }
+
     private suspend fun registerPushBestEffort() {
         try {
             PersonalPushRegistration.register()
@@ -76,6 +99,10 @@ class PersonalTeamSessions(
             throw error
         } catch (_: Exception) {
         }
+    }
+
+    private companion object {
+        const val EA_ROSTER_TIMEOUT_MS = 6_000L
     }
 }
 

@@ -1,6 +1,7 @@
 package com.example.ofcapp.feature.poll.data.repository
 
 import com.example.ofcapp.auth.LoginSessionStore
+import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.core.auth.guardTeamSessionSnapshots
 import com.example.ofcapp.core.auth.requireTeamSessionUserId
@@ -8,6 +9,7 @@ import com.example.ofcapp.core.auth.teamSessionResult
 import com.example.ofcapp.feature.poll.domain.model.PlayerRatingEntry
 import com.example.ofcapp.feature.poll.domain.model.PlayerSummary
 import com.example.ofcapp.feature.poll.domain.model.PollSession
+import com.example.ofcapp.feature.poll.domain.policy.VotingQuorumPolicy
 import com.example.ofcapp.feature.poll.domain.policy.aggregatePlayerSummaries
 import com.example.ofcapp.feature.poll.domain.repository.PollRepository
 import com.example.ofcapp.utils.formatTimestampForFirebase
@@ -160,17 +162,19 @@ class FirestorePollRepository : PollRepository {
         val roundSnapshot = roundsCollection.document(pollId).get()
         if (!roundSnapshot.exists) return
 
-        val expectedVotes = extractSelectedParticipants(roundSnapshot).distinct().size
-        if (expectedVotes == 0) return
-
-        val voteCount =
+        val expectedVoters =
+            VotingQuorumPolicy.expectedVoters(
+                selectedParticipants = extractSelectedParticipants(roundSnapshot),
+                registeredPlayers = PlayerDirectory.registeredPlayersForClub(ActiveClub.current.key),
+            )
+        val voterIds =
             roundsCollection
                 .document(pollId)
                 .collection("user_ratings")
                 .get()
                 .documents
-                .size
-        if (voteCount < expectedVotes) return
+                .map { it.id }
+        if (!VotingQuorumPolicy.isComplete(expectedVoters, voterIds)) return
 
         val latestPollSnapshot = pollDoc.get()
         if (!latestPollSnapshot.exists) return

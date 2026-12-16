@@ -137,7 +137,14 @@ val appModule: Module =
         single<TeamManagementRepository> { FirebaseTeamManagementRepository(callable = get()) }
         single<ActiveTeamRepository> { SettingsActiveTeamRepository(settings = get(), memberships = get()) }
         factory { DomainLoadDynamicClubConfigUseCase(get()) }
-        single { PersonalTeamSessions(activeTeam = get(), memberships = get(), loadDynamicClubConfig = get()) }
+        single {
+            PersonalTeamSessions(
+                activeTeam = get(),
+                memberships = get(),
+                loadDynamicClubConfig = get(),
+                eaClubDirectory = get(),
+            )
+        }
         factory<VerifiedAccountCheck> {
             val accounts = get<PersonalAccountRepository>()
             VerifiedAccountCheck { accounts.currentAccount(refresh = true).getOrNull()?.isEmailVerified == true }
