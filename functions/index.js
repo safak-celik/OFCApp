@@ -290,7 +290,8 @@ exports.cleanupDeletedAccountPushRevocations = onSchedule("every 24 hours", asyn
 exports.previewTeamInvitation = onCall(CALLABLE_OPTIONS, async (request) => {
   logMissingAppCheck(request, "Preview invitation");
   try {
-    const forwarded = String(request.rawRequest?.headers?.["x-forwarded-for"] || "").split(",")[0].trim();
+    // Google's front end appends the address it saw. Everything before the last entry was sent by the caller.
+    const forwarded = String(request.rawRequest?.headers?.["x-forwarded-for"] || "").split(",").pop().trim();
     return await teamRegistry.previewTeamInvitation(admin.firestore(), request.data, {
       ip: forwarded || request.rawRequest?.ip || "",
     });

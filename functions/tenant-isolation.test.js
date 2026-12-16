@@ -33,7 +33,7 @@ const outsiders = {
 
 function field(value) {
   if (typeof value === "string") return { stringValue: value };
-  if (typeof value === "number") return { integerValue: String(value) };
+  if (typeof value === "number") return Number.isInteger(value) ? { integerValue: String(value) } : { doubleValue: value };
   if (typeof value === "boolean") return { booleanValue: value };
   if (Array.isArray(value)) return { arrayValue: { values: value.map(field) } };
   return { mapValue: { fields: fields(value) } };
@@ -209,7 +209,7 @@ rules("only a host of the team can delete its rounds, results, votes and events"
 // Voting identity
 
 const votes = {
-  "poll rating": [(name) => `${clubA}/poll_rounds/poll1/user_ratings/${name}`, (name) => ({ voterName: name, ratings: {} })],
+  "poll rating": [(name) => `${clubA}/poll_rounds/poll1/user_ratings/${name}`, (name) => ({ voterName: name, ratings: { Alex: 7 } })],
   "POTD vote": [(name) => `${clubA}/potd_rounds/potd1/user_votes/${name}`, () => ({ selectedPlayer: "Alex" })],
   "availability vote": [(name) => `${clubA}/availability_rounds/round1/user_votes/${name}`, (name) => ({ playerName: name, willPlay: true })],
 };
@@ -233,6 +233,60 @@ for (const [kind, [path, data]] of Object.entries(votes)) {
 
 rules("a POTD vote for oneself is rejected", async () => {
   await denied("PATCH", `${clubA}/potd_rounds/potd1/user_votes/Sam`, memberA, { selectedPlayer: "Sam" });
+});
+
+const rating = `${clubA}/poll_rounds/poll1/user_ratings/Sam`;
+const rate = (ratings) => ({ voterName: "Sam", ratings });
+
+rules("a member can rate any of the other participants from 1 to 10", async () => {
+  await allowed("PATCH", rating, memberA, rate({ Alex: 1, Kim: 10, Robin: 5 }));
+});
+
+for (const [what, ratings] of Object.entries({
+  "a rating above 10": { Alex: 11 },
+  "a rating of 999": { Alex: 999 },
+  "a rating of 0": { Alex: 0 },
+  "a negative rating": { Alex: -3 },
+  "a fractional rating": { Alex: 7.5 },
+  "a rating that is text": { Alex: "10" },
+  "one invalid rating among valid ones": { Alex: 7, Kim: 999 },
+  "a rating for oneself": { Sam: 8 },
+  "a rating for oneself among others": { Alex: 7, Sam: 10 },
+  "a rating for someone who is not a participant": { Stranger: 8 },
+  "an empty ballot": {},
+  "ratings that are not a map": "Alex",
+})) {
+  rules(`${what} is rejected`, async () => {
+    await denied("PATCH", rating, memberA, rate(ratings));
+  });
+}
+
+rules("a ballot without ratings is rejected", async () => {
+  await denied("PATCH", rating, memberA, { voterName: "Sam" });
+});
+
+rules("valid ratings cannot be replaced by invalid ones later", async () => {
+  await allowed("PATCH", rating, memberA, rate({ Alex: 7 }));
+  await denied("PATCH", rating, memberA, rate({ Alex: 999 }));
+});
+
+const potdVote = `${clubA}/potd_rounds/potd1/user_votes/Sam`;
+
+rules("a POTD vote cannot be changed after it was cast", async () => {
+  await allowed("PATCH", potdVote, memberA, { selectedPlayer: "Alex" });
+  await denied("PATCH", potdVote, memberA, { selectedPlayer: "Kim" });
+  await denied("PATCH", potdVote, memberA, { createdAt: 1 }, "?updateMask.fieldPaths=createdAt");
+});
+
+rules("a host cannot change a member's POTD vote", async () => {
+  await allowed("PATCH", potdVote, memberA, { selectedPlayer: "Alex" });
+  await denied("PATCH", potdVote, hostA, { selectedPlayer: "Kim" });
+});
+
+rules("a member can vote again after a host has removed their POTD vote", async () => {
+  await allowed("PATCH", potdVote, memberA, { selectedPlayer: "Alex" });
+  await allowed("DELETE", potdVote, hostA);
+  await allowed("PATCH", potdVote, memberA, { selectedPlayer: "Kim" });
 });
 
 rules("votes are rejected once the round is closed", async () => {

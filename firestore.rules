@@ -135,6 +135,16 @@ service cloud.firestore {
                 && currentPlayerName(clubId) in currentPollData(clubId).selectedParticipants;
         }
 
+        // A ballot rates other participants of the running poll with whole numbers from 1 to 10.
+        function hasValidRatings(clubId) {
+            let ratings = request.resource.data.get('ratings', null);
+            return ratings is map
+                && ratings.size() > 0
+                && ratings.keys().hasOnly(currentPollData(clubId).selectedParticipants)
+                && !(currentPlayerName(clubId) in ratings)
+                && ratings.values().toSet().hasOnly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+        }
+
         function currentAvailabilityExists(clubId) {
             return exists(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_availability);
         }
@@ -176,7 +186,8 @@ service cloud.firestore {
                         && request.resource.data.keys().hasOnly(['ratings', 'voterName', 'createdAt', 'createdAtFormatted'])
                         && request.resource.data.voterName is string
                         && request.resource.data.voterName == currentPlayerName(clubId)
-                        && isWritableCurrentPollRound(clubId, pollId);
+                        && isWritableCurrentPollRound(clubId, pollId)
+                        && hasValidRatings(clubId);
                     allow delete: if isHostUserForClub(clubId);
                 }
             }
@@ -378,7 +389,8 @@ service cloud.firestore {
 
                 match /user_votes/{voterId} {
                     allow read: if isClubMember(clubId);
-                    allow create, update: if request.auth != null
+                    // Create only: a vote that was cast cannot be changed.
+                    allow create: if request.auth != null
                         && voterId == currentPlayerName(clubId)
                         && isClubMember(clubId)
                         && get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_potd).data.isActive == true
