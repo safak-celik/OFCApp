@@ -319,7 +319,9 @@ class SurveyScreenViewModel(
 
             // A ballot can have arrived although its response was lost, and it cannot be sent a second time.
             val result = submitRatingsUseCase(ratingsWithoutSelf)
-            val wasStored = result.isSuccess || hasUserVotedUseCase().getOrDefault(false)
+            // A queued ballot is already visible in the local cache, but it has not arrived.
+            val isQueued = result.exceptionOrNull()?.toAppError() == AppError.SEND_PENDING
+            val wasStored = result.isSuccess || (!isQueued && hasUserVotedUseCase().getOrDefault(false))
             updateState {
                 if (wasStored) {
                     copy(

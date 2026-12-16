@@ -760,4 +760,6 @@
     <string name="error_sheet_action_title">Das hat nicht geklappt</string>
     <string name="error_sheet_action_desc">Beim Senden ist etwas schiefgegangen. Versuche es noch einmal.</string>
     <string name="error_sheet_action_permission_desc">Dafür fehlt dir die Berechtigung. Das können nur Hosts.</string>
+    <string name="error_sheet_send_pending_desc">Deine Stimme wird gesendet, sobald du wieder online bist. Endet die Abstimmung vorher, zählt sie nicht.</string>
+    <string name="player_stats_unavailable">Für diesen Spieler sind gerade keine Statistiken verfügbar.</string>
 </resources>

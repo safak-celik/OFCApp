@@ -12,6 +12,7 @@ internal sealed interface TeamRegistrationEvent : BaseEvent {
     data object OpenDispute : TeamRegistrationEvent
     data class DisputeMessageChanged(val value: String) : TeamRegistrationEvent
     data object SendDispute : TeamRegistrationEvent
+    data object DismissError : TeamRegistrationEvent
 
     /** One step back inside the wizard; on the first step it requests leaving the registration. */
     data object Back : TeamRegistrationEvent

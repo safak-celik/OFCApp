@@ -89,6 +89,7 @@ import clubsrating.composeapp.generated.resources.player_detail_goals
 import clubsrating.composeapp.generated.resources.player_detail_pass_success_rate
 import clubsrating.composeapp.generated.resources.player_detail_tackle_success_rate
 import clubsrating.composeapp.generated.resources.player_ratings_no_data
+import clubsrating.composeapp.generated.resources.player_stats_unavailable
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.AnalyticsSource
 import com.example.clubsrating.analytics.TrackScreenView
@@ -100,7 +101,10 @@ import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.StatsCard
 import com.example.clubsrating.components.buttons.FilterButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.error.description
 import com.example.clubsrating.components.statsCardWidth
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
@@ -153,6 +157,28 @@ fun ProClubStatsScreen(
             lineupState.nameDialog != null ||
             lineupState.pendingAction != null,
         onRetry = { viewModel.onEvent(ClubStatsEvent.Refresh) },
+    )
+
+    // Reported here and not in the lineup section: that is a list item and leaves the composition when scrolled away.
+    val isShowingOwnSurface = state.selectedLineupPlayerStats != null ||
+        state.selectedTopPerformerMatchStats != null ||
+        lineupState.editorPanel != null ||
+        lineupState.nameDialog != null ||
+        lineupState.pendingAction != null ||
+        lineupState.positionAwaitingAssignment != null
+    ReportScreenError(
+        key = "lineup",
+        error = lineupState.loadError?.let { ScreenError(it, hasData = true) },
+        isLoading = lineupState.isLoading,
+        isSuppressed = isShowingOwnSurface,
+        onRetry = { lineupViewModel.onEvent(LineupEvent.RetryLineup) },
+    )
+    ReportActionError(
+        key = "lineup_visibility",
+        error = lineupState.visibilityFailure?.let { ScreenError(it.error) },
+        occurrence = lineupState.visibilityFailure?.id,
+        isSuppressed = isShowingOwnSurface,
+        onDismiss = { lineupViewModel.onEvent(LineupEvent.DismissVisibilityError) },
     )
 
     state.stats?.let { stats ->
@@ -334,8 +360,6 @@ private fun ClubLineupSection(
                 )
             }
         }
-        state.errorMessage?.let { message -> Text(message, color = MaterialTheme.colorScheme.error) }
-        state.visibilityError?.let { message -> Text(message, color = MaterialTheme.colorScheme.error) }
         if (state.isPublic && state.viewedPreset == null && !state.isEditing) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -618,9 +642,10 @@ private fun LineupPlayerStatsDialog(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                state.errorMessage?.let { message ->
+                state.error?.let { error ->
                     Text(
-                        text = message,
+                        // Unclassified usually means EA has no entry for this player.
+                        text = stringResource(if (error == AppError.UNKNOWN) Res.string.player_stats_unavailable else error.description),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -947,7 +972,7 @@ private val previewPlayerStats = LineupPlayerStatsDialogUi(
     passSuccessRate = 87,
     tackleSuccessRate = 67,
     isLoading = false,
-    errorMessage = null,
+    error = null,
 )
 
 @ScreenPreviews

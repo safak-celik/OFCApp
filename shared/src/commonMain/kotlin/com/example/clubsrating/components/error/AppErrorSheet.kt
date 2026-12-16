@@ -37,6 +37,7 @@ import clubsrating.composeapp.generated.resources.error_sheet_not_found_desc
 import clubsrating.composeapp.generated.resources.error_sheet_not_found_title
 import clubsrating.composeapp.generated.resources.error_sheet_permission_desc
 import clubsrating.composeapp.generated.resources.error_sheet_permission_title
+import clubsrating.composeapp.generated.resources.error_sheet_send_pending_desc
 import clubsrating.composeapp.generated.resources.error_sheet_server_desc
 import clubsrating.composeapp.generated.resources.error_sheet_server_title
 import clubsrating.composeapp.generated.resources.error_sheet_stale_desc
@@ -138,6 +139,7 @@ private val AppError.title: StringResource
         AppError.SERVER_UNAVAILABLE -> Res.string.error_sheet_server_title
         AppError.NO_PERMISSION -> Res.string.error_sheet_permission_title
         AppError.NOT_FOUND -> Res.string.error_sheet_not_found_title
+        AppError.SEND_PENDING -> Res.string.error_sheet_no_internet_title
         AppError.UNKNOWN -> Res.string.error_sheet_unknown_title
     }
 
@@ -149,12 +151,13 @@ internal val AppError.description: StringResource
         AppError.SERVER_UNAVAILABLE -> Res.string.error_sheet_server_desc
         AppError.NO_PERMISSION -> Res.string.error_sheet_permission_desc
         AppError.NOT_FOUND -> Res.string.error_sheet_not_found_desc
+        AppError.SEND_PENDING -> Res.string.error_sheet_send_pending_desc
         AppError.UNKNOWN -> Res.string.error_sheet_unknown_desc
     }
 
 private val AppError.icon: ImageVector
     get() = when (this) {
-        AppError.NO_INTERNET -> Icons.Outlined.WifiOff
+        AppError.NO_INTERNET, AppError.SEND_PENDING -> Icons.Outlined.WifiOff
         AppError.TIMEOUT -> Icons.Outlined.HourglassEmpty
         AppError.EA_UNAVAILABLE, AppError.SERVER_UNAVAILABLE -> Icons.Outlined.CloudOff
         AppError.NO_PERMISSION -> Icons.Outlined.Lock

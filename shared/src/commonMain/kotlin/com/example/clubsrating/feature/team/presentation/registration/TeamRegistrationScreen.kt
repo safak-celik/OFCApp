@@ -79,6 +79,8 @@ import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.registration.EaClub
 import com.example.clubsrating.feature.team.domain.registration.RegisteredTeam
@@ -115,6 +117,12 @@ internal fun TeamRegistrationScreen(
     onEvent: (TeamRegistrationEvent) -> Unit,
     onFinished: () -> Unit,
 ) {
+    ReportActionError(
+        key = "team_registration",
+        error = state.failure?.takeIf { state.message == TeamRegistrationMessage.ERROR }?.let { ScreenError(it.error) },
+        occurrence = state.failure?.id,
+        onDismiss = { onEvent(TeamRegistrationEvent.DismissError) },
+    )
     Column(
         modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())
             .padding(vertical = DimensionsImplementation.spacing.spacingS),
@@ -378,7 +386,7 @@ private fun HintText(text: String) {
 
 @Composable
 private fun MessageText(message: TeamRegistrationMessage?) {
-    message ?: return
+    if (message == null || message == TeamRegistrationMessage.ERROR) return
     val isHint = message == TeamRegistrationMessage.NO_RESULTS || message == TeamRegistrationMessage.PLAYERS_UNAVAILABLE
     Text(
         text = stringResource(

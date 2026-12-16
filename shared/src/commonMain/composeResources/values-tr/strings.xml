@@ -713,4 +713,6 @@
     <string name="error_sheet_action_title">Bu işe yaramadı</string>
     <string name="error_sheet_action_desc">Gönderirken bir sorun oluştu. Tekrar dene.</string>
     <string name="error_sheet_action_permission_desc">Bunun için iznin yok. Bunu yalnızca yöneticiler yapabilir.</string>
+    <string name="error_sheet_send_pending_desc">Tekrar çevrimiçi olduğunda oyun gönderilecek. Oylama daha önce biterse oyun sayılmaz.</string>
+    <string name="player_stats_unavailable">Bu oyuncu için şu anda istatistik yok.</string>
 </resources>

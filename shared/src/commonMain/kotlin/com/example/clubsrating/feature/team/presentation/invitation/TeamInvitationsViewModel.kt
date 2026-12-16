@@ -6,6 +6,8 @@ import com.example.clubsrating.analytics.AnalyticsParamKey
 import com.example.clubsrating.analytics.AnalyticsParamValue
 import com.example.clubsrating.analytics.TeamAnalyticsEvent
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.team.domain.invitation.InvitationTarget
 import com.example.clubsrating.feature.team.domain.invitation.TeamInvitationException
 import com.example.clubsrating.feature.team.domain.invitation.TeamInvitationRepository
@@ -44,6 +46,7 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
             }
             TeamInvitationsEvent.ConfirmEaImport -> importEaPlayers()
             TeamInvitationsEvent.CancelEaImport -> updateState { copy(eaImport = null) }
+            TeamInvitationsEvent.DismissError -> updateState { copy(message = null, failure = null) }
         }
     }
 
@@ -87,10 +90,14 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
                     updateState { copy(isBusy = false, eaImport = null, importedCount = imported.created) }
                     reload()
                 },
-                onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage()) } },
+                onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage(), failure = failureOf(error)) } },
             )
         }
     }
+
+    private var failureCount = 0
+
+    private fun failureOf(error: Throwable) = ActionFailure(error.toAppError(), ++failureCount)
 
     private fun reload(offerEaPlayers: Boolean = false) {
         val teamId = state.teamId
@@ -100,7 +107,7 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
                     updateState { copy(roster = roster, isLoading = false) }
                     if (offerEaPlayers) loadEaPlayers(explainNothingNew = false)
                 },
-                onFailure = { error -> updateState { copy(isLoading = false, message = error.toMessage()) } },
+                onFailure = { error -> updateState { copy(isLoading = false, message = error.toMessage(), failure = failureOf(error)) } },
             )
         }
     }
@@ -121,7 +128,7 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
                     updateState { copy(isBusy = false, createdInvitation = created, createdForPlayer = playerName) }
                     reload()
                 },
-                onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage()) } },
+                onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage(), failure = failureOf(error)) } },
             )
         }
     }
@@ -135,7 +142,7 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
                     updateState { copy(isBusy = false) }
                     reload()
                 },
-                onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage()) } },
+                onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage(), failure = failureOf(error)) } },
             )
         }
     }

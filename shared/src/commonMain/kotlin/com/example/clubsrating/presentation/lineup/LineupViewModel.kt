@@ -7,6 +7,8 @@ import com.example.clubsrating.analytics.AnalyticsParamKey
 import com.example.clubsrating.analytics.FeatureAnalyticsEvent
 import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.domain.repository.LineupException
 import com.example.clubsrating.domain.repository.LineupFailure
 import com.example.clubsrating.domain.repository.LineupPreset
@@ -24,6 +26,7 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
     private var operation: Job? = null
     private var visibilityOperation: Job? = null
     private var presetsJob: Job? = null
+    private var lineupRetryJob: Job? = null
     private var activationRevision: Long = 0
     private var sessionGeneration = 0
     private var observedSession = LoginSessionStore.currentSession
@@ -56,12 +59,11 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
                         selectedFormation = event.formation,
                         fieldPositions = fieldPositions.filterKeys { it in positions },
                         positionAwaitingAssignment = null,
-                        errorMessage = null,
                     )
                 }
             }
             is LineupEvent.PositionClicked -> {
-                if (ensureEditable()) updateState { copy(positionAwaitingAssignment = event.positionId, errorMessage = null) }
+                if (ensureEditable()) updateState { copy(positionAwaitingAssignment = event.positionId) }
             }
             is LineupEvent.PlayerSelected -> assignPlayer(event.player)
             is LineupEvent.RemovePlayerFromPosition -> {
@@ -97,6 +99,13 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
             }
             LineupEvent.ConfirmPendingAction -> confirmAction()
             LineupEvent.DismissPendingAction -> updateState { copy(pendingAction = null) }
+            LineupEvent.DismissVisibilityError -> updateState { copy(visibilityFailure = null) }
+            LineupEvent.RetryLineup -> {
+                if (state.loadError == null) return
+                lineupRetryJob?.cancel()
+                updateState { copy(isLoading = true, loadError = null) }
+                lineupRetryJob = viewModelScope.launch { observeLineup() }
+            }
             LineupEvent.RetryPresets -> {
                 if (!state.isLibraryEnabled) return
                 presetsJob?.cancel()
@@ -132,6 +141,7 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
         viewModelScope.launch {
             var club = LoginSessionStore.currentClubKey
             snapshotFlow { LoginSessionStore.currentSession }.collectLatest { session ->
+                lineupRetryJob?.cancel()
                 observedSession = session
                 sessionGeneration++
                 operation?.cancel()
@@ -167,9 +177,9 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
             result.onSuccess { lineup ->
                 activeLineup = lineup
                 if (!state.isEditing && state.viewedPreset == null) displayLineup(lineup)
-                updateState { copy(isLoading = false) }
+                updateState { copy(isLoading = false, loadError = null) }
             }.onFailure { error ->
-                updateState { copy(isLoading = false, errorMessage = error.message) }
+                updateState { copy(isLoading = false, loadError = error.toAppError()) }
             }
         }
     }
@@ -197,9 +207,9 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
     private suspend fun observeVisibility() {
         repository.observeVisibility().collect { result ->
             result.onSuccess { visible ->
-                updateState { copy(isPublic = visible, visibilityError = null) }
+                updateState { copy(isPublic = visible, visibilityFailure = null) }
             }.onFailure { error ->
-                updateState { copy(visibilityError = error.message ?: "Freigabe konnte nicht geladen werden.") }
+                updateState { copy(visibilityFailure = failureOf(error)) }
             }
         }
     }
@@ -225,7 +235,6 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
                 editorOriginal = null,
                 pendingAction = null,
                 libraryError = null,
-                errorMessage = null,
                 editorPanel = null,
             )
         }
@@ -279,7 +288,6 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
                 editorOriginal = currentDraft(),
                 strikerFilter = LineupStrikerFilter.entries.first { it.count == selectedFormation.strikerCount },
                 libraryError = null,
-                errorMessage = null,
                 editorPanel = null,
             )
         }
@@ -400,18 +408,22 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
 
     private fun setVisibility(isPublic: Boolean) {
         if (!ensureHost() || state.isUpdatingVisibility || state.isPublic == isPublic) return
-        updateState { copy(isUpdatingVisibility = true, visibilityError = null) }
+        updateState { copy(isUpdatingVisibility = true, visibilityFailure = null) }
         visibilityOperation = launchAction {
             repository.setVisibility(isPublic).onSuccess {
                 AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_VISIBILITY_CHANGED, mapOf(AnalyticsParamKey.ENABLED to isPublic))
                 updateState { copy(isPublic = isPublic, isUpdatingVisibility = false) }
             }.onFailure { error ->
                 updateState {
-                    copy(isUpdatingVisibility = false, visibilityError = error.message ?: "Freigabe konnte nicht geändert werden.")
+                    copy(isUpdatingVisibility = false, visibilityFailure = failureOf(error))
                 }
             }
         }
     }
+
+    private var failureCount = 0
+
+    private fun failureOf(error: Throwable) = ActionFailure(error.toAppError(), ++failureCount)
 
     private fun ensureHost(): Boolean {
         val isHost = LoginSessionStore.isCurrentUserHost && LoginSessionStore.currentSession == observedSession && state.isLibraryEnabled

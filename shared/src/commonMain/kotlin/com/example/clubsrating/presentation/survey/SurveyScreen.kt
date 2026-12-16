@@ -36,6 +36,7 @@ import com.example.clubsrating.components.RatingCard
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerXS
 import com.example.clubsrating.domain.model.user.User
@@ -65,7 +66,8 @@ fun SurveyScreen(
         error = state.submitFailure?.let { ScreenError(it.error, isAction = true) },
         occurrence = state.submitFailure?.id,
         onDismiss = { viewModel.onEvent(SurveyScreenEvent.DismissSubmitError) },
-        onRetry = { viewModel.onEvent(SurveyScreenEvent.SubmitRatings) },
+        // A queued ballot is sent by itself; sending it again would not help.
+        onRetry = if (state.submitFailure?.error == AppError.SEND_PENDING) null else ({ viewModel.onEvent(SurveyScreenEvent.SubmitRatings) }),
     )
     ReportActionError(
         key = "survey_end",

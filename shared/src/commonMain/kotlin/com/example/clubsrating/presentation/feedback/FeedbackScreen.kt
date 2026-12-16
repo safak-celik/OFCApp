@@ -63,6 +63,8 @@ import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.buttons.PrimaryButton
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.AppTextStyles
 import com.example.clubsrating.utils.preview.AppPreview
@@ -102,6 +104,14 @@ fun FeedbackScreen(
     LaunchedEffect(viewModel.state.submissionSucceeded) {
         if (viewModel.state.submissionSucceeded) onSubmitted()
     }
+
+    ReportActionError(
+        key = "feedback",
+        error = viewModel.state.failure?.let { ScreenError(it.error) },
+        occurrence = viewModel.state.failure?.id,
+        onDismiss = { viewModel.onEvent(FeedbackScreenEvent.ConsumeErrorMessage) },
+        onRetry = { viewModel.onEvent(FeedbackScreenEvent.SubmitFeedback) },
+    )
 
     FeedbackScreenContent(
         viewModel.state,
@@ -230,14 +240,6 @@ private fun FeedbackDialogContent(
                         Text("${state.wishesLength}/${FeedbackScreenViewState.MAX_WISHES_LENGTH}")
                     },
                 )
-
-                state.errorMessage?.let { message ->
-                    Text(
-                        text = message,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
             }
         }
     }
@@ -329,24 +331,6 @@ private fun FeedbackSubmittingScreenPreview() {
                 functionalityRating = 5,
                 overallRating = 4,
                 isSubmitting = true,
-            ),
-            {},
-            {},
-        )
-    }
-}
-
-@ScreenPreviews
-@Composable
-private fun FeedbackErrorScreenPreview() {
-    AppPreview {
-        FeedbackScreenContent(
-            FeedbackScreenViewState.initial().copy(
-                shouldShowPrompt = true,
-                designRating = 4,
-                functionalityRating = 5,
-                overallRating = 4,
-                errorMessage = "Keine Verbindung. Bitte versuche es erneut.",
             ),
             {},
             {},

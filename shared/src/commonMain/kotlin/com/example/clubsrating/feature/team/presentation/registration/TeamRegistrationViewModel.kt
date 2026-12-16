@@ -8,6 +8,8 @@ import com.example.clubsrating.analytics.TeamAnalyticsEvent
 import com.example.clubsrating.analytics.trackAuthFlow
 import com.example.clubsrating.analytics.trackTeamSelected
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.team.domain.membership.ActiveTeamRepository
 import com.example.clubsrating.feature.team.domain.registration.EaClub
 import com.example.clubsrating.feature.team.domain.registration.EaClubDirectory
@@ -56,8 +58,13 @@ internal class TeamRegistrationViewModel(
             TeamRegistrationEvent.OpenDispute -> updateState { copy(step = TeamRegistrationStep.DISPUTE, message = null) }
             is TeamRegistrationEvent.DisputeMessageChanged -> updateState { copy(disputeMessage = event.value, message = null) }
             TeamRegistrationEvent.SendDispute -> sendDispute()
+            TeamRegistrationEvent.DismissError -> updateState { copy(message = null, failure = null) }
         }
     }
+
+    private var failureCount = 0
+
+    private fun failureOf(error: Throwable) = ActionFailure(error.toAppError(), ++failureCount)
 
     private fun back() {
         val current = state
@@ -190,7 +197,7 @@ internal class TeamRegistrationViewModel(
                 onFailure = { error ->
                     val message = error.toMessage()
                     trackAuthFlow(AuthAnalyticsEvent.REGISTER_FAILED, reason = message)
-                    updateState { copy(isBusy = false, message = message) }
+                    updateState { copy(isBusy = false, message = message, failure = failureOf(error)) }
                 },
             )
         }
@@ -211,7 +218,7 @@ internal class TeamRegistrationViewModel(
                     AnalyticsManager.logEvent(TeamAnalyticsEvent.DISPUTE_SENT)
                     updateState { copy(step = TeamRegistrationStep.DISPUTE_SENT, isBusy = false) }
                 },
-                onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage()) } },
+                onFailure = { error -> updateState { copy(isBusy = false, message = error.toMessage(), failure = failureOf(error)) } },
             )
         }
     }

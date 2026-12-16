@@ -90,6 +90,7 @@ import clubsrating.composeapp.generated.resources.lineup_public_hint
 import clubsrating.composeapp.generated.resources.lineup_public_toggle
 import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.buttons.FilterButton
+import com.example.clubsrating.components.error.description
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.domain.repository.LineupFailure
 import com.example.clubsrating.domain.repository.LineupPreset
@@ -386,7 +387,7 @@ internal fun LineupEditorPanelContent(
                             modifier = Modifier.semantics { contentDescription = visibilityDescription },
                         )
                     }
-                    state.visibilityError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    state.visibilityFailure?.let { Text(stringResource(it.error.description), color = MaterialTheme.colorScheme.error) }
                 } else {
                     Text(stringResource(Res.string.lineup_editor_private_hint), style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = { onEvent(LineupEvent.ShowPresetNameDialog(LineupNameDialog.RENAME)) }) {

@@ -39,7 +39,9 @@ fun VotingErrorReports(
         error = potd?.let { screenErrorFor(it.failure.error, isListener = it.action == PotdAction.OBSERVE_POTD) },
         occurrence = potd?.failure?.id,
         onDismiss = { potdViewModel.onEvent(PotdEvent.DismissActionError) },
-        onRetry = potdRetry?.let { event -> { potdViewModel.onEvent(event) } },
+        onRetry = potdRetry
+            ?.takeUnless { potd?.failure?.error == AppError.SEND_PENDING }
+            ?.let { event -> { potdViewModel.onEvent(event) } },
     )
 }
 

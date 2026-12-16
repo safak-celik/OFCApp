@@ -22,7 +22,7 @@ data class LineupPlayerStatsDialogUi(
     val assists: Int,
     val passSuccessRate: Int,
     val isLoading: Boolean,
-    val errorMessage: String?,
+    val error: AppError?,
     val tackleSuccessRate: Int? = null,
 )
 

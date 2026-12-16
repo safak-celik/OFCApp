@@ -748,4 +748,6 @@
     <string name="error_sheet_action_title">That did not work</string>
     <string name="error_sheet_action_desc">Something went wrong while sending. Try again.</string>
     <string name="error_sheet_action_permission_desc">You do not have permission for this. Only hosts can do it.</string>
+    <string name="error_sheet_send_pending_desc">Your vote will be sent once you are back online. If the vote ends before that, it won\'t count.</string>
+    <string name="player_stats_unavailable">No stats are available for this player right now.</string>
 </resources>

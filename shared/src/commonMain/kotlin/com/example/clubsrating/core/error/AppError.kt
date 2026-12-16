@@ -8,5 +8,8 @@ enum class AppError {
     SERVER_UNAVAILABLE,
     NO_PERMISSION,
     NOT_FOUND,
+
+    /** A write is queued on the device and will be sent once there is a connection. */
+    SEND_PENDING,
     UNKNOWN,
 }

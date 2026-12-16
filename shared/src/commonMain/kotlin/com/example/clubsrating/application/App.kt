@@ -19,12 +19,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +46,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.app_session_loading
-import clubsrating.composeapp.generated.resources.button_close
 import clubsrating.composeapp.generated.resources.calendar_notification_team_unavailable
 import clubsrating.composeapp.generated.resources.club_search_title
 import clubsrating.composeapp.generated.resources.feedback_prompt_title
@@ -71,9 +68,12 @@ import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.components.error.AppErrorSheetController
 import com.example.clubsrating.components.error.AppErrorSheetHost
 import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.AppConfigEvent
 import com.example.clubsrating.config.AppConfigViewModel
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.account.domain.AccountSessionInvalidException
@@ -386,17 +386,15 @@ private fun AppMainContent(
             onDecline = { privacyConsentViewModel.onEvent(PrivacyConsentEvent.DeclineAnalytics) },
         )
     }
-    if (calendarSwitchError) {
-        AlertDialog(
-            onDismissRequest = { calendarSwitchError = false },
-            text = { Text(stringResource(Res.string.calendar_notification_team_unavailable)) },
-            confirmButton = {
-                TextButton(onClick = { calendarSwitchError = false }) {
-                    Text(stringResource(Res.string.button_close))
-                }
-            },
-        )
-    }
+    ReportActionError(
+        key = "calendar_team_switch",
+        error = if (calendarSwitchError) {
+            ScreenError(AppError.NOT_FOUND, description = Res.string.calendar_notification_team_unavailable)
+        } else {
+            null
+        },
+        onDismiss = { calendarSwitchError = false },
+    )
 }
 
 private data class CalendarHomeState(

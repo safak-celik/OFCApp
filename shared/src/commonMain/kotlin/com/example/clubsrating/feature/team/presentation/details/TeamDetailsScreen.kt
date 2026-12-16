@@ -49,6 +49,8 @@ import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.management.TeamMember
 import com.example.clubsrating.feature.team.domain.model.TeamRole
@@ -84,6 +86,13 @@ internal fun TeamDetailsScreen(
     onEvent: (TeamDetailsEvent) -> Unit,
     onManageInvitations: () -> Unit,
 ) {
+    ReportActionError(
+        key = "team_details",
+        error = state.failure?.takeIf { state.message == TeamDetailsMessage.ERROR }?.let { ScreenError(it.error) },
+        occurrence = state.failure?.id,
+        isSuppressed = state.pending != null,
+        onDismiss = { onEvent(TeamDetailsEvent.DismissError) },
+    )
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(vertical = DimensionsImplementation.spacing.spacingS),
@@ -98,7 +107,7 @@ internal fun TeamDetailsScreen(
             icon = Icons.Rounded.Groups,
             compact = true,
         )
-        state.message?.let { message ->
+        state.message?.takeUnless { it == TeamDetailsMessage.ERROR }?.let { message ->
             TeamStatusText(
                 text = stringResource(
                     when (message) {

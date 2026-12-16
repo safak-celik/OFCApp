@@ -126,6 +126,19 @@ class SurveyScreenViewModelTest {
     }
 
     @Test
+    fun aQueuedBallotIsNotTreatedAsSentAlthoughTheLocalCacheHasIt() = runTest {
+        repository.submitResult = Result.failure(AppFailureException(AppError.SEND_PENDING, "queued"))
+        val viewModel = readyToSubmit()
+        repository.hasVoted = Result.success(true)
+
+        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+        advanceUntilIdle()
+
+        assertEquals(AppError.SEND_PENDING, viewModel.state.submitFailure?.error)
+        assertNull(viewModel.state.navigationTarget)
+    }
+
+    @Test
     fun changingARatingClearsTheError() = runTest {
         repository.submitResult = Result.failure(IllegalStateException("offline"))
         val viewModel = readyToSubmit()

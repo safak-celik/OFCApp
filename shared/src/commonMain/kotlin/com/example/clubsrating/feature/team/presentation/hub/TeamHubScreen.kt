@@ -28,7 +28,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
-import clubsrating.composeapp.generated.resources.account_error
 import clubsrating.composeapp.generated.resources.common_retry
 import clubsrating.composeapp.generated.resources.team_hub_active
 import clubsrating.composeapp.generated.resources.team_hub_blocked
@@ -49,6 +48,8 @@ import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.SkeletonBlock
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.components.rememberSkeletonColor
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.membership.TeamMembershipSummary
@@ -90,6 +91,13 @@ internal fun TeamHubScreen(
     onRegisterTeam: () -> Unit,
     onRedeemInvitation: () -> Unit,
 ) {
+    ReportActionError(
+        key = "team_hub",
+        error = state.failure?.let { ScreenError(it.error) },
+        occurrence = state.failure?.id,
+        onDismiss = { onEvent(TeamHubEvent.DismissError) },
+        onRetry = { onEvent(TeamHubEvent.Refresh) },
+    )
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(vertical = DimensionsImplementation.spacing.spacingS),
@@ -113,7 +121,6 @@ internal fun TeamHubScreen(
             state.isLoading && state.teams.isEmpty() -> TeamHubSkeleton()
             state.isLoading || state.isSwitching -> CircularProgressIndicator()
             state.hasError -> {
-                TeamStatusText(stringResource(Res.string.account_error), isError = true)
                 TextButton(onClick = { onEvent(TeamHubEvent.Refresh) }) { Text(stringResource(Res.string.common_retry)) }
             }
             state.teams.isEmpty() -> TeamStatusText(stringResource(Res.string.team_hub_empty), isError = false)

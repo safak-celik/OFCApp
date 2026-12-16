@@ -200,7 +200,7 @@ class ClubStatsViewModel(
                     passSuccessRate = playerStats?.passSuccessRate ?: 0,
                     tackleSuccessRate = playerStats?.tackleSuccessRate,
                     isLoading = true,
-                    errorMessage = null,
+                    error = null,
                 ),
             )
         }
@@ -225,7 +225,7 @@ class ClubStatsViewModel(
                                     averageRating = averageRating,
                                     trend = trend,
                                     isLoading = false,
-                                    errorMessage = null,
+                                    error = null,
                                 ),
                         )
                     }
@@ -237,7 +237,7 @@ class ClubStatsViewModel(
                                 ?.takeIf { it.playerName.matchesPlayerName(normalizedPlayerName) }
                                 ?.copy(
                                     isLoading = false,
-                                    errorMessage = throwable.message ?: "Spielerstatistiken konnten nicht geladen werden.",
+                                    error = throwable.toAppError(),
                                 ),
                         )
                     }

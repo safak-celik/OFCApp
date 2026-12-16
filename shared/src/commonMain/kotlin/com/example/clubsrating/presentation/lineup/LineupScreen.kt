@@ -48,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -82,6 +83,9 @@ import clubsrating.composeapp.generated.resources.lineup_position_empty
 import clubsrating.composeapp.generated.resources.lineup_remove_player
 import clubsrating.composeapp.generated.resources.lineup_share_failed
 import com.example.clubsrating.components.AppModalBottomSheet
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.AppColors
 import com.example.clubsrating.utils.AppTextStyles
@@ -159,9 +163,9 @@ private fun LineupFieldShare(
 ) {
     val graphicsLayer = if (state.isHost) rememberGraphicsLayer() else null
     var captureRequest by remember { mutableStateOf<CompletableDeferred<Unit>?>(null) }
-    var shareError by remember { mutableStateOf<String?>(null) }
+    var shareFailures by remember { mutableIntStateOf(0) }
+    var hasShareFailed by remember { mutableStateOf(false) }
     var handledShareRequestId by remember { mutableStateOf(state.shareRequestId) }
-    val shareFailedMessage = stringResource(Res.string.lineup_share_failed)
 
     LaunchedEffect(state.shareRequestId) {
         if (state.shareRequestId == handledShareRequestId) return@LaunchedEffect
@@ -177,11 +181,12 @@ private fun LineupFieldShare(
             request.await()
             withFrameNanos { }
             shareImage(graphicsLayer.toImageBitmap())
-            shareError = null
+            hasShareFailed = false
         } catch (cancelled: CancellationException) {
             throw cancelled
-        } catch (error: Exception) {
-            shareError = error.message ?: shareFailedMessage
+        } catch (_: Exception) {
+            shareFailures++
+            hasShareFailed = true
         } finally {
             captureRequest = null
             onShareFinished()
@@ -217,7 +222,12 @@ private fun LineupFieldShare(
             )
         }
     }
-    shareError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    ReportActionError(
+        key = "lineup_share",
+        error = if (hasShareFailed) ScreenError(AppError.UNKNOWN, description = Res.string.lineup_share_failed) else null,
+        occurrence = shareFailures,
+        onDismiss = { hasShareFailed = false },
+    )
 }
 
 @Composable
