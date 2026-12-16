@@ -3,6 +3,7 @@ package com.example.clubsrating.feature.poll.presentation.playeroftheday
 import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.auth.PlayerDirectory
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ActionFailure
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 
 enum class PotdAction {
@@ -22,6 +23,9 @@ sealed interface PotdActionState {
     data class Failure(val action: PotdAction, val message: String) : PotdActionState
 }
 
+/** An action that failed and has not been shown to the user yet. */
+data class FailedPotdAction(val action: PotdAction, val failure: ActionFailure)
+
 data class PotdViewState(
     val currentPlayerName: String = "",
     val availableParticipants: List<String> = PlayerDirectory.playersForClub(LoginSessionStore.currentClubKey),
@@ -37,6 +41,7 @@ data class PotdViewState(
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
     val actionState: PotdActionState = PotdActionState.Idle,
+    val failedAction: FailedPotdAction? = null,
     val lastErrorMessage: String? = null,
     val creatorPlayerName: String? = null,
 ) : BaseViewState {

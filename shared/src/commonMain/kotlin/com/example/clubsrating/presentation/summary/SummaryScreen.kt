@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -32,6 +31,8 @@ import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.PlayerSummaryBar
+import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
 import com.example.clubsrating.feature.poll.domain.model.PotdWinner
@@ -49,13 +50,16 @@ fun SummaryScreen(
     TrackScreenView(AnalyticsScreen.SUMMARY)
 
     val state = viewModel.state
-    LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let {
-            viewModel.onEvent(SummaryScreenEvent.ConsumeErrorMessage)
-        }
-    }
+    val errorSheet = LocalAppErrorSheet.current
+    ReportScreenError(
+        key = "summary",
+        error = state.screenError,
+        isLoading = state.isLoading,
+        onRetry = { viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen) },
+    )
 
     SummaryScreenContent(state, currentPlayerName, onNavigateToPlayerDetails) {
+        errorSheet.onUserRetry("summary")
         viewModel.onEvent(SummaryScreenEvent.RefreshSummaryScreen)
     }
 }

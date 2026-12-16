@@ -3,6 +3,7 @@ package com.example.clubsrating.presentation.teamcalendar
 import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.analytics.AnalyticsRecorder
 import com.example.clubsrating.analytics.TeamCalendarAnalyticsEvent
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.domain.model.auth.LoginSession
 import com.example.clubsrating.domain.model.teamcalendar.CalendarEventType
 import com.example.clubsrating.domain.model.teamcalendar.TeamCalendarEvent
@@ -146,12 +147,13 @@ class TeamCalendarScreenViewModelTest {
         assertTrue(viewModel.state.isCreateSheetOpen)
         assertFalse(viewModel.state.isCreating)
         assertEquals(22, viewModel.state.createDraft.hour)
-        assertEquals("Offline", viewModel.state.createErrorMessage)
+        assertEquals(AppError.UNKNOWN, viewModel.state.createFailure)
         repository.createResult = Result.success(Unit)
         viewModel.onEvent(TeamCalendarScreenEvent.CreateEvent)
         advanceUntilIdle()
         assertFalse(viewModel.state.isCreateSheetOpen)
         assertNull(viewModel.state.createErrorMessage)
+        assertNull(viewModel.state.createFailure)
         assertEquals(2, repository.created.size)
     }
 
@@ -196,12 +198,12 @@ class TeamCalendarScreenViewModelTest {
         repository.events.value = Result.failure(IllegalStateException("Offline"))
         advanceUntilIdle()
         assertFalse(viewModel.state.isLoading)
-        assertEquals("Offline", viewModel.state.loadErrorMessage)
+        assertEquals(AppError.UNKNOWN, viewModel.state.loadError)
         assertEquals(2, viewModel.state.allEvents.size)
         repository.events.value = Result.success(emptyList())
         viewModel.onEvent(TeamCalendarScreenEvent.Refresh)
         advanceUntilIdle()
-        assertNull(viewModel.state.loadErrorMessage)
+        assertNull(viewModel.state.loadError)
         assertTrue(viewModel.state.allEvents.isEmpty())
     }
 
@@ -240,7 +242,7 @@ class TeamCalendarScreenViewModelTest {
         advanceUntilIdle()
         assertEquals(CalendarResponse.PENDING, viewModel.state.allEvents.single().responseFor("Alex"))
         assertTrue(viewModel.state.pendingReactionIds.isEmpty())
-        assertEquals("Offline", viewModel.state.errorMessage)
+        assertEquals(AppError.UNKNOWN, viewModel.state.actionFailure?.error)
     }
 
     @Test
@@ -294,7 +296,7 @@ class TeamCalendarScreenViewModelTest {
         val viewModel = viewModel()
         advanceUntilIdle()
         assertFalse(viewModel.state.isLoading)
-        assertEquals("Offline", viewModel.state.loadErrorMessage)
+        assertEquals(AppError.UNKNOWN, viewModel.state.loadError)
         assertTrue(viewModel.state.isCurrentUserHost)
     }
 
@@ -308,7 +310,7 @@ class TeamCalendarScreenViewModelTest {
         advanceUntilIdle()
         assertFalse(viewModel.state.isDeleting)
         assertNull(viewModel.state.pendingDeletionId)
-        assertEquals("Offline", viewModel.state.errorMessage)
+        assertEquals(AppError.UNKNOWN, viewModel.state.actionFailure?.error)
     }
 
     @Test

@@ -4,6 +4,7 @@ import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.core.auth.guardTeamSessionSnapshots
 import com.example.clubsrating.core.auth.teamSessionResult
+import com.example.clubsrating.core.data.asFirestoreFailure
 import com.example.clubsrating.feature.poll.domain.model.PotdSession
 import com.example.clubsrating.feature.poll.domain.model.PotdWinner
 import com.example.clubsrating.feature.poll.domain.policy.PotdAwardPolicy
@@ -193,7 +194,7 @@ class FirestorePotdRepository : PotdRepository {
                 )
             }
         }
-        .catch { throwable -> emit(Result.failure(throwable)) }
+        .catch { throwable -> emit(Result.failure(throwable.asFirestoreFailure())) }
 
     private suspend fun finalizeWinnerForRound(potdId: String) {
         if (potdId.isBlank()) return

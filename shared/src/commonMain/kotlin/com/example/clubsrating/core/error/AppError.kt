@@ -7,5 +7,6 @@ enum class AppError {
     EA_UNAVAILABLE,
     SERVER_UNAVAILABLE,
     NO_PERMISSION,
+    NOT_FOUND,
     UNKNOWN,
 }

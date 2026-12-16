@@ -1,6 +1,8 @@
 package com.example.clubsrating.presentation.teamcalendar
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.domain.model.teamcalendar.CalendarExportData
 import kotlinx.datetime.LocalDate
 
@@ -20,6 +22,7 @@ data class TeamCalendarScreenViewState(
     val createDraft: CreateEventDraft = CreateEventDraft(),
     val isCreating: Boolean = false,
     val createErrorMessage: String? = null,
+    val createFailure: AppError? = null,
     val participantsEventId: String? = null,
     val detailsEventId: String? = null,
     val pendingNotificationEventId: String? = null,
@@ -28,8 +31,8 @@ data class TeamCalendarScreenViewState(
     val isDeleting: Boolean = false,
     val pendingReactionIds: Set<String> = emptySet(),
     val isLoading: Boolean = true,
-    val loadErrorMessage: String? = null,
-    val errorMessage: String? = null,
+    val loadError: AppError? = null,
+    val actionFailure: ActionFailure? = null,
     val calendarExportRequest: CalendarExportData? = null,
     val calendarExportError: CalendarExportFailure? = null,
 ) : BaseViewState

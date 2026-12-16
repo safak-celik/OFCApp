@@ -36,8 +36,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -90,6 +88,8 @@ import com.example.clubsrating.components.StatsCard
 import com.example.clubsrating.components.StatsSectionHeader
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.AppFloatingActionButton
+import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.statsCardWidth
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerM
@@ -147,7 +147,13 @@ fun HomeScreen(
         }
     }
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
+    val errorSheet = LocalAppErrorSheet.current
+    ReportScreenError(
+        key = "home",
+        error = state.screenError,
+        isLoading = state.isLoading,
+        onRetry = { viewModel.onEvent(HomeScreenEvent.Refresh) },
+    )
     val isLoadingWithoutContent = state.isLoading && !state.isRefreshing && state.chartEntries.isEmpty() && state.playerStats == null
     TrackInvitationVisibility(
         pendingCalendarEventCount > 0 && !isLoadingWithoutContent,
@@ -160,18 +166,11 @@ fun HomeScreen(
         pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
     }
 
-    LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let {
-            snackbarHostState.showSnackbar(it)
-            viewModel.onEvent(HomeScreenEvent.ConsumeErrorMessage)
-        }
-    }
-
     HomeScreenContent(
         state = state,
-        snackbarHostState = snackbarHostState,
         votingState = votingState,
         onRefresh = {
+            errorSheet.onUserRetry("home")
             viewModel.onEvent(HomeScreenEvent.Refresh)
             pollViewModel.onEvent(PollEvent.RefreshVoteStatus)
             pollViewModel.onEvent(PollEvent.RefreshHostStatus)
@@ -245,7 +244,6 @@ internal fun HomeScreenContent(
     onUpcomingCalendarEventClick: () -> Unit = {},
     onMatchStatMetricSelected: (RecentMatchStatMetric) -> Unit = {},
     onRefresh: () -> Unit = {},
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val showPollAction = state.isHostUser || votingState.isPollVotingActive
@@ -280,7 +278,6 @@ internal fun HomeScreenContent(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (showVotingAction) {
                 HomeVotingActions(

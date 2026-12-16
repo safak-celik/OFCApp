@@ -23,7 +23,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +50,8 @@ import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.BottomSheet
 import com.example.clubsrating.components.LineChart
 import com.example.clubsrating.components.StatsSectionHeader
+import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacer4XS
 import com.example.clubsrating.dimensions.VerticalSpacerM
@@ -75,11 +76,13 @@ fun PlayerRatingsDetailScreen(viewModel: PlayerRatingsDetailViewModel) {
 
     val state = viewModel.state
 
-    LaunchedEffect(state.errorMessage) {
-        state.errorMessage?.let {
-            viewModel.onEvent(PlayerRatingsDetailScreenEvent.ConsumeErrorMessage)
-        }
-    }
+    ReportScreenError(
+        key = "player_ratings:${state.playerName}",
+        error = state.error?.let { ScreenError(it, hasData = state.monthGroups.isNotEmpty()) },
+        isLoading = state.isLoading,
+        isSuppressed = state.showInfoInvalidBottomSheet,
+        onRetry = { viewModel.onEvent(PlayerRatingsDetailScreenEvent.RefreshRatingsScreen) },
+    )
 
     PlayerRatingsDetailScreenContent(state, viewModel::onEvent)
 }

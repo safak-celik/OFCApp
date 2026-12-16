@@ -8,26 +8,44 @@ import com.example.clubsrating.core.error.AppError
 /**
  * Decides which error the app-wide sheet shows:
  * - there is one sheet, however many failures are reported,
- * - an error the user dismissed stays away until the user tries again or the screen loaded successfully,
+ * - a load error the user dismissed stays away until the user tries again or the screen loaded successfully,
+ * - a failed action is answered every time, and before any load error,
  * - a screen that is gone or loading has nothing to show.
  */
 @Stable
 class AppErrorSheetController {
-    data class Report(val key: String, val error: ScreenError, val onRetry: () -> Unit)
+    /** [onDismiss] is set for failed actions: dismissing them clears the failure at its source. */
+    data class Report(val key: String, val error: ScreenError, val onRetry: (() -> Unit)?, val onDismiss: (() -> Unit)? = null) {
+        val isAction: Boolean get() = onDismiss != null
+    }
 
     private val reports = mutableStateListOf<Report>()
     private val dismissed = mutableStateMapOf<String, AppError>()
 
     val current: Report?
-        get() = reports.lastOrNull { dismissed[it.key] != it.error.error }
+        get() = reports.lastOrNull { it.isAction }
+            ?: reports.lastOrNull { dismissed[it.key] != it.error.error }
 
     fun report(
         key: String,
         error: ScreenError,
         onRetry: () -> Unit,
     ) {
-        reports.removeAll { it.key == key }
-        reports.add(Report(key, error, onRetry))
+        add(Report(key, error, onRetry))
+    }
+
+    fun reportAction(
+        key: String,
+        error: ScreenError,
+        onRetry: (() -> Unit)?,
+        onDismiss: () -> Unit,
+    ) {
+        add(Report(key, error.copy(isAction = true), onRetry, onDismiss))
+    }
+
+    private fun add(report: Report) {
+        reports.removeAll { it.key == report.key }
+        reports.add(report)
     }
 
     /** The screen is loading, covered or gone. What the user dismissed is remembered. */
@@ -48,12 +66,21 @@ class AppErrorSheetController {
 
     fun retry() {
         val report = current ?: return
-        dismissed.remove(report.key)
-        report.onRetry()
+        if (report.isAction) {
+            withdraw(report.key)
+            report.onDismiss?.invoke()
+        } else {
+            dismissed.remove(report.key)
+        }
+        report.onRetry?.invoke()
     }
 
     /** Closes the sheet for everything that is currently reported, so that no second sheet follows the first. */
     fun dismiss() {
-        reports.forEach { dismissed[it.key] = it.error.error }
+        val closing = reports.toList()
+        closing.forEach { report ->
+            if (report.isAction) withdraw(report.key) else dismissed[report.key] = report.error.error
+        }
+        closing.forEach { it.onDismiss?.invoke() }
     }
 }

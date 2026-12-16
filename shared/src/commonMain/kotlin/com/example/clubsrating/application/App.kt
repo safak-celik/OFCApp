@@ -80,6 +80,7 @@ import com.example.clubsrating.feature.account.domain.AccountSessionInvalidExcep
 import com.example.clubsrating.feature.account.domain.PersonalAccountRepository
 import com.example.clubsrating.feature.account.domain.ProviderSignInLaunchers
 import com.example.clubsrating.feature.poll.presentation.PollViewModel
+import com.example.clubsrating.feature.poll.presentation.VotingErrorReports
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.clubsrating.feature.team.domain.membership.ActiveTeamRepository
 import com.example.clubsrating.feature.team.domain.membership.TeamMembershipRepository
@@ -448,6 +449,7 @@ private fun MainTabs(
     val potdViewModel: PotdViewModel = rememberKoinGet()
     val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
     val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
+    VotingErrorReports(pollViewModel = pollViewModel, potdViewModel = potdViewModel)
     val feedbackState = feedbackScreenViewModel.state
     val loginState = sessionViewModel.state
     var dismissedPollId by rememberSaveable { mutableStateOf<String?>(null) }

@@ -71,10 +71,8 @@
     <string name="account_verify_resend_wait">Resend email (%1$d s)</string>
     <string name="account_verify_tip">No email yet? Check your spam folder. You can also open the link on another device – then tap “Check verification” here.</string>
     <string name="calendar_export_action">Add to calendar</string>
-    <string name="calendar_export_close">Close</string>
     <string name="calendar_export_hint">One-time export: changes and cancellations are not synced. Adding it again may create a duplicate.</string>
     <string name="calendar_export_error">Could not open the calendar editor. Check that a calendar app is available.</string>
-    <string name="calendar_export_error_title">Calendar export unavailable</string>
     <string name="calendar_export_invalid_time">This time does not exist in your current time zone. The event cannot be exported.</string>
     <string name="calendar_export_unavailable">This event is no longer available for export.</string>
     <!-- App -->
@@ -176,7 +174,6 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Submit ratings</string>
-    <string name="survey_submit_error">Your ratings could not be sent. Check your connection and try again.</string>
     <string name="survey_rating_unselected">Not rated</string>
     <string name="survey_rating_value">%1$d / 10</string>
     <string name="survey_timer_info">%1$s:%2$s until the poll ends.</string>
@@ -562,10 +559,6 @@
     <string name="calendar_load_error">Events could not be loaded.</string>
     <string name="calendar_notification_team_unavailable">Could not open the team. Check your membership and internet connection.</string>
     <string name="calendar_notification_event_unavailable">The event is unavailable or could not be loaded.</string>
-    <string name="calendar_session_error">Your session could not be loaded.</string>
-    <string name="calendar_create_error">The event could not be created.</string>
-    <string name="calendar_delete_error">The event could not be deleted.</string>
-    <string name="calendar_reaction_error">Your response could not be saved.</string>
     <string name="calendar_invalid_date">Choose a day between today and six months from now.</string>
     <string name="calendar_choose_date">Choose a day</string>
     <string name="calendar_creating">Creating …</string>
@@ -750,4 +743,9 @@
     <string name="error_sheet_unknown_title">Data could not be loaded</string>
     <string name="error_sheet_unknown_desc">Something went wrong while loading. Try again.</string>
     <string name="error_sheet_stale_desc">You are seeing data from %1$s.</string>
+    <string name="error_sheet_not_found_title">No longer available</string>
+    <string name="error_sheet_not_found_desc">This entry does not exist anymore. It may have been deleted.</string>
+    <string name="error_sheet_action_title">That did not work</string>
+    <string name="error_sheet_action_desc">Something went wrong while sending. Try again.</string>
+    <string name="error_sheet_action_permission_desc">You do not have permission for this. Only hosts can do it.</string>
 </resources>

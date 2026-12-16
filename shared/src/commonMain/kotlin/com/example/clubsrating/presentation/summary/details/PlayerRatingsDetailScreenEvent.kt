@@ -6,8 +6,6 @@ import com.example.clubsrating.feature.clubstats.presentation.components.RecentM
 sealed interface PlayerRatingsDetailScreenEvent : BaseEvent {
     data object RefreshRatingsScreen : PlayerRatingsDetailScreenEvent
 
-    data object ConsumeErrorMessage : PlayerRatingsDetailScreenEvent
-
     data class ToggleMonthGroup(val monthKey: String) : PlayerRatingsDetailScreenEvent
 
     data object OnOpenInvalidRatingBottomSheet : PlayerRatingsDetailScreenEvent

@@ -46,6 +46,9 @@ import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.PlayerSelectionCard
 import com.example.clubsrating.components.buttons.FilterButton
 import com.example.clubsrating.components.buttons.PrimaryButton
+import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerS
 import com.example.clubsrating.dimensions.VerticalSpacerXS
@@ -87,7 +90,17 @@ fun PollParticipantSelectionScreen(
             else -> Unit
         }
     }
-    PollParticipantSelectionScreenContent(state, viewModel::onEvent)
+    val errorSheet = LocalAppErrorSheet.current
+    ReportScreenError(
+        key = "poll_host_status",
+        error = state.hostStatusFailure?.let { ScreenError(it) },
+        isLoading = !state.isHostStatusResolved,
+        onRetry = { viewModel.onEvent(PollEvent.RefreshHostStatus) },
+    )
+    PollParticipantSelectionScreenContent(state) { event ->
+        if (event is PollEvent.RefreshHostStatus) errorSheet.onUserRetry("poll_host_status")
+        viewModel.onEvent(event)
+    }
 }
 
 @Composable
@@ -164,9 +177,6 @@ private fun ParticipantList(
                                         icon = Icons.Rounded.Lock,
                                         compact = true,
                                     )
-                                    state.hostStatusError?.let {
-                                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-                                    }
                                     TextButton(onClick = { onEvent(PollEvent.RefreshHostStatus) }) {
                                         Text(stringResource(Res.string.common_retry))
                                     }

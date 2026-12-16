@@ -99,4 +99,56 @@ class AppErrorSheetControllerTest {
 
         assertEquals("details", controller.current?.key)
     }
+
+    private val voteFailed = ScreenError(AppError.UNKNOWN)
+
+    @Test
+    fun aFailedActionIsShownBeforeALoadError() {
+        controller.reportAction("vote", voteFailed, onRetry = null) {}
+        controller.report("stats", offline) {}
+
+        assertEquals("vote", controller.current?.key)
+    }
+
+    @Test
+    fun theSameActionFailingAgainIsShownAgain() {
+        controller.reportAction("vote", voteFailed, onRetry = null) {}
+        controller.dismiss()
+
+        controller.reportAction("vote", voteFailed, onRetry = null) {}
+
+        assertEquals("vote", controller.current?.key)
+    }
+
+    @Test
+    fun dismissingAFailedActionClearsItAtItsSource() {
+        var cleared = 0
+        controller.reportAction("vote", voteFailed, onRetry = null) { cleared++ }
+
+        controller.dismiss()
+
+        assertEquals(1, cleared)
+        assertNull(controller.current)
+    }
+
+    @Test
+    fun retryingAnActionClearsTheFailureBeforeItRunsAgain() {
+        val calls = mutableListOf<String>()
+        controller.reportAction("vote", voteFailed, onRetry = { calls += "retry" }) { calls += "clear" }
+
+        controller.retry()
+
+        assertEquals(listOf("clear", "retry"), calls)
+        assertNull(controller.current)
+    }
+
+    @Test
+    fun closingAFailedActionDoesNotBringUpALoadErrorRightAfter() {
+        controller.report("stats", offline) {}
+        controller.reportAction("vote", voteFailed, onRetry = null) {}
+
+        controller.dismiss()
+
+        assertNull(controller.current)
+    }
 }

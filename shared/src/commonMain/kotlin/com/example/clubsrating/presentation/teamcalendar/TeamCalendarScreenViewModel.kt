@@ -2,17 +2,14 @@ package com.example.clubsrating.presentation.teamcalendar
 
 import androidx.lifecycle.viewModelScope
 import clubsrating.composeapp.generated.resources.Res
-import clubsrating.composeapp.generated.resources.calendar_create_error
-import clubsrating.composeapp.generated.resources.calendar_delete_error
 import clubsrating.composeapp.generated.resources.calendar_invalid_date
-import clubsrating.composeapp.generated.resources.calendar_load_error
-import clubsrating.composeapp.generated.resources.calendar_reaction_error
-import clubsrating.composeapp.generated.resources.calendar_session_error
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.AnalyticsParamKey
 import com.example.clubsrating.analytics.AnalyticsParamValue
 import com.example.clubsrating.analytics.TeamCalendarAnalyticsEvent
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.domain.model.teamcalendar.CalendarExportPreparation
 import com.example.clubsrating.domain.model.teamcalendar.TeamCalendarEvent
 import com.example.clubsrating.domain.model.teamcalendar.TeamReactionType
@@ -100,12 +97,13 @@ class TeamCalendarScreenViewModel(
                             isCreateSheetOpen = true,
                             createDraft = CreateEventDraft(date = event.today, hour = localHourProvider()),
                             createErrorMessage = null,
+                            createFailure = null,
                         )
                     }
                 }
             }
             TeamCalendarScreenEvent.DismissCreateEventSheet -> {
-                if (!state.isCreating) updateState { copy(isCreateSheetOpen = false, createErrorMessage = null) }
+                if (!state.isCreating) updateState { copy(isCreateSheetOpen = false, createErrorMessage = null, createFailure = null) }
             }
             is TeamCalendarScreenEvent.SetDraftDate -> updateDraft { copy(date = event.date) }
             is TeamCalendarScreenEvent.SetDraftType -> updateDraft { copy(type = event.type) }
@@ -128,17 +126,21 @@ class TeamCalendarScreenViewModel(
             }
             is TeamCalendarScreenEvent.ShowParticipants -> updateState { copy(participantsEventId = event.eventId) }
             TeamCalendarScreenEvent.DismissParticipantsDialog -> updateState { copy(participantsEventId = null) }
-            TeamCalendarScreenEvent.ConsumeError -> updateState { copy(errorMessage = null) }
+            TeamCalendarScreenEvent.ConsumeError -> updateState { copy(actionFailure = null) }
         }
     }
 
+    private var failureCount = 0
+
+    private fun failureOf(error: Throwable) = ActionFailure(error.toAppError(), ++failureCount)
+
     private fun updateDraft(transform: CreateEventDraft.() -> CreateEventDraft) {
-        if (!state.isCreating) updateState { copy(createDraft = createDraft.transform(), createErrorMessage = null) }
+        if (!state.isCreating) updateState { copy(createDraft = createDraft.transform(), createErrorMessage = null, createFailure = null) }
     }
 
     private fun observeEvents() {
         observeEventsJob?.cancel()
-        updateState { copy(isLoading = allEvents.isEmpty(), loadErrorMessage = null) }
+        updateState { copy(isLoading = allEvents.isEmpty(), loadError = null) }
         observeEventsJob = viewModelScope.launch {
             observeTeamCalendarEventsUseCase().collect { result ->
                 result.onSuccess { events ->
@@ -153,13 +155,12 @@ class TeamCalendarScreenViewModel(
                         copy(
                             allEvents = if (updatedEvents == allEvents) allEvents else updatedEvents,
                             isLoading = false,
-                            loadErrorMessage = null,
+                            loadError = null,
                         )
                     }
                     resolveNotificationEvent()
                 }.onFailure { error ->
-                    val message = error.message ?: getString(Res.string.calendar_load_error)
-                    updateState { copy(isLoading = false, loadErrorMessage = message) }
+                    updateState { copy(isLoading = false, loadError = error.toAppError()) }
                 }
             }
         }
@@ -198,8 +199,7 @@ class TeamCalendarScreenViewModel(
                     }
                 }
                 .onFailure { error ->
-                    val message = error.message ?: getString(Res.string.calendar_session_error)
-                    updateState { copy(isHostStatusResolved = true, errorMessage = message) }
+                    updateState { copy(isHostStatusResolved = true, actionFailure = failureOf(error)) }
                 }
         }
     }
@@ -216,13 +216,12 @@ class TeamCalendarScreenViewModel(
             return
         }
         val date = requireNotNull(draft.date)
-        updateState { copy(isCreating = true, createErrorMessage = null) }
+        updateState { copy(isCreating = true, createErrorMessage = null, createFailure = null) }
         launchAction {
             createTeamCalendarEventUseCase(draft.type.toDomain(), date, draft.hour, draft.minute)
                 .onSuccess { updateState { copy(isCreating = false, isCreateSheetOpen = false, createDraft = CreateEventDraft()) } }
                 .onFailure { error ->
-                    val message = error.message ?: getString(Res.string.calendar_create_error)
-                    updateState { copy(isCreating = false, createErrorMessage = message) }
+                    updateState { copy(isCreating = false, createFailure = error.toAppError()) }
                 }
         }
     }
@@ -253,9 +252,8 @@ class TeamCalendarScreenViewModel(
         launchAction {
             toggleTeamCalendarReactionUseCase(eventId, reaction)
                 .onFailure { error ->
-                    val message = error.message ?: getString(Res.string.calendar_reaction_error)
                     updateState {
-                        copy(allEvents = allEvents.map { if (it.id == eventId) previousEvent else it }, errorMessage = message)
+                        copy(allEvents = allEvents.map { if (it.id == eventId) previousEvent else it }, actionFailure = failureOf(error))
                     }
                     observeEvents()
                 }
@@ -294,8 +292,7 @@ class TeamCalendarScreenViewModel(
             deleteTeamCalendarEventUseCase(eventId)
                 .onSuccess { updateState { copy(isDeleting = false, pendingDeletionId = null) } }
                 .onFailure { error ->
-                    val message = error.message ?: getString(Res.string.calendar_delete_error)
-                    updateState { copy(isDeleting = false, pendingDeletionId = null, errorMessage = message) }
+                    updateState { copy(isDeleting = false, pendingDeletionId = null, actionFailure = failureOf(error)) }
                 }
         }
     }

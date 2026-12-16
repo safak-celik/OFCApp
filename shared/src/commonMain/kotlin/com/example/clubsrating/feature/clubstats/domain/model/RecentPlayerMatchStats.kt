@@ -1,5 +1,6 @@
 package com.example.clubsrating.feature.clubstats.domain.model
 
+import com.example.clubsrating.core.error.AppError
 import kotlin.time.Instant
 
 data class RecentPlayerMatchStats(
@@ -12,7 +13,12 @@ data class RecentPlayerMatchStats(
     val interceptions: Int? = null,
 )
 
-data class RecentPlayerMatchStatsResult(val matches: List<RecentPlayerMatchStats>, val errors: List<String>, val staleSince: Instant? = null)
+data class RecentPlayerMatchStatsResult(
+    val matches: List<RecentPlayerMatchStats>,
+    val errors: List<String>,
+    val staleSince: Instant? = null,
+    val failure: AppError? = null,
+)
 
 internal fun mergeRecentPlayerMatchStats(
     playerName: String,

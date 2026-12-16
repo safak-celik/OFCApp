@@ -7,6 +7,10 @@ import com.example.clubsrating.analytics.PollAnalyticsEvent
 import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.auth.PlayerDirectory
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.model.isVotingSessionActive
@@ -67,6 +71,7 @@ class PollViewModel(
             PollEvent.RefreshVoteStatus -> refreshVoteStatus()
             PollEvent.RefreshHostStatus -> resolveHostStatus()
             PollEvent.ConsumeActionState -> consumeActionState()
+            PollEvent.DismissActionError -> updateState { copy(failedAction = null) }
         }
     }
 
@@ -159,7 +164,7 @@ class PollViewModel(
 
     private fun resolveHostStatus() {
         hostStatusJob?.cancel()
-        updateState { copy(isCurrentUserHost = false, isHostStatusResolved = false, hostStatusError = null) }
+        updateState { copy(isCurrentUserHost = false, isHostStatusResolved = false, hostStatusError = null, hostStatusFailure = null) }
         hostStatusJob = viewModelScope.launch {
             val sessionResult = restoreSessionUseCase()
             coroutineContext.ensureActive()
@@ -181,6 +186,7 @@ class PollViewModel(
                             isCurrentUserHost = isHost,
                             isHostStatusResolved = true,
                             hostStatusError = null,
+                            hostStatusFailure = null,
                         )
                     }
                 }
@@ -192,7 +198,9 @@ class PollViewModel(
         if (throwable is CancellationException) throw throwable
         val message = throwable.message ?: "Host-Berechtigung konnte nicht geprüft werden."
         println("Fehler bei Host-Prüfung: $message")
-        updateState { copy(isCurrentUserHost = false, isHostStatusResolved = true, hostStatusError = message) }
+        updateState {
+            copy(isCurrentUserHost = false, isHostStatusResolved = true, hostStatusError = message, hostStatusFailure = throwable.toAppError())
+        }
     }
 
     private fun consumeActionState() {
@@ -210,6 +218,7 @@ class PollViewModel(
                 updateFailureState(
                     PollAction.START_POLL,
                     IllegalStateException("Host-Status wird noch geladen. Bitte kurz warten."),
+                    showInErrorSheet = false,
                 )
                 return@launchAction
             }
@@ -217,7 +226,7 @@ class PollViewModel(
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     PollAction.START_POLL,
-                    IllegalStateException("Nur der Host darf eine neue Runde starten."),
+                    AppFailureException(AppError.NO_PERMISSION, "Nur der Host darf eine neue Runde starten."),
                 )
                 return@launchAction
             }
@@ -228,6 +237,7 @@ class PollViewModel(
                 updateFailureState(
                     PollAction.START_POLL,
                     IllegalStateException("Bitte wähle mindestens einen Teilnehmer für die Umfrage aus."),
+                    showInErrorSheet = false,
                 )
                 return@launchAction
             }
@@ -247,7 +257,7 @@ class PollViewModel(
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     PollAction.END_POLL,
-                    IllegalStateException("Nur der Host darf die Umfrage beenden."),
+                    AppFailureException(AppError.NO_PERMISSION, "Nur der Host darf die Umfrage beenden."),
                 )
                 return@launchAction
             }
@@ -263,7 +273,7 @@ class PollViewModel(
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     PollAction.RESET_RATINGS,
-                    IllegalStateException("Nur der Host darf alle Bewertungen löschen."),
+                    AppFailureException(AppError.NO_PERMISSION, "Nur der Host darf alle Bewertungen löschen."),
                 )
                 return@launchAction
             }
@@ -289,6 +299,7 @@ class PollViewModel(
                 updateFailureState(
                     PollAction.SUBMIT_RATINGS,
                     IllegalStateException("Vote-Status wird noch geladen. Bitte kurz warten."),
+                    showInErrorSheet = false,
                 )
                 return@launchAction
             }
@@ -297,6 +308,7 @@ class PollViewModel(
                 updateFailureState(
                     PollAction.SUBMIT_RATINGS,
                     IllegalStateException("Du hast bereits abgestimmt."),
+                    showInErrorSheet = false,
                 )
                 return@launchAction
             }
@@ -412,6 +424,7 @@ class PollViewModel(
             copy(
                 actionState = PollActionState.Loading(action),
                 lastErrorMessage = null,
+                failedAction = null,
             )
         }
     }
@@ -437,9 +450,12 @@ class PollViewModel(
             }
     }
 
+    private var failureCount = 0
+
     private fun updateFailureState(
         action: PollAction,
         throwable: Throwable,
+        showInErrorSheet: Boolean = true,
     ) {
         val message = throwable.message ?: "Unbekannter Fehler"
         println("Fehler bei $action: $message")
@@ -448,6 +464,14 @@ class PollViewModel(
             copy(
                 actionState = PollActionState.Failure(action, message),
                 lastErrorMessage = message,
+                failedAction = if (showInErrorSheet) {
+                    FailedPollAction(
+                        action,
+                        ActionFailure(throwable.toAppError(), ++failureCount),
+                    )
+                } else {
+                    failedAction
+                },
             )
         }
     }

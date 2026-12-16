@@ -5,6 +5,9 @@ import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.PollAnalyticsEvent
 import com.example.clubsrating.auth.PlayerDirectory
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.domain.model.user.User
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
@@ -51,6 +54,8 @@ class SurveyScreenViewModel(
             }
             SurveyScreenEvent.EndPollAsHost -> endPollAsHost()
             SurveyScreenEvent.ConsumeNavigationTarget -> updateState { copy(navigationTarget = null) }
+            SurveyScreenEvent.DismissSubmitError -> updateState { copy(submitFailure = null) }
+            SurveyScreenEvent.DismissEndError -> updateState { copy(endFailure = null) }
         }
     }
 
@@ -61,7 +66,7 @@ class SurveyScreenViewModel(
         if (playerName == loggedInPlayerName) return
 
         updateState {
-            copy(currentRatings = currentRatings + (playerName to rating), hasSubmitFailed = false)
+            copy(currentRatings = currentRatings + (playerName to rating), submitFailure = null)
         }
     }
 
@@ -171,7 +176,7 @@ class SurveyScreenViewModel(
                                     currentPollId = pollSession.pollId,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
-                                    hasSubmitFailed = hasSubmitFailed && !isNewRound,
+                                    submitFailure = submitFailure.takeUnless { isNewRound },
                                     isCurrentUserEligibleForCurrentPoll = isEligible,
                                     isEligibilityResolved = isPlayerResolved,
                                     currentRatings =
@@ -266,6 +271,8 @@ class SurveyScreenViewModel(
             }
     }
 
+    private var failureCount = 0
+
     private fun submitRatings() {
         if (!state.isEligibilityResolved) return
         if (!state.isVotingActive) {
@@ -292,7 +299,7 @@ class SurveyScreenViewModel(
         updateState {
             copy(
                 isSubmitLoading = true,
-                hasSubmitFailed = false,
+                submitFailure = null,
             )
         }
 
@@ -311,7 +318,8 @@ class SurveyScreenViewModel(
             }
 
             // A ballot can have arrived although its response was lost, and it cannot be sent a second time.
-            val wasStored = submitRatingsUseCase(ratingsWithoutSelf).isSuccess || hasUserVotedUseCase().getOrDefault(false)
+            val result = submitRatingsUseCase(ratingsWithoutSelf)
+            val wasStored = result.isSuccess || hasUserVotedUseCase().getOrDefault(false)
             updateState {
                 if (wasStored) {
                     copy(
@@ -323,7 +331,7 @@ class SurveyScreenViewModel(
                 } else {
                     copy(
                         isSubmitLoading = false,
-                        hasSubmitFailed = true,
+                        submitFailure = ActionFailure(result.exceptionOrNull()?.toAppError() ?: AppError.UNKNOWN, ++failureCount),
                     )
                 }
             }
@@ -352,10 +360,11 @@ class SurveyScreenViewModel(
                         )
                     }
                 }
-                .onFailure {
+                .onFailure { error ->
                     updateState {
                         copy(
                             isEndLoading = false,
+                            endFailure = ActionFailure(error.toAppError(), ++failureCount),
                         )
                     }
                 }

@@ -5,6 +5,7 @@ import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.core.auth.guardTeamSessionSnapshots
 import com.example.clubsrating.core.auth.requireTeamSessionUserId
 import com.example.clubsrating.core.auth.teamSessionResult
+import com.example.clubsrating.core.data.asFirestoreFailure
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
 import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
 import com.example.clubsrating.feature.poll.domain.model.PollSession
@@ -177,7 +178,7 @@ class FirestorePollRepository : PollRepository {
             }
         }
         .catch { throwable ->
-            emit(Result.failure(throwable))
+            emit(Result.failure(throwable.asFirestoreFailure()))
         }
 
     private fun resolvePollId(snapshot: DocumentSnapshot): String = runCatching { snapshot.get<String>("pollId") }

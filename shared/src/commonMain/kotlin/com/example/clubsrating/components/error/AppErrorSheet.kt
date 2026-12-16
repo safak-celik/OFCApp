@@ -13,6 +13,7 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -23,11 +24,16 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.button_close
 import clubsrating.composeapp.generated.resources.common_retry
+import clubsrating.composeapp.generated.resources.error_sheet_action_desc
+import clubsrating.composeapp.generated.resources.error_sheet_action_permission_desc
+import clubsrating.composeapp.generated.resources.error_sheet_action_title
 import clubsrating.composeapp.generated.resources.error_sheet_continue
 import clubsrating.composeapp.generated.resources.error_sheet_ea_desc
 import clubsrating.composeapp.generated.resources.error_sheet_ea_title
 import clubsrating.composeapp.generated.resources.error_sheet_no_internet_desc
 import clubsrating.composeapp.generated.resources.error_sheet_no_internet_title
+import clubsrating.composeapp.generated.resources.error_sheet_not_found_desc
+import clubsrating.composeapp.generated.resources.error_sheet_not_found_title
 import clubsrating.composeapp.generated.resources.error_sheet_permission_desc
 import clubsrating.composeapp.generated.resources.error_sheet_permission_title
 import clubsrating.composeapp.generated.resources.error_sheet_server_desc
@@ -60,14 +66,18 @@ fun AppErrorSheetHost(controller: AppErrorSheetController) {
         onDismissRequest = controller::dismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        AppErrorSheetContent(error = report.error, onRetry = controller::retry, onDismiss = controller::dismiss)
+        AppErrorSheetContent(
+            error = report.error,
+            onRetry = if (report.onRetry != null) controller::retry else null,
+            onDismiss = controller::dismiss,
+        )
     }
 }
 
 @Composable
 internal fun AppErrorSheetContent(
     error: ScreenError,
-    onRetry: () -> Unit,
+    onRetry: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
     val spacing = DimensionsImplementation.spacing
@@ -81,19 +91,21 @@ internal fun AppErrorSheetContent(
         verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
     ) {
         AppStateHeader(
-            title = stringResource(error.error.title),
+            title = stringResource(error.title),
             description = if (staleSince != null) {
                 stringResource(Res.string.error_sheet_stale_desc, formatLocalDateTime(staleSince))
             } else {
-                stringResource(error.error.description)
+                stringResource(error.text)
             },
             icon = if (staleSince != null) Icons.Outlined.History else error.error.icon,
         )
-        PrimaryButton(
-            modifier = Modifier.fillMaxWidth(),
-            text = stringResource(Res.string.common_retry),
-            onClick = onRetry,
-        )
+        if (onRetry != null) {
+            PrimaryButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(Res.string.common_retry),
+                onClick = onRetry,
+            )
+        }
         SecondaryButton(
             modifier = Modifier.fillMaxWidth(),
             text = stringResource(if (error.hasData) Res.string.error_sheet_continue else Res.string.button_close),
@@ -102,6 +114,16 @@ internal fun AppErrorSheetContent(
     }
 }
 
+private val ScreenError.title: StringResource
+    get() = if (isAction && error == AppError.UNKNOWN) Res.string.error_sheet_action_title else error.title
+
+private val ScreenError.text: StringResource
+    get() = description ?: when {
+        isAction && error == AppError.UNKNOWN -> Res.string.error_sheet_action_desc
+        isAction && error == AppError.NO_PERMISSION -> Res.string.error_sheet_action_permission_desc
+        else -> error.description
+    }
+
 private val AppError.title: StringResource
     get() = when (this) {
         AppError.NO_INTERNET -> Res.string.error_sheet_no_internet_title
@@ -109,16 +131,18 @@ private val AppError.title: StringResource
         AppError.EA_UNAVAILABLE -> Res.string.error_sheet_ea_title
         AppError.SERVER_UNAVAILABLE -> Res.string.error_sheet_server_title
         AppError.NO_PERMISSION -> Res.string.error_sheet_permission_title
+        AppError.NOT_FOUND -> Res.string.error_sheet_not_found_title
         AppError.UNKNOWN -> Res.string.error_sheet_unknown_title
     }
 
-private val AppError.description: StringResource
+internal val AppError.description: StringResource
     get() = when (this) {
         AppError.NO_INTERNET -> Res.string.error_sheet_no_internet_desc
         AppError.TIMEOUT -> Res.string.error_sheet_timeout_desc
         AppError.EA_UNAVAILABLE -> Res.string.error_sheet_ea_desc
         AppError.SERVER_UNAVAILABLE -> Res.string.error_sheet_server_desc
         AppError.NO_PERMISSION -> Res.string.error_sheet_permission_desc
+        AppError.NOT_FOUND -> Res.string.error_sheet_not_found_desc
         AppError.UNKNOWN -> Res.string.error_sheet_unknown_desc
     }
 
@@ -128,6 +152,7 @@ private val AppError.icon: ImageVector
         AppError.TIMEOUT -> Icons.Outlined.HourglassEmpty
         AppError.EA_UNAVAILABLE, AppError.SERVER_UNAVAILABLE -> Icons.Outlined.CloudOff
         AppError.NO_PERMISSION -> Icons.Outlined.Lock
+        AppError.NOT_FOUND -> Icons.Outlined.SearchOff
         AppError.UNKNOWN -> Icons.Outlined.ErrorOutline
     }
 

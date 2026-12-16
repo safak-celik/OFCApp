@@ -71,10 +71,8 @@
     <string name="account_verify_resend_wait">E-postayı tekrar gönder (%1$d sn)</string>
     <string name="account_verify_tip">E-posta yok mu? Spam klasörüne bak. Bağlantıyı başka bir cihazda da açabilirsin – ardından burada “Doğrulamayı kontrol et” düğmesine dokun.</string>
     <string name="calendar_export_action">Takvime ekle</string>
-    <string name="calendar_export_close">Kapat</string>
     <string name="calendar_export_hint">Tek seferlik aktarım: değişiklikler ve iptaller eşitlenmez. Tekrar eklemek aynı etkinliğin bir kopyasını oluşturabilir.</string>
     <string name="calendar_export_error">Takvim düzenleyicisi açılamadı. Bir takvim uygulamasının kullanılabilir olduğunu kontrol et.</string>
-    <string name="calendar_export_error_title">Takvime aktarılamıyor</string>
     <string name="calendar_export_invalid_time">Bu saat geçerli saat diliminde mevcut değil. Etkinlik aktarılamıyor.</string>
     <string name="calendar_export_unavailable">Bu etkinlik artık aktarılamıyor.</string>
     <!-- App -->
@@ -176,7 +174,6 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Değerlendirmeyi gönder</string>
-    <string name="survey_submit_error">Değerlendirmen gönderilemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="survey_rating_unselected">Değerlendirilmedi</string>
     <string name="survey_rating_value">%1$d / 10</string>
     <string name="survey_timer_info">Anketin bitmesine %1$s:%2$s kaldı.</string>
@@ -527,10 +524,6 @@
     <string name="calendar_load_error">Etkinlikler yüklenemedi.</string>
     <string name="calendar_notification_team_unavailable">Takım açılamadı. Üyeliğini ve internet bağlantını kontrol et.</string>
     <string name="calendar_notification_event_unavailable">Etkinlik mevcut değil veya yüklenemedi.</string>
-    <string name="calendar_session_error">Oturumun yüklenemedi.</string>
-    <string name="calendar_create_error">Etkinlik oluşturulamadı.</string>
-    <string name="calendar_delete_error">Etkinlik silinemedi.</string>
-    <string name="calendar_reaction_error">Yanıtın kaydedilemedi.</string>
     <string name="calendar_invalid_date">Bugün ile altı ay sonrası arasında bir gün seç.</string>
     <string name="calendar_choose_date">Gün seç</string>
     <string name="calendar_creating">Oluşturuluyor …</string>
@@ -715,4 +708,9 @@
     <string name="error_sheet_unknown_title">Veriler yüklenemedi</string>
     <string name="error_sheet_unknown_desc">Yükleme sırasında bir sorun oluştu. Tekrar dene.</string>
     <string name="error_sheet_stale_desc">%1$s tarihli verileri görüyorsun.</string>
+    <string name="error_sheet_not_found_title">Artık mevcut değil</string>
+    <string name="error_sheet_not_found_desc">Bu kayıt artık yok. Silinmiş olabilir.</string>
+    <string name="error_sheet_action_title">Bu işe yaramadı</string>
+    <string name="error_sheet_action_desc">Gönderirken bir sorun oluştu. Tekrar dene.</string>
+    <string name="error_sheet_action_permission_desc">Bunun için iznin yok. Bunu yalnızca yöneticiler yapabilir.</string>
 </resources>

@@ -1,8 +1,11 @@
 package com.example.clubsrating.presentation.summary
 
 import com.example.clubsrating.config.ClubDefinition
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.domain.model.auth.LoginSession
 import com.example.clubsrating.domain.model.config.DomainClubDefinition
+import com.example.clubsrating.domain.model.home.HomeDashboard
 import com.example.clubsrating.domain.repository.LoginRepository
 import com.example.clubsrating.domain.usecase.home.LoadHomeDashboardUseCase
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
@@ -48,6 +51,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -221,6 +225,35 @@ class RecentMatchStatsViewModelTest {
     }
 
     @Test
+    fun aPlayerWithoutEaStatsIsNotAnErrorOnHome() = runTest {
+        val clubs = FakeStatsRepository().apply {
+            statsResult = Result.failure(IllegalStateException("Fuer Alex wurden keine Spielerstatistiken gefunden."))
+        }
+
+        assertNull(homeDashboardFor(clubs).error)
+    }
+
+    @Test
+    fun eaStatsThatCouldNotBeLoadedAreAnErrorOnHome() = runTest {
+        val clubs = FakeStatsRepository().apply {
+            statsResult = Result.failure(AppFailureException(AppError.NO_INTERNET, "offline"))
+        }
+
+        assertEquals(AppError.NO_INTERNET, homeDashboardFor(clubs).error)
+    }
+
+    private suspend fun homeDashboardFor(clubs: FakeStatsRepository): HomeDashboard {
+        val polls = FakePollRepository().apply { ratingsResult = Result.success(emptyList()) }
+        val login = FakeLoginRepository().apply { sessionResult = Result.success(LoginSession("Alex", false, "club")) }
+        return LoadHomeDashboardUseCase(
+            LoadPlayerRatingsUseCase(polls),
+            LoadClubPlayerStatsUseCase(clubs),
+            RestoreSessionUseCase(login),
+            LoadRecentPlayerMatchStatsUseCase(clubs),
+        )("Alex")
+    }
+
+    @Test
     fun failedHomeRefreshKeepsPreviousDataAndReportsErrors() = runTest {
         val clubs = FakeStatsRepository()
         val polls = FakePollRepository().apply {
@@ -245,7 +278,7 @@ class RecentMatchStatsViewModelTest {
         assertTrue(viewModel.state.isHostUser)
         assertFalse(viewModel.state.isLoading)
         assertFalse(viewModel.state.isRefreshing)
-        assertEquals("Ratings unavailable", viewModel.state.errorMessage)
+        assertEquals(AppError.UNKNOWN, viewModel.state.error)
         assertTrue(viewModel.state.recentMatchStats.errorMessage.orEmpty().contains("EA 403"))
 
         clubs.failMatches = false
@@ -259,7 +292,7 @@ class RecentMatchStatsViewModelTest {
         assertTrue(viewModel.state.recentMatchStats.matches.isEmpty())
         assertEquals(0, viewModel.state.playerStats?.goals)
         assertFalse(viewModel.state.isHostUser)
-        assertEquals(null, viewModel.state.errorMessage)
+        assertEquals(null, viewModel.state.error)
         assertEquals(null, viewModel.state.recentMatchStats.errorMessage)
     }
 
@@ -298,8 +331,6 @@ class RecentMatchStatsViewModelTest {
             useCase,
         )
         advanceUntilIdle()
-        home.onEvent(HomeScreenEvent.ConsumeErrorMessage)
-        detail.onEvent(PlayerRatingsDetailScreenEvent.ConsumeErrorMessage)
         assertTrue(home.state.recentMatchStats.errorMessage.orEmpty().contains("EA 403"))
         assertTrue(detail.state.recentMatchStats.errorMessage.orEmpty().contains("EA 403"))
         assertTrue(home.state.recentMatchStats.values.isEmpty())

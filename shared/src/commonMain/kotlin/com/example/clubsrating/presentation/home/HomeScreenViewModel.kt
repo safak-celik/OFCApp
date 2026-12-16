@@ -30,7 +30,6 @@ class HomeViewModel(
     override fun onEvent(event: HomeScreenEvent) {
         when (event) {
             HomeScreenEvent.Refresh -> loadHomeData(isRefresh = true)
-            HomeScreenEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
             is HomeScreenEvent.SelectMatchStatMetric -> updateState {
                 copy(recentMatchStats = recentMatchStats.selectMetric(event.metric))
             }
@@ -43,7 +42,7 @@ class HomeViewModel(
             copy(
                 isLoading = true,
                 isRefreshing = isRefresh,
-                errorMessage = null,
+                error = null,
             )
         }
 
@@ -73,7 +72,7 @@ class HomeViewModel(
                     ),
                     isLoading = false,
                     isRefreshing = false,
-                    errorMessage = result.errorMessage,
+                    error = result.error,
                 )
             }
         }

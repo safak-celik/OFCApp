@@ -1,6 +1,7 @@
 package com.example.clubsrating.presentation.summary.details
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.feature.clubstats.presentation.components.RecentMatchStatsChartState
 
 enum class PlayerTrendDirection {
@@ -63,7 +64,7 @@ data class PlayerRatingsDetailViewState(
     val statistics: RatingsStatistics,
     val monthGroups: List<PlayerRatingsMonthGroupUi>,
     val isLoading: Boolean,
-    val errorMessage: String?,
+    val error: AppError?,
     val showInfoInvalidBottomSheet: Boolean,
     val recentMatchStats: RecentMatchStatsChartState = RecentMatchStatsChartState(),
 ) : BaseViewState {
@@ -73,7 +74,7 @@ data class PlayerRatingsDetailViewState(
             statistics = RatingsStatistics.empty(),
             monthGroups = emptyList(),
             isLoading = true,
-            errorMessage = null,
+            error = null,
             showInfoInvalidBottomSheet = false,
         )
     }

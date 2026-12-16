@@ -3,6 +3,7 @@ package com.example.clubsrating.data.repository.teamcalendar
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.core.auth.guardTeamSessionSnapshots
 import com.example.clubsrating.core.auth.requireTeamSessionUserId
+import com.example.clubsrating.core.data.asFirestoreFailure
 import com.example.clubsrating.domain.model.auth.LoginSession
 import com.example.clubsrating.domain.model.teamcalendar.CalendarEventPolicy
 import com.example.clubsrating.domain.model.teamcalendar.CalendarEventType
@@ -58,7 +59,7 @@ class DomainTeamCalendarRepository(private val loginRepository: LoginRepository)
                 deletePastEventsIfHost(clubId, expired.map { it.id })
             }
             .map { (events, _) -> events }
-            .catch { emit(Result.failure(it)) }
+            .catch { emit(Result.failure(it.asFirestoreFailure())) }
     }
 
     override suspend fun createEvent(
@@ -205,7 +206,7 @@ private suspend fun <T> calendarResult(block: suspend () -> T): Result<T> = try 
 } catch (error: CancellationException) {
     throw error
 } catch (error: Exception) {
-    Result.failure(error)
+    Result.failure(error.asFirestoreFailure())
 }
 
 private fun String.toDomainType(): CalendarEventType = CalendarEventType.entries.firstOrNull { it.name == this } ?: CalendarEventType.TRAINING

@@ -34,3 +34,36 @@ fun ReportScreenError(
         onDispose { controller.withdraw(key) }
     }
 }
+
+/**
+ * Shows a failed action in the app-wide error sheet until the user closes it. [onDismiss] has to clear the failure
+ * that led to [error]. Without [onRetry] the sheet only offers to close.
+ */
+@Composable
+fun ReportActionError(
+    key: String,
+    error: ScreenError?,
+    occurrence: Any? = error,
+    isSuppressed: Boolean = false,
+    onDismiss: () -> Unit,
+    onRetry: (() -> Unit)? = null,
+) {
+    val controller = LocalAppErrorSheet.current
+    val currentOnRetry by rememberUpdatedState(onRetry)
+    val currentOnDismiss by rememberUpdatedState(onDismiss)
+    LaunchedEffect(controller, key, error, occurrence, isSuppressed, onRetry == null) {
+        if (error == null || isSuppressed) {
+            controller.withdraw(key)
+        } else {
+            controller.reportAction(
+                key = key,
+                error = error,
+                onRetry = if (onRetry == null) null else ({ currentOnRetry?.invoke() }),
+                onDismiss = { currentOnDismiss() },
+            )
+        }
+    }
+    DisposableEffect(controller, key) {
+        onDispose { controller.withdraw(key) }
+    }
+}

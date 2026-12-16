@@ -1,5 +1,7 @@
 package com.example.clubsrating.domain.usecase.home
 
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.domain.model.home.HomeDashboard
 import com.example.clubsrating.domain.model.home.HomeRating
 import com.example.clubsrating.domain.model.home.HomeRatingGroup
@@ -46,11 +48,12 @@ class LoadHomeDashboardUseCase(
             playerStats = statsResult.getOrNull() ?: previous?.playerStats,
             ratingGroups = ratingsResult.getOrNull()?.toRatingGroups() ?: previous?.ratingGroups,
             recentMatches = recentMatches,
-            errorMessage = listOfNotNull(
-                ratingsResult.exceptionOrNull()?.message,
-                statsResult.exceptionOrNull()?.message,
-                sessionResult.exceptionOrNull()?.message,
-                recentMatchesResult.errors.firstOrNull().takeIf { isRefresh },
+            error = listOfNotNull(
+                ratingsResult.exceptionOrNull()?.toAppError(),
+                // "No stats for this player name" is an ordinary state, not something to interrupt the user for.
+                statsResult.exceptionOrNull()?.toAppError()?.takeIf { it != AppError.UNKNOWN },
+                sessionResult.exceptionOrNull()?.toAppError(),
+                recentMatchesResult.takeIf { isRefresh && it.errors.isNotEmpty() }?.let { it.failure ?: AppError.UNKNOWN },
             ).firstOrNull(),
         )
     }
