@@ -259,6 +259,25 @@ async function requireActiveHost(transaction, teamRef, uid) {
   return team;
 }
 
+async function activeInvitationsBy(transaction, teamRef, uid) {
+  const invitations = await transaction.get(
+    teamRef.collection("invitations").where("createdBy", "==", uid).where("status", "==", "active"),
+  );
+  return invitations.docs;
+}
+
+function revokeInvitations(transaction, invitations, revokedBy, nowMs) {
+  invitations.forEach((doc) => transaction.update(doc.ref, { status: "revoked", endedAtMs: nowMs, revokedBy }));
+}
+
+/** An invitation is only as good as its creator: it grants nothing once they are no longer an active host. */
+async function isActiveHostInvitation(read, teamRef, invitation) {
+  const createdBy = invitation.get("createdBy");
+  if (typeof createdBy !== "string" || !createdBy) return false;
+  const creator = await read(teamRef.collection("members").doc(createdBy));
+  return creator.exists && creator.get("status") === "active" && creator.get("role") === "host";
+}
+
 /**
  * Creates a one-time code for an unclaimed player profile (existing playerId or a new playerName).
  * An active invitation of the same player is replaced. Only the hash is stored; the code is returned once.
@@ -354,19 +373,39 @@ async function revokeTeamInvitation(db, auth, idToken, input, now = Date.now) {
   return { ok: true };
 }
 
-async function recordFailedRedeem(db, uid, now) {
-  await recordFailedAttempt(db.doc(`team_invitation_attempts/${uid}`), now);
+/**
+ * Runs a code lookup under a failure limit. The attempt is reserved in a transaction before the code is looked at,
+ * so parallel guesses cannot all pass the check, and released again unless the code turns out invalid or expired.
+ */
+async function withAttemptLimit(ref, maxFailures, nowMs, lookup) {
+  const windowStartMs = await ref.firestore.runTransaction(async (transaction) => {
+    const attempts = await transaction.get(ref);
+    const fresh = !attempts.exists || nowMs - attempts.get("windowStartMs") > REDEEM_WINDOW_MS;
+    const failures = fresh ? 0 : attempts.get("failures") || 0;
+    if (failures >= maxFailures) fail("too-many-attempts");
+    const start = fresh ? nowMs : attempts.get("windowStartMs");
+    transaction.set(ref, { windowStartMs: start, failures: failures + 1 });
+    return start;
+  });
+  let failed = false;
+  try {
+    return await lookup();
+  } catch (error) {
+    failed = error instanceof TeamRegistryError && ["invitation-invalid", "invitation-expired"].includes(error.code);
+    throw error;
+  } finally {
+    // A failed release only leaves one attempt counted; it must not replace the actual result.
+    if (!failed) await releaseAttempt(ref, windowStartMs).catch(() => {});
+  }
 }
 
-async function recordFailedAttempt(ref, now) {
+async function releaseAttempt(ref, windowStartMs) {
   await ref.firestore.runTransaction(async (transaction) => {
     const attempts = await transaction.get(ref);
-    const windowStartMs = attempts.exists ? attempts.get("windowStartMs") : 0;
-    const fresh = now - windowStartMs > REDEEM_WINDOW_MS;
-    transaction.set(ref, {
-      windowStartMs: fresh ? now : windowStartMs,
-      failures: fresh ? 1 : (attempts.get("failures") || 0) + 1,
-    });
+    if (!attempts.exists || attempts.get("windowStartMs") !== windowStartMs) return;
+    const failures = (attempts.get("failures") || 0) - 1;
+    if (failures > 0) transaction.update(ref, { failures });
+    else transaction.delete(ref);
   });
 }
 
@@ -374,16 +413,12 @@ async function recordFailedAttempt(ref, now) {
 async function redeemTeamInvitation(db, auth, idToken, input, now = Date.now) {
   const identity = await verifiedIdentity(auth, idToken);
   const nowMs = now();
-  const attempts = await db.doc(`team_invitation_attempts/${identity.uid}`).get();
-  if (attempts.exists && nowMs - attempts.get("windowStartMs") <= REDEEM_WINDOW_MS &&
-      attempts.get("failures") >= MAX_FAILED_REDEEMS_PER_WINDOW) {
-    fail("too-many-attempts");
-  }
-  try {
+  const attemptsRef = db.doc(`team_invitation_attempts/${identity.uid}`);
+  return withAttemptLimit(attemptsRef, MAX_FAILED_REDEEMS_PER_WINDOW, nowMs, () => {
     const code = normalizeInvitationCode(input?.code);
     if (!code) fail("invitation-invalid");
     const codeRef = db.doc(`team_invitation_codes/${invitationCodeHash(code)}`);
-    return await db.runTransaction(async (transaction) => {
+    return db.runTransaction(async (transaction) => {
       const lookup = await transaction.get(codeRef);
       if (!lookup.exists) fail("invitation-invalid");
       const teamRef = db.doc(`team_registry/${lookup.get("teamId")}`);
@@ -394,6 +429,7 @@ async function redeemTeamInvitation(db, auth, idToken, input, now = Date.now) {
           invitation.get("status") !== "active") {
         fail("invitation-invalid");
       }
+      if (!await isActiveHostInvitation((ref) => transaction.get(ref), teamRef, invitation)) fail("invitation-invalid");
       if (invitation.get("expiresAtMs") < nowMs) fail("invitation-expired");
       if (member.exists && member.get("status") === "active") fail("already-member");
       const playerRef = teamRef.collection("players").doc(invitation.get("playerId"));
@@ -414,12 +450,7 @@ async function redeemTeamInvitation(db, auth, idToken, input, now = Date.now) {
       transaction.delete(codeRef);
       return { teamId: teamRef.id, displayName, playerName };
     });
-  } catch (error) {
-    if (error instanceof TeamRegistryError && ["invitation-invalid", "invitation-expired"].includes(error.code)) {
-      await recordFailedRedeem(db, identity.uid, nowMs);
-    }
-    throw error;
-  }
+  });
 }
 
 /**
@@ -431,12 +462,7 @@ async function previewTeamInvitation(db, input, { ip = "", now = Date.now } = {}
   const nowMs = now();
   const callerKey = createHash("sha256").update(`preview:${ip || "unknown"}`).digest("hex");
   const attemptsRef = db.doc(`team_invitation_preview_attempts/${callerKey}`);
-  const attempts = await attemptsRef.get();
-  if (attempts.exists && nowMs - attempts.get("windowStartMs") <= REDEEM_WINDOW_MS &&
-      attempts.get("failures") >= MAX_FAILED_PREVIEWS_PER_WINDOW) {
-    fail("too-many-attempts");
-  }
-  try {
+  return withAttemptLimit(attemptsRef, MAX_FAILED_PREVIEWS_PER_WINDOW, nowMs, async () => {
     const code = normalizeInvitationCode(input?.code);
     if (!code) fail("invitation-invalid");
     const lookup = await db.doc(`team_invitation_codes/${invitationCodeHash(code)}`).get();
@@ -449,14 +475,10 @@ async function previewTeamInvitation(db, input, { ip = "", now = Date.now } = {}
         invitation.get("status") !== "active") {
       fail("invitation-invalid");
     }
+    if (!await isActiveHostInvitation((ref) => ref.get(), teamRef, invitation)) fail("invitation-invalid");
     if (invitation.get("expiresAtMs") < nowMs) fail("invitation-expired");
     return { teamName: team.get("displayName") };
-  } catch (error) {
-    if (error instanceof TeamRegistryError && ["invitation-invalid", "invitation-expired"].includes(error.code)) {
-      await recordFailedAttempt(attemptsRef, nowMs);
-    }
-    throw error;
-  }
+  });
 }
 
 function normalizeUid(uid) {
@@ -484,6 +506,8 @@ async function setTeamMemberRole(db, auth, idToken, input) {
     if (!member.exists || member.get("status") !== "active") fail("member-not-found");
     if (member.get("role") === input.role) return;
     if (input.role === "member" && await activeHostCount(transaction, teamRef) <= 1) fail("last-host");
+    const invitations = input.role === "member" ? await activeInvitationsBy(transaction, teamRef, memberId) : [];
+    revokeInvitations(transaction, invitations, identity.uid, Date.now());
     transaction.update(memberRef, { role: input.role });
     transaction.set(db.doc(`account_teams/${memberId}/memberships/${teamRef.id}`), { role: input.role }, { merge: true });
   });
@@ -507,6 +531,7 @@ async function removeTeamMember(db, auth, idToken, input, now = Date.now) {
     if (member.get("role") === "host" && await activeHostCount(transaction, teamRef) <= 1) fail("last-host");
     const playerRef = teamRef.collection("players").doc(member.get("playerId"));
     const player = await transaction.get(playerRef);
+    revokeInvitations(transaction, await activeInvitationsBy(transaction, teamRef, memberId), identity.uid, now());
     transaction.update(memberRef, { status: "removed", endedAtMs: now(), removedBy: identity.uid });
     transaction.delete(db.doc(`account_teams/${memberId}/memberships/${teamRef.id}`));
     if (player.exists && player.get("accountId") === memberId) transaction.update(playerRef, { accountId: null });
@@ -627,6 +652,7 @@ async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubsc
       if (!member.exists) return;
       const playerRef = teamRef.collection("players").doc(member.get("playerId"));
       const player = await transaction.get(playerRef);
+      revokeInvitations(transaction, await activeInvitationsBy(transaction, teamRef, identity.uid), identity.uid, now());
       transaction.update(member.ref, { status: "removed", endedAtMs: now(), removedBy: identity.uid });
       if (player.exists && player.get("accountId") === identity.uid) transaction.update(playerRef, { accountId: null });
     });

@@ -410,6 +410,25 @@ service cloud.firestore {
                 allow delete: if isHostUserForClub(clubId);
             }
 
+            // Older events store reactions as a map; clients rewrite them as a list on the next reaction.
+            function reactionNames(value) {
+                return (value is map ? value.values() : value).toSet();
+            }
+
+            function changesOnlyOwnReaction(field) {
+                let before = reactionNames(resource.data.get(field, []));
+                let after = reactionNames(request.resource.data.get(field, []));
+                let own = [currentPlayerName(clubId)];
+                return after.difference(before).hasOnly(own)
+                    && before.difference(after).hasOnly(own);
+            }
+
+            function validReactionList(field) {
+                let value = request.resource.data.get(field, []);
+                return !(field in request.resource.data.diff(resource.data).affectedKeys())
+                    || (value is list && value.size() == value.toSet().size());
+            }
+
             // Team-Kalender Events
             match /team_events/{eventId} {
                 allow read: if isClubMember(clubId);
@@ -424,12 +443,14 @@ service cloud.firestore {
                     && request.resource.data.day is number
                     && request.resource.data.hour is number
                     && request.resource.data.minute is number
-                    && request.resource.data.likes is list
-                    && request.resource.data.dislikes is list;
+                    && request.resource.data.likes in [[], [currentPlayerName(clubId)]]
+                    && request.resource.data.dislikes == [];
 
                 // Jedes Club-Mitglied darf Reaktionen (likes/dislikes) updaten
                 allow update: if isClubMember(clubId)
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes']);
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes'])
+                    && validReactionList('likes') && validReactionList('dislikes')
+                    && changesOnlyOwnReaction('likes') && changesOnlyOwnReaction('dislikes');
 
                 // Nur der Host darf löschen
                 allow delete: if isHostUserForClub(clubId);
