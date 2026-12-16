@@ -2,10 +2,12 @@ name: CI
 
 # Branch model:
 #   feature/*, bugfix/*  ->  pull request into develop
-#   develop              ->  pull request into main, which publishes a release (see release.yml)
+#   release/x.x.x        ->  branched from develop; pull request into main, which publishes the release (see release.yml)
+#   bugfix/*             ->  pull request into release/x.x.x, for fixes during the release
+#   release/x.x.x        ->  pull request into develop, to bring those fixes back
 on:
   pull_request:
-    branches: [develop, main]
+    branches: [develop, main, "release/**"]
     # "edited" reruns the checks when the base branch of a pull request is changed.
     types: [opened, synchronize, reopened, edited]
   workflow_dispatch:
@@ -29,16 +31,23 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
           BASE_REF: ${{ github.base_ref }}
         run: |
+          release_branch='^release/[0-9]+\.[0-9]+\.[0-9]+$'
           case "$BASE_REF" in
             develop)
-              if [[ ! "$HEAD_REF" =~ ^(feature|bugfix)/.+ ]]; then
+              if [[ ! "$HEAD_REF" =~ ^(feature|bugfix)/.+ && ! "$HEAD_REF" =~ $release_branch ]]; then
                 echo "::error::'$HEAD_REF' cannot be merged into develop. Name the branch feature/<name> or bugfix/<name>."
                 exit 1
               fi
               ;;
             main)
-              if [[ "$HEAD_REF" != "develop" ]]; then
-                echo "::error::'$HEAD_REF' cannot be merged into main. Merge it into develop first; main only takes releases from develop."
+              if [[ ! "$HEAD_REF" =~ $release_branch ]]; then
+                echo "::error::'$HEAD_REF' cannot be merged into main. Only release branches (release/x.x.x, for example release/2.9.6) can."
+                exit 1
+              fi
+              ;;
+            release/*)
+              if [[ ! "$HEAD_REF" =~ ^bugfix/.+ ]]; then
+                echo "::error::'$HEAD_REF' cannot be merged into $BASE_REF. A release branch only takes bugfix/<name>; features go into develop."
                 exit 1
               fi
               ;;
@@ -47,7 +56,7 @@ jobs:
   # Fast feedback on Linux for everyday work. macOS minutes are billed at a multiple of Linux minutes.
   android:
     name: Tests and Android build
-    if: github.event_name == 'pull_request' && github.base_ref == 'develop'
+    if: github.event_name == 'pull_request' && github.base_ref != 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -107,11 +116,17 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
-      - name: Check that this version has not been released yet
+      - name: Check that the version matches the branch and has not been released yet
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           version=$(sed -n 's/^ANDROID_VERSION_NAME=//p' version.properties | tr -d '\r')
           if [[ -z "$version" ]]; then
             echo "::error::ANDROID_VERSION_NAME is missing in version.properties."
+            exit 1
+          fi
+          if [[ "$HEAD_REF" == release/* && "$HEAD_REF" != "release/$version" ]]; then
+            echo "::error::The branch is $HEAD_REF, but version.properties says $version. Set ANDROID_VERSION_NAME=${HEAD_REF#release/} on the branch."
             exit 1
           fi
           if [[ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]]; then
