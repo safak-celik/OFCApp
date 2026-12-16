@@ -64,7 +64,7 @@ Ergänzt `AGENTS.md` (Architektur, Abhängigkeitsregeln) um die Muster, die im C
 ## Strings & Lokalisierung
 - Alle Nutzertexte in `shared/src/commonMain/composeResources/values/strings.xml` (Deutsch, Default) **und** `values-en`, `values-tr`. Nie hartcodierte Texte im Composable.
 - Schlüssel mit Feature-Präfix (`account_…`, `team_inv_…`, `journey_…`). Plurals über `<plurals>`. Ungenutzte Strings mit entfernen und Texte nach Verhaltensänderungen auf Richtigkeit prüfen (in allen drei Sprachen).
-- Generierte Ressourcen als `ofcapp.composeapp.generated.resources.*` importieren.
+- Generierte Ressourcen als `clubsrating.composeapp.generated.resources.*` importieren.
 
 ## Tests
 - Pro Änderung an VM/UseCase/Regel Tests in `shared/src/commonTest/…` im gespiegelten Paket (`kotlin.test`).

@@ -1,0 +1,74 @@
+package com.example.clubsrating.presentation.settings
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import clubsrating.composeapp.generated.resources.Res
+import clubsrating.composeapp.generated.resources.settings_experimental_liquid_glass_description
+import clubsrating.composeapp.generated.resources.settings_experimental_liquid_glass_title
+import com.example.clubsrating.components.AppCard
+import com.example.clubsrating.dimensions.DimensionsImplementation
+import com.example.clubsrating.utils.preview.AppPreview
+import com.example.clubsrating.utils.preview.ScreenPreviews
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+fun ExperimentalSettingsScreen(
+    isLiquidGlassEnabled: Boolean,
+    onLiquidGlassEnabledChanged: (Boolean) -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(vertical = DimensionsImplementation.spacing.spacingS),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+    ) {
+        AppCard(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                ) {
+                    Text(
+                        text = stringResource(Res.string.settings_experimental_liquid_glass_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Text(
+                        text = stringResource(Res.string.settings_experimental_liquid_glass_description),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Switch(
+                    checked = isLiquidGlassEnabled,
+                    onCheckedChange = onLiquidGlassEnabledChanged,
+                )
+            }
+        }
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun ExperimentalSettingsScreenPreview() {
+    AppPreview {
+        ExperimentalSettingsScreen(
+            isLiquidGlassEnabled = true,
+            onLiquidGlassEnabledChanged = {},
+        )
+    }
+}

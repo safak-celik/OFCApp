@@ -103,7 +103,7 @@ test("team lineup presets enforce membership, host rights, schema and revisions"
   await denied("PATCH", "clubs/lineup-test-a/lineup_presets/spoofed", hostAuth, {...preset, createdBy: "Sam"});
   await allowed("PATCH", path, hostAuth, {...preset, name: "Attacke", revision: 2, updatedAt: 2});
 
-  const models = await readFile(new URL("../shared/src/commonMain/kotlin/com/example/ofcapp/presentation/lineup/LineupModels.kt", import.meta.url), "utf8");
+  const models = await readFile(new URL("../shared/src/commonMain/kotlin/com/example/clubsrating/presentation/lineup/LineupModels.kt", import.meta.url), "utf8");
   const formations = [...models.matchAll(/^\s+(F_[A-Z0-9_]+)\("/gm)].map((match) => match[1]);
   assert.equal(formations.length, 30);
   for (const formation of formations) {

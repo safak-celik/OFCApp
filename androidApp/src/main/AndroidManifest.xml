@@ -12,7 +12,7 @@
     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
 
     <application
-        android:name=".ClubsTeamRatingApplication"
+        android:name="com.safakcelik.clubsrating.ClubsTeamRatingApplication"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -27,7 +27,7 @@
             android:value="false" />
         <activity
             android:exported="true"
-            android:name=".MainActivity">
+            android:name="com.safakcelik.clubsrating.MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
@@ -36,7 +36,7 @@
         </activity>
 
         <service
-            android:name=".notifications.ClubsFirebaseMessagingService"
+            android:name="com.safakcelik.clubsrating.notifications.ClubsFirebaseMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />

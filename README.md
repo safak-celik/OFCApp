@@ -102,7 +102,7 @@ Expiry is measured monotonically from a successful fetch; reads do not extend it
 is fetched on demand, not on a background timer. A full app-process restart clears the cache.
 
 All durations and limits are centralized in
-`shared/src/commonMain/kotlin/com/example/ofcapp/data/repository/clubstats/EaCacheConfig.kt`:
+`clubsrating`:
 
 | Setting | Default | Data |
 | --- | --- | --- |
@@ -533,7 +533,7 @@ Link im Analytics-Einwilligungsdialog. Die gemeinsame URL steht in
 `presentation/privacy/PrivacyPolicyLink.kt`; die Einstellungsansicht liegt in
 `presentation/settings/SettingsScreen.kt` und der Einwilligungsdialog in
 `presentation/onboarding/googleanalytics/PrivacyConsentScreen.kt`, jeweils unter
-`shared/src/commonMain/kotlin/com/example/ofcapp/`.
+`clubsrating`.
 Linktexte sind in Deutsch, Englisch und Türkisch lokalisiert.
 
 Die Seite ist noch ein Entwurf und darf mit den sichtbaren Platzhaltern nicht als
