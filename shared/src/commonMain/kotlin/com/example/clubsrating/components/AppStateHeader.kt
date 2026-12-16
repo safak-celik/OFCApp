@@ -26,7 +26,8 @@ fun AppStateHeader(
     title: String?,
     description: String,
     icon: ImageVector,
-    iconBackgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    /** Fill behind the icon in both designs; null keeps each design's default. */
+    iconBackgroundColor: Color? = null,
     iconColor: Color = MaterialTheme.colorScheme.primary,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier,
@@ -46,7 +47,8 @@ fun AppStateHeader(
             modifier = Modifier.size(if (compact) 56.dp else 80.dp),
             shape = MaterialTheme.shapes.extraLarge,
             shadowElevation = 2.dp,
-            legacyContainerColor = iconBackgroundColor,
+            legacyContainerColor = iconBackgroundColor ?: MaterialTheme.colorScheme.surfaceContainerHighest,
+            glassContainerColor = iconBackgroundColor,
             legacyBorder = null,
         ) {
             Icon(
