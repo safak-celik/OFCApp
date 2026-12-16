@@ -47,6 +47,12 @@ Die Regeln gelten auf Paketebene innerhalb der aktuellen `:shared`-Struktur; Gra
 - Functions deployen: `cd functions && npm run deploy`
 - Migrations-Skripte (Root-Node-Projekt): `npm run check`, `npm run migrate`, `npm run cleanup`
 
+## Branches und Releases
+- Neue Features: Branch `feature/<name>` von `develop`, PR nach `develop`.
+- Bugfixes: Branch `bugfix/<name>` von `develop`, PR nach `develop`.
+- Release: `ANDROID_VERSION_NAME` und `ANDROID_VERSION_CODE` in `version.properties` erhöhen, dann PR von `develop` nach `main`. Der Merge baut die signierte App und legt Tag `v<version>` samt GitHub Release an (`.github/workflows/release.yml`).
+- `main` nimmt nur PRs von `develop`; die Prüfungen stehen in `.github/workflows/ci.yml`.
+
 ## Projektkonventionen und Stolperfallen
 - Neue Navigationsroute immer an **zwei Stellen** ergänzen: sealed Route und Serializer-Registration in `clubsrating`.
 - Neue ViewModels/UseCases/Repos immer im Koin-Modul registrieren, sonst Laufzeitfehler bei `rememberKoinGet()`.
