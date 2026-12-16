@@ -2,6 +2,8 @@ name: Firebase
 
 on:
   push:
+    # Other branches are covered by their pull request.
+    branches: [main, develop]
     paths:
       - "functions/**"
       - "firestore.rules"
