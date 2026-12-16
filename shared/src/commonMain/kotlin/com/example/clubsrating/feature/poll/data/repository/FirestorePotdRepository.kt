@@ -8,6 +8,7 @@ import com.example.clubsrating.feature.poll.domain.model.PotdSession
 import com.example.clubsrating.feature.poll.domain.model.PotdWinner
 import com.example.clubsrating.feature.poll.domain.policy.PotdAwardPolicy
 import com.example.clubsrating.feature.poll.domain.policy.PotdVotingPolicy
+import com.example.clubsrating.feature.poll.domain.policy.VotingAutoEndPolicy
 import com.example.clubsrating.feature.poll.domain.policy.VotingQuorumPolicy
 import com.example.clubsrating.feature.poll.domain.repository.PotdRepository
 import com.example.clubsrating.utils.formatTimestampForFirebase
@@ -100,10 +101,12 @@ class FirestorePotdRepository : PotdRepository {
             ),
         )
 
-        autoEndPotdIfEveryoneVoted(
-            potdId = potdId,
-            selectedParticipants = participants,
-        )
+        VotingAutoEndPolicy.afterVote(isHost = isCurrentUserHostInternal()) {
+            autoEndPotdIfEveryoneVoted(
+                potdId = potdId,
+                selectedParticipants = participants,
+            )
+        }
     }
 
     override suspend fun endPotdAsHost(): Result<Unit> = teamSessionResult {
