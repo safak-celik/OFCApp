@@ -217,31 +217,26 @@ class ClubStatsViewModel(
                         }
                     val trend = averageRating?.let { calculateTrend(validEntries, it) }
 
-                    updateState {
-                        copy(
-                            selectedLineupPlayerStats = selectedLineupPlayerStats
-                                ?.takeIf { it.playerName.matchesPlayerName(normalizedPlayerName) }
-                                ?.copy(
-                                    averageRating = averageRating,
-                                    trend = trend,
-                                    isLoading = false,
-                                    error = null,
-                                ),
-                        )
+                    updateLineupPlayerStats(normalizedPlayerName) {
+                        copy(averageRating = averageRating, trend = trend, isLoading = false, error = null)
                     }
                 }
                 .onFailure { throwable ->
-                    updateState {
-                        copy(
-                            selectedLineupPlayerStats = selectedLineupPlayerStats
-                                ?.takeIf { it.playerName.matchesPlayerName(normalizedPlayerName) }
-                                ?.copy(
-                                    isLoading = false,
-                                    error = throwable.toAppError(),
-                                ),
-                        )
+                    updateLineupPlayerStats(normalizedPlayerName) {
+                        copy(isLoading = false, error = throwable.toAppError())
                     }
                 }
+        }
+    }
+
+    /** Changes the dialog of [playerName]. An answer that arrives after another player was opened changes nothing. */
+    private fun updateLineupPlayerStats(
+        playerName: String,
+        update: LineupPlayerStatsDialogUi.() -> LineupPlayerStatsDialogUi,
+    ) {
+        updateState {
+            val dialog = selectedLineupPlayerStats?.takeIf { it.playerName.matchesPlayerName(playerName) }
+            if (dialog == null) this else copy(selectedLineupPlayerStats = dialog.update())
         }
     }
 

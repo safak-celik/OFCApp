@@ -30,7 +30,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -315,7 +314,6 @@ class ClubStatsViewModelTest {
         assertNull(viewModel.state.selectedLineupPlayerStats)
     }
 
-    @Ignore // Bug: the late answer for the first player sets the dialog of the second one to null.
     @Test
     fun aLateAnswerForTheFirstPlayerDoesNotCloseTheDialogOfTheSecond() = runTest {
         val slow = CompletableDeferred<Unit>()
@@ -334,7 +332,6 @@ class ClubStatsViewModelTest {
         assertEquals("Sam", viewModel.state.selectedLineupPlayerStats?.playerName)
     }
 
-    @Ignore // Same bug on the failure path.
     @Test
     fun aLateFailureForTheFirstPlayerDoesNotCloseTheDialogOfTheSecond() = runTest {
         val slow = CompletableDeferred<Unit>()
