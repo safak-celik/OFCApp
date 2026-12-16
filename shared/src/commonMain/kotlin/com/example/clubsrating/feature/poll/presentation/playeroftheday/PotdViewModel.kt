@@ -148,8 +148,7 @@ class PotdViewModel(
             hostResult
                 .onSuccess { isHost ->
                     updateState {
-                        copy(
-                            currentPlayerName = session?.playerName.orEmpty(),
+                        withPlayerName(session?.playerName.orEmpty()).copy(
                             isCurrentUserHost = isHost,
                             isHostStatusResolved = true,
                         )
@@ -157,14 +156,23 @@ class PotdViewModel(
                 }
                 .onFailure {
                     updateState {
-                        copy(
-                            currentPlayerName = session?.playerName.orEmpty(),
+                        withPlayerName(session?.playerName.orEmpty()).copy(
                             isCurrentUserHost = false,
                             isHostStatusResolved = true,
                         )
                     }
                 }
         }
+    }
+
+    /** The round may have arrived before the name was known, so the candidates are filtered again. */
+    private fun PotdViewState.withPlayerName(playerName: String): PotdViewState {
+        val candidates = selectedParticipants.filterNot { it == playerName }
+        return copy(
+            currentPlayerName = playerName,
+            voteCandidates = candidates,
+            selectedCandidate = selectedCandidate?.takeIf { it in candidates },
+        )
     }
 
     private fun consumeActionState() {
@@ -258,18 +266,19 @@ class PotdViewModel(
                             val candidates =
                                 session.selectedParticipants
                                     .filterNot { it == state.currentPlayerName }
-
+                            // Further snapshots of the running round must not undo what the user has selected or voted.
+                            val isSameRound = state.isVotingActive && state.currentPotdId == session.potdId
                             updateState {
                                 copy(
                                     selectedParticipants = session.selectedParticipants,
                                     voteCandidates = candidates,
-                                    selectedCandidate = null,
+                                    selectedCandidate = selectedCandidate?.takeIf { isSameRound && it in candidates },
                                     isVotingActive = true,
                                     currentPotdId = session.potdId,
                                     creatorPlayerName = session.creatorPlayerName,
                                     potdEndTimeMs = session.endTimeMs,
-                                    hasUserVoted = false,
-                                    isVoteStatusResolved = false,
+                                    hasUserVoted = isSameRound && hasUserVoted,
+                                    isVoteStatusResolved = isSameRound && isVoteStatusResolved,
                                 )
                             }
                             resolveHasUserVoted()

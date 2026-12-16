@@ -33,7 +33,6 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -312,7 +311,6 @@ class PotdViewModelTest {
         assertEquals(listOf("Sam", "Kim"), viewModel.state.voteCandidates)
     }
 
-    @Ignore // Bug: the candidates are computed once, with a player name that has not been loaded yet.
     @Test
     fun oneselfIsNoCandidateEvenIfTheRoundArrivesBeforeTheSession() = runTest {
         sessionGate = CompletableDeferred()
@@ -405,7 +403,6 @@ class PotdViewModelTest {
         assertNull(viewModel.state.selectedCandidate)
     }
 
-    @Ignore // Bug: every snapshot resets the selection. PollViewModel checks for a new round at this point.
     @Test
     fun anotherSnapshotOfTheSameRoundKeepsTheSelectedCandidate() = runTest {
         val viewModel = viewModel()
@@ -415,6 +412,29 @@ class PotdViewModelTest {
         startRound(creator = "Kim")
 
         assertEquals("Sam", viewModel.state.selectedCandidate)
+    }
+
+    @Test
+    fun aNewRoundStartsWithoutASelection() = runTest {
+        val viewModel = viewModel()
+        startRound()
+        send(viewModel, PotdEvent.SelectCandidate("Sam"))
+
+        repository.session.value = Result.success(PotdSession(true, 0L, "round2", listOf("Alex", "Sam", "Kim")))
+        advanceUntilIdle()
+
+        assertNull(viewModel.state.selectedCandidate)
+    }
+
+    @Test
+    fun aCandidateWhoLeavesTheRoundIsDeselected() = runTest {
+        val viewModel = viewModel()
+        startRound()
+        send(viewModel, PotdEvent.SelectCandidate("Sam"))
+
+        startRound(participants = listOf("Alex", "Kim"))
+
+        assertNull(viewModel.state.selectedCandidate)
     }
 
     @Test
