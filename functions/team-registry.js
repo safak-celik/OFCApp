@@ -119,9 +119,10 @@ function registrationMode(control, uid) {
 }
 
 /**
- * Teams the account or its email address currently has registered. One reservation document per team; the
- * documents without a team suffix are from the time of the one-team limit and still count as one team each until
- * that team is deleted. [read] is `transaction.get` inside a transaction, or a plain read outside of one.
+ * Teams the account or its email address has registered and whose founding account is still a member; handing a team
+ * over frees the place. There is one reservation document per team. Documents without a team suffix are from the time
+ * of the one-team limit; the owner documents among them carry the account only in their id. [read] is
+ * `transaction.get` inside a transaction, or a plain read outside of one.
  */
 async function registeredTeamCount(read, db, uid, emailHash) {
   const [legacyOwner, legacyEmail, ownedByAccount, ownedByEmail] = await Promise.all([
@@ -130,10 +131,24 @@ async function registeredTeamCount(read, db, uid, emailHash) {
     read(db.collection("team_registration_owners").where("accountId", "==", uid)),
     read(db.collection("team_registration_emails").where("emailHash", "==", emailHash)),
   ]);
-  return Math.max(
-    ownedByAccount.size + (legacyOwner.exists ? 1 : 0),
-    ownedByEmail.size + (legacyEmail.exists ? 1 : 0),
-  );
+  const stillCounts = async (reservation, founder) => {
+    const teamId = reservation.get("teamId");
+    if (typeof teamId !== "string" || !teamId || typeof founder !== "string" || !founder) return true;
+    const member = await read(db.doc(`team_registry/${teamId}/members/${founder}`));
+    return member.exists && member.get("status") === "active";
+  };
+  const count = async (reservations) => (await Promise.all(reservations)).filter(Boolean).length;
+  const [byAccount, byEmail] = await Promise.all([
+    count([
+      ...ownedByAccount.docs.map((doc) => stillCounts(doc, uid)),
+      ...(legacyOwner.exists ? [stillCounts(legacyOwner, uid)] : []),
+    ]),
+    count([
+      ...ownedByEmail.docs.map((doc) => stillCounts(doc, doc.get("accountId"))),
+      ...(legacyEmail.exists ? [stillCounts(legacyEmail, legacyEmail.get("accountId"))] : []),
+    ]),
+  ]);
+  return Math.max(byAccount, byEmail);
 }
 
 /** How many teams the signed-in account may still register, so the app can show it before the wizard starts. */

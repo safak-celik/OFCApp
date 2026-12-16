@@ -605,7 +605,7 @@
     <string name="team_reg_search_label">Clubname</string>
     <string name="team_reg_search_hint">Gib mindestens 3 Zeichen ein.</string>
     <string name="team_reg_quota">Du hast %1$d von %2$d möglichen Mannschaften registriert.</string>
-    <string name="team_reg_quota_full">Du hast das Maximum von %1$d Mannschaften erreicht. Lösche eine deiner Mannschaften, um eine neue zu registrieren.</string>
+    <string name="team_reg_quota_full">Du hast das Maximum von %1$d Mannschaften erreicht. Lösche oder verlasse eine deiner Mannschaften, um eine neue zu registrieren.</string>
     <string name="team_reg_player_title">Dein Spielerprofil</string>
     <string name="team_reg_player_description">Wähle deinen Spieler bei %1$s.</string>
     <string name="team_reg_player_manual">Spielername</string>

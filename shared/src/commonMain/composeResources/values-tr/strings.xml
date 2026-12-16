@@ -558,7 +558,7 @@
     <string name="team_reg_search_label">Kulüp adı</string>
     <string name="team_reg_search_hint">En az 3 karakter gir.</string>
     <string name="team_reg_quota">Kaydedebileceğin %2$d takımdan %1$d tanesini kaydettin.</string>
-    <string name="team_reg_quota_full">En fazla %1$d takım sınırına ulaştın. Yeni bir takım kaydetmek için takımlarından birini sil.</string>
+    <string name="team_reg_quota_full">En fazla %1$d takım sınırına ulaştın. Yeni bir takım kaydetmek için takımlarından birini sil veya takımdan ayrıl.</string>
     <string name="team_reg_player_title">Oyuncu profilin</string>
     <string name="team_reg_player_description">%1$s kulübündeki oyuncunu seç.</string>
     <string name="team_reg_player_manual">Oyuncu adı</string>

@@ -593,7 +593,7 @@
     <string name="team_reg_search_label">Club name</string>
     <string name="team_reg_search_hint">Enter at least 3 characters.</string>
     <string name="team_reg_quota">You have registered %1$d of %2$d possible teams.</string>
-    <string name="team_reg_quota_full">You have reached the maximum of %1$d teams. Delete one of your teams to register a new one.</string>
+    <string name="team_reg_quota_full">You have reached the maximum of %1$d teams. Delete or leave one of your teams to register a new one.</string>
     <string name="team_reg_player_title">Your player profile</string>
     <string name="team_reg_player_description">Choose your player at %1$s.</string>
     <string name="team_reg_player_manual">Player name</string>
