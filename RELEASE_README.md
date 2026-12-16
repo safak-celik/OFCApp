@@ -1,31 +1,36 @@
 # Veröffentlichung im Google Play Store und Apple App Store
 
-Stand der Prüfung: 2. November 2026.
+Stand der Code- und Buildprüfung: 16. Dezember 2026.
 
-Die App lässt sich für beide Plattformen als Release bauen. Vor einer öffentlichen
-Veröffentlichung sind Datenschutz, Kontolöschung und der Reviewer-Zugang zu klären.
-Eine erfolgreiche Erstellung der App garantiert keine Store-Freigabe.
-Die Prüfung umfasst den Repository-Code und lokale Build-Artefakte. Angaben in
-Play Console und App Store Connect, die tatsächlich deployten Backend-Dienste und
-die rechtliche Zulässigkeit wurden nicht abschließend überprüft.
+Für eine geschlossene Beta ist die App ein Kandidat, sobald die benötigten
+Testkonten, das Backend und die Abläufe auf Geräten geprüft sind. Für eine
+öffentliche Veröffentlichung sind insbesondere die Datenschutzerklärung, der
+externe Löschweg, der Reviewer-Zugang und End-to-End-Tests noch offen.
+
+Die Prüfung umfasst Repository-Code, lokale Tests und Build-Artefakte. Sie belegt
+weder den Stand der produktiv deployten Firebase-Dienste noch die Angaben in Play
+Console und App Store Connect oder die rechtliche Zulässigkeit. Erfolgreiche Builds
+garantieren keine Store-Freigabe.
 
 ## Technische Voraussetzungen und aktueller Stand
 
 | Voraussetzung | Befund | Noch offen |
 |---|---|---|
-| Android-Target | `targetSdk = 36` erfüllt die am Prüftag geltende Play-Anforderung. `compileSdk = 37`, `minSdk = 33`. | Vor jeder Einreichung die aktuelle Target-API-Vorgabe prüfen. |
-| Android-Release | Das Release-AAB wurde erfolgreich gebaut und seine Signatur geprüft. | Zuordnung des Schlüssels zur Play-App, Play App Signing und Upload prüfen. |
-| iOS-Release | Die Release-Konfiguration wurde für ein generisches iOS-Gerät ohne Signierung erfolgreich gebaut. Deployment Target ist iOS 18.2. | Distribution-Signierung, Provisioning, Archive und Upload in App Store Connect prüfen. |
+| Android-Target | `targetSdk = 36`, `compileSdk = 37` mit Minor-API 1 und `minSdk = 33`. Google verlangt seit 31. August 2026 für neue Apps und Updates mindestens API 36. | Vor der Einreichung die aktuelle Target-API-Vorgabe erneut prüfen. |
+| Android-Release | Das Release-AAB wurde mit deaktivierter Versionserhöhung gebaut und seine Signatur lokal verifiziert. | Zuordnung des Schlüssels zur Play-App, Play App Signing und Upload prüfen. |
+| iOS-Release | Der Release-Build für ein generisches iOS-Gerät war ohne Signierung erfolgreich; Deployment Target ist iOS 18.2. Dabei wurden Swift-Warnungen ausgegeben. | Distribution-Signierung, Provisioning, Archive, Upload und Laufzeit auf Geräten prüfen. |
 | Android-Berechtigungen | Im App-Manifest stehen Internet, Netzwerkstatus und Benachrichtigungen. Keine auffälligen sensiblen Berechtigungen in diesem Manifest. | Das zusammengeführte Release-Manifest und das Verhalten bei verweigerten Benachrichtigungen prüfen. |
-| Native Android-Bibliotheken | Die enthaltenen arm64- und x86_64-Bibliotheken haben mindestens 16-KB-ELF-Ausrichtung. | Paket-Ausrichtung und Laufzeit auf einem 16-KB-Gerät prüfen. Die ELF-Prüfung allein bestätigt nicht die gesamte Kompatibilität. |
-| Analytics-Auswahl | Zustimmung, Ablehnung und nachträgliches Umschalten sind vorhanden. | Die native Firebase-Erfassung vollständig an diese Auswahl koppeln und das Verhalten überprüfen. |
+| Native Android-Bibliotheken | Bei der früheren Prüfung vom 2. November 2026 hatten die enthaltenen arm64- und x86_64-Bibliotheken mindestens 16-KB-ELF-Ausrichtung. | Das aktuelle Paket erneut prüfen und die Laufzeit auf einem 16-KB-Gerät testen. Die frühere ELF-Prüfung bestätigt nicht die gesamte Kompatibilität. |
+| Analytics-Auswahl | Firebase Analytics ist laut Android-Manifest und iOS-Info.plist zunächst deaktiviert; `applyConsent` schaltet die SDK-Erfassung abhängig von der Auswahl. | Tatsächliche Erfassung und Widerruf auf beiden Plattformen einschließlich Neustart prüfen. |
 | iOS-Push | Ein Production-Push-Entitlement ist vorhanden. | APNs-Konfiguration und Push mit einer signierten Release-App prüfen. |
 | iOS-SDK-Datenschutz | Das gebaute App-Bundle enthält Privacy-Manifeste zahlreicher Firebase- und weiterer SDK-Abhängigkeiten. | Die eigenen Required-Reason-API-Deklarationen prüfen. |
 | Geräteunterstützung | Android ab API 33 und iOS ab 18.2 sind konfiguriert. | Diese Mindestversionen begrenzen die Reichweite, sind für sich genommen aber kein Store-Blocker. |
 
-Der Android-Build meldete zusätzlich Kotlin-Metadaten-Inkompatibilitäten im
-Lint-Schritt, lief aber erfolgreich durch. Die Kompatibilität der Build-/Lint-Werkzeuge
-sollte bereinigt werden; der Befund ist kein nachgewiesener Upload-Blocker.
+Am 16. Dezember 2026 waren `:shared:check`, die Android-Debug- und
+Release-Kotlin-Kompilierung sowie `:androidApp:check` erfolgreich. Functions-Lint
+und 19 Node-Unit-Tests waren erfolgreich; 14 Firestore-Integrationstests liefen
+zusätzlich erfolgreich im lokalen Emulator. Diese Prüfungen ersetzen keine Tests
+mit produktiven Diensten oder auf Geräten.
 
 ### Befehle für die Release-Prüfung
 
@@ -39,6 +44,10 @@ Das Bundle liegt unter
 `androidApp/build/outputs/bundle/release/androidApp-release.aab`.
 Die Signing-Konfiguration befindet sich in `androidApp/build.gradle.kts`.
 Signing-Zugangsdaten gehören nicht ins Repository.
+Die bestehende Android-Application-ID `com.safakcelik.ctrapp` und die bestehende
+iOS-Bundle-ID dürfen bei einer Paketumbenennung nicht unbeabsichtigt geändert
+werden: Eine andere ID wird als andere App behandelt und erfordert abgestimmte
+Store-, Firebase- und Sign-in-Konfiguration.
 
 iOS-Release-Build ohne Distribution-Signierung:
 
@@ -101,101 +110,67 @@ Der Deploy erfordert Firebase-CLI-Zugang mit Berechtigung für `ofcapp`. Die
 Hosting-Seite kann vor dem App-Release live gehen. Ein öffentlicher Test-Deploy mit
 ungeprüften Platzhaltern ist zu vermeiden.
 
-Relevante Dateien sind `presentation/onboarding/googleanalytics/PrivacyConsentScreen.kt`
-und `presentation/settings/SettingsScreen.kt` sowie
-`presentation/privacy/PrivacyPolicyLink.kt` unter
-`clubsrating`; Hosting und Seitentext liegen in
-`firebase.json` und `privacy-site/datenschutz/index.html`.
+Relevante Dateien liegen unter
+`shared/src/commonMain/kotlin/com/example/clubsrating/presentation/`:
+`onboarding/googleanalytics/PrivacyConsentScreen.kt`, `settings/SettingsScreen.kt`
+und `privacy/PrivacyPolicyLink.kt`. Hosting und Seitentext liegen in `firebase.json`
+und `privacy-site/datenschutz/index.html`.
 
 ### Kontolöschung
 
-Der geprüfte Settings-/Login-Fluss bietet Logout. `FirebaseLoginRepository.logout()`
-löscht das Dokument in `app_sessions`, aber nicht die Firebase-Auth-Identität oder
-sämtliche zugehörigen Nutzerdaten. Eine vollständige Löschfunktion ist damit nicht
-nachgewiesen.
+Für persönliche Konten gibt es in der App einen Löschablauf mit Vorschau,
+Bestätigung und erneuter Anmeldung. Die Callable Function `deleteAccount` beendet
+Mitgliedschaften, entfernt unter anderem konto-bezogene Push- und Favoritendaten
+und löscht die Firebase-Auth-Identität. Ist die Person alleiniger Host eines Teams,
+muss dessen Löschung ausdrücklich bestätigt oder vorher ein weiterer Host ernannt
+werden. Bei anderen Teams bleiben die Spielerprofile erhalten.
 
-Wegen Teamregistrierung und Nutzeridentitäten sollte die App bei der
-Release-Vorbereitung als von der Kontolöschpflicht betroffen behandelt werden.
-Anonymes Firebase Auth bedeutet nicht, dass sämtliche verarbeiteten Daten anonym sind.
+Ein Entwurf für den externen Löschweg liegt unter
+`privacy-site/konto-loeschen/index.html`; er enthält noch Platzhalter. Code und
+Entwurf allein belegen weder ein produktives Deployment noch die vollständige
+Löschung aller personenbezogenen Daten oder eine funktionierende Bearbeitung
+externer Anfragen.
 
-- [ ] Einen klar bezeichneten, leicht erreichbaren Löschweg innerhalb der App anbieten.
-- [ ] Für Google Play zusätzlich einen extern erreichbaren Web-Löschweg bereitstellen.
-- [ ] Firebase-Auth-Identität und zugehörige personenbezogene Backend-Daten berücksichtigen.
-- [ ] Gemeinsame Teamdaten und Daten anderer Nutzer vor unbeabsichtigtem Löschen schützen.
-- [ ] Notwendige Aufbewahrung und erwartete Bearbeitungsdauer transparent erklären.
-- [ ] Logout und Kontolöschung als unterschiedliche Aktionen beibehalten.
+- [x] In-App-Löschweg mit erneuter Anmeldung und Vorschau implementieren.
+- [x] Serverseitige Kontolöschung und gesonderte Behandlung betroffener Teams implementieren.
+- [ ] Löschung für E-Mail, Google und Apple sowie Unterbrechungen und Wiederholungen Ende zu Ende prüfen.
+- [ ] Verbleibende Daten, Aufbewahrung und Bearbeitungsdauer anhand der produktiven Dienste prüfen und transparent erklären.
+- [ ] Externen Löschweg fertigstellen, veröffentlichen und die Bearbeitung sicherstellen.
+- [ ] Apple-Token-Widerruf im produktiven Ablauf prüfen; ein Fehlschlag blockiert die Löschung derzeit nicht.
 
-Relevante Implementierung:
-`clubsrating`.
+Relevante Implementierungen: `feature/account/presentation/deletion/` und
+`feature/account/data/FirebaseAccountDeletionRepository.kt` unter
+`shared/src/commonMain/kotlin/com/example/clubsrating/` sowie
+`functions/team-registry.js`.
 
-### Login und persönliche Passwörter
+### Anmeldung, Einladungen und Berechtigungen
 
-Der Host kennt derzeit die App-PINs seiner Teamkollegen und kann sich damit als
-Mitspieler anmelden, beispielsweise um unter deren Namen abzustimmen.
-Die untersuchten Zugangsdaten sind app-eigene PINs; eine Nutzung von
-EA-Kontopasswörtern ist damit nicht belegt.
+Der aktuelle Einstieg nutzt persönliche Firebase-Konten mit E-Mail/Passwort,
+Google oder Apple. Verifizierte Konten können über einen zeitlich begrenzten,
+einmaligen Einladungscode einem Spielerprofil zugeordnet werden. Die Function
+speichert den Code als Hash und löst ihn transaktional ein. Die App prüft bei
+neuen Passwörtern mindestens acht Zeichen; die tatsächliche Firebase-Passwortrichtlinie
+ist in der produktiven Konfiguration zu prüfen.
 
-Die zusätzliche Login-Prüfung hat folgende Sicherheitsprobleme im Repository
-festgestellt. Produktive Firestore-Rules und externe Deployment-Zugriffssperren
-wurden nicht live geprüft.
+Mannschaften, Mitgliedschaften und Rollen liegen in `team_registry`; Schreibzugriffe
+darauf erfolgen über Cloud Functions. Die eingecheckten Firestore Rules leiten
+Teamzugriff und Host-Rolle aus der aktiven Mitgliedschaft ab und sperren den
+früheren Zugriff über `app_sessions`. Das ersetzt keine Prüfung des produktiven
+Deployments und ist keine vollständige Sicherheitsprüfung.
 
-| Problem | Relevante Dateien | Erforderliche Änderung |
-|---|---|---|
-| Die PIN wird nur im Client geprüft. Clientbeschreibbare Session-Felder für Spieleridentität, Club und Host-Rolle dienen anschließend der Autorisierung. | `auth/LoginRepository.kt`, `firestore.rules` | Identität und Berechtigungen serverseitig prüfen und vergeben; diese Felder dürfen nicht frei vom Client gesetzt werden. |
-| Automatische PINs sind aus Spielernamen ableitbar; Passwort-Overrides werden vor dem Login über Remote Config ausgeliefert. | `auth/PlayerDirectory.kt`, `config/AppConfigService.kt` | Zufällige Einmalcodes verwenden und persönliche Login-Geheimnisse nicht an andere Nutzer ausliefern. |
-| Die Registrierung kann vorhandene Club-/Host-Zuordnungen ohne Berechtigungsprüfung im Anwendungscode überschreiben. | `functions/index.js` | Bestehende Clubs vor unberechtigten Änderungen schützen und Host-Änderungen serverseitig autorisieren. |
+Einladungen bleiben vertraulich zu behandeln: Wer einen gültigen Code erhält, kann
+ihn mit einem verifizierten Konto einlösen. Auch der Host kennt den ausgegebenen
+Code. Die EA-Clubprüfung allein beweist keine Mitgliedschaft im Club; für bereits
+registrierte Clubs gibt es einen Konfliktmeldeprozess.
 
-Die Kotlin-Pfade in dieser Tabelle liegen unter
-`clubsrating`.
-Eine stärkere Passwortregel oder das Ausblenden der Host-Passwortübersicht allein
-behebt diese Berechtigungslücken nicht.
+- [x] Persönliche Konten, Einladungscodes und serverseitige Team- und Rollenverwaltung implementieren.
+- [ ] Produktiv deployte Functions und Rules sowie Auth-Provider und Passwortrichtlinie prüfen.
+- [ ] Anmeldung, Verifizierung, Passwort-Reset, Einladungsablauf und Rollenwechsel auf beiden Plattformen testen.
+- [ ] Missbrauchsschutz, Konfliktbearbeitung und sicheren Umgang mit Einladungscodes prüfen.
+- [ ] Registrierungsschalter prüfen: Für den Live-Modus müssen `enabled`, `legacyResetComplete` und `legacyAccessDisabled` in `team_registration_control/state` gesetzt sein; vorher sind nur konfigurierte Testkonten zugelassen.
 
-#### Geplanter Aktivierungsablauf
-
-Status: geplant, noch nicht implementiert.
-
-1. Der Host erhält pro Spieler einen zufälligen, zeitlich begrenzten Einmalcode.
-2. Der Spieler löst den Code ein und muss vor dem Zugriff auf Teamfunktionen ein
-   eigenes persönliches Passwort vergeben.
-3. Das Backend bindet den Spieler an eine verifizierte Benutzeridentität und
-   macht den Einmalcode atomar ungültig. Derselbe Code darf nicht mehrfach oder
-   gleichzeitig für unterschiedliche Konten eingelöst werden.
-4. Künftige Anmeldungen verwenden das persönliche Passwort. Der Host kann es
-   weder einsehen noch über die bisherige Passwortübersicht abrufen.
-
-Für das persönliche Passwort ist folgende Regel vorgesehen:
-
-- Mindestens 8 Zeichen.
-- Mindestens eine Zahl.
-- Mindestens ein Sonderzeichen.
-
-Die App zeigt diese Anforderungen und Eingabefehler an. Das Backend muss die
-Regel verbindlich durchsetzen und das Passwort ausschließlich serverseitig prüfen.
-Passwörter müssen mit einem geeigneten Passwort-Hashverfahren gespeichert werden;
-Klartextspeicherung und Auslieferung über Remote Config sind ausgeschlossen.
-Login- und Einmalcode-Versuche müssen serverseitig begrenzt werden.
-
-#### Wiederherstellung und verbleibendes Risiko
-
-Der Host soll Einladungen oder einen Reset anstoßen können, ohne ein bereits
-aktiviertes Spielerkonto unbemerkt zu übernehmen. Der sichere Ablauf für
-Passwortverlust ist noch festzulegen.
-
-Solange der Host den Einmalcode besitzt, kann er ihn vor dem Spieler selbst
-einlösen. Soll auch diese Erstaktivierung durch den Host verhindert werden, ist
-zusätzlich eine Bestätigung über einen vom Spieler kontrollierten Kanal
-erforderlich, beispielsweise ein E-Mail-Link. Diese Zusatzbestätigung ist noch
-keine festgelegte Implementierungsentscheidung.
-
-- [ ] Serverseitige Authentifizierung und nicht clientbeschreibbare Spieler-/Host-Zuordnung umsetzen.
-- [ ] Unberechtigte Änderungen an bestehenden Clubs in der Registrierung verhindern.
-- [ ] Zufällige, ablaufende Einmalcodes und atomare Einlösung implementieren.
-- [ ] Persönliche Passwörter mit der festgelegten Regel in App und Backend validieren.
-- [ ] Sichere Passwort-Hashes und serverseitige Begrenzung von Fehlversuchen sicherstellen.
-- [ ] Die bisherige Auslieferung persönlicher Zugangsdaten an Hosts und über Remote Config entfernen.
-- [ ] Wiederherstellung sowie Schutz vor Übernahme bei Erstaktivierung festlegen.
-
-Kontolöschung und Datenschutz bleiben auch nach dieser Login-Umstellung erforderlich.
+Relevante Dateien: `functions/team-registry.js`, `functions/index.js`,
+`firestore.rules` und `shared/src/commonMain/kotlin/com/example/clubsrating/feature/account/`.
 
 ### Reviewer-Zugang
 
@@ -214,12 +189,13 @@ Relevante Dateien sind `demo/DemoTeam.kt`, der Android-Einstieg
 
 ### Analytics-Einwilligung
 
-`AnalyticsManager.setTrackingEnabled()` steuert die selbst ausgelösten Events.
-Diese Sperre deaktiviert für sich genommen nicht die automatische Erfassung des
-nativen Firebase-Analytics-SDKs. Eine vollständige Abschaltung wurde nicht bestätigt.
+Die automatische Firebase-Analytics-Erfassung ist im Android-Manifest und in der
+iOS-Info.plist standardmäßig deaktiviert. `AnalyticsManager.applyConsent()`
+steuert sowohl die selbst ausgelösten Events als auch die SDK-Erfassung über
+`setAnalyticsCollectionEnabled()`. Ob das auf echten Geräten und über Neustarts
+hinweg wie vorgesehen funktioniert, ist noch zu prüfen.
 
-- [ ] Automatische Analytics-Erfassung vor Zustimmung deaktivieren.
-- [ ] Zustimmung und Widerruf auch auf SDK-Ebene anwenden.
+- [x] Automatische Analytics-Erfassung standardmäßig deaktivieren und die Auswahl auf SDK-Ebene anwenden.
 - [ ] Erststart, Ablehnung, Zustimmung, Widerruf und Neustart überprüfen.
 - [ ] Den Begriff "anonymisiert" nur verwenden, wenn er das tatsächliche Verhalten korrekt beschreibt.
 - [ ] Prüfen, ob Werbeidentifikatoren oder Tracking im Sinne von Apples ATT verwendet werden.
@@ -227,13 +203,27 @@ nativen Firebase-Analytics-SDKs. Eine vollständige Abschaltung wurde nicht best
 Ein ATT-Dialog ist nicht allein wegen Firebase Analytics erforderlich. Er wird
 relevant, wenn die tatsächliche Nutzung unter Apples Tracking-Definition fällt.
 
-Relevante Datei:
-`clubsrating`.
+Relevante Dateien: `shared/src/commonMain/kotlin/com/example/clubsrating/analytics/AnalyticsManager.kt`,
+`application/App.kt` im selben Kotlin-Paketbaum, `androidApp/src/main/AndroidManifest.xml`
+und `iosApp/iosApp/Info.plist`.
+
+### Benachrichtigungen
+
+Bei fehlendem Titel oder Nachrichtentext verwendet der Android-Dienst derzeit
+ungeeignete persönliche beziehungsweise beleidigende Platzhalter. Diese müssen vor
+der Verteilung durch ein definiertes, lokalisiertes Fehlerverhalten ersetzt werden.
+Teamevents und Favoriten-Pushs sind implementiert; Zustellung, Inhalt und Navigation
+lassen sich aus dem Code allein nicht für alle App-Zustände bestätigen.
+
+- [ ] Fallback für unvollständige Android-Push-Nachrichten korrigieren.
+- [ ] Push-Berechtigung, Zustellung und Navigation bei geöffneter und geschlossener App auf beiden Plattformen testen.
+- [ ] Produktive FCM-/APNs-Konfiguration und den externen Favoriten-Collector prüfen.
 
 ### Apple Privacy Manifest
 
 Im geprüften Release-App-Bundle fehlt ein eigenes `PrivacyInfo.xcprivacy`.
-Privacy-Manifeste der Abhängigkeiten sind vorhanden.
+Dieser Bundle-Befund stammt aus der Prüfung vom 2. November 2026;
+Privacy-Manifeste der Abhängigkeiten waren damals vorhanden.
 Die eigenen Required-Reason-APIs und diejenigen der KMP-Abhängigkeiten müssen
 geprüft werden, insbesondere die persistente Settings-/UserDefaults-Nutzung.
 SDK-Manifeste decken App-Code nicht automatisch ab.
@@ -310,16 +300,16 @@ muss in Play Console geprüft werden.
 
 ## Reihenfolge bis zur Einreichung
 
-1. Datenschutzseite veröffentlichen, Kontolöschung bereitstellen und die serverseitigen Login-/Berechtigungslücken schließen.
-2. Analytics-Steuerung auf SDK-Ebene überprüfen und Reviewer-Zugänge einrichten.
-3. Apple-Privacy-Deklarationen, Distribution-Signierung und Upload validieren.
-4. EA-Nutzungsrechte und Anforderungen an nutzergenerierte Inhalte klären.
-5. Store-Angaben und gegebenenfalls den geschlossenen Google-Test abschließen.
-6. Release-End-to-End auf Geräten prüfen und anschließend zur Review einreichen.
+1. Android-Push-Fallback korrigieren; produktives Backend, Registrierungsschalter und Testzugänge prüfen.
+2. Geschlossene Beta mit aktuellen Release-Builds durchführen und die zentralen Abläufe auf Android und iOS testen.
+3. Datenschutzerklärung und externen Löschweg fertigstellen; Kontolöschung und Analytics-End-to-End prüfen.
+4. Reviewer-Zugänge, Apple-Privacy-Deklarationen, Distribution-Signierung und Upload validieren.
+5. EA-Nutzungsrechte, Anforderungen an nutzergenerierte Inhalte und Store-Angaben klären.
+6. Gegebenenfalls den vorgeschriebenen Google-Test abschließen und nach erneuter Release-Prüfung einreichen.
 
 ## Grenzen des automatisierten Policy-Berichts
 
-Der am Prüftag erzeugte Policy-Bericht liegt unter
+Der bei der früheren Prüfung vom 2. November 2026 erzeugte Policy-Bericht liegt unter
 `.scratch/play_policy_insights_6e000353-13b2-4ea6-8215-d6511ce3d05c/compliance_report.md`.
 Er ist ein lokales Prüfartefakt und keine Voraussetzung für diese Dokumentation.
 
