@@ -88,6 +88,7 @@ internal val appNav3SerializersModule =
             subclass(PotdParticipantSelectionRoute::class, PotdParticipantSelectionRoute.serializer())
             subclass(PotdVoteRoute::class, PotdVoteRoute.serializer())
             subclass(SummaryScreenRoute::class, SummaryScreenRoute.serializer())
+            subclass(PollVoteSubmittedWaitingScreenRoute::class, PollVoteSubmittedWaitingScreenRoute.serializer())
             subclass(PlayerRatingsDetailRoute::class, PlayerRatingsDetailRoute.serializer())
             subclass(ClubStatsRoute::class, ClubStatsRoute.serializer())
             subclass(ClubSearchRoute::class, ClubSearchRoute.serializer())

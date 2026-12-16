@@ -1,7 +1,6 @@
 package com.example.clubsrating.application
 
 import androidx.navigation3.runtime.NavKey
-import kotlin.test.Ignore
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 
@@ -53,19 +52,10 @@ class AppRouteRegistrationTest {
         -> Unit
     }
 
-    private fun assertRegistered(route: AppRoute) {
-        assertNotNull(appNav3SerializersModule.getPolymorphic(NavKey::class, route), "$route is not registered in appNav3SerializersModule")
-    }
-
     @Test
     fun everyRouteCanBeSavedWithTheBackStack() {
-        // The waiting screen has its own, ignored test until it is registered.
-        (routes - PollVoteSubmittedWaitingScreenRoute).forEach(::assertRegistered)
-    }
-
-    @Ignore // Bug: the route is pushed after voting but missing in appNav3SerializersModule.
-    @Test
-    fun theWaitingScreenAfterVotingCanBeSavedWithTheBackStack() {
-        assertRegistered(PollVoteSubmittedWaitingScreenRoute)
+        routes.forEach { route ->
+            assertNotNull(appNav3SerializersModule.getPolymorphic(NavKey::class, route), "$route is not registered in appNav3SerializersModule")
+        }
     }
 }
