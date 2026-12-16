@@ -68,7 +68,7 @@ fun RecentResultsSection(
     onMatchTypeChange: (ProClubMatchType) -> Unit,
     onOpponentSelected: ((ClubDefinition) -> Unit)?,
     onRetry: () -> Unit,
-    errorMessage: String? = null,
+    hasError: Boolean = false,
     onMatchDetailsOpened: () -> Unit = {},
     staleSince: Instant? = null,
 ) {
@@ -105,7 +105,7 @@ fun RecentResultsSection(
         return
     }
 
-    if (errorMessage != null) {
+    if (hasError) {
         ClubStatsStateCard(
             title = stringResource(Res.string.club_stats_results_unavailable),
             description = stringResource(Res.string.club_stats_unavailable_desc),

@@ -19,7 +19,7 @@ data class ClubDetailsViewState(
     val selectedFilter: ClubTopPerformerFilter = ClubTopPerformerFilter.SCORER,
     val error: AppError? = null,
     val publicLineup: SavedLineup? = null,
-    val lineupError: String? = null,
+    val lineupError: AppError? = null,
     val selectedTopPerformerMatchStats: TopPerformerMatchStatsDialogUi? = null,
 ) : BaseViewState {
     val screenError: ScreenError?

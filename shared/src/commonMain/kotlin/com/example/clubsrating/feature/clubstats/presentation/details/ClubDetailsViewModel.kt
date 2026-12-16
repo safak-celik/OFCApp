@@ -43,7 +43,7 @@ class ClubDetailsViewModel(
                         updateState {
                             copy(
                                 publicLineup = null,
-                                lineupError = error.message ?: "Aufstellung konnte nicht geladen werden.",
+                                lineupError = error.toAppError(),
                                 isLoadingLineup = false,
                             )
                         }

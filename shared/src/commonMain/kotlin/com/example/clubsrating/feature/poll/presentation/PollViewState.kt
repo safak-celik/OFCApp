@@ -22,7 +22,7 @@ sealed interface PollActionState {
 
     data class Success(val action: PollAction) : PollActionState
 
-    data class Failure(val action: PollAction, val message: String) : PollActionState
+    data class Failure(val action: PollAction) : PollActionState
 }
 
 /** An action that failed and has not been shown to the user yet. */
@@ -52,16 +52,14 @@ data class PollViewState(
     val votingStatus: VotingStatus = VotingStatus.idle(),
     val isCurrentUserHost: Boolean = false,
     val isHostStatusResolved: Boolean = false,
-    val hostStatusError: String? = null,
     val hostStatusFailure: AppError? = null,
     val actionState: PollActionState = PollActionState.Idle,
     val failedAction: FailedPollAction? = null,
-    val lastErrorMessage: String? = null,
     val creatorPlayerName: String? = null,
 ) : BaseViewState {
     val canEditParticipants: Boolean
         get() = isHostStatusResolved &&
-            hostStatusError == null &&
+            hostStatusFailure == null &&
             isCurrentUserHost &&
             !votingStatus.isVotingActive &&
             actionState != PollActionState.Loading(PollAction.START_POLL)

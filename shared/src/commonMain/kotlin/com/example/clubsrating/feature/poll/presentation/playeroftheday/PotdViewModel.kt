@@ -171,7 +171,6 @@ class PotdViewModel(
         updateState {
             copy(
                 actionState = PotdActionState.Idle,
-                lastErrorMessage = null,
             )
         }
     }
@@ -271,7 +270,6 @@ class PotdViewModel(
                                     potdEndTimeMs = session.endTimeMs,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
-                                    lastErrorMessage = null,
                                 )
                             }
                             resolveHasUserVoted()
@@ -292,7 +290,6 @@ class PotdViewModel(
                                     potdEndTimeMs = 0L,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = true,
-                                    lastErrorMessage = null,
                                 )
                             }
                             voteStatusJob?.cancel()
@@ -345,7 +342,6 @@ class PotdViewModel(
         updateState {
             copy(
                 actionState = PotdActionState.Loading(action),
-                lastErrorMessage = null,
                 failedAction = null,
             )
         }
@@ -367,7 +363,6 @@ class PotdViewModel(
                 updateState {
                     copy(
                         actionState = PotdActionState.Success(action),
-                        lastErrorMessage = null,
                     )
                 }
             }
@@ -383,11 +378,9 @@ class PotdViewModel(
         throwable: Throwable,
         showInErrorSheet: Boolean = true,
     ) {
-        val message = throwable.message ?: "Unbekannter Fehler"
         updateState {
             copy(
-                actionState = PotdActionState.Failure(action, message),
-                lastErrorMessage = message,
+                actionState = PotdActionState.Failure(action),
                 failedAction = if (showInErrorSheet) {
                     FailedPotdAction(
                         action,

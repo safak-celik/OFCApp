@@ -20,7 +20,7 @@ sealed interface PotdActionState {
 
     data class Success(val action: PotdAction) : PotdActionState
 
-    data class Failure(val action: PotdAction, val message: String) : PotdActionState
+    data class Failure(val action: PotdAction) : PotdActionState
 }
 
 /** An action that failed and has not been shown to the user yet. */
@@ -42,7 +42,6 @@ data class PotdViewState(
     val isHostStatusResolved: Boolean = false,
     val actionState: PotdActionState = PotdActionState.Idle,
     val failedAction: FailedPotdAction? = null,
-    val lastErrorMessage: String? = null,
     val creatorPlayerName: String? = null,
 ) : BaseViewState {
     val canEditParticipants: Boolean

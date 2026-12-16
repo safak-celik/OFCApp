@@ -49,6 +49,7 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerS
 import com.example.clubsrating.dimensions.VerticalSpacerXS
@@ -143,7 +144,7 @@ private fun ParticipantList(
             }
             if (
                 !state.isHostStatusResolved ||
-                state.hostStatusError != null ||
+                state.hostStatusFailure != null ||
                 !state.isCurrentUserHost ||
                 state.votingStatus.isVotingActive
             ) {
@@ -164,11 +165,11 @@ private fun ParticipantList(
                                     Text(stringResource(Res.string.common_loading_check_host))
                                 }
 
-                                state.hostStatusError != null || !state.isCurrentUserHost -> {
+                                state.hostStatusFailure != null || !state.isCurrentUserHost -> {
                                     AppStateHeader(
                                         title = stringResource(Res.string.poll_title),
                                         description = stringResource(
-                                            if (state.hostStatusError != null) {
+                                            if (state.hostStatusFailure != null) {
                                                 Res.string.poll_host_check_failed
                                             } else {
                                                 Res.string.poll_selection_host_only
@@ -328,7 +329,7 @@ private fun PollParticipantHostLoadingPreview() {
 private fun PollParticipantHostErrorPreview() {
     AppPreview {
         PollParticipantSelectionScreenContent(
-            previewPollState().copy(isCurrentUserHost = false, hostStatusError = "Die Verbindung ist unterbrochen."),
+            previewPollState().copy(isCurrentUserHost = false, hostStatusFailure = AppError.NO_INTERNET),
             {},
         )
     }

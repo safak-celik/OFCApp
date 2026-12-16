@@ -9,6 +9,7 @@ import com.example.clubsrating.auth.PlayerDirectory
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubCatalog
 import com.example.clubsrating.config.ClubDefinition
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.domain.model.auth.LoginSession
 import com.example.clubsrating.domain.repository.LoginRepository
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
@@ -239,7 +240,7 @@ class PollParticipantSelectionTest {
         assertFalse(viewModel.state.isHostStatusResolved)
         assertFalse(viewModel.state.canEditParticipants)
         advanceUntilIdle()
-        assertEquals("Offline", viewModel.state.hostStatusError)
+        assertEquals(AppError.UNKNOWN, viewModel.state.hostStatusFailure)
         viewModel.onEvent(PollEvent.SelectAllParticipants)
         assertEquals(listOf("Alex"), viewModel.state.selectedParticipants)
 
@@ -247,7 +248,7 @@ class PollParticipantSelectionTest {
         viewModel.onEvent(PollEvent.RefreshHostStatus)
         advanceUntilIdle()
         assertTrue(viewModel.state.canEditParticipants)
-        assertNull(viewModel.state.hostStatusError)
+        assertNull(viewModel.state.hostStatusFailure)
         assertEquals(listOf("Alex"), viewModel.state.selectedParticipants)
     }
 
@@ -377,7 +378,7 @@ class PollParticipantSelectionTest {
         val viewModel = createViewModel(repository, FakeLoginRepository().apply { failRestore = true })
         advanceUntilIdle()
         assertFalse(viewModel.state.canEditParticipants)
-        assertNotNull(viewModel.state.hostStatusError)
+        assertNotNull(viewModel.state.hostStatusFailure)
     }
 
     @Test

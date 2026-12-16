@@ -590,7 +590,7 @@ private fun ClubSearchResultCard(
 ) {
     LaunchedEffect(club.platform, club.eaClubId) { onSummaryLoad(false) }
     val summary = summaryResult?.getOrNull()
-    val summaryError = summaryResult?.exceptionOrNull()?.message ?: summary?.errors?.joinToString("\n")?.takeIf { it.isNotEmpty() }
+    val hasSummaryError = summaryResult?.isFailure == true || summary?.errors?.isNotEmpty() == true
     AppCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -738,7 +738,7 @@ private fun ClubSearchResultCard(
             summary?.staleSince?.let {
                 EaStaleDataNotice(
                     it,
-                    onRetry = if (summaryError == null) ({ onSummaryLoad(true) }) else null,
+                    onRetry = if (!hasSummaryError) ({ onSummaryLoad(true) }) else null,
                     modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingM),
                 )
             }

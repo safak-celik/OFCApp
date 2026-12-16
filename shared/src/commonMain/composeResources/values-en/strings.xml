@@ -123,7 +123,6 @@
     <string name="register_team_step_email_title">Complete registration</string>
     <string name="register_team_success_title">Registration successful</string>
     <string name="register_team_open_email">Open email app</string>
-    <string name="register_team_open_email_error">Could not open the email app. Please open your inbox manually.</string>
     <string name="register_team_registration_done">Registration completed. The passwords were sent by email.</string>
     <string name="register_team_already_registered">This team is already registered. Please use login.</string>
     <string name="register_team_missing_hint">Team not found? Send me a short message so I can check the search.</string>
@@ -750,4 +749,5 @@
     <string name="error_sheet_action_permission_desc">You do not have permission for this. Only hosts can do it.</string>
     <string name="error_sheet_send_pending_desc">Your vote will be sent once you are back online. If the vote ends before that, it won\'t count.</string>
     <string name="player_stats_unavailable">No stats are available for this player right now.</string>
+    <string name="club_compare_partial_error">Some values could not be loaded.</string>
 </resources>

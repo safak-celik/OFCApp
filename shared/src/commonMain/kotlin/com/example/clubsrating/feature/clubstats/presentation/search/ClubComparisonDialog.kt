@@ -40,6 +40,7 @@ import clubsrating.composeapp.generated.resources.button_close
 import clubsrating.composeapp.generated.resources.club_compare_leading
 import clubsrating.composeapp.generated.resources.club_compare_load_error
 import clubsrating.composeapp.generated.resources.club_compare_loading
+import clubsrating.composeapp.generated.resources.club_compare_partial_error
 import clubsrating.composeapp.generated.resources.club_compare_recent_results_error
 import clubsrating.composeapp.generated.resources.club_compare_recent_win_rate
 import clubsrating.composeapp.generated.resources.club_compare_select
@@ -333,8 +334,13 @@ private fun ComparisonTeamStatus(
 
             result != null -> {
                 val stats = result.getOrThrow()
-                listOfNotNull(stats.currentDivisionError, stats.bestDivisionError, stats.leaderboardRankError)
-                    .distinct().forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                if (listOfNotNull(stats.currentDivisionError, stats.bestDivisionError, stats.leaderboardRankError).isNotEmpty()) {
+                    Text(
+                        stringResource(Res.string.club_compare_partial_error),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
                 stats.staleStatsSince?.let { EaStaleDataNotice(it, onRetry) }
                 recentResults?.onFailure { error ->
                     Text(

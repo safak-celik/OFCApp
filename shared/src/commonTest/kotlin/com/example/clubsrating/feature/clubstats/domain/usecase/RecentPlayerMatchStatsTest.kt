@@ -215,7 +215,7 @@ class RecentPlayerMatchStatsTest {
         assertEquals(-0.1, assists.axisMinimum)
         assertEquals(listOf(3.0, 2.0, 1.0, 0.0), assists.axisTickValues)
         assertEquals(3.1, assists.axisMaximum)
-        assertEquals("EA error", assists.errorMessage)
+        assertTrue(assists.hasError)
         val passes = assists.selectMetric(RecentMatchStatMetric.PASS_SUCCESS_RATE)
         assertEquals(listOf(54.0, 92.0), passes.values)
         assertEquals(0.0, passes.axisMinimum)
@@ -333,7 +333,7 @@ class RecentPlayerMatchStatsTest {
         assertEquals(100.0, state.axisMaximum)
         assertEquals(listOf(100.0, 80.0, 60.0, 40.0, 20.0, 0.0), state.axisTickValues)
         assertEquals(listOf("100%", "80%", "60%", "40%", "20%", "0%"), state.axisLabels)
-        assertEquals("EA error", state.errorMessage)
+        assertTrue(state.hasError)
         assertEquals(state.values, state.selectMetric(RecentMatchStatMetric.GOALS).selectMetric(RecentMatchStatMetric.TACKLE_SUCCESS_RATE).values)
 
         val insufficient = result.copy(matches = result.matches.drop(1))
@@ -357,7 +357,7 @@ class RecentPlayerMatchStatsTest {
         assertEquals(5.1, state.axisMaximum)
         assertEquals(listOf("5", "4", "3", "2", "1", "0"), state.axisLabels)
         assertEquals(listOf(5.0, 4.0, 3.0, 2.0, 1.0, 0.0), state.axisTickValues)
-        assertEquals("EA error", state.errorMessage)
+        assertTrue(state.hasError)
         assertEquals(state.values, state.selectMetric(RecentMatchStatMetric.GOALS).selectMetric(RecentMatchStatMetric.INTERCEPTIONS).values)
         assertFalse(
             RecentMatchStatsChartState.fromResult(

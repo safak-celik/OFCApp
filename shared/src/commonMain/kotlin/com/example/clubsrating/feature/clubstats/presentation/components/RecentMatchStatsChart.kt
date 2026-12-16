@@ -66,7 +66,7 @@ fun RecentMatchStatsChart(
             },
             onSelected = onMetricSelected,
         )
-        state.errorMessage?.let {
+        if (state.hasError) {
             Text(
                 text = stringResource(Res.string.error_sheet_unknown_title),
                 style = MaterialTheme.typography.bodySmall,

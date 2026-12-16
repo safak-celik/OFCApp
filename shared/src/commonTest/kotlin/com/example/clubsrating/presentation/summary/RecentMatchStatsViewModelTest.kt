@@ -279,7 +279,7 @@ class RecentMatchStatsViewModelTest {
         assertFalse(viewModel.state.isLoading)
         assertFalse(viewModel.state.isRefreshing)
         assertEquals(AppError.UNKNOWN, viewModel.state.error)
-        assertTrue(viewModel.state.recentMatchStats.errorMessage.orEmpty().contains("EA 403"))
+        assertTrue(viewModel.state.recentMatchStats.hasError)
 
         clubs.failMatches = false
         clubs.emptyMatches = true
@@ -293,7 +293,7 @@ class RecentMatchStatsViewModelTest {
         assertEquals(0, viewModel.state.playerStats?.goals)
         assertFalse(viewModel.state.isHostUser)
         assertEquals(null, viewModel.state.error)
-        assertEquals(null, viewModel.state.recentMatchStats.errorMessage)
+        assertFalse(viewModel.state.recentMatchStats.hasError)
     }
 
     @Test
@@ -331,8 +331,8 @@ class RecentMatchStatsViewModelTest {
             useCase,
         )
         advanceUntilIdle()
-        assertTrue(home.state.recentMatchStats.errorMessage.orEmpty().contains("EA 403"))
-        assertTrue(detail.state.recentMatchStats.errorMessage.orEmpty().contains("EA 403"))
+        assertTrue(home.state.recentMatchStats.hasError)
+        assertTrue(detail.state.recentMatchStats.hasError)
         assertTrue(home.state.recentMatchStats.values.isEmpty())
         assertTrue(detail.state.recentMatchStats.values.isEmpty())
     }

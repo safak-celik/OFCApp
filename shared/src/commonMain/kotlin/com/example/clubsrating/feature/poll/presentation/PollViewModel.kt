@@ -164,7 +164,7 @@ class PollViewModel(
 
     private fun resolveHostStatus() {
         hostStatusJob?.cancel()
-        updateState { copy(isCurrentUserHost = false, isHostStatusResolved = false, hostStatusError = null, hostStatusFailure = null) }
+        updateState { copy(isCurrentUserHost = false, isHostStatusResolved = false, hostStatusFailure = null) }
         hostStatusJob = viewModelScope.launch {
             val sessionResult = restoreSessionUseCase()
             coroutineContext.ensureActive()
@@ -185,7 +185,6 @@ class PollViewModel(
                             currentPlayerName = session.playerName,
                             isCurrentUserHost = isHost,
                             isHostStatusResolved = true,
-                            hostStatusError = null,
                             hostStatusFailure = null,
                         )
                     }
@@ -196,10 +195,9 @@ class PollViewModel(
 
     private fun updateHostStatusFailure(throwable: Throwable) {
         if (throwable is CancellationException) throw throwable
-        val message = throwable.message ?: "Host-Berechtigung konnte nicht geprüft werden."
-        println("Fehler bei Host-Prüfung: $message")
+        println("Fehler bei Host-Prüfung: ${throwable.message}")
         updateState {
-            copy(isCurrentUserHost = false, isHostStatusResolved = true, hostStatusError = message, hostStatusFailure = throwable.toAppError())
+            copy(isCurrentUserHost = false, isHostStatusResolved = true, hostStatusFailure = throwable.toAppError())
         }
     }
 
@@ -207,7 +205,6 @@ class PollViewModel(
         updateState {
             copy(
                 actionState = PollActionState.Idle,
-                lastErrorMessage = null,
             )
         }
     }
@@ -348,7 +345,6 @@ class PollViewModel(
                                         hasUserVoted = !isNewRound && state.votingStatus.hasUserVoted,
                                         isVoteStatusResolved = !isNewRound && state.votingStatus.isVoteStatusResolved,
                                     ),
-                                    lastErrorMessage = null,
                                 )
                             }
                             // Parallel: Vote-Status auflösen
@@ -366,7 +362,6 @@ class PollViewModel(
                                     creatorPlayerName = pollSession.creatorPlayerName,
                                     pollEndTimeMs = 0L,
                                     votingStatus = VotingStatus.idle(),
-                                    lastErrorMessage = null,
                                 )
                             }
                             voteStatusJob?.cancel()
@@ -423,7 +418,6 @@ class PollViewModel(
         updateState {
             copy(
                 actionState = PollActionState.Loading(action),
-                lastErrorMessage = null,
                 failedAction = null,
             )
         }
@@ -441,7 +435,6 @@ class PollViewModel(
                 updateState {
                     copy(
                         actionState = PollActionState.Success(action),
-                        lastErrorMessage = null,
                     )
                 }
             }
@@ -462,8 +455,7 @@ class PollViewModel(
 
         updateState {
             copy(
-                actionState = PollActionState.Failure(action, message),
-                lastErrorMessage = message,
+                actionState = PollActionState.Failure(action),
                 failedAction = if (showInErrorSheet) {
                     FailedPollAction(
                         action,

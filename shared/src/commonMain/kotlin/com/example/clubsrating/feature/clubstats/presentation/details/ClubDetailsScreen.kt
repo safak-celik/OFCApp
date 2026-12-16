@@ -25,6 +25,7 @@ import com.example.clubsrating.analytics.trackMatchDetails
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.error.description
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -157,9 +158,9 @@ internal fun ClubDetailsScreenContent(
                             ClubDetailsPublicLineupItem(lineup = lineup)
                         }
                     }
-                    state.lineupError?.let { message ->
+                    state.lineupError?.let { error ->
                         item(key = "lineup-error") {
-                            ClubDetailsLineupErrorItem(message = message)
+                            ClubDetailsLineupErrorItem(error = error)
                         }
                     }
                 }
@@ -214,7 +215,7 @@ private fun ClubDetailsRecentResultsItem(
         isLoadingResults = isLoadingResults,
         onMatchTypeChange = onMatchTypeChange,
         onOpponentSelected = null,
-        errorMessage = stats.recentResultsError,
+        hasError = stats.recentResultsError != null,
         onRetry = onRefresh,
         onMatchDetailsOpened = onMatchDetailsOpened,
         staleSince = stats.staleResultsSince,
@@ -260,8 +261,8 @@ private fun ClubDetailsPublicLineupItem(lineup: SavedLineup) {
 }
 
 @Composable
-private fun ClubDetailsLineupErrorItem(message: String) {
-    Text(message, color = MaterialTheme.colorScheme.error)
+private fun ClubDetailsLineupErrorItem(error: AppError) {
+    Text(stringResource(error.description), color = MaterialTheme.colorScheme.error)
 }
 
 @Composable

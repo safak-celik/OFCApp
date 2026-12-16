@@ -123,7 +123,6 @@
     <string name="register_team_step_email_title">Kaydı tamamla</string>
     <string name="register_team_success_title">Kayıt başarılı</string>
     <string name="register_team_open_email">E-posta uygulamasını aç</string>
-    <string name="register_team_open_email_error">E-posta uygulaması açılamadı. Lütfen gelen kutunu kendin aç.</string>
     <string name="register_team_registration_done">Kayıt tamamlandı. Şifreler e-posta ile gönderildi.</string>
     <string name="register_team_already_registered">Bu takım zaten kayıtlı. Lütfen giriş ekranını kullan.</string>
     <string name="register_team_missing_hint">Takım bulunamadı mı? Aramayı kontrol edebilmem için bana kısa bir mesaj gönder.</string>
@@ -715,4 +714,5 @@
     <string name="error_sheet_action_permission_desc">Bunun için iznin yok. Bunu yalnızca yöneticiler yapabilir.</string>
     <string name="error_sheet_send_pending_desc">Tekrar çevrimiçi olduğunda oyun gönderilecek. Oylama daha önce biterse oyun sayılmaz.</string>
     <string name="player_stats_unavailable">Bu oyuncu için şu anda istatistik yok.</string>
+    <string name="club_compare_partial_error">Bazı değerler yüklenemedi.</string>
 </resources>

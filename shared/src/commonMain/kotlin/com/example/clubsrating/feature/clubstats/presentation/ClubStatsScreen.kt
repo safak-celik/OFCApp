@@ -518,7 +518,7 @@ internal fun ClubStatsContent(
         isLoadingResults = isLoadingResults,
         onMatchTypeChange = onMatchTypeChange,
         onOpponentSelected = onOpponentSelected,
-        errorMessage = stats.recentResultsError,
+        hasError = stats.recentResultsError != null,
         onRetry = onRefresh,
         onMatchDetailsOpened = onMatchDetailsOpened,
         staleSince = stats.staleResultsSince,

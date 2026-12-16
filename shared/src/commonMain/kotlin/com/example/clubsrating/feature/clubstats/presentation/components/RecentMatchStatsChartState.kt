@@ -20,7 +20,7 @@ data class RecentMatchStatsChartState(
     val axisMinimum: Double = -0.1,
     val axisMaximum: Double = 0.1,
     val axisLabels: List<String> = listOf("0"),
-    val errorMessage: String? = null,
+    val hasError: Boolean = false,
     val staleSince: Instant? = null,
 ) {
     val hasEnoughDataPoints: Boolean
@@ -35,7 +35,7 @@ data class RecentMatchStatsChartState(
         }
 
     fun selectMetric(metric: RecentMatchStatMetric): RecentMatchStatsChartState =
-        fromResult(RecentPlayerMatchStatsResult(matches, listOfNotNull(errorMessage), staleSince), metric)
+        fromResult(RecentPlayerMatchStatsResult(matches, emptyList(), staleSince), metric).copy(hasError = hasError)
 
     companion object {
         fun fromResult(
@@ -72,7 +72,7 @@ data class RecentMatchStatsChartState(
                     isEaRating -> (10 downTo 0 step 2).map { it.toString() }
                     else -> (maximum.toInt() downTo 0).map { it.toString() }
                 },
-                errorMessage = result.errors.takeIf { it.isNotEmpty() }?.joinToString("\n"),
+                hasError = result.errors.isNotEmpty(),
                 staleSince = result.staleSince,
             )
         }

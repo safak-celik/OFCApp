@@ -128,7 +128,6 @@
     <string name="register_team_next">Weiter</string>
     <string name="register_team_success_title">Registrierung erfolgreich</string>
     <string name="register_team_open_email">E-Mail-App öffnen</string>
-    <string name="register_team_open_email_error">Die E-Mail-App konnte nicht geöffnet werden. Bitte öffne dein Postfach manuell.</string>
     <string name="register_team_to_login">Zum Login</string>
     <string name="register_team_registration_done">Registrierung abgeschlossen. Die Kennwörter wurden per E-Mail versendet.</string>
     <string name="register_team_already_registered">Diese Mannschaft ist bereits registriert. Bitte nutze den Login.</string>
@@ -762,4 +761,5 @@
     <string name="error_sheet_action_permission_desc">Dafür fehlt dir die Berechtigung. Das können nur Hosts.</string>
     <string name="error_sheet_send_pending_desc">Deine Stimme wird gesendet, sobald du wieder online bist. Endet die Abstimmung vorher, zählt sie nicht.</string>
     <string name="player_stats_unavailable">Für diesen Spieler sind gerade keine Statistiken verfügbar.</string>
+    <string name="club_compare_partial_error">Einige Werte konnten nicht geladen werden.</string>
 </resources>
