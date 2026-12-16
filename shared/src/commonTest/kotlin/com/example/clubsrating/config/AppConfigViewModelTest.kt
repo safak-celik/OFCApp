@@ -3,6 +3,7 @@ package com.example.clubsrating.config
 import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.domain.repository.AppConfigRepository
 import com.example.clubsrating.domain.usecase.config.CheckAppStatusUseCase
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -26,6 +27,7 @@ class AppConfigViewModelTest {
     private val store = ViewModelStore()
     private var status: Result<Boolean> = Result.success(true)
     private var checks = 0
+    private var answerGate: CompletableDeferred<Unit>? = null
 
     @BeforeTest
     fun setUp() {
@@ -43,6 +45,7 @@ class AppConfigViewModelTest {
         val repository = object : AppConfigRepository {
             override suspend fun checkAppStatus(): Result<Boolean> {
                 checks++
+                answerGate?.await()
                 return status
             }
 
@@ -79,6 +82,37 @@ class AppConfigViewModelTest {
         runCurrent()
         assertFalse(it.state.isLoading)
         assertTrue(it.state.isAppActive)
+    }
+
+    @Test
+    fun theStartWaitsBrieflyForTheStatus() = monitoringTest {
+        answerGate = CompletableDeferred()
+        it.onEvent(AppConfigEvent.StartMonitoring)
+        advanceTimeBy(4.seconds)
+        assertTrue(it.state.isLoading)
+    }
+
+    @Test
+    fun aStatusThatDoesNotArriveDoesNotBlockTheStart() = monitoringTest {
+        answerGate = CompletableDeferred()
+        it.onEvent(AppConfigEvent.StartMonitoring)
+        advanceTimeBy(6.seconds)
+        assertFalse(it.state.isLoading)
+        assertTrue(it.state.isAppActive)
+    }
+
+    @Test
+    fun aLateAnswerCanStillDisableTheApp() = monitoringTest {
+        answerGate = CompletableDeferred()
+        status = Result.success(false)
+        it.onEvent(AppConfigEvent.StartMonitoring)
+        advanceTimeBy(30.seconds)
+
+        answerGate?.complete(Unit)
+        runCurrent()
+
+        assertFalse(it.state.isAppActive)
+        assertEquals(1, checks)
     }
 
     @Test

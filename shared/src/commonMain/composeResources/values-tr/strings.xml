@@ -719,4 +719,6 @@
     <string name="not_loaded_stats">İstatistikler yüklenmedi</string>
     <string name="not_loaded_results">Maçlar yüklenmedi</string>
     <string name="not_loaded_desc">İstediğin zaman tekrar deneyebilirsin.</string>
+    <string name="startup_slow_title">Bu normalden uzun sürüyor</string>
+    <string name="startup_slow_desc">Takımın henüz yüklenemedi. İnternet bağlantını kontrol et ve tekrar dene.</string>
 </resources>

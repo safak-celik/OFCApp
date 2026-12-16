@@ -206,6 +206,8 @@ private fun AppMainContent(
     val personalTeamSessions: PersonalTeamSessions = rememberKoinGet()
     val activeTeam by activeTeamRepository.activeTeam.collectAsState()
     var isStartupResolved by remember { mutableStateOf(false) }
+    // Restarts whatever the start is waiting for when the user asks to try again.
+    var startupAttempt by remember { mutableIntStateOf(0) }
     var teamOpenError by remember { mutableStateOf<TeamOpenError?>(null) }
     var teamOpenFailure by remember { mutableStateOf<AppError?>(null) }
     ReportActionError(
@@ -229,7 +231,7 @@ private fun AppMainContent(
     }
 
     // On start and after leaving a team: verified accounts go to their teams and reopen the stored team.
-    LaunchedEffect(sessionState.isLoggedIn) {
+    LaunchedEffect(sessionState.isLoggedIn, startupAttempt) {
         if (sessionState.isLoggedIn) return@LaunchedEffect
         val account = personalAccountRepository.currentAccount().getOrNull()
         if (account != null) {
@@ -252,7 +254,7 @@ private fun AppMainContent(
     }
 
     // Selecting (or restoring) a team opens the main app in that team's context.
-    LaunchedEffect(activeTeam, sessionState.isLoggedIn) {
+    LaunchedEffect(activeTeam, sessionState.isLoggedIn, startupAttempt) {
         val team = activeTeam ?: return@LaunchedEffect
         if (sessionState.isLoggedIn) return@LaunchedEffect
         personalTeamSessions.activate(team)
@@ -350,14 +352,7 @@ private fun AppMainContent(
     when {
         // A selected team is being opened: keep the loading state instead of flashing the team overview.
         !isStartupResolved || (activeTeam != null && !sessionState.isLoggedIn) -> {
-            Surface(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(stringResource(Res.string.app_session_loading))
-                }
-            }
+            StartupLoading(attempt = startupAttempt, onRetry = { startupAttempt++ })
         }
 
         !sessionState.isLoggedIn -> {
