@@ -25,9 +25,9 @@ import com.russhwolf.settings.Settings
  *  - Android  → SharedPreferences
  *  - iOS      → NSUserDefaults
  */
-class NewInTheAppViewModel(private val settings: Settings) :
+class NewInTheAppViewModel(private val settings: Settings, currentVersion: String = getDisplayAppVersionName()) :
     BaseViewModel<NewInTheAppViewState, NewInTheAppEvent>(
-        initialState = buildInitialState(settings),
+        initialState = buildInitialState(settings, currentVersion),
     ) {
 
     override fun onEvent(event: NewInTheAppEvent) {
@@ -51,8 +51,10 @@ class NewInTheAppViewModel(private val settings: Settings) :
          * Berechnet den Initialzustand synchron, damit kein asynchroner LaunchedEffect nötig ist.
          * Identisch zum Pattern aus [com.example.clubsrating.presentation.onboarding.AppTourViewModel].
          */
-        private fun buildInitialState(settings: Settings): NewInTheAppViewState {
-            val currentVersion = getDisplayAppVersionName()
+        private fun buildInitialState(
+            settings: Settings,
+            currentVersion: String,
+        ): NewInTheAppViewState {
             val lastSeenVersion = settings.getString(KEY_LAST_SEEN_VERSION, defaultValue = "")
 
             // Nur anzeigen, wenn die aktuelle Version wirklich höher ist.

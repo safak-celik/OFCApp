@@ -4,6 +4,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.analytics.AnalyticsRecorder
 import com.example.clubsrating.analytics.TeamAnalyticsEvent
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.feature.team.domain.invitation.InvitationTarget
 import com.example.clubsrating.feature.team.domain.invitation.TeamInvitationException
 import com.example.clubsrating.feature.team.presentation.FakeEaClubDirectory
@@ -42,6 +44,39 @@ class TeamInvitationsViewModelTest {
         store.clear()
         Snapshot.sendApplyNotifications()
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun anInvitationThatFailsWithoutConnectionIsReportedWithThatReason() = runTest {
+        repository.createResult = Result.failure(AppFailureException(AppError.NO_INTERNET, "offline"))
+        val vm = loaded()
+        vm.onEvent(TeamInvitationsEvent.CreateFor("p1", "Alex"))
+        advanceUntilIdle()
+        assertEquals(InvitationMessage.ERROR, vm.state.message)
+        assertEquals(AppError.NO_INTERNET, vm.state.failure?.error)
+    }
+
+    @Test
+    fun aRevocationThatFailsIsReported() = runTest {
+        repository.revokeResult = Result.failure(AppFailureException(AppError.TIMEOUT, "slow"))
+        val vm = loaded()
+        vm.onEvent(TeamInvitationsEvent.Revoke("inv-1"))
+        advanceUntilIdle()
+        assertEquals(AppError.TIMEOUT, vm.state.failure?.error)
+        assertFalse(vm.state.isBusy)
+    }
+
+    @Test
+    fun dismissingTheErrorClearsMessageAndFailure() = runTest {
+        repository.createResult = Result.failure(IllegalStateException("broken"))
+        val vm = loaded()
+        vm.onEvent(TeamInvitationsEvent.CreateFor("p1", "Alex"))
+        advanceUntilIdle()
+
+        vm.onEvent(TeamInvitationsEvent.DismissError)
+
+        assertNull(vm.state.message)
+        assertNull(vm.state.failure)
     }
 
     @Test

@@ -4,6 +4,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.analytics.AnalyticsRecorder
 import com.example.clubsrating.analytics.TeamAnalyticsEvent
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.feature.team.presentation.FakeActiveTeamRepository
 import com.example.clubsrating.feature.team.presentation.FakeMembershipRepository
 import com.example.clubsrating.feature.team.presentation.TEAM_ID
@@ -22,6 +24,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,6 +43,33 @@ class TeamHubViewModelTest {
         store.clear()
         Snapshot.sendApplyNotifications()
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun aListThatCannotBeLoadedIsReportedWithItsReason() = runTest {
+        memberships.teamsResult = Result.failure(AppFailureException(AppError.NO_INTERNET, "offline"))
+        val vm = refreshed()
+        assertEquals(AppError.NO_INTERNET, vm.state.failure?.error)
+    }
+
+    @Test
+    fun aFailedSwitchIsStillReportedAfterTheTeamsReloaded() = runTest {
+        val vm = refreshed()
+        activeTeam.selectFailure = AppFailureException(AppError.TIMEOUT, "slow")
+        vm.onEvent(TeamHubEvent.Select(memberMembership.teamId))
+        advanceUntilIdle()
+        assertEquals(AppError.TIMEOUT, vm.state.failure?.error)
+    }
+
+    @Test
+    fun dismissingTheErrorKeepsTheRetryAvailable() = runTest {
+        memberships.teamsResult = Result.failure(IllegalStateException("offline"))
+        val vm = refreshed()
+
+        vm.onEvent(TeamHubEvent.DismissError)
+
+        assertNull(vm.state.failure)
+        assertTrue(vm.state.hasError)
     }
 
     @Test
