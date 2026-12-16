@@ -16,6 +16,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -49,6 +50,7 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
+import com.example.clubsrating.dimensions.VerticalSpacerL
 import com.example.clubsrating.utils.LocalLiquidGlassEnabled
 import com.example.clubsrating.utils.formatLocalDateTime
 import com.example.clubsrating.utils.preview.AppPreview
@@ -97,8 +99,12 @@ internal fun AppErrorSheetContent(
             } else {
                 stringResource(error.text)
             },
+            iconBackgroundColor = MaterialTheme.colorScheme.errorContainer,
+            iconColor = MaterialTheme.colorScheme.onErrorContainer,
+            titleColor = MaterialTheme.colorScheme.error,
             icon = if (staleSince != null) Icons.Outlined.History else error.error.icon,
         )
+        VerticalSpacerL()
         if (onRetry != null) {
             PrimaryButton(
                 modifier = Modifier.fillMaxWidth(),

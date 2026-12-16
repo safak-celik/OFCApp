@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,9 @@ fun AppStateHeader(
     title: String?,
     description: String,
     icon: ImageVector,
+    iconBackgroundColor: Color = MaterialTheme.colorScheme.surfaceContainerHighest,
+    iconColor: Color = MaterialTheme.colorScheme.primary,
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
@@ -42,19 +46,20 @@ fun AppStateHeader(
             modifier = Modifier.size(if (compact) 56.dp else 80.dp),
             shape = MaterialTheme.shapes.extraLarge,
             shadowElevation = 2.dp,
-            legacyContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            legacyContainerColor = iconBackgroundColor,
             legacyBorder = null,
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = iconColor,
                 modifier = Modifier.align(Alignment.Center).size(if (compact) 28.dp else 36.dp),
             )
         }
         if (title != null) {
             Text(
                 text = title,
+                color = titleColor,
                 style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
             )
