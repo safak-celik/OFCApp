@@ -539,30 +539,57 @@ async function removeTeamMember(db, auth, idToken, input, now = Date.now) {
   return { ok: true };
 }
 
+// Members deleted per batch, each together with its membership index.
+const MEMBER_DELETE_CHUNK = 200;
+
 /**
  * Deletes a team, its memberships, invitations and reservations so the club can be registered again.
  * Feature data under clubs/{teamId} is deleted for "pt_" teams; early "ea_" ids share their key with legacy
  * clubs, so their feature data is only deleted after the cutover. Also used when the last host deletes their account.
+ *
+ * Every step can be repeated after a failure. The membership of [uid], the host running the deletion, is what
+ * authorizes and locates a retry, so it is removed last and atomically with the team document.
  */
-async function deleteTeamData(db, teamId) {
+async function deleteTeamData(db, teamId, uid) {
   const teamRef = db.doc(`team_registry/${teamId}`);
-  const [team, control, members, codes, emails, owners] = await Promise.all([
+  const [team, control, members, codes, emails, owners, collections] = await Promise.all([
     teamRef.get(),
     db.doc("team_registration_control/state").get(),
     teamRef.collection("members").get(),
     db.collection("team_invitation_codes").where("teamId", "==", teamId).get(),
     db.collection("team_registration_emails").where("teamId", "==", teamId).get(),
     db.collection("team_registration_owners").where("teamId", "==", teamId).get(),
+    teamRef.listCollections(),
   ]);
   if (!team.exists) return;
-  const writer = db.bulkWriter();
-  members.docs.forEach((member) => writer.delete(db.doc(`account_teams/${member.id}/memberships/${teamId}`)));
-  [...codes.docs, ...emails.docs, ...owners.docs].forEach((doc) => writer.delete(doc.ref));
-  await writer.close();
   if (teamId.startsWith("pt_") || control.get("legacyAccessDisabled") === true) {
     await db.recursiveDelete(db.doc(`clubs/${teamId}`));
   }
-  await db.recursiveDelete(teamRef);
+  // Unlike a BulkWriter, a batch rejects when a write fails.
+  const reservations = [...codes.docs, ...emails.docs, ...owners.docs];
+  if (reservations.length) {
+    const batch = db.batch();
+    reservations.forEach((doc) => batch.delete(doc.ref));
+    await batch.commit();
+  }
+  const subcollections = new Set(["players", "invitations", ...collections.map((collection) => collection.id)]);
+  subcollections.delete("members");
+  for (const id of subcollections) await db.recursiveDelete(teamRef.collection(id));
+
+  const deleteMembership = (batch, memberId) => {
+    batch.delete(teamRef.collection("members").doc(memberId));
+    batch.delete(db.doc(`account_teams/${memberId}/memberships/${teamId}`));
+  };
+  const others = members.docs.map((member) => member.id).filter((memberId) => memberId !== uid);
+  for (let i = 0; i < others.length; i += MEMBER_DELETE_CHUNK) {
+    const batch = db.batch();
+    others.slice(i, i + MEMBER_DELETE_CHUNK).forEach((memberId) => deleteMembership(batch, memberId));
+    await batch.commit();
+  }
+  const last = db.batch();
+  deleteMembership(last, uid);
+  last.delete(teamRef);
+  await last.commit();
 }
 
 async function deleteTeam(db, auth, idToken, input) {
@@ -570,15 +597,18 @@ async function deleteTeam(db, auth, idToken, input) {
   if (!input || typeof input !== "object") fail("invalid-argument");
   const teamId = normalizeTeamId(input.teamId);
   const teamRef = db.doc(`team_registry/${teamId}`);
-  // Mark first so no further invitation or membership change can start while data is removed.
+  // Mark first so no further invitation or membership change can start while data is removed. A team that is
+  // already marked comes from an interrupted deletion, which its hosts may finish.
   await db.runTransaction(async (transaction) => {
-    const team = await requireActiveHost(transaction, teamRef, identity.uid);
+    const [team, member] = await transaction.getAll(teamRef, teamRef.collection("members").doc(identity.uid));
+    if (!team.exists || !["active", "deleting"].includes(team.get("status"))) fail("team-not-found");
+    if (!member.exists || member.get("status") !== "active" || member.get("role") !== "host") fail("not-host");
     if (typeof input.confirmName !== "string" || input.confirmName.trim() !== team.get("displayName")) {
       fail("confirmation-mismatch");
     }
     transaction.update(teamRef, { status: "deleting", deletedBy: identity.uid });
   });
-  await deleteTeamData(db, teamId);
+  await deleteTeamData(db, teamId, identity.uid);
   return { ok: true };
 }
 
@@ -595,15 +625,23 @@ async function accountIdentity(auth, idToken) {
   return { uid: token.uid, authTime: Number(token.auth_time) || 0 };
 }
 
+/** Whether the team ends with this host's account: nobody else can run it, or its deletion has already begun. */
+function endsWithHost(team, member, activeHosts) {
+  return team.exists && member.exists && member.get("status") === "active" && member.get("role") === "host" &&
+    (activeHosts <= 1 || team.get("status") === "deleting");
+}
+
 /** Teams in which the account is the only active host; they end with the account unless a host is appointed. */
 async function soleHostTeams(db, uid) {
   const memberships = await db.collection(`account_teams/${uid}/memberships`).where("status", "==", "active").get();
   const result = [];
   for (const membership of memberships.docs) {
     if (membership.get("role") !== "host") continue;
-    const members = await db.collection(`team_registry/${membership.id}/members`).where("status", "==", "active").get();
+    const teamRef = db.doc(`team_registry/${membership.id}`);
+    const [team, members] = await Promise.all([teamRef.get(), teamRef.collection("members").where("status", "==", "active").get()]);
+    const own = members.docs.find((member) => member.id === uid);
     const hosts = members.docs.filter((member) => member.get("role") === "host");
-    if (hosts.length === 1 && hosts[0].id === uid) {
+    if (own && endsWithHost(team, own, hosts.length)) {
       result.push({ teamId: membership.id, displayName: membership.get("displayName") || "", memberCount: members.size });
     }
   }
@@ -616,6 +654,40 @@ async function previewAccountDeletion(db, auth, idToken) {
 }
 
 /**
+ * Ends all memberships of the account in one transaction, which also decides about last hosts: either every
+ * sole-host team is confirmed, or nothing changes. Returns the ids of the teams to delete; in those the account stays
+ * a host until the team is gone.
+ */
+async function leaveAllTeams(db, uid, confirmed, now) {
+  return db.runTransaction(async (transaction) => {
+    const memberships = await transaction.get(db.collection(`account_teams/${uid}/memberships`));
+    const teamsToDelete = [];
+    const leaving = [];
+    for (const membership of memberships.docs) {
+      const teamRef = db.doc(`team_registry/${membership.id}`);
+      const [team, member] = await transaction.getAll(teamRef, teamRef.collection("members").doc(uid));
+      if (!member.exists || member.get("status") !== "active") continue;
+      const hosts = member.get("role") === "host" ? await activeHostCount(transaction, teamRef) : 0;
+      if (endsWithHost(team, member, hosts)) {
+        if (!confirmed.includes(teamRef.id)) fail("last-host");
+        teamsToDelete.push(teamRef);
+        continue;
+      }
+      const player = await transaction.get(teamRef.collection("players").doc(member.get("playerId")));
+      const invitations = await activeInvitationsBy(transaction, teamRef, uid);
+      leaving.push({ member, player, invitations });
+    }
+    for (const teamRef of teamsToDelete) transaction.update(teamRef, { status: "deleting", deletedBy: uid });
+    for (const { member, player, invitations } of leaving) {
+      revokeInvitations(transaction, invitations, uid, now());
+      transaction.update(member.ref, { status: "removed", endedAtMs: now(), removedBy: uid });
+      if (player.exists && player.get("accountId") === uid) transaction.update(player.ref, { accountId: null });
+    }
+    return teamsToDelete.map((teamRef) => teamRef.id);
+  });
+}
+
+/**
  * Deletes the personal account. Teams in which it is the only host are deleted only when listed in
  * input.deleteTeams (explicit confirmation in the app); other memberships end and their player profiles stay with
  * the team. Requires a sign-in within the last five minutes.
@@ -624,14 +696,13 @@ async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubsc
   const identity = await accountIdentity(auth, idToken);
   if (Math.floor(now() / 1000) - identity.authTime > RECENT_SIGN_IN_SECONDS) fail("recent-sign-in-required");
   const confirmed = Array.isArray(input?.deleteTeams) ? input.deleteTeams.filter((id) => typeof id === "string") : [];
-  const { soleHostTeams: lastHostTeams } = await soleHostTeams(db, identity.uid);
-  if (lastHostTeams.some((team) => !confirmed.includes(team.teamId))) fail("last-host");
+  // First, so that a refused deletion has no side effects.
+  const teamsToDelete = await leaveAllTeams(db, identity.uid, confirmed, now);
 
   // Keep old, still-valid ID tokens from recreating a device while account deletion is in progress.
   const pushDeletion = db.doc(`account_push_revocations/${identity.uid}`);
   await pushDeletion.set({ deleting: true });
 
-  // Unsubscribe the devices from all team topics first: the topic triggers would otherwise race with the deletions.
   const memberships = await db.collection(`account_teams/${identity.uid}/memberships`).get();
   const devices = await db.collection(`account_push/${identity.uid}/devices`).get();
   const tokens = [...new Set(devices.docs.map((doc) => doc.get("token")).filter((token) => typeof token === "string" && token))];
@@ -639,24 +710,7 @@ async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubsc
     for (const membership of memberships.docs) await unsubscribe(tokens, membership.id);
   }
 
-  for (const team of lastHostTeams) {
-    await db.doc(`team_registry/${team.teamId}`).update({ status: "deleting", deletedBy: identity.uid });
-    await deleteTeamData(db, team.teamId);
-  }
-
-  const deletedTeams = new Set(lastHostTeams.map((team) => team.teamId));
-  for (const membership of memberships.docs.filter((doc) => !deletedTeams.has(doc.id))) {
-    const teamRef = db.doc(`team_registry/${membership.id}`);
-    await db.runTransaction(async (transaction) => {
-      const member = await transaction.get(teamRef.collection("members").doc(identity.uid));
-      if (!member.exists) return;
-      const playerRef = teamRef.collection("players").doc(member.get("playerId"));
-      const player = await transaction.get(playerRef);
-      revokeInvitations(transaction, await activeInvitationsBy(transaction, teamRef, identity.uid), identity.uid, now());
-      transaction.update(member.ref, { status: "removed", endedAtMs: now(), removedBy: identity.uid });
-      if (player.exists && player.get("accountId") === identity.uid) transaction.update(playerRef, { accountId: null });
-    });
-  }
+  for (const teamId of teamsToDelete) await deleteTeamData(db, teamId, identity.uid);
 
   const [disputes, reservations] = await Promise.all([
     db.collection("team_disputes").where("accountId", "==", identity.uid).get(),

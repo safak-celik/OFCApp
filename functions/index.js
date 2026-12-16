@@ -24,6 +24,12 @@ function getTrimmedString(data, key) {
   return String(data?.[key] || "").trim();
 }
 
+// Votes are stored under the voter's player name. Counting documents would let a former participant's vote stand in.
+function haveAllVoted(participants, votesSnap) {
+  const voters = new Set(votesSnap.docs.map((vote) => vote.id.trim()));
+  return participants.every((name) => voters.has(name));
+}
+
 function compareVotingNames(left, right) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
@@ -511,7 +517,7 @@ exports.autoEndPollWhenAllParticipantsVoted = onDocumentWritten(
 
     const votesSnap = await db.collection(`clubs/${clubId}/poll_rounds/${pollId}/user_ratings`).get();
     const voteCount = votesSnap.size;
-    if (voteCount < expectedVotes) {
+    if (!haveAllVoted(selectedParticipants, votesSnap)) {
       return;
     }
 
@@ -558,7 +564,7 @@ exports.autoEndPotdWhenAllParticipantsVoted = onDocumentWritten(
     const votesSnap = await db.collection(
       `clubs/${clubId}/potd_rounds/${potdId}/user_votes`
     ).get();
-    if (votesSnap.size < participants.length) return;
+    if (!haveAllVoted(participants, votesSnap)) return;
 
     const ended = await db.runTransaction(async (transaction) => {
       const latest = await transaction.get(sessionRef);
@@ -648,14 +654,19 @@ exports.finalizePotdWinnerWhenSessionEnds = onDocumentWritten(
         compareVotingNames(a.playerName, b.playerName))[0];
       if (!best) return;
       const awardedAt = Date.now();
-      winner = {
+      const counted = {
         playerName: best.playerName,
         potdId,
         voteCount: best.voteCount,
         awardedAt,
         awardedAtFormatted: new Date(awardedAt).toISOString(),
       };
-      await winnerRef.set(winner);
+      winner = await db.runTransaction(async (transaction) => {
+        const existing = await transaction.get(winnerRef);
+        if (existing.exists) return existing.data();
+        transaction.create(winnerRef, counted);
+        return counted;
+      });
     }
 
     const sessionRef = db.doc(`clubs/${clubId}/sessions/current_potd`);
