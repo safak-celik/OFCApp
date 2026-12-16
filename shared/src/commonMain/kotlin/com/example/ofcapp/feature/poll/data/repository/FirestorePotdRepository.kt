@@ -308,7 +308,7 @@ class FirestorePotdRepository : PotdRepository {
         return session.isHost && session.clubKey == activeClubId
     }
 
-    private suspend fun currentVoterId(): String {
+    private fun currentVoterId(): String {
         val voterId = currentPlayerNameRequired().trim()
         require(voterId.isNotEmpty()) { "Dein Spielername konnte nicht geladen werden." }
         return voterId

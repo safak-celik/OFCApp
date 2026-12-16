@@ -23,8 +23,6 @@ import androidx.compose.ui.unit.dp
 import com.example.ofcapp.components.AppDialog
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.feature.clubstats.presentation.TopPerformerMatchStatsDialogUi
-import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatMetric
-import com.example.ofcapp.feature.clubstats.presentation.components.RecentMatchStatsChart
 import com.example.ofcapp.utils.AppTextStyles
 import ofcapp.composeapp.generated.resources.Res
 import ofcapp.composeapp.generated.resources.button_close

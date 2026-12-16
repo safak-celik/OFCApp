@@ -426,7 +426,6 @@ private fun LineChartCanvas(
                 val rightPadding = DimensionsImplementation.spacing.spacingS.toPx()
                 val topPadding = chartTopPadding.toPx()
                 val bottomPadding = chartBottomPadding.toPx()
-                val chartWidth = (size.width - leftPadding - rightPadding).coerceAtLeast(1f)
                 val chartHeight = (size.height - topPadding - bottomPadding).coerceAtLeast(1f)
                 val minY = axisMinimum.toFloat()
                 val maxY = axisMaximum.toFloat()

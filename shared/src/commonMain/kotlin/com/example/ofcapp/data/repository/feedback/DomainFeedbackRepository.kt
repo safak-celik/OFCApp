@@ -57,7 +57,7 @@ class DomainFeedbackRepository : FeedbackRepository {
             )
     }
 
-    private suspend fun ensureUserId(): String = requireTeamSessionUserId()
+    private fun ensureUserId(): String = requireTeamSessionUserId()
 
     private fun currentPlayerName(): String? = LoginSessionStore.personalSession?.playerName?.trim()?.ifEmpty { null }
 }

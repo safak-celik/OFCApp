@@ -33,6 +33,7 @@ import com.example.ofcapp.feature.account.domain.usecase.classifyRegistrationRec
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 internal class PersonalAccountViewModel(
     private val repository: PersonalAccountRepository,
@@ -536,7 +537,7 @@ internal class PersonalAccountViewModel(
         updateState { copy(resendCooldownSeconds = RESEND_COOLDOWN_SECONDS) }
         resendCooldown = viewModelScope.launch {
             while (state.resendCooldownSeconds > 0) {
-                delay(1_000)
+                delay(1_000.milliseconds)
                 updateState { copy(resendCooldownSeconds = (resendCooldownSeconds - 1).coerceAtLeast(0)) }
             }
         }
@@ -681,7 +682,7 @@ internal class PersonalAccountViewModel(
     }
 }
 
-private fun Throwable.toMessage(): PersonalAccountMessage = when (this) {
+internal fun Throwable.toMessage(): PersonalAccountMessage = when (this) {
     is InvalidCredentialsException -> PersonalAccountMessage.INVALID_CREDENTIALS
     is WrongPasswordException -> PersonalAccountMessage.WRONG_PASSWORD
     is InvalidEmailException -> PersonalAccountMessage.INVALID_EMAIL

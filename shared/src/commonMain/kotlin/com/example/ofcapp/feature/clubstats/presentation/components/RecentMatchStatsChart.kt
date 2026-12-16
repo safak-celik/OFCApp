@@ -17,7 +17,6 @@ import com.example.ofcapp.components.buttons.FilterButton
 import com.example.ofcapp.dimensions.DimensionsImplementation
 import com.example.ofcapp.feature.clubstats.domain.model.RecentPlayerMatchStats
 import com.example.ofcapp.feature.clubstats.domain.model.RecentPlayerMatchStatsResult
-import com.example.ofcapp.feature.clubstats.presentation.components.EaStaleDataNotice
 import com.example.ofcapp.utils.preview.AppPreview
 import com.example.ofcapp.utils.preview.ComponentPreviews
 import ofcapp.composeapp.generated.resources.Res

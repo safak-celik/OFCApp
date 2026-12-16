@@ -26,7 +26,7 @@ class FirebaseTeamManagementRepository(private val callable: FirebaseCallableCli
                     role = if (runCatching { doc.get<String>("role") }.getOrNull() == "host") TeamRole.HOST else TeamRole.MEMBER,
                     isSelf = doc.id == self,
                 )
-            }.sortedWith(compareBy<TeamMember>({ it.role != TeamRole.HOST }, { it.playerName.lowercase() }))
+            }.sortedWith(compareBy({ it.role != TeamRole.HOST }, { it.playerName.lowercase() }))
     }
 
     override suspend fun setRole(

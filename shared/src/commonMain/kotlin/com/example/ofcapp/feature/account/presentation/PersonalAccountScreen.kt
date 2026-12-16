@@ -64,7 +64,6 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -182,6 +181,7 @@ import ofcapp.composeapp.generated.resources.login_password_show
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 internal fun PersonalAccountRoot(
@@ -263,7 +263,7 @@ internal fun PersonalAccountRoot(
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
             while (true) {
                 viewModel.onEvent(PersonalAccountEvent.CheckVerificationSilently)
-                delay(VERIFICATION_POLL_INTERVAL_MS)
+                delay(VERIFICATION_POLL_INTERVAL_MS.milliseconds)
             }
         }
     }
@@ -293,7 +293,7 @@ internal fun PersonalAccountScreen(
     val errorField = state.errorField
     // Remembers which button started the running request, so the spinner appears inside that button.
     var lastAction by rememberSaveable(
-        stateSaver = Saver<BusyAction, String>(save = { it.name }, restore = { BusyAction.valueOf(it) }),
+        stateSaver = Saver(save = { it.name }, restore = { BusyAction.valueOf(it) }),
     ) { mutableStateOf(BusyAction.OTHER) }
     // Focus moves to the field an input error belongs to.
     val fieldFocus = remember { AccountField.entries.associateWith { FocusRequester() } }

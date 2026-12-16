@@ -256,7 +256,7 @@ internal class AuthFlow private constructor(
     }
 
     companion object {
-        val Saver = listSaver<AuthFlow, String?>(
+        val Saver = listSaver(
             save = { flow ->
                 listOf(
                     flow.screen.name,

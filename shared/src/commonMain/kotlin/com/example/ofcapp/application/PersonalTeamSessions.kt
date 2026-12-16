@@ -19,6 +19,7 @@ import com.example.ofcapp.feature.team.domain.registration.EaClubDirectory
 import com.example.ofcapp.notifications.PersonalPushRegistration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Hands a personal-account membership to the team features through the shared session objects:
@@ -83,7 +84,7 @@ class PersonalTeamSessions(
         squad: TeamSquad,
         team: TeamMembershipSummary,
     ): List<String> = try {
-        withTimeoutOrNull(EA_ROSTER_TIMEOUT_MS) {
+        withTimeoutOrNull(EA_ROSTER_TIMEOUT_MS.milliseconds) {
             eaClubDirectory.playerNames(EaClub(squad.eaClubId, squad.platform, team.displayName)).getOrNull()
         }.orEmpty()
     } catch (error: CancellationException) {
