@@ -120,10 +120,7 @@ import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
-fun App(
-    openAvailabilitySignal: Int = 0,
-    signInProviders: ProviderSignInLaunchers = ProviderSignInLaunchers(),
-) {
+fun App(signInProviders: ProviderSignInLaunchers = ProviderSignInLaunchers()) {
     val settingsScreenViewModel: SettingsScreenViewModel = rememberKoinGet()
     val profileSettingsState = settingsScreenViewModel.state
     val resolvedDarkTheme =
@@ -164,7 +161,6 @@ fun App(
 
         Box(modifier = Modifier.fillMaxSize()) {
             AppMainContent(
-                openAvailabilitySignal = openAvailabilitySignal,
                 signInProviders = signInProviders,
                 settingsScreenViewModel = settingsScreenViewModel,
                 darkTheme = resolvedDarkTheme,
@@ -179,7 +175,6 @@ fun App(
 
 @Composable
 private fun AppMainContent(
-    openAvailabilitySignal: Int = 0,
     signInProviders: ProviderSignInLaunchers,
     settingsScreenViewModel: SettingsScreenViewModel,
     darkTheme: Boolean,
@@ -369,7 +364,6 @@ private fun AppMainContent(
                     authFlow.openAccountDeletion()
                     sessionViewModel.onEvent(TeamSessionEvent.Logout)
                 },
-                openAvailabilitySignal = openAvailabilitySignal,
                 verifiedCalendarRequest = verifiedCalendarRequest,
                 privacyConsentViewModel = privacyConsentViewModel,
                 settingsScreenViewModel = settingsScreenViewModel,
@@ -437,7 +431,6 @@ private fun AppMaintenanceModePreview() {
 @Composable
 private fun MainTabs(
     sessionViewModel: TeamSessionViewModel,
-    openAvailabilitySignal: Int = 0,
     verifiedCalendarRequest: String?,
     privacyConsentViewModel: PrivacyConsentViewModel,
     settingsScreenViewModel: SettingsScreenViewModel,
@@ -476,7 +469,7 @@ private fun MainTabs(
             delay((60_000L - now.toEpochMilliseconds() % 60_000L).milliseconds)
         }
     }
-    val hasPendingAvailabilityVote = calendarHomeState.pendingEventIds.isNotEmpty()
+    val hasPendingCalendarVote = calendarHomeState.pendingEventIds.isNotEmpty()
 
     val homeBackStack = rememberNavBackStack(appNav3Config, HomeScreenRoute)
     val summaryBackStack = rememberNavBackStack(appNav3Config, SummaryScreenRoute)
@@ -556,12 +549,6 @@ private fun MainTabs(
         selectedTabIndex = tabIndex
     }
 
-    LaunchedEffect(openAvailabilitySignal) {
-        if (openAvailabilitySignal > 0) {
-            navigateToTabRoot(2)
-        }
-    }
-
     val pendingFavoriteMatch by FavoriteMatchNotificationNavigation.pending.collectAsStateWithLifecycle()
     val pendingCalendarNotification by TeamCalendarNotificationNavigation.pending.collectAsStateWithLifecycle()
     LaunchedEffect(pendingCalendarNotification?.requestId, loginState, verifiedCalendarRequest) {
@@ -635,7 +622,7 @@ private fun MainTabs(
                         if (useNavigationRail && currentRoute != FeedbackRoute) {
                             AppNavigationRail(
                                 selectedTabIndex = selectedTabIndex,
-                                hasPendingEventVote = hasPendingAvailabilityVote,
+                                hasPendingEventVote = hasPendingCalendarVote,
                                 onSelectTab = { navigateToTabRoot(it) },
                                 modifier = Modifier.padding(rootPadding),
                             )
@@ -695,7 +682,7 @@ private fun MainTabs(
                             if (!useNavigationRail && currentRoute != FeedbackRoute) {
                                 AppBottomBar(
                                     selectedTabIndex = selectedTabIndex,
-                                    hasPendingEventVote = hasPendingAvailabilityVote,
+                                    hasPendingEventVote = hasPendingCalendarVote,
                                     backdrop = bottomBarBackdrop,
                                     onSelectTab = { navigateToTabRoot(it) },
                                     modifier = Modifier.align(Alignment.BottomCenter),

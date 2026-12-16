@@ -46,30 +46,11 @@ function compareVotingNames(left, right) {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
-function shouldSendAvailabilityNotification(beforeData, afterData) {
-  if (!afterData || afterData.isActive !== true) {
-    return false;
-  }
-
-  if (!beforeData) {
-    return true;
-  }
-
-  const beforeRoundId = getTrimmedString(beforeData, "roundId");
-  const afterRoundId = getTrimmedString(afterData, "roundId");
-
-  if (beforeData.isActive !== true && afterData.isActive === true) {
-    return true;
-  }
-
-  return afterRoundId.length > 0 && afterRoundId !== beforeRoundId;
-}
-
-const AVAILABILITY_TIME_ZONE = "Europe/Berlin";
+const TEAM_TIME_ZONE = "Europe/Berlin";
 
 function dateLabelInBerlin(epochMillis) {
   const parts = new Intl.DateTimeFormat("de-DE", {
-    timeZone: AVAILABILITY_TIME_ZONE,
+    timeZone: TEAM_TIME_ZONE,
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -82,76 +63,6 @@ function dateLabelInBerlin(epochMillis) {
     return "";
   }
   return `${day}.${month}.${year}`;
-}
-
-function dateContextPrefix(dateLabel) {
-  if (!dateLabel) {
-    return "";
-  }
-
-  const todayLabel = dateLabelInBerlin(Date.now());
-  const tomorrowLabel = dateLabelInBerlin(Date.now() + 24 * 60 * 60 * 1000);
-
-  if (dateLabel === todayLabel) {
-    return "Heute um";
-  }
-  if (dateLabel === tomorrowLabel) {
-    return "Morgen um";
-  }
-  return `${dateLabel} um`;
-}
-
-function normalizeExistingScheduledTimeLabel(rawLabel) {
-  const label = String(rawLabel || "").trim();
-  if (!label) {
-    return "";
-  }
-
-  const dateTimeMatch = label.match(/^(\d{2}\.\d{2}\.\d{4})\s+(\d{2}:\d{2})(?:\s*Uhr)?$/i);
-  if (dateTimeMatch) {
-    const [, dateLabel, timeLabel] = dateTimeMatch;
-    const prefix = dateContextPrefix(dateLabel);
-    return prefix ? `${prefix} ${timeLabel} Uhr` : `${dateLabel} ${timeLabel} Uhr`;
-  }
-
-  const todayMatch = label.match(/^Heute(?:\s+um)?\s+(\d{2}:\d{2})(?:\s*Uhr)?$/i);
-  if (todayMatch) {
-    return `Heute um ${todayMatch[1]} Uhr`;
-  }
-
-  const tomorrowMatch = label.match(/^Morgen(?:\s+um)?\s+(\d{2}:\d{2})(?:\s*Uhr)?$/i);
-  if (tomorrowMatch) {
-    return `Morgen um ${tomorrowMatch[1]} Uhr`;
-  }
-
-  return label;
-}
-
-function buildAvailabilityLabel(data) {
-  const scheduledTimeLabel = getTrimmedString(data, "scheduledTimeLabel");
-  const normalizedScheduledTimeLabel = normalizeExistingScheduledTimeLabel(scheduledTimeLabel);
-  if (normalizedScheduledTimeLabel) {
-    return normalizedScheduledTimeLabel;
-  }
-
-  const scheduledDateMillis = Number(data?.scheduledDateMillis);
-  const hour = Number(data?.scheduledHour);
-  const minute = Number(data?.scheduledMinute);
-  if (Number.isFinite(scheduledDateMillis) && Number.isFinite(hour) && Number.isFinite(minute)) {
-    const dateLabel = dateLabelInBerlin(scheduledDateMillis);
-    const prefix = dateContextPrefix(dateLabel);
-    const timeLabel = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-    if (prefix) {
-      return `${prefix} ${timeLabel} Uhr`;
-    }
-    return `${dateLabel} ${timeLabel} Uhr`;
-  }
-
-  if (Number.isFinite(hour) && Number.isFinite(minute)) {
-    return `Heute um ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} Uhr`;
-  }
-
-  return "bald";
 }
 
 function shouldSendTeamEventNotification(beforeData, afterData) {
@@ -365,72 +276,6 @@ async function changeTopicSubscription(subscribe, tokens, topic, context) {
     logger.error("Topic subscription change failed", { ...context, topic, subscribe, errorMessage: error?.message || String(error) });
   }
 }
-
-exports.notifyAvailabilityStarted = onDocumentWritten(
-  "clubs/{clubId}/sessions/current_availability",
-  async (event) => {
-    const beforeData = event.data.before.exists ? event.data.before.data() : null;
-    const afterData = event.data.after.exists ? event.data.after.data() : null;
-
-    if (!shouldSendAvailabilityNotification(beforeData, afterData)) {
-      return;
-    }
-
-    const scheduledTimeLabel = buildAvailabilityLabel(afterData);
-    const roundId = getTrimmedString(afterData, "roundId");
-    const title = getTrimmedString(afterData, "notificationTitle") || "Zocken?";
-    const body = getTrimmedString(afterData, "notificationBody") || `Treffpunkt: ${scheduledTimeLabel}?`;
-
-    try {
-      await sendTeamPush(admin.firestore(), admin.messaging(), event.params.clubId, {
-        notification: {
-          title,
-          body,
-        },
-        data: {
-          type: "availability_started",
-          clubId: String(event.params.clubId || ""),
-          roundId,
-          scheduledTimeLabel,
-          title,
-          body,
-        },
-        android: {
-          priority: "high",
-          ttl: 300000,
-          notification: {
-            channelId: "availability_updates",
-          },
-        },
-        apns: {
-          payload: {
-            aps: {
-              sound: "default",
-              badge: 1,
-            },
-          },
-          headers: {
-            "apns-priority": "10",
-            "apns-push-type": "alert",
-            "apns-expiration": String(Math.floor(Date.now() / 1000) + 300),
-          },
-        },
-      }, logger);
-    } catch (error) {
-      logger.error("Failed to send availability push", {
-        clubId: event.params.clubId,
-        roundId,
-        errorMessage: error?.message || String(error),
-      });
-      throw error;
-    }
-
-    logger.info("Availability push sent to active team devices", {
-      clubId: event.params.clubId,
-      roundId,
-    });
-  },
-);
 
 exports.notifyTeamEventCreated = onDocumentWritten(
   "clubs/{clubId}/team_events/{eventId}",

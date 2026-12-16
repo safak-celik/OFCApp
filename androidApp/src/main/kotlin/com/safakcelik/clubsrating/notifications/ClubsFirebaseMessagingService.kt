@@ -24,9 +24,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
 
+// The id predates the team calendar. It stays, because a new id would reset the users' notification settings.
 private const val CHANNEL_ID = "availability_updates"
 private const val CHANNEL_NAME = "Team-Updates"
-private const val CHANNEL_DESCRIPTION = "Benachrichtigungen zu Availability-Umfragen deines Teams."
+private const val CHANNEL_DESCRIPTION = "Benachrichtigungen zu Terminen deines Teams."
 private const val NOTIFICATION_ID = 1001
 private const val FAVORITE_MATCH_CHANNEL_ID = "favorite_match_updates"
 
@@ -35,7 +36,7 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
 
     override fun onCreate() {
         super.onCreate()
-        ensureAvailabilityNotificationChannel(this)
+        ensureNotificationChannels(this)
     }
 
     override fun onNewToken(token: String) {
@@ -48,13 +49,11 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val title = message.notification?.title ?: message.data["title"] ?: ""
         val body = message.notification?.body ?: message.data["body"] ?: ""
-        val openAvailabilityTab = message.data["type"] == "availability_started"
         val favoriteMatch = isFavoriteNotificationType(message.data["type"])
         val calendarEvent = message.data["type"] == TEAM_EVENT_TYPE
         showNotification(
             title = title,
             body = body,
-            openAvailabilityTab = openAvailabilityTab,
             favoriteMatchData = if (favoriteMatch) message.data else null,
             calendarEventData = if (calendarEvent) message.data else null,
         )
@@ -63,7 +62,6 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
     private fun showNotification(
         title: String,
         body: String,
-        openAvailabilityTab: Boolean,
         favoriteMatchData: Map<String, String>?,
         calendarEventData: Map<String, String>?,
     ) {
@@ -74,9 +72,6 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
         val launchIntent =
             Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                if (openAvailabilityTab) {
-                    putExtra(EXTRA_OPEN_AVAILABILITY, true)
-                }
                 favoriteMatchData?.let { payload ->
                     listOf("type", "clubId", "platform", "displayName").forEach { key -> putExtra(key, payload[key]) }
                     data = "ofcapp://favorite-match/${payload["notificationId"].orEmpty()}".toUri()
@@ -117,7 +112,7 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
     }
 }
 
-fun ensureAvailabilityNotificationChannel(context: Context) {
+fun ensureNotificationChannels(context: Context) {
     val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
     val channel =
         NotificationChannel(CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH).apply {

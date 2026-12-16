@@ -10,11 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.navigation3.runtime.NavKey
 import androidx.savedstate.serialization.SavedStateConfiguration
 import clubsrating.composeapp.generated.resources.Res
-import clubsrating.composeapp.generated.resources.a11y_availability
+import clubsrating.composeapp.generated.resources.a11y_calendar
 import clubsrating.composeapp.generated.resources.a11y_home
 import clubsrating.composeapp.generated.resources.a11y_ofc
 import clubsrating.composeapp.generated.resources.a11y_summary
-import clubsrating.composeapp.generated.resources.nav_tab_availability
+import clubsrating.composeapp.generated.resources.nav_tab_calendar
 import clubsrating.composeapp.generated.resources.nav_tab_club_stats
 import clubsrating.composeapp.generated.resources.nav_tab_home
 import clubsrating.composeapp.generated.resources.nav_tab_summary
@@ -110,7 +110,7 @@ enum class AppTab(val labelRes: StringResource, val contentDescriptionRes: Strin
     SUMMARY(Res.string.nav_tab_summary, Res.string.a11y_summary, { desc ->
         Icon(Icons.Default.Assessment, contentDescription = desc)
     }),
-    TEAM_CALENDER(Res.string.nav_tab_availability, Res.string.a11y_availability, { desc ->
+    TEAM_CALENDER(Res.string.nav_tab_calendar, Res.string.a11y_calendar, { desc ->
         Icon(Icons.Default.CalendarMonth, contentDescription = desc)
     }),
     OTIS(Res.string.nav_tab_club_stats, Res.string.a11y_ofc, { desc ->

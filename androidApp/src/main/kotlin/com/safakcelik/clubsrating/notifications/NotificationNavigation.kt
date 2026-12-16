@@ -4,7 +4,6 @@ import android.content.Intent
 import com.example.clubsrating.notifications.FavoriteMatchNotificationNavigation
 import com.example.clubsrating.notifications.TeamCalendarNotificationNavigation
 
-const val EXTRA_OPEN_AVAILABILITY = "open_availability_tab"
 const val FAVORITE_MATCH_TYPE = "favorite_match_finished"
 const val FAVORITE_DIVISION_TYPE = "favorite_division_changed"
 const val TEAM_EVENT_TYPE = "team_event_created"
@@ -19,8 +18,6 @@ fun openFavoriteMatchFromIntent(intent: Intent?): Boolean {
         displayName = intent.getStringExtra("displayName").orEmpty(),
     )
 }
-
-fun shouldOpenAvailabilityFromIntent(intent: Intent?): Boolean = intent?.getBooleanExtra(EXTRA_OPEN_AVAILABILITY, false) == true
 
 fun openTeamCalendarEventFromIntent(intent: Intent?): Boolean {
     if (intent?.getStringExtra("type") != TEAM_EVENT_TYPE) return false

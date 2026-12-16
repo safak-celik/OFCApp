@@ -85,7 +85,7 @@
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_summary">Summary</string>
     <string name="nav_tab_club_stats">Team</string>
-    <string name="nav_tab_availability">Calender</string>
+    <string name="nav_tab_calendar">Calendar</string>
 
     <!-- Common -->
     <string name="common_all">All</string>
@@ -479,7 +479,7 @@
     <string name="a11y_home">Home</string>
     <string name="a11y_summary">Summary</string>
     <string name="a11y_ofc">OFC</string>
-    <string name="a11y_availability">Availability</string>
+    <string name="a11y_calendar">Calendar</string>
 
     <!-- Onboarding / App Tour -->
     <string name="onboarding_page1_title">Rate players together</string>

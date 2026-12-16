@@ -10,9 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -28,18 +25,14 @@ import com.example.clubsrating.notifications.TeamCalendarNotificationNavigation
 import com.example.clubsrating.notifications.syncDeviceTokenForCurrentUser
 import com.safakcelik.clubsrating.auth.requestGoogleCredential
 import com.safakcelik.clubsrating.auth.toProviderResult
-import com.safakcelik.clubsrating.notifications.EXTRA_OPEN_AVAILABILITY
 import com.safakcelik.clubsrating.notifications.openFavoriteMatchFromIntent
 import com.safakcelik.clubsrating.notifications.openTeamCalendarEventFromIntent
-import com.safakcelik.clubsrating.notifications.shouldOpenAvailabilityFromIntent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     private val requestNotificationsPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
-
-    private var openAvailabilitySignal by mutableIntStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -81,7 +74,7 @@ class MainActivity : ComponentActivity() {
                 apple = { ProviderResult.Success(ProviderCredential.FirebaseWebFlow(SignInProvider.APPLE)) },
             )
         setContent {
-            App(openAvailabilitySignal = openAvailabilitySignal, signInProviders = signInProviders)
+            App(signInProviders = signInProviders)
         }
     }
 
@@ -122,10 +115,6 @@ class MainActivity : ComponentActivity() {
         if (openFavoriteMatchFromIntent(intent)) {
             listOf("type", "clubId", "platform", "displayName").forEach { intent?.removeExtra(it) }
         }
-        if (!shouldOpenAvailabilityFromIntent(intent)) return
-
-        openAvailabilitySignal += 1
-        intent?.removeExtra(EXTRA_OPEN_AVAILABILITY)
     }
 
     private fun clearLauncherBadgeNotifications() {

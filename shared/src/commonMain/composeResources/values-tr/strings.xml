@@ -85,7 +85,7 @@
     <string name="nav_tab_home">Ana Sayfa</string>
     <string name="nav_tab_summary">Özet</string>
     <string name="nav_tab_club_stats">Kulüp İstatistikleri</string>
-    <string name="nav_tab_availability">Calender</string>
+    <string name="nav_tab_calendar">Takvim</string>
 
     <!-- Common -->
     <string name="common_all">Tümü</string>
@@ -480,7 +480,7 @@
     <string name="a11y_home">Ana Sayfa</string>
     <string name="a11y_summary">Özet</string>
     <string name="a11y_ofc">OFC</string>
-    <string name="a11y_availability">Müsaitlik</string>
+    <string name="a11y_calendar">Takvim</string>
 
     <!-- Onboarding / App Tour -->
     <string name="onboarding_page1_title">Birlikte puan verin</string>

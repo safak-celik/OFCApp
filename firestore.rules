@@ -145,22 +145,6 @@ service cloud.firestore {
                 && ratings.values().toSet().hasOnly([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
         }
 
-        function currentAvailabilityExists(clubId) {
-            return exists(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_availability);
-        }
-
-        function currentAvailabilityData(clubId) {
-            return get(/databases/$(database)/documents/clubs/$(clubId)/sessions/current_availability).data;
-        }
-
-        function isWritableCurrentAvailabilityRound(clubId, roundId) {
-            return isClubMember(clubId)
-                && currentAvailabilityExists(clubId)
-                && currentAvailabilityData(clubId).isActive == true
-                && currentAvailabilityData(clubId).roundId == roundId
-                && currentPlayerName(clubId) in currentAvailabilityData(clubId).selectedParticipants;
-        }
-
         match /clubs/{clubId} {
             allow read: if isClubMember(clubId);
             allow create, update, delete: if false;
@@ -246,13 +230,6 @@ service cloud.firestore {
 
             // Aktuelle POTD-Metadaten
             match /sessions/current_potd {
-                allow read: if isClubMember(clubId);
-                allow create, update: if isHostUserForClub(clubId);
-                allow delete: if false;
-            }
-
-            // Aktuelle Verfuegbarkeits-Umfrage
-            match /sessions/current_availability {
                 allow read: if isClubMember(clubId);
                 allow create, update: if isHostUserForClub(clubId);
                 allow delete: if false;
@@ -360,27 +337,6 @@ service cloud.firestore {
                 allow delete: if isHostUserForClub(clubId);
             }
 
-            // Verfuegbarkeits-Runden und Votes
-            match /availability_rounds/{roundId} {
-                allow read: if isClubMember(clubId);
-                allow create, update: if isHostUserForClub(clubId)
-                    && request.resource.data.keys().hasOnly(['createdAt', 'createdAtFormatted', 'scheduledDateMillis', 'scheduledDateFormatted', 'scheduledHour', 'scheduledMinute', 'scheduledTimeLabel', 'selectedParticipants'])
-                    && request.resource.data.scheduledDateMillis is int;
-                allow delete: if isHostUserForClub(clubId);
-
-                match /user_votes/{voterId} {
-                    allow read: if isClubMember(clubId);
-                    allow create, update: if request.auth != null
-                        && voterId == currentPlayerName(clubId)
-                        && isWritableCurrentAvailabilityRound(clubId, roundId)
-                        && request.resource.data.keys().hasOnly(['playerName', 'willPlay', 'createdAt', 'createdAtFormatted'])
-                        && request.resource.data.playerName is string
-                        && request.resource.data.playerName == currentPlayerName(clubId)
-                        && request.resource.data.willPlay is bool;
-                    allow delete: if isHostUserForClub(clubId);
-                }
-            }
-
             // POTD-Runden und Votes
             match /potd_rounds/{potdId} {
                 allow read: if isClubMember(clubId);
@@ -482,15 +438,6 @@ service cloud.firestore {
             allow read: if isClubMember(clubId);
             allow create, update: if false;
             allow delete: if isHostUserForClub(clubId);
-        }
-
-        // Erlaubt Queries auf availability_rounds ueber collectionGroup
-        match /clubs/{clubId}/{path=**}/availability_rounds/{roundId} {
-            allow read: if isClubMember(clubId);
-
-            match /user_votes/{voterId} {
-                allow read: if isClubMember(clubId);
-            }
         }
 
         function validFavoriteMatchClub(clubs, index) {

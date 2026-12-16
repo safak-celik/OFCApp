@@ -25,7 +25,7 @@ Die Regeln gelten auf Paketebene innerhalb der aktuellen `:shared`-Struktur; Gra
 - Club-Kontext ist global über `ActiveClub`/`ClubCatalog` (`clubsrating`); viele Repositories lesen Firestore-Pfade dynamisch via `ActiveClub.current.firestoreId`.
 - Login über persönliche Firebase-Konten (E-Mail/Passwort, Google, Apple; `feature/account`). Mannschaften, Mitgliedschaften, Rollen und Spielerprofile liegen serverseitig in `team_registry/{teamId}` (+ `members/{uid}`, `players/{id}`, `invitations/{id}`) mit Index `account_teams/{uid}/memberships/{teamId}`; schreiben dürfen nur Cloud Functions (`functions/team-registry.js`). Team-IDs: `pt_<platform>_<eaClubId>`.
 - Wird eine Mannschaft geöffnet, setzt `application/PersonalTeamSessions` die gemeinsamen Sitzungsobjekte (`LoginSessionStore`, `ActiveClub`, Kader/Hosts in `PlayerDirectory`); `application/TeamSessionViewModel` steuert Hauptbereich, Demo-Einstieg und „Mannschaft wechseln“.
-- Poll/POTD/Availability sind club-namespaced unter `clubs/{clubId}/...`. Poll/POTD-UseCases liegen unter `clubsrating`.
+- Poll/POTD sind club-namespaced unter `clubs/{clubId}/...`. Poll/POTD-UseCases liegen unter `clubsrating`.
 - Firestore Rules erzwingen dieses Modell (`firestore.rules`): Zugriff auf `clubs/{clubId}/...` nur für aktive Mitglieder aus `team_registry/{clubId}/members`, Host-Rechte und Spielername kommen von dort. Das frühere anonyme `app_sessions` ist gesperrt.
 - Registrierung neuer Mannschaften ist über `team_registration_control/state` gesteuert (`enabled`, `legacyResetComplete`, `legacyAccessDisabled`; vorher nur `testAccountIds`).
 - App-Disable/Club-Blocking kommt aus Firebase Remote Config (`clubsrating`, Keys `is_app_active`, `blocked_clubs_json`).
@@ -33,7 +33,7 @@ Die Regeln gelten auf Paketebene innerhalb der aktuellen `:shared`-Struktur; Gra
 ## Push-Architektur
 - Jedes Gerät eines Kontos schreibt sein FCM-Token nach `account_push/{uid}/devices/{deviceId}` (`notifications/PersonalPushRegistration.kt`; Android in Kotlin, iOS im `AppDelegate`). Beim Abmelden wird das Gerät entfernt.
 - Cloud Functions senden Team-Pushs gezielt an registrierte Geräte aktiver Teammitglieder; der Favoriten-Collector stellt an registrierte Geräte des Kontos zu. Die reguläre Abmeldung widerruft das Gerät serverseitig, bevor Firebase Auth abgemeldet wird.
-- Availability-Start (`clubs/{clubId}/sessions/current_availability`) triggert Push; Android öffnet per Intent-Extra direkt den Availability-Tab (`clubsrating`).
+- Ein neues Kalender-Event (`clubs/{clubId}/team_events/{eventId}`) triggert Push; der Push öffnet das Event im Kalender-Tab.
 
 ## Externe Integrationen
 - EA Pro Clubs Daten kommen direkt vom EA-API über Ktor (`clubsrating`) mit Browser-ähnlichen Headers.

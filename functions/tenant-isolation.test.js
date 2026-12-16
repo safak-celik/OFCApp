@@ -69,16 +69,15 @@ const members = [
 const participants = ["Alex", "Sam", "Kim", "Robin"];
 const readable = [
   `team_registry/${A}`, `team_registry/${A}/members/host-a`, `team_registry/${A}/players/p1`,
-  clubA, `${clubA}/sessions/current_poll`, `${clubA}/sessions/current_potd`, `${clubA}/sessions/current_availability`,
+  clubA, `${clubA}/sessions/current_poll`, `${clubA}/sessions/current_potd`,
   `${clubA}/poll_rounds/poll1`, `${clubA}/poll_rounds/poll1/user_ratings/Alex`, `${clubA}/poll_summaries/poll1`,
   `${clubA}/potd_rounds/potd1`, `${clubA}/potd_rounds/potd1/user_votes/Alex`,
   `${clubA}/potd_winners/potd1`, `${clubA}/potd_state/current`,
-  `${clubA}/availability_rounds/round1`, `${clubA}/availability_rounds/round1/user_votes/Alex`,
   `${clubA}/lineup/current`, `${clubA}/lineup_presets/standard`, `${clubA}/team_events/event1`,
 ];
 const collections = [
   `team_registry/${A}/members`, `team_registry/${A}/players`, `${clubA}/poll_rounds`, `${clubA}/poll_summaries`,
-  `${clubA}/potd_rounds`, `${clubA}/potd_winners`, `${clubA}/availability_rounds`, `${clubA}/lineup_presets`, `${clubA}/team_events`,
+  `${clubA}/potd_rounds`, `${clubA}/potd_winners`, `${clubA}/lineup_presets`, `${clubA}/team_events`,
 ];
 
 beforeEach(async () => {
@@ -92,7 +91,6 @@ beforeEach(async () => {
   for (const path of readable.filter((entry) => !entry.includes("/members/"))) await seed(path, { seeded: true });
   await seed(`${clubA}/sessions/current_poll`, { isActive: true, pollId: "poll1", endTime: 0, selectedParticipants: participants });
   await seed(`${clubA}/sessions/current_potd`, { isActive: true, potdId: "potd1", endTime: 0 });
-  await seed(`${clubA}/sessions/current_availability`, { isActive: true, roundId: "round1", selectedParticipants: participants });
   await seed(`${clubA}/potd_rounds/potd1`, { selectedParticipants: participants });
   await seed(`${clubA}/team_events/event1`, { type: "training", likes: ["Alex"], dislikes: [] });
   await seed(`team_registry/${A}/invitations/inv1`, { status: "active" });
@@ -167,18 +165,24 @@ rules("invitation codes, attempt counters and registration data are closed to cl
   }
 });
 
+rules("the paths of the removed availability poll are closed, also for hosts", async () => {
+  for (const path of [`${clubA}/sessions/current_availability`, `${clubA}/availability_rounds/round1`]) {
+    await seed(path, { isActive: true });
+    await denied("GET", path, hostA);
+    await denied("PATCH", path, hostA, { isActive: true });
+  }
+});
+
 // Host-only writes
 
 const hostWrites = [
   [`${clubA}/sessions/current_poll`, { isActive: false }],
   [`${clubA}/sessions/current_potd`, { isActive: false }],
-  [`${clubA}/sessions/current_availability`, { isActive: false }],
   [`${clubA}/poll_rounds/new`, { selectedParticipants: ["Sam"] }],
   [`${clubA}/poll_summaries/new`, { entries: [] }],
   [`${clubA}/potd_rounds/new`, { selectedParticipants: ["Sam"] }],
   [`${clubA}/potd_winners/new`, { playerName: "Sam" }],
   [`${clubA}/potd_state/new`, { playerName: "Sam" }],
-  [`${clubA}/availability_rounds/new`, { scheduledDateMillis: 1 }],
   [`${clubA}/lineup_visibility/current`, { isPublic: true }],
 ];
 
@@ -196,7 +200,7 @@ rules("only a host of the team can delete its rounds, results, votes and events"
   const paths = [
     `${clubA}/poll_rounds/poll1/user_ratings/Alex`, `${clubA}/poll_rounds/poll1`, `${clubA}/poll_summaries/poll1`,
     `${clubA}/potd_rounds/potd1/user_votes/Alex`, `${clubA}/potd_rounds/potd1`, `${clubA}/potd_winners/potd1`,
-    `${clubA}/potd_state/current`, `${clubA}/availability_rounds/round1/user_votes/Alex`, `${clubA}/availability_rounds/round1`,
+    `${clubA}/potd_state/current`,
     `${clubA}/team_events/event1`,
   ];
   for (const path of paths) {
@@ -211,7 +215,6 @@ rules("only a host of the team can delete its rounds, results, votes and events"
 const votes = {
   "poll rating": [(name) => `${clubA}/poll_rounds/poll1/user_ratings/${name}`, (name) => ({ voterName: name, ratings: { Alex: 7 } })],
   "POTD vote": [(name) => `${clubA}/potd_rounds/potd1/user_votes/${name}`, () => ({ selectedPlayer: "Alex" })],
-  "availability vote": [(name) => `${clubA}/availability_rounds/round1/user_votes/${name}`, (name) => ({ playerName: name, willPlay: true })],
 };
 
 for (const [kind, [path, data]] of Object.entries(votes)) {
@@ -305,7 +308,6 @@ rules("a member can vote again after a host has removed their POTD vote", async 
 rules("votes are rejected once the round is closed", async () => {
   await seed(`${clubA}/sessions/current_poll`, { isActive: false, pollId: "poll1", endTime: 0, selectedParticipants: participants });
   await seed(`${clubA}/sessions/current_potd`, { isActive: false, potdId: "potd1", endTime: 0 });
-  await seed(`${clubA}/sessions/current_availability`, { isActive: false, roundId: "round1", selectedParticipants: participants });
   for (const [path, data] of Object.values(votes)) await denied("PATCH", path("Sam"), memberA, data("Sam"));
 });
 
