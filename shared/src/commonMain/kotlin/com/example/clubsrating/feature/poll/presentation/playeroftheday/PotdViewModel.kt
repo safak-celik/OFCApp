@@ -8,6 +8,7 @@ import com.example.clubsrating.base.BaseViewModel
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.model.isVotingSessionActive
+import com.example.clubsrating.feature.poll.domain.policy.VoteStatusPolicy
 import com.example.clubsrating.feature.poll.domain.usecase.potd.EndPotdAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.HasUserVotedPotdUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.IsCurrentUserHostPotdUseCase
@@ -304,24 +305,13 @@ class PotdViewModel(
 
         voteStatusJob =
             viewModelScope.launch {
-                val result = hasUserVotedPotdUseCase()
-                result
-                    .onSuccess { hasVoted ->
-                        updateState {
-                            copy(
-                                hasUserVoted = hasVoted,
-                                isVoteStatusResolved = true,
-                            )
-                        }
-                    }
-                    .onFailure {
-                        updateState {
-                            copy(
-                                hasUserVoted = true,
-                                isVoteStatusResolved = true,
-                            )
-                        }
-                    }
+                val hasVoted = VoteStatusPolicy.awaitAnswer { hasUserVotedPotdUseCase() }
+                updateState {
+                    copy(
+                        hasUserVoted = hasVoted,
+                        isVoteStatusResolved = true,
+                    )
+                }
             }
     }
 

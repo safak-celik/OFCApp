@@ -9,6 +9,7 @@ import com.example.clubsrating.domain.model.user.User
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.model.isVotingSessionActive
+import com.example.clubsrating.feature.poll.domain.policy.VoteStatusPolicy
 import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase
@@ -60,7 +61,7 @@ class SurveyScreenViewModel(
         if (playerName == loggedInPlayerName) return
 
         updateState {
-            copy(currentRatings = currentRatings + (playerName to rating))
+            copy(currentRatings = currentRatings + (playerName to rating), hasSubmitFailed = false)
         }
     }
 
@@ -170,6 +171,7 @@ class SurveyScreenViewModel(
                                     currentPollId = pollSession.pollId,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = false,
+                                    hasSubmitFailed = hasSubmitFailed && !isNewRound,
                                     isCurrentUserEligibleForCurrentPoll = isEligible,
                                     isEligibilityResolved = isPlayerResolved,
                                     currentRatings =
@@ -228,24 +230,13 @@ class SurveyScreenViewModel(
 
         voteStatusJob =
             viewModelScope.launch {
-                val result = hasUserVotedUseCase()
-                result
-                    .onSuccess { hasVoted ->
-                        updateState {
-                            copy(
-                                hasUserVoted = hasVoted,
-                                isVoteStatusResolved = true,
-                            )
-                        }
-                    }
-                    .onFailure {
-                        updateState {
-                            copy(
-                                hasUserVoted = true,
-                                isVoteStatusResolved = true,
-                            )
-                        }
-                    }
+                val hasVoted = VoteStatusPolicy.awaitAnswer { hasUserVotedUseCase() }
+                updateState {
+                    copy(
+                        hasUserVoted = hasVoted,
+                        isVoteStatusResolved = true,
+                    )
+                }
             }
     }
 
@@ -301,6 +292,7 @@ class SurveyScreenViewModel(
         updateState {
             copy(
                 isSubmitLoading = true,
+                hasSubmitFailed = false,
             )
         }
 
@@ -318,25 +310,23 @@ class SurveyScreenViewModel(
                 return@launch
             }
 
-            val result = submitRatingsUseCase(ratingsWithoutSelf)
-            result
-                .onSuccess {
-                    updateState {
-                        copy(
-                            hasUserVoted = true,
-                            isVoteStatusResolved = true,
-                            isSubmitLoading = false,
-                            navigationTarget = SurveyNavigationTarget.SUMMARY_SCREEN,
-                        )
-                    }
+            // A ballot can have arrived although its response was lost, and it cannot be sent a second time.
+            val wasStored = submitRatingsUseCase(ratingsWithoutSelf).isSuccess || hasUserVotedUseCase().getOrDefault(false)
+            updateState {
+                if (wasStored) {
+                    copy(
+                        hasUserVoted = true,
+                        isVoteStatusResolved = true,
+                        isSubmitLoading = false,
+                        navigationTarget = SurveyNavigationTarget.SUMMARY_SCREEN,
+                    )
+                } else {
+                    copy(
+                        isSubmitLoading = false,
+                        hasSubmitFailed = true,
+                    )
                 }
-                .onFailure {
-                    updateState {
-                        copy(
-                            isSubmitLoading = false,
-                        )
-                    }
-                }
+            }
         }
     }
 

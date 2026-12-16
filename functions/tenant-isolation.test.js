@@ -270,6 +270,19 @@ rules("valid ratings cannot be replaced by invalid ones later", async () => {
   await denied("PATCH", rating, memberA, rate({ Alex: 999 }));
 });
 
+rules("a poll ballot cannot be changed after it was cast", async () => {
+  await allowed("PATCH", rating, memberA, rate({ Alex: 7 }));
+  await denied("PATCH", rating, memberA, rate({ Alex: 2 }));
+  await denied("PATCH", rating, memberA, rate({ Alex: 7, Kim: 4 }));
+  await denied("PATCH", rating, hostA, rate({ Alex: 2 }));
+});
+
+rules("a member can rate again after a host has removed their ballot", async () => {
+  await allowed("PATCH", rating, memberA, rate({ Alex: 7 }));
+  await allowed("DELETE", rating, hostA);
+  await allowed("PATCH", rating, memberA, rate({ Alex: 2 }));
+});
+
 const potdVote = `${clubA}/potd_rounds/potd1/user_votes/Sam`;
 
 rules("a POTD vote cannot be changed after it was cast", async () => {

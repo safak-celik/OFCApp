@@ -176,6 +176,7 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Değerlendirmeyi gönder</string>
+    <string name="survey_submit_error">Değerlendirmen gönderilemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="survey_rating_unselected">Değerlendirilmedi</string>
     <string name="survey_rating_value">%1$d / 10</string>
     <string name="survey_timer_info">Anketin bitmesine %1$s:%2$s kaldı.</string>

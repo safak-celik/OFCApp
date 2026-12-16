@@ -181,7 +181,8 @@ service cloud.firestore {
 
                 match /user_ratings/{voterId} {
                     allow read: if isClubMember(clubId);
-                    allow create, update: if request.auth != null
+                    // Create only: a ballot that was cast cannot be changed.
+                    allow create: if request.auth != null
                         && voterId == currentPlayerName(clubId)
                         && request.resource.data.keys().hasOnly(['ratings', 'voterName', 'createdAt', 'createdAtFormatted'])
                         && request.resource.data.voterName is string

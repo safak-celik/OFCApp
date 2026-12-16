@@ -205,18 +205,20 @@ async function reportTeamDispute(db, auth, idToken, input) {
   const message = typeof input.message === "string" ? input.message.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, "").trim() : "";
   if (message.length < 10 || message.length > 1000) fail("invalid-argument");
 
-  const openDisputes = await db.collection("team_disputes")
-    .where("accountId", "==", identity.uid)
-    .where("status", "==", "open")
-    .limit(MAX_OPEN_DISPUTES_PER_ACCOUNT)
-    .get();
-  if (openDisputes.size >= MAX_OPEN_DISPUTES_PER_ACCOUNT) fail("dispute-limit");
-
-  const team = await db.doc(`team_registry/${club.id}`).get();
-  const dispute = await db.collection("team_disputes").add({
-    teamId: club.id, eaClubId: club.eaClubId, platform: club.platform, teamExists: team.exists,
-    accountId: identity.uid, email: identity.email, message, status: "open",
-    createdAt: FieldValue.serverTimestamp(),
+  const dispute = db.collection("team_disputes").doc();
+  // Counted and created in one transaction, so parallel reports cannot all pass the limit.
+  await db.runTransaction(async (transaction) => {
+    const openDisputes = await transaction.get(db.collection("team_disputes")
+      .where("accountId", "==", identity.uid)
+      .where("status", "==", "open")
+      .limit(MAX_OPEN_DISPUTES_PER_ACCOUNT));
+    if (openDisputes.size >= MAX_OPEN_DISPUTES_PER_ACCOUNT) fail("dispute-limit");
+    const team = await transaction.get(db.doc(`team_registry/${club.id}`));
+    transaction.create(dispute, {
+      teamId: club.id, eaClubId: club.eaClubId, platform: club.platform, teamExists: team.exists,
+      accountId: identity.uid, email: identity.email, message, status: "open",
+      createdAt: FieldValue.serverTimestamp(),
+    });
   });
   return { disputeId: dispute.id };
 }
@@ -237,6 +239,11 @@ function normalizePlayerName(name) {
   const trimmed = name.trim();
   if (!trimmed || trimmed.length > 120 || /[\u0000-\u001f\u007f]/.test(trimmed)) fail("invalid-argument");
   return trimmed;
+}
+
+/** Two names with the same key are one player: votes are matched to players ignoring case and whitespace. */
+function playerNameKey(name) {
+  return String(name || "").toLowerCase().replace(/\s+/g, "");
 }
 
 function generateInvitationCode() {
@@ -306,8 +313,8 @@ async function createTeamInvitation(db, auth, idToken, input, now = Date.now) {
       if (player.get("accountId")) fail("player-already-claimed");
       playerName = player.get("name");
     } else {
-      const sameName = await transaction.get(teamRef.collection("players").where("name", "==", newPlayerName).limit(1));
-      if (!sameName.empty) fail("player-exists");
+      const players = await transaction.get(teamRef.collection("players"));
+      if (players.docs.some((doc) => playerNameKey(doc.get("name")) === playerNameKey(newPlayerName))) fail("player-exists");
       playerRef = teamRef.collection("players").doc();
       playerName = newPlayerName;
     }
@@ -331,7 +338,7 @@ const MAX_IMPORTED_PLAYERS = 60;
 
 /**
  * Host-only: creates unclaimed player profiles for names from the EA roster. Names already in the team
- * (case-insensitive) are skipped, so repeating the import is harmless. Invitations are created separately.
+ * (ignoring case and whitespace) are skipped, so repeating the import is harmless. Invitations are created separately.
  */
 async function importTeamPlayers(db, auth, idToken, input) {
   const identity = await verifiedIdentity(auth, idToken);
@@ -345,11 +352,11 @@ async function importTeamPlayers(db, auth, idToken, input) {
   return db.runTransaction(async (transaction) => {
     await requireActiveHost(transaction, teamRef, identity.uid);
     const existing = await transaction.get(teamRef.collection("players"));
-    const known = new Set(existing.docs.map((doc) => String(doc.get("name") || "").toLowerCase()));
+    const known = new Set(existing.docs.map((doc) => playerNameKey(doc.get("name"))));
     let created = 0;
     names.forEach((name) => {
-      if (known.has(name.toLowerCase())) return;
-      known.add(name.toLowerCase());
+      if (known.has(playerNameKey(name))) return;
+      known.add(playerNameKey(name));
       transaction.create(teamRef.collection("players").doc(), {
         name, accountId: null, source: "ea", createdAt: FieldValue.serverTimestamp(),
       });

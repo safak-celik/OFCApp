@@ -34,17 +34,8 @@ class DomainTeamCalendarRepository(private val loginRepository: LoginRepository)
             .map { snapshot ->
                 calendarResult {
                     val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-                    val pastEventIds = snapshot.documents
-                        .filter { doc ->
-                            extractEventDate(doc)?.let { eventDate -> eventDate < today } == true
-                        }
-                        .map { it.id }
-                    val pastEventIdSet = pastEventIds.toSet()
-
-                    deletePastEventsIfHost(clubId, pastEventIds)
-
                     snapshot.documents
-                        .filterNot { it.id in pastEventIdSet }
+                        .filterNot { isPast(it, today) }
                         .map { doc ->
                             TeamCalendarEvent(
                                 id = doc.id,
@@ -58,10 +49,20 @@ class DomainTeamCalendarRepository(private val loginRepository: LoginRepository)
                                 dislikes = parseDislikes(doc),
                             )
                         }
-                }
+                } to snapshot
             }
+            .withBackgroundCleanup { (_, snapshot) ->
+                val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                deletePastEventsIfHost(clubId, snapshot.documents.filter { isPast(it, today) }.map { it.id })
+            }
+            .map { (events, _) -> events }
             .catch { emit(Result.failure(it)) }
     }
+
+    private fun isPast(
+        doc: DocumentSnapshot,
+        today: LocalDate,
+    ): Boolean = extractEventDate(doc)?.let { eventDate -> eventDate < today } == true
 
     override suspend fun createEvent(
         type: CalendarEventType,

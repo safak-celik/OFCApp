@@ -22,11 +22,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.poll_not_eligible_desc
 import clubsrating.composeapp.generated.resources.poll_not_eligible_title
 import clubsrating.composeapp.generated.resources.survey_submit_button
+import clubsrating.composeapp.generated.resources.survey_submit_error
 import clubsrating.composeapp.generated.resources.survey_timer_info
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
@@ -159,6 +164,18 @@ private fun SurveyComponent(
                     ) {
                         CircularProgressIndicator()
                     }
+                }
+                if (state.hasSubmitFailed) {
+                    Text(
+                        text = stringResource(Res.string.survey_submit_error),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = DimensionsImplementation.spacing.spacingXXS)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                 }
                 PrimaryButton(
                     onClick = { onSubmit() },

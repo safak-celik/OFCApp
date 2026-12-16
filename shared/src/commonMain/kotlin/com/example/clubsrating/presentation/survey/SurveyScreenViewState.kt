@@ -24,6 +24,7 @@ data class SurveyScreenViewState(
     val isEndLoading: Boolean,
     val navigationTarget: SurveyNavigationTarget?,
     val isEligibilityResolved: Boolean = false,
+    val hasSubmitFailed: Boolean = false,
 ) : BaseViewState {
     val hasAtLeastOneRating: Boolean
         get() = currentRatings.values.any { it > 0 }

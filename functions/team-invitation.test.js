@@ -111,6 +111,30 @@ integration("an existing player name cannot be invited as a new player", async (
   await rejects(invite(), "player-exists");
 });
 
+for (const [existing, attempted] of [["Robin", "robin"], ["robin", "ROBIN"], ["Max Power", "maxpower"], ["MaxPower", "max  power"]]) {
+  integration(`"${attempted}" cannot be invited next to "${existing}"`, async () => {
+    await invite({ playerName: existing });
+    await rejects(invite({ playerName: attempted }), "player-exists");
+    assert.equal((await db.collection(`team_registry/${teamId}/players`).where("accountId", "==", null).get()).size, 1);
+  });
+}
+
+integration("two spellings of one name invited at the same time create one player", async () => {
+  await Promise.allSettled(["Robin", "robin", "ROBIN"].map((playerName) => invite({ playerName })));
+  assert.equal((await db.collection(`team_registry/${teamId}/players`).where("accountId", "==", null).get()).size, 1);
+});
+
+integration("the same name can exist in two different teams", async () => {
+  await db.doc(`team_registry/${otherTeamId}/players/foreign`).set({ name: "Robin", accountId: null });
+  assert.ok((await invite({ playerName: "Robin" })).code);
+});
+
+integration("the roster import skips names that differ only in case or whitespace", async () => {
+  await invite({ playerName: "Max Power" });
+  const result = await registry.importTeamPlayers(db, auth, "host", { teamId, playerNames: ["maxpower", "MAX POWER", "Kim", "k im"] });
+  assert.deepEqual(result, { created: 1, skipped: 3 });
+});
+
 integration("a claimed player profile cannot be invited again", async () => {
   const { playerId } = await join("sam", "Sam");
   await rejects(invite({ playerId }), "player-already-claimed");
@@ -349,4 +373,27 @@ integration("twenty failed previews lock that address only", async () => {
   for (let i = 0; i < 20; i++) await rejects(preview("AAAAAAAAAA"), "invitation-invalid");
   await rejects(preview(code), "too-many-attempts");
   assert.deepEqual(await preview(code, "10.0.0.2"), { teamName: "First FC" });
+});
+
+// Disputes
+
+const dispute = (uid = "claimant") => registry.reportTeamDispute(db, auth, uid, { eaClubId: "100", platform: "common-gen5", message: "Das ist eigentlich mein Club." });
+
+integration("an account can have three open disputes", async () => {
+  for (let i = 0; i < 3; i++) await dispute();
+  await rejects(dispute(), "dispute-limit");
+  assert.ok((await dispute("someone-else")).disputeId);
+});
+
+integration("closed disputes do not count against the limit", async () => {
+  for (let i = 0; i < 3; i++) {
+    const { disputeId } = await dispute();
+    await db.doc(`team_disputes/${disputeId}`).update({ status: "closed" });
+  }
+  assert.ok((await dispute()).disputeId);
+});
+
+integration("parallel disputes cannot exceed the limit", async () => {
+  await Promise.allSettled(Array.from({ length: 15 }, () => dispute()));
+  assert.equal((await db.collection("team_disputes").get()).size, 3);
 });

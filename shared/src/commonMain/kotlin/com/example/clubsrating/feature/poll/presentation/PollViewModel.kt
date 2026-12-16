@@ -10,6 +10,7 @@ import com.example.clubsrating.base.BaseViewModel
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.model.isVotingSessionActive
+import com.example.clubsrating.feature.poll.domain.policy.VoteStatusPolicy
 import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase
@@ -372,28 +373,15 @@ class PollViewModel(
 
         voteStatusJob =
             viewModelScope.launch {
-                val result = hasUserVotedUseCase()
-                result
-                    .onSuccess { hasVoted ->
-                        updateState {
-                            copy(
-                                votingStatus = state.votingStatus.copy(
-                                    hasUserVoted = hasVoted,
-                                    isVoteStatusResolved = true,
-                                ),
-                            )
-                        }
-                    }
-                    .onFailure {
-                        updateState {
-                            copy(
-                                votingStatus = state.votingStatus.copy(
-                                    hasUserVoted = true,
-                                    isVoteStatusResolved = true,
-                                ),
-                            )
-                        }
-                    }
+                val hasVoted = VoteStatusPolicy.awaitAnswer { hasUserVotedUseCase() }
+                updateState {
+                    copy(
+                        votingStatus = state.votingStatus.copy(
+                            hasUserVoted = hasVoted,
+                            isVoteStatusResolved = true,
+                        ),
+                    )
+                }
             }
     }
 
