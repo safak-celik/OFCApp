@@ -73,6 +73,10 @@ function slotTest(name, callback) {
       leave: (id, uid = "alex") => registry.removeTeamMember(db, slotAuth, uid, { teamId: team(id), memberId: uid }),
       kick: (id, by = "heir") => registry.removeTeamMember(db, slotAuth, by, { teamId: team(id), memberId: "alex" }),
       demote: (id) => registry.setTeamMemberRole(db, slotAuth, "alex", { teamId: team(id), memberId: "alex", role: "member" }),
+      setFounderRole: (id, role, by) => registry.setTeamMemberRole(db, slotAuth, by, { teamId: team(id), memberId: "alex", role }),
+      remove: (id, uid, by) => registry.removeTeamMember(db, slotAuth, by, { teamId: team(id), memberId: uid }),
+      invite: (id, by, playerName) => registry.createTeamInvitation(db, slotAuth, by, { teamId: team(id), playerName }),
+      redeem: (code, uid) => registry.redeemTeamInvitation(db, slotAuth, uid, { code }),
       deleteAccount: (uid) => registry.deleteAccount(db, slotAuth, uid, {}),
     };
     try {
@@ -108,13 +112,68 @@ slotTest("handing over one of two teams frees exactly one place", async (t) => {
   await t.refused("4");
 });
 
-slotTest("a founder who was removed by another host gets the place back", async (t) => {
+// The founder cannot be pushed out by hosts who came later.
+
+slotTest("another host cannot remove the founder", async (t) => {
   await t.register("1");
-  await t.register("2");
   await t.addHost("1");
+  await assert.rejects(t.kick("1"), { code: "founder-protected" });
+  assert.equal((await t.db.doc(`team_registry/${t.team("1")}/members/alex`).get()).get("status"), "active");
+  assert.equal((await t.db.doc(`account_teams/alex/memberships/${t.team("1")}`).get()).exists, true);
+});
+
+slotTest("another host cannot demote the founder", async (t) => {
+  await t.register("1");
+  await t.addHost("1");
+  await assert.rejects(t.setFounderRole("1", "member", "heir"), { code: "founder-protected" });
+  assert.equal((await t.db.doc(`team_registry/${t.team("1")}/members/alex`).get()).get("role"), "host");
+});
+
+slotTest("a founder who stepped down to member still cannot be removed", async (t) => {
+  await t.register("1");
+  await t.addHost("1");
+  await t.demote("1");
+  await assert.rejects(t.kick("1"), { code: "founder-protected" });
+});
+
+slotTest("another host can make a founder who stepped down a host again", async (t) => {
+  await t.register("1");
+  await t.addHost("1");
+  await t.demote("1");
+  await t.setFounderRole("1", "host", "heir");
+  assert.equal((await t.db.doc(`team_registry/${t.team("1")}/members/alex`).get()).get("role"), "host");
+});
+
+slotTest("the founder can remove the hosts they appointed", async (t) => {
+  await t.register("1");
+  await t.addHost("1");
+  await t.remove("1", "heir", "alex");
+  assert.equal((await t.db.doc(`team_registry/${t.team("1")}/members/heir`).get()).get("status"), "removed");
+});
+
+slotTest("hosts who did not found the team can remove each other", async (t) => {
+  await t.register("1");
+  await t.addHost("1");
+  await t.addHost("1", "second");
+  await t.remove("1", "second", "heir");
+  assert.equal((await t.db.doc(`team_registry/${t.team("1")}/members/second`).get()).get("status"), "removed");
+});
+
+slotTest("the founder can still hand the team over and leave", async (t) => {
+  await t.register("1");
+  await t.addHost("1");
+  await t.leave("1");
+  assert.equal(await t.used(), 0);
+});
+
+slotTest("a founder who left and was invited back is an ordinary member", async (t) => {
+  await t.register("1");
+  await t.addHost("1");
+  await t.leave("1");
+  const invitation = await t.invite("1", "heir", "Comeback");
+  await t.redeem(invitation.code, "alex");
   await t.kick("1");
-  assert.equal(await t.used(), 1);
-  await t.register("3");
+  assert.equal((await t.db.doc(`team_registry/${t.team("1")}/members/alex`).get()).get("status"), "removed");
 });
 
 slotTest("a founder who stays in the team as a member keeps using the place", async (t) => {

@@ -149,6 +149,19 @@ class TeamDetailsViewModelTest {
         assertEquals(hostMembership, activeTeam.activeTeam.value)
     }
 
+    @Test
+    fun removingTheFounderClosesTheDialogAndExplainsWhy() = runTest {
+        repository.operationResult = Result.failure(TeamManagementException.FounderProtected())
+        val vm = loaded()
+        vm.onEvent(TeamDetailsEvent.RequestRemove(vm.state.members.first { !it.isSelf }))
+        vm.onEvent(TeamDetailsEvent.Confirm)
+        advanceUntilIdle()
+
+        assertEquals(TeamDetailsMessage.FOUNDER_PROTECTED, vm.state.message)
+        assertEquals(null, vm.state.pending)
+        assertFalse(vm.state.isBusy)
+    }
+
     private fun TestScope.loaded(key: String = "details"): TeamDetailsViewModel {
         val vm = TeamDetailsViewModel(repository, activeTeam).also { store.put(key, it) }
         vm.onEvent(TeamDetailsEvent.Load(TEAM_ID, TEAM_NAME))

@@ -4,7 +4,7 @@ import com.example.clubsrating.base.BaseViewState
 import com.example.clubsrating.feature.team.domain.management.TeamMember
 import com.example.clubsrating.feature.team.domain.model.TeamRole
 
-internal enum class TeamDetailsMessage { LAST_HOST, NOT_HOST, CONFIRMATION_MISMATCH, ERROR }
+internal enum class TeamDetailsMessage { LAST_HOST, NOT_HOST, FOUNDER_PROTECTED, CONFIRMATION_MISMATCH, ERROR }
 
 /** Destructive actions wait for an explicit confirmation in the UI. */
 internal sealed interface PendingConfirmation {

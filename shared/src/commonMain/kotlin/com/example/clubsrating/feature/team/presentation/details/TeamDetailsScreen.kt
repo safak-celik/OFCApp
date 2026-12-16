@@ -31,6 +31,7 @@ import clubsrating.composeapp.generated.resources.team_details_demote
 import clubsrating.composeapp.generated.resources.team_details_description_host
 import clubsrating.composeapp.generated.resources.team_details_description_member
 import clubsrating.composeapp.generated.resources.team_details_error_confirmation
+import clubsrating.composeapp.generated.resources.team_details_error_founder
 import clubsrating.composeapp.generated.resources.team_details_error_last_host
 import clubsrating.composeapp.generated.resources.team_details_leave
 import clubsrating.composeapp.generated.resources.team_details_leave_text
@@ -103,6 +104,7 @@ internal fun TeamDetailsScreen(
                     when (message) {
                         TeamDetailsMessage.LAST_HOST -> Res.string.team_details_error_last_host
                         TeamDetailsMessage.NOT_HOST -> Res.string.team_inv_error_not_host
+                        TeamDetailsMessage.FOUNDER_PROTECTED -> Res.string.team_details_error_founder
                         TeamDetailsMessage.CONFIRMATION_MISMATCH -> Res.string.team_details_error_confirmation
                         TeamDetailsMessage.ERROR -> Res.string.account_error
                     },

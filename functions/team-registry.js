@@ -508,6 +508,16 @@ function normalizeUid(uid) {
   return uid;
 }
 
+/**
+ * Whether [member] is the membership with which the team was registered. Team and founding membership were created in
+ * one transaction and share their timestamp, so a founder who left and was invited back does not count.
+ */
+function isFoundingMembership(team, member) {
+  const founded = team.get("createdAt");
+  const joined = member.get("createdAt");
+  return team.get("registeredBy") === member.id && Boolean(founded && joined && founded.isEqual(joined));
+}
+
 async function activeHostCount(transaction, teamRef) {
   const hosts = await transaction.get(
     teamRef.collection("members").where("role", "==", "host").where("status", "==", "active"),
@@ -515,7 +525,7 @@ async function activeHostCount(transaction, teamRef) {
   return hosts.size;
 }
 
-/** Hosts promote members to host or demote hosts; the last active host cannot be demoted. */
+/** Hosts promote members to host or demote hosts; the last active host cannot be demoted, the founder only by themselves. */
 async function setTeamMemberRole(db, auth, idToken, input) {
   const identity = await verifiedIdentity(auth, idToken);
   if (!input || typeof input !== "object" || !["host", "member"].includes(input.role)) fail("invalid-argument");
@@ -523,10 +533,11 @@ async function setTeamMemberRole(db, auth, idToken, input) {
   const memberId = normalizeUid(input.memberId);
   const memberRef = teamRef.collection("members").doc(memberId);
   await db.runTransaction(async (transaction) => {
-    await requireActiveHost(transaction, teamRef, identity.uid);
+    const team = await requireActiveHost(transaction, teamRef, identity.uid);
     const member = await transaction.get(memberRef);
     if (!member.exists || member.get("status") !== "active") fail("member-not-found");
     if (member.get("role") === input.role) return;
+    if (input.role === "member" && memberId !== identity.uid && isFoundingMembership(team, member)) fail("founder-protected");
     if (input.role === "member" && await activeHostCount(transaction, teamRef) <= 1) fail("last-host");
     const invitations = input.role === "member" ? await activeInvitationsBy(transaction, teamRef, memberId) : [];
     revokeInvitations(transaction, invitations, identity.uid, Date.now());
@@ -539,6 +550,7 @@ async function setTeamMemberRole(db, auth, idToken, input) {
 /**
  * Removes a member (hosts) or leaves the team (any member, memberId = own uid). The player profile becomes
  * claimable again through a new invitation. The last active host cannot leave; they transfer or delete the team.
+ * Nobody but the founder can end the founder's membership.
  */
 async function removeTeamMember(db, auth, idToken, input, now = Date.now) {
   const identity = await verifiedIdentity(auth, idToken);
@@ -547,9 +559,10 @@ async function removeTeamMember(db, auth, idToken, input, now = Date.now) {
   const memberId = normalizeUid(input.memberId);
   const memberRef = teamRef.collection("members").doc(memberId);
   await db.runTransaction(async (transaction) => {
-    if (memberId !== identity.uid) await requireActiveHost(transaction, teamRef, identity.uid);
+    const team = memberId !== identity.uid ? await requireActiveHost(transaction, teamRef, identity.uid) : null;
     const member = await transaction.get(memberRef);
     if (!member.exists || member.get("status") !== "active") fail("member-not-found");
+    if (team && isFoundingMembership(team, member)) fail("founder-protected");
     if (member.get("role") === "host" && await activeHostCount(transaction, teamRef) <= 1) fail("last-host");
     const playerRef = teamRef.collection("players").doc(member.get("playerId"));
     const player = await transaction.get(playerRef);

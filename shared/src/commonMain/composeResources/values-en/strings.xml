@@ -690,6 +690,7 @@
     <string name="team_details_delete_text">%1$s will be permanently deleted with all memberships, player profiles and invitations. This cannot be undone. Enter the team name to confirm.</string>
     <string name="team_details_delete_confirm_label">Team name</string>
     <string name="team_details_error_last_host">You are the last host. Appoint another host first or delete the team.</string>
+    <string name="team_details_error_founder">This person founded the team and cannot be removed or demoted by other hosts.</string>
     <string name="team_details_error_confirmation">The entered name does not match the team.</string>
     <string name="settings_switch_team">Switch team</string>
     <string name="team_switch_manage">Manage teams</string>

@@ -108,6 +108,7 @@ const TEAM_REGISTRY_ERROR_STATUS = {
   "too-many-attempts": "resource-exhausted",
   "member-not-found": "not-found",
   "last-host": "failed-precondition",
+  "founder-protected": "permission-denied",
   "confirmation-mismatch": "invalid-argument",
   "recent-sign-in-required": "failed-precondition",
 };

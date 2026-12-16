@@ -34,5 +34,7 @@ sealed class TeamManagementException(message: String) : Exception(message) {
 
     class NotHost : TeamManagementException("Only hosts can manage the team.")
 
+    class FounderProtected : TeamManagementException("The founder cannot be removed or demoted by other hosts.")
+
     class ConfirmationMismatch : TeamManagementException("The team name does not match.")
 }

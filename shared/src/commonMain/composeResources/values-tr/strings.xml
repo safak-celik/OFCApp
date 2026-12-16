@@ -655,6 +655,7 @@
     <string name="team_details_delete_text">%1$s tüm üyelikler, oyuncu profilleri ve davetlerle birlikte kalıcı olarak silinecek. Bu geri alınamaz. Onaylamak için takımın adını gir.</string>
     <string name="team_details_delete_confirm_label">Takım adı</string>
     <string name="team_details_error_last_host">Son yönetici sensin. Önce başka bir yönetici ata veya takımı sil.</string>
+    <string name="team_details_error_founder">Bu kişi takımı kurdu; diğer yöneticiler tarafından çıkarılamaz veya yetkisi alınamaz.</string>
     <string name="team_details_error_confirmation">Girilen ad takımla eşleşmiyor.</string>
     <string name="settings_switch_team">Takım değiştir</string>
     <string name="team_switch_manage">Takımları yönet</string>

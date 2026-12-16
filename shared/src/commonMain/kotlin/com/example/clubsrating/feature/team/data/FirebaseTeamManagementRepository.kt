@@ -83,6 +83,7 @@ class FirebaseTeamManagementRepository(private val callable: FirebaseCallableCli
             when (error.reason) {
                 "last-host" -> TeamManagementException.LastHost()
                 "not-host", "team-not-found" -> TeamManagementException.NotHost()
+                "founder-protected" -> TeamManagementException.FounderProtected()
                 "confirmation-mismatch" -> TeamManagementException.ConfirmationMismatch()
                 else -> error
             },

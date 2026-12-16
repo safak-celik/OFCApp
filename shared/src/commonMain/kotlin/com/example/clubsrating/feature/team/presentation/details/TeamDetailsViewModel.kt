@@ -103,9 +103,12 @@ internal class TeamDetailsViewModel(private val repository: TeamManagementReposi
                     updateState {
                         copy(
                             isBusy = false,
+                            // Nothing to confirm any more; the message belongs on the member list.
+                            pending = pending.takeUnless { error is TeamManagementException.FounderProtected },
                             message = when (error) {
                                 is TeamManagementException.LastHost -> TeamDetailsMessage.LAST_HOST
                                 is TeamManagementException.NotHost -> TeamDetailsMessage.NOT_HOST
+                                is TeamManagementException.FounderProtected -> TeamDetailsMessage.FOUNDER_PROTECTED
                                 is TeamManagementException.ConfirmationMismatch -> TeamDetailsMessage.CONFIRMATION_MISMATCH
                                 else -> TeamDetailsMessage.ERROR
                             },
