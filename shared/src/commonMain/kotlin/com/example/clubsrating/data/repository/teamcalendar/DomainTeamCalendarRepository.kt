@@ -4,6 +4,7 @@ import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.core.auth.guardTeamSessionSnapshots
 import com.example.clubsrating.core.auth.requireTeamSessionUserId
 import com.example.clubsrating.domain.model.auth.LoginSession
+import com.example.clubsrating.domain.model.teamcalendar.CalendarEventPolicy
 import com.example.clubsrating.domain.model.teamcalendar.CalendarEventType
 import com.example.clubsrating.domain.model.teamcalendar.TeamCalendarEvent
 import com.example.clubsrating.domain.model.teamcalendar.TeamReactionType
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.number
-import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 
 class DomainTeamCalendarRepository(private val loginRepository: LoginRepository) : TeamCalendarRepository {
@@ -33,9 +33,10 @@ class DomainTeamCalendarRepository(private val loginRepository: LoginRepository)
         return eventsCollection(clubId).snapshots.guardTeamSessionSnapshots()
             .map { snapshot ->
                 calendarResult {
-                    val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+                    val now = Clock.System.now()
+                    val timeZone = TimeZone.currentSystemDefault()
                     snapshot.documents
-                        .filterNot { isPast(it, today) }
+                        .filter { doc -> extractEventDate(doc)?.let { CalendarEventPolicy.isListed(it, now, timeZone) } != false }
                         .map { doc ->
                             TeamCalendarEvent(
                                 id = doc.id,
@@ -52,17 +53,13 @@ class DomainTeamCalendarRepository(private val loginRepository: LoginRepository)
                 } to snapshot
             }
             .withBackgroundCleanup { (_, snapshot) ->
-                val today = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
-                deletePastEventsIfHost(clubId, snapshot.documents.filter { isPast(it, today) }.map { it.id })
+                val now = Clock.System.now()
+                val expired = snapshot.documents.filter { doc -> extractEventDate(doc)?.let { CalendarEventPolicy.isDeletable(it, now) } == true }
+                deletePastEventsIfHost(clubId, expired.map { it.id })
             }
             .map { (events, _) -> events }
             .catch { emit(Result.failure(it)) }
     }
-
-    private fun isPast(
-        doc: DocumentSnapshot,
-        today: LocalDate,
-    ): Boolean = extractEventDate(doc)?.let { eventDate -> eventDate < today } == true
 
     override suspend fun createEvent(
         type: CalendarEventType,
