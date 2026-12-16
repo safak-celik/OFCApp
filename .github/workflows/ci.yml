@@ -1,0 +1,121 @@
+name: CI
+
+# Branch model:
+#   feature/*, bugfix/*  ->  pull request into develop
+#   develop              ->  pull request into main, which publishes a release (see release.yml)
+on:
+  pull_request:
+    branches: [develop, main]
+    # "edited" reruns the checks when the base branch of a pull request is changed.
+    types: [opened, synchronize, reopened, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  branch-rules:
+    name: Branch rules
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check source and target branch
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          case "$BASE_REF" in
+            develop)
+              if [[ ! "$HEAD_REF" =~ ^(feature|bugfix)/.+ ]]; then
+                echo "::error::'$HEAD_REF' cannot be merged into develop. Name the branch feature/<name> or bugfix/<name>."
+                exit 1
+              fi
+              ;;
+            main)
+              if [[ "$HEAD_REF" != "develop" ]]; then
+                echo "::error::'$HEAD_REF' cannot be merged into main. Merge it into develop first; main only takes releases from develop."
+                exit 1
+              fi
+              ;;
+          esac
+
+  # Fast feedback on Linux for everyday work. macOS minutes are billed at a multiple of Linux minutes.
+  android:
+    name: Tests and Android build
+    if: github.event_name == 'pull_request' && github.base_ref == 'develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: >
+          ./gradlew
+          :shared:ktlintCheck
+          :shared:checkLayerBoundaries
+          :shared:testAndroidHostTest
+          :androidApp:ktlintCheck
+          :androidApp:assembleDebug
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: shared/build/reports/tests
+          if-no-files-found: ignore
+
+  # Everything, including the iOS simulator tests, before something can be released.
+  full:
+    name: Full check incl. iOS
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew :shared:check :androidApp:ktlintCheck :androidApp:assembleDebug
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: shared/build/reports/tests
+          if-no-files-found: ignore
+
+  version:
+    name: Version is new
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check that this version has not been released yet
+        run: |
+          version=$(sed -n 's/^ANDROID_VERSION_NAME=//p' version.properties | tr -d '\r')
+          if [[ -z "$version" ]]; then
+            echo "::error::ANDROID_VERSION_NAME is missing in version.properties."
+            exit 1
+          fi
+          if [[ -n "$(git ls-remote --tags origin "refs/tags/v$version")" ]]; then
+            echo "::error::Version $version has already been released (tag v$version exists). Raise ANDROID_VERSION_NAME and ANDROID_VERSION_CODE in version.properties."
+            exit 1
+          fi
+          echo "Merging this pull request will release v$version."
