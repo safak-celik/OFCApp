@@ -748,4 +748,18 @@
     <string name="account_register_description">Mit einem Konto bist du mit all deinen Mannschaften verbunden.</string>
     <string name="account_register_privacy">Mit dem Erstellen eines Kontos – auch über Google oder Apple – verarbeiten wir deine Daten gemäß unserer Datenschutzerklärung.</string>
     <string name="account_no_account">Noch kein Konto? Konto erstellen</string>
+    <string name="error_sheet_continue">Weiter</string>
+    <string name="error_sheet_no_internet_title">Keine Internetverbindung</string>
+    <string name="error_sheet_no_internet_desc">Prüfe dein WLAN oder deine mobilen Daten und versuche es noch einmal.</string>
+    <string name="error_sheet_timeout_title">Das dauert zu lange</string>
+    <string name="error_sheet_timeout_desc">Der Server hat nicht rechtzeitig geantwortet. Versuche es noch einmal.</string>
+    <string name="error_sheet_ea_title">EA antwortet gerade nicht</string>
+    <string name="error_sheet_ea_desc">Die Server von EA sind im Moment nicht erreichbar. Versuche es in ein paar Minuten noch einmal.</string>
+    <string name="error_sheet_server_title">Server nicht erreichbar</string>
+    <string name="error_sheet_server_desc">Unser Server antwortet gerade nicht. Versuche es in ein paar Minuten noch einmal.</string>
+    <string name="error_sheet_permission_title">Kein Zugriff</string>
+    <string name="error_sheet_permission_desc">Du hast keine Berechtigung für diese Daten. Vielleicht bist du nicht mehr in der Mannschaft.</string>
+    <string name="error_sheet_unknown_title">Daten konnten nicht geladen werden</string>
+    <string name="error_sheet_unknown_desc">Beim Laden ist etwas schiefgegangen. Versuche es noch einmal.</string>
+    <string name="error_sheet_stale_desc">Du siehst den Stand von %1$s.</string>
 </resources>

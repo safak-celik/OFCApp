@@ -112,7 +112,6 @@ fun RecentResultsSection(
             icon = Icons.Outlined.CloudOff,
             actionLabel = stringResource(Res.string.common_retry),
             onAction = onRetry,
-            details = errorMessage,
         )
         return
     }

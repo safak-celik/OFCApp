@@ -1,6 +1,8 @@
 package com.example.clubsrating.feature.clubstats.presentation
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.feature.clubstats.domain.model.ClubStats
 import com.example.clubsrating.feature.clubstats.domain.model.ProClubMatchType
 import com.example.clubsrating.feature.clubstats.presentation.components.RecentMatchStatsChartState
@@ -31,9 +33,12 @@ data class ClubStatsViewState(
     val selectedMatchType: ProClubMatchType,
     val selectedTopPerformerFilter: ClubTopPerformerFilter,
     val selectedLineupPlayerStats: LineupPlayerStatsDialogUi?,
-    val errorMessage: String?,
+    val error: AppError?,
     val selectedTopPerformerMatchStats: TopPerformerMatchStatsDialogUi? = null,
 ) : BaseViewState {
+    val screenError: ScreenError?
+        get() = clubScreenError(error, stats)
+
     companion object {
         fun empty(): ClubStatsViewState = ClubStatsViewState(
             stats = null,
@@ -42,7 +47,7 @@ data class ClubStatsViewState(
             selectedMatchType = ProClubMatchType.LEAGUE,
             selectedTopPerformerFilter = ClubTopPerformerFilter.SCORER,
             selectedLineupPlayerStats = null,
-            errorMessage = null,
+            error = null,
         )
     }
 }

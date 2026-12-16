@@ -7,6 +7,7 @@ import com.example.clubsrating.analytics.trackClubFilter
 import com.example.clubsrating.analytics.trackClubPlayerDetailOpened
 import com.example.clubsrating.base.BaseViewModel
 import com.example.clubsrating.config.ActiveClub
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.clubstats.domain.model.ProClubMatchType
 import com.example.clubsrating.feature.clubstats.domain.repository.ClubStatsRepository
 import com.example.clubsrating.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
@@ -35,7 +36,6 @@ class ClubStatsViewModel(
     override fun onEvent(event: ClubStatsEvent) {
         when (event) {
             ClubStatsEvent.Refresh -> loadStats()
-            ClubStatsEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
             is ClubStatsEvent.ChangeMatchType -> {
                 if (event.matchType != state.selectedMatchType) {
                     trackClubFilter(AnalyticsSource.OWN_CLUB, AnalyticsFilter.MATCH_TYPE, event.matchType)
@@ -119,7 +119,9 @@ class ClubStatsViewModel(
                                 stats = stats?.copy(
                                     recentResults = cached.results,
                                     recentResultsError = null,
+                                    recentResultsFailure = null,
                                     staleResultsSince = cached.staleSince,
+                                    staleError = cached.staleError ?: stats?.staleError.takeIf { stats?.staleStatsSince != null },
                                 ),
                                 isLoadingResults = false,
                             )
@@ -134,11 +136,11 @@ class ClubStatsViewModel(
                             copy(
                                 stats = stats?.copy(
                                     recentResults = emptyList(),
-                                    recentResultsError = throwable.message ?: "Match-History konnte nicht geladen werden.",
+                                    recentResultsError = throwable.message.orEmpty(),
+                                    recentResultsFailure = throwable.toAppError(),
                                     staleResultsSince = null,
                                 ),
                                 isLoadingResults = false,
-                                errorMessage = throwable.message ?: "Match-History konnte nicht geladen werden.",
                             )
                         }
                     }
@@ -149,7 +151,7 @@ class ClubStatsViewModel(
     private fun loadStats() {
         if (state.isLoading) return
         val matchType = state.selectedMatchType
-        updateState { copy(isLoading = true, errorMessage = null) }
+        updateState { copy(isLoading = true, error = null) }
 
         viewModelScope.launch {
             repository.loadStats(ActiveClub.current, matchType)
@@ -162,11 +164,12 @@ class ClubStatsViewModel(
                                 refreshedStats.copy(
                                     recentResults = stats?.recentResults.orEmpty(),
                                     recentResultsError = stats?.recentResultsError,
+                                    recentResultsFailure = stats?.recentResultsFailure,
                                     staleResultsSince = stats?.staleResultsSince,
                                 )
                             },
                             isLoading = false,
-                            errorMessage = null,
+                            error = null,
                         )
                     }
                 }
@@ -174,7 +177,7 @@ class ClubStatsViewModel(
                     updateState {
                         copy(
                             isLoading = false,
-                            errorMessage = throwable.message ?: "Otis-Pro-Club-Statistiken konnten nicht geladen werden.",
+                            error = throwable.toAppError(),
                         )
                     }
                 }

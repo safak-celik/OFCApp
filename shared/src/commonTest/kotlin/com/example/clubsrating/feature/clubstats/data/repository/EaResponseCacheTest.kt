@@ -1,5 +1,6 @@
 package com.example.clubsrating.feature.clubstats.data.repository
 
+import com.example.clubsrating.core.error.AppError
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
@@ -112,12 +113,12 @@ class EaResponseCacheTest {
         elapsed = 5.minutes
         now = Instant.parse("2026-01-01T10:05:00Z")
         val fetchedAt = Instant.parse("2026-01-01T10:00:00Z")
-        assertEquals(EaCachedValue(42, fetchedAt), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { error("offline") })
-        assertEquals(EaCachedValue(42, fetchedAt), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { "invalid" })
+        assertEquals(EaCachedValue(42, fetchedAt, AppError.UNKNOWN), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { error("offline") })
+        assertEquals(EaCachedValue(42, fetchedAt, AppError.UNKNOWN), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { "invalid" })
         assertFailsWith<IllegalStateException> { cache.getOrLoad(key, 5.minutes, String::toInt) { error("offline") } }
         assertEquals(EaCachedValue(43), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { "43" })
         elapsed = 10.minutes
-        assertEquals(EaCachedValue(43, now), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { error("offline") })
+        assertEquals(EaCachedValue(43, now, AppError.UNKNOWN), cache.getOrLoadWithFallback(key, 5.minutes, String::toInt) { error("offline") })
     }
 
     @Test
@@ -157,7 +158,7 @@ class EaResponseCacheTest {
             val strict = async { cache.getOrLoad(key, 5.minutes, String::toInt) { error("Duplicate request") } }
             runCurrent()
             response.completeExceptionally(IllegalStateException("offline"))
-            assertEquals(EaCachedValue(42, fetchedAt), owner.await())
+            assertEquals(EaCachedValue(42, fetchedAt, AppError.UNKNOWN), owner.await())
             assertFailsWith<IllegalStateException> { strict.await() }
         }
     }

@@ -736,4 +736,18 @@
     <string name="account_register_description">With an account you stay connected with all your teams.</string>
     <string name="account_register_privacy">By creating an account – also with Google or Apple – we process your data as described in our privacy policy.</string>
     <string name="account_no_account">No account yet? Create account</string>
+    <string name="error_sheet_continue">Continue</string>
+    <string name="error_sheet_no_internet_title">No internet connection</string>
+    <string name="error_sheet_no_internet_desc">Check your Wi-Fi or mobile data and try again.</string>
+    <string name="error_sheet_timeout_title">This is taking too long</string>
+    <string name="error_sheet_timeout_desc">The server did not answer in time. Try again.</string>
+    <string name="error_sheet_ea_title">EA is not responding</string>
+    <string name="error_sheet_ea_desc">EA\'s servers cannot be reached right now. Try again in a few minutes.</string>
+    <string name="error_sheet_server_title">Server unavailable</string>
+    <string name="error_sheet_server_desc">Our server is not responding right now. Try again in a few minutes.</string>
+    <string name="error_sheet_permission_title">No access</string>
+    <string name="error_sheet_permission_desc">You do not have permission to see this data. You may no longer be in the team.</string>
+    <string name="error_sheet_unknown_title">Data could not be loaded</string>
+    <string name="error_sheet_unknown_desc">Something went wrong while loading. Try again.</string>
+    <string name="error_sheet_stale_desc">You are seeing data from %1$s.</string>
 </resources>

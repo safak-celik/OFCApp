@@ -701,4 +701,18 @@
     <string name="account_register_description">Bir hesapla tüm takımlarınla bağlantıda kalırsın.</string>
     <string name="account_register_privacy">Hesap oluşturduğunda – Google veya Apple ile de olsa – verilerini gizlilik politikamıza göre işleriz.</string>
     <string name="account_no_account">Henüz hesabın yok mu? Hesap oluştur</string>
+    <string name="error_sheet_continue">Devam et</string>
+    <string name="error_sheet_no_internet_title">İnternet bağlantısı yok</string>
+    <string name="error_sheet_no_internet_desc">Wi-Fi veya mobil verini kontrol edip tekrar dene.</string>
+    <string name="error_sheet_timeout_title">Bu çok uzun sürüyor</string>
+    <string name="error_sheet_timeout_desc">Sunucu zamanında yanıt vermedi. Tekrar dene.</string>
+    <string name="error_sheet_ea_title">EA şu anda yanıt vermiyor</string>
+    <string name="error_sheet_ea_desc">EA sunucularına şu anda ulaşılamıyor. Birkaç dakika sonra tekrar dene.</string>
+    <string name="error_sheet_server_title">Sunucuya ulaşılamıyor</string>
+    <string name="error_sheet_server_desc">Sunucumuz şu anda yanıt vermiyor. Birkaç dakika sonra tekrar dene.</string>
+    <string name="error_sheet_permission_title">Erişim yok</string>
+    <string name="error_sheet_permission_desc">Bu verileri görme iznin yok. Artık takımda olmayabilirsin.</string>
+    <string name="error_sheet_unknown_title">Veriler yüklenemedi</string>
+    <string name="error_sheet_unknown_desc">Yükleme sırasında bir sorun oluştu. Tekrar dene.</string>
+    <string name="error_sheet_stale_desc">%1$s tarihli verileri görüyorsun.</string>
 </resources>

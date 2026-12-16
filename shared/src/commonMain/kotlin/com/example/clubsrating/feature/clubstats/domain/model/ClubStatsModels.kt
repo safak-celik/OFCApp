@@ -1,5 +1,6 @@
 package com.example.clubsrating.feature.clubstats.domain.model
 
+import com.example.clubsrating.core.error.AppError
 import kotlin.math.roundToInt
 import kotlin.time.Instant
 
@@ -16,6 +17,9 @@ data class ClubStats(
     val playersByCategory: Map<ClubPlayerCategory, List<String>> = ClubPlayerCategory.emptyMap(),
     val recentResults: List<ClubMatchResult> = emptyList(),
     val recentResultsError: String? = null,
+    val recentResultsFailure: AppError? = null,
+    /** Why some of the data is from the cache, when it is. */
+    val staleError: AppError? = null,
     val playerStatsUnavailable: Boolean = false,
     val currentDivision: ClubDivision? = null,
     val leaderboardRank: Int? = null,
@@ -76,7 +80,7 @@ data class ClubMatchResult(
     val score: String get() = "$ourGoals:$opponentGoals"
 }
 
-data class CachedClubResults(val results: List<ClubMatchResult>, val staleSince: Instant? = null)
+data class CachedClubResults(val results: List<ClubMatchResult>, val staleSince: Instant? = null, val staleError: AppError? = null)
 
 data class ClubMatchDetails(
     val ourTeam: ClubMatchTeamStats?,

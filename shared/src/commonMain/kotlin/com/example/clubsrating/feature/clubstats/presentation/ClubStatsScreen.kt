@@ -41,9 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -102,9 +99,12 @@ import com.example.clubsrating.application.PlayerDetailTopBarTrendUi
 import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.StatsCard
 import com.example.clubsrating.components.buttons.FilterButton
+import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.statsCardWidth
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerXS
 import com.example.clubsrating.feature.clubstats.domain.model.ClubPlayerCategory
@@ -130,6 +130,8 @@ import com.example.clubsrating.utils.preview.ComponentPreviews
 import com.example.clubsrating.utils.preview.ScreenPreviews
 import org.jetbrains.compose.resources.stringResource
 
+private const val ERROR_SHEET_KEY = "club_stats"
+
 @Composable
 fun ProClubStatsScreen(
     viewModel: ClubStatsViewModel,
@@ -138,18 +140,20 @@ fun ProClubStatsScreen(
 ) {
     TrackScreenView(AnalyticsScreen.CLUB_STATS)
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
-    val retryLabel = stringResource(Res.string.common_retry)
-
-    LaunchedEffect(state.errorMessage) {
-        if (state.stats != null) {
-            state.errorMessage?.let {
-                val result = snackbarHostState.showSnackbar(it, actionLabel = retryLabel, withDismissAction = true)
-                viewModel.onEvent(ClubStatsEvent.ConsumeErrorMessage)
-                if (result == SnackbarResult.ActionPerformed) viewModel.onEvent(ClubStatsEvent.Refresh)
-            }
-        }
-    }
+    val errorSheet = LocalAppErrorSheet.current
+    val lineupState = lineupViewModel.state
+    ReportScreenError(
+        key = ERROR_SHEET_KEY,
+        error = state.screenError,
+        isLoading = state.isLoading || state.isLoadingResults,
+        // Not on top of a dialog or sheet this screen is showing itself.
+        isSuppressed = state.selectedLineupPlayerStats != null ||
+            state.selectedTopPerformerMatchStats != null ||
+            lineupState.editorPanel != null ||
+            lineupState.nameDialog != null ||
+            lineupState.pendingAction != null,
+        onRetry = { viewModel.onEvent(ClubStatsEvent.Refresh) },
+    )
 
     state.stats?.let { stats ->
         LaunchedEffect(stats.playersByCategory, stats.players) {
@@ -161,13 +165,15 @@ fun ProClubStatsScreen(
         club = ActiveClub.current,
         state = state,
         lineupState = lineupViewModel.state,
-        onEvent = viewModel::onEvent,
+        onEvent = { event ->
+            if (event is ClubStatsEvent.Refresh || event is ClubStatsEvent.ChangeMatchType) errorSheet.onUserRetry(ERROR_SHEET_KEY)
+            viewModel.onEvent(event)
+        },
         onLineupEvent = lineupViewModel::onEvent,
         onOpponentSelected = { opponent ->
             trackClubSelected(AnalyticsSource.OWN_CLUB)
             onOpponentSelected(opponent)
         },
-        snackbarHostState = snackbarHostState,
         onMatchDetailsOpened = { trackMatchDetails(AnalyticsSource.OWN_CLUB) },
     )
 }
@@ -180,7 +186,6 @@ internal fun ProClubStatsScreenContent(
     onEvent: (ClubStatsEvent) -> Unit,
     onLineupEvent: (LineupEvent) -> Unit,
     onOpponentSelected: (ClubDefinition) -> Unit,
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onMatchDetailsOpened: () -> Unit = {},
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
@@ -219,10 +224,7 @@ internal fun ProClubStatsScreenContent(
                 ClubStatsLoadingList(bottomInset = floatingBottomBarInset)
 
             state.stats == null ->
-                EmptyClubStatsScreenComponent(
-                    onRetryClick = { onEvent(ClubStatsEvent.Refresh) },
-                    errorMessage = state.errorMessage,
-                )
+                EmptyClubStatsScreenComponent(onRetryClick = { onEvent(ClubStatsEvent.Refresh) })
 
             else -> ClubStatsLoadedContent(
                 club = club,
@@ -239,11 +241,6 @@ internal fun ProClubStatsScreenContent(
                 onMatchDetailsOpened = onMatchDetailsOpened,
             )
         }
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = floatingBottomBarInset),
-        )
     }
 }
 
@@ -868,10 +865,7 @@ private fun TopPerformerSection(
 }
 
 @Composable
-fun EmptyClubStatsScreenComponent(
-    onRetryClick: () -> Unit,
-    errorMessage: String? = null,
-) {
+fun EmptyClubStatsScreenComponent(onRetryClick: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(
@@ -885,7 +879,6 @@ fun EmptyClubStatsScreenComponent(
             icon = Icons.Outlined.CloudOff,
             actionLabel = stringResource(Res.string.common_retry),
             onAction = onRetryClick,
-            details = errorMessage,
         )
     }
 }
@@ -936,7 +929,7 @@ private fun ProClubStatsErrorPreview() {
     AppPreview {
         ProClubStatsScreenContent(
             club = ClubStatsPreviewData.club,
-            state = ClubStatsViewState.empty().copy(errorMessage = "Die Verbindung zum Server ist momentan nicht verfuegbar."),
+            state = ClubStatsViewState.empty().copy(error = AppError.NO_INTERNET),
             lineupState = LineupViewState.empty(),
             onEvent = {},
             onLineupEvent = {},

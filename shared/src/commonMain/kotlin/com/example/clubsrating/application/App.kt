@@ -68,6 +68,9 @@ import com.example.clubsrating.analytics.TrackInvitationVisibility
 import com.example.clubsrating.analytics.trackAuthFlow
 import com.example.clubsrating.analytics.trackInvitation
 import com.example.clubsrating.auth.LoginSessionStore
+import com.example.clubsrating.components.error.AppErrorSheetController
+import com.example.clubsrating.components.error.AppErrorSheetHost
+import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.AppConfigEvent
 import com.example.clubsrating.config.AppConfigViewModel
@@ -160,11 +163,15 @@ fun App(signInProviders: ProviderSignInLaunchers = ProviderSignInLaunchers()) {
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
-            AppMainContent(
-                signInProviders = signInProviders,
-                settingsScreenViewModel = settingsScreenViewModel,
-                darkTheme = resolvedDarkTheme,
-            )
+            val errorSheet = remember { AppErrorSheetController() }
+            CompositionLocalProvider(LocalAppErrorSheet provides errorSheet) {
+                AppMainContent(
+                    signInProviders = signInProviders,
+                    settingsScreenViewModel = settingsScreenViewModel,
+                    darkTheme = resolvedDarkTheme,
+                )
+            }
+            AppErrorSheetHost(errorSheet)
 
             if (!appConfigState.isAppActive && !(DemoTeam.enabled && (!LoginSessionStore.isLoggedIn || DemoTeam.isSession))) {
                 AppMaintenanceModeOverlay()
