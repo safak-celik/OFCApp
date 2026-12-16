@@ -3,34 +3,31 @@ package com.example.clubsrating.feature.clubstats.presentation.details
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import clubsrating.composeapp.generated.resources.Res
-import clubsrating.composeapp.generated.resources.club_stats_unavailable_desc
-import clubsrating.composeapp.generated.resources.club_stats_unavailable_title
 import clubsrating.composeapp.generated.resources.common_retry
 import clubsrating.composeapp.generated.resources.lineup_builder_title
+import clubsrating.composeapp.generated.resources.not_loaded_desc
+import clubsrating.composeapp.generated.resources.not_loaded_stats
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.AnalyticsSource
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.analytics.trackMatchDetails
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
+import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.error.description
 import com.example.clubsrating.config.ClubDefinition
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.domain.repository.SavedLineup
 import com.example.clubsrating.feature.clubstats.domain.model.ClubStats
@@ -54,29 +51,24 @@ import kotlin.time.Instant
 @Composable
 fun ClubDetailsScreen(viewModel: ClubDetailsViewModel) {
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
-    val unavailableMessage = stringResource(Res.string.club_stats_unavailable_title)
-    val retryLabel = stringResource(Res.string.common_retry)
-    LaunchedEffect(state.error) {
-        if (state.stats != null) {
-            state.error?.let {
-                val result = snackbarHostState.showSnackbar(
-                    it.message ?: unavailableMessage,
-                    actionLabel = retryLabel,
-                    withDismissAction = true,
-                )
-                viewModel.onEvent(ClubDetailsEvent.ConsumeError)
-                if (result == SnackbarResult.ActionPerformed) viewModel.onEvent(ClubDetailsEvent.Refresh)
-            }
-        }
-    }
+    val errorSheet = LocalAppErrorSheet.current
+    val errorSheetKey = "club_details:${viewModel.club.platform}:${viewModel.club.eaClubId}"
+    ReportScreenError(
+        key = errorSheetKey,
+        error = state.screenError,
+        isLoading = state.isLoading || state.isLoadingResults,
+        isSuppressed = state.selectedTopPerformerMatchStats != null,
+        onRetry = { viewModel.onEvent(ClubDetailsEvent.Refresh) },
+    )
     TrackScreenView(AnalyticsScreen.CLUB_DETAILS)
 
     ClubDetailsScreenContent(
         viewModel.club,
         state,
-        onEvent = viewModel::onEvent,
-        snackbarHostState = snackbarHostState,
+        onEvent = { event ->
+            if (event is ClubDetailsEvent.Refresh || event is ClubDetailsEvent.ChangeMatchType) errorSheet.onUserRetry(errorSheetKey)
+            viewModel.onEvent(event)
+        },
         onMatchDetailsOpened = { trackMatchDetails(AnalyticsSource.CLUB_DETAILS) },
     )
 }
@@ -86,11 +78,10 @@ internal fun ClubDetailsScreenContent(
     club: ClubDefinition,
     state: ClubDetailsViewState,
     onEvent: (ClubDetailsEvent) -> Unit,
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onMatchDetailsOpened: () -> Unit = {},
 ) {
     val bottomInset = LocalFloatingBottomBarInset.current
-    val unavailableMessage = stringResource(Res.string.club_stats_unavailable_title)
+    val unavailableMessage = stringResource(Res.string.not_loaded_stats)
     val listState = rememberLazyListState()
     val loadedStats = state.stats?.takeIf { !state.isLoadingLineup }
     val showHeaderWithoutStats =
@@ -167,9 +158,9 @@ internal fun ClubDetailsScreenContent(
                             ClubDetailsPublicLineupItem(lineup = lineup)
                         }
                     }
-                    state.lineupError?.let { message ->
+                    state.lineupError?.let { error ->
                         item(key = "lineup-error") {
-                            ClubDetailsLineupErrorItem(message = message)
+                            ClubDetailsLineupErrorItem(error = error)
                         }
                     }
                 }
@@ -183,16 +174,11 @@ internal fun ClubDetailsScreenContent(
                 else -> item(key = "stats-unavailable") {
                     ClubDetailsUnavailableItem(
                         title = unavailableMessage,
-                        details = state.error?.message,
                         onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
                     )
                 }
             }
         }
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomInset),
-        )
     }
 }
 
@@ -229,7 +215,7 @@ private fun ClubDetailsRecentResultsItem(
         isLoadingResults = isLoadingResults,
         onMatchTypeChange = onMatchTypeChange,
         onOpponentSelected = null,
-        errorMessage = stats.recentResultsError,
+        hasError = stats.recentResultsError != null,
         onRetry = onRefresh,
         onMatchDetailsOpened = onMatchDetailsOpened,
         staleSince = stats.staleResultsSince,
@@ -275,8 +261,8 @@ private fun ClubDetailsPublicLineupItem(lineup: SavedLineup) {
 }
 
 @Composable
-private fun ClubDetailsLineupErrorItem(message: String) {
-    Text(message, color = MaterialTheme.colorScheme.error)
+private fun ClubDetailsLineupErrorItem(error: AppError) {
+    Text(stringResource(error.description), color = MaterialTheme.colorScheme.error)
 }
 
 @Composable
@@ -287,16 +273,14 @@ private fun ClubDetailsLoadingItem() {
 @Composable
 private fun ClubDetailsUnavailableItem(
     title: String,
-    details: String?,
     onRefresh: () -> Unit,
 ) {
     ClubStatsStateCard(
         title = title,
-        description = stringResource(Res.string.club_stats_unavailable_desc),
-        icon = Icons.Outlined.CloudOff,
+        description = stringResource(Res.string.not_loaded_desc),
+        icon = Icons.Outlined.Refresh,
         actionLabel = stringResource(Res.string.common_retry),
         onAction = onRefresh,
-        details = details,
     )
 }
 
@@ -330,7 +314,7 @@ private fun ClubDetailsErrorPreview() {
     AppPreview {
         ClubDetailsScreenContent(
             ClubStatsPreviewData.club,
-            ClubDetailsViewState(error = IllegalStateException("EA HTTP 403")),
+            ClubDetailsViewState(error = AppError.EA_UNAVAILABLE),
             {},
         )
     }

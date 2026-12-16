@@ -71,10 +71,8 @@
     <string name="account_verify_resend_wait">Resend email (%1$d s)</string>
     <string name="account_verify_tip">No email yet? Check your spam folder. You can also open the link on another device – then tap “Check verification” here.</string>
     <string name="calendar_export_action">Add to calendar</string>
-    <string name="calendar_export_close">Close</string>
     <string name="calendar_export_hint">One-time export: changes and cancellations are not synced. Adding it again may create a duplicate.</string>
     <string name="calendar_export_error">Could not open the calendar editor. Check that a calendar app is available.</string>
-    <string name="calendar_export_error_title">Calendar export unavailable</string>
     <string name="calendar_export_invalid_time">This time does not exist in your current time zone. The event cannot be exported.</string>
     <string name="calendar_export_unavailable">This event is no longer available for export.</string>
     <!-- App -->
@@ -125,7 +123,6 @@
     <string name="register_team_step_email_title">Complete registration</string>
     <string name="register_team_success_title">Registration successful</string>
     <string name="register_team_open_email">Open email app</string>
-    <string name="register_team_open_email_error">Could not open the email app. Please open your inbox manually.</string>
     <string name="register_team_registration_done">Registration completed. The passwords were sent by email.</string>
     <string name="register_team_already_registered">This team is already registered. Please use login.</string>
     <string name="register_team_missing_hint">Team not found? Send me a short message so I can check the search.</string>
@@ -176,7 +173,6 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Submit ratings</string>
-    <string name="survey_submit_error">Your ratings could not be sent. Check your connection and try again.</string>
     <string name="survey_rating_unselected">Not rated</string>
     <string name="survey_rating_value">%1$d / 10</string>
     <string name="survey_timer_info">%1$s:%2$s until the poll ends.</string>
@@ -562,10 +558,6 @@
     <string name="calendar_load_error">Events could not be loaded.</string>
     <string name="calendar_notification_team_unavailable">Could not open the team. Check your membership and internet connection.</string>
     <string name="calendar_notification_event_unavailable">The event is unavailable or could not be loaded.</string>
-    <string name="calendar_session_error">Your session could not be loaded.</string>
-    <string name="calendar_create_error">The event could not be created.</string>
-    <string name="calendar_delete_error">The event could not be deleted.</string>
-    <string name="calendar_reaction_error">Your response could not be saved.</string>
     <string name="calendar_invalid_date">Choose a day between today and six months from now.</string>
     <string name="calendar_choose_date">Choose a day</string>
     <string name="calendar_creating">Creating …</string>
@@ -697,7 +689,6 @@
     <string name="team_switch_error">Teams could not be loaded or switched.</string>
     <string name="welcome_demo">View demo</string>
     <string name="team_hub_blocked">This team is currently blocked.</string>
-    <string name="team_hub_open_failed">The team could not be opened. Please try again.</string>
     <string name="account_delete_title">Delete account</string>
     <string name="account_delete_description">Your account and memberships will be deleted permanently. Your player profiles stay with the teams and can be assigned again.</string>
     <string name="account_delete_teams_description">You are the only host of these teams. They will be deleted with all their data. To keep a team, appoint another host first.</string>
@@ -736,4 +727,33 @@
     <string name="account_register_description">With an account you stay connected with all your teams.</string>
     <string name="account_register_privacy">By creating an account – also with Google or Apple – we process your data as described in our privacy policy.</string>
     <string name="account_no_account">No account yet? Create account</string>
+    <string name="error_sheet_continue">Continue</string>
+    <string name="error_sheet_no_internet_title">No internet connection</string>
+    <string name="error_sheet_no_internet_desc">Check your Wi-Fi or mobile data and try again.</string>
+    <string name="error_sheet_timeout_title">This is taking too long</string>
+    <string name="error_sheet_timeout_desc">The server did not answer in time. Try again.</string>
+    <string name="error_sheet_ea_title">EA is not responding</string>
+    <string name="error_sheet_ea_desc">EA\'s servers cannot be reached right now. Try again in a few minutes.</string>
+    <string name="error_sheet_server_title">Server unavailable</string>
+    <string name="error_sheet_server_desc">Our server is not responding right now. Try again in a few minutes.</string>
+    <string name="error_sheet_permission_title">No access</string>
+    <string name="error_sheet_permission_desc">You do not have permission to see this data. You may no longer be in the team.</string>
+    <string name="error_sheet_unknown_title">Data could not be loaded</string>
+    <string name="error_sheet_unknown_desc">Something went wrong while loading. Try again.</string>
+    <string name="error_sheet_stale_desc">You are seeing data from %1$s.</string>
+    <string name="error_sheet_not_found_title">No longer available</string>
+    <string name="error_sheet_not_found_desc">This entry does not exist anymore. It may have been deleted.</string>
+    <string name="error_sheet_action_title">That did not work</string>
+    <string name="error_sheet_action_desc">Something went wrong while sending. Try again.</string>
+    <string name="error_sheet_action_permission_desc">You do not have permission for this. Only hosts can do it.</string>
+    <string name="error_sheet_send_pending_desc">Your vote will be sent once you are back online. If the vote ends before that, it won\'t count.</string>
+    <string name="player_stats_unavailable">No stats are available for this player right now.</string>
+    <string name="club_compare_partial_error">Some values could not be loaded.</string>
+    <string name="not_loaded_calendar">No events loaded</string>
+    <string name="not_loaded_search">No results loaded</string>
+    <string name="not_loaded_stats">No stats loaded</string>
+    <string name="not_loaded_results">No matches loaded</string>
+    <string name="not_loaded_desc">You can try again at any time.</string>
+    <string name="startup_slow_title">This is taking longer than usual</string>
+    <string name="startup_slow_desc">Your team could not be loaded yet. Check your internet connection and try again.</string>
 </resources>

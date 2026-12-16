@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCase, initialState: AppConfigViewState = AppConfigViewState()) :
     BaseViewModel<AppConfigViewState, AppConfigEvent>(initialState = initialState) {
@@ -32,7 +33,13 @@ class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCas
 
         monitoringJob =
             viewModelScope.launch {
+                // The start does not wait for a slow answer. The check keeps running, so a late "disabled" still applies.
+                val startTimeout = launch {
+                    delay(MAX_START_WAIT)
+                    updateState { copy(isLoading = false) }
+                }
                 refreshAppStatus(showLoading = true)
+                startTimeout.cancel()
 
                 while (isActive) {
                     delay(APP_STATUS_REFRESH_INTERVAL)
@@ -74,5 +81,6 @@ class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCas
 
     private companion object {
         val APP_STATUS_REFRESH_INTERVAL = 10.minutes
+        val MAX_START_WAIT = 5.seconds
     }
 }

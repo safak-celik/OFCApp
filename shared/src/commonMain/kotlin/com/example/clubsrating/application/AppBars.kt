@@ -449,7 +449,8 @@ private fun TeamSwitcherButton(
                     contentAlignment = Alignment.Center,
                 ) { CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) }
 
-                state.hasError -> Text(
+                // A failed switch is answered by the error sheet; this is for a list that could not be loaded.
+                state.hasError && state.teams.isEmpty() -> Text(
                     text = stringResource(Res.string.team_switch_error),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,

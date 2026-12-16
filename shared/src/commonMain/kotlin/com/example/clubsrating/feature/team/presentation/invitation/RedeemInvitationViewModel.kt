@@ -6,6 +6,8 @@ import com.example.clubsrating.analytics.TeamAnalyticsEvent
 import com.example.clubsrating.analytics.trackAuthFlow
 import com.example.clubsrating.analytics.trackTeamSelected
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.team.domain.invitation.InvitationCode
 import com.example.clubsrating.feature.team.domain.invitation.TeamInvitationException
 import com.example.clubsrating.feature.team.domain.invitation.TeamInvitationRepository
@@ -28,6 +30,7 @@ internal class RedeemInvitationViewModel(
             RedeemInvitationEvent.Reset -> updateState { RedeemInvitationViewState() }
             RedeemInvitationEvent.ConsumeAccountRequired -> updateState { copy(accountRequiredCode = null, accountRequiredTeamName = null) }
             RedeemInvitationEvent.OpenTeam -> openTeam()
+            RedeemInvitationEvent.DismissError -> updateState { copy(message = null, failure = null) }
             RedeemInvitationEvent.ConsumeFinish -> updateState { copy(isFinishRequested = false) }
         }
     }
@@ -42,6 +45,10 @@ internal class RedeemInvitationViewModel(
             updateState { copy(isBusy = false, isFinishRequested = true) }
         }
     }
+
+    private var failureCount = 0
+
+    private fun failureOf(error: Throwable) = ActionFailure(error.toAppError(), ++failureCount)
 
     private fun changeCode(value: String) {
         if (state.isBusy) return
@@ -70,7 +77,7 @@ internal class RedeemInvitationViewModel(
                     onFailure = { error ->
                         val message = error.toRedeemMessage()
                         trackAuthFlow(TeamAnalyticsEvent.INVITATION_REDEEM_FAILED, reason = message)
-                        updateState { copy(isBusy = false, message = message) }
+                        updateState { copy(isBusy = false, message = message, failure = failureOf(error)) }
                     },
                 )
                 return@launchAction
@@ -87,7 +94,7 @@ internal class RedeemInvitationViewModel(
                     } else {
                         val message = error.toRedeemMessage()
                         trackAuthFlow(TeamAnalyticsEvent.INVITATION_REDEEM_FAILED, reason = message)
-                        updateState { copy(isBusy = false, message = message) }
+                        updateState { copy(isBusy = false, message = message, failure = failureOf(error)) }
                     }
                 },
             )

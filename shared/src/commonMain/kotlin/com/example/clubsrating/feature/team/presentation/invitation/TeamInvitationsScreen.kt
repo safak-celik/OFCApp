@@ -67,6 +67,8 @@ import com.example.clubsrating.components.PlayerSelectionCard
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerS
 import com.example.clubsrating.feature.team.domain.invitation.CreatedInvitation
@@ -102,6 +104,12 @@ internal fun TeamInvitationsScreen(
     onEvent: (TeamInvitationsEvent) -> Unit,
 ) {
     val nowMs = Clock.System.now().toEpochMilliseconds()
+    ReportActionError(
+        key = "team_invitations",
+        error = state.failure?.takeIf { state.message == InvitationMessage.ERROR }?.let { ScreenError(it.error) },
+        occurrence = state.failure?.id,
+        onDismiss = { onEvent(TeamInvitationsEvent.DismissError) },
+    )
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(vertical = DimensionsImplementation.spacing.spacingS),
@@ -139,7 +147,7 @@ internal fun TeamInvitationsScreen(
 
 @Composable
 private fun InvitationStatusMessages(state: TeamInvitationsViewState) {
-    state.message?.let { message ->
+    state.message?.takeUnless { it == InvitationMessage.ERROR }?.let { message ->
         TeamStatusText(
             text = stringResource(
                 when (message) {

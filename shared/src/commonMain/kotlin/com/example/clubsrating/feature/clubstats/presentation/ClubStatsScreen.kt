@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Share
@@ -41,9 +42,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -70,8 +68,6 @@ import clubsrating.composeapp.generated.resources.club_stats_filter_assists
 import clubsrating.composeapp.generated.resources.club_stats_players_unavailable
 import clubsrating.composeapp.generated.resources.club_stats_stat_unavailable
 import clubsrating.composeapp.generated.resources.club_stats_top_performers
-import clubsrating.composeapp.generated.resources.club_stats_unavailable_desc
-import clubsrating.composeapp.generated.resources.club_stats_unavailable_title
 import clubsrating.composeapp.generated.resources.common_retry
 import clubsrating.composeapp.generated.resources.lineup_builder_title
 import clubsrating.composeapp.generated.resources.lineup_cancel
@@ -87,11 +83,14 @@ import clubsrating.composeapp.generated.resources.lineup_public_notice
 import clubsrating.composeapp.generated.resources.lineup_public_toggle
 import clubsrating.composeapp.generated.resources.lineup_save_formation
 import clubsrating.composeapp.generated.resources.lineup_share
+import clubsrating.composeapp.generated.resources.not_loaded_desc
+import clubsrating.composeapp.generated.resources.not_loaded_stats
 import clubsrating.composeapp.generated.resources.player_detail_assists
 import clubsrating.composeapp.generated.resources.player_detail_goals
 import clubsrating.composeapp.generated.resources.player_detail_pass_success_rate
 import clubsrating.composeapp.generated.resources.player_detail_tackle_success_rate
 import clubsrating.composeapp.generated.resources.player_ratings_no_data
+import clubsrating.composeapp.generated.resources.player_stats_unavailable
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.AnalyticsSource
 import com.example.clubsrating.analytics.TrackScreenView
@@ -102,9 +101,15 @@ import com.example.clubsrating.application.PlayerDetailTopBarTrendUi
 import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.StatsCard
 import com.example.clubsrating.components.buttons.FilterButton
+import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.error.description
 import com.example.clubsrating.components.statsCardWidth
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerXS
 import com.example.clubsrating.feature.clubstats.domain.model.ClubPlayerCategory
@@ -130,6 +135,8 @@ import com.example.clubsrating.utils.preview.ComponentPreviews
 import com.example.clubsrating.utils.preview.ScreenPreviews
 import org.jetbrains.compose.resources.stringResource
 
+private const val ERROR_SHEET_KEY = "club_stats"
+
 @Composable
 fun ProClubStatsScreen(
     viewModel: ClubStatsViewModel,
@@ -138,18 +145,42 @@ fun ProClubStatsScreen(
 ) {
     TrackScreenView(AnalyticsScreen.CLUB_STATS)
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
-    val retryLabel = stringResource(Res.string.common_retry)
+    val errorSheet = LocalAppErrorSheet.current
+    val lineupState = lineupViewModel.state
+    ReportScreenError(
+        key = ERROR_SHEET_KEY,
+        error = state.screenError,
+        isLoading = state.isLoading || state.isLoadingResults,
+        // Not on top of a dialog or sheet this screen is showing itself.
+        isSuppressed = state.selectedLineupPlayerStats != null ||
+            state.selectedTopPerformerMatchStats != null ||
+            lineupState.editorPanel != null ||
+            lineupState.nameDialog != null ||
+            lineupState.pendingAction != null,
+        onRetry = { viewModel.onEvent(ClubStatsEvent.Refresh) },
+    )
 
-    LaunchedEffect(state.errorMessage) {
-        if (state.stats != null) {
-            state.errorMessage?.let {
-                val result = snackbarHostState.showSnackbar(it, actionLabel = retryLabel, withDismissAction = true)
-                viewModel.onEvent(ClubStatsEvent.ConsumeErrorMessage)
-                if (result == SnackbarResult.ActionPerformed) viewModel.onEvent(ClubStatsEvent.Refresh)
-            }
-        }
-    }
+    // Reported here and not in the lineup section: that is a list item and leaves the composition when scrolled away.
+    val isShowingOwnSurface = state.selectedLineupPlayerStats != null ||
+        state.selectedTopPerformerMatchStats != null ||
+        lineupState.editorPanel != null ||
+        lineupState.nameDialog != null ||
+        lineupState.pendingAction != null ||
+        lineupState.positionAwaitingAssignment != null
+    ReportScreenError(
+        key = "lineup",
+        error = lineupState.loadError?.let { ScreenError(it, hasData = true) },
+        isLoading = lineupState.isLoading,
+        isSuppressed = isShowingOwnSurface,
+        onRetry = { lineupViewModel.onEvent(LineupEvent.RetryLineup) },
+    )
+    ReportActionError(
+        key = "lineup_visibility",
+        error = lineupState.visibilityFailure?.let { ScreenError(it.error) },
+        occurrence = lineupState.visibilityFailure?.id,
+        isSuppressed = isShowingOwnSurface,
+        onDismiss = { lineupViewModel.onEvent(LineupEvent.DismissVisibilityError) },
+    )
 
     state.stats?.let { stats ->
         LaunchedEffect(stats.playersByCategory, stats.players) {
@@ -161,13 +192,15 @@ fun ProClubStatsScreen(
         club = ActiveClub.current,
         state = state,
         lineupState = lineupViewModel.state,
-        onEvent = viewModel::onEvent,
+        onEvent = { event ->
+            if (event is ClubStatsEvent.Refresh || event is ClubStatsEvent.ChangeMatchType) errorSheet.onUserRetry(ERROR_SHEET_KEY)
+            viewModel.onEvent(event)
+        },
         onLineupEvent = lineupViewModel::onEvent,
         onOpponentSelected = { opponent ->
             trackClubSelected(AnalyticsSource.OWN_CLUB)
             onOpponentSelected(opponent)
         },
-        snackbarHostState = snackbarHostState,
         onMatchDetailsOpened = { trackMatchDetails(AnalyticsSource.OWN_CLUB) },
     )
 }
@@ -180,7 +213,6 @@ internal fun ProClubStatsScreenContent(
     onEvent: (ClubStatsEvent) -> Unit,
     onLineupEvent: (LineupEvent) -> Unit,
     onOpponentSelected: (ClubDefinition) -> Unit,
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onMatchDetailsOpened: () -> Unit = {},
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
@@ -219,10 +251,7 @@ internal fun ProClubStatsScreenContent(
                 ClubStatsLoadingList(bottomInset = floatingBottomBarInset)
 
             state.stats == null ->
-                EmptyClubStatsScreenComponent(
-                    onRetryClick = { onEvent(ClubStatsEvent.Refresh) },
-                    errorMessage = state.errorMessage,
-                )
+                EmptyClubStatsScreenComponent(onRetryClick = { onEvent(ClubStatsEvent.Refresh) })
 
             else -> ClubStatsLoadedContent(
                 club = club,
@@ -239,11 +268,6 @@ internal fun ProClubStatsScreenContent(
                 onMatchDetailsOpened = onMatchDetailsOpened,
             )
         }
-
-        SnackbarHost(
-            hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = floatingBottomBarInset),
-        )
     }
 }
 
@@ -337,8 +361,6 @@ private fun ClubLineupSection(
                 )
             }
         }
-        state.errorMessage?.let { message -> Text(message, color = MaterialTheme.colorScheme.error) }
-        state.visibilityError?.let { message -> Text(message, color = MaterialTheme.colorScheme.error) }
         if (state.isPublic && state.viewedPreset == null && !state.isEditing) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -497,7 +519,7 @@ internal fun ClubStatsContent(
         isLoadingResults = isLoadingResults,
         onMatchTypeChange = onMatchTypeChange,
         onOpponentSelected = onOpponentSelected,
-        errorMessage = stats.recentResultsError,
+        hasError = stats.recentResultsError != null,
         onRetry = onRefresh,
         onMatchDetailsOpened = onMatchDetailsOpened,
         staleSince = stats.staleResultsSince,
@@ -621,9 +643,10 @@ private fun LineupPlayerStatsDialog(
                         modifier = Modifier.weight(1f),
                     )
                 }
-                state.errorMessage?.let { message ->
+                state.error?.let { error ->
                     Text(
-                        text = message,
+                        // Unclassified usually means EA has no entry for this player.
+                        text = stringResource(if (error == AppError.UNKNOWN) Res.string.player_stats_unavailable else error.description),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -868,10 +891,7 @@ private fun TopPerformerSection(
 }
 
 @Composable
-fun EmptyClubStatsScreenComponent(
-    onRetryClick: () -> Unit,
-    errorMessage: String? = null,
-) {
+fun EmptyClubStatsScreenComponent(onRetryClick: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(
@@ -880,12 +900,11 @@ fun EmptyClubStatsScreenComponent(
             ),
     ) {
         ClubStatsStateCard(
-            title = stringResource(Res.string.club_stats_unavailable_title),
-            description = stringResource(Res.string.club_stats_unavailable_desc),
-            icon = Icons.Outlined.CloudOff,
+            title = stringResource(Res.string.not_loaded_stats),
+            description = stringResource(Res.string.not_loaded_desc),
+            icon = Icons.Outlined.Refresh,
             actionLabel = stringResource(Res.string.common_retry),
             onAction = onRetryClick,
-            details = errorMessage,
         )
     }
 }
@@ -936,7 +955,7 @@ private fun ProClubStatsErrorPreview() {
     AppPreview {
         ProClubStatsScreenContent(
             club = ClubStatsPreviewData.club,
-            state = ClubStatsViewState.empty().copy(errorMessage = "Die Verbindung zum Server ist momentan nicht verfuegbar."),
+            state = ClubStatsViewState.empty().copy(error = AppError.NO_INTERNET),
             lineupState = LineupViewState.empty(),
             onEvent = {},
             onLineupEvent = {},
@@ -954,7 +973,7 @@ private val previewPlayerStats = LineupPlayerStatsDialogUi(
     passSuccessRate = 87,
     tackleSuccessRate = 67,
     isLoading = false,
-    errorMessage = null,
+    error = null,
 )
 
 @ScreenPreviews

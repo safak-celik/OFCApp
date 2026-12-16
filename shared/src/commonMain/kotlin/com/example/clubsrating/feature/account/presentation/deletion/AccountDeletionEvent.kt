@@ -27,4 +27,8 @@ internal sealed interface AccountDeletionEvent : BaseEvent {
     data object ConsumeProviderRequest : AccountDeletionEvent
 
     data object ConsumeDeleted : AccountDeletionEvent
+
+    data object DismissError : AccountDeletionEvent
+
+    data object RetryLoad : AccountDeletionEvent
 }

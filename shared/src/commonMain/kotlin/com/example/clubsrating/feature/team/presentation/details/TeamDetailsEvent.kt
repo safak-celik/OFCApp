@@ -14,4 +14,5 @@ internal sealed interface TeamDetailsEvent : BaseEvent {
     data object Confirm : TeamDetailsEvent
     data object Cancel : TeamDetailsEvent
     data object ConsumeTeamClosed : TeamDetailsEvent
+    data object DismissError : TeamDetailsEvent
 }

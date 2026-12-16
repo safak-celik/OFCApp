@@ -1,6 +1,7 @@
 package com.example.clubsrating.feature.account.presentation.deletion
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ActionFailure
 import com.example.clubsrating.feature.account.domain.AccountDeletionPreview
 import com.example.clubsrating.feature.account.domain.ReauthMethod
 import com.example.clubsrating.feature.account.presentation.ProviderRequest
@@ -17,6 +18,8 @@ internal data class AccountDeletionViewState(
     val password: String = "",
     val isBusy: Boolean = true,
     val message: AccountDeletionMessage? = null,
+    /** Belongs to [AccountDeletionMessage.ERROR]. */
+    val failure: ActionFailure? = null,
     /** Provider sign-in the screen has to run for the re-authentication. Consumed by the screen. */
     val providerRequest: ProviderRequest? = null,
     /** The account is gone; the screen leaves the deletion flow. Consumed by the screen. */

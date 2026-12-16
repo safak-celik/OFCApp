@@ -2,6 +2,7 @@ package com.example.clubsrating.presentation.summary.details
 
 import androidx.lifecycle.viewModelScope
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
 import com.example.clubsrating.feature.clubstats.presentation.components.RecentMatchStatsChartState
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
@@ -39,10 +40,6 @@ class PlayerRatingsDetailViewModel(
             is PlayerRatingsDetailScreenEvent.SelectMatchStatMetric -> updateState {
                 copy(recentMatchStats = recentMatchStats.selectMetric(event.metric))
             }
-            PlayerRatingsDetailScreenEvent.ConsumeErrorMessage -> {
-                updateState { copy(errorMessage = null) }
-            }
-
             is PlayerRatingsDetailScreenEvent.ToggleMonthGroup -> toggleMonthGroup(event.monthKey)
 
             PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet -> {
@@ -59,7 +56,7 @@ class PlayerRatingsDetailViewModel(
             copy(
                 playerName = playerName,
                 isLoading = true,
-                errorMessage = null,
+                error = null,
             )
         }
 
@@ -116,7 +113,7 @@ class PlayerRatingsDetailViewModel(
                             ),
                             monthGroups = buildMonthGroups(ratedEntries, expandedMonthKeys),
                             isLoading = false,
-                            errorMessage = null,
+                            error = null,
                         )
                     }
                 }
@@ -126,9 +123,7 @@ class PlayerRatingsDetailViewModel(
                             playerName = playerName,
                             isLoading = false,
                             monthGroups = emptyList(),
-                            errorMessage =
-                            throwable.message
-                                ?: "Spielerbewertungen konnten nicht geladen werden.",
+                            error = throwable.toAppError(),
                         )
                     }
                 }

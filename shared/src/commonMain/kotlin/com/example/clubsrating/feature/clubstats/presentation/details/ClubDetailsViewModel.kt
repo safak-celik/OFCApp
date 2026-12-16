@@ -7,6 +7,7 @@ import com.example.clubsrating.analytics.trackClubFilter
 import com.example.clubsrating.analytics.trackClubPlayerDetailOpened
 import com.example.clubsrating.base.BaseViewModel
 import com.example.clubsrating.config.ClubDefinition
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.clubstats.domain.model.ProClubMatchType
 import com.example.clubsrating.feature.clubstats.domain.repository.ClubPublicLineupRepository
 import com.example.clubsrating.feature.clubstats.domain.repository.ClubStatsRepository
@@ -42,7 +43,7 @@ class ClubDetailsViewModel(
                         updateState {
                             copy(
                                 publicLineup = null,
-                                lineupError = error.message ?: "Aufstellung konnte nicht geladen werden.",
+                                lineupError = error.toAppError(),
                                 isLoadingLineup = false,
                             )
                         }
@@ -55,7 +56,6 @@ class ClubDetailsViewModel(
     override fun onEvent(event: ClubDetailsEvent) {
         when (event) {
             ClubDetailsEvent.Refresh -> refresh()
-            ClubDetailsEvent.ConsumeError -> updateState { copy(error = null) }
             is ClubDetailsEvent.ChangeFilter -> {
                 if (event.filter != state.selectedFilter) {
                     trackClubFilter(AnalyticsSource.CLUB_DETAILS, AnalyticsFilter.TOP_PERFORMER, event.filter)
@@ -102,6 +102,7 @@ class ClubDetailsViewModel(
                                 loadedStats.copy(
                                     recentResults = stats?.recentResults.orEmpty(),
                                     recentResultsError = stats?.recentResultsError,
+                                    recentResultsFailure = stats?.recentResultsFailure,
                                     staleResultsSince = stats?.staleResultsSince,
                                 )
                             },
@@ -111,7 +112,7 @@ class ClubDetailsViewModel(
                 }
                 .onFailure { error ->
                     updateState {
-                        copy(isLoading = false, error = error)
+                        copy(isLoading = false, error = error.toAppError())
                     }
                 }
         }
@@ -124,7 +125,7 @@ class ClubDetailsViewModel(
             copy(
                 selectedMatchType = matchType,
                 isLoadingResults = true,
-                stats = stats?.copy(recentResults = emptyList(), recentResultsError = null, staleResultsSince = null),
+                stats = stats?.copy(recentResults = emptyList(), recentResultsError = null, recentResultsFailure = null, staleResultsSince = null),
             )
         }
         resultsJob = viewModelScope.launch {
@@ -137,7 +138,9 @@ class ClubDetailsViewModel(
                             stats = stats?.copy(
                                 recentResults = cached.results,
                                 recentResultsError = null,
+                                recentResultsFailure = null,
                                 staleResultsSince = cached.staleSince,
+                                staleError = cached.staleError ?: stats?.staleError.takeIf { stats?.staleStatsSince != null },
                             ),
                             isLoadingResults = false,
                         )
@@ -146,7 +149,7 @@ class ClubDetailsViewModel(
                 .onFailure { error ->
                     updateState {
                         copy(
-                            stats = stats?.copy(recentResultsError = error.message.orEmpty()),
+                            stats = stats?.copy(recentResultsError = error.message.orEmpty(), recentResultsFailure = error.toAppError()),
                             isLoadingResults = false,
                         )
                     }

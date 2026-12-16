@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import clubsrating.composeapp.generated.resources.Res
+import clubsrating.composeapp.generated.resources.error_sheet_unknown_title
 import clubsrating.composeapp.generated.resources.player_detail_assists
 import clubsrating.composeapp.generated.resources.player_detail_ea_rating
 import clubsrating.composeapp.generated.resources.player_detail_goals
@@ -65,8 +66,12 @@ fun RecentMatchStatsChart(
             },
             onSelected = onMetricSelected,
         )
-        state.errorMessage?.let {
-            Text(text = it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        if (state.hasError) {
+            Text(
+                text = stringResource(Res.string.error_sheet_unknown_title),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
         }
         state.staleSince?.let { EaStaleDataNotice(it, onRetry = null) }
 

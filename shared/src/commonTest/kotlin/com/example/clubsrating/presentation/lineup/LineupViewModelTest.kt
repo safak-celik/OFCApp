@@ -6,6 +6,8 @@ import com.example.clubsrating.analytics.AnalyticsRecorder
 import com.example.clubsrating.analytics.FeatureAnalyticsEvent
 import com.example.clubsrating.auth.LoginSession
 import com.example.clubsrating.auth.LoginSessionStore
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.domain.repository.LineupException
 import com.example.clubsrating.domain.repository.LineupFailure
 import com.example.clubsrating.domain.repository.LineupPreset
@@ -360,6 +362,21 @@ class LineupViewModelTest {
     }
 
     @Test
+    fun aLineupThatCouldNotBeLoadedIsReportedAndCanBeRetried() = runTest {
+        repository.lineupError = AppFailureException(AppError.NO_INTERNET, "offline")
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertEquals(AppError.NO_INTERNET, vm.state.loadError)
+
+        repository.lineupError = null
+        vm.onEvent(LineupEvent.RetryLineup)
+        advanceUntilIdle()
+
+        assertNull(vm.state.loadError)
+        assertEquals(active.assignments, vm.state.fieldPositions)
+    }
+
+    @Test
     fun emptyNamesDoNotWriteAndFailedLibraryLoadsCanBeRetried() = runTest {
         repository.observationError = IllegalStateException("Offline")
         val vm = viewModel()
@@ -510,8 +527,10 @@ private class FakeLineupRepository(active: SavedLineup, preset: LineupPreset) : 
     var writes = 0
     var saveGate: CompletableDeferred<Result<Unit>>? = null
     var observationError: Throwable? = null
+    var lineupError: Throwable? = null
 
-    override fun observeLineup() = active.map { Result.success(it) }
+    override fun observeLineup() = lineupError?.let { flowOf(Result.failure<SavedLineup>(it)) }
+        ?: active.map { Result.success(it) }
     override fun observeVisibility() = MutableStateFlow(Result.success(false))
     override fun observePresets() = observationError?.let { flowOf(Result.failure<List<LineupPreset>>(it)) }
         ?: presets.map { Result.success(it) }

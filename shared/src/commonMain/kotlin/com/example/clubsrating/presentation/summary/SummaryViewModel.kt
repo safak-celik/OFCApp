@@ -2,6 +2,7 @@ package com.example.clubsrating.presentation.summary
 
 import androidx.lifecycle.viewModelScope
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.poll.domain.usecase.poll.LoadCurrentPollSummaryUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.LoadCurrentPotdWinnerUseCase
 import kotlinx.coroutines.async
@@ -19,12 +20,11 @@ class SummaryViewModel(
     override fun onEvent(event: SummaryScreenEvent) {
         when (event) {
             SummaryScreenEvent.RefreshSummaryScreen -> loadSummary()
-            SummaryScreenEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
         }
     }
 
     private fun loadSummary() {
-        updateState { copy(isLoading = true, errorMessage = null) }
+        updateState { copy(isLoading = true, error = null) }
 
         viewModelScope.launch {
             // Beide Requests PARALLEL ausführen statt sequenziell
@@ -42,7 +42,7 @@ class SummaryViewModel(
                             summaryEntries = summaryEntries,
                             currentPotdWinner = winner,
                             isLoading = false,
-                            errorMessage = null,
+                            error = null,
                         )
                     }
                 }.onFailure { throwable ->
@@ -51,7 +51,7 @@ class SummaryViewModel(
                         copy(
                             currentPotdWinner = winner,
                             isLoading = false,
-                            errorMessage = throwable.message ?: "Auswertung konnte nicht geladen werden.",
+                            error = throwable.toAppError(),
                         )
                     }
                 }

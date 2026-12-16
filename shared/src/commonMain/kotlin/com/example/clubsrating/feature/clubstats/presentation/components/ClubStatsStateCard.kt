@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudOff
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -25,7 +23,6 @@ internal fun ClubStatsStateCard(
     icon: ImageVector,
     actionLabel: String,
     onAction: () -> Unit,
-    details: String? = null,
 ) {
     AppCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -34,9 +31,6 @@ internal fun ClubStatsStateCard(
         ) {
             AppStateHeader(title = title, description = description, icon = icon, compact = true)
             PrimaryButton(text = actionLabel, onClick = onAction, modifier = Modifier.fillMaxWidth())
-            details?.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
         }
     }
 }

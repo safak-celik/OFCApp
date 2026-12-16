@@ -1,6 +1,7 @@
 package com.example.clubsrating.presentation.feedback
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ActionFailure
 
 data class FeedbackScreenViewState(
     val shouldShowPrompt: Boolean,
@@ -10,7 +11,7 @@ data class FeedbackScreenViewState(
     val wishes: String,
     val isSubmitting: Boolean,
     val hasSubmitted: Boolean,
-    val errorMessage: String?,
+    val failure: ActionFailure? = null,
     val submissionSucceeded: Boolean = false,
 ) : BaseViewState {
     val wishesLength: Int get() = wishes.length
@@ -34,7 +35,6 @@ data class FeedbackScreenViewState(
             wishes = "",
             isSubmitting = false,
             hasSubmitted = false,
-            errorMessage = null,
         )
     }
 }

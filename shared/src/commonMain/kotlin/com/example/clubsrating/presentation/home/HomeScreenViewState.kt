@@ -1,6 +1,8 @@
 package com.example.clubsrating.presentation.home
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.feature.clubstats.presentation.components.RecentMatchStatsChartState
 import com.example.clubsrating.presentation.summary.details.PlayerRatingEntryUi
 
@@ -19,10 +21,13 @@ data class HomeViewState(
     val playerStats: HomePlayerStatsUi?,
     val chartEntries: List<PlayerRatingEntryUi>,
     val isLoading: Boolean,
-    val errorMessage: String?,
+    val error: AppError?,
     val recentMatchStats: RecentMatchStatsChartState = RecentMatchStatsChartState(),
     val isRefreshing: Boolean = false,
 ) : BaseViewState {
+    val screenError: ScreenError?
+        get() = error?.let { ScreenError(it, hasData = playerStats != null || chartEntries.isNotEmpty()) }
+
     companion object {
         fun empty(playerName: String = ""): HomeViewState = HomeViewState(
             playerName = playerName,
@@ -30,7 +35,7 @@ data class HomeViewState(
             isHostUser = false,
             chartEntries = emptyList(),
             isLoading = true,
-            errorMessage = null,
+            error = null,
         )
     }
 }

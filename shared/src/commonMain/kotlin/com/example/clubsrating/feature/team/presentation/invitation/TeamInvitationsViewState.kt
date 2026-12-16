@@ -1,6 +1,7 @@
 package com.example.clubsrating.feature.team.presentation.invitation
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ActionFailure
 import com.example.clubsrating.feature.team.domain.invitation.CreatedInvitation
 import com.example.clubsrating.feature.team.domain.invitation.TeamRoster
 
@@ -19,6 +20,8 @@ internal data class TeamInvitationsViewState(
     val createdInvitation: CreatedInvitation? = null,
     val createdForPlayer: String = "",
     val message: InvitationMessage? = null,
+    /** Belongs to [InvitationMessage.ERROR]. */
+    val failure: ActionFailure? = null,
     val eaImport: EaImportState? = null,
     val importedCount: Int? = null,
 ) : BaseViewState

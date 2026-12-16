@@ -18,6 +18,7 @@ internal sealed interface RedeemInvitationEvent : BaseEvent {
 
     /** Opens the team that was just joined; the caller leaves the code screen afterwards. */
     data object OpenTeam : RedeemInvitationEvent
+    data object DismissError : RedeemInvitationEvent
 
     data object ConsumeFinish : RedeemInvitationEvent
 

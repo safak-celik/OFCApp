@@ -7,6 +7,8 @@ import com.example.clubsrating.auth.LoginSession
 import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.domain.model.config.DomainClubDefinition
 import com.example.clubsrating.feature.clubstats.data.repository.SettingsRecentClubsRepository
@@ -581,7 +583,7 @@ class ClubBrowsingViewModelTest {
         val previousStats = viewModel.state.stats
         repository.stats = { _, _ ->
             delay(1_000.milliseconds)
-            Result.failure(IllegalStateException("EA unavailable"))
+            Result.failure(AppFailureException(AppError.EA_UNAVAILABLE, "EA unavailable"))
         }
         viewModel.onEvent(ClubDetailsEvent.Refresh)
         viewModel.onEvent(ClubDetailsEvent.Refresh)
@@ -593,7 +595,7 @@ class ClubBrowsingViewModelTest {
         assertEquals(club to ProClubMatchType.FRIENDLIES, repository.statsRequests.last())
         assertEquals(previousStats, viewModel.state.stats)
         assertEquals(ClubTopPerformerFilter.ASSIST, viewModel.state.selectedFilter)
-        assertEquals("EA unavailable", viewModel.state.error?.message)
+        assertEquals(AppError.EA_UNAVAILABLE, viewModel.state.error)
         assertFalse(viewModel.state.isLoading)
         viewModel.cancelRequests()
     }

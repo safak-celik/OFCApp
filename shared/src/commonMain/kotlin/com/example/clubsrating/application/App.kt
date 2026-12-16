@@ -19,12 +19,10 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -48,7 +46,6 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.app_session_loading
-import clubsrating.composeapp.generated.resources.button_close
 import clubsrating.composeapp.generated.resources.calendar_notification_team_unavailable
 import clubsrating.composeapp.generated.resources.club_search_title
 import clubsrating.composeapp.generated.resources.feedback_prompt_title
@@ -68,15 +65,23 @@ import com.example.clubsrating.analytics.TrackInvitationVisibility
 import com.example.clubsrating.analytics.trackAuthFlow
 import com.example.clubsrating.analytics.trackInvitation
 import com.example.clubsrating.auth.LoginSessionStore
+import com.example.clubsrating.components.error.AppErrorSheetController
+import com.example.clubsrating.components.error.AppErrorSheetHost
+import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.AppConfigEvent
 import com.example.clubsrating.config.AppConfigViewModel
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.account.domain.AccountSessionInvalidException
 import com.example.clubsrating.feature.account.domain.PersonalAccountRepository
 import com.example.clubsrating.feature.account.domain.ProviderSignInLaunchers
 import com.example.clubsrating.feature.poll.presentation.PollViewModel
+import com.example.clubsrating.feature.poll.presentation.VotingErrorReports
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.clubsrating.feature.team.domain.membership.ActiveTeamRepository
 import com.example.clubsrating.feature.team.domain.membership.TeamMembershipRepository
@@ -160,11 +165,15 @@ fun App(signInProviders: ProviderSignInLaunchers = ProviderSignInLaunchers()) {
         }
 
         Box(modifier = Modifier.fillMaxSize()) {
-            AppMainContent(
-                signInProviders = signInProviders,
-                settingsScreenViewModel = settingsScreenViewModel,
-                darkTheme = resolvedDarkTheme,
-            )
+            val errorSheet = remember { AppErrorSheetController() }
+            CompositionLocalProvider(LocalAppErrorSheet provides errorSheet) {
+                AppMainContent(
+                    signInProviders = signInProviders,
+                    settingsScreenViewModel = settingsScreenViewModel,
+                    darkTheme = resolvedDarkTheme,
+                )
+            }
+            AppErrorSheetHost(errorSheet)
 
             if (!appConfigState.isAppActive && !(DemoTeam.enabled && (!LoginSessionStore.isLoggedIn || DemoTeam.isSession))) {
                 AppMaintenanceModeOverlay()
@@ -197,7 +206,21 @@ private fun AppMainContent(
     val personalTeamSessions: PersonalTeamSessions = rememberKoinGet()
     val activeTeam by activeTeamRepository.activeTeam.collectAsState()
     var isStartupResolved by remember { mutableStateOf(false) }
+    // Restarts whatever the start is waiting for when the user asks to try again.
+    var startupAttempt by remember { mutableIntStateOf(0) }
     var teamOpenError by remember { mutableStateOf<TeamOpenError?>(null) }
+    var teamOpenFailure by remember { mutableStateOf<AppError?>(null) }
+    ReportActionError(
+        key = "team_open",
+        error = teamOpenFailure?.let { ScreenError(it) },
+        onDismiss = { teamOpenFailure = null },
+    )
+    ReportActionError(
+        key = "team_switch",
+        error = sessionState.switcher.switchFailure?.let { ScreenError(it.error) },
+        occurrence = sessionState.switcher.switchFailure?.id,
+        onDismiss = { sessionViewModel.onEvent(TeamSessionEvent.DismissSwitchError) },
+    )
     val pendingCalendarNotification by TeamCalendarNotificationNavigation.pending.collectAsStateWithLifecycle()
     var attemptedCalendarSwitch by remember { mutableStateOf<String?>(null) }
     var verifiedCalendarRequest by remember { mutableStateOf<String?>(null) }
@@ -208,7 +231,7 @@ private fun AppMainContent(
     }
 
     // On start and after leaving a team: verified accounts go to their teams and reopen the stored team.
-    LaunchedEffect(sessionState.isLoggedIn) {
+    LaunchedEffect(sessionState.isLoggedIn, startupAttempt) {
         if (sessionState.isLoggedIn) return@LaunchedEffect
         val account = personalAccountRepository.currentAccount().getOrNull()
         if (account != null) {
@@ -231,16 +254,19 @@ private fun AppMainContent(
     }
 
     // Selecting (or restoring) a team opens the main app in that team's context.
-    LaunchedEffect(activeTeam, sessionState.isLoggedIn) {
+    LaunchedEffect(activeTeam, sessionState.isLoggedIn, startupAttempt) {
         val team = activeTeam ?: return@LaunchedEffect
         if (sessionState.isLoggedIn) return@LaunchedEffect
         personalTeamSessions.activate(team)
             .onSuccess { session ->
                 teamOpenError = null
+                teamOpenFailure = null
                 sessionViewModel.onEvent(TeamSessionEvent.Enter(session))
             }
             .onFailure { error ->
-                teamOpenError = if (error is TeamBlockedException) TeamOpenError.BLOCKED else TeamOpenError.FAILED
+                // A blocked team is explained on the overview; anything else is a failure for the error sheet.
+                teamOpenError = TeamOpenError.BLOCKED.takeIf { error is TeamBlockedException }
+                teamOpenFailure = if (error is TeamBlockedException) null else error.toAppError()
                 activeTeamRepository.clear()
                 pendingCalendarNotification?.takeIf { it.teamId == team.teamId }?.let {
                     TeamCalendarNotificationNavigation.consume(it.requestId)
@@ -326,14 +352,7 @@ private fun AppMainContent(
     when {
         // A selected team is being opened: keep the loading state instead of flashing the team overview.
         !isStartupResolved || (activeTeam != null && !sessionState.isLoggedIn) -> {
-            Surface(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(stringResource(Res.string.app_session_loading))
-                }
-            }
+            StartupLoading(attempt = startupAttempt, onRetry = { startupAttempt++ })
         }
 
         !sessionState.isLoggedIn -> {
@@ -378,17 +397,15 @@ private fun AppMainContent(
             onDecline = { privacyConsentViewModel.onEvent(PrivacyConsentEvent.DeclineAnalytics) },
         )
     }
-    if (calendarSwitchError) {
-        AlertDialog(
-            onDismissRequest = { calendarSwitchError = false },
-            text = { Text(stringResource(Res.string.calendar_notification_team_unavailable)) },
-            confirmButton = {
-                TextButton(onClick = { calendarSwitchError = false }) {
-                    Text(stringResource(Res.string.button_close))
-                }
-            },
-        )
-    }
+    ReportActionError(
+        key = "calendar_team_switch",
+        error = if (calendarSwitchError) {
+            ScreenError(AppError.NOT_FOUND, description = Res.string.calendar_notification_team_unavailable)
+        } else {
+            null
+        },
+        onDismiss = { calendarSwitchError = false },
+    )
 }
 
 private data class CalendarHomeState(
@@ -441,6 +458,7 @@ private fun MainTabs(
     val potdViewModel: PotdViewModel = rememberKoinGet()
     val teamCalendarViewModel: TeamCalendarScreenViewModel = rememberKoinGet()
     val feedbackScreenViewModel: FeedbackScreenViewModel = rememberKoinGet()
+    VotingErrorReports(pollViewModel = pollViewModel, potdViewModel = potdViewModel)
     val feedbackState = feedbackScreenViewModel.state
     val loginState = sessionViewModel.state
     var dismissedPollId by rememberSaveable { mutableStateOf<String?>(null) }

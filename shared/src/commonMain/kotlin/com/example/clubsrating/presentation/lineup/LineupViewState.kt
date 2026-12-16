@@ -1,6 +1,8 @@
 package com.example.clubsrating.presentation.lineup
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.domain.repository.LineupFailure
 import com.example.clubsrating.domain.repository.LineupPreset
 import com.example.clubsrating.domain.repository.SavedLineup
@@ -17,10 +19,10 @@ data class LineupViewState(
     val isEditable: Boolean,
     val isLoading: Boolean,
     val isSaving: Boolean,
-    val errorMessage: String?,
+    val loadError: AppError? = null,
     val isPublic: Boolean = false,
     val isUpdatingVisibility: Boolean = false,
-    val visibilityError: String? = null,
+    val visibilityFailure: ActionFailure? = null,
     val strikerFilter: LineupStrikerFilter = LineupStrikerFilter.entries.first { it.count == selectedFormation.strikerCount },
     val isLibraryEnabled: Boolean = false,
     val presets: List<LineupPreset> = emptyList(),
@@ -84,7 +86,6 @@ data class LineupViewState(
             isEditable = false,
             isLoading = true,
             isSaving = false,
-            errorMessage = null,
         )
     }
 }

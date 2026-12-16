@@ -1,5 +1,6 @@
 package com.example.clubsrating.domain.model.home
 
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.feature.clubstats.domain.model.ClubPlayerStats
 import com.example.clubsrating.feature.clubstats.domain.model.RecentPlayerMatchStatsResult
 
@@ -9,7 +10,7 @@ data class HomeDashboard(
     val playerStats: ClubPlayerStats?,
     val ratingGroups: List<HomeRatingGroup>?,
     val recentMatches: RecentPlayerMatchStatsResult,
-    val errorMessage: String?,
+    val error: AppError?,
 )
 
 data class HomeRatingGroup(

@@ -4,6 +4,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.analytics.AnalyticsRecorder
 import com.example.clubsrating.analytics.TeamAnalyticsEvent
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.feature.team.domain.invitation.JoinedTeam
 import com.example.clubsrating.feature.team.domain.invitation.TeamInvitationException
 import com.example.clubsrating.feature.team.domain.membership.VerifiedAccountCheck
@@ -23,6 +25,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -43,6 +46,48 @@ class RedeemInvitationViewModelTest {
         store.clear()
         Snapshot.sendApplyNotifications()
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun redeemingWithoutConnectionIsReportedWithThatReason() = runTest {
+        repository.redeemResult = Result.failure(AppFailureException(AppError.NO_INTERNET, "offline"))
+        val vm = viewModel()
+        vm.onEvent(RedeemInvitationEvent.CodeChanged(CODE_INPUT))
+        vm.onEvent(RedeemInvitationEvent.Submit)
+        advanceUntilIdle()
+        assertEquals(RedeemMessage.ERROR, vm.state.message)
+        assertEquals(AppError.NO_INTERNET, vm.state.failure?.error)
+    }
+
+    @Test
+    fun theSameFailureTwiceIsTwoDifferentReports() = runTest {
+        repository.redeemResult = Result.failure(AppFailureException(AppError.NO_INTERNET, "offline"))
+        val vm = viewModel()
+        vm.onEvent(RedeemInvitationEvent.CodeChanged(CODE_INPUT))
+        vm.onEvent(RedeemInvitationEvent.Submit)
+        advanceUntilIdle()
+        val first = vm.state.failure
+
+        vm.onEvent(RedeemInvitationEvent.Submit)
+        advanceUntilIdle()
+
+        assertNotEquals(first, vm.state.failure)
+    }
+
+    @Test
+    fun dismissingTheErrorKeepsTheTypedCode() = runTest {
+        repository.redeemResult = Result.failure(IllegalStateException("broken"))
+        val vm = viewModel()
+        vm.onEvent(RedeemInvitationEvent.CodeChanged(CODE_INPUT))
+        vm.onEvent(RedeemInvitationEvent.Submit)
+        advanceUntilIdle()
+        val code = vm.state.code
+
+        vm.onEvent(RedeemInvitationEvent.DismissError)
+
+        assertNull(vm.state.message)
+        assertNull(vm.state.failure)
+        assertEquals(code, vm.state.code)
     }
 
     @Test

@@ -5,6 +5,8 @@ import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.core.auth.guardTeamSessionSnapshots
 import com.example.clubsrating.core.auth.requireTeamSessionUserId
 import com.example.clubsrating.core.auth.teamSessionResult
+import com.example.clubsrating.core.data.asFirestoreFailure
+import com.example.clubsrating.core.data.awaitServerWrite
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
 import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
 import com.example.clubsrating.feature.poll.domain.model.PollSession
@@ -76,14 +78,16 @@ class FirestorePollRepository : PollRepository {
                 .collection("user_ratings")
                 .document(voterId)
 
-        ratingDoc.set(
-            mapOf(
-                "ratings" to ratingsMap,
-                "voterName" to voterId,
-                "createdAt" to Clock.System.now().toEpochMilliseconds(),
-                "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
-            ),
-        )
+        awaitServerWrite {
+            ratingDoc.set(
+                mapOf(
+                    "ratings" to ratingsMap,
+                    "voterName" to voterId,
+                    "createdAt" to Clock.System.now().toEpochMilliseconds(),
+                    "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
+                ),
+            )
+        }
         // The server ends the round once everyone has voted; only it can see who has.
     }
 
@@ -177,7 +181,7 @@ class FirestorePollRepository : PollRepository {
             }
         }
         .catch { throwable ->
-            emit(Result.failure(throwable))
+            emit(Result.failure(throwable.asFirestoreFailure()))
         }
 
     private fun resolvePollId(snapshot: DocumentSnapshot): String = runCatching { snapshot.get<String>("pollId") }

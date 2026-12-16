@@ -5,6 +5,10 @@ import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.PotdAnalyticsEvent
 import com.example.clubsrating.auth.PlayerDirectory
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.model.isVotingSessionActive
@@ -97,6 +101,7 @@ class PotdViewModel(
                 submitVote()
             }
             PotdEvent.ConsumeActionState -> consumeActionState()
+            PotdEvent.DismissActionError -> updateState { copy(failedAction = null) }
         }
     }
 
@@ -143,8 +148,7 @@ class PotdViewModel(
             hostResult
                 .onSuccess { isHost ->
                     updateState {
-                        copy(
-                            currentPlayerName = session?.playerName.orEmpty(),
+                        withPlayerName(session?.playerName.orEmpty()).copy(
                             isCurrentUserHost = isHost,
                             isHostStatusResolved = true,
                         )
@@ -152,8 +156,7 @@ class PotdViewModel(
                 }
                 .onFailure {
                     updateState {
-                        copy(
-                            currentPlayerName = session?.playerName.orEmpty(),
+                        withPlayerName(session?.playerName.orEmpty()).copy(
                             isCurrentUserHost = false,
                             isHostStatusResolved = true,
                         )
@@ -162,11 +165,20 @@ class PotdViewModel(
         }
     }
 
+    /** The round may have arrived before the name was known, so the candidates are filtered again. */
+    private fun PotdViewState.withPlayerName(playerName: String): PotdViewState {
+        val candidates = selectedParticipants.filterNot { it == playerName }
+        return copy(
+            currentPlayerName = playerName,
+            voteCandidates = candidates,
+            selectedCandidate = selectedCandidate?.takeIf { it in candidates },
+        )
+    }
+
     private fun consumeActionState() {
         updateState {
             copy(
                 actionState = PotdActionState.Idle,
-                lastErrorMessage = null,
             )
         }
     }
@@ -174,12 +186,12 @@ class PotdViewModel(
     private fun startPotdAsHost() {
         launchAction {
             if (!state.isHostStatusResolved) {
-                updateFailureState(PotdAction.START_POTD, IllegalStateException("Host-Status wird noch geladen."))
+                updateFailureState(PotdAction.START_POTD, IllegalStateException("Host-Status wird noch geladen."), showInErrorSheet = false)
                 return@launchAction
             }
 
             if (!state.isCurrentUserHost) {
-                updateFailureState(PotdAction.START_POTD, IllegalStateException("Nur der Host darf starten."))
+                updateFailureState(PotdAction.START_POTD, AppFailureException(AppError.NO_PERMISSION, "Nur der Host darf starten."))
                 return@launchAction
             }
 
@@ -187,6 +199,7 @@ class PotdViewModel(
                 updateFailureState(
                     PotdAction.START_POTD,
                     IllegalStateException("Bitte wähle mindestens zwei Teilnehmer aus."),
+                    showInErrorSheet = false,
                 )
                 return@launchAction
             }
@@ -203,23 +216,23 @@ class PotdViewModel(
     private fun submitVote() {
         launchAction {
             if (!state.isVoteStatusResolved) {
-                updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Vote-Status wird noch geladen."))
+                updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Vote-Status wird noch geladen."), showInErrorSheet = false)
                 return@launchAction
             }
 
             if (!state.isCurrentUserSelectedParticipant) {
-                updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Du bist nicht freigeschaltet."))
+                updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Du bist nicht freigeschaltet."), showInErrorSheet = false)
                 return@launchAction
             }
 
             if (state.hasUserVoted) {
-                updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Du hast bereits abgestimmt."))
+                updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Du hast bereits abgestimmt."), showInErrorSheet = false)
                 return@launchAction
             }
 
             val selectedCandidate = state.selectedCandidate
             if (selectedCandidate == null) {
-                updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Bitte wähle einen Spieler aus."))
+                updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Bitte wähle einen Spieler aus."), showInErrorSheet = false)
                 return@launchAction
             }
 
@@ -234,7 +247,7 @@ class PotdViewModel(
     private fun endPotdAsHost() {
         launchAction {
             if (!state.isCurrentUserHost) {
-                updateFailureState(PotdAction.END_POTD, IllegalStateException("Nur der Host darf beenden."))
+                updateFailureState(PotdAction.END_POTD, AppFailureException(AppError.NO_PERMISSION, "Nur der Host darf beenden."))
                 return@launchAction
             }
 
@@ -253,19 +266,19 @@ class PotdViewModel(
                             val candidates =
                                 session.selectedParticipants
                                     .filterNot { it == state.currentPlayerName }
-
+                            // Further snapshots of the running round must not undo what the user has selected or voted.
+                            val isSameRound = state.isVotingActive && state.currentPotdId == session.potdId
                             updateState {
                                 copy(
                                     selectedParticipants = session.selectedParticipants,
                                     voteCandidates = candidates,
-                                    selectedCandidate = null,
+                                    selectedCandidate = selectedCandidate?.takeIf { isSameRound && it in candidates },
                                     isVotingActive = true,
                                     currentPotdId = session.potdId,
                                     creatorPlayerName = session.creatorPlayerName,
                                     potdEndTimeMs = session.endTimeMs,
-                                    hasUserVoted = false,
-                                    isVoteStatusResolved = false,
-                                    lastErrorMessage = null,
+                                    hasUserVoted = isSameRound && hasUserVoted,
+                                    isVoteStatusResolved = isSameRound && isVoteStatusResolved,
                                 )
                             }
                             resolveHasUserVoted()
@@ -286,7 +299,6 @@ class PotdViewModel(
                                     potdEndTimeMs = 0L,
                                     hasUserVoted = false,
                                     isVoteStatusResolved = true,
-                                    lastErrorMessage = null,
                                 )
                             }
                             voteStatusJob?.cancel()
@@ -339,7 +351,7 @@ class PotdViewModel(
         updateState {
             copy(
                 actionState = PotdActionState.Loading(action),
-                lastErrorMessage = null,
+                failedAction = null,
             )
         }
     }
@@ -360,7 +372,6 @@ class PotdViewModel(
                 updateState {
                     copy(
                         actionState = PotdActionState.Success(action),
-                        lastErrorMessage = null,
                     )
                 }
             }
@@ -369,15 +380,24 @@ class PotdViewModel(
             }
     }
 
+    private var failureCount = 0
+
     private fun updateFailureState(
         action: PotdAction,
         throwable: Throwable,
+        showInErrorSheet: Boolean = true,
     ) {
-        val message = throwable.message ?: "Unbekannter Fehler"
         updateState {
             copy(
-                actionState = PotdActionState.Failure(action, message),
-                lastErrorMessage = message,
+                actionState = PotdActionState.Failure(action),
+                failedAction = if (showInErrorSheet) {
+                    FailedPotdAction(
+                        action,
+                        ActionFailure(throwable.toAppError(), ++failureCount),
+                    )
+                } else {
+                    failedAction
+                },
             )
         }
     }

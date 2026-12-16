@@ -1,6 +1,7 @@
 package com.example.clubsrating.presentation.survey
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ActionFailure
 import com.example.clubsrating.domain.model.user.User
 
 enum class SurveyNavigationTarget {
@@ -24,8 +25,12 @@ data class SurveyScreenViewState(
     val isEndLoading: Boolean,
     val navigationTarget: SurveyNavigationTarget?,
     val isEligibilityResolved: Boolean = false,
-    val hasSubmitFailed: Boolean = false,
+    val submitFailure: ActionFailure? = null,
+    val endFailure: ActionFailure? = null,
 ) : BaseViewState {
+    val hasSubmitFailed: Boolean
+        get() = submitFailure != null
+
     val hasAtLeastOneRating: Boolean
         get() = currentRatings.values.any { it > 0 }
 

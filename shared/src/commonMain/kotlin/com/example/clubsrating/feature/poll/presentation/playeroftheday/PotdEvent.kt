@@ -23,4 +23,6 @@ sealed interface PotdEvent : BaseEvent {
     data object SubmitVote : PotdEvent
 
     data object ConsumeActionState : PotdEvent
+
+    data object DismissActionError : PotdEvent
 }

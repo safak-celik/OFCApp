@@ -230,13 +230,17 @@ class EaClubStatsRepositoryTest {
     fun secondaryStatsRequestsRunConcurrentlyAfterOverallStats() = runBlocking {
         val allSecondaryStarted = CompletableDeferred<Unit>()
         var secondaryRequests = 0
+        // The mock engine answers the requests on several threads.
+        val requestCounterMutex = Mutex()
         val client = HttpClient(
             MockEngine { request ->
                 if (request.url.encodedPath.endsWith("/overallStats")) {
                     respond("""{"900":{"wins":4}}""")
                 } else {
-                    secondaryRequests++
-                    if (secondaryRequests == 7) allSecondaryStarted.complete(Unit)
+                    requestCounterMutex.withLock {
+                        secondaryRequests++
+                        if (secondaryRequests == 7) allSecondaryStarted.complete(Unit)
+                    }
                     allSecondaryStarted.await()
                     respond("[]")
                 }
@@ -245,7 +249,7 @@ class EaClubStatsRepositoryTest {
         try {
             val stats = withTimeout(5_000.milliseconds) { EaClubStatsRepository(client).loadStats(external).getOrThrow() }
             assertEquals(4, stats.wins)
-            assertEquals(7, secondaryRequests)
+            assertEquals(7, requestCounterMutex.withLock { secondaryRequests })
         } finally {
             client.close()
         }

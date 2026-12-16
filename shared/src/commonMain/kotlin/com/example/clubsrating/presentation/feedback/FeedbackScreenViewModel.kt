@@ -3,6 +3,8 @@ package com.example.clubsrating.presentation.feedback
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.FeatureAnalyticsEvent
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.domain.model.feedback.AppFeedbackInput
 import com.example.clubsrating.domain.usecase.feedback.SubmitAppFeedbackUseCase
 import com.russhwolf.settings.Settings
@@ -34,7 +36,7 @@ class FeedbackScreenViewModel(
                 submitFeedback()
             }
             FeedbackScreenEvent.DismissPrompt -> updateState { copy(shouldShowPrompt = false) }
-            FeedbackScreenEvent.ConsumeErrorMessage -> updateState { copy(errorMessage = null) }
+            FeedbackScreenEvent.ConsumeErrorMessage -> updateState { copy(failure = null) }
         }
     }
 
@@ -59,6 +61,8 @@ class FeedbackScreenViewModel(
         }
     }
 
+    private var failureCount = 0
+
     private fun submitFeedback() {
         if (!state.canSubmit) {
             return
@@ -67,7 +71,7 @@ class FeedbackScreenViewModel(
         updateState {
             copy(
                 isSubmitting = true,
-                errorMessage = null,
+                failure = null,
             )
         }
 
@@ -103,7 +107,7 @@ class FeedbackScreenViewModel(
                     updateState {
                         copy(
                             isSubmitting = false,
-                            errorMessage = throwable.message ?: "Feedback konnte nicht gesendet werden.",
+                            failure = ActionFailure(throwable.toAppError(), ++failureCount),
                         )
                     }
                 }

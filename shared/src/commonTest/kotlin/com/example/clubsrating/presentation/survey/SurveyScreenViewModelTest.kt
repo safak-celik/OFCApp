@@ -2,6 +2,8 @@ package com.example.clubsrating.presentation.survey
 
 import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.analytics.AnalyticsRecorder
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.domain.model.auth.LoginSession
 import com.example.clubsrating.domain.repository.LoginRepository
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
@@ -104,6 +106,36 @@ class SurveyScreenViewModelTest {
 
         assertFalse(viewModel.state.hasSubmitFailed)
         assertEquals(SurveyNavigationTarget.SUMMARY_SCREEN, viewModel.state.navigationTarget)
+    }
+
+    @Test
+    fun theSameFailureTwiceIsReportedTwice() = runTest {
+        repository.submitResult = Result.failure(AppFailureException(AppError.NO_INTERNET, "offline"))
+        val viewModel = readyToSubmit()
+        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+        advanceUntilIdle()
+        val first = viewModel.state.submitFailure
+        assertEquals(AppError.NO_INTERNET, first?.error)
+
+        viewModel.onEvent(SurveyScreenEvent.DismissSubmitError)
+        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+        advanceUntilIdle()
+
+        assertEquals(AppError.NO_INTERNET, viewModel.state.submitFailure?.error)
+        assertTrue(viewModel.state.submitFailure?.id != first?.id)
+    }
+
+    @Test
+    fun aQueuedBallotIsNotTreatedAsSentAlthoughTheLocalCacheHasIt() = runTest {
+        repository.submitResult = Result.failure(AppFailureException(AppError.SEND_PENDING, "queued"))
+        val viewModel = readyToSubmit()
+        repository.hasVoted = Result.success(true)
+
+        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+        advanceUntilIdle()
+
+        assertEquals(AppError.SEND_PENDING, viewModel.state.submitFailure?.error)
+        assertNull(viewModel.state.navigationTarget)
     }
 
     @Test

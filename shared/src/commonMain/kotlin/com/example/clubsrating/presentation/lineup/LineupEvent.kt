@@ -24,7 +24,9 @@ sealed interface LineupEvent : BaseEvent {
     data object DeletePreset : LineupEvent
     data object ConfirmPendingAction : LineupEvent
     data object DismissPendingAction : LineupEvent
+    data object RetryLineup : LineupEvent
     data object RetryPresets : LineupEvent
+    data object DismissVisibilityError : LineupEvent
     data class OpenEditorPanel(val panel: LineupEditorPanel) : LineupEvent
     data object CloseEditorPanel : LineupEvent
 }

@@ -14,15 +14,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CloudOff
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,17 +39,16 @@ import clubsrating.composeapp.generated.resources.calendar_delete_title
 import clubsrating.composeapp.generated.resources.calendar_deleting
 import clubsrating.composeapp.generated.resources.calendar_empty_description
 import clubsrating.composeapp.generated.resources.calendar_empty_title
-import clubsrating.composeapp.generated.resources.calendar_export_close
 import clubsrating.composeapp.generated.resources.calendar_export_error
-import clubsrating.composeapp.generated.resources.calendar_export_error_title
 import clubsrating.composeapp.generated.resources.calendar_export_invalid_time
 import clubsrating.composeapp.generated.resources.calendar_export_unavailable
-import clubsrating.composeapp.generated.resources.calendar_load_error
 import clubsrating.composeapp.generated.resources.calendar_notification_event_unavailable
 import clubsrating.composeapp.generated.resources.calendar_pending_title
 import clubsrating.composeapp.generated.resources.calendar_upcoming_title
 import clubsrating.composeapp.generated.resources.common_retry
 import clubsrating.composeapp.generated.resources.event_add
+import clubsrating.composeapp.generated.resources.not_loaded_calendar
+import clubsrating.composeapp.generated.resources.not_loaded_desc
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.AnalyticsParamKey
 import com.example.clubsrating.analytics.AnalyticsParamValue
@@ -63,6 +60,12 @@ import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.BottomSheet
 import com.example.clubsrating.components.buttons.AppFloatingActionButton
+import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.error.description
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.teamcalendar.components.TeamCalendarEventCard
 import com.example.clubsrating.presentation.teamcalendar.components.TeamCalendarEventItem
@@ -78,20 +81,47 @@ import org.jetbrains.compose.resources.stringResource
 fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     TrackScreenView(AnalyticsScreen.TEAM_CALENDAR)
     val state = viewModel.state
-    val snackbarHostState = remember { SnackbarHostState() }
+    val errorSheet = LocalAppErrorSheet.current
     val exporter = rememberCalendarExporter()
-    val exportError = stringResource(Res.string.calendar_export_error)
-    val invalidTime = stringResource(Res.string.calendar_export_invalid_time)
-    val unavailable = stringResource(Res.string.calendar_export_unavailable)
     val today = viewModel.today
-    val notificationEventUnavailable = stringResource(Res.string.calendar_notification_event_unavailable)
 
-    LaunchedEffect(state.notificationEventUnavailable) {
-        if (state.notificationEventUnavailable) {
-            snackbarHostState.showSnackbar(notificationEventUnavailable)
-            viewModel.onEvent(TeamCalendarScreenEvent.ConsumeNotificationEventUnavailable)
-        }
-    }
+    ReportScreenError(
+        key = "calendar",
+        error = state.loadError?.let { ScreenError(it, hasData = state.allEvents.isNotEmpty()) },
+        isLoading = state.isLoading,
+        // Not on top of a sheet or dialog this screen is showing itself.
+        isSuppressed = state.isCreateSheetOpen ||
+            state.detailsEventId != null ||
+            state.participantsEventId != null ||
+            state.pendingDeletionId != null,
+        onRetry = { viewModel.onEvent(TeamCalendarScreenEvent.Refresh) },
+    )
+    ReportActionError(
+        key = "calendar_action",
+        error = state.actionFailure?.let { ScreenError(it.error, isAction = true) },
+        occurrence = state.actionFailure?.id,
+        onDismiss = { viewModel.onEvent(TeamCalendarScreenEvent.ConsumeError) },
+    )
+    ReportActionError(
+        key = "calendar_notification",
+        error = ScreenError(AppError.NOT_FOUND, description = Res.string.calendar_notification_event_unavailable)
+            .takeIf { state.notificationEventUnavailable },
+        onDismiss = { viewModel.onEvent(TeamCalendarScreenEvent.ConsumeNotificationEventUnavailable) },
+    )
+    ReportActionError(
+        key = "calendar_export",
+        error = state.calendarExportError?.let { failure ->
+            ScreenError(
+                AppError.UNKNOWN,
+                description = when (failure) {
+                    CalendarExportFailure.UNAVAILABLE -> Res.string.calendar_export_unavailable
+                    CalendarExportFailure.INVALID_TIME -> Res.string.calendar_export_invalid_time
+                    CalendarExportFailure.PLATFORM_ERROR -> Res.string.calendar_export_error
+                },
+            )
+        },
+        onDismiss = { viewModel.onEvent(TeamCalendarScreenEvent.DismissCalendarExportError) },
+    )
 
     LaunchedEffect(state.calendarExportRequest) {
         val request = state.calendarExportRequest ?: return@LaunchedEffect
@@ -109,16 +139,9 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
         }
     }
 
-    LaunchedEffect(state.errorMessage) {
-        val message = state.errorMessage ?: return@LaunchedEffect
-        snackbarHostState.showSnackbar(message)
-        viewModel.onEvent(TeamCalendarScreenEvent.ConsumeError)
-    }
-
     TeamCalendarScreenContent(
         state = state,
         today = today,
-        snackbarHostState = snackbarHostState,
         isExportAvailable = exporter != null,
         onExport = { id, title ->
             viewModel.onEvent(TeamCalendarScreenEvent.RequestCalendarExport(id, title))
@@ -130,25 +153,11 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
                 mapOf(AnalyticsParamKey.DIRECTION to if (forward) AnalyticsParamValue.NEXT else AnalyticsParamValue.PREVIOUS),
             )
         },
-        onEvent = viewModel::onEvent,
+        onEvent = { event ->
+            if (event is TeamCalendarScreenEvent.Refresh) errorSheet.onUserRetry("calendar")
+            viewModel.onEvent(event)
+        },
     )
-    state.calendarExportError?.let { error ->
-        val message = when (error) {
-            CalendarExportFailure.UNAVAILABLE -> unavailable
-            CalendarExportFailure.INVALID_TIME -> invalidTime
-            CalendarExportFailure.PLATFORM_ERROR -> exportError
-        }
-        AlertDialog(
-            onDismissRequest = { viewModel.onEvent(TeamCalendarScreenEvent.DismissCalendarExportError) },
-            title = { Text(stringResource(Res.string.calendar_export_error_title)) },
-            text = { Text(message) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.onEvent(TeamCalendarScreenEvent.DismissCalendarExportError) }) {
-                    Text(stringResource(Res.string.calendar_export_close))
-                }
-            },
-        )
-    }
 }
 
 @Composable
@@ -156,7 +165,6 @@ internal fun TeamCalendarScreenContent(
     state: TeamCalendarScreenViewState,
     today: LocalDate,
     onEvent: (TeamCalendarScreenEvent) -> Unit,
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onMonthNavigated: (Boolean) -> Unit = {},
     listState: LazyListState = rememberLazyListState(),
     onDetailsOpened: () -> Unit = {},
@@ -174,7 +182,6 @@ internal fun TeamCalendarScreenContent(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
-        snackbarHost = { SnackbarHost(snackbarHostState, modifier = Modifier.padding(bottom = bottomInset)) },
         floatingActionButton = {
             if (state.isCurrentUserHost) {
                 AppFloatingActionButton(
@@ -192,7 +199,7 @@ internal fun TeamCalendarScreenContent(
             isHost = state.isCurrentUserHost,
             today = today,
             isLoading = state.isLoading,
-            loadErrorMessage = state.loadErrorMessage,
+            loadError = state.loadError,
             pendingReactionIds = state.pendingReactionIds,
             listState = listState,
             bottomPadding = maxOf(bottomInset, padding.calculateBottomPadding()) + DimensionsImplementation.spacing.spacing4XL,
@@ -239,7 +246,7 @@ internal fun TeamCalendarScreenContent(
             draft = state.createDraft,
             today = today,
             isCreating = state.isCreating,
-            errorMessage = state.createErrorMessage,
+            errorMessage = state.createErrorMessage ?: state.createFailure?.let { stringResource(it.description) },
             onDateChange = { onEvent(TeamCalendarScreenEvent.SetDraftDate(it)) },
             onTypeChange = { onEvent(TeamCalendarScreenEvent.SetDraftType(it)) },
             onHourChange = { onEvent(TeamCalendarScreenEvent.SetDraftHour(it)) },
@@ -259,7 +266,7 @@ private fun TeamCalendarEventList(
     isHost: Boolean,
     today: LocalDate,
     isLoading: Boolean,
-    loadErrorMessage: String?,
+    loadError: AppError?,
     pendingReactionIds: Set<String>,
     listState: LazyListState,
     bottomPadding: Dp,
@@ -297,14 +304,14 @@ private fun TeamCalendarEventList(
                 }
             }
         }
-        if (loadErrorMessage != null) {
+        if (loadError != null) {
             item(key = "error") {
                 AppCard {
                     Column(modifier = Modifier.padding(spacing.spacingS)) {
                         AppStateHeader(
-                            title = stringResource(Res.string.calendar_load_error),
-                            description = loadErrorMessage,
-                            icon = Icons.Outlined.CloudOff,
+                            title = stringResource(Res.string.not_loaded_calendar),
+                            description = stringResource(Res.string.not_loaded_desc),
+                            icon = Icons.Outlined.Refresh,
                             compact = true,
                         )
                         TextButton(
@@ -448,7 +455,7 @@ private fun TeamCalendarLoadingScreenPreview() {
 private fun TeamCalendarErrorScreenPreview() {
     AppPreview {
         TeamCalendarScreenContent(
-            previewCalendarState().copy(allEvents = emptyList(), loadErrorMessage = "Offline"),
+            previewCalendarState().copy(allEvents = emptyList(), loadError = AppError.NO_INTERNET),
             LocalDate(2026, 10, 28),
             {},
         )

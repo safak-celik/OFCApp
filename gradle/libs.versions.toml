@@ -43,7 +43,7 @@ ktor = "3.6.2"
 
 # Firebase
 # Same BoM as the GitLive Firebase SDK (dev.gitlive 3.0.0) resolves, so native Firebase modules stay aligned.
-firebase-bom = "34.18.0"
+firebase-bom = "35.3.0"
 firebase-gitlive = "3.0.0"
 firebase-gitlive-analytics = "3.0.0"
 firebaseMessaging = "24.1.2"

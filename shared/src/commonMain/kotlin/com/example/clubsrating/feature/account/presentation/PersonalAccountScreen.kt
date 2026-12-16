@@ -169,6 +169,7 @@ import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.account.domain.PasswordPolicy
 import com.example.clubsrating.feature.account.domain.PasswordStrength
@@ -290,6 +291,12 @@ internal fun PersonalAccountScreen(
     onOpenTeams: (() -> Unit)? = null,
     onDeleteAccount: (() -> Unit)? = null,
 ) {
+    ReportActionError(
+        key = "account",
+        error = state.sheetError,
+        occurrence = state.failureId,
+        onDismiss = { onEvent(PersonalAccountEvent.DismissError) },
+    )
     val focusManager = LocalFocusManager.current
     val errorField = state.errorField
     // Remembers which button started the running request, so the spinner appears inside that button.
@@ -658,7 +665,7 @@ private fun AccountStatusMessage(
     state: PersonalAccountViewState,
     emit: (PersonalAccountEvent) -> Unit,
 ) {
-    if (state.errorField != null) return
+    if (state.errorField != null || state.sheetError != null) return
     val message = state.message ?: return
     Text(
         // Read out by screen readers as soon as it appears (errors and confirmations alike).

@@ -40,6 +40,7 @@ import clubsrating.composeapp.generated.resources.button_close
 import clubsrating.composeapp.generated.resources.club_compare_leading
 import clubsrating.composeapp.generated.resources.club_compare_load_error
 import clubsrating.composeapp.generated.resources.club_compare_loading
+import clubsrating.composeapp.generated.resources.club_compare_partial_error
 import clubsrating.composeapp.generated.resources.club_compare_recent_results_error
 import clubsrating.composeapp.generated.resources.club_compare_recent_win_rate
 import clubsrating.composeapp.generated.resources.club_compare_select
@@ -60,7 +61,9 @@ import com.example.clubsrating.components.AppGlassSurface
 import com.example.clubsrating.components.appCardContainerColor
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.AppAdaptivePrimaryButton
+import com.example.clubsrating.components.error.description
 import com.example.clubsrating.config.ClubDefinition
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerXXS
 import com.example.clubsrating.feature.clubstats.domain.model.CachedClubResults
@@ -325,14 +328,19 @@ private fun ComparisonTeamStatus(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
-                result.exceptionOrNull()?.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                result.exceptionOrNull()?.let { Text(stringResource(it.toAppError().description), style = MaterialTheme.typography.bodySmall) }
                 TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
             }
 
             result != null -> {
                 val stats = result.getOrThrow()
-                listOfNotNull(stats.currentDivisionError, stats.bestDivisionError, stats.leaderboardRankError)
-                    .distinct().forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                if (listOfNotNull(stats.currentDivisionError, stats.bestDivisionError, stats.leaderboardRankError).isNotEmpty()) {
+                    Text(
+                        stringResource(Res.string.club_compare_partial_error),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
                 stats.staleStatsSince?.let { EaStaleDataNotice(it, onRetry) }
                 recentResults?.onFailure { error ->
                     Text(
@@ -340,7 +348,7 @@ private fun ComparisonTeamStatus(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    error.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    Text(stringResource(error.toAppError().description), style = MaterialTheme.typography.bodySmall)
                     TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
                 }?.getOrNull()?.staleSince?.let { EaStaleDataNotice(it, onRetry) }
             }

@@ -11,4 +11,5 @@ internal sealed interface TeamInvitationsEvent : BaseEvent {
     data class ToggleEaPlayer(val name: String) : TeamInvitationsEvent
     data object ConfirmEaImport : TeamInvitationsEvent
     data object CancelEaImport : TeamInvitationsEvent
+    data object DismissError : TeamInvitationsEvent
 }

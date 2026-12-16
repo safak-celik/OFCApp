@@ -1,6 +1,7 @@
 package com.example.clubsrating.feature.clubstats.data.repository
 
 import com.example.clubsrating.config.ClubDefinition
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.clubstats.domain.model.CachedClubResults
 import com.example.clubsrating.feature.clubstats.domain.model.ProClubMatchType
 import com.example.clubsrating.feature.clubstats.domain.model.RecentPlayerMatchStatsResult
@@ -33,6 +34,7 @@ class EaPlayerMatchHistoryRepository(private val clubStatsRepository: ClubStatsR
         RecentPlayerMatchStatsResult(
             matches = mergeRecentPlayerMatchStats(playerName, results.flatMap { it.getOrNull()?.results.orEmpty() }),
             errors = results.mapNotNull { it.exceptionOrNull()?.let { error -> error.message ?: error.toString() } },
+            failure = results.firstNotNullOfOrNull { it.exceptionOrNull()?.toAppError() },
             staleSince = results.mapNotNull { it.getOrNull()?.staleSince }.minOrNull(),
         )
     }

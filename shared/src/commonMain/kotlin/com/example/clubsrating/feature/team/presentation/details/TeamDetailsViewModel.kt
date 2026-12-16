@@ -6,6 +6,8 @@ import com.example.clubsrating.analytics.AnalyticsParamKey
 import com.example.clubsrating.analytics.AnalyticsParamValue
 import com.example.clubsrating.analytics.TeamAnalyticsEvent
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.team.domain.management.TeamManagementException
 import com.example.clubsrating.feature.team.domain.management.TeamManagementRepository
 import com.example.clubsrating.feature.team.domain.membership.ActiveTeamRepository
@@ -33,11 +35,15 @@ internal class TeamDetailsViewModel(private val repository: TeamManagementReposi
                 updateState { copy(isTeamClosed = false) }
                 return
             }
+            TeamDetailsEvent.DismissError -> {
+                updateState { copy(message = null, failure = null) }
+                return
+            }
             else -> Unit
         }
         if (state.isBusy) return
         when (event) {
-            is TeamDetailsEvent.Load, TeamDetailsEvent.ConsumeTeamClosed -> Unit
+            is TeamDetailsEvent.Load, TeamDetailsEvent.ConsumeTeamClosed, TeamDetailsEvent.DismissError -> Unit
             is TeamDetailsEvent.Promote -> perform(TeamAnalyticsEvent.MEMBER_ROLE_CHANGED, roleParams(AnalyticsParamValue.HOST)) {
                 repository.setRole(state.teamId, event.member.accountId, TeamRole.HOST)
             }
@@ -70,10 +76,14 @@ internal class TeamDetailsViewModel(private val repository: TeamManagementReposi
         viewModelScope.launch {
             repository.loadMembers(state.teamId).fold(
                 onSuccess = { members -> updateState { copy(members = members, isLoading = false) } },
-                onFailure = { updateState { copy(isLoading = false, message = TeamDetailsMessage.ERROR) } },
+                onFailure = { updateState { copy(isLoading = false, message = TeamDetailsMessage.ERROR, failure = failureOf(it)) } },
             )
         }
     }
+
+    private var failureCount = 0
+
+    private fun failureOf(error: Throwable) = ActionFailure(error.toAppError(), ++failureCount)
 
     private fun roleParams(role: String): Map<String, Any> = mapOf(AnalyticsParamKey.ROLE to role)
 
@@ -103,8 +113,9 @@ internal class TeamDetailsViewModel(private val repository: TeamManagementReposi
                     updateState {
                         copy(
                             isBusy = false,
-                            // Nothing to confirm any more; the message belongs on the member list.
-                            pending = pending.takeUnless { error is TeamManagementException.FounderProtected },
+                            // Nothing to confirm any more, and the error sheet must not open over the confirmation.
+                            pending = pending.takeIf { error is TeamManagementException && error !is TeamManagementException.FounderProtected },
+                            failure = failureOf(error),
                             message = when (error) {
                                 is TeamManagementException.LastHost -> TeamDetailsMessage.LAST_HOST
                                 is TeamManagementException.NotHost -> TeamDetailsMessage.NOT_HOST

@@ -37,6 +37,8 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.buttons.PrimaryButton
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.presentation.TeamStatusText
 import com.example.clubsrating.feature.team.presentation.TeamTextField
@@ -74,6 +76,13 @@ internal fun RedeemInvitationScreen(
     state: RedeemInvitationViewState,
     onEvent: (RedeemInvitationEvent) -> Unit,
 ) {
+    ReportActionError(
+        key = "team_redeem",
+        error = state.failure?.takeIf { state.message == RedeemMessage.ERROR }?.let { ScreenError(it.error) },
+        occurrence = state.failure?.id,
+        onDismiss = { onEvent(RedeemInvitationEvent.DismissError) },
+        onRetry = { onEvent(RedeemInvitationEvent.Submit) },
+    )
     Column(
         modifier = Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState())
             .padding(vertical = DimensionsImplementation.spacing.spacingS),
@@ -109,7 +118,7 @@ internal fun RedeemInvitationScreen(
             enabled = !state.isBusy,
             capitalization = KeyboardCapitalization.Characters,
         )
-        state.message?.let { message ->
+        state.message?.takeUnless { it == RedeemMessage.ERROR }?.let { message ->
             TeamStatusText(
                 text = stringResource(
                     when (message) {

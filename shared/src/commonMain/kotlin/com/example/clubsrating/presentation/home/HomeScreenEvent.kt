@@ -6,7 +6,5 @@ import com.example.clubsrating.feature.clubstats.presentation.components.RecentM
 sealed interface HomeScreenEvent : BaseEvent {
     data object Refresh : HomeScreenEvent
 
-    data object ConsumeErrorMessage : HomeScreenEvent
-
     data class SelectMatchStatMetric(val metric: RecentMatchStatMetric) : HomeScreenEvent
 }

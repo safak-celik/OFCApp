@@ -4,6 +4,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.analytics.AnalyticsRecorder
 import com.example.clubsrating.analytics.TeamAnalyticsEvent
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.feature.team.domain.management.TeamManagementException
 import com.example.clubsrating.feature.team.domain.management.TeamMember
 import com.example.clubsrating.feature.team.domain.model.TeamRole
@@ -46,6 +48,40 @@ class TeamDetailsViewModelTest {
         store.clear()
         Snapshot.sendApplyNotifications()
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun aRoleChangeThatFailsIsReportedWithItsReason() = runTest {
+        repository.operationResult = Result.failure(AppFailureException(AppError.SERVER_UNAVAILABLE, "down"))
+        val vm = loaded()
+        vm.onEvent(TeamDetailsEvent.Promote(sam))
+        advanceUntilIdle()
+        assertEquals(TeamDetailsMessage.ERROR, vm.state.message)
+        assertEquals(AppError.SERVER_UNAVAILABLE, vm.state.failure?.error)
+    }
+
+    @Test
+    fun aTechnicalFailureClosesTheConfirmationSoTheErrorSheetCanOpen() = runTest {
+        repository.operationResult = Result.failure(AppFailureException(AppError.NO_INTERNET, "offline"))
+        val vm = loaded()
+        vm.onEvent(TeamDetailsEvent.RequestRemove(sam))
+        vm.onEvent(TeamDetailsEvent.Confirm)
+        advanceUntilIdle()
+        assertNull(vm.state.pending)
+        assertFalse(vm.state.isBusy)
+    }
+
+    @Test
+    fun dismissingTheErrorClearsMessageAndFailure() = runTest {
+        repository.operationResult = Result.failure(IllegalStateException("broken"))
+        val vm = loaded()
+        vm.onEvent(TeamDetailsEvent.Promote(sam))
+        advanceUntilIdle()
+
+        vm.onEvent(TeamDetailsEvent.DismissError)
+
+        assertNull(vm.state.message)
+        assertNull(vm.state.failure)
     }
 
     @Test

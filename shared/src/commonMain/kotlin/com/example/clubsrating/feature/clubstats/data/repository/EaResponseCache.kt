@@ -1,5 +1,7 @@
 package com.example.clubsrating.feature.clubstats.data.repository
 
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.toAppError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
@@ -13,7 +15,8 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlin.time.TimeSource
 
-internal data class EaCachedValue<T>(val value: T, val staleSince: Instant? = null)
+/** [staleSince] and [staleError] are set when loading failed and an expired entry was served instead. */
+internal data class EaCachedValue<T>(val value: T, val staleSince: Instant? = null, val staleError: AppError? = null)
 
 internal data class EaRequestKey(val endpoint: String, val parameters: Map<String, String>, val validationTarget: String? = null) {
     val textBytes: Long
@@ -122,7 +125,8 @@ internal class EaResponseCache(
                 entries.remove(key)?.also { entries[key] = it }
             }
         } ?: throw error
-        EaCachedValue(parse(stale.body), stale.fetchedAt.takeIf { stale.expiresAt <= elapsedTime() })
+        val isExpired = stale.expiresAt <= elapsedTime()
+        EaCachedValue(parse(stale.body), stale.fetchedAt.takeIf { isExpired }, error.toAppError().takeIf { isExpired })
     }
 
     private fun remove(key: EaRequestKey) {

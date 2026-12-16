@@ -49,6 +49,7 @@ import clubsrating.composeapp.generated.resources.account_delete_with_apple
 import clubsrating.composeapp.generated.resources.account_delete_with_google
 import clubsrating.composeapp.generated.resources.account_error
 import clubsrating.composeapp.generated.resources.account_password
+import clubsrating.composeapp.generated.resources.common_retry
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
@@ -56,6 +57,8 @@ import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.account.domain.ProviderSignInLaunchers
 import com.example.clubsrating.feature.account.domain.ReauthMethod
@@ -108,6 +111,13 @@ internal fun AccountDeletionScreen(
     onEvent: (AccountDeletionEvent) -> Unit,
     onDone: () -> Unit,
 ) {
+    ReportActionError(
+        key = "account_deletion",
+        error = state.failure?.takeIf { state.message == AccountDeletionMessage.ERROR }?.let { ScreenError(it.error) },
+        occurrence = state.failure?.id,
+        onDismiss = { onEvent(AccountDeletionEvent.DismissError) },
+        onRetry = if (state.preview == null) ({ onEvent(AccountDeletionEvent.RetryLoad) }) else null,
+    )
     val fieldColor = appDesignStyle().surfaceColor
     val fieldColors = TextFieldDefaults.colors(
         focusedContainerColor = fieldColor,
@@ -139,7 +149,7 @@ internal fun AccountDeletionScreen(
             compact = true,
         )
 
-        state.message?.let { message ->
+        state.message?.takeUnless { it == AccountDeletionMessage.ERROR }?.let { message ->
             Text(
                 text = stringResource(
                     when (message) {
@@ -155,6 +165,13 @@ internal fun AccountDeletionScreen(
             )
         }
         if (state.isBusy) CircularProgressIndicator()
+        if (!state.isBusy && state.step == AccountDeletionStep.REVIEW && state.preview == null) {
+            SecondaryButton(
+                text = stringResource(Res.string.common_retry),
+                onClick = { onEvent(AccountDeletionEvent.RetryLoad) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         if (state.step == AccountDeletionStep.REVIEW) {
             val teams = state.preview?.soleHostTeams.orEmpty()

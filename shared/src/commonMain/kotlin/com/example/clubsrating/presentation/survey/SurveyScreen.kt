@@ -22,16 +22,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.poll_not_eligible_desc
 import clubsrating.composeapp.generated.resources.poll_not_eligible_title
 import clubsrating.composeapp.generated.resources.survey_submit_button
-import clubsrating.composeapp.generated.resources.survey_submit_error
 import clubsrating.composeapp.generated.resources.survey_timer_info
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
@@ -39,6 +34,9 @@ import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.RatingCard
 import com.example.clubsrating.components.buttons.PrimaryButton
+import com.example.clubsrating.components.error.ReportActionError
+import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerXS
 import com.example.clubsrating.domain.model.user.User
@@ -62,6 +60,22 @@ fun SurveyScreen(
             viewModel.onEvent(SurveyScreenEvent.ConsumeNavigationTarget)
         }
     }
+
+    ReportActionError(
+        key = "survey_submit",
+        error = state.submitFailure?.let { ScreenError(it.error, isAction = true) },
+        occurrence = state.submitFailure?.id,
+        onDismiss = { viewModel.onEvent(SurveyScreenEvent.DismissSubmitError) },
+        // A queued ballot is sent by itself; sending it again would not help.
+        onRetry = if (state.submitFailure?.error == AppError.SEND_PENDING) null else ({ viewModel.onEvent(SurveyScreenEvent.SubmitRatings) }),
+    )
+    ReportActionError(
+        key = "survey_end",
+        error = state.endFailure?.let { ScreenError(it.error, isAction = true) },
+        occurrence = state.endFailure?.id,
+        onDismiss = { viewModel.onEvent(SurveyScreenEvent.DismissEndError) },
+        onRetry = { viewModel.onEvent(SurveyScreenEvent.EndPollAsHost) },
+    )
 
     SurveyScreenContent(
         state = state,
@@ -164,18 +178,6 @@ private fun SurveyComponent(
                     ) {
                         CircularProgressIndicator()
                     }
-                }
-                if (state.hasSubmitFailed) {
-                    Text(
-                        text = stringResource(Res.string.survey_submit_error),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.error,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = DimensionsImplementation.spacing.spacingXXS)
-                            .semantics { liveRegion = LiveRegionMode.Polite },
-                    )
                 }
                 PrimaryButton(
                     onClick = { onSubmit() },

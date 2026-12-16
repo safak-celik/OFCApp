@@ -7,7 +7,6 @@ import com.example.clubsrating.feature.clubstats.presentation.components.RecentM
 
 sealed interface ClubDetailsEvent : BaseEvent {
     data object Refresh : ClubDetailsEvent
-    data object ConsumeError : ClubDetailsEvent
     data class ChangeMatchType(val type: ProClubMatchType) : ClubDetailsEvent
     data class ChangeFilter(val filter: ClubTopPerformerFilter) : ClubDetailsEvent
     data class OpenTopPerformerMatchStats(val playerName: String) : ClubDetailsEvent

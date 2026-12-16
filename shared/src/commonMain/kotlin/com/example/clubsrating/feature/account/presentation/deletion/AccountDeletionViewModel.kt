@@ -7,6 +7,8 @@ import com.example.clubsrating.analytics.AnalyticsParamKey
 import com.example.clubsrating.analytics.AuthAnalyticsEvent
 import com.example.clubsrating.analytics.trackAuthFlow
 import com.example.clubsrating.base.BaseViewModel
+import com.example.clubsrating.components.error.ActionFailure
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.account.domain.AccountDeletionRepository
 import com.example.clubsrating.feature.account.domain.AppleTokenRevoker
 import com.example.clubsrating.feature.account.domain.ProviderCredential
@@ -48,6 +50,8 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
             is AccountDeletionEvent.ProviderResultReceived -> onProviderResult(event.requestId, event.result)
             AccountDeletionEvent.ConsumeProviderRequest -> updateState { copy(providerRequest = null) }
             AccountDeletionEvent.ConsumeDeleted -> updateState { copy(isDeleted = false) }
+            AccountDeletionEvent.DismissError -> updateState { copy(message = null, failure = null) }
+            AccountDeletionEvent.RetryLoad -> if (!state.isBusy) load()
         }
     }
 
@@ -110,12 +114,14 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
         viewModelScope.launch {
             val preview = repository.preview()
             val methods = repository.reauthMethods()
+            val loadError = preview.exceptionOrNull() ?: methods.exceptionOrNull()
             updateState {
                 copy(
                     preview = preview.getOrNull(),
                     methods = methods.getOrDefault(emptyList()),
                     isBusy = false,
-                    message = if (preview.isFailure || methods.isFailure) AccountDeletionMessage.ERROR else notice,
+                    message = if (loadError != null) AccountDeletionMessage.ERROR else notice,
+                    failure = loadError?.let(::failureOf),
                 )
             }
         }
@@ -138,6 +144,10 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
         )
     }
 
+    private var failureCount = 0
+
+    private fun failureOf(error: Throwable) = ActionFailure(error.toAppError(), ++failureCount)
+
     private fun fail(error: Throwable) {
         if (error is ProviderFlowCancelledException) {
             updateState { copy(isBusy = false) }
@@ -156,6 +166,6 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
             else -> AccountDeletionMessage.ERROR
         }
         trackAuthFlow(AuthAnalyticsEvent.ACCOUNT_DELETION_FAILED, method = reauthMethod, reason = message)
-        updateState { copy(isBusy = false, message = message) }
+        updateState { copy(isBusy = false, message = message, failure = failureOf(error)) }
     }
 }

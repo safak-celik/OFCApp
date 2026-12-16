@@ -4,6 +4,8 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.analytics.AnalyticsRecorder
 import com.example.clubsrating.analytics.AuthAnalyticsEvent
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.feature.account.domain.AccountDeletionPreview
 import com.example.clubsrating.feature.account.domain.ProviderCredential
 import com.example.clubsrating.feature.account.domain.ProviderResult
@@ -69,6 +71,21 @@ class AccountDeletionViewModelTest {
 
         assertEquals(AccountDeletionMessage.ERROR, vm.state.message)
         assertEquals(AccountDeletionStep.REVIEW, vm.state.step)
+    }
+
+    @Test
+    fun aReviewThatCouldNotBeLoadedCanBeRetried() = runTest {
+        repository.previewResult = Result.failure(AppFailureException(AppError.NO_INTERNET, "offline"))
+        val vm = viewModel()
+        assertEquals(AppError.NO_INTERNET, vm.state.failure?.error)
+
+        repository.previewResult = Result.success(AccountDeletionPreview(listOf(soleHostTeam), membershipCount = 2))
+        vm.onEvent(AccountDeletionEvent.RetryLoad)
+        advanceUntilIdle()
+
+        assertNotNull(vm.state.preview)
+        assertNull(vm.state.message)
+        assertNull(vm.state.failure)
     }
 
     @Test

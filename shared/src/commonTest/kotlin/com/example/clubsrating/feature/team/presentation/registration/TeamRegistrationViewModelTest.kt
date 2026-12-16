@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.analytics.AnalyticsRecorder
 import com.example.clubsrating.analytics.AuthAnalyticsEvent
 import com.example.clubsrating.analytics.TeamAnalyticsEvent
+import com.example.clubsrating.core.error.AppError
+import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.feature.team.domain.registration.RegistrationQuota
 import com.example.clubsrating.feature.team.domain.registration.TeamRegistrationException
 import com.example.clubsrating.feature.team.presentation.FakeActiveTeamRepository
@@ -45,6 +47,31 @@ class TeamRegistrationViewModelTest {
         store.clear()
         Snapshot.sendApplyNotifications()
         Dispatchers.resetMain()
+    }
+
+    @Test
+    fun aRegistrationWithoutConnectionIsReportedWithThatReason() = runTest {
+        repository.registerResult = Result.failure(AppFailureException(AppError.NO_INTERNET, "offline"))
+        val vm = confirmed()
+        vm.onEvent(TeamRegistrationEvent.Submit)
+        advanceUntilIdle()
+        assertEquals(TeamRegistrationMessage.ERROR, vm.state.message)
+        assertEquals(AppError.NO_INTERNET, vm.state.failure?.error)
+        assertFalse(vm.state.isBusy)
+    }
+
+    @Test
+    fun dismissingARegistrationErrorStaysOnTheConfirmation() = runTest {
+        repository.registerResult = Result.failure(IllegalStateException("broken"))
+        val vm = confirmed()
+        vm.onEvent(TeamRegistrationEvent.Submit)
+        advanceUntilIdle()
+
+        vm.onEvent(TeamRegistrationEvent.DismissError)
+
+        assertNull(vm.state.message)
+        assertNull(vm.state.failure)
+        assertEquals(TeamRegistrationStep.CONFIRM, vm.state.step)
     }
 
     @Test

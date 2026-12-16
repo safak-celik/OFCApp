@@ -35,6 +35,7 @@ import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NotificationsNone
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -70,8 +71,6 @@ import clubsrating.composeapp.generated.resources.button_close
 import clubsrating.composeapp.generated.resources.club_compare_title
 import clubsrating.composeapp.generated.resources.club_search_empty
 import clubsrating.composeapp.generated.resources.club_search_empty_desc
-import clubsrating.composeapp.generated.resources.club_search_error
-import clubsrating.composeapp.generated.resources.club_search_error_desc
 import clubsrating.composeapp.generated.resources.club_search_favorite_add
 import clubsrating.composeapp.generated.resources.club_search_favorite_remove
 import clubsrating.composeapp.generated.resources.club_search_favorites_error
@@ -117,13 +116,19 @@ import clubsrating.composeapp.generated.resources.club_stats_stat_unavailable
 import clubsrating.composeapp.generated.resources.club_stats_stat_win_rate
 import clubsrating.composeapp.generated.resources.common_clear_text
 import clubsrating.composeapp.generated.resources.common_retry
+import clubsrating.composeapp.generated.resources.not_loaded_desc
+import clubsrating.composeapp.generated.resources.not_loaded_search
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.AnalyticsSource
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.analytics.trackClubSelected
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppCard
+import com.example.clubsrating.components.error.LocalAppErrorSheet
+import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.config.ClubDefinition
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.clubstats.domain.model.ClubDivision
 import com.example.clubsrating.feature.clubstats.domain.model.winRatePercent
@@ -143,6 +148,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
+private const val ERROR_SHEET_KEY = "club_search"
+
 @Composable
 fun ClubSearchScreen(
     viewModel: ClubSearchViewModel,
@@ -150,6 +157,15 @@ fun ClubSearchScreen(
 ) {
     TrackScreenView(AnalyticsScreen.SEARCH_TEAM)
     val state = viewModel.state
+    val errorSheet = LocalAppErrorSheet.current
+    ReportScreenError(
+        key = ERROR_SHEET_KEY,
+        error = state.error?.let { ScreenError(it.toAppError(), hasData = state.clubs.isNotEmpty()) },
+        isLoading = state.isLoading || state.isRefreshing,
+        // Not on top of a dialog this screen is showing itself.
+        isSuppressed = state.showComparison || state.notificationPromptClub != null,
+        onRetry = { viewModel.onEvent(ClubSearchEvent.Retry) },
+    )
     var savedQuery by rememberSaveable { mutableStateOf(state.query) }
     LaunchedEffect(Unit) {
         if (state.query != savedQuery) viewModel.onEvent(ClubSearchEvent.UpdateQuery(savedQuery))
@@ -160,6 +176,7 @@ fun ClubSearchScreen(
         state = state,
         onEvent = {
             if (it is ClubSearchEvent.UpdateQuery) savedQuery = it.query
+            if (it is ClubSearchEvent.Refresh || it is ClubSearchEvent.Retry) errorSheet.onUserRetry(ERROR_SHEET_KEY)
             viewModel.onEvent(it)
         },
         onClubSelected = { club ->
@@ -287,7 +304,6 @@ internal fun ClubSearchScreenContent(
                             icon = Icons.Outlined.CloudOff,
                             actionLabel = stringResource(Res.string.common_retry),
                             onAction = { onEvent(ClubSearchEvent.RetryMatchNotifications) },
-                            details = state.matchNotificationsError.message,
                         )
                     }
                 }
@@ -299,7 +315,6 @@ internal fun ClubSearchScreenContent(
                             icon = Icons.Outlined.History,
                             actionLabel = stringResource(Res.string.common_retry),
                             onAction = { onEvent(ClubSearchEvent.LoadHistory) },
-                            details = state.historyError.message,
                         )
                         TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
                             Text(stringResource(Res.string.club_search_recent_clear))
@@ -314,7 +329,6 @@ internal fun ClubSearchScreenContent(
                             icon = Icons.Outlined.FavoriteBorder,
                             actionLabel = stringResource(Res.string.common_retry),
                             onAction = { onEvent(ClubSearchEvent.LoadHistory) },
-                            details = state.favoritesError.message,
                         )
                     }
                 }
@@ -442,12 +456,11 @@ internal fun ClubSearchScreenContent(
                     if (state.error != null) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             ClubStatsStateCard(
-                                title = stringResource(Res.string.club_search_error),
-                                description = stringResource(Res.string.club_search_error_desc),
-                                icon = Icons.Outlined.CloudOff,
+                                title = stringResource(Res.string.not_loaded_search),
+                                description = stringResource(Res.string.not_loaded_desc),
+                                icon = Icons.Outlined.Refresh,
                                 actionLabel = stringResource(Res.string.common_retry),
                                 onAction = { onEvent(ClubSearchEvent.Retry) },
-                                details = state.error.message,
                             )
                         }
                     } else if (!state.isLoading && state.clubs.isEmpty()) {
@@ -578,7 +591,7 @@ private fun ClubSearchResultCard(
 ) {
     LaunchedEffect(club.platform, club.eaClubId) { onSummaryLoad(false) }
     val summary = summaryResult?.getOrNull()
-    val summaryError = summaryResult?.exceptionOrNull()?.message ?: summary?.errors?.joinToString("\n")?.takeIf { it.isNotEmpty() }
+    val hasSummaryError = summaryResult?.isFailure == true || summary?.errors?.isNotEmpty() == true
     AppCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -726,7 +739,7 @@ private fun ClubSearchResultCard(
             summary?.staleSince?.let {
                 EaStaleDataNotice(
                     it,
-                    onRetry = if (summaryError == null) ({ onSummaryLoad(true) }) else null,
+                    onRetry = if (!hasSummaryError) ({ onSummaryLoad(true) }) else null,
                     modifier = Modifier.padding(horizontal = DimensionsImplementation.spacing.spacingM),
                 )
             }

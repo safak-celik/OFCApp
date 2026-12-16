@@ -1,6 +1,7 @@
 package com.example.clubsrating.feature.team.presentation.registration
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ActionFailure
 import com.example.clubsrating.feature.team.domain.registration.EaClub
 import com.example.clubsrating.feature.team.domain.registration.RegisteredTeam
 import com.example.clubsrating.feature.team.domain.registration.RegistrationQuota
@@ -45,6 +46,8 @@ internal data class TeamRegistrationViewState(
     val quota: RegistrationQuota? = null,
     val isBusy: Boolean = false,
     val message: TeamRegistrationMessage? = null,
+    /** Belongs to [TeamRegistrationMessage.ERROR]. */
+    val failure: ActionFailure? = null,
     /** Back was pressed on the first step: the caller leaves the registration. Consumed by the screen. */
     val isExitRequested: Boolean = false,
     /** The registered team was opened (or could not be); the caller continues with the team overview. Consumed by the screen. */

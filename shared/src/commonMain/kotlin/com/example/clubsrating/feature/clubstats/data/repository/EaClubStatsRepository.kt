@@ -3,6 +3,8 @@ package com.example.clubsrating.feature.clubstats.data.repository
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.data.network.Endpoint
+import com.example.clubsrating.core.error.AppFailureException
+import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.feature.clubstats.domain.model.CachedClubResults
 import com.example.clubsrating.feature.clubstats.domain.model.ClubDivision
 import com.example.clubsrating.feature.clubstats.domain.model.ClubMatchResult
@@ -34,8 +36,6 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 
 private data class LeaderboardInfo(val division: ClubDivision, val rank: Int?)
-
-private class EaHttpException(message: String) : IllegalStateException(message)
 
 class EaClubStatsRepository(
     private val httpClient: HttpClient,
@@ -152,7 +152,13 @@ class EaClubStatsRepository(
                 playersByCategory = playersByCategory,
                 recentResults = recentResults.getOrNull()?.results.orEmpty(),
                 recentResultsError = recentResults.exceptionOrNull()?.let { it.message.orEmpty() },
+                recentResultsFailure = recentResults.exceptionOrNull()?.toAppError(),
                 staleResultsSince = recentResults.getOrNull()?.staleSince,
+                staleError = listOfNotNull(
+                    baseStats.staleError,
+                    membersPayload?.staleError,
+                    recentResults.getOrNull()?.staleError,
+                ).firstOrNull(),
                 playerStatsUnavailable = membersPayload == null,
                 currentDivision = currentSeasonLeaderboard.getOrNull()?.value?.division,
                 leaderboardRank = leaderboardRank,
@@ -338,7 +344,7 @@ class EaClubStatsRepository(
         matchType: ProClubMatchType,
         maxResults: Int,
     ): Result<CachedClubResults> = loadRecentResultsInternal(club, matchType, maxResults, allowStale = true)
-        .map { CachedClubResults(it.value, it.staleSince) }
+        .map { CachedClubResults(it.value, it.staleSince, it.staleError) }
 
     private suspend fun loadRecentResultsInternal(
         club: ClubDefinition,
@@ -444,11 +450,19 @@ class EaClubStatsRepository(
         referrer: String? = null,
         errorMessage: (Int) -> String,
     ): String {
-        val response = requestEa(endpoint, queryParameters, targetClub, referrer)
-        if (!response.status.isSuccess()) {
-            throw EaHttpException(errorMessage(response.status.value))
+        try {
+            val response = requestEa(endpoint, queryParameters, targetClub, referrer)
+            if (!response.status.isSuccess()) {
+                throw EaHttpException(errorMessage(response.status.value))
+            }
+            return response.bodyAsText()
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: AppFailureException) {
+            throw error
+        } catch (error: Exception) {
+            throw AppFailureException(eaTransportError(error), error.message, error)
         }
-        return response.bodyAsText()
     }
 
     private suspend fun <T> requestCachedEaData(

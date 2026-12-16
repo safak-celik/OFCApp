@@ -2,6 +2,7 @@ package com.example.clubsrating.core.auth
 
 import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.config.ActiveClub
+import com.example.clubsrating.core.data.asFirestoreFailure
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
 import kotlinx.coroutines.CancellationException
@@ -21,7 +22,13 @@ internal suspend fun <T> firebaseAuthResult(block: suspend () -> T): Result<T> =
 /** Runs a team-data operation for the active personal team session. */
 internal suspend fun <T> teamSessionResult(block: suspend () -> T): Result<T> = firebaseAuthResult {
     requireTeamSessionUserId()
-    block()
+    try {
+        block()
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        throw error.asFirestoreFailure()
+    }
 }
 
 /** The signed-in personal account behind the active team session. */

@@ -71,10 +71,8 @@
     <string name="account_verify_resend_wait">E-Mail erneut senden (%1$d s)</string>
     <string name="account_verify_tip">Keine E-Mail da? Schau im Spam-Ordner nach. Den Link kannst du auch auf einem anderen Gerät öffnen – tippe danach hier auf „Bestätigung prüfen“.</string>
     <string name="calendar_export_action">Zum Kalender hinzufügen</string>
-    <string name="calendar_export_close">Schließen</string>
     <string name="calendar_export_hint">Einmaliger Export: Änderungen und Absagen werden nicht synchronisiert. Erneutes Hinzufügen kann einen doppelten Eintrag erzeugen.</string>
     <string name="calendar_export_error">Der Kalenderdialog konnte nicht geöffnet werden. Prüfe, ob eine Kalender-App verfügbar ist.</string>
-    <string name="calendar_export_error_title">Kalenderexport nicht möglich</string>
     <string name="calendar_export_invalid_time">Diese Uhrzeit existiert in der aktuellen Zeitzone nicht. Der Termin kann nicht exportiert werden.</string>
     <string name="calendar_export_unavailable">Der Termin ist nicht mehr zum Export verfügbar.</string>
     <!-- App -->
@@ -130,7 +128,6 @@
     <string name="register_team_next">Weiter</string>
     <string name="register_team_success_title">Registrierung erfolgreich</string>
     <string name="register_team_open_email">E-Mail-App öffnen</string>
-    <string name="register_team_open_email_error">Die E-Mail-App konnte nicht geöffnet werden. Bitte öffne dein Postfach manuell.</string>
     <string name="register_team_to_login">Zum Login</string>
     <string name="register_team_registration_done">Registrierung abgeschlossen. Die Kennwörter wurden per E-Mail versendet.</string>
     <string name="register_team_already_registered">Diese Mannschaft ist bereits registriert. Bitte nutze den Login.</string>
@@ -184,7 +181,6 @@
 
     <!-- Survey -->
     <string name="survey_submit_button">Bewertung absenden</string>
-    <string name="survey_submit_error">Deine Bewertung konnte nicht gesendet werden. Prüfe deine Verbindung und versuche es noch einmal.</string>
     <string name="survey_rating_unselected">Nicht bewertet</string>
     <string name="survey_rating_value">%1$d / 10</string>
     <string name="survey_timer_info">Noch %1$s:%2$s bis zum Ende der Umfrage.</string>
@@ -574,10 +570,6 @@
     <string name="calendar_load_error">Termine konnten nicht geladen werden.</string>
     <string name="calendar_notification_team_unavailable">Die Mannschaft konnte nicht geöffnet werden. Prüfe deine Mitgliedschaft und Internetverbindung.</string>
     <string name="calendar_notification_event_unavailable">Der Termin ist nicht verfügbar oder konnte nicht geladen werden.</string>
-    <string name="calendar_session_error">Deine Sitzung konnte nicht geladen werden.</string>
-    <string name="calendar_create_error">Das Event konnte nicht erstellt werden.</string>
-    <string name="calendar_delete_error">Das Event konnte nicht gelöscht werden.</string>
-    <string name="calendar_reaction_error">Deine Antwort konnte nicht gespeichert werden.</string>
     <string name="calendar_invalid_date">Wähle einen Tag zwischen heute und sechs Monaten im Voraus.</string>
     <string name="calendar_choose_date">Tag auswählen</string>
     <string name="calendar_creating">Wird erstellt …</string>
@@ -709,7 +701,6 @@
     <string name="team_switch_error">Mannschaften konnten nicht geladen oder gewechselt werden.</string>
     <string name="welcome_demo">Demo ansehen</string>
     <string name="team_hub_blocked">Diese Mannschaft ist aktuell gesperrt.</string>
-    <string name="team_hub_open_failed">Die Mannschaft konnte nicht geöffnet werden. Bitte versuche es erneut.</string>
     <string name="account_delete_title">Konto löschen</string>
     <string name="account_delete_description">Dein Konto und deine Mitgliedschaften werden endgültig gelöscht. Deine Spielerprofile bleiben in den Mannschaften erhalten und können neu vergeben werden.</string>
     <string name="account_delete_teams_description">Du bist der einzige Host dieser Mannschaften. Sie werden mit allen Daten gelöscht. Möchtest du eine Mannschaft behalten, ernenne vorher einen weiteren Host.</string>
@@ -748,4 +739,33 @@
     <string name="account_register_description">Mit einem Konto bist du mit all deinen Mannschaften verbunden.</string>
     <string name="account_register_privacy">Mit dem Erstellen eines Kontos – auch über Google oder Apple – verarbeiten wir deine Daten gemäß unserer Datenschutzerklärung.</string>
     <string name="account_no_account">Noch kein Konto? Konto erstellen</string>
+    <string name="error_sheet_continue">Weiter</string>
+    <string name="error_sheet_no_internet_title">Keine Internetverbindung</string>
+    <string name="error_sheet_no_internet_desc">Prüfe dein WLAN oder deine mobilen Daten und versuche es noch einmal.</string>
+    <string name="error_sheet_timeout_title">Das dauert zu lange</string>
+    <string name="error_sheet_timeout_desc">Der Server hat nicht rechtzeitig geantwortet. Versuche es noch einmal.</string>
+    <string name="error_sheet_ea_title">EA antwortet gerade nicht</string>
+    <string name="error_sheet_ea_desc">Die Server von EA sind im Moment nicht erreichbar. Versuche es in ein paar Minuten noch einmal.</string>
+    <string name="error_sheet_server_title">Server nicht erreichbar</string>
+    <string name="error_sheet_server_desc">Unser Server antwortet gerade nicht. Versuche es in ein paar Minuten noch einmal.</string>
+    <string name="error_sheet_permission_title">Kein Zugriff</string>
+    <string name="error_sheet_permission_desc">Du hast keine Berechtigung für diese Daten. Vielleicht bist du nicht mehr in der Mannschaft.</string>
+    <string name="error_sheet_unknown_title">Daten konnten nicht geladen werden</string>
+    <string name="error_sheet_unknown_desc">Beim Laden ist etwas schiefgegangen. Versuche es noch einmal.</string>
+    <string name="error_sheet_stale_desc">Du siehst den Stand von %1$s.</string>
+    <string name="error_sheet_not_found_title">Nicht mehr verfügbar</string>
+    <string name="error_sheet_not_found_desc">Diesen Eintrag gibt es nicht mehr. Vielleicht wurde er gelöscht.</string>
+    <string name="error_sheet_action_title">Das hat nicht geklappt</string>
+    <string name="error_sheet_action_desc">Beim Senden ist etwas schiefgegangen. Versuche es noch einmal.</string>
+    <string name="error_sheet_action_permission_desc">Dafür fehlt dir die Berechtigung. Das können nur Hosts.</string>
+    <string name="error_sheet_send_pending_desc">Deine Stimme wird gesendet, sobald du wieder online bist. Endet die Abstimmung vorher, zählt sie nicht.</string>
+    <string name="player_stats_unavailable">Für diesen Spieler sind gerade keine Statistiken verfügbar.</string>
+    <string name="club_compare_partial_error">Einige Werte konnten nicht geladen werden.</string>
+    <string name="not_loaded_calendar">Keine Termine geladen</string>
+    <string name="not_loaded_search">Keine Ergebnisse geladen</string>
+    <string name="not_loaded_stats">Keine Statistiken geladen</string>
+    <string name="not_loaded_results">Keine Spiele geladen</string>
+    <string name="not_loaded_desc">Du kannst es jederzeit noch einmal versuchen.</string>
+    <string name="startup_slow_title">Das dauert länger als gewöhnlich</string>
+    <string name="startup_slow_desc">Deine Mannschaft konnte noch nicht geladen werden. Prüfe deine Internetverbindung und versuche es noch einmal.</string>
 </resources>

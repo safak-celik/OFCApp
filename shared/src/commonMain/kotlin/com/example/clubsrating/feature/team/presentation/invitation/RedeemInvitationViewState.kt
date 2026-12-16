@@ -1,6 +1,7 @@
 package com.example.clubsrating.feature.team.presentation.invitation
 
 import com.example.clubsrating.base.BaseViewState
+import com.example.clubsrating.components.error.ActionFailure
 import com.example.clubsrating.feature.team.domain.invitation.JoinedTeam
 
 internal enum class RedeemMessage { INVALID_FORMAT, INVALID, EXPIRED, ALREADY_MEMBER, TOO_MANY_ATTEMPTS, ERROR }
@@ -10,6 +11,8 @@ internal data class RedeemInvitationViewState(
     val isBusy: Boolean = false,
     val joinedTeam: JoinedTeam? = null,
     val message: RedeemMessage? = null,
+    /** Belongs to [RedeemMessage.ERROR]. */
+    val failure: ActionFailure? = null,
     /** No verified account yet: sign in or register first, then come back with this code. Consumed by the screen. */
     val accountRequiredCode: String? = null,
     /** Team the code belongs to, looked up before the account step so the user knows what they are joining. */

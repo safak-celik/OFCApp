@@ -23,6 +23,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -107,6 +109,11 @@ class TeamSessionViewModelTest {
         assertTrue(vm.state.isLoggedIn)
         assertTrue(vm.state.switcher.hasError)
         assertFalse(vm.state.switcher.isSwitching)
+        assertNotNull(vm.state.switcher.switchFailure)
+
+        vm.onEvent(TeamSessionEvent.DismissSwitchError)
+        assertNull(vm.state.switcher.switchFailure)
+        assertTrue(vm.state.switcher.hasError)
     }
 
     @Test
