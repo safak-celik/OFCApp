@@ -24,11 +24,13 @@ import com.example.clubsrating.feature.account.domain.ProviderResult
 import com.example.clubsrating.feature.account.domain.ProviderSignInLaunchers
 import com.example.clubsrating.feature.account.domain.SignInProvider
 import com.example.clubsrating.notifications.FavoriteMatchNotificationNavigation
+import com.example.clubsrating.notifications.TeamCalendarNotificationNavigation
 import com.example.clubsrating.notifications.syncDeviceTokenForCurrentUser
 import com.safakcelik.clubsrating.auth.requestGoogleCredential
 import com.safakcelik.clubsrating.auth.toProviderResult
 import com.safakcelik.clubsrating.notifications.EXTRA_OPEN_AVAILABILITY
 import com.safakcelik.clubsrating.notifications.openFavoriteMatchFromIntent
+import com.safakcelik.clubsrating.notifications.openTeamCalendarEventFromIntent
 import com.safakcelik.clubsrating.notifications.shouldOpenAvailabilityFromIntent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -54,6 +56,11 @@ class MainActivity : ComponentActivity() {
                 savedInstanceState.getString("pending_favorite_platform").orEmpty(),
                 savedInstanceState.getString("pending_favorite_name").orEmpty(),
             )
+        }
+        savedInstanceState?.getString("pending_calendar_team_id")?.takeIf {
+            TeamCalendarNotificationNavigation.pending.value == null
+        }?.let { teamId ->
+            TeamCalendarNotificationNavigation.openEvent(teamId, savedInstanceState.getString("pending_calendar_event_id").orEmpty())
         }
 
         requestNotificationPermissionIfNeeded()
@@ -96,6 +103,10 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
+        TeamCalendarNotificationNavigation.pending.value?.let { target ->
+            outState.putString("pending_calendar_team_id", target.teamId)
+            outState.putString("pending_calendar_event_id", target.eventId)
+        }
         FavoriteMatchNotificationNavigation.pending.value?.let { target ->
             outState.putString("pending_favorite_club_id", target.clubId)
             outState.putString("pending_favorite_platform", target.platform)
@@ -105,6 +116,9 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun consumeNotificationNavigationIntent(intent: Intent?) {
+        if (openTeamCalendarEventFromIntent(intent)) {
+            listOf("type", "clubId", "eventId").forEach { intent?.removeExtra(it) }
+        }
         if (openFavoriteMatchFromIntent(intent)) {
             listOf("type", "clubId", "platform", "displayName").forEach { intent?.removeExtra(it) }
         }

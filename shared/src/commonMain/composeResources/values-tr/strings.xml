@@ -5,6 +5,7 @@
     <string name="account_error_weak_password">Bu şifre çok zayıf. Lütfen başka bir şifre seç.</string>
     <string name="account_error_too_many_attempts">Çok fazla deneme yapıldı. Biraz bekleyip tekrar dene.</string>
     <string name="account_error_network">Bağlantı yok. İnternet bağlantını kontrol edip tekrar dene.</string>
+    <string name="account_error_sign_out">Çıkış tamamlanmadı. İnternet bağlantını kontrol edip tekrar dene.</string>
     <string name="account_error_password">Lütfen şifreni gir.</string>
     <string name="account_error">Bir sorun oluştu. Bağlantını kontrol edip tekrar dene.</string>
     <string name="account_error_registration_unknown">Kayıt doğrulanamadı. Hesabın oluşturulduysa giriş yap veya şifreni sıfırla.</string>
@@ -523,6 +524,8 @@
     <string name="calendar_empty_title">Henüz etkinlik yok</string>
     <string name="calendar_empty_description">Bir yönetici etkinlik oluşturduğunda buradan katılım durumunu bildirebilirsin.</string>
     <string name="calendar_load_error">Etkinlikler yüklenemedi.</string>
+    <string name="calendar_notification_team_unavailable">Takım açılamadı. Üyeliğini ve internet bağlantını kontrol et.</string>
+    <string name="calendar_notification_event_unavailable">Etkinlik mevcut değil veya yüklenemedi.</string>
     <string name="calendar_session_error">Oturumun yüklenemedi.</string>
     <string name="calendar_create_error">Etkinlik oluşturulamadı.</string>
     <string name="calendar_delete_error">Etkinlik silinemedi.</string>

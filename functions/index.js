@@ -4,6 +4,8 @@ const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { logger } = require("firebase-functions");
 const teamRegistry = require("./team-registry");
+const { revokeDevice, sendTeamPush } = require("./push-devices");
+const { buildTeamEventNotification } = require("./team-event-notification");
 
 if (!admin.apps.length) {
   admin.initializeApp();
@@ -239,10 +241,31 @@ exports.setTeamMemberRole = teamRegistryCallable("Set member role", teamRegistry
 exports.removeTeamMember = teamRegistryCallable("Remove member", teamRegistry.removeTeamMember);
 exports.deleteTeam = teamRegistryCallable("Delete team", teamRegistry.deleteTeam);
 exports.previewAccountDeletion = teamRegistryCallable("Preview account deletion", teamRegistry.previewAccountDeletion);
+exports.unregisterPushDevice = onCall(CALLABLE_OPTIONS, async (request) => {
+  if (!request.auth) throw new HttpsError("unauthenticated", "unauthenticated");
+  logMissingAppCheck(request, "Unregister push device");
+  try {
+    const identity = await admin.auth().verifyIdToken(bearerToken(request), true);
+    if (identity.firebase?.sign_in_provider === "anonymous") throw new HttpsError("permission-denied", "Personal account required");
+    await revokeDevice(admin.firestore(), identity.uid, identity.auth_time, request.data?.deviceId);
+    return { removed: true };
+  } catch (error) {
+    if (error instanceof HttpsError) throw error;
+    if (error?.message === "invalid-argument") throw new HttpsError("invalid-argument", "Invalid device ID");
+    logger.error("Unregister push device failed", { code: error?.code || "unknown" });
+    throw new HttpsError("internal", "Could not unregister push device");
+  }
+});
 exports.deleteAccount = teamRegistryCallable("Delete account", (db, auth, token, data) =>
   teamRegistry.deleteAccount(db, auth, token, data, {
     unsubscribe: (tokens, teamId) => changeTopicSubscription(false, tokens, normalizeTopic(teamId), { operation: "delete-account" }),
   }));
+
+exports.cleanupDeletedAccountPushRevocations = onSchedule("every 24 hours", async () => {
+  const db = admin.firestore();
+  const expired = await db.collection("account_push_revocations").where("purgeAfter", "<=", new Date()).get();
+  for (const document of expired.docs) await db.recursiveDelete(document.ref);
+});
 
 // Before the account exists there is no sign-in to check: the code is looked up on its own and the caller's
 // address (hashed) is rate limited. Only the team name is returned.
@@ -309,17 +332,6 @@ function buildTeamEventTimeLabel(data) {
   return `Am ${dateLabel} um ${timeLabel}`;
 }
 
-// Every device token of an account is subscribed to the topics of all its active memberships.
-async function activeTeamTopics(db, uid) {
-  const memberships = await db.collection(`account_teams/${uid}/memberships`).where("status", "==", "active").get();
-  return memberships.docs.map((doc) => normalizeTopic(doc.id)).filter(Boolean);
-}
-
-async function deviceTokens(db, uid) {
-  const devices = await db.collection(`account_push/${uid}/devices`).get();
-  return [...new Set(devices.docs.map((doc) => getTrimmedString(doc.data(), "token")).filter(Boolean))];
-}
-
 async function changeTopicSubscription(subscribe, tokens, topic, context) {
   if (!tokens.length || !topic) return;
   const messaging = admin.messaging();
@@ -335,32 +347,6 @@ async function changeTopicSubscription(subscribe, tokens, topic, context) {
   }
 }
 
-exports.syncAccountDeviceTopics = onDocumentWritten(
-  "account_push/{uid}/devices/{deviceId}",
-  async (event) => {
-    const beforeToken = getTrimmedString(event.data.before.exists ? event.data.before.data() : null, "token");
-    const afterToken = getTrimmedString(event.data.after.exists ? event.data.after.data() : null, "token");
-    if (beforeToken === afterToken) return;
-    const topics = await activeTeamTopics(admin.firestore(), event.params.uid);
-    const context = { uid: event.params.uid };
-    for (const topic of topics) {
-      if (beforeToken) await changeTopicSubscription(false, [beforeToken], topic, context);
-      if (afterToken) await changeTopicSubscription(true, [afterToken], topic, context);
-    }
-  },
-);
-
-exports.syncMembershipTopics = onDocumentWritten(
-  "account_teams/{uid}/memberships/{teamId}",
-  async (event) => {
-    const wasActive = event.data.before.exists && event.data.before.data()?.status === "active";
-    const isActive = event.data.after.exists && event.data.after.data()?.status === "active";
-    if (wasActive === isActive) return;
-    const tokens = await deviceTokens(admin.firestore(), event.params.uid);
-    await changeTopicSubscription(isActive, tokens, normalizeTopic(event.params.teamId), { uid: event.params.uid });
-  },
-);
-
 exports.notifyAvailabilityStarted = onDocumentWritten(
   "clubs/{clubId}/sessions/current_availability",
   async (event) => {
@@ -371,20 +357,13 @@ exports.notifyAvailabilityStarted = onDocumentWritten(
       return;
     }
 
-    const topic = normalizeTopic(event.params.clubId);
-    if (!topic) {
-      logger.warn("Skipping availability push because topic could not be resolved", { clubId: event.params.clubId });
-      return;
-    }
-
     const scheduledTimeLabel = buildAvailabilityLabel(afterData);
     const roundId = getTrimmedString(afterData, "roundId");
     const title = getTrimmedString(afterData, "notificationTitle") || "Zocken?";
     const body = getTrimmedString(afterData, "notificationBody") || `Treffpunkt: ${scheduledTimeLabel}?`;
 
     try {
-      await admin.messaging().send({
-        topic,
+      await sendTeamPush(admin.firestore(), admin.messaging(), event.params.clubId, {
         notification: {
           title,
           body,
@@ -399,6 +378,7 @@ exports.notifyAvailabilityStarted = onDocumentWritten(
         },
         android: {
           priority: "high",
+          ttl: 300000,
           notification: {
             channelId: "availability_updates",
           },
@@ -413,22 +393,21 @@ exports.notifyAvailabilityStarted = onDocumentWritten(
           headers: {
             "apns-priority": "10",
             "apns-push-type": "alert",
+            "apns-expiration": String(Math.floor(Date.now() / 1000) + 300),
           },
         },
-      });
+      }, logger);
     } catch (error) {
       logger.error("Failed to send availability push", {
         clubId: event.params.clubId,
-        topic,
         roundId,
         errorMessage: error?.message || String(error),
       });
       throw error;
     }
 
-    logger.info("Availability push sent to team topic", {
+    logger.info("Availability push sent to active team devices", {
       clubId: event.params.clubId,
-      topic,
       roundId,
     });
   },
@@ -443,36 +422,22 @@ exports.notifyTeamEventCreated = onDocumentWritten(
       return;
     }
 
-    const topic = normalizeTopic(event.params.clubId);
-    if (!topic) {
-      logger.warn("Skipping team event push because topic could not be resolved", {
-        clubId: event.params.clubId,
-        eventId: event.params.eventId,
-      });
-      return;
-    }
-
-    const eventTypeLabel = normalizeTeamEventType(afterData?.type);
-    const title = `Es steht ein ${eventTypeLabel} an`;
-    const body = buildTeamEventTimeLabel(afterData);
-
     try {
-      await admin.messaging().send({
-        topic,
-        notification: {
-          title,
-          body,
-        },
-        data: {
-          type: "team_event_created",
-          clubId: String(event.params.clubId || ""),
-          eventId: String(event.params.eventId || ""),
-          eventType: getTrimmedString(afterData, "type"),
-          title,
-          body,
-        },
+      const team = await admin.firestore().doc(`team_registry/${event.params.clubId}`).get();
+      if (!team.exists || team.get("status") !== "active") return;
+      const content = buildTeamEventNotification(
+        team.get("displayName"),
+        normalizeTeamEventType(afterData?.type),
+        buildTeamEventTimeLabel(afterData),
+        String(event.params.clubId || ""),
+        String(event.params.eventId || ""),
+        getTrimmedString(afterData, "type"),
+      );
+      await sendTeamPush(admin.firestore(), admin.messaging(), event.params.clubId, {
+        ...content,
         android: {
           priority: "high",
+          ttl: 300000,
           notification: {
             channelId: "availability_updates",
           },
@@ -487,23 +452,22 @@ exports.notifyTeamEventCreated = onDocumentWritten(
           headers: {
             "apns-priority": "10",
             "apns-push-type": "alert",
+            "apns-expiration": String(Math.floor(Date.now() / 1000) + 300),
           },
         },
-      });
+      }, logger);
     } catch (error) {
       logger.error("Failed to send team event push", {
         clubId: event.params.clubId,
         eventId: event.params.eventId,
-        topic,
         errorMessage: error?.message || String(error),
       });
       throw error;
     }
 
-    logger.info("Team event push sent to team topic", {
+    logger.info("Team event push sent to active team devices", {
       clubId: event.params.clubId,
       eventId: event.params.eventId,
-      topic,
     });
   },
 );

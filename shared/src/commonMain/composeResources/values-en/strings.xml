@@ -5,6 +5,7 @@
     <string name="account_error_weak_password">This password is too weak. Please choose another one.</string>
     <string name="account_error_too_many_attempts">Too many attempts. Wait a moment and try again.</string>
     <string name="account_error_network">No connection. Check your internet connection and try again.</string>
+    <string name="account_error_sign_out">Sign-out was not completed. Check your internet connection and try again.</string>
     <string name="account_error_password">Please enter your password.</string>
     <string name="account_error">Something went wrong. Check your connection and try again.</string>
     <string name="account_error_registration_unknown">We could not confirm registration. If your account was created, sign in or reset your password.</string>
@@ -558,6 +559,8 @@
     <string name="calendar_empty_title">No events yet</string>
     <string name="calendar_empty_description">Once a host creates an event, you can accept or decline here.</string>
     <string name="calendar_load_error">Events could not be loaded.</string>
+    <string name="calendar_notification_team_unavailable">Could not open the team. Check your membership and internet connection.</string>
+    <string name="calendar_notification_event_unavailable">The event is unavailable or could not be loaded.</string>
     <string name="calendar_session_error">Your session could not be loaded.</string>
     <string name="calendar_create_error">The event could not be created.</string>
     <string name="calendar_delete_error">The event could not be deleted.</string>

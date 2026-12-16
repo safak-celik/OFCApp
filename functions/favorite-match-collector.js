@@ -158,20 +158,21 @@ function buildMessage(delivery, subscription, token) {
 }
 
 function buildAlert(delivery, token, data) {
+  const expiresAt = Math.min(delivery.expiresAt, Date.now() + 5 * 60 * 1000);
   return {
     token,
     notification: { title: data.title, body: data.body },
     data,
     android: {
       priority: "high",
-      ttl: Math.max(0, delivery.expiresAt - Date.now()),
+      ttl: Math.max(0, expiresAt - Date.now()),
       notification: { channelId: "favorite_match_updates", tag: delivery.id },
     },
     apns: {
       headers: {
         "apns-priority": "10",
         "apns-push-type": "alert",
-        "apns-expiration": String(Math.floor(delivery.expiresAt / 1000)),
+        "apns-expiration": String(Math.floor(expiresAt / 1000)),
         "apns-collapse-id": delivery.id,
       },
       payload: { aps: { sound: "default" } },

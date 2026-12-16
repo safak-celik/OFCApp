@@ -74,12 +74,23 @@ service cloud.firestore {
             allow read, write: if false;
         }
 
-        // Push tokens of personal accounts, one document per app installation.
-        // Cloud Functions subscribe them to the topics of the account's active memberships.
+        // A server-side sign-out blocks delayed writes from the same authentication session.
+        function pushSessionAllowed(uid, deviceId) {
+            let revocation = /databases/$(database)/documents/account_push_revocations/$(uid)/devices/$(deviceId);
+            let deletion = /databases/$(database)/documents/account_push_revocations/$(uid);
+            return !exists(deletion) && (!exists(revocation)
+                || request.auth.token.auth_time > get(revocation).data.blockedAuthTime);
+        }
+
+        match /account_push_revocations/{uid}/devices/{deviceId} {
+            allow read, write: if false;
+        }
+
         match /account_push/{uid}/devices/{deviceId} {
             allow read, delete: if request.auth != null && request.auth.uid == uid;
             allow create, update: if verifiedPersonalAccount() && request.auth.uid == uid
                 && deviceId.matches('[A-Za-z0-9-]{8,64}')
+                && pushSessionAllowed(uid, deviceId)
                 && request.resource.data.keys().hasOnly(['token', 'platform', 'updatedAtMs'])
                 && request.resource.data.token is string
                 && request.resource.data.token.size() > 0 && request.resource.data.token.size() <= 4096
@@ -469,6 +480,11 @@ service cloud.firestore {
                 && request.resource.data.clubs is map && request.resource.data.clubs.size() <= 2
                 && validFavoriteMatchClub(request.resource.data.clubs, 0)
                 && validFavoriteMatchClub(request.resource.data.clubs, 1);
+        }
+
+        // Reserved for the future server-managed favorites migration.
+        match /account_favorites/{document=**} {
+            allow read, write: if false;
         }
 
         match /favorite_match_tracking/{id} {

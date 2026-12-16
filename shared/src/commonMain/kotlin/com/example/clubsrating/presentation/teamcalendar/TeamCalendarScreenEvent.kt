@@ -8,6 +8,14 @@ sealed interface TeamCalendarScreenEvent : BaseEvent {
 
     data object Refresh : TeamCalendarScreenEvent
 
+    data class OpenDetails(val eventId: String) : TeamCalendarScreenEvent
+
+    data class OpenNotificationEvent(val eventId: String) : TeamCalendarScreenEvent
+
+    data object DismissDetails : TeamCalendarScreenEvent
+
+    data object ConsumeNotificationEventUnavailable : TeamCalendarScreenEvent
+
     data class SetDraftDate(val date: LocalDate) : TeamCalendarScreenEvent
 
     data class OpenCreateEventSheet(val today: LocalDate) : TeamCalendarScreenEvent

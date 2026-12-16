@@ -11,6 +11,8 @@ import com.example.clubsrating.feature.account.domain.RecentSignInRequiredExcept
 import com.example.clubsrating.feature.account.domain.SoleHostTeam
 import com.example.clubsrating.feature.account.domain.SoleHostTeamsChangedException
 import com.example.clubsrating.feature.account.domain.WrongPasswordException
+import com.example.clubsrating.notifications.PersonalPushRegistration
+import com.example.clubsrating.notifications.PushNotificationsBridge
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.EmailAuthProvider
 import dev.gitlive.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -87,7 +89,11 @@ class FirebaseAccountDeletionRepository(private val callable: FirebaseCallableCl
             }
         }
         // The server deleted the Firebase user; drop the cached session on this device.
-        if (auth.currentUser?.uid == uid) auth.signOut()
+        if (auth.currentUser?.uid == uid) {
+            auth.signOut()
+            PersonalPushRegistration.renewDeviceId()
+            PushNotificationsBridge.clearDeliveredNotifications()
+        }
     }
 
     private fun requireUser(): FirebaseUser {

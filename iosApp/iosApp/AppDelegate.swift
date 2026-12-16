@@ -36,6 +36,12 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         )
         NotificationCenter.default.addObserver(
             self,
+            selector: #selector(clearBadgeAndDeliveredNotifications),
+            name: Notification.Name("ClearDeliveredPushNotifications"),
+            object: nil,
+        )
+        NotificationCenter.default.addObserver(
+            self,
             selector: #selector(syncCurrentFcmTokenToSession),
             name: pushSyncNotificationName,
             object: nil,
@@ -98,6 +104,18 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     ) async {
         let payload = response.notification.request.content.userInfo
         let type = payload["type"] as? String
+        if type == "team_event_created" {
+            guard let teamId = payload["clubId"] as? String,
+                  let eventId = payload["eventId"] as? String
+            else {
+                print("Invalid team calendar notification payload")
+                clearBadgeAndDeliveredNotifications()
+                return
+            }
+            await MainActor.run {
+                _ = TeamCalendarNotificationNavigation.shared.openEvent(teamId: teamId, eventId: eventId)
+            }
+        }
         if type == "favorite_match_finished" || type == "favorite_division_changed" {
             guard let clubId = payload["clubId"] as? String,
                   let platform = payload["platform"] as? String,
@@ -207,10 +225,13 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
         persistPersonalDeviceToken(token, user: user)
     }
 
-    /// Personal accounts: one document per installation; Cloud Functions subscribe it to all team topics.
-    /// The device id matches the shared Kotlin code (identifierForVendor) so sign-out can remove it.
+    /// Personal accounts: one document per installation, used for authorized device delivery.
+    /// The device id matches the shared Kotlin code so sign-out can revoke it.
     private func persistPersonalDeviceToken(_ token: String, user: FirebaseAuth.User) {
-        guard user.isEmailVerified, let deviceId = UIDevice.current.identifierForVendor?.uuidString else { return }
+        guard user.isEmailVerified else { return }
+        let defaults = UserDefaults.standard
+        let deviceId = defaults.string(forKey: "push_device_id") ?? UIDevice.current.identifierForVendor?.uuidString ?? UUID().uuidString
+        defaults.set(deviceId, forKey: "push_device_id")
         Firestore.firestore().collection("account_push").document(user.uid)
             .collection("devices").document(deviceId)
             .setData([

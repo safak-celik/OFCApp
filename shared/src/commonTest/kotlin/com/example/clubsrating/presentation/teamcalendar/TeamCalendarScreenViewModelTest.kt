@@ -311,6 +311,36 @@ class TeamCalendarScreenViewModelTest {
         assertEquals("Offline", viewModel.state.errorMessage)
     }
 
+    @Test
+    fun notificationOpensTheRequestedEventAfterItLoads() = runTest {
+        val viewModel = viewModel()
+        runCurrent()
+        viewModel.onEvent(TeamCalendarScreenEvent.OpenNotificationEvent("target"))
+        assertEquals("target", viewModel.state.pendingNotificationEventId)
+        repository.events.value = Result.success(listOf(domainEvent("other"), domainEvent("target")))
+        runCurrent()
+        assertEquals("target", viewModel.state.detailsEventId)
+        assertNull(viewModel.state.pendingNotificationEventId)
+        viewModel.onEvent(TeamCalendarScreenEvent.DismissDetails)
+        assertNull(viewModel.state.detailsEventId)
+    }
+
+    @Test
+    fun missingNotificationEventIsReportedWithoutOpeningAnotherEvent() = runTest {
+        repository.events.value = Result.success(listOf(domainEvent("other")))
+        val viewModel = viewModel()
+        runCurrent()
+        viewModel.onEvent(TeamCalendarScreenEvent.OpenNotificationEvent("deleted"))
+        advanceUntilIdle()
+        assertNull(viewModel.state.detailsEventId)
+        assertTrue(viewModel.state.notificationEventUnavailable)
+        viewModel.onEvent(TeamCalendarScreenEvent.ConsumeNotificationEventUnavailable)
+        assertFalse(viewModel.state.notificationEventUnavailable)
+        repository.events.value = Result.success(listOf(domainEvent("deleted")))
+        runCurrent()
+        assertEquals("deleted", viewModel.state.detailsEventId)
+    }
+
     private fun viewModel(isHost: Boolean = true): TeamCalendarScreenViewModel {
         val session = object : LoginRepository {
             override suspend fun restoreSession(): Result<LoginSession?> = Result.success(LoginSession("Alex", isHost, "club"))

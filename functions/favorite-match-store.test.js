@@ -1,6 +1,9 @@
 const { test, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
 const { FirestoreMatchStore, runOnce, parseMatches } = require("./favorite-match-collector");
+const { revokeDevice, sendTeamPush } = require("./push-devices");
+const { deleteAccount } = require("./team-registry");
+const { updateFavorites } = require("./account-favorites");
 
 const host = process.env.FIRESTORE_EMULATOR_HOST;
 const projectId = "demo-favorite-matches";
@@ -46,11 +49,11 @@ async function seed(clubs = [club]) {
   await db.doc(device).set({ token: "token-1", platform: "android", updatedAtMs: 1 });
   await db.doc("favorite_match_subscriptions/user").set(values(...clubs));
 }
-function jwt(uid, personal = false) {
+function jwt(uid, personal = false, authTime = Math.floor(Date.now() / 1000)) {
   const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
   return `${encode({ alg: "none", typ: "JWT" })}.${encode({
     sub: uid, user_id: uid, aud: projectId, iss: `https://securetoken.google.com/${projectId}`,
-    iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600,
+    iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 3600, auth_time: authTime,
     email_verified: personal,
     firebase: { sign_in_provider: personal ? "password" : "anonymous", identities: {} },
   })}.`;
@@ -61,13 +64,73 @@ function field(value) {
   if (typeof value === "boolean") return { booleanValue: value };
   return { mapValue: { fields: Object.fromEntries(Object.entries(value).map(([key, entry]) => [key, field(entry)])) } };
 }
-async function writeAs(path, data, uid = "user", personal = true) {
+async function writeAs(path, data, uid = "user", personal = true, authTime) {
   return fetch(`http://${host}/v1/projects/${projectId}/databases/(default)/documents/${path}`, {
     method: "PATCH",
-    headers: { Authorization: `Bearer ${jwt(uid, personal)}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${jwt(uid, personal, authTime)}`, "Content-Type": "application/json" },
     body: JSON.stringify({ fields: Object.fromEntries(Object.entries(data).map(([key, value]) => [key, field(value)])) }),
   });
 }
+
+integration("push logout is server-confirmed and prevents writes from the old sign-in", async () => {
+  const time = Math.floor(Date.now() / 1000);
+  const data = { token: "token-1", platform: "android", updatedAtMs: 1 };
+  assert.equal((await writeAs(device, data, "user", true, time)).status, 200);
+  await revokeDevice(db, "user", time, "device-1");
+  await revokeDevice(db, "user", time, "device-1");
+  assert.equal((await db.doc(device).get()).exists, false);
+  assert.equal((await writeAs(device, data, "user", true, time)).status, 403);
+  assert.equal((await writeAs(device, data, "user", true, time + 1)).status, 200);
+  const newDevice = "account_push/user/devices/device-2";
+  assert.equal((await writeAs(newDevice, data, "user", true, time)).status, 200);
+  await revokeDevice(db, "user", time, "device-1");
+  assert.equal((await db.doc(newDevice).get()).exists, true);
+  await db.doc("account_push_revocations/user").set({ deleting: true });
+  assert.equal((await writeAs(newDevice, data, "user", true, time + 2)).status, 403);
+});
+
+integration("team pushes only target current active members and preserve rotated tokens", async () => {
+  await db.doc("team_registry/team-1").set({ status: "active" });
+  await db.doc("team_registry/team-1/members/user").set({ status: "active" });
+  await db.doc("team_registry/team-1/members/removed").set({ status: "removed" });
+  await db.doc(device).set({ token: "old-token", platform: "android", updatedAtMs: 1 });
+  await db.doc("account_push/user/devices/device-2").set({ token: "good-token", platform: "ios", updatedAtMs: 1 });
+  await db.doc("account_push/removed/devices/device-3").set({ token: "removed-token", platform: "ios", updatedAtMs: 1 });
+  const sent = [];
+  const messaging = { async send(message) {
+    sent.push(message.token);
+    if (message.token === "old-token") {
+      await db.doc(device).update({ token: "rotated-token" });
+      throw Object.assign(new Error("unregistered"), { code: "messaging/registration-token-not-registered" });
+    }
+  } };
+  assert.equal(await sendTeamPush(db, messaging, "team-1", { data: {} }, log), 1);
+  assert.deepEqual(sent.sort(), ["good-token", "old-token"]);
+  assert.equal((await db.doc(device).get()).get("token"), "rotated-token");
+  await db.doc("team_registry/team-1").update({ status: "deleting" });
+  assert.equal(await sendTeamPush(db, messaging, "team-1", { data: {} }, log), 0);
+});
+
+integration("account deletion prevents delayed token writes until the temporary revocation expires", async () => {
+  const timestamp = Date.now();
+  const authTime = Math.floor(timestamp / 1000);
+  const data = { token: "token-1", platform: "android", updatedAtMs: 1 };
+  await db.doc(device).set(data);
+  await updateFavorites(db, "user", { id: "add", type: "favorite", enabled: true, club });
+  let deleted = false;
+  const auth = {
+    async verifyIdToken() { return { uid: "user", auth_time: authTime, firebase: { sign_in_provider: "password" } }; },
+    async deleteUser(uid) { assert.equal(uid, "user"); deleted = true; },
+  };
+  await deleteAccount(db, auth, "id-token", {}, { now: () => timestamp });
+  assert.equal(deleted, true);
+  assert.equal((await db.doc(device).get()).exists, false);
+  assert.equal((await db.doc("account_favorites/user").get()).exists, false);
+  assert.equal((await db.doc("account_favorites/user/operations/add").get()).exists, false);
+  assert.equal((await writeAs(device, data, "user", true, authTime)).status, 403);
+  const marker = await db.doc("account_push_revocations/user").get();
+  assert.equal(marker.get("purgeAfter").toMillis(), timestamp + 24 * 60 * 60 * 1000);
+});
 
 integration("rules permit only own subscriptions of verified personal accounts", async () => {
   assert.equal((await writeAs("favorite_match_subscriptions/user", values(club), "user", false)).status, 403);
@@ -75,6 +138,7 @@ integration("rules permit only own subscriptions of verified personal accounts",
   assert.equal((await writeAs("favorite_match_subscriptions/user", values(club))).status, 200);
   assert.equal((await writeAs("favorite_match_subscriptions/another-user", values(club))).status, 403);
   assert.equal((await writeAs("favorite_match_subscriptions/user", values())).status, 200);
+  assert.equal((await writeAs("account_favorites/user", { clubs: {} })).status, 403);
 });
 
 integration("rules validate every entry, exact club key and the two-subscription limit", async () => {
@@ -92,6 +156,43 @@ integration("rules validate every entry, exact club key and the two-subscription
   }
   assert.equal((await writeAs("favorite_match_subscriptions/user", { clubs: { wrong_key: club } })).status, 403);
   assert.equal((await writeAs("favorite_match_subscriptions/user", { ...values(club), uid: "another-user" })).status, 403);
+});
+
+integration("favorite operations preserve subscriptions, enforce limits and deduplicate retries", async () => {
+  await seed();
+  const initial = await updateFavorites(db, "user", null);
+  assert.equal(initial.subscriptions["ea_common-gen5_100"].activationId, "activation-1");
+  assert.equal(initial.favorites["ea_common-gen5_100"].displayName, "First FC");
+  const second = { clubId: "200", platform: "common-gen5", displayName: "Second" };
+  const add = { id: "add-second", type: "favorite", enabled: true, club: second };
+  const bell = { id: "bell-second", type: "notification", enabled: true, club: second };
+  await updateFavorites(db, "user", add);
+  const activated = await updateFavorites(db, "user", bell);
+  assert.equal(Object.keys(activated.subscriptions).length, 2);
+  const mute = { ...bell, id: "mute-second", enabled: false };
+  await updateFavorites(db, "user", mute);
+  assert.equal((await updateFavorites(db, "user", bell)).subscriptions["ea_common-gen5_200"], undefined);
+  await assert.rejects(updateFavorites(db, "user", { ...bell, enabled: false }), { code: "operation-id-reused" });
+  const reactivated = await updateFavorites(db, "user", { ...bell, id: "bell-again" });
+  assert.notEqual(reactivated.subscriptions["ea_common-gen5_200"].activationId, activated.subscriptions["ea_common-gen5_200"].activationId);
+  assert.equal((await updateFavorites(db, "other-user", null)).favorites["ea_common-gen5_100"], undefined);
+  const bad = { ...add, id: "bad", club: { ...second, clubId: "../1" } };
+  await assert.rejects(updateFavorites(db, "user", bad), { code: "invalid-argument" });
+});
+
+integration("concurrent devices cannot exceed favorite and notification limits", async () => {
+  const makeClub = (id) => ({ clubId: String(id), platform: "common-gen5", displayName: `Team ${id}` });
+  const op = (id, type, enabled, team) => ({ id, type, enabled, club: makeClub(team) });
+  await Promise.all([1, 2, 3, 4].map((id) => updateFavorites(db, "user", op(`add-${id}`, "favorite", true, id))));
+  const additions = await Promise.allSettled([5, 6].map((id) => updateFavorites(db, "user", op(`add-${id}`, "favorite", true, id))));
+  assert.equal(additions.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(additions.find((result) => result.status === "rejected").reason.code, "favorites-limit");
+  await updateFavorites(db, "user", op("bell-1", "notification", true, 1));
+  const subscriptions = await Promise.allSettled([2, 3].map((id) => updateFavorites(db, "user", op(`bell-${id}`, "notification", true, id))));
+  assert.equal(subscriptions.filter((result) => result.status === "fulfilled").length, 1);
+  assert.equal(subscriptions.find((result) => result.status === "rejected").reason.code, "notifications-limit");
+  await db.doc("account_push_revocations/user").set({ deleting: true });
+  await assert.rejects(updateFavorites(db, "user", op("blocked", "favorite", false, 1)), { code: "account-deleting" });
 });
 
 integration("checkpoint, outbox and collector control are inaccessible to clients", async () => {

@@ -27,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,6 +47,7 @@ import clubsrating.composeapp.generated.resources.calendar_export_error_title
 import clubsrating.composeapp.generated.resources.calendar_export_invalid_time
 import clubsrating.composeapp.generated.resources.calendar_export_unavailable
 import clubsrating.composeapp.generated.resources.calendar_load_error
+import clubsrating.composeapp.generated.resources.calendar_notification_event_unavailable
 import clubsrating.composeapp.generated.resources.calendar_pending_title
 import clubsrating.composeapp.generated.resources.calendar_upcoming_title
 import clubsrating.composeapp.generated.resources.common_retry
@@ -84,6 +84,14 @@ fun TeamCalendarScreen(viewModel: TeamCalendarScreenViewModel) {
     val invalidTime = stringResource(Res.string.calendar_export_invalid_time)
     val unavailable = stringResource(Res.string.calendar_export_unavailable)
     val today = viewModel.today
+    val notificationEventUnavailable = stringResource(Res.string.calendar_notification_event_unavailable)
+
+    LaunchedEffect(state.notificationEventUnavailable) {
+        if (state.notificationEventUnavailable) {
+            snackbarHostState.showSnackbar(notificationEventUnavailable)
+            viewModel.onEvent(TeamCalendarScreenEvent.ConsumeNotificationEventUnavailable)
+        }
+    }
 
     LaunchedEffect(state.calendarExportRequest) {
         val request = state.calendarExportRequest ?: return@LaunchedEffect
@@ -156,11 +164,10 @@ internal fun TeamCalendarScreenContent(
     onExport: (String, String) -> Unit = { _, _ -> },
 ) {
     val bottomInset = LocalFloatingBottomBarInset.current
-    val detailsEventId = remember { mutableStateOf<String?>(null) }
     val respond = remember(listState, onEvent) {
         { event: TeamCalendarScreenEvent ->
             listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
-            detailsEventId.value = null
+            onEvent(TeamCalendarScreenEvent.DismissDetails)
             onEvent(event)
         }
     }
@@ -193,13 +200,13 @@ internal fun TeamCalendarScreenContent(
             onRespond = respond,
             onOpenDetails = {
                 onDetailsOpened()
-                detailsEventId.value = it
+                onEvent(TeamCalendarScreenEvent.OpenDetails(it))
             },
         )
     }
-    val detailsEvent = detailsEventId.value?.let { id -> state.allEvents.firstOrNull { it.id == id } }
+    val detailsEvent = state.detailsEventId?.let { id -> state.allEvents.firstOrNull { it.id == id } }
     if (detailsEvent != null) {
-        BottomSheet(onDismissRequest = { detailsEventId.value = null }) {
+        BottomSheet(onDismissRequest = { onEvent(TeamCalendarScreenEvent.DismissDetails) }) {
             TeamCalendarEventCard(
                 event = detailsEvent,
                 currentUserId = state.currentUserId,
@@ -208,7 +215,7 @@ internal fun TeamCalendarScreenContent(
                 onAgree = { respond(TeamCalendarScreenEvent.ToggleLike(detailsEvent.id)) },
                 onDecline = { respond(TeamCalendarScreenEvent.ToggleDislike(detailsEvent.id)) },
                 onShowParticipants = {
-                    detailsEventId.value = null
+                    onEvent(TeamCalendarScreenEvent.DismissDetails)
                     onEvent(TeamCalendarScreenEvent.ShowParticipants(detailsEvent.id))
                 },
                 onExport = if (isExportAvailable && detailsEvent.responseFor(state.currentUserId) == CalendarResponse.ACCEPTED) {
@@ -218,7 +225,7 @@ internal fun TeamCalendarScreenContent(
                 },
                 onDelete = if (state.isCurrentUserHost) {
                     {
-                        detailsEventId.value = null
+                        onEvent(TeamCalendarScreenEvent.DismissDetails)
                         onEvent(TeamCalendarScreenEvent.DeleteEvent(detailsEvent.id))
                     }
                 } else {

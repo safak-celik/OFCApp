@@ -602,6 +602,10 @@ async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubsc
   const { soleHostTeams: lastHostTeams } = await soleHostTeams(db, identity.uid);
   if (lastHostTeams.some((team) => !confirmed.includes(team.teamId))) fail("last-host");
 
+  // Keep old, still-valid ID tokens from recreating a device while account deletion is in progress.
+  const pushDeletion = db.doc(`account_push_revocations/${identity.uid}`);
+  await pushDeletion.set({ deleting: true });
+
   // Unsubscribe the devices from all team topics first: the topic triggers would otherwise race with the deletions.
   const memberships = await db.collection(`account_teams/${identity.uid}/memberships`).get();
   const devices = await db.collection(`account_push/${identity.uid}/devices`).get();
@@ -643,7 +647,9 @@ async function deleteAccount(db, auth, idToken, input, { now = Date.now, unsubsc
   await writer.close();
   await db.recursiveDelete(db.doc(`account_teams/${identity.uid}`));
   await db.recursiveDelete(db.doc(`account_push/${identity.uid}`));
+  await db.recursiveDelete(db.doc(`account_favorites/${identity.uid}`));
   await auth.deleteUser(identity.uid);
+  await pushDeletion.update({ purgeAfter: new Date(now() + 24 * 60 * 60 * 1000) });
   return { ok: true };
 }
 

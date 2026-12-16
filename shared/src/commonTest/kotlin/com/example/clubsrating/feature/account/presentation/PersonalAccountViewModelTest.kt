@@ -447,6 +447,22 @@ class PersonalAccountViewModelTest {
     }
 
     @Test
+    fun failedSignOutKeepsTheAccountSignedInAndShowsAnError() = runTest {
+        repository.current = verifiedAccount
+        repository.signOutResult = Result.failure(AccountNetworkException())
+        val vm = viewModel()
+        vm.onEvent(PersonalAccountEvent.SignOut)
+        advanceUntilIdle()
+
+        assertEquals(PersonalAccountMode.SIGNED_IN, vm.state.mode)
+        assertEquals(verifiedAccount, repository.current)
+        assertEquals(PersonalAccountMessage.SIGN_OUT_FAILED, vm.state.message)
+        assertTrue(vm.state.isError)
+        assertFalse(vm.state.isBusy)
+        assertEquals(listOf("signOut"), repository.calls)
+    }
+
+    @Test
     fun accountDeletedElsewhereIsSignedOutWithAnExplanation() = runTest {
         val recorder = AnalyticsRecorder()
         try {

@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import androidx.core.net.toUri
 
 private const val CHANNEL_ID = "availability_updates"
 private const val CHANNEL_NAME = "Team-Updates"
@@ -45,16 +46,17 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        val title = message.notification?.title ?: message.data["title"] ?: "Salih"
-        val body = message.notification?.body ?: message.data["body"]
-            ?: "Senin Amk."
+        val title = message.notification?.title ?: message.data["title"] ?: ""
+        val body = message.notification?.body ?: message.data["body"] ?: ""
         val openAvailabilityTab = message.data["type"] == "availability_started"
         val favoriteMatch = isFavoriteNotificationType(message.data["type"])
+        val calendarEvent = message.data["type"] == TEAM_EVENT_TYPE
         showNotification(
             title = title,
             body = body,
             openAvailabilityTab = openAvailabilityTab,
             favoriteMatchData = if (favoriteMatch) message.data else null,
+            calendarEventData = if (calendarEvent) message.data else null,
         )
     }
 
@@ -63,6 +65,7 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
         body: String,
         openAvailabilityTab: Boolean,
         favoriteMatchData: Map<String, String>?,
+        calendarEventData: Map<String, String>?,
     ) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             return
@@ -76,7 +79,12 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
                 }
                 favoriteMatchData?.let { payload ->
                     listOf("type", "clubId", "platform", "displayName").forEach { key -> putExtra(key, payload[key]) }
-                    data = Uri.parse("ofcapp://favorite-match/${payload["notificationId"].orEmpty()}")
+                    data = "ofcapp://favorite-match/${payload["notificationId"].orEmpty()}".toUri()
+                }
+                calendarEventData?.let { payload ->
+                    listOf("type", "clubId", "eventId").forEach { key -> putExtra(key, payload[key]) }
+                    data = Uri.Builder().scheme("clubsrating").authority("team-event")
+                        .appendPath(payload["clubId"].orEmpty()).appendPath(payload["eventId"].orEmpty()).build()
                 }
             }
         val pendingIntent =
@@ -99,7 +107,9 @@ class ClubsFirebaseMessagingService : FirebaseMessagingService() {
                 .build()
 
         @SuppressLint("MissingPermission")
-        if (favoriteMatchData == null) {
+        if (calendarEventData != null) {
+            NotificationManagerCompat.from(this).notify("team-event:${calendarEventData["clubId"]}:${calendarEventData["eventId"]}", 0, notification)
+        } else if (favoriteMatchData == null) {
             NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, notification)
         } else {
             NotificationManagerCompat.from(this).notify(favoriteMatchData["notificationId"], 0, notification)

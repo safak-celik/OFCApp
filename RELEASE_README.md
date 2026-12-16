@@ -84,12 +84,24 @@ Die Analytics-Einwilligung ersetzt die vollständige Erklärung nicht.
 - [ ] Verantwortlichen, Zwecke, tatsächliche Empfänger/Dienstleister, Speicherdauer, Löschung und Widerruf vollständig prüfen und konkretisieren.
 
 Der Entwurf enthält noch sichtbare Platzhalter und ist nicht zur unveränderten
-Veröffentlichung geeignet. Insbesondere fehlen konkrete Angaben zum Verantwortlichen
-und zur Kontaktadresse, zum SMTP-Anbieter, zu Speicher-/Löschfristen, zu
-Drittlandübermittlungen und zur tatsächlichen automatischen Firebase-Analytics-
-Erhebung. iOS-Push-Token-Verarbeitung und die Löschung anonymer Firebase-Auth-
-Kennungen müssen ebenfalls anhand der produktiven Konfiguration geklärt werden.
-Eine rechtliche Prüfung ist vor Veröffentlichung erforderlich.
+Veröffentlichung geeignet. Name und Kontaktadresse sind eingetragen, müssen aber
+bestätigt werden. Offen sind insbesondere Vertragspartner und
+Drittlandübermittlungen, der tatsächliche Collector-Betrieb, Speicher- und
+Löschfristen einschließlich verbliebener Kontobezüge sowie die automatische
+Firebase-Analytics-Erhebung. Die rechtliche Prüfung und die Prüfung auf Geräten
+sind vor Veröffentlichung erforderlich.
+
+Am 16. Dezember 2026 zeigte die Produktionskonfiguration Firestore in `eur3`,
+Cloud Functions in `europe-west1` und `us-central1` sowie aktive TTL-Richtlinien
+für die Favoriten-Versand- und Überwachungsdatensätze. Das bestätigt weder die
+Standorte anderer Dienste noch die vollständige Löschung aller zugehörigen Daten.
+Die Cloud-Logging-Buckets `_Default` und `_Required` waren auf 30 beziehungsweise
+400 Tage eingestellt. Ein Collector-LaunchAgent lief auf dem untersuchten Mac;
+produktiver Betriebsort und lokale Protokollaufbewahrung bleiben zu bestätigen.
+Nach Kontolöschung bleiben in weiter bestehenden Teams unter anderem
+Mitgliedschaftseinträge, Registrierungshashes und Feedback erhalten. Die lokale
+Push-Umstellung entfernt Geräte beim regulären Abmelden serverbestätigt; sie ist
+erst nach Bereitstellung der Functions, Firestore-Regeln und App-Updates wirksam.
 
 Lokale Vorschau, ohne die Seite öffentlich zu machen:
 
@@ -210,13 +222,31 @@ und `iosApp/iosApp/Info.plist`.
 ### Benachrichtigungen
 
 Bei fehlendem Titel oder Nachrichtentext verwendet der Android-Dienst derzeit
-ungeeignete persönliche beziehungsweise beleidigende Platzhalter. Diese müssen vor
-der Verteilung durch ein definiertes, lokalisiertes Fehlerverhalten ersetzt werden.
+einen leeren Text. Das gewünschte Verhalten für unvollständige Nachrichten muss
+vor der Verteilung noch festgelegt und auf Geräten geprüft werden.
 Teamevents und Favoriten-Pushs sind implementiert; Zustellung, Inhalt und Navigation
 lassen sich aus dem Code allein nicht für alle App-Zustände bestätigen.
+Kalender-Pushs enthalten im aktuellen Code den Mannschaftsnamen und öffnen nach
+einem geprüften Mannschaftswechsel den zugehörigen Termin. Dafür müssen die neuen
+Functions und App-Versionen bereitgestellt werden; bestehende Installationen
+erhalten das neue Navigationsverhalten erst nach einem Update.
 
-- [ ] Fallback für unvollständige Android-Push-Nachrichten korrigieren.
+- [ ] Functions und Firestore-Regeln vor dem App-Update gemeinsam bereitstellen;
+  die bisherigen Topic-Synchronisierungs-Functions werden dabei entfernt. Alte
+  App-Versionen erzwingen die serverbestätigte Abmeldung noch nicht.
+- [ ] Nach Bereitstellung Logout, erneutes Login, Kontowechsel, Offline-Abmeldung,
+  Kontolöschung und Push auf Android und iOS praktisch prüfen.
+- [ ] Bei extern widerrufenen oder gelöschten Sitzungen kann der Client den
+  Geräteeintrag nicht mehr authentifiziert entfernen. Veraltete Zuordnungen und
+  Kontowechsel nach diesem Ausnahmefall sind noch nicht zuverlässig abgesichert.
+- [ ] Den separat betriebenen Favoriten-Collector aktualisieren und neu starten;
+  ein Functions-Deployment aktualisiert diesen Prozess nicht.
+- [ ] Bereits an FCM/APNs übergebene Nachrichten sind nicht zuverlässig rückrufbar;
+  die maximale Wartezeit beim Anbieter beträgt für neue Pushs fünf Minuten.
+- [ ] Verhalten bei unvollständigen Android-Push-Nachrichten festlegen und prüfen.
 - [ ] Push-Berechtigung, Zustellung und Navigation bei geöffneter und geschlossener App auf beiden Plattformen testen.
+- [ ] Kalender-Push mit zwei Mannschaften auf Android und iOS prüfen: laufende und
+  geschlossene App, Mannschaftswechsel, abgelaufene Mitgliedschaft und gelöschter Termin.
 - [ ] Produktive FCM-/APNs-Konfiguration und den externen Favoriten-Collector prüfen.
 
 ### Apple Privacy Manifest
@@ -300,7 +330,7 @@ muss in Play Console geprüft werden.
 
 ## Reihenfolge bis zur Einreichung
 
-1. Android-Push-Fallback korrigieren; produktives Backend, Registrierungsschalter und Testzugänge prüfen.
+1. Offene Push-Ausnahmefälle und das Verhalten bei unvollständigen Nachrichten klären; produktives Backend, Registrierungsschalter und Testzugänge prüfen.
 2. Geschlossene Beta mit aktuellen Release-Builds durchführen und die zentralen Abläufe auf Android und iOS testen.
 3. Datenschutzerklärung und externen Löschweg fertigstellen; Kontolöschung und Analytics-End-to-End prüfen.
 4. Reviewer-Zugänge, Apple-Privacy-Deklarationen, Distribution-Signierung und Upload validieren.

@@ -32,7 +32,7 @@ Die Regeln gelten auf Paketebene innerhalb der aktuellen `:shared`-Struktur; Gra
 
 ## Push-Architektur
 - Jedes Gerät eines Kontos schreibt sein FCM-Token nach `account_push/{uid}/devices/{deviceId}` (`notifications/PersonalPushRegistration.kt`; Android in Kotlin, iOS im `AppDelegate`). Beim Abmelden wird das Gerät entfernt.
-- Cloud Functions `syncAccountDeviceTopics`/`syncMembershipTopics` (`functions/index.js`) abonnieren alle Geräte für die Topics `team_<teamId>` aller aktiven Mitgliedschaften; der Favoriten-Collector stellt an alle Geräte des Kontos zu.
+- Cloud Functions senden Team-Pushs gezielt an registrierte Geräte aktiver Teammitglieder; der Favoriten-Collector stellt an registrierte Geräte des Kontos zu. Die reguläre Abmeldung widerruft das Gerät serverseitig, bevor Firebase Auth abgemeldet wird.
 - Availability-Start (`clubs/{clubId}/sessions/current_availability`) triggert Push; Android öffnet per Intent-Extra direkt den Availability-Tab (`clubsrating`).
 
 ## Externe Integrationen

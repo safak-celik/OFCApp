@@ -42,6 +42,7 @@ internal enum class PersonalAccountMessage {
     WEAK_PASSWORD,
     TOO_MANY_ATTEMPTS,
     NETWORK,
+    SIGN_OUT_FAILED,
     ERROR,
     REGISTRATION_UNKNOWN,
     REGISTRATION_RECOVERED,

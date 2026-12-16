@@ -19,10 +19,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -46,6 +48,8 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.app_session_loading
+import clubsrating.composeapp.generated.resources.button_close
+import clubsrating.composeapp.generated.resources.calendar_notification_team_unavailable
 import clubsrating.composeapp.generated.resources.club_search_title
 import clubsrating.composeapp.generated.resources.feedback_prompt_title
 import clubsrating.composeapp.generated.resources.poll_participant_selection_title
@@ -78,6 +82,7 @@ import com.example.clubsrating.feature.team.domain.membership.ActiveTeamReposito
 import com.example.clubsrating.feature.team.presentation.hub.TeamOpenError
 import com.example.clubsrating.notifications.FavoriteMatchNotificationNavigation
 import com.example.clubsrating.notifications.SyncFavoriteMatchSubscriptions
+import com.example.clubsrating.notifications.TeamCalendarNotificationNavigation
 import com.example.clubsrating.presentation.feedback.AnimatedFeedbackScreen
 import com.example.clubsrating.presentation.feedback.FeedbackScreenEvent
 import com.example.clubsrating.presentation.feedback.FeedbackScreenViewModel
@@ -93,6 +98,7 @@ import com.example.clubsrating.presentation.onboarding.googleanalytics.PrivacyCo
 import com.example.clubsrating.presentation.settings.ProfileThemeMode
 import com.example.clubsrating.presentation.settings.SettingsScreenViewModel
 import com.example.clubsrating.presentation.teamcalendar.CalendarEventUiModel
+import com.example.clubsrating.presentation.teamcalendar.TeamCalendarScreenEvent
 import com.example.clubsrating.presentation.teamcalendar.TeamCalendarScreenViewModel
 import com.example.clubsrating.presentation.whatsnew.NewInTheAppEvent
 import com.example.clubsrating.presentation.whatsnew.NewInTheAppScreen
@@ -195,6 +201,9 @@ private fun AppMainContent(
     val activeTeam by activeTeamRepository.activeTeam.collectAsState()
     var isStartupResolved by remember { mutableStateOf(false) }
     var teamOpenError by remember { mutableStateOf<TeamOpenError?>(null) }
+    val pendingCalendarNotification by TeamCalendarNotificationNavigation.pending.collectAsStateWithLifecycle()
+    var attemptedCalendarSwitch by remember { mutableStateOf<String?>(null) }
+    var calendarSwitchError by remember { mutableStateOf(false) }
 
     // On start and after leaving a team: verified accounts go to their teams and reopen the stored team.
     LaunchedEffect(sessionState.isLoggedIn) {
@@ -231,7 +240,46 @@ private fun AppMainContent(
             .onFailure { error ->
                 teamOpenError = if (error is TeamBlockedException) TeamOpenError.BLOCKED else TeamOpenError.FAILED
                 activeTeamRepository.clear()
+                pendingCalendarNotification?.takeIf { it.teamId == team.teamId }?.let {
+                    TeamCalendarNotificationNavigation.consume(it.requestId)
+                }
             }
+    }
+
+    LaunchedEffect(
+        pendingCalendarNotification?.requestId,
+        isStartupResolved,
+        sessionState.isLoggedIn,
+        sessionState.selectedClubKey,
+        sessionState.switcher.isSwitching,
+        sessionState.switcher.hasError,
+        activeTeam,
+        authFlow.screen,
+        authFlow.isAccountSignedIn,
+    ) {
+        val target = pendingCalendarNotification ?: return@LaunchedEffect
+        if (!isStartupResolved) return@LaunchedEffect
+        if (!sessionState.isLoggedIn) {
+            if (activeTeam != null || DemoTeam.isSession) return@LaunchedEffect
+            val account = personalAccountRepository.currentAccount().getOrNull() ?: return@LaunchedEffect
+            if (!account.isEmailVerified) return@LaunchedEffect
+            activeTeamRepository.select(target.teamId).onFailure {
+                TeamCalendarNotificationNavigation.consume(target.requestId)
+                calendarSwitchError = true
+            }
+            return@LaunchedEffect
+        }
+        when (calendarTeamSwitchAction(target, sessionState, attemptedCalendarSwitch)) {
+            CalendarTeamSwitchAction.WAIT -> Unit
+            CalendarTeamSwitchAction.SWITCH -> {
+                attemptedCalendarSwitch = target.requestId
+                sessionViewModel.onEvent(TeamSessionEvent.SwitchTeam(target.teamId))
+            }
+            CalendarTeamSwitchAction.REPORT_FAILURE -> {
+                TeamCalendarNotificationNavigation.consume(target.requestId)
+                calendarSwitchError = true
+            }
+        }
     }
 
     LaunchedEffect(privacyConsentState.isConsentResolved, privacyConsentState.isAnalyticsEnabled) {
@@ -304,6 +352,17 @@ private fun AppMainContent(
         PrivacyConsentSheet(
             onAccept = { privacyConsentViewModel.onEvent(PrivacyConsentEvent.AcceptAnalytics) },
             onDecline = { privacyConsentViewModel.onEvent(PrivacyConsentEvent.DeclineAnalytics) },
+        )
+    }
+    if (calendarSwitchError) {
+        AlertDialog(
+            onDismissRequest = { calendarSwitchError = false },
+            text = { Text(stringResource(Res.string.calendar_notification_team_unavailable)) },
+            confirmButton = {
+                TextButton(onClick = { calendarSwitchError = false }) {
+                    Text(stringResource(Res.string.button_close))
+                }
+            },
         )
     }
 }
@@ -473,6 +532,14 @@ private fun MainTabs(
     }
 
     val pendingFavoriteMatch by FavoriteMatchNotificationNavigation.pending.collectAsStateWithLifecycle()
+    val pendingCalendarNotification by TeamCalendarNotificationNavigation.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(pendingCalendarNotification?.requestId, loginState.selectedClubKey) {
+        pendingCalendarNotification?.takeIf { loginState.isPersonal && it.teamId == loginState.selectedClubKey }?.let { target ->
+            navigateToTabRoot(2)
+            teamCalendarViewModel.onEvent(TeamCalendarScreenEvent.OpenNotificationEvent(target.eventId))
+            TeamCalendarNotificationNavigation.consume(target.requestId)
+        }
+    }
     LaunchedEffect(pendingFavoriteMatch?.requestId) {
         pendingFavoriteMatch?.let { target ->
             if (!DemoTeam.isSession) {

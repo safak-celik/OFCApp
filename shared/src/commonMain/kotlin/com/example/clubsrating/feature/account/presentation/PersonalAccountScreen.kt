@@ -111,6 +111,7 @@ import clubsrating.composeapp.generated.resources.account_error_password
 import clubsrating.composeapp.generated.resources.account_error_password_mismatch
 import clubsrating.composeapp.generated.resources.account_error_password_short
 import clubsrating.composeapp.generated.resources.account_error_registration_unknown
+import clubsrating.composeapp.generated.resources.account_error_sign_out
 import clubsrating.composeapp.generated.resources.account_error_too_many_attempts
 import clubsrating.composeapp.generated.resources.account_error_weak_password
 import clubsrating.composeapp.generated.resources.account_exists
@@ -863,6 +864,7 @@ private fun PersonalAccountMessage.text(): String = when (this) {
     PersonalAccountMessage.WEAK_PASSWORD -> stringResource(Res.string.account_error_weak_password)
     PersonalAccountMessage.TOO_MANY_ATTEMPTS -> stringResource(Res.string.account_error_too_many_attempts)
     PersonalAccountMessage.NETWORK -> stringResource(Res.string.account_error_network)
+    PersonalAccountMessage.SIGN_OUT_FAILED -> stringResource(Res.string.account_error_sign_out)
     PersonalAccountMessage.ERROR -> stringResource(Res.string.account_error)
     PersonalAccountMessage.REGISTRATION_UNKNOWN -> stringResource(Res.string.account_error_registration_unknown)
     PersonalAccountMessage.REGISTRATION_RECOVERED -> stringResource(Res.string.account_registration_recovered)

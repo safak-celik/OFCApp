@@ -6,7 +6,7 @@
   },
   "main": "index.js",
   "scripts": {
-    "lint": "node --check index.js && node --check favorite-match-collector.js && node --check team-registry.js",
+    "lint": "node --check index.js && node --check push-devices.js && node --check account-favorites.js && node --check team-event-notification.js && node --check favorite-match-collector.js && node --check team-registry.js",
     "test": "node --test",
     "test:integration": "firebase emulators:exec --only firestore --project demo-favorite-matches --config ../firebase.collector-emulator.json \"node --test favorite-match-store.test.js\"",
     "collector": "node favorite-match-collector.js",
