@@ -369,7 +369,7 @@
     <string name="lineup_preset_discard_message">Switching will discard your unsaved changes.</string>
     <string name="lineup_preset_activate_message">“%1$s” will replace the active team lineup. If public sharing is enabled, other teams will also see this lineup.</string>
     <string name="lineup_preset_delete_message">Delete “%1$s” for your team? The active lineup will remain unchanged.</string>
-    <string name="lineup_preset_missing_players">No longer on the roster: %1$s. These positions remain empty.</string>
+    <string name="lineup_preset_missing_players">Currently not on the EA roster: %1$s. They stay in the lineup.</string>
     <string name="lineup_preset_conflict">This lineup was changed or deleted. Leave the editor and reopen it before saving changes.</string>
     <string name="lineup_preset_forbidden">Only hosts can manage team lineups.</string>
     <string name="lineup_preset_invalid_data">The lineup contains invalid positions or player assignments.</string>

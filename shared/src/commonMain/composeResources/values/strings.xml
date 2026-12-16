@@ -377,7 +377,7 @@
     <string name="lineup_preset_discard_message">Deine ungespeicherten Änderungen gehen beim Wechseln verloren.</string>
     <string name="lineup_preset_activate_message">„%1$s“ ersetzt die aktive Team-Aufstellung. Bei aktivierter öffentlicher Freigabe sehen auch andere Teams diese Aufstellung.</string>
     <string name="lineup_preset_delete_message">„%1$s“ für dein Team löschen? Die aktive Aufstellung bleibt unverändert.</string>
-    <string name="lineup_preset_missing_players">Nicht mehr im Kader: %1$s. Diese Positionen bleiben frei.</string>
+    <string name="lineup_preset_missing_players">Gerade nicht im EA-Kader: %1$s. Sie bleiben aufgestellt.</string>
     <string name="lineup_preset_conflict">Diese Aufstellung wurde inzwischen geändert oder gelöscht. Verlasse den Editor und öffne sie erneut, bevor du Änderungen speicherst.</string>
     <string name="lineup_preset_forbidden">Nur Hosts dürfen Team-Aufstellungen verwalten.</string>
     <string name="lineup_preset_invalid_data">Die Aufstellung enthält ungültige Positionen oder Spielerzuweisungen.</string>

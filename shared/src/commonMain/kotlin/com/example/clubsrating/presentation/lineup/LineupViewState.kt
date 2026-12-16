@@ -7,6 +7,7 @@ import com.example.clubsrating.domain.repository.SavedLineup
 
 data class LineupViewState(
     val availablePlayers: List<LineupPlayer>,
+    val isRosterLoaded: Boolean = false,
     val selectedFormation: LineupFormation,
     val fieldPositions: Map<LineupPositionId, LineupPlayer>,
     val currentPlayerName: String = "",
@@ -26,7 +27,6 @@ data class LineupViewState(
     val isLoadingPresets: Boolean = false,
     val viewedPreset: LineupPreset? = null,
     val editorOriginal: SavedLineup? = null,
-    val missingPlayerNames: List<String> = emptyList(),
     val libraryError: LineupFailure? = null,
     val pendingAction: LineupPendingAction? = null,
     val nameDialog: LineupNameDialog? = null,
@@ -36,6 +36,17 @@ data class LineupViewState(
     val isSharingLineup: Boolean = false,
 ) : BaseViewState {
     private val normalizedCurrentPlayerKey = currentPlayerName.normalizedLineupPlayerKey()
+
+    /**
+     * Assigned players the roster does not list. They stay in the lineup: the roster comes from EA and can be
+     * incomplete at any time, so only the host takes a player out.
+     */
+    val missingPlayerNames: List<String>
+        get() {
+            if (!isRosterLoaded) return emptyList()
+            val ids = availablePlayers.map { it.id }.toSet()
+            return fieldPositions.values.filter { it.id !in ids }.map { it.name }.distinct()
+        }
 
     val formationPositions: List<LineupFieldPosition>
         get() = selectedFormation.fieldPositions

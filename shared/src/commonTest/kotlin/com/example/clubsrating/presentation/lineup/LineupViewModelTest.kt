@@ -227,18 +227,76 @@ class LineupViewModelTest {
     }
 
     @Test
-    fun missingRosterPlayersAreReportedAndNotActivated() = runTest {
+    fun aPresetIsActivatedWithThePlayersTheRosterDoesNotListRightNow() = runTest {
         val vm = viewModel()
         advanceUntilIdle()
         vm.setAvailablePlayers(emptyList())
         vm.onEvent(LineupEvent.OpenPreset(preset.id))
-        assertTrue(vm.state.fieldPositions.isEmpty())
+        assertEquals(preset.lineup.assignments, vm.state.fieldPositions)
         assertEquals(listOf("Alex"), vm.state.missingPlayerNames)
         vm.onEvent(LineupEvent.ActivatePreset)
         vm.onEvent(LineupEvent.ConfirmPendingAction)
         advanceUntilIdle()
-        assertTrue(repository.active.value.assignments.isEmpty())
+        assertEquals(preset.lineup.assignments, repository.active.value.assignments)
         assertEquals(preset.lineup.assignments, repository.presets.value.single().lineup.assignments)
+    }
+
+    @Test
+    fun savingKeepsAPlayerTheRosterDoesNotListRightNow() = runTest {
+        val keeper = LineupPlayer("sam", "Sam", "GK")
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.setAvailablePlayers(listOf(keeper))
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.PositionClicked(LineupPositionId.GK))
+        vm.onEvent(LineupEvent.PlayerSelected(keeper))
+        vm.onEvent(LineupEvent.SaveFormation)
+        advanceUntilIdle()
+        assertEquals(mapOf(LineupPositionId.ST to player, LineupPositionId.GK to keeper), repository.active.value.assignments)
+    }
+
+    @Test
+    fun aRosterArrivingWhileEditingDoesNotChangeTheDraft() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.setAvailablePlayers(emptyList())
+        assertEquals(active.assignments, vm.state.fieldPositions)
+        assertFalse(vm.state.hasUnsavedChanges)
+        assertEquals(listOf("Alex"), vm.state.missingPlayerNames)
+    }
+
+    @Test
+    fun theHostCanStillTakeAMissingPlayerOutOfTheLineup() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.setAvailablePlayers(emptyList())
+        vm.onEvent(LineupEvent.StartEditing)
+        vm.onEvent(LineupEvent.RemovePlayerFromPosition(LineupPositionId.ST))
+        assertTrue(vm.state.hasUnsavedChanges)
+        assertTrue(vm.state.missingPlayerNames.isEmpty())
+        vm.onEvent(LineupEvent.SaveFormation)
+        advanceUntilIdle()
+        assertTrue(repository.active.value.assignments.isEmpty())
+    }
+
+    @Test
+    fun theWarningDisappearsOnceTheRosterListsThePlayerAgain() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.setAvailablePlayers(emptyList())
+        assertEquals(listOf("Alex"), vm.state.missingPlayerNames)
+        vm.setAvailablePlayers(listOf(player))
+        assertTrue(vm.state.missingPlayerNames.isEmpty())
+        assertEquals(active.assignments, vm.state.fieldPositions)
+    }
+
+    @Test
+    fun nobodyIsReportedMissingBeforeTheRosterHasLoaded() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertEquals(active.assignments, vm.state.fieldPositions)
+        assertTrue(vm.state.missingPlayerNames.isEmpty())
     }
 
     @Test

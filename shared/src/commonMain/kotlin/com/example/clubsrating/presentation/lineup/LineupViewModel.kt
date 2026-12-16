@@ -124,19 +124,8 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
     fun setAvailablePlayers(players: List<LineupPlayer>) {
         rosterLoaded = true
         val normalized = players.distinctBy { it.id }.sortedBy { it.name.lowercase() }
-        updateState { copy(availablePlayers = normalized) }
-        if (!state.isEditing) {
-            displayLineup(state.viewedPreset?.lineup ?: activeLineup)
-        } else {
-            val ids = normalized.map { it.id }.toSet()
-            updateState {
-                val missing = fieldPositions.values.filter { it.id !in ids }.map { it.name }
-                copy(
-                    fieldPositions = fieldPositions.filterValues { it.id in ids },
-                    missingPlayerNames = (missingPlayerNames + missing).distinct(),
-                )
-            }
-        }
+        // Only the roster changes here; assignments are never derived from it.
+        updateState { copy(availablePlayers = normalized, isRosterLoaded = true) }
     }
 
     private fun observeSession() {
@@ -155,6 +144,7 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
                 updateState {
                     LineupViewState.empty().copy(
                         availablePlayers = players,
+                        isRosterLoaded = rosterLoaded,
                         currentPlayerName = session?.playerName.orEmpty(),
                         isHost = session?.isHost == true,
                         isLibraryEnabled = session != null,
@@ -215,14 +205,11 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
     }
 
     private fun displayLineup(lineup: SavedLineup?) {
-        val assignments = lineup?.assignments.orEmpty()
-        val ids = state.availablePlayers.map { it.id }.toSet()
         updateState {
             val formation = lineup?.formation ?: LineupFormation.F_4_2_3_1_WIDE
             copy(
                 selectedFormation = formation,
-                fieldPositions = if (rosterLoaded) assignments.filterValues { it.id in ids } else assignments,
-                missingPlayerNames = if (rosterLoaded) assignments.values.filter { it.id !in ids }.map { it.name } else emptyList(),
+                fieldPositions = lineup?.assignments.orEmpty(),
                 strikerFilter = LineupStrikerFilter.entries.first { it.count == formation.strikerCount },
                 positionAwaitingAssignment = null,
             )
