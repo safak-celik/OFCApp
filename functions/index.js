@@ -24,10 +24,22 @@ function getTrimmedString(data, key) {
   return String(data?.[key] || "").trim();
 }
 
-// Votes are stored under the voter's player name. Counting documents would let a former participant's vote stand in.
-function haveAllVoted(participants, votesSnap) {
-  const voters = new Set(votesSnap.docs.map((vote) => vote.id.trim()));
-  return participants.every((name) => voters.has(name));
+function normalizeVoterName(name) {
+  return String(name || "").toLowerCase().replace(/\s+/g, "");
+}
+
+/**
+ * Whether every participant who can vote has voted; keep in sync with VotingQuorumPolicy in the app. Only active
+ * team members can vote, so players without an account never block a round. Without any known member, every
+ * participant counts. Votes are stored under the voter's player name.
+ */
+async function haveAllVoted(db, clubId, participants, votesSnap) {
+  const members = await db.collection(`team_registry/${clubId}/members`).where("status", "==", "active").get();
+  const registered = new Set(members.docs.map((member) => normalizeVoterName(member.get("playerName"))).filter(Boolean));
+  const expected = participants.map(normalizeVoterName).filter((name) => !registered.size || registered.has(name));
+  if (!expected.length) return false;
+  const voters = new Set(votesSnap.docs.map((vote) => normalizeVoterName(vote.id)));
+  return expected.every((name) => voters.has(name));
 }
 
 function compareVotingNames(left, right) {
@@ -517,7 +529,7 @@ exports.autoEndPollWhenAllParticipantsVoted = onDocumentWritten(
 
     const votesSnap = await db.collection(`clubs/${clubId}/poll_rounds/${pollId}/user_ratings`).get();
     const voteCount = votesSnap.size;
-    if (!haveAllVoted(selectedParticipants, votesSnap)) {
+    if (!await haveAllVoted(db, clubId, selectedParticipants, votesSnap)) {
       return;
     }
 
@@ -564,7 +576,7 @@ exports.autoEndPotdWhenAllParticipantsVoted = onDocumentWritten(
     const votesSnap = await db.collection(
       `clubs/${clubId}/potd_rounds/${potdId}/user_votes`
     ).get();
-    if (!haveAllVoted(participants, votesSnap)) return;
+    if (!await haveAllVoted(db, clubId, participants, votesSnap)) return;
 
     const ended = await db.runTransaction(async (transaction) => {
       const latest = await transaction.get(sessionRef);

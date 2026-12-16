@@ -53,6 +53,12 @@ function start(kind, overrides = {}) {
   });
 }
 
+async function members(statusByName) {
+  for (const [index, [playerName, status]] of Object.entries(statusByName).entries()) {
+    await db.doc(`team_registry/${clubId}/members/uid${index}`).set({ playerName, status });
+  }
+}
+
 /** Stores a vote and runs the trigger for that write. */
 async function vote(kind, voter, roundId = "round1") {
   await db.doc(`${kind.votes(roundId)}/${voter}`).set({ createdAt: 1 });
@@ -128,6 +134,56 @@ for (const [name, kind] of Object.entries(kinds)) {
     await db.doc(kind.session).update({ selectedParticipants: ["Alex", "Sam"] });
     await vote(kind, "Alex");
     assert.equal((await data(kind.session)).isActive, true, "Sam has not voted yet");
+  });
+
+  // Who is expected to vote; mirrors VotingQuorumPolicy in the app.
+
+  integration(`${name}: participants without an account are not waited for`, async () => {
+    await members({ Alex: "active", Sam: "active" });
+    await start(kind);
+    await vote(kind, "Alex");
+    assert.equal((await data(kind.session)).isActive, true);
+    await vote(kind, "Sam");
+    assert.equal((await data(kind.session)).isActive, false);
+  });
+
+  integration(`${name}: a participant who has left the team is not waited for`, async () => {
+    await members({ Alex: "active", Sam: "active", Kim: "removed" });
+    await start(kind);
+    await vote(kind, "Alex");
+    await vote(kind, "Sam");
+    assert.equal((await data(kind.session)).isActive, false);
+  });
+
+  integration(`${name}: a team member who was not selected is not waited for`, async () => {
+    await members({ Alex: "active", Sam: "active", Robin: "active" });
+    await start(kind, { selectedParticipants: ["Alex", "Sam"] });
+    await vote(kind, "Alex");
+    await vote(kind, "Sam");
+    assert.equal((await data(kind.session)).isActive, false);
+  });
+
+  integration(`${name}: names are matched without regard to case and whitespace`, async () => {
+    await members({ "alex m": "active", SAM: "active" });
+    await start(kind, { selectedParticipants: ["Alex M", "Sam", "Kim"] });
+    await vote(kind, "alex m");
+    assert.equal((await data(kind.session)).isActive, true);
+    await vote(kind, "SAM");
+    assert.equal((await data(kind.session)).isActive, false);
+  });
+
+  integration(`${name}: a round in which no participant has an account does not end by itself`, async () => {
+    await members({ Robin: "active" });
+    await start(kind);
+    await vote(kind, "Robin");
+    assert.equal((await data(kind.session)).isActive, true);
+  });
+
+  integration(`${name}: members of another team do not change who is waited for`, async () => {
+    await db.doc("team_registry/pt_common-gen5_999/members/u1").set({ playerName: "Alex", status: "active" });
+    await start(kind);
+    await vote(kind, "Alex");
+    assert.equal((await data(kind.session)).isActive, true);
   });
 }
 
