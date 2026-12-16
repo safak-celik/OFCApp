@@ -86,7 +86,10 @@ class TeamCalendarScreenViewModel(
                 observeEvents()
             }
             TeamCalendarScreenEvent.Refresh -> observeEvents()
-            is TeamCalendarScreenEvent.OpenDetails -> updateState { copy(detailsEventId = event.eventId) }
+            is TeamCalendarScreenEvent.OpenDetails -> {
+                notificationEventJob?.cancel()
+                updateState { copy(detailsEventId = event.eventId, pendingNotificationEventId = null, notificationEventUnavailable = false) }
+            }
             TeamCalendarScreenEvent.DismissDetails -> updateState { copy(detailsEventId = null) }
             is TeamCalendarScreenEvent.OpenNotificationEvent -> openNotificationEvent(event.eventId)
             TeamCalendarScreenEvent.ConsumeNotificationEventUnavailable -> updateState { copy(notificationEventUnavailable = false) }

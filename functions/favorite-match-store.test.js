@@ -4,6 +4,7 @@ const { FirestoreMatchStore, runOnce, parseMatches } = require("./favorite-match
 const { revokeDevice, sendTeamPush } = require("./push-devices");
 const { deleteAccount } = require("./team-registry");
 const { updateFavorites } = require("./account-favorites");
+const { buildTeamEventNotification } = require("./team-event-notification");
 
 const host = process.env.FIRESTORE_EMULATOR_HOST;
 const projectId = "demo-favorite-matches";
@@ -109,6 +110,37 @@ integration("team pushes only target current active members and preserve rotated
   assert.equal((await db.doc(device).get()).get("token"), "rotated-token");
   await db.doc("team_registry/team-1").update({ status: "deleting" });
   assert.equal(await sendTeamPush(db, messaging, "team-1", { data: {} }, log), 0);
+});
+
+integration("calendar pushes carry the correct team and event for each active membership", async () => {
+  const teams = [
+    { id: "pt_nx_1", name: "Team A", event: "event-a" },
+    { id: "pt_nx_2", name: "Team B", event: "event-b" },
+  ];
+  await db.doc(device).set({ token: "member-token", platform: "android", updatedAtMs: 1 });
+  await db.doc("account_push/removed/devices/device-2").set({ token: "removed-token", platform: "ios", updatedAtMs: 1 });
+  for (const team of teams) {
+    await db.doc(`team_registry/${team.id}`).set({ status: "active", displayName: team.name });
+    await db.doc(`team_registry/${team.id}/members/user`).set({ status: "active" });
+    await db.doc(`team_registry/${team.id}/members/removed`).set({ status: "removed" });
+  }
+  const sent = [];
+  const messaging = { async send(message) { sent.push(message); } };
+  for (const team of teams) {
+    const payload = buildTeamEventNotification(team.name, "Training", "19:00", team.id, team.event, "training");
+    assert.equal(await sendTeamPush(db, messaging, team.id, payload, log), 1);
+  }
+  assert.equal(sent.length, 2);
+  for (const [index, message] of sent.entries()) {
+    assert.equal(message.token, "member-token");
+    assert.equal(message.notification.title, `${teams[index].name}: Training`);
+    assert.equal(message.data.clubId, teams[index].id);
+    assert.equal(message.data.eventId, teams[index].event);
+  }
+  await db.doc(`team_registry/${teams[1].id}/members/user`).update({ status: "removed" });
+  const payload = buildTeamEventNotification("Team B", "Training", "19:00", teams[1].id, "event-c", "training");
+  assert.equal(await sendTeamPush(db, messaging, teams[1].id, payload, log), 0);
+  assert.equal(sent.length, 2);
 });
 
 integration("account deletion prevents delayed token writes until the temporary revocation expires", async () => {
@@ -280,7 +312,10 @@ integration("checkpoint, outbox and collector control are inaccessible to client
 
   // Remaining registrations are shown before the wizard starts.
   assert.deepEqual(await teamRegistrationQuota(db, auth, "host"), { used: 2, max: 2 });
-  assert.deepEqual(await teamRegistrationQuota(db, auth, "racer1"), { used: 1, max: 2 });
+  const winner = race[0].status === "fulfilled" ? "racer1" : "racer2";
+  const loser = winner === "racer1" ? "racer2" : "racer1";
+  assert.deepEqual(await teamRegistrationQuota(db, auth, winner), { used: 1, max: 2 });
+  assert.deepEqual(await teamRegistrationQuota(db, auth, loser), { used: 0, max: 2 });
   assert.deepEqual(await teamRegistrationQuota(db, auth, "another"), { used: 0, max: 2 });
 
   // A code can be looked up without an account; only the team name comes back and nothing is consumed.

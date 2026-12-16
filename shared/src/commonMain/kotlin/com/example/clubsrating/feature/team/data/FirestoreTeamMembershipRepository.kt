@@ -6,10 +6,23 @@ import com.example.clubsrating.feature.team.domain.membership.TeamSquad
 import com.example.clubsrating.feature.team.domain.model.TeamRole
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.auth.auth
+import dev.gitlive.firebase.firestore.Source
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.CancellationException
 
 class FirestoreTeamMembershipRepository : TeamMembershipRepository {
+    override suspend fun isActiveMember(teamId: String): Result<Boolean> = try {
+        val user = checkNotNull(Firebase.auth.currentUser?.takeUnless { it.isAnonymous }) { "No personal account." }
+        val snapshot = Firebase.firestore.collection("account_teams").document(user.uid).collection("memberships")
+            .document(teamId).get(Source.SERVER)
+        check(Firebase.auth.currentUser?.uid == user.uid) { "The signed-in account changed." }
+        Result.success(snapshot.exists && snapshot.get<String>("status") == "active")
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        Result.failure(error)
+    }
+
     override suspend fun myTeams(): Result<List<TeamMembershipSummary>> = try {
         val user = checkNotNull(Firebase.auth.currentUser?.takeUnless { it.isAnonymous }) { "No personal account." }
         val snapshot = Firebase.firestore.collection("account_teams").document(user.uid).collection("memberships")

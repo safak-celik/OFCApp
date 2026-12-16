@@ -28,6 +28,7 @@ internal val memberMembership = TeamMembershipSummary("pt_common-gen5_222", "Riv
 internal val eaClub = EaClub(eaClubId = "111", platform = "common-gen5", name = TEAM_NAME)
 
 internal class FakeMembershipRepository(var teamsResult: Result<List<TeamMembershipSummary>>) : TeamMembershipRepository {
+    override suspend fun isActiveMember(teamId: String): Result<Boolean> = teamsResult.map { teams -> teams.any { it.teamId == teamId } }
     var loads = 0
 
     override suspend fun myTeams(): Result<List<TeamMembershipSummary>> {

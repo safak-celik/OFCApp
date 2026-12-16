@@ -229,7 +229,9 @@ lassen sich aus dem Code allein nicht für alle App-Zustände bestätigen.
 Kalender-Pushs enthalten im aktuellen Code den Mannschaftsnamen und öffnen nach
 einem geprüften Mannschaftswechsel den zugehörigen Termin. Dafür müssen die neuen
 Functions und App-Versionen bereitgestellt werden; bestehende Installationen
-erhalten das neue Navigationsverhalten erst nach einem Update.
+erhalten das neue Navigationsverhalten erst nach einem Update. Beim Antippen wird
+die aktive Mitgliedschaft aktuell vom Server geprüft; ohne Internet oder nach dem
+Ausscheiden wird ein Hinweis angezeigt und der Termin nicht automatisch geöffnet.
 
 - [ ] Functions und Firestore-Regeln vor dem App-Update gemeinsam bereitstellen;
   die bisherigen Topic-Synchronisierungs-Functions werden dabei entfernt. Alte

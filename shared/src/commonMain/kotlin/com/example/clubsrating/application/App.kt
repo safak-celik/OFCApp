@@ -79,6 +79,7 @@ import com.example.clubsrating.feature.account.domain.ProviderSignInLaunchers
 import com.example.clubsrating.feature.poll.presentation.PollViewModel
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.clubsrating.feature.team.domain.membership.ActiveTeamRepository
+import com.example.clubsrating.feature.team.domain.membership.TeamMembershipRepository
 import com.example.clubsrating.feature.team.presentation.hub.TeamOpenError
 import com.example.clubsrating.notifications.FavoriteMatchNotificationNavigation
 import com.example.clubsrating.notifications.SyncFavoriteMatchSubscriptions
@@ -197,13 +198,19 @@ private fun AppMainContent(
 
     val personalAccountRepository: PersonalAccountRepository = rememberKoinGet()
     val activeTeamRepository: ActiveTeamRepository = rememberKoinGet()
+    val teamMembershipRepository: TeamMembershipRepository = rememberKoinGet()
     val personalTeamSessions: PersonalTeamSessions = rememberKoinGet()
     val activeTeam by activeTeamRepository.activeTeam.collectAsState()
     var isStartupResolved by remember { mutableStateOf(false) }
     var teamOpenError by remember { mutableStateOf<TeamOpenError?>(null) }
     val pendingCalendarNotification by TeamCalendarNotificationNavigation.pending.collectAsStateWithLifecycle()
     var attemptedCalendarSwitch by remember { mutableStateOf<String?>(null) }
+    var verifiedCalendarRequest by remember { mutableStateOf<String?>(null) }
     var calendarSwitchError by remember { mutableStateOf(false) }
+
+    LaunchedEffect(sessionState.isLoggedIn) {
+        if (!sessionState.isLoggedIn) verifiedCalendarRequest = null
+    }
 
     // On start and after leaving a team: verified accounts go to their teams and reopen the stored team.
     LaunchedEffect(sessionState.isLoggedIn) {
@@ -256,11 +263,33 @@ private fun AppMainContent(
         activeTeam,
         authFlow.screen,
         authFlow.isAccountSignedIn,
+        verifiedCalendarRequest,
     ) {
         val target = pendingCalendarNotification ?: return@LaunchedEffect
         if (!isStartupResolved) return@LaunchedEffect
+        if (DemoTeam.isSession) return@LaunchedEffect
+        if (verifiedCalendarRequest != target.requestId) {
+            val accountResult = personalAccountRepository.currentAccount()
+            if (accountResult.isFailure) {
+                println("Calendar notification account check failed: ${accountResult.exceptionOrNull()}")
+                TeamCalendarNotificationNavigation.consume(target.requestId)
+                calendarSwitchError = true
+                return@LaunchedEffect
+            }
+            val account = accountResult.getOrNull() ?: return@LaunchedEffect
+            if (!account.isEmailVerified) return@LaunchedEffect
+            val membership = teamMembershipRepository.isActiveMember(target.teamId)
+            if (membership.getOrNull() != true) {
+                membership.exceptionOrNull()?.let { println("Calendar notification membership check failed: $it") }
+                TeamCalendarNotificationNavigation.consume(target.requestId)
+                calendarSwitchError = true
+                return@LaunchedEffect
+            }
+            verifiedCalendarRequest = target.requestId
+            return@LaunchedEffect
+        }
         if (!sessionState.isLoggedIn) {
-            if (activeTeam != null || DemoTeam.isSession) return@LaunchedEffect
+            if (activeTeam != null) return@LaunchedEffect
             val account = personalAccountRepository.currentAccount().getOrNull() ?: return@LaunchedEffect
             if (!account.isEmailVerified) return@LaunchedEffect
             activeTeamRepository.select(target.teamId).onFailure {
@@ -341,6 +370,7 @@ private fun AppMainContent(
                     sessionViewModel.onEvent(TeamSessionEvent.Logout)
                 },
                 openAvailabilitySignal = openAvailabilitySignal,
+                verifiedCalendarRequest = verifiedCalendarRequest,
                 privacyConsentViewModel = privacyConsentViewModel,
                 settingsScreenViewModel = settingsScreenViewModel,
             )
@@ -408,6 +438,7 @@ private fun AppMaintenanceModePreview() {
 private fun MainTabs(
     sessionViewModel: TeamSessionViewModel,
     openAvailabilitySignal: Int = 0,
+    verifiedCalendarRequest: String?,
     privacyConsentViewModel: PrivacyConsentViewModel,
     settingsScreenViewModel: SettingsScreenViewModel,
     onDeleteAccount: () -> Unit,
@@ -533,8 +564,8 @@ private fun MainTabs(
 
     val pendingFavoriteMatch by FavoriteMatchNotificationNavigation.pending.collectAsStateWithLifecycle()
     val pendingCalendarNotification by TeamCalendarNotificationNavigation.pending.collectAsStateWithLifecycle()
-    LaunchedEffect(pendingCalendarNotification?.requestId, loginState.selectedClubKey) {
-        pendingCalendarNotification?.takeIf { loginState.isPersonal && it.teamId == loginState.selectedClubKey }?.let { target ->
+    LaunchedEffect(pendingCalendarNotification?.requestId, loginState, verifiedCalendarRequest) {
+        pendingCalendarNotification?.takeIf { canOpenCalendarNotification(it, loginState, verifiedCalendarRequest) }?.let { target ->
             navigateToTabRoot(2)
             teamCalendarViewModel.onEvent(TeamCalendarScreenEvent.OpenNotificationEvent(target.eventId))
             TeamCalendarNotificationNavigation.consume(target.requestId)
