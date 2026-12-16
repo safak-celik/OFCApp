@@ -74,12 +74,23 @@ service cloud.firestore {
             allow read, write: if false;
         }
 
-        // Push tokens of personal accounts, one document per app installation.
-        // Cloud Functions subscribe them to the topics of the account's active memberships.
+        // A server-side sign-out blocks delayed writes from the same authentication session.
+        function pushSessionAllowed(uid, deviceId) {
+            let revocation = /databases/$(database)/documents/account_push_revocations/$(uid)/devices/$(deviceId);
+            let deletion = /databases/$(database)/documents/account_push_revocations/$(uid);
+            return !exists(deletion) && (!exists(revocation)
+                || request.auth.token.auth_time > get(revocation).data.blockedAuthTime);
+        }
+
+        match /account_push_revocations/{uid}/devices/{deviceId} {
+            allow read, write: if false;
+        }
+
         match /account_push/{uid}/devices/{deviceId} {
             allow read, delete: if request.auth != null && request.auth.uid == uid;
             allow create, update: if verifiedPersonalAccount() && request.auth.uid == uid
                 && deviceId.matches('[A-Za-z0-9-]{8,64}')
+                && pushSessionAllowed(uid, deviceId)
                 && request.resource.data.keys().hasOnly(['token', 'platform', 'updatedAtMs'])
                 && request.resource.data.token is string
                 && request.resource.data.token.size() > 0 && request.resource.data.token.size() <= 4096
@@ -399,6 +410,25 @@ service cloud.firestore {
                 allow delete: if isHostUserForClub(clubId);
             }
 
+            // Older events store reactions as a map; clients rewrite them as a list on the next reaction.
+            function reactionNames(value) {
+                return (value is map ? value.values() : value).toSet();
+            }
+
+            function changesOnlyOwnReaction(field) {
+                let before = reactionNames(resource.data.get(field, []));
+                let after = reactionNames(request.resource.data.get(field, []));
+                let own = [currentPlayerName(clubId)];
+                return after.difference(before).hasOnly(own)
+                    && before.difference(after).hasOnly(own);
+            }
+
+            function validReactionList(field) {
+                let value = request.resource.data.get(field, []);
+                return !(field in request.resource.data.diff(resource.data).affectedKeys())
+                    || (value is list && value.size() == value.toSet().size());
+            }
+
             // Team-Kalender Events
             match /team_events/{eventId} {
                 allow read: if isClubMember(clubId);
@@ -413,12 +443,14 @@ service cloud.firestore {
                     && request.resource.data.day is number
                     && request.resource.data.hour is number
                     && request.resource.data.minute is number
-                    && request.resource.data.likes is list
-                    && request.resource.data.dislikes is list;
+                    && request.resource.data.likes in [[], [currentPlayerName(clubId)]]
+                    && request.resource.data.dislikes == [];
 
                 // Jedes Club-Mitglied darf Reaktionen (likes/dislikes) updaten
                 allow update: if isClubMember(clubId)
-                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes']);
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likes', 'dislikes'])
+                    && validReactionList('likes') && validReactionList('dislikes')
+                    && changesOnlyOwnReaction('likes') && changesOnlyOwnReaction('dislikes');
 
                 // Nur der Host darf löschen
                 allow delete: if isHostUserForClub(clubId);
@@ -469,6 +501,11 @@ service cloud.firestore {
                 && request.resource.data.clubs is map && request.resource.data.clubs.size() <= 2
                 && validFavoriteMatchClub(request.resource.data.clubs, 0)
                 && validFavoriteMatchClub(request.resource.data.clubs, 1);
+        }
+
+        // Reserved for the future server-managed favorites migration.
+        match /account_favorites/{document=**} {
+            allow read, write: if false;
         }
 
         match /favorite_match_tracking/{id} {

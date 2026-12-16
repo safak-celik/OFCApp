@@ -26,12 +26,14 @@ import com.example.clubsrating.domain.usecase.teamcalendar.DeleteTeamCalendarEve
 import com.example.clubsrating.domain.usecase.teamcalendar.ObserveTeamCalendarEventsUseCase
 import com.example.clubsrating.domain.usecase.teamcalendar.ToggleTeamCalendarReactionUseCase
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.milliseconds
 
 class TeamCalendarScreenViewModel(
     private val restoreSessionUseCase: RestoreSessionUseCase,
@@ -51,6 +53,7 @@ class TeamCalendarScreenViewModel(
     initialState = TeamCalendarScreenViewState(),
 ) {
     private var observeEventsJob: Job? = null
+    private var notificationEventJob: Job? = null
     val today get() = calendarDateProvider.today()
 
     init {
@@ -83,6 +86,13 @@ class TeamCalendarScreenViewModel(
                 observeEvents()
             }
             TeamCalendarScreenEvent.Refresh -> observeEvents()
+            is TeamCalendarScreenEvent.OpenDetails -> {
+                notificationEventJob?.cancel()
+                updateState { copy(detailsEventId = event.eventId, pendingNotificationEventId = null, notificationEventUnavailable = false) }
+            }
+            TeamCalendarScreenEvent.DismissDetails -> updateState { copy(detailsEventId = null) }
+            is TeamCalendarScreenEvent.OpenNotificationEvent -> openNotificationEvent(event.eventId)
+            TeamCalendarScreenEvent.ConsumeNotificationEventUnavailable -> updateState { copy(notificationEventUnavailable = false) }
             is TeamCalendarScreenEvent.OpenCreateEventSheet -> {
                 if (state.isCurrentUserHost && !state.isCreating) {
                     updateState {
@@ -146,12 +156,33 @@ class TeamCalendarScreenViewModel(
                             loadErrorMessage = null,
                         )
                     }
+                    resolveNotificationEvent()
                 }.onFailure { error ->
                     val message = error.message ?: getString(Res.string.calendar_load_error)
                     updateState { copy(isLoading = false, loadErrorMessage = message) }
                 }
             }
         }
+    }
+
+    private fun openNotificationEvent(eventId: String) {
+        notificationEventJob?.cancel()
+        updateState { copy(pendingNotificationEventId = eventId, detailsEventId = null, notificationEventUnavailable = false) }
+        resolveNotificationEvent()
+        if (state.pendingNotificationEventId == null) return
+        notificationEventJob = viewModelScope.launch {
+            delay(10_000.milliseconds)
+            if (state.pendingNotificationEventId == eventId) {
+                updateState { copy(notificationEventUnavailable = true) }
+            }
+        }
+    }
+
+    private fun resolveNotificationEvent() {
+        val eventId = state.pendingNotificationEventId ?: return
+        if (state.allEvents.none { it.id == eventId }) return
+        notificationEventJob?.cancel()
+        updateState { copy(pendingNotificationEventId = null, detailsEventId = eventId, notificationEventUnavailable = false) }
     }
 
     private fun resolveHostStatus() {

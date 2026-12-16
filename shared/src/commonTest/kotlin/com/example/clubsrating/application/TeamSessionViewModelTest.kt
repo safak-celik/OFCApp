@@ -8,11 +8,14 @@ import com.example.clubsrating.auth.LoginSession
 import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.auth.PersonalTeamSwitcher
 import com.example.clubsrating.auth.TeamChoice
+import com.example.clubsrating.notifications.TeamCalendarNotificationTarget
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlin.test.AfterTest
@@ -116,6 +119,32 @@ class TeamSessionViewModelTest {
     }
 
     @Test
+    fun notificationForOriginalTeamWaitsForSwitchAndCanSwitchBack() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        switcher.switchGate = gate
+        val vm = viewModel()
+        val teamB = "pt_common-gen5_222"
+        val targetA = TeamCalendarNotificationTarget(session.clubKey, "event", "new-request")
+        vm.onEvent(TeamSessionEvent.Enter(session))
+        vm.onEvent(TeamSessionEvent.SwitchTeam(teamB))
+        runCurrent()
+
+        assertTrue(vm.state.switcher.isSwitching)
+        assertFalse(canOpenCalendarNotification(targetA, vm.state, targetA.requestId))
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(vm.state.isLoggedIn)
+
+        vm.onEvent(TeamSessionEvent.Enter(session.copy(clubKey = teamB)))
+        assertEquals(CalendarTeamSwitchAction.SWITCH, calendarTeamSwitchAction(targetA, vm.state, "old-request"))
+        vm.onEvent(TeamSessionEvent.SwitchTeam(targetA.teamId))
+        advanceUntilIdle()
+        vm.onEvent(TeamSessionEvent.Enter(session))
+        assertEquals(listOf(teamB, session.clubKey), switcher.switchedTo)
+        assertTrue(canOpenCalendarNotification(targetA, vm.state, targetA.requestId))
+    }
+
+    @Test
     fun logoutOfAPersonalTeamLeavesThroughTheAccount() = runTest {
         LoginSessionStore.currentSession = session
         val vm = viewModel()
@@ -137,6 +166,7 @@ class TeamSessionViewModelTest {
                 TeamChoice("pt_common-gen5_222", "Riverside FC", isActive = false),
             )
         var switchResult: Result<Unit> = Result.success(Unit)
+        var switchGate: CompletableDeferred<Unit>? = null
         val switchedTo = mutableListOf<String>()
         var loads = 0
 
@@ -147,6 +177,7 @@ class TeamSessionViewModelTest {
 
         override suspend fun switchTo(teamId: String): Result<Unit> {
             switchedTo += teamId
+            switchGate?.await()
             return switchResult
         }
     }

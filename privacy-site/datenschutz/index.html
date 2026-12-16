@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Datenschutzerklärung der OFC App">
-  <title>Datenschutzerklärung – OFC App</title>
+  <meta name="description" content="Datenschutzerklärung der Clubs Rating App">
+  <title>Datenschutzerklärung – Clubs Rating App</title>
   <style>
     :root {
       color-scheme: light;
@@ -28,7 +28,7 @@
 <body>
 <main>
   <h1>Datenschutzerklärung</h1>
-  <p>für die OFC App (Android und iOS)</p>
+  <p>für die Clubs Rating App (Android und iOS)</p>
   <div class="draft" role="note">
     <strong>Entwurf – noch nicht veröffentlichungsfertig.</strong>
     Vor der Veröffentlichung alle orange markierten Platzhalter ausfüllen,
@@ -42,24 +42,31 @@
       dieser App ist:
     </p>
     <p>
-      <span class="placeholder">[VOLLSTÄNDIGER NAME / ORGANISATION]</span><br>
-      <span class="placeholder">[POSTANSCHRIFT]</span><br>
-      E-Mail: <span class="placeholder">[KONTAKT-E-MAIL]</span>
-    </p>
-    <p>
-      Datenschutzbeauftragte/r, falls bestellt:
-      <span class="placeholder">[NAME UND KONTAKT ODER „NICHT BESTELLT“]</span>
+      <span class="placeholder">Safak Celik</span><br>
+      E-Mail: <span class="placeholder">safak199244@googlemail.com</span>
     </p>
   </section>
 
   <h2>2. Nutzung der App und Firebase</h2>
   <p>
-    Für Anmeldung, Konten und die Teamfunktionen verwendet die App Dienste
-    von Firebase. Anbieter ist Google Ireland Limited, Gordon House, Barrow Street,
-    Dublin 4, Irland. Je nach Dienst und Konfiguration können weitere Unternehmen der
-    Google-Unternehmensgruppe, insbesondere Google LLC in den USA, beteiligt sein.
-    <span class="placeholder">[KONKRETE VERTRAGSPARTNER, STANDORTE, DATENSCHUTZVEREINBARUNGEN
-    UND GGF. DRITTLANDGARANTIEN PRÜFEN]</span>
+    Für Anmeldung, Konten und die Teamfunktionen verwendet die App Firebase-Dienste
+    der Google-Unternehmensgruppe. Dazu gehören Google Ireland Limited, Gordon House,
+    Barrow Street, Dublin 4, Irland, und gegebenenfalls Google LLC in den USA; der
+    jeweilige Vertragspartner hängt vom Dienst und den geltenden Vertragsbedingungen ab.
+    Die Firestore-Datenbank ist in der europäischen Multiregion <code>eur3</code>
+    eingerichtet. Cloud Functions laufen teils in <code>europe-west1</code> (Belgien),
+    teils in <code>us-central1</code> (USA). Andere Firebase-Dienste können Daten auch
+    an weiteren Standorten verarbeiten. Informationen zu den Diensten und ihren
+    Datenschutzbedingungen stellt
+    <a href="https://firebase.google.com/support/privacy">Google</a> bereit.
+    Google veröffentlicht für unterschiedliche Firebase-Dienste unterschiedliche
+    <a href="https://firebase.google.com/terms">Nutzungs- und Datenschutzbedingungen</a>;
+    Google Analytics unterliegt eigenen Bedingungen. Google beschreibt unter anderem
+    das EU-US Data Privacy Framework und Standardvertragsklauseln als mögliche
+    Instrumente für internationale Datenübermittlungen.
+    <span class="placeholder">[VERTRAGSPARTNER, STANDORTE DER WEITEREN DIENSTE,
+    DATENSCHUTZVEREINBARUNGEN UND KONKRET ANWENDBARE GARANTIEN FÜR
+    DRITTLANDÜBERMITTLUNGEN IM PROJEKT PRÜFEN]</span>
   </p>
 
   <h3>Persönliches Konto</h3>
@@ -68,9 +75,12 @@
     Authentication an: mit E-Mail-Adresse und Passwort, mit deinem Google-Konto oder mit
     „Mit Apple anmelden“. Gespeichert werden eine Nutzerkennung, deine E-Mail-Adresse, ob
     sie bestätigt ist, die verknüpften Anmeldemethoden sowie Zeitpunkte von Erstellung und
-    letzter Anmeldung. Passwörter werden ausschließlich von Firebase Authentication
-    verarbeitet. Bei Google bzw. Apple erhält die App nur die für die Anmeldung nötigen
-    Token und die dort hinterlegte bzw. von Apple weitergeleitete E-Mail-Adresse.
+    letzter Anmeldung. Die App übermittelt das eingegebene Passwort zur Anmeldung an
+    Firebase Authentication und speichert es nicht selbst in Firestore. Bei Google-
+    oder Apple-Anmeldung werden die für die Authentifizierung benötigten Nachweise
+    und die hinterlegte beziehungsweise von Apple weitergeleitete E-Mail-Adresse
+    verarbeitet. Firebase Authentication kann außerdem IP-Adresse und Informationen
+    zum verwendeten Client für Sicherheit und Missbrauchsschutz verarbeiten.
     Für Teamfunktionen ist eine bestätigte E-Mail-Adresse erforderlich; dazu versendet
     Firebase Bestätigungs- und Passwort-Zurücksetzen-E-Mails.
   </p>
@@ -91,16 +101,22 @@
   </p>
   <p>
     Bei der Registrierung einer Mannschaft werden EA-Clubkennung, Plattform, Clubname und
-    dein Spielername gespeichert. Um zu verhindern, dass mit derselben E-Mail-Adresse
-    mehrere Mannschaften registriert werden, wird ein nicht umkehrbarer Hashwert (SHA-256)
-    deiner bestätigten E-Mail-Adresse gespeichert. Zur Prüfung des Clubs fragt der Server
-    den Clubnamen bei EA ab.
+    dein Spielername gespeichert. Ein Konto beziehungsweise eine E-Mail-Adresse kann
+    gleichzeitig höchstens zwei Mannschaften registrieren. Zur Durchsetzung dieser Grenze
+    wird ein SHA-256-Hash deiner bestätigten E-Mail-Adresse zusammen mit Konto- und
+    Teamkennung gespeichert. Ein solcher Hash ist nicht automatisch anonym und kann
+    durch den Abgleich möglicher E-Mail-Adressen zugeordnet werden. Zur Prüfung des Clubs
+    fragt der Server dessen Angaben bei EA ab, sofern der Dienst erreichbar ist.
   </p>
   <p>
     Hosts können Einladungscodes für Spielerprofile erstellen. Gespeichert werden nur ein
-    Hashwert des Codes, das Spielerprofil, Ersteller, Gültigkeit (7 Tage) und Status; den
-    Code selbst sieht nur der Host beim Erstellen. Fehlgeschlagene Einlöseversuche werden
-    pro Konto gezählt, um das Erraten von Codes zu verhindern.
+    Hashwert des Codes, das Spielerprofil, Ersteller, Gültigkeit (7 Tage) und Status;
+    der Code selbst wird dem Host beim Erstellen angezeigt. Wer den Code erhält,
+    kann ihn mit einem geeigneten Konto verwenden. Der Ablauf nach sieben Tagen
+    begrenzt die Einlösbarkeit; die zugehörigen Datensätze werden dadurch nicht
+    automatisch sofort gelöscht. Fehlgeschlagene Einlöseversuche werden pro Konto und
+    fehlgeschlagene Vorschauversuche vor der Anmeldung anhand einer gehashten
+    IP-Adresse gezählt, um das Erraten von Codes zu erschweren.
   </p>
   <p>
     Ist ein Club bereits registriert, kannst du einen Konflikt melden. Dabei werden deine
@@ -114,22 +130,36 @@
     genutzter Funktion gehören: Spielernamen, Bewertungen und Abstimmungen (einschließlich
     „Player of the Day“), Verfügbarkeiten, Kalendertermine und Rückmeldungen,
     Aufstellungen, App-Feedback (mit Nutzerkennung und Spielername) und Zeitstempel.
-    Zugriff haben nur aktive Mitglieder der jeweiligen Mannschaft; Host-Aktionen nur Hosts.
-    Die App ruft außerdem öffentliche Club- und Spieldaten bei EA Sports Clubs ab; hierfür
-    werden Club- bzw. Suchkennungen an die EA-Dienste übermittelt.
-    <span class="placeholder">[EA-ANBIETER, DATENÜBERMITTLUNG UND ANWENDBARE EA-DATENSCHUTZHINWEISE
-    PRÜFEN]</span>
+    Grundsätzlich haben nur aktive Mitglieder der jeweiligen Mannschaft Zugriff;
+    Host-Aktionen sind Hosts vorbehalten. Gibt ein Host die aktuelle Aufstellung frei,
+    können auch andere angemeldete Nutzer mit bestätigter E-Mail-Adresse diese einsehen.
+    Wenn du App-Feedback absendest, werden neben deinen Bewertungen und deinem
+    freiwilligen Freitext auch Nutzerkennung, Spielername, Teamkennung, der auf dem
+    Gerät für die Feedbackfunktion erfasste Startzeitpunkt und der Absendezeitpunkt
+    gespeichert. Das Feedback können Hosts deiner Mannschaft einsehen.
+    Die App ruft außerdem öffentliche Club- und Spieldaten bei EA Sports Clubs ab. Dabei
+    werden je nach Anfrage Clubkennungen, Clubnamen, Suchbegriffe und Plattformangaben
+    an EA übertragen. Bei direkten Anfragen der App kann EA auch die IP-Adresse deines
+    Geräts erhalten; bei Anfragen des Servers oder Collectors deren jeweilige IP-Adresse.
+    EA beschreibt in seinen
+    <a href="https://www.ea.com/legal/privacy-and-cookie-policy">Datenschutzhinweisen</a>
+    auch eine Verarbeitung von Daten in den USA und anderen Ländern.
+    <span class="placeholder">[ZUSTÄNDIGEN EA-VERTRAGSPARTNER UND
+    DRITTLANDÜBERMITTLUNGEN FÜR DIE TATSÄCHLICH GENUTZTEN DIENSTE PRÜFEN]</span>
   </p>
 
   <h3>Push-Benachrichtigungen</h3>
   <p>
     Für Benachrichtigungen speichert die App pro Gerät, auf dem du angemeldet bist, ein
     Firebase Cloud Messaging (FCM)-Token, die Plattform und einen Zeitstempel. Firebase
-    Cloud Functions melden die Token deiner Geräte für die Themen aller Mannschaften an,
-    in denen du aktives Mitglied bist (z. B. für Verfügbarkeitsrunden und Termine). Beim
-    Abmelden wird das Token des Geräts entfernt; beim Verlassen einer Mannschaft wird es
-    von deren Thema abgemeldet. Benachrichtigungen kannst du zusätzlich in den
-    Systemeinstellungen deines Geräts deaktivieren.
+    Cloud Functions senden Mannschaftsbenachrichtigungen gezielt an registrierte Geräte
+    aktiver Mitglieder. Beim regulären Abmelden wird der Geräteeintrag serverseitig
+    entfernt und eine Sperre für verzögerte Schreibvorgänge derselben Anmeldung gespeichert.
+    Ohne Bestätigung bleibt die App angemeldet. Bereits an FCM oder APNs übergebene
+    Nachrichten lassen sich nicht zuverlässig zurückrufen. Benachrichtigungen kannst du zusätzlich in den
+    Systemeinstellungen deines Geräts deaktivieren. Firebase kann für die Zustellung
+    eine eigene Installationskennung verwenden; diese ist vom Geräteeintrag der App
+    zu unterscheiden.
   </p>
 
   <h3>Spiel- und Liga-Benachrichtigungen für Favoriten</h3>
@@ -145,21 +175,27 @@
   </p>
   <p>
     Du kannst Spiel- und Liga-Pushs mit der Glocke deaktivieren oder den Favoriten entfernen.
-    Ohne registriertes Gerät werden keine Pushs versendet. Versanddatensätze werden nach
-    sieben Tagen und nicht mehr aktualisierte Überwachungsdatensätze nach 30 Tagen zur
-    automatischen Löschung vorgesehen.
-    <span class="placeholder">[COLLECTOR-HOST, AUFTRAGSVERARBEITUNG,
-    RECHTSGRUNDLAGE UND LÖSCHKONZEPT FESTLEGEN]</span>
+    Ohne registriertes Gerät werden keine Pushs versendet. Für Versanddatensätze ist
+    ein Ablaufzeitpunkt sieben Tage nach ihrer Erstellung
+    vorgesehen; für Überwachungsdatensätze liegt er 30 Tage nach ihrer letzten
+    Aktualisierung. Anschließend werden sie durch Firestore automatisch gelöscht.
+    Die Löschung erfolgt nicht zwingend unmittelbar zum Ablaufzeitpunkt.
+    <span class="placeholder">[PRODUKTIVEN COLLECTOR-HOST UND BETRIEBSORT BESTÄTIGEN;
+    LOKALE PROTOKOLLE, SICHERUNGSKOPIEN UND GGF. AUFTRAGSVERARBEITUNG PRÜFEN]</span>
   </p>
 
   <h3>Firebase Remote Config und Hosting</h3>
   <p>
     Die App ruft über Firebase Remote Config Einstellungen wie die App-Verfügbarkeit und
-    gesperrte Clubs ab. Firebase Cloud Functions verarbeiten Registrierungs-, Einladungs-,
+    gesperrte Clubs ab. Firebase App Check unterstützt den Schutz der Dienste vor
+    missbräuchlichen Anfragen; dabei können technische Nachweise und App-Check-Token
+    verarbeitet und zur Prüfung an Google Play Integrity beziehungsweise Apple App
+    Attest weitergegeben werden. Firebase Cloud Functions verarbeiten Registrierungs-, Einladungs-,
     Konto- und Push-Ereignisse; technische Protokolle können dabei Nutzerkennungen,
     Team-Themen und Fehlerangaben enthalten. Diese Datenschutzerklärung wird als statische
-    Seite über Firebase Hosting ausgeliefert; beim Aufruf können technisch erforderliche
-    Verbindungsdaten in Server- und Sicherheitsprotokollen verarbeitet werden.
+    Seite ist zur Bereitstellung über Firebase Hosting vorgesehen; beim Aufruf können
+    insbesondere IP-Adressen und weitere technisch erforderliche Verbindungsdaten in
+    Server- und Sicherheitsprotokollen verarbeitet werden.
   </p>
 
   <h2>3. Optionale Nutzungsanalyse</h2>
@@ -171,6 +207,8 @@
     App-Instanzkennung verarbeitet werden. Die Daten werden nicht als anonymisiert
     vorausgesetzt. Die konkreten automatisch erhobenen Daten hängen von der
     SDK-Konfiguration und den Geräteeinstellungen ab.
+    Die App speichert deine Entscheidung auf dem Gerät und steuert damit auch die
+    Erfassung durch das Analytics-SDK.
   </p>
   <p>
     Analytics ist optional. Du kannst die Einwilligung in den App-Einstellungen über
@@ -184,10 +222,10 @@
 
   <h2>4. Zwecke und Rechtsgrundlagen</h2>
   <ul>
-    <li>Bereitstellung des Kontos sowie der Mannschafts-, Abstimmungs-, Kalender-, Aufstellungs- und Push-Funktionen: <span class="placeholder">[RECHTSGRUNDLAGE UND VERTRAGSBASIS PRÜFEN]</span>.</li>
-    <li>Mannschaftsregistrierung, Einladungen und Prüfung von Konfliktmeldungen: <span class="placeholder">[RECHTSGRUNDLAGE PRÜFEN]</span>.</li>
+    <li>Bereitstellung des Kontos sowie der Mannschafts-, Abstimmungs-, Kalender-, Aufstellungs- und Push-Funktionen: als mögliche Grundlage Art. 6 Abs. 1 lit. b DSGVO, soweit die Verarbeitung zur Erfüllung eines Nutzungsvertrags erforderlich ist. <span class="placeholder">[VERTRAGSBASIS UND ERFORDERLICHKEIT JE FUNKTION RECHTLICH PRÜFEN]</span>.</li>
+    <li>Mannschaftsregistrierung, Einladungen und Prüfung von Konfliktmeldungen: <span class="placeholder">[RECHTSGRUNDLAGE JE ZWECK, INSBESONDERE FÜR KONFLIKTMELDUNGEN, RECHTLICH PRÜFEN]</span>.</li>
     <li>Optionale Analytics: Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO; falls erforderlich zusätzlich § 25 TDDDG. <span class="placeholder">[ANWENDBARKEIT RECHTLICH PRÜFEN]</span>.</li>
-    <li>IT-Sicherheit, Fehlerbehebung und Missbrauchsverhinderung: <span class="placeholder">[ZWECK, DATEN UND RECHTSGRUNDLAGE KONKRETISIEREN]</span>.</li>
+    <li>IT-Sicherheit, Fehlerbehebung und Missbrauchsverhinderung: als mögliche Grundlage Art. 6 Abs. 1 lit. f DSGVO und das Interesse an einem sicheren und zuverlässigen Betrieb. Dazu können technische Protokolle und Zähler fehlgeschlagener Einladungsversuche gehören. <span class="placeholder">[ERFORDERLICHKEIT UND INTERESSENABWÄGUNG RECHTLICH PRÜFEN]</span>.</li>
   </ul>
 
   <h2>5. Empfänger und Dienstleister</h2>
@@ -205,18 +243,39 @@
   <p>
     Du kannst dein Konto jederzeit in der App löschen (Konto → „Konto löschen“ oder
     Einstellungen → „Konto löschen“). Zur Bestätigung meldest du dich erneut an. Dabei
-    werden dein Firebase-Konto, deine Mitgliedschaften, Geräte-Token, Favoriten-Abos,
-    Konfliktmeldungen und Zählerdaten gelöscht; bei „Mit Apple anmelden“ wird zusätzlich
-    das Apple-Token widerrufen. Deine Spielerprofile bleiben als Teil der Mannschaft
-    erhalten und können neu vergeben werden. Bist du einziger Host einer Mannschaft, wird
-    diese nach deiner ausdrücklichen Bestätigung mit allen Teamdaten gelöscht.
+    werden dein Firebase-Konto, deine Geräte-Token, Favoriten-Abos, Konfliktmeldungen und
+    bestimmte konto-bezogene Zählerdaten gelöscht. Mitgliedschaften in weiter bestehenden
+    Mannschaften werden beendet; zugehörige Mitgliedschaftseinträge bleiben dort zunächst
+    gespeichert. Bei erneuter Anmeldung mit Apple kann der Widerruf des Apple-Tokens
+    versucht werden, sofern ein entsprechender Autorisierungscode vorliegt; der Widerruf
+    ist nicht garantiert und ein Fehlschlag verhindert die Kontolöschung nicht. Deine Spielerprofile
+    bleiben als Teil der Mannschaft erhalten und können neu vergeben werden.
+    Bist du einziger Host einer Mannschaft, wird
+    diese nach deiner ausdrücklichen Bestätigung gelöscht. Bei älteren Mannschaftsdaten
+    und dienstbezogenen Kopien können Daten zunächst erhalten bleiben.
     Eine Anleitung ohne App findest du unter
     <a href="/konto-loeschen/">ofcapp.web.app/konto-loeschen</a>.
   </p>
   <p>
     Teaminhalte, die du in einer weiterhin bestehenden Mannschaft erstellt hast (z. B.
-    abgegebene Stimmen unter deinem Spielernamen), bleiben Bestandteil dieser Mannschaft.
-    Technische Protokolle und Analytics-Daten unterliegen den Fristen der jeweiligen Dienste.
+    abgegebene Stimmen und Feedback), bleiben Bestandteil dieser Mannschaft. Auch andere
+    Bezüge zum gelöschten Konto, etwa Konto-IDs und E-Mail-Hashes in
+    Registrierungseinträgen sowie Daten zu Einladungen, können zunächst erhalten bleiben.
+    Die Sperre gegen verspätete Push-Registrierungen bleibt nach erfolgreicher Kontolöschung
+    mindestens 24 Stunden bestehen und wird anschließend zeitgesteuert entfernt; bei
+    technischen Fehlern kann sich die Entfernung verzögern.
+    Das Entfernen eines Push-Geräteeintrags löscht nicht automatisch die Firebase-
+    Installationskennung des Geräts.
+  </p>
+  <p>
+    Nach Angaben von Google werden Authentifizierungsdaten nach der veranlassten
+    Löschung eines Firebase-Kontos innerhalb von 180 Tagen aus Live- und
+    Sicherungssystemen entfernt. Google nennt für IP-Daten von Firebase Hosting eine
+    Aufbewahrung von einigen Monaten. Die konfigurierten Cloud-Logging-Speicher des
+    Projekts sehen für Standardprotokolle 30 Tage und für bestimmte verpflichtende
+    Auditprotokolle 400 Tage vor. Diese Angaben gelten nicht pauschal für alle Dienste,
+    lokale Protokolle, Analytics-Daten oder separat angelegte Sicherungen. Weitere
+    Informationen: <a href="https://firebase.google.com/support/privacy">Firebase-Datenschutzinformationen</a>.
   </p>
   <p class="placeholder">
     [FÜR JEDE DATENKATEGORIE KONKRETE SPEICHERFRIST ODER KRITERIUM, BACKUP-FRISTEN UND
@@ -234,23 +293,22 @@
   </p>
   <p>
     Für Anfragen zur Ausübung deiner Rechte wende dich an:
-    <a href="#kontakt"><span class="placeholder">[KONTAKT-E-MAIL]</span></a>.
-    <span class="placeholder">[VERFAHREN FÜR ANFRAGEN AUSSERHALB DER APP FESTLEGEN]</span>
+    <a href="#kontakt"><span class="placeholder">safak199244@googlemail.com</span></a>.
   </p>
 
   <h2>8. Erforderlichkeit der Angaben</h2>
   <p>
     Für die Teamfunktionen sind ein persönliches Konto mit bestätigter E-Mail-Adresse und
-    ein Spielerprofil in der Mannschaft erforderlich. Ohne diese Angaben können Anmeldung,
-    Mannschaftsregistrierung oder Teamfunktionen nicht angeboten werden. Der Demo-Modus
-    funktioniert ohne Konto. Analytics ist
-    freiwillig und kann abgelehnt werden.
+    ein Spielerprofil in der Mannschaft erforderlich. Ohne Konto ist keine Anmeldung
+    möglich; ohne bestätigte E-Mail-Adresse oder Spielerprofil können die Teamfunktionen
+    nicht genutzt werden. Ein Demo-Modus ohne Konto steht nur in Debug-Versionen zur
+    Verfügung. Analytics ist freiwillig und kann abgelehnt werden.
   </p>
 
   <h2>9. Änderungen</h2>
   <p>
     Wir aktualisieren diese Erklärung, wenn sich die Datenverarbeitung oder die
-    rechtlichen Anforderungen ändern. Aktuelle Fassung: <span class="placeholder">[DATUM]</span>.
+    rechtlichen Anforderungen ändern. Aktuelle Fassung: <span class="placeholder">16.12.2026</span>.
   </p>
 </main>
 </body>

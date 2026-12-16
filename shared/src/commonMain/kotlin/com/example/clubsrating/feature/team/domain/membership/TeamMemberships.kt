@@ -19,6 +19,9 @@ interface TeamMembershipRepository {
     /** Active memberships of the signed-in personal account. */
     suspend fun myTeams(): Result<List<TeamMembershipSummary>>
 
+    /** Checks the current membership on the server, without accepting an offline cache. */
+    suspend fun isActiveMember(teamId: String): Result<Boolean>
+
     suspend fun loadSquad(teamId: String): Result<TeamSquad>
 }
 

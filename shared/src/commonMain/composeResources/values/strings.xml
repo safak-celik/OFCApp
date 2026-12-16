@@ -5,6 +5,7 @@
     <string name="account_error_weak_password">Dieses Passwort ist zu unsicher. Bitte wähle ein anderes.</string>
     <string name="account_error_too_many_attempts">Zu viele Versuche. Warte einen Moment und versuche es dann erneut.</string>
     <string name="account_error_network">Keine Verbindung. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="account_error_sign_out">Die Abmeldung wurde nicht abgeschlossen. Prüfe deine Internetverbindung und versuche es erneut.</string>
     <string name="account_error_password">Bitte gib dein Passwort ein.</string>
     <string name="account_error">Das hat nicht geklappt. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="account_error_registration_unknown">Die Registrierung konnte nicht bestätigt werden. Falls dein Konto bereits erstellt wurde, melde dich an oder setze dein Passwort zurück.</string>
@@ -570,6 +571,8 @@
     <string name="calendar_empty_title">Noch keine Termine</string>
     <string name="calendar_empty_description">Sobald ein Host ein Event erstellt, kannst du hier zu- oder absagen.</string>
     <string name="calendar_load_error">Termine konnten nicht geladen werden.</string>
+    <string name="calendar_notification_team_unavailable">Die Mannschaft konnte nicht geöffnet werden. Prüfe deine Mitgliedschaft und Internetverbindung.</string>
+    <string name="calendar_notification_event_unavailable">Der Termin ist nicht verfügbar oder konnte nicht geladen werden.</string>
     <string name="calendar_session_error">Deine Sitzung konnte nicht geladen werden.</string>
     <string name="calendar_create_error">Das Event konnte nicht erstellt werden.</string>
     <string name="calendar_delete_error">Das Event konnte nicht gelöscht werden.</string>

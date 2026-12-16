@@ -14,6 +14,11 @@ internal actual fun platformDeviceId(): String? {
     return settings.getStringOrNull(DEVICE_ID_KEY) ?: Uuid.random().toString().also { settings.putString(DEVICE_ID_KEY, it) }
 }
 
+@OptIn(ExperimentalUuidApi::class)
+internal actual fun rotatePlatformDeviceId() {
+    Settings().putString(DEVICE_ID_KEY, Uuid.random().toString())
+}
+
 internal actual val pushPlatformName: String = "android"
 
 private const val DEVICE_ID_KEY = "push_device_id"

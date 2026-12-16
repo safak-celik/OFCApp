@@ -7,6 +7,7 @@ import com.example.clubsrating.domain.model.auth.LoginSession
 import com.example.clubsrating.domain.model.teamcalendar.CalendarEventType
 import com.example.clubsrating.domain.model.teamcalendar.TeamCalendarEvent
 import com.example.clubsrating.domain.model.teamcalendar.TeamReactionType
+import com.example.clubsrating.domain.model.teamcalendar.toggleTeamCalendarReaction
 import com.example.clubsrating.domain.repository.LoginRepository
 import com.example.clubsrating.domain.repository.TeamCalendarRepository
 import dev.gitlive.firebase.Firebase
@@ -101,27 +102,16 @@ class DomainTeamCalendarRepository(private val loginRepository: LoginRepository)
         reaction: TeamReactionType,
     ): Result<Unit> = calendarResult {
         withCurrentTeamSession { session, events ->
-            val playerName = session.playerName
-            val doc = events.document(eventId).get()
-            require(doc.exists) { "Event nicht gefunden." }
-
-            val likes = parseLikes(doc).toMutableSet()
-            val dislikes = parseDislikes(doc).toMutableSet()
-
-            when (reaction) {
-                TeamReactionType.LIKE -> {
-                    if (likes.contains(playerName)) likes.remove(playerName) else likes.add(playerName)
-                    dislikes.remove(playerName)
+            val ref = events.document(eventId)
+            // Read and write atomically: the rules reject a write based on lists a teammate has changed meanwhile.
+            db.runTransaction {
+                val doc = get(ref)
+                require(doc.exists) { "Event nicht gefunden." }
+                val updated = toggleTeamCalendarReaction(parseLikes(doc), parseDislikes(doc), session.playerName, reaction)
+                updateFields(ref) {
+                    "likes" to updated.likes
+                    "dislikes" to updated.dislikes
                 }
-                TeamReactionType.DISLIKE -> {
-                    if (dislikes.contains(playerName)) dislikes.remove(playerName) else dislikes.add(playerName)
-                    likes.remove(playerName)
-                }
-            }
-
-            events.document(eventId).updateFields {
-                "likes" to likes.toList()
-                "dislikes" to dislikes.toList()
             }
         }
     }

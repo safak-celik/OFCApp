@@ -6,7 +6,9 @@ import com.example.clubsrating.core.auth.guardTeamSessionSnapshots
 import com.example.clubsrating.core.auth.teamSessionResult
 import com.example.clubsrating.feature.poll.domain.model.PotdSession
 import com.example.clubsrating.feature.poll.domain.model.PotdWinner
+import com.example.clubsrating.feature.poll.domain.policy.PotdAwardPolicy
 import com.example.clubsrating.feature.poll.domain.policy.PotdVotingPolicy
+import com.example.clubsrating.feature.poll.domain.policy.VotingAutoEndPolicy
 import com.example.clubsrating.feature.poll.domain.policy.VotingQuorumPolicy
 import com.example.clubsrating.feature.poll.domain.repository.PotdRepository
 import com.example.clubsrating.utils.formatTimestampForFirebase
@@ -99,10 +101,12 @@ class FirestorePotdRepository : PotdRepository {
             ),
         )
 
-        autoEndPotdIfEveryoneVoted(
-            potdId = potdId,
-            selectedParticipants = participants,
-        )
+        VotingAutoEndPolicy.afterVote(isHost = isCurrentUserHostInternal()) {
+            autoEndPotdIfEveryoneVoted(
+                potdId = potdId,
+                selectedParticipants = participants,
+            )
+        }
     }
 
     override suspend fun endPotdAsHost(): Result<Unit> = teamSessionResult {
@@ -212,8 +216,6 @@ class FirestorePotdRepository : PotdRepository {
                 )
             }
 
-        if (votes.isEmpty()) return
-
         val winnerByVotes =
             votes
                 .groupBy { it.first }
@@ -234,21 +236,51 @@ class FirestorePotdRepository : PotdRepository {
                         .thenBy { it.playerName },
                 )
                 .firstOrNull()
-                ?: return
 
         val awardedAt = Clock.System.now().toEpochMilliseconds()
-        val payload =
-            mapOf(
-                "playerName" to winnerByVotes.playerName,
-                "potdId" to potdId,
-                "voteCount" to winnerByVotes.voteCount,
-                "awardedAt" to awardedAt,
-                "awardedAtFormatted" to formatTimestampForFirebase(awardedAt),
-            )
+        val counted = winnerByVotes?.let {
+            winnerFields(it.playerName, potdId, it.voteCount.toLong(), awardedAt, formatTimestampForFirebase(awardedAt))
+        }
 
-        winnersCollection.document(potdId).set(payload)
-        stateCollection.document("current_winner").set(payload)
+        val winnerRef = winnersCollection.document(potdId)
+        val sessionRef = currentPotdDoc
+        val currentWinnerRef = stateCollection.document("current_winner")
+        // The server trigger and other devices finalize the same round, so check and write atomically.
+        db.runTransaction {
+            val saved = get(winnerRef)
+            val session = get(sessionRef)
+            val award = PotdAwardPolicy.decide(
+                awarded = if (saved.exists) storedWinnerFields(saved) else null,
+                counted = counted,
+                roundId = potdId,
+                currentRoundId = if (session.exists) resolvePotdId(session) else null,
+            ) ?: return@runTransaction
+            if (award.storeWinner) set(winnerRef, award.winner)
+            if (award.updateCurrentWinner) set(currentWinnerRef, award.winner)
+        }
     }
+
+    private fun storedWinnerFields(snapshot: DocumentSnapshot) = winnerFields(
+        playerName = snapshot.get<String>("playerName"),
+        potdId = snapshot.get<String>("potdId"),
+        voteCount = snapshot.get<Long>("voteCount"),
+        awardedAt = snapshot.get<Long>("awardedAt"),
+        awardedAtFormatted = snapshot.get<String>("awardedAtFormatted"),
+    )
+
+    private fun winnerFields(
+        playerName: String,
+        potdId: String,
+        voteCount: Long,
+        awardedAt: Long,
+        awardedAtFormatted: String,
+    ): Map<String, Any> = mapOf(
+        "playerName" to playerName,
+        "potdId" to potdId,
+        "voteCount" to voteCount,
+        "awardedAt" to awardedAt,
+        "awardedAtFormatted" to awardedAtFormatted,
+    )
 
     private suspend fun autoEndPotdIfEveryoneVoted(
         potdId: String,
@@ -275,10 +307,7 @@ class FirestorePotdRepository : PotdRepository {
         val isStillActive = runCatching { latestPotdSnapshot.get<Boolean>("isActive") }.getOrDefault(false)
         if (!isStillActive || latestPotdId != potdId) return
 
-        val winnerRef = winnersCollection.document(potdId)
-        if (!winnerRef.get().exists) {
-            finalizeWinnerForRound(potdId)
-        }
+        finalizeWinnerForRound(potdId)
 
         currentPotdDoc.updateFields {
             "isActive" to false

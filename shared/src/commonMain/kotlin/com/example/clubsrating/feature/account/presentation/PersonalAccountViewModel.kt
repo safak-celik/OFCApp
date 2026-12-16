@@ -568,7 +568,7 @@ internal class PersonalAccountViewModel(
                         )
                     }
                 },
-                onFailure = { showMessage(PersonalAccountMessage.ERROR, isError = true) },
+                onFailure = { showMessage(PersonalAccountMessage.SIGN_OUT_FAILED, isError = true) },
             )
         }
     }

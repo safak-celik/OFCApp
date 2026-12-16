@@ -128,7 +128,7 @@ val appModule: Module =
         single { HttpClient() }
 
         // Repositories
-        single<PersonalAccountRepository> { FirebasePersonalAccountRepository() }
+        single<PersonalAccountRepository> { FirebasePersonalAccountRepository(callable = get()) }
         single { FirebaseCallableClient(httpClient = get()) }
         single<PersonalTeamRegistrationRepository> { FirebaseTeamRegistrationRepository(callable = get()) }
         single<TeamMembershipRepository> { FirestoreTeamMembershipRepository() }

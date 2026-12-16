@@ -22,6 +22,7 @@ internal class FakePersonalAccountRepository(var current: PersonalAccount? = nul
     var resetResult: Result<Unit> = Result.success(Unit)
     var verificationResult: Result<Unit> = Result.success(Unit)
     var changeEmailResult: Result<Unit> = Result.success(Unit)
+    var signOutResult: Result<Unit> = Result.success(Unit)
 
     // Simulates a failed request that nevertheless created the account (e.g. connection lost after creation).
     var accountAfterFailedRegistration: PersonalAccount? = null
@@ -72,8 +73,7 @@ internal class FakePersonalAccountRepository(var current: PersonalAccount? = nul
 
     override suspend fun signOut(expectedAccountId: String): Result<Unit> {
         calls += "signOut"
-        current = null
-        return Result.success(Unit)
+        return signOutResult.onSuccess { current = null }
     }
 
     override suspend fun changeEmail(

@@ -2,6 +2,7 @@ package com.example.clubsrating.feature.account.data
 
 import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.core.auth.firebaseAuthResult
+import com.example.clubsrating.core.data.network.FirebaseCallableClient
 import com.example.clubsrating.feature.account.domain.AccountCollisionException
 import com.example.clubsrating.feature.account.domain.AccountNetworkException
 import com.example.clubsrating.feature.account.domain.AccountSessionInvalidException
@@ -16,6 +17,7 @@ import com.example.clubsrating.feature.account.domain.TooManyAttemptsException
 import com.example.clubsrating.feature.account.domain.WeakPasswordException
 import com.example.clubsrating.feature.account.domain.WrongPasswordException
 import com.example.clubsrating.notifications.PersonalPushRegistration
+import com.example.clubsrating.notifications.PushNotificationsBridge
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.FirebaseNetworkException
 import dev.gitlive.firebase.FirebaseTooManyRequestsException
@@ -30,7 +32,7 @@ import dev.gitlive.firebase.auth.GoogleAuthProvider
 import dev.gitlive.firebase.auth.OAuthProvider
 import dev.gitlive.firebase.auth.auth
 
-class FirebasePersonalAccountRepository : PersonalAccountRepository {
+class FirebasePersonalAccountRepository(private val callable: FirebaseCallableClient) : PersonalAccountRepository {
     private val auth get() = Firebase.auth
 
     override suspend fun currentAccount(refresh: Boolean): Result<PersonalAccount?> = firebaseAuthResult {
@@ -117,9 +119,11 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
 
     override suspend fun signOut(expectedAccountId: String): Result<Unit> = firebaseAuthResult {
         check(requirePersonalUser().uid == expectedAccountId) { "The signed-in account changed before sign-out." }
-        PersonalPushRegistration.unregister()
+        PersonalPushRegistration.unregister(expectedAccountId, callable)
         auth.signOut()
         check(auth.currentUser == null) { "The signed-in account changed during sign-out." }
+        PersonalPushRegistration.renewDeviceId()
+        PushNotificationsBridge.clearDeliveredNotifications()
     }
 
     override suspend fun changeEmail(
@@ -140,8 +144,9 @@ class FirebasePersonalAccountRepository : PersonalAccountRepository {
     }.withAccountErrors(RejectedInput.EMAIL)
 
     override suspend fun forgetInvalidSession(): Result<Unit> = firebaseAuthResult {
-        PersonalPushRegistration.unregister()
         auth.signOut()
+        PersonalPushRegistration.renewDeviceId()
+        PushNotificationsBridge.clearDeliveredNotifications()
     }
 
     // The account screen is only reachable without a legacy team login, so a remaining
