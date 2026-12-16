@@ -1,7 +1,6 @@
 package com.example.ofcapp.feature.poll.data.repository
 
 import com.example.ofcapp.auth.LoginSessionStore
-import com.example.ofcapp.auth.PlayerDirectory
 import com.example.ofcapp.config.ActiveClub
 import com.example.ofcapp.core.auth.guardTeamSessionSnapshots
 import com.example.ofcapp.core.auth.teamSessionResult
@@ -258,7 +257,7 @@ class FirestorePotdRepository : PotdRepository {
         val expectedVoters =
             VotingQuorumPolicy.expectedVoters(
                 selectedParticipants = selectedParticipants,
-                registeredPlayers = PlayerDirectory.registeredPlayersForClub(ActiveClub.current.key),
+                registeredPlayers = loadRegisteredPlayerNames(),
             )
         val voterIds =
             roundsCollection
