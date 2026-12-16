@@ -8,17 +8,12 @@ import com.example.clubsrating.core.auth.teamSessionResult
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
 import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
 import com.example.clubsrating.feature.poll.domain.model.PollSession
-import com.example.clubsrating.feature.poll.domain.policy.VotingQuorumPolicy
 import com.example.clubsrating.feature.poll.domain.policy.aggregatePlayerSummaries
 import com.example.clubsrating.feature.poll.domain.repository.PollRepository
 import com.example.clubsrating.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
-import dev.gitlive.firebase.firestore.CollectionReference
 import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
@@ -29,7 +24,9 @@ class FirestorePollRepository : PollRepository {
     private val clubDoc get() = db.collection("clubs").document(ActiveClub.current.firestoreId)
     private val pollDoc get() = clubDoc.collection("sessions").document("current_poll")
     private val roundsCollection get() = clubDoc.collection("poll_rounds")
-    private val summariesCollection get() = clubDoc.collection("poll_summaries")
+
+    // Ballots name their voter, so results come from here: the server publishes them without names once a round is over.
+    private val resultsCollection get() = clubDoc.collection("poll_results")
     private val activeClubId: String
         get() = ActiveClub.current.firestoreId
 
@@ -37,15 +34,6 @@ class FirestorePollRepository : PollRepository {
         durationMs: Long,
         selectedParticipants: List<String>,
     ): Result<Long> = teamSessionResult {
-        val existingPollSnapshot = pollDoc.get()
-        if (existingPollSnapshot.exists) {
-            val existingPollId = resolvePollId(existingPollSnapshot)
-            val existingSummaryExists = summariesCollection.document(existingPollId).get().exists
-            if (!existingSummaryExists) {
-                persistSummaryForPoll(existingPollId)
-            }
-        }
-
         val nowMs = Clock.System.now().toEpochMilliseconds()
         val endTimeMs = if (durationMs == 0L) 0L else nowMs + durationMs
         val pollId = nowMs.toString()
@@ -96,36 +84,18 @@ class FirestorePollRepository : PollRepository {
                 "createdAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
             ),
         )
-
-        runCatching {
-            autoEndPollIfEveryoneVoted(pollId = pollId)
-        }
+        // The server ends the round once everyone has voted; only it can see who has.
     }
 
     override suspend fun endPoll(): Result<Unit> = teamSessionResult {
-        val pollSnapshot = pollDoc.get()
-        if (pollSnapshot.exists) {
-            val pollId = resolvePollId(pollSnapshot)
-            persistSummaryForPoll(pollId)
-        }
-
         pollDoc.updateFields { "isActive" to false }
     }
 
     override suspend fun resetAllRatingsAsHost(): Result<Unit> = teamSessionResult {
-        val allRatings = loadAllRatingDocumentsForClub()
-        allRatings.forEach { ratingDoc ->
-            ratingDoc.reference.delete()
-        }
-
-        val rounds = roundsCollection.get()
-        rounds.documents.forEach { roundDoc ->
+        // The server removes the ballots, result and summary of every round deleted here. Rounds go first, so that
+        // ending the running round below does not publish it.
+        roundsCollection.get().documents.forEach { roundDoc ->
             roundsCollection.document(roundDoc.id).delete()
-        }
-
-        val summaries = summariesCollection.get()
-        summaries.documents.forEach { summaryDoc ->
-            summariesCollection.document(summaryDoc.id).delete()
         }
 
         val pollSnapshot = pollDoc.get()
@@ -137,109 +107,8 @@ class FirestorePollRepository : PollRepository {
         }
     }
 
-    private suspend fun persistSummaryForPoll(pollId: String) {
-        val summary = computeSummary(pollId)
-        val summaryData =
-            summary.map { entry ->
-                mapOf(
-                    "playerName" to entry.playerName,
-                    "ratingCount" to entry.ratingCount,
-                    "averageRating" to entry.averageRating,
-                )
-            }
-
-        summariesCollection.document(pollId).set(
-            mapOf(
-                "entries" to summaryData,
-                "savedAt" to Clock.System.now().toEpochMilliseconds(),
-                "savedAtFormatted" to formatTimestampForFirebase(Clock.System.now().toEpochMilliseconds()),
-            ),
-        )
-    }
-
-    private suspend fun autoEndPollIfEveryoneVoted(pollId: String) {
-        val roundSnapshot = roundsCollection.document(pollId).get()
-        if (!roundSnapshot.exists) return
-
-        val expectedVoters =
-            VotingQuorumPolicy.expectedVoters(
-                selectedParticipants = extractSelectedParticipants(roundSnapshot),
-                registeredPlayers = loadRegisteredPlayerNames(),
-            )
-        val voterIds =
-            roundsCollection
-                .document(pollId)
-                .collection("user_ratings")
-                .get()
-                .documents
-                .map { it.id }
-        if (!VotingQuorumPolicy.isComplete(expectedVoters, voterIds)) return
-
-        val latestPollSnapshot = pollDoc.get()
-        if (!latestPollSnapshot.exists) return
-
-        val latestPollId = resolvePollId(latestPollSnapshot)
-        val isStillActive = runCatching { latestPollSnapshot.get<Boolean>("isActive") }.getOrDefault(false)
-        if (!isStillActive || latestPollId != pollId) return
-
-        val summaryRef = summariesCollection.document(pollId)
-        if (!summaryRef.get().exists) {
-            persistSummaryForPoll(pollId)
-        }
-
-        pollDoc.updateFields {
-            "isActive" to false
-        }
-    }
-
-    private suspend fun computeSummary(pollId: String): List<PlayerSummary> {
-        val ratingSnapshots =
-            roundsCollection
-                .document(pollId)
-                .collection("user_ratings")
-                .get()
-
-        val allEntries = mutableListOf<PlayerRatingEntry>()
-        ratingSnapshots.documents.forEach { document ->
-            val ratings = extractRatings(document)
-            val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
-            ratings.forEach { (playerName, rating) ->
-                allEntries +=
-                    PlayerRatingEntry(
-                        playerName = playerName,
-                        rating = rating,
-                        voterId = document.id,
-                        pollId = pollId,
-                        createdAtMs = createdAtMs,
-                    )
-            }
-        }
-
-        return aggregatePlayerSummaries(allEntries)
-    }
-
     override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = teamSessionResult {
-        val allRatings = loadAllRatingDocumentsForClub()
-        val allEntries = mutableListOf<PlayerRatingEntry>()
-
-        allRatings.forEach { document ->
-            val ratings = extractRatings(document)
-            val pollId = extractRoundIdFromPath(document.reference.path)
-            val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
-
-            ratings.forEach { (playerName, rating) ->
-                allEntries +=
-                    PlayerRatingEntry(
-                        playerName = playerName,
-                        rating = rating,
-                        voterId = document.id,
-                        pollId = pollId,
-                        createdAtMs = createdAtMs,
-                    )
-            }
-        }
-
-        aggregatePlayerSummaries(allEntries)
+        aggregatePlayerSummaries(loadPublishedRatings())
     }
 
     override suspend fun hasUserVoted(): Result<Boolean> = teamSessionResult {
@@ -267,47 +136,17 @@ class FirestorePollRepository : PollRepository {
 
     override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = teamSessionResult {
         val requestedPlayerName = playerName.trim()
-
-        val allRatings = loadAllRatingDocumentsForClub()
-        val entries = mutableListOf<PlayerRatingEntry>()
-
-        allRatings.forEach { document ->
-            val ratings = extractRatings(document)
-            val rating = ratings[requestedPlayerName] ?: return@forEach
-            val pollId = extractRoundIdFromPath(document.reference.path)
-            val createdAtMs = runCatching { document.get<Long>("createdAt") }.getOrDefault(0L)
-
-            entries +=
-                PlayerRatingEntry(
-                    playerName = requestedPlayerName,
-                    rating = rating,
-                    voterId = document.id,
-                    pollId = pollId,
-                    createdAtMs = createdAtMs,
-                )
-        }
-
-        entries.sortedWith(
-            compareByDescending<PlayerRatingEntry> { it.createdAtMs }
-                .thenByDescending { it.pollId }
-                .thenBy { it.voterId },
-        )
+        loadPublishedRatings()
+            .filter { it.playerName == requestedPlayerName }
+            .sortedWith(compareByDescending<PlayerRatingEntry> { it.createdAtMs }.thenByDescending { it.pollId })
     }
 
-    private fun extractRatings(document: DocumentSnapshot): Map<String, Int> {
-        runCatching { document.get<Map<String, Int>>("ratings") }
-            .getOrNull()
-            ?.let { return it }
-
-        runCatching { document.get<Map<String, Long>>("ratings") }
-            .getOrNull()
-            ?.let { ratings -> return ratings.mapValues { it.value.toInt() } }
-
-        runCatching { document.get<Map<String, Double>>("ratings") }
-            .getOrNull()
-            ?.let { ratings -> return ratings.mapValues { it.value.toInt() } }
-
-        return emptyMap()
+    private suspend fun loadPublishedRatings(): List<PlayerRatingEntry> = resultsCollection.get().documents.flatMap { document ->
+        publishedRatingEntries(
+            pollId = document.id,
+            createdAtMs = document.get<Long?>("createdAt") ?: 0L,
+            ratingsByPlayer = document.get<Map<String, List<Long>>>("ratings"),
+        )
     }
 
     override fun observePollState(): Flow<Result<PollSession>> = pollDoc.snapshots.guardTeamSessionSnapshots()
@@ -356,32 +195,6 @@ class FirestorePollRepository : PollRepository {
             }
 
         return emptyList()
-    }
-
-    private suspend fun loadAllRatingDocumentsForClub(): List<DocumentSnapshot> = loadRatingDocumentsFrom(roundsCollection)
-
-    private suspend fun loadRatingDocumentsFrom(roundsSource: CollectionReference): List<DocumentSnapshot> = runCatching {
-        val rounds = roundsSource.get().documents
-        coroutineScope {
-            rounds.map { roundDoc ->
-                async {
-                    runCatching {
-                        roundsSource
-                            .document(roundDoc.id)
-                            .collection("user_ratings")
-                            .get()
-                            .documents
-                    }.getOrDefault(emptyList())
-                }
-            }.awaitAll().flatten()
-        }
-    }.getOrDefault(emptyList())
-
-    private fun extractRoundIdFromPath(path: String): String {
-        val segments = path.split("/")
-        val roundIndex = segments.indexOf("poll_rounds")
-        if (roundIndex == -1) return ""
-        return segments.getOrNull(roundIndex + 1).orEmpty()
     }
 
     // Personal sessions carry the server-side role; Firestore rules enforce it independently.

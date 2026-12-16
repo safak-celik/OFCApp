@@ -1,9 +1,10 @@
 const admin = require("firebase-admin");
-const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { onDocumentDeleted, onDocumentWritten } = require("firebase-functions/v2/firestore");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { logger } = require("firebase-functions");
 const teamRegistry = require("./team-registry");
+const pollResults = require("./poll-results");
 const { revokeDevice, sendTeamPush } = require("./push-devices");
 const { buildTeamEventNotification } = require("./team-event-notification");
 
@@ -435,6 +436,26 @@ exports.autoEndPotdWhenAllParticipantsVoted = onDocumentWritten(
     });
 
     if (ended) logger.info("Auto-ended POTD after all participants voted", { clubId, potdId });
+  },
+);
+
+exports.publishPollResultsWhenRoundEnds = onDocumentWritten(
+  "clubs/{clubId}/sessions/current_poll",
+  async (event) => {
+    const before = event.data.before.exists ? event.data.before.data() : null;
+    const after = event.data.after.exists ? event.data.after.data() : null;
+    const pollId = pollResults.endedRoundId(before, after);
+    if (!pollId) return;
+    if (await pollResults.publishRound(admin.firestore(), event.params.clubId, pollId)) {
+      logger.info("Published poll results", { clubId: event.params.clubId, pollId });
+    }
+  },
+);
+
+exports.cleanUpDeletedPollRound = onDocumentDeleted(
+  "clubs/{clubId}/poll_rounds/{pollId}",
+  async (event) => {
+    await pollResults.removeRound(admin.firestore(), event.params.clubId, event.params.pollId);
   },
 );
 
