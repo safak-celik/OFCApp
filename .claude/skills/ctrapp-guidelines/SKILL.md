@@ -41,7 +41,8 @@ Ergänzt `AGENTS.md` (Architektur, Abhängigkeitsregeln) um die Muster, die im C
 - Sensible Daten (E-Mail, Passwort, Codes) in `toString()` schwärzen (`[redacted]`).
 
 ## Presentation
-- ViewModel: `BaseViewModel<State, Event>`; State = `data class` mit Defaults, Event = `sealed interface : BaseEvent`; Änderungen nur über `updateState { copy(…) }`; Async mit `viewModelScope.launch`. Während `isBusy` Events ignorieren.
+- ViewModel: `BaseViewModel<State, Event>`; State = `data class` mit Defaults, Event = `sealed interface : BaseEvent`; Änderungen nur über `updateState { copy(…) }`; Während `isBusy` Events ignorieren.
+- Async im ViewModel: Listener, Timer, Suche, Polling und Laden für den Screen mit `viewModelScope.launch` (endet, sobald der Screen weg ist). Vom Nutzer ausgelöste Aktionen (Speichern, Abstimmen, Einladen, Abmelden, Löschen) mit `launchAction { }` aus `BaseViewModel`, sonst bricht ein Screenwechsel sie mittendrin ab.
 - Einmal-Effekte als State-Flag, das der Screen konsumiert (`isFinishRequested` + `ConsumeFinish`), nicht als Callback im VM.
 - Screen-Aufteilung: `XRoot(viewModel, …)` (VM holen, `TrackScreenView(AnalyticsScreen.…)`, `LaunchedEffect`) und zustandsloses `XScreen(state, onEvent)`. Große Screens in kleine private Composables zerlegen.
 - VM per `rememberKoinGet()` beziehen (neue Instanz je Composition beachten).

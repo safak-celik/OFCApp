@@ -383,7 +383,7 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
     private fun runOperation(block: suspend () -> Unit) {
         val generation = sessionGeneration
         updateState { copy(isSaving = true, libraryError = null) }
-        operation = viewModelScope.launch {
+        operation = launchAction {
             try {
                 block()
             } finally {
@@ -401,7 +401,7 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
     private fun setVisibility(isPublic: Boolean) {
         if (!ensureHost() || state.isUpdatingVisibility || state.isPublic == isPublic) return
         updateState { copy(isUpdatingVisibility = true, visibilityError = null) }
-        visibilityOperation = viewModelScope.launch {
+        visibilityOperation = launchAction {
             repository.setVisibility(isPublic).onSuccess {
                 AnalyticsManager.logEvent(FeatureAnalyticsEvent.LINEUP_VISIBILITY_CHANGED, mapOf(AnalyticsParamKey.ENABLED to isPublic))
                 updateState { copy(isPublic = isPublic, isUpdatingVisibility = false) }

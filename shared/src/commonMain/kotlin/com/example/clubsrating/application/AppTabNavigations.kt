@@ -62,6 +62,7 @@ import com.example.clubsrating.presentation.teamcalendar.TeamCalendarScreen
 import com.example.clubsrating.presentation.teamcalendar.TeamCalendarScreenViewModel
 import com.example.clubsrating.utils.AppColors
 import com.example.clubsrating.utils.appScreenTransition
+import com.example.clubsrating.utils.rememberCleared
 import com.example.clubsrating.utils.rememberKoinGet
 import kotlinx.datetime.LocalDate
 import org.koin.compose.getKoin
@@ -410,7 +411,7 @@ fun ClubStatsTabNavigation(
             }
             entry<ClubDetailsRoute> { route ->
                 val koin = getKoin()
-                val viewModel = remember(route) {
+                val viewModel = rememberCleared(route) {
                     val searchedClub = ClubDefinition(
                         key = ClubDefinition.eaSearchKey(route.platform, route.clubId),
                         eaClubId = route.clubId,

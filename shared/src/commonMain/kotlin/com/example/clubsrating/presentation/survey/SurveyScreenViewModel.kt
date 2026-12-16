@@ -296,7 +296,7 @@ class SurveyScreenViewModel(
             )
         }
 
-        viewModelScope.launch {
+        launchAction {
             val ratingsWithoutSelf =
                 state.currentRatings
                     .filterKeys { ratedPlayer -> ratedPlayer != loggedInPlayerName }
@@ -307,7 +307,7 @@ class SurveyScreenViewModel(
                         isSubmitLoading = false,
                     )
                 }
-                return@launch
+                return@launchAction
             }
 
             // A ballot can have arrived although its response was lost, and it cannot be sent a second time.
@@ -341,7 +341,7 @@ class SurveyScreenViewModel(
             )
         }
 
-        viewModelScope.launch {
+        launchAction {
             val result = endPollUseCase()
             result
                 .onSuccess {

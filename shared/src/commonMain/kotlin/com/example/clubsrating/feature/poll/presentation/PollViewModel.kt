@@ -205,13 +205,13 @@ class PollViewModel(
     }
 
     private fun startPollAsHost() {
-        viewModelScope.launch {
+        launchAction {
             if (!state.isHostStatusResolved) {
                 updateFailureState(
                     PollAction.START_POLL,
                     IllegalStateException("Host-Status wird noch geladen. Bitte kurz warten."),
                 )
-                return@launch
+                return@launchAction
             }
 
             if (!state.isCurrentUserHost) {
@@ -219,7 +219,7 @@ class PollViewModel(
                     PollAction.START_POLL,
                     IllegalStateException("Nur der Host darf eine neue Runde starten."),
                 )
-                return@launch
+                return@launchAction
             }
 
             setLoading(PollAction.START_POLL)
@@ -229,7 +229,7 @@ class PollViewModel(
                     PollAction.START_POLL,
                     IllegalStateException("Bitte wähle mindestens einen Teilnehmer für die Umfrage aus."),
                 )
-                return@launch
+                return@launchAction
             }
 
             val result = startPollAsHostUseCase(
@@ -243,13 +243,13 @@ class PollViewModel(
     }
 
     private fun endPollAsHost() {
-        viewModelScope.launch {
+        launchAction {
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     PollAction.END_POLL,
                     IllegalStateException("Nur der Host darf die Umfrage beenden."),
                 )
-                return@launch
+                return@launchAction
             }
 
             setLoading(PollAction.END_POLL)
@@ -259,13 +259,13 @@ class PollViewModel(
     }
 
     private fun resetAllRatingsAsHost() {
-        viewModelScope.launch {
+        launchAction {
             if (!state.isCurrentUserHost) {
                 updateFailureState(
                     PollAction.RESET_RATINGS,
                     IllegalStateException("Nur der Host darf alle Bewertungen löschen."),
                 )
-                return@launch
+                return@launchAction
             }
 
             setLoading(PollAction.RESET_RATINGS)
@@ -284,13 +284,13 @@ class PollViewModel(
     }
 
     private fun submitRatings(ratingsMap: Map<String, Int>) {
-        viewModelScope.launch {
+        launchAction {
             if (!state.votingStatus.isVoteStatusResolved) {
                 updateFailureState(
                     PollAction.SUBMIT_RATINGS,
                     IllegalStateException("Vote-Status wird noch geladen. Bitte kurz warten."),
                 )
-                return@launch
+                return@launchAction
             }
 
             if (state.votingStatus.isVotingActive && state.votingStatus.hasUserVoted) {
@@ -298,7 +298,7 @@ class PollViewModel(
                     PollAction.SUBMIT_RATINGS,
                     IllegalStateException("Du hast bereits abgestimmt."),
                 )
-                return@launch
+                return@launchAction
             }
 
             setLoading(PollAction.SUBMIT_RATINGS)

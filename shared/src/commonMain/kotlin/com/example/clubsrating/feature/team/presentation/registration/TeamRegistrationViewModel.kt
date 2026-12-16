@@ -79,7 +79,7 @@ internal class TeamRegistrationViewModel(
     private fun openTeam() {
         val team = state.registeredTeam ?: return
         updateState { copy(isBusy = true) }
-        viewModelScope.launch {
+        launchAction {
             activeTeam.select(team.teamId).onSuccess { trackTeamSelected(AnalyticsSource.TEAM_HUB) }
             updateState { copy(isBusy = false, isFinishRequested = true) }
         }
@@ -179,7 +179,7 @@ internal class TeamRegistrationViewModel(
         if (current.step != TeamRegistrationStep.CONFIRM || current.playerName.isBlank()) return
         AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUBMIT_CLICKED)
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             repository.register(club, current.playerName).fold(
                 onSuccess = { team ->
                     AnalyticsManager.logEvent(AuthAnalyticsEvent.REGISTER_SUCCEEDED)
@@ -205,7 +205,7 @@ internal class TeamRegistrationViewModel(
             return
         }
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             repository.reportDispute(club, message).fold(
                 onSuccess = {
                     AnalyticsManager.logEvent(TeamAnalyticsEvent.DISPUTE_SENT)

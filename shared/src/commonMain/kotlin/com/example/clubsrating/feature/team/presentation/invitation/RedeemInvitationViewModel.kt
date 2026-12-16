@@ -1,6 +1,5 @@
 package com.example.clubsrating.feature.team.presentation.invitation
 
-import androidx.lifecycle.viewModelScope
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.AnalyticsSource
 import com.example.clubsrating.analytics.TeamAnalyticsEvent
@@ -12,7 +11,6 @@ import com.example.clubsrating.feature.team.domain.invitation.TeamInvitationExce
 import com.example.clubsrating.feature.team.domain.invitation.TeamInvitationRepository
 import com.example.clubsrating.feature.team.domain.membership.ActiveTeamRepository
 import com.example.clubsrating.feature.team.domain.membership.VerifiedAccountCheck
-import kotlinx.coroutines.launch
 
 internal class RedeemInvitationViewModel(
     private val repository: TeamInvitationRepository,
@@ -39,7 +37,7 @@ internal class RedeemInvitationViewModel(
         val team = state.joinedTeam ?: return
         if (state.isBusy) return
         updateState { copy(isBusy = true) }
-        viewModelScope.launch {
+        launchAction {
             activeTeam.select(team.teamId).onSuccess { trackTeamSelected(AnalyticsSource.TEAM_HUB) }
             updateState { copy(isBusy = false, isFinishRequested = true) }
         }
@@ -61,7 +59,7 @@ internal class RedeemInvitationViewModel(
             return
         }
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             if (!accountCheck.hasVerifiedAccount()) {
                 // No account yet: check the code now, so a wrong or expired code is found before anyone signs up for it.
                 repository.previewTeamName(code).fold(
@@ -75,7 +73,7 @@ internal class RedeemInvitationViewModel(
                         updateState { copy(isBusy = false, message = message) }
                     },
                 )
-                return@launch
+                return@launchAction
             }
             repository.redeem(code).fold(
                 onSuccess = { team ->

@@ -57,7 +57,7 @@ class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, priva
         val source = teamSwitcher ?: return
         if (state.switcher.isSwitching || teamId == state.selectedClubKey) return
         updateSwitcher { copy(isSwitching = true, hasError = false) }
-        viewModelScope.launch {
+        launchAction {
             source.switchTo(teamId).fold(
                 // The session closes; the switcher keeps its state until the new team is entered.
                 onSuccess = {
@@ -79,7 +79,7 @@ class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, priva
     }
 
     private fun logout() {
-        viewModelScope.launch {
+        launchAction {
             if (LoginSessionStore.personalSession != null) {
                 personalTeamExit.exit()
             } else {

@@ -34,7 +34,7 @@ internal class TeamHubViewModel(private val memberships: TeamMembershipRepositor
     private fun select(teamId: String) {
         if (state.isSwitching || state.activeTeamId == teamId) return
         updateState { copy(isSwitching = true, hasError = false) }
-        viewModelScope.launch {
+        launchAction {
             activeTeam.select(teamId).fold(
                 onSuccess = { team ->
                     trackTeamSelected(AnalyticsSource.TEAM_HUB)

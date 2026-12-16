@@ -172,15 +172,15 @@ class PotdViewModel(
     }
 
     private fun startPotdAsHost() {
-        viewModelScope.launch {
+        launchAction {
             if (!state.isHostStatusResolved) {
                 updateFailureState(PotdAction.START_POTD, IllegalStateException("Host-Status wird noch geladen."))
-                return@launch
+                return@launchAction
             }
 
             if (!state.isCurrentUserHost) {
                 updateFailureState(PotdAction.START_POTD, IllegalStateException("Nur der Host darf starten."))
-                return@launch
+                return@launchAction
             }
 
             if (state.selectedParticipants.size < 2) {
@@ -188,7 +188,7 @@ class PotdViewModel(
                     PotdAction.START_POTD,
                     IllegalStateException("Bitte wähle mindestens zwei Teilnehmer aus."),
                 )
-                return@launch
+                return@launchAction
             }
 
             setLoading(PotdAction.START_POTD)
@@ -201,26 +201,26 @@ class PotdViewModel(
     }
 
     private fun submitVote() {
-        viewModelScope.launch {
+        launchAction {
             if (!state.isVoteStatusResolved) {
                 updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Vote-Status wird noch geladen."))
-                return@launch
+                return@launchAction
             }
 
             if (!state.isCurrentUserSelectedParticipant) {
                 updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Du bist nicht freigeschaltet."))
-                return@launch
+                return@launchAction
             }
 
             if (state.hasUserVoted) {
                 updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Du hast bereits abgestimmt."))
-                return@launch
+                return@launchAction
             }
 
             val selectedCandidate = state.selectedCandidate
             if (selectedCandidate == null) {
                 updateFailureState(PotdAction.SUBMIT_VOTE, IllegalStateException("Bitte wähle einen Spieler aus."))
-                return@launch
+                return@launchAction
             }
 
             setLoading(PotdAction.SUBMIT_VOTE)
@@ -232,10 +232,10 @@ class PotdViewModel(
     }
 
     private fun endPotdAsHost() {
-        viewModelScope.launch {
+        launchAction {
             if (!state.isCurrentUserHost) {
                 updateFailureState(PotdAction.END_POTD, IllegalStateException("Nur der Host darf beenden."))
-                return@launch
+                return@launchAction
             }
 
             setLoading(PotdAction.END_POTD)

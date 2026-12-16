@@ -160,7 +160,7 @@ internal class PersonalAccountViewModel(
         if (pendingRequestId != requestId) return
         pendingRequestId = null
         when (result) {
-            is ProviderResult.Success -> viewModelScope.launch {
+            is ProviderResult.Success -> launchAction {
                 if (pendingRequestIsLink) link(result.credential) else signInWithCredential(result.credential)
             }
             ProviderResult.Cancelled -> updateState { copy(isBusy = false) }
@@ -294,7 +294,7 @@ internal class PersonalAccountViewModel(
         }
         // The password stays in the field until the step succeeded, so a failed attempt can be retried as is.
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             when (current.mode) {
                 PersonalAccountMode.SIGN_IN -> repository.signIn(email, current.password).fold(
                     onSuccess = {
@@ -423,20 +423,20 @@ internal class PersonalAccountViewModel(
             return
         }
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             val account = repository.currentAccount(refresh = true).getOrElse {
                 showError(it)
-                return@launch
+                return@launchAction
             }
             when {
                 account == null || account.id != displayedAccountId -> {
                     showMessage(PersonalAccountMessage.ERROR, isError = true)
-                    return@launch
+                    return@launchAction
                 }
                 // Verified in the meantime: nothing to correct any more.
                 account.isEmailVerified -> {
                     showAccount(account)
-                    return@launch
+                    return@launchAction
                 }
             }
             // An unverified account cannot have joined or registered a team, so no team is deleted with it.
@@ -519,7 +519,7 @@ internal class PersonalAccountViewModel(
             return
         }
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             repository.sendVerificationEmail(accountId).fold(
                 onSuccess = {
                     startResendCooldown()
@@ -550,7 +550,7 @@ internal class PersonalAccountViewModel(
             return
         }
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             repository.signOut(accountId).fold(
                 onSuccess = {
                     trackAuthFlow(AuthAnalyticsEvent.SIGNED_OUT)
@@ -598,7 +598,7 @@ internal class PersonalAccountViewModel(
             return
         }
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             repository.changeEmail(accountId, current.password, newEmail).fold(
                 onSuccess = {
                     trackAuthFlow(AuthAnalyticsEvent.EMAIL_CHANGE_REQUESTED)
@@ -630,7 +630,7 @@ internal class PersonalAccountViewModel(
         displayedAccountId = null
         linkAccount = null
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             repository.forgetInvalidSession()
             updateState {
                 copy(

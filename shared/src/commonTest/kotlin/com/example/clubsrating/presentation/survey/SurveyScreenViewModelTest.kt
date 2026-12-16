@@ -71,6 +71,22 @@ class SurveyScreenViewModelTest {
     }
 
     @Test
+    fun theRetriesStopWhenTheViewModelIsCleared() = runTest {
+        repository.hasVoted = Result.failure(IllegalStateException("signed out"))
+        createViewModel()
+        advanceTimeBy(30_000)
+        runCurrent()
+        val lookupsBefore = repository.lookups
+        assertTrue(lookupsBefore > 1)
+
+        viewModels.clear()
+        advanceTimeBy(600_000)
+        runCurrent()
+
+        assertEquals(lookupsBefore, repository.lookups)
+    }
+
+    @Test
     fun aFailedSubmitIsShownAndCanBeRetried() = runTest {
         repository.submitResult = Result.failure(IllegalStateException("offline"))
         val viewModel = readyToSubmit()
@@ -139,6 +155,7 @@ class SurveyScreenViewModelTest {
 
     private class FakePollRepository : PollRepository {
         var hasVoted: Result<Boolean> = Result.success(false)
+        var lookups = 0
         var submitResult: Result<Unit> = Result.success(Unit)
         private val session = MutableStateFlow(
             PollSession(isActive = true, endTimeMs = 0L, pollId = "round1", selectedParticipants = listOf("Alex", "Sam"), creatorPlayerName = null),
@@ -146,7 +163,10 @@ class SurveyScreenViewModelTest {
 
         override fun observePollState() = session.map { Result.success(it) }
 
-        override suspend fun hasUserVoted() = hasVoted
+        override suspend fun hasUserVoted(): Result<Boolean> {
+            lookups++
+            return hasVoted
+        }
 
         override suspend fun submitRatings(ratingsMap: Map<String, Int>) = submitResult
 

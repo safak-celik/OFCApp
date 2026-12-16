@@ -217,7 +217,7 @@ class TeamCalendarScreenViewModel(
         }
         val date = requireNotNull(draft.date)
         updateState { copy(isCreating = true, createErrorMessage = null) }
-        viewModelScope.launch {
+        launchAction {
             createTeamCalendarEventUseCase(draft.type.toDomain(), date, draft.hour, draft.minute)
                 .onSuccess { updateState { copy(isCreating = false, isCreateSheetOpen = false, createDraft = CreateEventDraft()) } }
                 .onFailure { error ->
@@ -250,7 +250,7 @@ class TeamCalendarScreenViewModel(
                 pendingReactionIds = pendingReactionIds + eventId,
             )
         }
-        viewModelScope.launch {
+        launchAction {
             toggleTeamCalendarReactionUseCase(eventId, reaction)
                 .onFailure { error ->
                     val message = error.message ?: getString(Res.string.calendar_reaction_error)
@@ -290,7 +290,7 @@ class TeamCalendarScreenViewModel(
         if (!state.isCurrentUserHost || state.isDeleting) return
         val eventId = state.pendingDeletionId ?: return
         updateState { copy(isDeleting = true) }
-        viewModelScope.launch {
+        launchAction {
             deleteTeamCalendarEventUseCase(eventId)
                 .onSuccess { updateState { copy(isDeleting = false, pendingDeletionId = null) } }
                 .onFailure { error ->

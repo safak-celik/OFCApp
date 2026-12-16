@@ -1,13 +1,11 @@
 package com.example.clubsrating.presentation.feedback
 
-import androidx.lifecycle.viewModelScope
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.FeatureAnalyticsEvent
 import com.example.clubsrating.base.BaseViewModel
 import com.example.clubsrating.domain.model.feedback.AppFeedbackInput
 import com.example.clubsrating.domain.usecase.feedback.SubmitAppFeedbackUseCase
 import com.russhwolf.settings.Settings
-import kotlinx.coroutines.launch
 import kotlin.time.Clock
 
 class FeedbackScreenViewModel(
@@ -75,7 +73,7 @@ class FeedbackScreenViewModel(
 
         val installedAtMs = settings.getLongOrNull(KEY_INSTALLED_AT_MS) ?: 0L
 
-        viewModelScope.launch {
+        launchAction {
             val result =
                 submitAppFeedbackUseCase(
                     AppFeedbackInput(

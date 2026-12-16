@@ -85,7 +85,7 @@ internal class TeamDetailsViewModel(private val repository: TeamManagementReposi
         operation: suspend () -> Result<Unit>,
     ) {
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             operation().fold(
                 onSuccess = {
                     AnalyticsManager.logEvent(analyticsEvent, analyticsParams)

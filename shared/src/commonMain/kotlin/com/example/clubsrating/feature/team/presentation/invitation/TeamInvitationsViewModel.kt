@@ -77,7 +77,7 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
         val names = pending.candidates.filter { it in pending.selected }
         if (names.isEmpty()) return
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             repository.importPlayers(state.teamId, names).fold(
                 onSuccess = { imported ->
                     AnalyticsManager.logEvent(
@@ -111,7 +111,7 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
     ) {
         val target = InvitationTarget.ExistingPlayer(playerId)
         updateState { copy(isBusy = true, message = null, createdInvitation = null) }
-        viewModelScope.launch {
+        launchAction {
             repository.create(state.teamId, target).fold(
                 onSuccess = { created ->
                     AnalyticsManager.logEvent(
@@ -128,7 +128,7 @@ internal class TeamInvitationsViewModel(private val repository: TeamInvitationRe
 
     private fun revoke(invitationId: String) {
         updateState { copy(isBusy = true, message = null) }
-        viewModelScope.launch {
+        launchAction {
             repository.revoke(state.teamId, invitationId).fold(
                 onSuccess = {
                     AnalyticsManager.logEvent(TeamAnalyticsEvent.INVITATION_REVOKED)

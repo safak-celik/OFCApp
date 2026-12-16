@@ -67,7 +67,7 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
         if (state.isBusy || password.isEmpty()) return
         reauthMethod = AnalyticsAuthMethod.PASSWORD
         updateState { copy(isBusy = true, message = null, password = "") }
-        viewModelScope.launch {
+        launchAction {
             repository.reauthenticateWithPassword(password).fold(
                 onSuccess = { delete() },
                 onFailure = { fail(it) },
@@ -90,7 +90,7 @@ internal class AccountDeletionViewModel(private val repository: AccountDeletionR
         if (pendingRequestId != requestId) return
         pendingRequestId = null
         when (result) {
-            is ProviderResult.Success -> viewModelScope.launch {
+            is ProviderResult.Success -> launchAction {
                 repository.reauthenticate(result.credential).fold(
                     onSuccess = {
                         revokeAppleToken(result.credential)
