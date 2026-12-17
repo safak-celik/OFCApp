@@ -13,6 +13,7 @@ import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.model.isVotingSessionActive
 import com.example.clubsrating.feature.poll.domain.policy.VoteStatusPolicy
+import com.example.clubsrating.feature.poll.domain.repository.RegisteredPlayersRefresher
 import com.example.clubsrating.feature.poll.domain.usecase.potd.EndPotdAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.HasUserVotedPotdUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.IsCurrentUserHostPotdUseCase
@@ -33,6 +34,7 @@ class PotdViewModel(
     private val endPotdAsHostUseCase: EndPotdAsHostUseCase,
     private val hasUserVotedPotdUseCase: HasUserVotedPotdUseCase,
     private val isCurrentUserHostPotdUseCase: IsCurrentUserHostPotdUseCase,
+    private val registeredPlayersRefresher: RegisteredPlayersRefresher = RegisteredPlayersRefresher {},
 ) : BaseViewModel<PotdViewState, PotdEvent>(
     initialState = PotdViewState(),
 ) {
@@ -43,6 +45,7 @@ class PotdViewModel(
     init {
         observeAvailableParticipants()
         resolveHostStatus()
+        observeRegisteredPlayers()
         observePotdState()
     }
 
@@ -100,6 +103,7 @@ class PotdViewModel(
                 AnalyticsManager.logEvent(PotdAnalyticsEvent.VOTE_SUBMIT_CLICKED)
                 submitVote()
             }
+            PotdEvent.RefreshRegisteredPlayers -> refreshRegisteredPlayers()
             PotdEvent.ConsumeActionState -> consumeActionState()
             PotdEvent.DismissActionError -> updateState { copy(failedAction = null) }
         }
@@ -173,6 +177,22 @@ class PotdViewModel(
             voteCandidates = candidates,
             selectedCandidate = selectedCandidate?.takeIf { it in candidates },
         )
+    }
+
+    private fun observeRegisteredPlayers() {
+        viewModelScope.launch {
+            PlayerDirectory.observeCurrentClubRegisteredPlayers().collect { players ->
+                updateState { copy(registeredPlayers = players) }
+            }
+        }
+    }
+
+    private var registeredPlayersJob: Job? = null
+
+    // Someone may have joined since the team was opened.
+    private fun refreshRegisteredPlayers() {
+        if (registeredPlayersJob?.isActive == true) return
+        registeredPlayersJob = viewModelScope.launch { registeredPlayersRefresher.refresh() }
     }
 
     private fun consumeActionState() {

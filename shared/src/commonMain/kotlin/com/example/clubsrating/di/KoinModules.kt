@@ -39,6 +39,8 @@ import com.example.clubsrating.feature.clubstats.presentation.details.ClubDetail
 import com.example.clubsrating.feature.clubstats.presentation.search.ClubSearchViewModel
 import com.example.clubsrating.feature.poll.data.repository.FirestorePollRepository
 import com.example.clubsrating.feature.poll.data.repository.FirestorePotdRepository
+import com.example.clubsrating.feature.poll.data.repository.FirestoreRegisteredPlayersRefresher
+import com.example.clubsrating.feature.poll.domain.repository.RegisteredPlayersRefresher
 import com.example.clubsrating.feature.poll.presentation.PollViewModel
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.clubsrating.feature.team.data.FirebaseTeamInvitationRepository
@@ -153,6 +155,7 @@ val appModule: Module =
         single<DomainAppConfigRepositoryContract> { DomainAppConfigRepository(legacyService = get<AppConfigService>()) }
         single<DomainPollRepositoryContract> { FirestorePollRepository() }
         single<DomainPotdRepositoryContract> { FirestorePotdRepository() }
+        single<RegisteredPlayersRefresher> { FirestoreRegisteredPlayersRefresher() }
         single<DomainFeedbackRepositoryContract> { DomainFeedbackRepository() }
         single<ClubStatsDataSource> { EaClubStatsRepository(httpClient = get()) }
         single<PlayerMatchHistoryRepository> { EaPlayerMatchHistoryRepository(get<DomainClubStatsRepositoryContract>()) }
@@ -250,6 +253,7 @@ val appModule: Module =
                 submitRatingsUseCase = get<DomainSubmitRatingsUseCase>(),
                 observePollStateUseCase = get<DomainObservePollStateUseCase>(),
                 endPollUseCase = get<DomainEndPollUseCase>(),
+                registeredPlayersRefresher = get(),
                 resetAllRatingsAsHostUseCase = get<DomainResetAllRatingsAsHostUseCase>(),
                 hasUserVotedUseCase = get<DomainHasUserVotedUseCase>(),
                 isCurrentUserHostUseCase = get<DomainIsCurrentUserHostUseCase>(),
@@ -287,6 +291,7 @@ val appModule: Module =
         }
         factory {
             PotdViewModel(
+                registeredPlayersRefresher = get(),
                 restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
                 startPotdAsHostUseCase = get<DomainStartPotdAsHostUseCase>(),
                 submitPotdVoteUseCase = get<DomainSubmitPotdVoteUseCase>(),

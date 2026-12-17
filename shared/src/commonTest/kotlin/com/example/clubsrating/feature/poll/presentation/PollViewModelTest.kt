@@ -66,6 +66,20 @@ class PollViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private var serverMembers = listOf("Alex")
+
+    @Test
+    fun openingTheSelectionLoadsWhoIsRegistered() = runTest {
+        PlayerDirectory.syncRegisteredPlayers(club.key, listOf("Alex"))
+        val viewModel = viewModel()
+        assertEquals(listOf("Alex"), viewModel.state.registeredPlayers)
+
+        serverMembers = listOf("Alex", "Sam")
+        send(viewModel, PollEvent.RefreshRegisteredPlayers)
+
+        assertEquals(listOf("Alex", "Sam"), viewModel.state.registeredPlayers)
+    }
+
     private fun TestScope.viewModel(): PollViewModel {
         val login = object : LoginRepository {
             override suspend fun restoreSession(): Result<LoginSession?> = Result.success(LoginSession("Alex", true, club.key))
@@ -79,6 +93,7 @@ class PollViewModelTest {
             ResetAllRatingsAsHostUseCase(repository),
             HasUserVotedUseCase(repository),
             IsCurrentUserHostUseCase(repository),
+            { PlayerDirectory.syncRegisteredPlayers(club.key, serverMembers) },
         ).also {
             store.put("poll", it)
             advanceUntilIdle()
