@@ -61,8 +61,8 @@ import clubsrating.composeapp.generated.resources.settings_experimental_descript
 import clubsrating.composeapp.generated.resources.settings_experimental_title
 import clubsrating.composeapp.generated.resources.settings_feedback_description
 import clubsrating.composeapp.generated.resources.settings_feedback_title
-import clubsrating.composeapp.generated.resources.settings_section_app
 import clubsrating.composeapp.generated.resources.settings_section_appearance
+import clubsrating.composeapp.generated.resources.settings_section_help
 import clubsrating.composeapp.generated.resources.settings_section_privacy
 import clubsrating.composeapp.generated.resources.settings_switch_team
 import clubsrating.composeapp.generated.resources.settings_theme_card_description
@@ -217,30 +217,6 @@ private fun SettingsScreenContent(
         if (teamSettings != null) teamSettingsItems(teamSettings)
 
         item {
-            SettingsSectionHeader(stringResource(Res.string.settings_section_privacy))
-        }
-
-        item {
-            ProfileToggleItem(
-                title = stringResource(Res.string.settings_analytics_title),
-                description = stringResource(Res.string.settings_analytics_description),
-                checked = isAnalyticsEnabled,
-                onCheckedChange = {
-                    onConsentSheetOpened()
-                    showAnalyticsConsentSheet = true
-                },
-            )
-        }
-
-        item {
-            ActionCard(
-                title = stringResource(Res.string.privacy_policy_title),
-                description = stringResource(Res.string.privacy_policy_description),
-                onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
-            )
-        }
-
-        item {
             SettingsSectionHeader(stringResource(Res.string.settings_section_appearance))
         }
 
@@ -261,8 +237,18 @@ private fun SettingsScreenContent(
             )
         }
         item {
-            SettingsSectionHeader(stringResource(Res.string.settings_section_app))
+            ActionCard(
+                title = stringResource(Res.string.settings_experimental_title),
+                description = stringResource(Res.string.settings_experimental_description),
+                onClick = onNavigateToExperimental,
+            )
         }
+
+        item {
+            SettingsSectionHeader(stringResource(Res.string.settings_section_help))
+        }
+
+        if (teamSettings != null) tourItems(teamSettings)
 
         item {
             ActionCard(
@@ -273,10 +259,26 @@ private fun SettingsScreenContent(
         }
 
         item {
+            SettingsSectionHeader(stringResource(Res.string.settings_section_privacy))
+        }
+
+        item {
+            ProfileToggleItem(
+                title = stringResource(Res.string.settings_analytics_title),
+                description = stringResource(Res.string.settings_analytics_description),
+                checked = isAnalyticsEnabled,
+                onCheckedChange = {
+                    onConsentSheetOpened()
+                    showAnalyticsConsentSheet = true
+                },
+            )
+        }
+
+        item {
             ActionCard(
-                title = stringResource(Res.string.settings_experimental_title),
-                description = stringResource(Res.string.settings_experimental_description),
-                onClick = onNavigateToExperimental,
+                title = stringResource(Res.string.privacy_policy_title),
+                description = stringResource(Res.string.privacy_policy_description),
+                onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
             )
         }
 
@@ -302,6 +304,18 @@ private fun SettingsScreenContent(
                 TextButton(onClick = onDeleteAccount, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(Res.string.account_delete_title), color = MaterialTheme.colorScheme.error)
                 }
+            }
+        }
+
+        // The most destructive action comes last, away from the everyday entries.
+        if (teamSettings?.isHost == true) {
+            item {
+                ActionCard(
+                    title = stringResource(Res.string.team_details_delete),
+                    description = stringResource(Res.string.team_settings_delete_description),
+                    onClick = teamSettings.onOpenDelete,
+                    titleColor = MaterialTheme.colorScheme.error,
+                )
             }
         }
     }
@@ -338,21 +352,6 @@ private fun LazyListScope.teamSettingsItems(team: TeamSettings) {
                 modifier = Modifier.tourTarget(TourTarget.SETTINGS_INVITE_PLAYERS),
             )
         }
-        item {
-            ActionCard(
-                title = stringResource(Res.string.host_tour_settings_title),
-                description = stringResource(Res.string.host_tour_settings_description),
-                onClick = team.onStartHostTour,
-            )
-        }
-        item {
-            ActionCard(
-                title = stringResource(Res.string.team_details_delete),
-                description = stringResource(Res.string.team_settings_delete_description),
-                onClick = team.onOpenDelete,
-                titleColor = MaterialTheme.colorScheme.error,
-            )
-        }
     }
     item { SettingsSectionHeader(stringResource(Res.string.team_settings_section_mine)) }
     if (!team.isHost) {
@@ -366,17 +365,29 @@ private fun LazyListScope.teamSettingsItems(team: TeamSettings) {
     }
     item {
         ActionCard(
+            title = stringResource(Res.string.team_details_leave),
+            description = stringResource(Res.string.team_settings_leave_description),
+            onClick = team.onOpenLeave,
+        )
+    }
+}
+
+private fun LazyListScope.tourItems(team: TeamSettings) {
+    item {
+        ActionCard(
             title = stringResource(Res.string.player_tour_entry_title),
             description = stringResource(Res.string.player_tour_entry_description),
             onClick = team.onStartAppTour,
         )
     }
-    item {
-        ActionCard(
-            title = stringResource(Res.string.team_details_leave),
-            description = stringResource(Res.string.team_settings_leave_description),
-            onClick = team.onOpenLeave,
-        )
+    if (team.isHost) {
+        item {
+            ActionCard(
+                title = stringResource(Res.string.host_tour_settings_title),
+                description = stringResource(Res.string.host_tour_settings_description),
+                onClick = team.onStartHostTour,
+            )
+        }
     }
 }
 

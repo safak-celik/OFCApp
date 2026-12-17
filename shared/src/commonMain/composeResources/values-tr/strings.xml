@@ -82,7 +82,7 @@
     <!-- Navigation -->
     <string name="nav_tab_home">Ana Sayfa</string>
     <string name="nav_tab_summary">Özet</string>
-    <string name="nav_tab_club_stats">Kulüp İstatistikleri</string>
+    <string name="nav_tab_club_stats">Kulüp</string>
     <string name="nav_tab_calendar">Takvim</string>
 
     <!-- Common -->
@@ -436,7 +436,6 @@
     <string name="settings_section_privacy">Gizlilik</string>
     <string name="settings_section_appearance">Görünüm</string>
     <string name="settings_section_team">Takım yönetimi</string>
-    <string name="settings_section_app">Uygulama</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Anonim kullanım analizini aç veya kapat.</string>
     <string name="settings_feedback_title">Uygulama Geri Bildirimi</string>
@@ -474,7 +473,7 @@
     <!-- Accessibility -->
     <string name="a11y_home">Ana Sayfa</string>
     <string name="a11y_summary">Özet</string>
-    <string name="a11y_ofc">OFC</string>
+    <string name="a11y_ofc">Kulüp</string>
     <string name="a11y_calendar">Takvim</string>
 
     <!-- Onboarding / App Tour -->
@@ -778,4 +777,7 @@
     <string name="player_tour_club_stats_text">Burada EA’dan kulüp istatistikleriniz var. Başka kulüpleri de arayabilirsin.</string>
     <string name="player_tour_settings_title">Bu kadar 🎉</string>
     <string name="player_tour_settings_text">Ayarlarda tasarımı değiştirebilir ve takımını görebilirsin. Bu turu da orada tekrar izleyebilirsin.</string>
+    <string name="settings_section_help">Yardım</string>
+    <string name="a11y_back">Geri</string>
+    <string name="app_maintenance_message">Şu anda bakım çalışması yapılıyor. Lütfen daha sonra tekrar dene.</string>
 </resources>

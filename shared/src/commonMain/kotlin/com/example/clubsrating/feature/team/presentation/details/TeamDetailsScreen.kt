@@ -109,20 +109,8 @@ internal fun TeamDetailsScreen(
             icon = Icons.Rounded.Groups,
             compact = true,
         )
-        state.message?.takeUnless { it == TeamDetailsMessage.ERROR }?.let { message ->
-            TeamStatusText(
-                text = stringResource(
-                    when (message) {
-                        TeamDetailsMessage.LAST_HOST -> Res.string.team_details_error_last_host
-                        TeamDetailsMessage.NOT_HOST -> Res.string.team_inv_error_not_host
-                        TeamDetailsMessage.FOUNDER_PROTECTED -> Res.string.team_details_error_founder
-                        TeamDetailsMessage.CONFIRMATION_MISMATCH -> Res.string.team_details_error_confirmation
-                        TeamDetailsMessage.ERROR -> Res.string.account_error
-                    },
-                ),
-                isError = true,
-            )
-        }
+        // While a confirmation is open, the message is shown inside the dialog instead of behind it.
+        if (state.pending == null) TeamDetailsMessageText(state.message)
         if (state.isLoading || state.isBusy) CircularProgressIndicator()
 
         if (state.isHost && section == TeamDetailsSection.ALL) {
@@ -154,6 +142,23 @@ internal fun TeamDetailsScreen(
     }
 
     state.pending?.let { pending -> ConfirmationDialog(state, pending, onEvent) }
+}
+
+@Composable
+private fun TeamDetailsMessageText(message: TeamDetailsMessage?) {
+    if (message == null || message == TeamDetailsMessage.ERROR) return
+    TeamStatusText(
+        text = stringResource(
+            when (message) {
+                TeamDetailsMessage.LAST_HOST -> Res.string.team_details_error_last_host
+                TeamDetailsMessage.NOT_HOST -> Res.string.team_inv_error_not_host
+                TeamDetailsMessage.FOUNDER_PROTECTED -> Res.string.team_details_error_founder
+                TeamDetailsMessage.CONFIRMATION_MISMATCH -> Res.string.team_details_error_confirmation
+                TeamDetailsMessage.ERROR -> Res.string.account_error
+            },
+        ),
+        isError = true,
+    )
 }
 
 @Composable
@@ -236,6 +241,7 @@ private fun ConfirmationDialog(
                         enabled = !state.isBusy,
                     )
                 }
+                TeamDetailsMessageText(state.message)
             }
         },
         confirmButton = {
@@ -261,6 +267,24 @@ private fun ConfirmationDialog(
             }
         },
     )
+}
+
+@ScreenPreviews
+@Composable
+private fun TeamDetailsLastHostPreview() {
+    AppPreview {
+        TeamDetailsScreen(
+            state = TeamDetailsViewState(
+                teamId = "t1",
+                teamName = "Pro Clubs United",
+                isLoading = false,
+                pending = PendingConfirmation.Leave,
+                message = TeamDetailsMessage.LAST_HOST,
+            ),
+            onEvent = {},
+            section = TeamDetailsSection.LEAVE,
+        )
+    }
 }
 
 @ScreenPreviews

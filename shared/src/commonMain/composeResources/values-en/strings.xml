@@ -82,7 +82,7 @@
     <!-- Navigation -->
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_summary">Summary</string>
-    <string name="nav_tab_club_stats">Team</string>
+    <string name="nav_tab_club_stats">Club</string>
     <string name="nav_tab_calendar">Calendar</string>
 
     <!-- Common -->
@@ -435,7 +435,6 @@
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_team">Team management</string>
-    <string name="settings_section_app">App</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Enable or disable anonymous usage analytics.</string>
     <string name="settings_feedback_title">App Feedback</string>
@@ -473,7 +472,7 @@
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>
     <string name="a11y_summary">Summary</string>
-    <string name="a11y_ofc">OFC</string>
+    <string name="a11y_ofc">Club</string>
     <string name="a11y_calendar">Calendar</string>
 
     <!-- Onboarding / App Tour -->
@@ -813,4 +812,7 @@
     <string name="player_tour_club_stats_text">These are your club stats from EA. You can also search for other clubs.</string>
     <string name="player_tour_settings_title">That’s it 🎉</string>
     <string name="player_tour_settings_text">In the settings you can change the design and see your team. You can also watch this tour again there.</string>
+    <string name="settings_section_help">Help</string>
+    <string name="a11y_back">Back</string>
+    <string name="app_maintenance_message">The app is currently undergoing maintenance. Please try again later.</string>
 </resources>

@@ -82,9 +82,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
+import clubsrating.composeapp.generated.resources.a11y_back
 import clubsrating.composeapp.generated.resources.club_search_title
 import clubsrating.composeapp.generated.resources.poll_end_action
 import clubsrating.composeapp.generated.resources.settings_switch_team
+import clubsrating.composeapp.generated.resources.settings_title
 import clubsrating.composeapp.generated.resources.team_switch_error
 import clubsrating.composeapp.generated.resources.team_switch_manage
 import com.example.clubsrating.components.appDesignStyle
@@ -349,7 +351,7 @@ internal fun AppTopBarContent(
         navigationIcon = {
             if (showBackButton) {
                 IconButton(onClick = onNavigateBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.a11y_back))
                 }
             }
         },
@@ -397,7 +399,7 @@ internal fun AppTopBarContent(
                         )
                     }
                     IconButton(onClick = onNavigateToProfile, modifier = Modifier.tourTarget(TourTarget.SETTINGS_BUTTON)) {
-                        Icon(Icons.Default.Settings, contentDescription = null)
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(Res.string.settings_title))
                     }
                 }
 
