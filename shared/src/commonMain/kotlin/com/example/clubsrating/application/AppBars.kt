@@ -89,6 +89,8 @@ import clubsrating.composeapp.generated.resources.team_switch_error
 import clubsrating.composeapp.generated.resources.team_switch_manage
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.appGlassBackground
+import com.example.clubsrating.components.tour.TourTarget
+import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.poll.presentation.PollAction
 import com.example.clubsrating.feature.poll.presentation.PollEvent
@@ -393,7 +395,7 @@ internal fun AppTopBarContent(
                             onManageTeams = onManageTeams,
                         )
                     }
-                    IconButton(onClick = onNavigateToProfile) {
+                    IconButton(onClick = onNavigateToProfile, modifier = Modifier.tourTarget(TourTarget.SETTINGS_BUTTON)) {
                         Icon(Icons.Default.Settings, contentDescription = null)
                     }
                 }

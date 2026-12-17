@@ -69,6 +69,8 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.tour.TourTarget
+import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerS
 import com.example.clubsrating.feature.team.domain.invitation.CreatedInvitation
@@ -137,7 +139,7 @@ internal fun TeamInvitationsScreen(
                 text = stringResource(Res.string.team_inv_ea_load),
                 enabled = !state.isBusy,
                 onClick = { onEvent(TeamInvitationsEvent.LoadEaPlayers) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().tourTarget(TourTarget.INVITATIONS_ADD_PLAYERS),
             )
         }
 
@@ -239,7 +241,7 @@ private fun EaImportSection(
     onEvent: (TeamInvitationsEvent) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
-        SectionTitle(stringResource(Res.string.team_inv_ea_title))
+        SectionTitle(stringResource(Res.string.team_inv_ea_title), Modifier.tourTarget(TourTarget.INVITATIONS_ADD_PLAYERS))
         Text(
             text = stringResource(Res.string.team_inv_ea_description),
             style = MaterialTheme.typography.bodyMedium,
@@ -278,7 +280,10 @@ private fun RosterSection(
 ) {
     if (roster.players.isEmpty()) return
     Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
-        SectionTitle("${stringResource(Res.string.team_inv_roster_title)} (${roster.players.size})")
+        SectionTitle(
+            text = "${stringResource(Res.string.team_inv_roster_title)} (${roster.players.size})",
+            modifier = Modifier.tourTarget(TourTarget.INVITATIONS_ROSTER),
+        )
         roster.players.forEach { player ->
             RosterPlayerCard(
                 player = player,

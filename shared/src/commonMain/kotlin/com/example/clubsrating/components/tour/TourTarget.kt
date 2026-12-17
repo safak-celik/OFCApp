@@ -1,0 +1,12 @@
+package com.example.clubsrating.components.tour
+
+/** Elements a guided tour can point at. */
+enum class TourTarget {
+    SETTINGS_BUTTON,
+    SETTINGS_INVITE_PLAYERS,
+    INVITATIONS_ADD_PLAYERS,
+    INVITATIONS_ROSTER,
+    VOTING_BUTTON,
+    POLL_PARTICIPANTS,
+    POLL_START_BUTTON,
+}

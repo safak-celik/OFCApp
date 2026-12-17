@@ -48,6 +48,8 @@ import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.account_delete_title
 import clubsrating.composeapp.generated.resources.common_logout
+import clubsrating.composeapp.generated.resources.host_tour_settings_description
+import clubsrating.composeapp.generated.resources.host_tour_settings_title
 import clubsrating.composeapp.generated.resources.privacy_policy_description
 import clubsrating.composeapp.generated.resources.privacy_policy_title
 import clubsrating.composeapp.generated.resources.settings_analytics_description
@@ -107,6 +109,8 @@ import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.tour.TourTarget
+import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.config.getDisplayAppVersionName
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacer2XS
@@ -329,6 +333,14 @@ private fun LazyListScope.teamSettingsItems(team: TeamSettings) {
                 title = stringResource(Res.string.team_settings_invite),
                 description = stringResource(Res.string.team_settings_invite_description),
                 onClick = team.onOpenInvitations,
+                modifier = Modifier.tourTarget(TourTarget.SETTINGS_INVITE_PLAYERS),
+            )
+        }
+        item {
+            ActionCard(
+                title = stringResource(Res.string.host_tour_settings_title),
+                description = stringResource(Res.string.host_tour_settings_description),
+                onClick = team.onStartHostTour,
             )
         }
         item {
@@ -701,9 +713,10 @@ private fun ActionCard(
     description: String,
     onClick: () -> Unit,
     titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    modifier: Modifier = Modifier,
 ) {
     AppCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier.clickable { onClick() }.padding(20.dp),
@@ -787,7 +800,7 @@ private fun SettingsScreenTeamHostGlassPreview() {
                 onThemeColorModeChanged = {},
                 onNavigateToFeedback = {},
                 onLogout = {},
-                teamSettings = TeamSettings(isHost = true, {}, {}, {}, {}),
+                teamSettings = TeamSettings(isHost = true, {}, {}, {}, {}, {}),
                 appVersionName = "1.0.0",
             )
         }
@@ -808,7 +821,7 @@ private fun SettingsScreenTeamMemberPreview() {
             onThemeColorModeChanged = {},
             onNavigateToFeedback = {},
             onLogout = {},
-            teamSettings = TeamSettings(isHost = false, {}, {}, {}, {}),
+            teamSettings = TeamSettings(isHost = false, {}, {}, {}, {}, {}),
             appVersionName = "1.0.0",
         )
     }

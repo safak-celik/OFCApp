@@ -92,6 +92,7 @@ fun HomeTabNavigation(
     today: LocalDate,
     onNavigateToTeamCalendar: () -> Unit,
     onDismissCalendarInvitation: () -> Unit,
+    onStartHostTour: () -> Unit,
 ) {
     val loginState = sessionViewModel.state
     val profileSettingsState = settingsScreenViewModel.state
@@ -236,6 +237,7 @@ fun HomeTabNavigation(
                             onOpenInvitations = { backStack.add(TeamInvitationsRoute) },
                             onOpenLeave = { backStack.add(TeamLeaveRoute) },
                             onOpenDelete = { backStack.add(TeamDeleteRoute) },
+                            onStartHostTour = onStartHostTour,
                         )
                     } else {
                         null

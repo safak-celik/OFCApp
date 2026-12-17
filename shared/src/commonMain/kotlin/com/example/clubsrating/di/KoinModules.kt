@@ -37,6 +37,9 @@ import com.example.clubsrating.feature.clubstats.domain.repository.RecentClubsRe
 import com.example.clubsrating.feature.clubstats.presentation.ClubStatsViewModel
 import com.example.clubsrating.feature.clubstats.presentation.details.ClubDetailsViewModel
 import com.example.clubsrating.feature.clubstats.presentation.search.ClubSearchViewModel
+import com.example.clubsrating.feature.hosttour.data.SettingsHostTourRepository
+import com.example.clubsrating.feature.hosttour.domain.HostTourRepository
+import com.example.clubsrating.feature.hosttour.presentation.HostTourViewModel
 import com.example.clubsrating.feature.poll.data.repository.FirestorePollRepository
 import com.example.clubsrating.feature.poll.data.repository.FirestorePotdRepository
 import com.example.clubsrating.feature.poll.data.repository.FirestoreRegisteredPlayersRefresher
@@ -332,6 +335,8 @@ val appModule: Module =
         }
         // Onboarding
         factory { AppTourViewModel(settings = get()) }
+        single<HostTourRepository> { SettingsHostTourRepository(settings = get()) }
+        factory { HostTourViewModel(repository = get()) }
         factory { PrivacyConsentViewModel(settings = get()) }
         factory { SettingsScreenViewModel(settings = get()) }
         // What's New after Update

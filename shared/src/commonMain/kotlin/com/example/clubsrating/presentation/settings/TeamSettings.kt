@@ -7,4 +7,5 @@ data class TeamSettings(
     val onOpenInvitations: () -> Unit,
     val onOpenLeave: () -> Unit,
     val onOpenDelete: () -> Unit,
+    val onStartHostTour: () -> Unit,
 )
