@@ -826,4 +826,14 @@
     <string name="survey_incomplete_submit">Send anyway</string>
     <string name="survey_incomplete_continue">Keep rating</string>
     <string name="summary_loading">Loading ratings …</string>
+    <string name="survey_rating_clear">Remove rating for %1$s</string>
+    <string name="summary_status_waiting_title">Vote submitted</string>
+    <string name="summary_status_waiting_text">The results appear as soon as everyone has voted.</string>
+    <string name="summary_status_calculating">Calculating the result …</string>
+    <string name="survey_ending_soon">%1$d sec left</string>
+    <string name="voting_closed_time_up_title">Time’s up</string>
+    <string name="voting_closed_time_up_description">Unfortunately your rating doesn’t count, it wasn’t sent in time.</string>
+    <string name="voting_closed_ended_title">Poll ended</string>
+    <string name="voting_closed_ended_description">Your host has ended the poll. Unfortunately your rating doesn’t count.</string>
+    <string name="voting_closed_results">See the results</string>
 </resources>

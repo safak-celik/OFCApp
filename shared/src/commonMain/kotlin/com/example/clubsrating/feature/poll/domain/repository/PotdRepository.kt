@@ -18,7 +18,8 @@ interface PotdRepository {
 
     suspend fun isCurrentUserHost(): Result<Boolean>
 
-    suspend fun loadCurrentWinner(): Result<PotdWinner?>
+    /** The current winner, or null. Emits again when the server has counted the votes of another round. */
+    fun observeCurrentWinner(): Flow<Result<PotdWinner?>>
 
     suspend fun loadPlayerPotdTitlesCount(playerName: String): Result<Int>
 

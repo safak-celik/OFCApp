@@ -1,7 +1,7 @@
 package com.example.clubsrating.feature.poll.domain.usecase.poll
 
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
-import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
+import com.example.clubsrating.feature.poll.domain.model.PollResults
 import com.example.clubsrating.feature.poll.domain.model.PollSession
 import com.example.clubsrating.feature.poll.domain.repository.PollRepository
 import kotlinx.coroutines.flow.Flow
@@ -99,7 +99,7 @@ class PollUseCasesTest {
 
         override suspend fun isCurrentUserHost(): Result<Boolean> = Result.success(isHost)
 
-        override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = Result.success(emptyList())
+        override fun observePollResults(): Flow<Result<PollResults>> = error("Not expected in this test")
 
         override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> {
             loadRatingsCalled = true

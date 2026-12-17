@@ -1,7 +1,7 @@
 package com.example.clubsrating.feature.poll.domain.usecase.poll
 
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
-import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
+import com.example.clubsrating.feature.poll.domain.model.PollResults
 import com.example.clubsrating.feature.poll.domain.model.PollSession
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.repository.PollRepository
@@ -71,8 +71,8 @@ class ObservePollStateUseCase(private val repository: PollRepository) {
     operator fun invoke(): Flow<Result<PollSession>> = repository.observePollState()
 }
 
-class LoadCurrentPollSummaryUseCase(private val repository: PollRepository) {
-    suspend operator fun invoke(): Result<List<PlayerSummary>> = repository.loadCurrentPollSummary()
+class ObservePollResultsUseCase(private val repository: PollRepository) {
+    operator fun invoke(): Flow<Result<PollResults>> = repository.observePollResults()
 }
 
 class LoadPlayerRatingsUseCase(private val repository: PollRepository) {

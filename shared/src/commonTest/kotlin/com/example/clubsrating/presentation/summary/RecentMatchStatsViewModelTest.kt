@@ -24,7 +24,7 @@ import com.example.clubsrating.feature.clubstats.domain.usecase.LoadClubPlayerSt
 import com.example.clubsrating.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
 import com.example.clubsrating.feature.clubstats.presentation.components.RecentMatchStatMetric
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
-import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
+import com.example.clubsrating.feature.poll.domain.model.PollResults
 import com.example.clubsrating.feature.poll.domain.model.PollSession
 import com.example.clubsrating.feature.poll.domain.model.PotdSession
 import com.example.clubsrating.feature.poll.domain.model.PotdWinner
@@ -483,7 +483,7 @@ private class FakePollRepository : PollRepository {
 
     override suspend fun isCurrentUserHost(): Result<Boolean> = error("Not used")
 
-    override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = error("Not used")
+    override fun observePollResults(): Flow<Result<PollResults>> = error("Not expected in this test")
 
     override fun observePollState(): Flow<Result<PollSession>> = error("Not used")
 }
@@ -504,7 +504,7 @@ private class FakePotdRepository : PotdRepository {
 
     override suspend fun isCurrentUserHost(): Result<Boolean> = error("Not used")
 
-    override suspend fun loadCurrentWinner(): Result<PotdWinner?> = error("Not used")
+    override fun observeCurrentWinner(): Flow<Result<PotdWinner?>> = error("Not expected in this test")
 
     override fun observePotdState(): Flow<Result<PotdSession>> = error("Not used")
 }

@@ -838,4 +838,14 @@
     <string name="survey_incomplete_submit">Trotzdem absenden</string>
     <string name="survey_incomplete_continue">Weiter bewerten</string>
     <string name="summary_loading">Bewertungen werden geladen …</string>
+    <string name="survey_rating_clear">Bewertung für %1$s löschen</string>
+    <string name="summary_status_waiting_title">Stimme abgegeben</string>
+    <string name="summary_status_waiting_text">Die Ergebnisse erscheinen, sobald alle abgestimmt haben.</string>
+    <string name="summary_status_calculating">Ergebnis wird berechnet …</string>
+    <string name="survey_ending_soon">Noch %1$d Sek.</string>
+    <string name="voting_closed_time_up_title">Zeit abgelaufen</string>
+    <string name="voting_closed_time_up_description">Deine Bewertung zählt leider nicht, sie wurde nicht rechtzeitig abgeschickt.</string>
+    <string name="voting_closed_ended_title">Umfrage beendet</string>
+    <string name="voting_closed_ended_description">Dein Host hat die Umfrage beendet. Deine Bewertung zählt leider nicht.</string>
+    <string name="voting_closed_results">Zu den Ergebnissen</string>
 </resources>

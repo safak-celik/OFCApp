@@ -1,7 +1,7 @@
 package com.example.clubsrating.feature.poll
 
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
-import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
+import com.example.clubsrating.feature.poll.domain.model.PollResults
 import com.example.clubsrating.feature.poll.domain.model.PollSession
 import com.example.clubsrating.feature.poll.domain.model.PotdSession
 import com.example.clubsrating.feature.poll.domain.model.PotdWinner
@@ -23,7 +23,7 @@ internal object UnusedPollRepository : PollRepository {
     override suspend fun resetAllRatingsAsHost(): Result<Unit> = unused()
     override suspend fun hasUserVoted(): Result<Boolean> = unused()
     override suspend fun isCurrentUserHost(): Result<Boolean> = unused()
-    override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = unused()
+    override fun observePollResults(): Flow<Result<PollResults>> = error("Not expected in this test")
     override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = unused()
     override fun observePollState(): Flow<Result<PollSession>> = unused()
 }
@@ -41,7 +41,7 @@ internal object UnusedPotdRepository : PotdRepository {
     override suspend fun endPotdAsHost(): Result<Unit> = unused()
     override suspend fun hasUserVoted(): Result<Boolean> = unused()
     override suspend fun isCurrentUserHost(): Result<Boolean> = unused()
-    override suspend fun loadCurrentWinner(): Result<PotdWinner?> = unused()
+    override fun observeCurrentWinner(): Flow<Result<PotdWinner?>> = error("Not expected in this test")
     override suspend fun loadPlayerPotdTitlesCount(playerName: String): Result<Int> = unused()
     override fun observePotdState(): Flow<Result<PotdSession>> = unused()
 }

@@ -24,6 +24,7 @@ import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdEven
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -215,7 +216,7 @@ class PotdVotingEndOptionTest {
         override suspend fun submitVote(selectedPlayerName: String): Result<Unit> = voteResult
         override suspend fun endPotdAsHost(): Result<Unit> = error("Unexpected end")
         override suspend fun hasUserVoted(): Result<Boolean> = Result.success(false)
-        override suspend fun loadCurrentWinner(): Result<PotdWinner?> = error("Unexpected winner")
+        override fun observeCurrentWinner(): Flow<Result<PotdWinner?>> = error("Not expected in this test")
         override suspend fun loadPlayerPotdTitlesCount(playerName: String): Result<Int> = error("Unexpected title count")
     }
 }

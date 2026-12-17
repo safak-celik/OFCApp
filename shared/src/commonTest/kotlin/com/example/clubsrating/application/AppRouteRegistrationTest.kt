@@ -31,6 +31,7 @@ class AppRouteRegistrationTest {
         TeamInvitationsRoute,
         TeamLeaveRoute,
         TeamDeleteRoute,
+        VotingClosedRoute(endedByHost = false),
     )
 
     /** Does not compile when a route is added, as a reminder to add it to [routes] as well. */
@@ -57,6 +58,7 @@ class AppRouteRegistrationTest {
         TeamInvitationsRoute,
         TeamLeaveRoute,
         TeamDeleteRoute,
+        is VotingClosedRoute,
         -> Unit
     }
 
