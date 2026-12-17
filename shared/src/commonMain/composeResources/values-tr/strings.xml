@@ -649,7 +649,7 @@
     <string name="team_details_error_founder">Bu kişi takımı kurdu; diğer yöneticiler tarafından çıkarılamaz veya yetkisi alınamaz.</string>
     <string name="team_details_error_confirmation">Girilen ad takımla eşleşmiyor.</string>
     <string name="settings_switch_team">Takım değiştir</string>
-    <string name="team_switch_manage">Takımları yönet</string>
+    <string name="team_switch_manage">Kur veya katıl</string>
     <string name="team_switch_error">Takımlar yüklenemedi veya değiştirilemedi.</string>
     <string name="team_hub_blocked">Bu takım şu anda engellenmiş.</string>
     <string name="account_delete_title">Hesabı sil</string>
@@ -724,4 +724,13 @@
     <string name="participant_registered_hint">oy kullanabilir</string>
     <string name="participant_not_registered_poll_hint">yalnızca puanlanabilir</string>
     <string name="participant_not_registered_potd_hint">yalnızca oy alabilir</string>
+    <string name="team_settings_section_manage">Takımı yönet</string>
+    <string name="team_settings_section_mine">Takımım</string>
+    <string name="team_settings_members">Üyeler</string>
+    <string name="team_settings_members_roles">Üyeler ve roller</string>
+    <string name="team_settings_members_roles_description">Üyeleri gör, yönetici yap veya çıkar.</string>
+    <string name="team_settings_invite">Oyuncu davet et</string>
+    <string name="team_settings_invite_description">Oyuncu ekle ve davet kodları oluştur.</string>
+    <string name="team_settings_delete_description">Takımı ve tüm üyelikleri kalıcı olarak sil.</string>
+    <string name="team_settings_leave_description">Bu takıma erişimini kaybedersin.</string>
 </resources>

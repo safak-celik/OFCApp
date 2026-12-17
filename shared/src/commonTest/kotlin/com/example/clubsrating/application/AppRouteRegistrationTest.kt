@@ -27,6 +27,10 @@ class AppRouteRegistrationTest {
         ProfileRoute,
         ExperimentalSettingsRoute,
         FeedbackRoute,
+        TeamMembersRoute,
+        TeamInvitationsRoute,
+        TeamLeaveRoute,
+        TeamDeleteRoute,
     )
 
     /** Does not compile when a route is added, as a reminder to add it to [routes] as well. */
@@ -49,6 +53,10 @@ class AppRouteRegistrationTest {
         ProfileRoute,
         ExperimentalSettingsRoute,
         FeedbackRoute,
+        TeamMembersRoute,
+        TeamInvitationsRoute,
+        TeamLeaveRoute,
+        TeamDeleteRoute,
         -> Unit
     }
 

@@ -56,6 +56,10 @@ import clubsrating.composeapp.generated.resources.potd_title
 import clubsrating.composeapp.generated.resources.settings_experimental_title
 import clubsrating.composeapp.generated.resources.settings_title
 import clubsrating.composeapp.generated.resources.summary_title
+import clubsrating.composeapp.generated.resources.team_details_delete
+import clubsrating.composeapp.generated.resources.team_details_leave
+import clubsrating.composeapp.generated.resources.team_inv_title
+import clubsrating.composeapp.generated.resources.team_settings_members
 import com.example.clubsrating.analytics.AnalyticsInvitation
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.AnalyticsSource
@@ -83,6 +87,7 @@ import com.example.clubsrating.feature.poll.presentation.VotingErrorReports
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.clubsrating.feature.team.domain.membership.ActiveTeamRepository
 import com.example.clubsrating.feature.team.domain.membership.TeamMembershipRepository
+import com.example.clubsrating.feature.team.domain.model.TeamRole
 import com.example.clubsrating.feature.team.presentation.hub.TeamOpenError
 import com.example.clubsrating.notifications.FavoriteMatchNotificationNavigation
 import com.example.clubsrating.notifications.TeamCalendarNotificationNavigation
@@ -270,6 +275,12 @@ private fun AppMainContent(
             }
     }
 
+    // The team settings can leave or delete the open team and change the own role.
+    LaunchedEffect(activeTeam, sessionState.isLoggedIn) {
+        if (!sessionState.isLoggedIn) return@LaunchedEffect
+        sessionViewModel.onEvent(TeamSessionEvent.ActiveTeamChanged(activeTeam?.teamId, activeTeam?.role == TeamRole.HOST))
+    }
+
     LaunchedEffect(
         pendingCalendarNotification?.requestId,
         isStartupResolved,
@@ -370,17 +381,20 @@ private fun AppMainContent(
                 return
             }
 
-            MainTabs(
-                sessionViewModel = sessionViewModel,
-                onDeleteAccount = {
-                    // Leave the team first; the deletion flow runs outside the main app.
-                    authFlow.openAccountDeletion()
-                    sessionViewModel.onEvent(TeamSessionEvent.Logout)
-                },
-                verifiedCalendarRequest = verifiedCalendarRequest,
-                privacyConsentViewModel = privacyConsentViewModel,
-                settingsScreenViewModel = settingsScreenViewModel,
-            )
+            // Screens and view models resolve host rights once, so a role change starts them fresh.
+            key(sessionState.isHost) {
+                MainTabs(
+                    sessionViewModel = sessionViewModel,
+                    onDeleteAccount = {
+                        // Leave the team first; the deletion flow runs outside the main app.
+                        authFlow.openAccountDeletion()
+                        sessionViewModel.onEvent(TeamSessionEvent.Logout)
+                    },
+                    verifiedCalendarRequest = verifiedCalendarRequest,
+                    privacyConsentViewModel = privacyConsentViewModel,
+                    settingsScreenViewModel = settingsScreenViewModel,
+                )
+            }
         }
     }
 
@@ -526,6 +540,10 @@ private fun MainTabs(
             ProfileRoute -> stringResource(Res.string.settings_title)
             ExperimentalSettingsRoute -> stringResource(Res.string.settings_experimental_title)
             FeedbackRoute -> stringResource(Res.string.feedback_prompt_title)
+            TeamMembersRoute -> stringResource(Res.string.team_settings_members)
+            TeamInvitationsRoute -> stringResource(Res.string.team_inv_title)
+            TeamLeaveRoute -> stringResource(Res.string.team_details_leave)
+            TeamDeleteRoute -> stringResource(Res.string.team_details_delete)
             null -> ""
         }
 

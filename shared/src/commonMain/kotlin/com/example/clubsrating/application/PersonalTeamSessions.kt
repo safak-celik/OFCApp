@@ -2,6 +2,7 @@ package com.example.clubsrating.application
 
 import com.example.clubsrating.auth.LoginSession
 import com.example.clubsrating.auth.LoginSessionStore
+import com.example.clubsrating.auth.PersonalSquadRefresher
 import com.example.clubsrating.auth.PersonalTeamExit
 import com.example.clubsrating.auth.PersonalTeamSwitcher
 import com.example.clubsrating.auth.PlayerDirectory
@@ -32,7 +33,8 @@ class PersonalTeamSessions(
     private val loadDynamicClubConfig: LoadDynamicClubConfigUseCase,
     private val eaClubDirectory: EaClubDirectory,
 ) : PersonalTeamExit,
-    PersonalTeamSwitcher {
+    PersonalTeamSwitcher,
+    PersonalSquadRefresher {
     suspend fun activate(team: TeamMembershipSummary): Result<LoginSession> = try {
         val squad = memberships.loadSquad(team.teamId).getOrThrow()
         // Remote Config "blocked_clubs_json" lists EA club keys ("ea_<platform>_<id>"); it applies to their teams.
@@ -40,9 +42,7 @@ class PersonalTeamSessions(
         if (ClubDefinition.eaSearchKey(squad.platform, squad.eaClubId) in blockedKeys || team.teamId.lowercase() in blockedKeys) {
             throw TeamBlockedException()
         }
-        PlayerDirectory.syncPlayersFromServer(team.teamId, squad.playerNames + loadEaRosterNames(squad, team))
-        PlayerDirectory.syncRegisteredPlayers(team.teamId, squad.memberNames)
-        PlayerDirectory.registerHostPlayersForClub(team.teamId, squad.hostNames)
+        syncDirectory(team, squad)
         ActiveClub.setCurrent(ClubDefinition(team.teamId, squad.eaClubId, squad.platform, team.displayName))
         val session = LoginSession(
             playerName = team.playerName,
@@ -57,6 +57,22 @@ class PersonalTeamSessions(
         throw error
     } catch (error: Exception) {
         Result.failure(error)
+    }
+
+    // Best effort: on failure the names from opening the team stay in place.
+    override suspend fun refreshSquad() {
+        val team = activeTeam.activeTeam.value ?: return
+        val squad = memberships.loadSquad(team.teamId).getOrNull() ?: return
+        syncDirectory(team, squad)
+    }
+
+    private suspend fun syncDirectory(
+        team: TeamMembershipSummary,
+        squad: TeamSquad,
+    ) {
+        PlayerDirectory.syncPlayersFromServer(team.teamId, squad.playerNames + loadEaRosterNames(squad, team))
+        PlayerDirectory.syncRegisteredPlayers(team.teamId, squad.memberNames)
+        PlayerDirectory.registerHostPlayersForClub(team.teamId, squad.hostNames)
     }
 
     override suspend fun teams(): Result<List<TeamChoice>> = memberships.myTeams().map { teams ->
