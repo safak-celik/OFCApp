@@ -38,6 +38,7 @@ import com.example.clubsrating.feature.poll.presentation.PollParticipantSelectio
 import com.example.clubsrating.feature.poll.presentation.PollScreen
 import com.example.clubsrating.feature.poll.presentation.PollViewModel
 import com.example.clubsrating.feature.poll.presentation.PollVoteSubmittedWaitingScreen
+import com.example.clubsrating.feature.poll.presentation.VotingClosedScreen
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdParticipantSelectionScreen
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdScreen
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
@@ -182,7 +183,25 @@ fun HomeTabNavigation(
                         backStack.add(HomeScreenRoute)
                         onNavigateToSummary()
                     },
+                    onVotingClosed = { endedByHost ->
+                        // The ballot is replaced, so that going back leads home and not to it.
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                        backStack.add(VotingClosedRoute(endedByHost))
+                    },
                     viewModel = surveyViewModel,
+                )
+            }
+
+            entry<VotingClosedRoute> { route ->
+                VotingClosedScreen(
+                    endedByHost = route.endedByHost,
+                    onShowResults = {
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                        onNavigateToSummary()
+                    },
+                    bottomInset = LocalFloatingBottomBarInset.current,
                 )
             }
 

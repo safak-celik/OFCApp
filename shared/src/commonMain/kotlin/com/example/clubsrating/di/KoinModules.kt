@@ -106,8 +106,8 @@ import com.example.clubsrating.feature.poll.domain.repository.PotdRepository as 
 import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase as DomainEndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase as DomainHasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase as DomainIsCurrentUserHostUseCase
-import com.example.clubsrating.feature.poll.domain.usecase.poll.LoadCurrentPollSummaryUseCase as DomainLoadCurrentPollSummaryUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.LoadPlayerRatingsUseCase as DomainLoadPlayerRatingsUseCase
+import com.example.clubsrating.feature.poll.domain.usecase.poll.ObservePollResultsUseCase as DomainObservePollResultsUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.ObservePollStateUseCase as DomainObservePollStateUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.ResetAllRatingsAsHostUseCase as DomainResetAllRatingsAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.StartPollAsHostUseCase as DomainStartPollAsHostUseCase
@@ -115,8 +115,8 @@ import com.example.clubsrating.feature.poll.domain.usecase.poll.SubmitRatingsUse
 import com.example.clubsrating.feature.poll.domain.usecase.potd.EndPotdAsHostUseCase as DomainEndPotdAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.HasUserVotedPotdUseCase as DomainHasUserVotedPotdUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.IsCurrentUserHostPotdUseCase as DomainIsCurrentUserHostPotdUseCase
-import com.example.clubsrating.feature.poll.domain.usecase.potd.LoadCurrentPotdWinnerUseCase as DomainLoadCurrentPotdWinnerUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase as DomainLoadPlayerPotdTitlesCountUseCase
+import com.example.clubsrating.feature.poll.domain.usecase.potd.ObserveCurrentPotdWinnerUseCase as DomainObserveCurrentPotdWinnerUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.ObservePotdStateUseCase as DomainObservePotdStateUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.StartPotdAsHostUseCase as DomainStartPotdAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.SubmitPotdVoteUseCase as DomainSubmitPotdVoteUseCase
@@ -189,7 +189,7 @@ val appModule: Module =
         factory { DomainResetAllRatingsAsHostUseCase(get()) }
         factory { DomainHasUserVotedUseCase(get()) }
         factory { DomainIsCurrentUserHostUseCase(get()) }
-        factory { DomainLoadCurrentPollSummaryUseCase(get()) }
+        factory { DomainObservePollResultsUseCase(get()) }
         factory { DomainLoadPlayerRatingsUseCase(get()) }
         factory { DomainStartPotdAsHostUseCase(get()) }
         factory { DomainSubmitPotdVoteUseCase(get()) }
@@ -197,7 +197,7 @@ val appModule: Module =
         factory { DomainEndPotdAsHostUseCase(get()) }
         factory { DomainHasUserVotedPotdUseCase(get()) }
         factory { DomainIsCurrentUserHostPotdUseCase(get()) }
-        factory { DomainLoadCurrentPotdWinnerUseCase(get()) }
+        factory { DomainObserveCurrentPotdWinnerUseCase(get()) }
         factory { DomainLoadPlayerPotdTitlesCountUseCase(get()) }
         factory { DomainSubmitAppFeedbackUseCase(get()) }
         factory { DomainLoadClubStatsUseCase(get()) }
@@ -284,8 +284,10 @@ val appModule: Module =
         single<RatingDraftRepository> { SettingsRatingDraftRepository(settings = get()) }
         factory {
             SummaryViewModel(
-                loadCurrentPollSummaryUseCase = get(),
-                loadCurrentPotdWinnerUseCase = get(),
+                observePollResults = get(),
+                observePollState = get(),
+                hasUserVoted = get(),
+                observeCurrentPotdWinner = get(),
             )
         }
         factory { params ->

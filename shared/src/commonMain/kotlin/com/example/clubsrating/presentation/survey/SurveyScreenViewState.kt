@@ -6,7 +6,15 @@ import com.example.clubsrating.domain.model.user.User
 
 enum class SurveyNavigationTarget {
     SUMMARY_SCREEN,
+
+    /** The time ran out before the ballot was sent. */
+    TIME_UP,
+
+    /** A host ended the poll before the ballot was sent. */
+    ENDED_BY_HOST,
 }
+
+private const val ENDING_SOON_SECONDS = 30
 
 data class SurveyScreenViewState(
     val users: List<User>,
@@ -28,6 +36,9 @@ data class SurveyScreenViewState(
     val submitFailure: ActionFailure? = null,
     val endFailure: ActionFailure? = null,
 ) : BaseViewState {
+    val isEndingSoon: Boolean
+        get() = isVotingActive && timeLimitSeconds > 0 && timeLeftSeconds in 1..ENDING_SOON_SECONDS
+
     val hasSubmitFailed: Boolean
         get() = submitFailure != null
 

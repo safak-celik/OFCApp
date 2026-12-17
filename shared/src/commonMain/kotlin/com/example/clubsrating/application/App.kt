@@ -558,6 +558,7 @@ private fun MainTabs(
             ProfileRoute -> stringResource(Res.string.settings_title)
             ExperimentalSettingsRoute -> stringResource(Res.string.settings_experimental_title)
             FeedbackRoute -> stringResource(Res.string.feedback_prompt_title)
+            is VotingClosedRoute -> stringResource(Res.string.poll_title)
             TeamMembersRoute -> stringResource(Res.string.team_settings_members)
             TeamInvitationsRoute -> stringResource(Res.string.team_inv_title)
             TeamLeaveRoute -> stringResource(Res.string.team_details_leave)

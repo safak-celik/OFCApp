@@ -19,6 +19,8 @@ import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
@@ -147,15 +149,21 @@ class FirestorePotdRepository : PotdRepository {
         isCurrentUserHostInternal()
     }
 
-    override suspend fun loadCurrentWinner(): Result<PotdWinner?> = teamSessionResult {
-        val snapshot = stateCollection.document("current_winner").get()
-        if (!snapshot.exists) return@teamSessionResult null
+    override fun observeCurrentWinner(): Flow<Result<PotdWinner?>> = stateCollection.document("current_winner")
+        .snapshots(includeMetadataChanges = true)
+        .guardTeamSessionSnapshots()
+        .filterNot { snapshot -> snapshot.metadata.isFromCache && !snapshot.exists }
+        .map { snapshot -> Result.success(winnerOf(snapshot)) }
+        .distinctUntilChanged()
+        .catch { throwable -> emit(Result.failure(throwable.asFirestoreFailure())) }
 
+    private fun winnerOf(snapshot: DocumentSnapshot): PotdWinner? {
+        if (!snapshot.exists) return null
         val playerName = runCatching { snapshot.get<String>("playerName") }.getOrDefault("")
         val potdId = runCatching { snapshot.get<String>("potdId") }.getOrDefault("")
-        if (playerName.isBlank() || potdId.isBlank()) return@teamSessionResult null
+        if (playerName.isBlank() || potdId.isBlank()) return null
 
-        PotdWinner(
+        return PotdWinner(
             playerName = playerName,
             potdId = potdId,
             voteCount = runCatching { snapshot.get<Long>("voteCount") }.getOrDefault(0L).toInt(),

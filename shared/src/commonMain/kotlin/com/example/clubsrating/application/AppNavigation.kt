@@ -88,6 +88,9 @@ data object TeamLeaveRoute : AppRoute
 @Serializable
 data object TeamDeleteRoute : AppRoute
 
+@Serializable
+data class VotingClosedRoute(val endedByHost: Boolean) : AppRoute
+
 internal val appNav3SerializersModule =
     SerializersModule {
         polymorphic(NavKey::class) {
@@ -108,6 +111,7 @@ internal val appNav3SerializersModule =
             subclass(ProfileRoute::class, ProfileRoute.serializer())
             subclass(ExperimentalSettingsRoute::class, ExperimentalSettingsRoute.serializer())
             subclass(FeedbackRoute::class, FeedbackRoute.serializer())
+            subclass(VotingClosedRoute::class, VotingClosedRoute.serializer())
             subclass(TeamMembersRoute::class, TeamMembersRoute.serializer())
             subclass(TeamInvitationsRoute::class, TeamInvitationsRoute.serializer())
             subclass(TeamLeaveRoute::class, TeamLeaveRoute.serializer())

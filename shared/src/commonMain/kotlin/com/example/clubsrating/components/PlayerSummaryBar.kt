@@ -84,7 +84,13 @@ fun PlayerSummaryBar(
             else -> AppColors.PrimaryColor // Primary Color
         }
 
-    val averageLabel = ((summary.averageRating * 10.0).roundToInt() / 10.0)
+    // Counts to the new average when a result arrives, together with the bar.
+    val animatedAverage by animateFloatAsState(
+        targetValue = summary.averageRating.toFloat(),
+        animationSpec = tween(durationMillis = 1000, easing = FastOutSlowInEasing),
+        label = "playerSummaryAverage",
+    )
+    val averageLabel = ((animatedAverage * 10f).roundToInt() / 10.0)
     val style = appDesignStyle()
 
     Surface(

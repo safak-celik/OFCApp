@@ -791,4 +791,14 @@
     <string name="survey_incomplete_submit">Yine de gönder</string>
     <string name="survey_incomplete_continue">Değerlendirmeye devam et</string>
     <string name="summary_loading">Değerlendirmeler yükleniyor …</string>
+    <string name="survey_rating_clear">%1$s için değerlendirmeyi sil</string>
+    <string name="summary_status_waiting_title">Oyun gönderildi</string>
+    <string name="summary_status_waiting_text">Herkes oy verdiğinde sonuçlar görünecek.</string>
+    <string name="summary_status_calculating">Sonuç hesaplanıyor …</string>
+    <string name="survey_ending_soon">%1$d sn kaldı</string>
+    <string name="voting_closed_time_up_title">Süre doldu</string>
+    <string name="voting_closed_time_up_description">Maalesef değerlendirmen sayılmıyor, zamanında gönderilmedi.</string>
+    <string name="voting_closed_ended_title">Anket bitti</string>
+    <string name="voting_closed_ended_description">Yöneticin anketi bitirdi. Maalesef değerlendirmen sayılmıyor.</string>
+    <string name="voting_closed_results">Sonuçlara git</string>
 </resources>
