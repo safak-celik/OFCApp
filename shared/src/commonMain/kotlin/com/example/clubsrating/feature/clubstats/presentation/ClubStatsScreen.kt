@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -100,6 +101,8 @@ import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.application.PlayerDetailTopBarTrendUi
 import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.StatsCard
+import com.example.clubsrating.components.TwoPaneMinWidth
+import com.example.clubsrating.components.TwoPaneRow
 import com.example.clubsrating.components.buttons.FilterButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportActionError
@@ -299,38 +302,75 @@ private fun ClubStatsLoadedContent(
     onShowLineupInfo: () -> Unit,
     onMatchDetailsOpened: () -> Unit,
 ) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            top = DimensionsImplementation.spacing.spacingS,
-            bottom = bottomInset,
-        ),
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
-    ) {
-        item(key = "stats") {
-            Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)) {
-                ClubStatsContent(
-                    club = club,
-                    stats = stats,
-                    selectedMatchType = selectedMatchType,
-                    isLoadingResults = isLoadingResults,
-                    onMatchTypeChange = { onEvent(ClubStatsEvent.ChangeMatchType(it)) },
-                    selectedFilter = selectedFilter,
-                    onFilterChange = { onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
-                    onRefresh = { onEvent(ClubStatsEvent.Refresh) },
-                    onOpponentSelected = onOpponentSelected,
-                    onMatchDetailsOpened = onMatchDetailsOpened,
-                    onTopPerformerClick = { onEvent(ClubStatsEvent.OpenTopPerformerMatchStats(it)) },
-                )
-            }
-        }
-        item(key = "lineup") {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val isTwoPane = maxWidth >= TwoPaneMinWidth
+        val lineup: @Composable () -> Unit = {
             ClubLineupSection(
                 state = lineupState,
                 onEvent = onLineupEvent,
                 onShowInfo = onShowLineupInfo,
                 onReadOnlyPlayerClick = { player -> onEvent(ClubStatsEvent.OpenLineupPlayerStats(player.name)) },
             )
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(
+                top = DimensionsImplementation.spacing.spacingS,
+                bottom = bottomInset,
+            ),
+            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS, Alignment.Top),
+        ) {
+            if (isTwoPane) {
+                item(key = "two-pane") {
+                    TwoPaneRow(
+                        start = {
+                            ClubStatsHeader(club = club, stats = stats)
+                            stats.staleStatsSince?.let { EaStaleDataNotice(it, onRetry = { onEvent(ClubStatsEvent.Refresh) }) }
+                            ClubStatsTopPerformerContent(
+                                stats = stats,
+                                selectedFilter = selectedFilter,
+                                onFilterChange = { onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
+                                onRefresh = { onEvent(ClubStatsEvent.Refresh) },
+                                onPlayerClick = { onEvent(ClubStatsEvent.OpenTopPerformerMatchStats(it)) },
+                            )
+                            lineup()
+                        },
+                        end = {
+                            RecentResultsSection(
+                                results = stats.recentResults,
+                                club = club,
+                                selectedMatchType = selectedMatchType,
+                                isLoadingResults = isLoadingResults,
+                                onMatchTypeChange = { onEvent(ClubStatsEvent.ChangeMatchType(it)) },
+                                onOpponentSelected = onOpponentSelected,
+                                hasError = stats.recentResultsError != null,
+                                onRetry = { onEvent(ClubStatsEvent.Refresh) },
+                                onMatchDetailsOpened = onMatchDetailsOpened,
+                                staleSince = stats.staleResultsSince,
+                            )
+                        },
+                    )
+                }
+            } else {
+                item(key = "stats") {
+                    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS)) {
+                        ClubStatsContent(
+                            club = club,
+                            stats = stats,
+                            selectedMatchType = selectedMatchType,
+                            isLoadingResults = isLoadingResults,
+                            onMatchTypeChange = { onEvent(ClubStatsEvent.ChangeMatchType(it)) },
+                            selectedFilter = selectedFilter,
+                            onFilterChange = { onEvent(ClubStatsEvent.ChangeTopPerformerFilter(it)) },
+                            onRefresh = { onEvent(ClubStatsEvent.Refresh) },
+                            onOpponentSelected = onOpponentSelected,
+                            onMatchDetailsOpened = onMatchDetailsOpened,
+                            onTopPerformerClick = { onEvent(ClubStatsEvent.OpenTopPerformerMatchStats(it)) },
+                        )
+                    }
+                }
+                item(key = "lineup") { lineup() }
+            }
         }
     }
 }

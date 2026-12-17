@@ -836,4 +836,7 @@
     <string name="voting_closed_ended_title">Poll ended</string>
     <string name="voting_closed_ended_description">Your host has ended the poll. Unfortunately your rating doesn’t count.</string>
     <string name="voting_closed_results">See the results</string>
+    <string name="calendar_select_event_title">Select an event</string>
+    <string name="calendar_select_event_description">Tap an event on the left to see its details.</string>
+    <string name="roster_incomplete_notice">The squad couldn’t be loaded from EA. Some players are probably missing.</string>
 </resources>
