@@ -7,10 +7,10 @@ import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.core.error.AppFailureException
-import com.example.clubsrating.demo.DemoPotdRepository
 import com.example.clubsrating.domain.model.auth.LoginSession
 import com.example.clubsrating.domain.repository.LoginRepository
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
+import com.example.clubsrating.feature.poll.UnusedPotdRepository
 import com.example.clubsrating.feature.poll.domain.model.PotdSession
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.repository.PotdRepository
@@ -497,7 +497,7 @@ class PotdViewModelTest {
 
     // endregion
 
-    private class FakePotdRepository : PotdRepository by DemoPotdRepository() {
+    private class FakePotdRepository : PotdRepository by UnusedPotdRepository {
         // Nothing is emitted until a test sets a session: a stored round brings its own participants.
         val session = MutableStateFlow<Result<PotdSession>?>(null)
         var host: Result<Boolean> = Result.success(true)

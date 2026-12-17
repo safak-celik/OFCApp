@@ -328,7 +328,6 @@
     <string name="club_search_favorites_info_history">Zusätzlich zu deinen Favoriten werden bis zu fünf zuletzt angesehene Mannschaften gespeichert. Favoriten erscheinen nicht doppelt im Verlauf.</string>
     <string name="club_search_favorites_info_notifications_title">Team-Benachrichtigungen</string>
     <string name="club_search_favorites_info_notifications">Aktiviere die Glocke für bis zu %1$d Favoriten. Du erhältst neue Endstände mit Gegner sowie Meldungen bei Aufstieg, Abstieg oder Erreichen von Elite. Erlaube dafür Benachrichtigungen in den Geräteeinstellungen. Die Überwachung beginnt nach dem ersten erfolgreichen Serverabruf; EA-Verzögerungen können die Zustellung beeinflussen.</string>
-    <string name="club_search_favorites_info_notifications_demo">Im Test-Team sind Team-Benachrichtigungen nicht verfügbar.</string>
     <string name="club_search_favorites_error">Favoriten nicht verfügbar</string>
     <string name="club_search_favorites_error_desc">Favoriten konnten nicht geladen oder gespeichert werden. Versuche es erneut.</string>
     <string name="club_search_intro_title">Mannschaften entdecken</string>
@@ -699,7 +698,6 @@
     <string name="settings_switch_team">Mannschaft wechseln</string>
     <string name="team_switch_manage">Mannschaften verwalten</string>
     <string name="team_switch_error">Mannschaften konnten nicht geladen oder gewechselt werden.</string>
-    <string name="welcome_demo">Demo ansehen</string>
     <string name="team_hub_blocked">Diese Mannschaft ist aktuell gesperrt.</string>
     <string name="account_delete_title">Konto löschen</string>
     <string name="account_delete_description">Dein Konto und deine Mitgliedschaften werden endgültig gelöscht. Deine Spielerprofile bleiben in den Mannschaften erhalten und können neu vergeben werden.</string>

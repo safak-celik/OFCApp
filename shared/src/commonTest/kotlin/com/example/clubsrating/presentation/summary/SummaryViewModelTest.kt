@@ -3,8 +3,8 @@ package com.example.clubsrating.presentation.summary
 import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.core.error.AppFailureException
-import com.example.clubsrating.demo.DemoPollRepository
-import com.example.clubsrating.demo.DemoPotdRepository
+import com.example.clubsrating.feature.poll.UnusedPollRepository
+import com.example.clubsrating.feature.poll.UnusedPotdRepository
 import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
 import com.example.clubsrating.feature.poll.domain.model.PotdWinner
 import com.example.clubsrating.feature.poll.domain.repository.PollRepository
@@ -51,14 +51,14 @@ class SummaryViewModelTest {
     }
 
     private fun TestScope.viewModel(): SummaryViewModel {
-        // Only the two loading calls are of interest; everything else comes from the demo team.
-        val polls = object : PollRepository by DemoPollRepository() {
+        // Only the two loading calls are of interest; any other call fails the test.
+        val polls = object : PollRepository by UnusedPollRepository {
             override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> {
                 summaryGate?.await()
                 return summary
             }
         }
-        val potds = object : PotdRepository by DemoPotdRepository() {
+        val potds = object : PotdRepository by UnusedPotdRepository {
             override suspend fun loadCurrentWinner(): Result<PotdWinner?> {
                 potdRequests++
                 return potd

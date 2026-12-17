@@ -22,7 +22,6 @@ Users sign in with a personal Firebase account (email/password, Google or Apple)
 player profiles and invitations live in `team_registry` and are written only by Cloud Functions
 (`functions/team-registry.js`); Firestore rules grant access to `clubs/{teamId}` data to active members only.
 A host registers the team's EA club and invites players with one-time codes; any account can belong to several teams.
-The bundled demo team opens without an account in debug builds.
 
 ### Build and Run Android Application
 
@@ -214,7 +213,7 @@ The app, Firestore rules and collector enforce the subscription limit. Removing 
 its subscription too. Settings survive restarts and history clearing. Local changes are
 uploaded to the signed-in installation's `favorite_match_subscriptions/{uid}` document; failed
 uploads are shown in Search and retried there, on login, and when the app resumes. Until an upload
-is confirmed, the server's previous setting still applies. Demo sessions never upload real subscriptions.
+is confirmed, the server's previous setting still applies.
 
 The external Node.js collector in `functions/favorite-match-collector.js` reads active subscriptions,
 queries each unique EA club/platform once per match type and once for its current division every ten minutes, and saves compact
@@ -446,7 +445,7 @@ Preset updates/deletions and active-lineup saves use Firestore transactions to r
 stale revisions. On a conflict, keep the draft, leave the editor and reopen the latest
 version (or save the draft as a new variant). Unknown/removed roster players are
 reported and left unassigned when activating. Team/session changes clear drafts and
-cancel pending operations. The demo team stores variants only in memory.
+cancel pending operations.
 
 Deploy `firestore.rules` **before** distributing updated clients:
 `firebase deploy --only firestore:rules --project <your-project>`. No data migration

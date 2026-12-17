@@ -2,14 +2,11 @@ package com.example.clubsrating.config
 
 import androidx.lifecycle.viewModelScope
 import com.example.clubsrating.base.BaseViewModel
-import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.domain.usecase.config.CheckAppStatusUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
-import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -53,13 +50,7 @@ class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCas
             updateState { copy(isLoading = true) }
         }
 
-        val result = if (DemoTeam.enabled) {
-            withTimeoutOrNull(1500L.milliseconds) { checkAppStatusUseCase() }
-                ?: Result.failure(IllegalStateException("App-Konfiguration ist offline nicht erreichbar."))
-        } else {
-            checkAppStatusUseCase()
-        }
-        result
+        checkAppStatusUseCase()
             .onSuccess { isActive ->
                 updateState {
                     copy(

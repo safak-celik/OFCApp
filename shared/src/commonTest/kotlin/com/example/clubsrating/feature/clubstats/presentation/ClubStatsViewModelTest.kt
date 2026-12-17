@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModelStore
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.core.error.AppFailureException
-import com.example.clubsrating.demo.DemoPollRepository
 import com.example.clubsrating.feature.clubstats.domain.model.CachedClubResults
 import com.example.clubsrating.feature.clubstats.domain.model.ClubPlayerStats
 import com.example.clubsrating.feature.clubstats.domain.model.ClubStats
@@ -15,6 +14,7 @@ import com.example.clubsrating.feature.clubstats.domain.repository.ClubStatsRepo
 import com.example.clubsrating.feature.clubstats.domain.repository.PlayerMatchHistoryRepository
 import com.example.clubsrating.feature.clubstats.domain.usecase.LoadRecentPlayerMatchStatsUseCase
 import com.example.clubsrating.feature.clubstats.presentation.components.RecentMatchStatMetric
+import com.example.clubsrating.feature.poll.UnusedPollRepository
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
 import com.example.clubsrating.feature.poll.domain.repository.PollRepository
 import com.example.clubsrating.feature.poll.domain.usecase.poll.LoadPlayerRatingsUseCase
@@ -83,7 +83,7 @@ class ClubStatsViewModelTest {
                 maxResults: Int,
             ): Result<CachedClubResults> = results[matchType]?.invoke() ?: Result.success(CachedClubResults(emptyList()))
         }
-        val polls = object : PollRepository by DemoPollRepository() {
+        val polls = object : PollRepository by UnusedPollRepository {
             override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> =
                 ratings[playerName]?.invoke() ?: Result.success(emptyList())
         }

@@ -4,11 +4,7 @@ import ComposeApp
 
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        #if DEBUG
-        MainViewControllerKt.mainViewController(debug: true, appleSignIn: AppleSignInBridgeImpl(), googleSignIn: GoogleSignInBridgeImpl(), appleTokenRevoke: AppleTokenRevokeBridgeImpl(), appCheck: AppCheckTokenBridgeImpl())
-        #else
-        MainViewControllerKt.mainViewController(debug: false, appleSignIn: AppleSignInBridgeImpl(), googleSignIn: GoogleSignInBridgeImpl(), appleTokenRevoke: AppleTokenRevokeBridgeImpl(), appCheck: AppCheckTokenBridgeImpl())
-        #endif
+        MainViewControllerKt.mainViewController(appleSignIn: AppleSignInBridgeImpl(), googleSignIn: GoogleSignInBridgeImpl(), appleTokenRevoke: AppleTokenRevokeBridgeImpl(), appCheck: AppCheckTokenBridgeImpl())
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}

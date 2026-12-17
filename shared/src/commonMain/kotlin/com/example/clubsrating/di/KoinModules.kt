@@ -11,13 +11,6 @@ import com.example.clubsrating.data.repository.config.DomainAppConfigRepository
 import com.example.clubsrating.data.repository.feedback.DomainFeedbackRepository
 import com.example.clubsrating.data.repository.lineup.FirestoreLineupRepository
 import com.example.clubsrating.data.repository.teamcalendar.DomainTeamCalendarRepository
-import com.example.clubsrating.demo.DemoCalendarRepository
-import com.example.clubsrating.demo.DemoClubStatsRepository
-import com.example.clubsrating.demo.DemoPollRepository
-import com.example.clubsrating.demo.DemoPotdRepository
-import com.example.clubsrating.demo.RoutedCalendarRepository
-import com.example.clubsrating.demo.RoutedPollRepository
-import com.example.clubsrating.demo.RoutedPotdRepository
 import com.example.clubsrating.domain.repository.LineupRepository
 import com.example.clubsrating.domain.time.CalendarDateProvider
 import com.example.clubsrating.domain.time.SystemCalendarDateProvider
@@ -158,10 +151,10 @@ val appModule: Module =
         single<DomainLoginRepositoryContract> { SessionStoreLoginRepository() }
         single<AppConfigService> { FirebaseAppConfigService() }
         single<DomainAppConfigRepositoryContract> { DomainAppConfigRepository(legacyService = get<AppConfigService>()) }
-        single<DomainPollRepositoryContract> { RoutedPollRepository(FirestorePollRepository(), DemoPollRepository()) }
-        single<DomainPotdRepositoryContract> { RoutedPotdRepository(FirestorePotdRepository(), DemoPotdRepository()) }
+        single<DomainPollRepositoryContract> { FirestorePollRepository() }
+        single<DomainPotdRepositoryContract> { FirestorePotdRepository() }
         single<DomainFeedbackRepositoryContract> { DomainFeedbackRepository() }
-        single<ClubStatsDataSource> { DemoClubStatsRepository(EaClubStatsRepository(httpClient = get())) }
+        single<ClubStatsDataSource> { EaClubStatsRepository(httpClient = get()) }
         single<PlayerMatchHistoryRepository> { EaPlayerMatchHistoryRepository(get<DomainClubStatsRepositoryContract>()) }
         single<RecentClubsRepository> { SettingsRecentClubsRepository(settings = get()) }
         single<FavoriteMatchSubscriptionsRepository> { FirestoreFavoriteMatchSubscriptionsRepository() }
@@ -171,7 +164,7 @@ val appModule: Module =
             )
         }
         single<DomainTeamCalendarRepositoryContract> {
-            RoutedCalendarRepository(DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>()), DemoCalendarRepository())
+            DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>())
         }
         single<CalendarDateProvider> { SystemCalendarDateProvider }
         single { FirestoreLineupRepository() }

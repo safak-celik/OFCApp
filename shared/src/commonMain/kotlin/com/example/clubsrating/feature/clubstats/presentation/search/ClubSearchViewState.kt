@@ -18,7 +18,6 @@ data class ClubSearchViewState(
     val favoriteClubs: List<ClubDefinition> = emptyList(),
     val historyError: Throwable? = null,
     val favoritesError: Throwable? = null,
-    val matchNotificationsAvailable: Boolean = true,
     val matchSubscriptions: List<FavoriteMatchSubscription> = emptyList(),
     val isSyncingMatchNotifications: Boolean = false,
     val matchNotificationsError: Throwable? = null,

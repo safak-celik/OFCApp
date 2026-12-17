@@ -222,7 +222,7 @@ fun HomeTabNavigation(
                     },
                     onNavigateToFeedback = { backStack.add(FeedbackRoute) },
                     onLogout = { sessionViewModel.onEvent(TeamSessionEvent.Logout) },
-                    // Deleting an account is only possible for personal accounts, not in the demo team.
+                    // Deleting an account is only possible for personal accounts.
                     onDeleteAccount = if (LoginSessionStore.personalSession != null) onDeleteAccount else null,
                 )
             }

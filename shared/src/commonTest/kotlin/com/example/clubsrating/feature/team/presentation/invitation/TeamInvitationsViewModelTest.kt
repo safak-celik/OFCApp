@@ -179,7 +179,7 @@ class TeamInvitationsViewModelTest {
 
     @Test
     fun teamWithoutEaClubCannotImport() = runTest {
-        val vm = loaded(teamId = "demo_team")
+        val vm = loaded(teamId = "team_without_ea_club")
         vm.onEvent(TeamInvitationsEvent.LoadEaPlayers)
         advanceUntilIdle()
         assertEquals(InvitationMessage.EA_UNAVAILABLE, vm.state.message)

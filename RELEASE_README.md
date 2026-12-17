@@ -186,18 +186,13 @@ Relevante Dateien: `functions/team-registry.js`, `functions/index.js`,
 
 ### Reviewer-Zugang
 
-Der Demo-Club wird auf Android nur für Debug-Builds aktiviert. Auch der iOS-Einstieg
-koppelt ihn an den Debug-Modus. Store-Reviewer können diese Debug-Demo im Release
-somit nicht als Testzugang verwenden.
+Es gibt keinen Demo-Modus: Store-Reviewer brauchen Zugangsdaten für ein echtes Konto.
 
-- [ ] Dauerhaft funktionierende Reviewer-Zugänge oder einen geeigneten Release-Demomodus bereitstellen.
+- [ ] Dauerhaft funktionierende Reviewer-Zugänge bereitstellen.
 - [ ] Spieler- und Host-Funktionen mit verständlichen Schritten zugänglich machen.
 - [ ] Zugangsinformationen in beiden Store-Konsolen hinterlegen.
 - [ ] Keine echten Mannschaftsdaten als Reviewer-Testumgebung verwenden.
 - [ ] Remote Config und Backend während des Reviews verfügbar halten.
-
-Relevante Dateien sind `demo/DemoTeam.kt`, der Android-Einstieg
-`ClubsTeamRatingApplication.kt` und der iOS-Einstieg `MainViewController.kt`.
 
 ### Analytics-Einwilligung
 
@@ -303,7 +298,7 @@ Diese Punkte sind aus dem Repository nicht als erledigt oder fehlend feststellba
 | Altersfreigabe | Altersbewertung und Zielgruppe korrekt angeben; Anforderungen bei Ausrichtung auf Kinder gesondert prüfen. |
 | Google Data Safety | Erhebung, Zwecke, Weitergabe und Löschmöglichkeiten passend zum tatsächlichen App- und SDK-Verhalten deklarieren. |
 | Apple App Privacy | Datentypen, Verknüpfung mit Nutzern und gegebenenfalls Tracking korrekt deklarieren. |
-| Reviewer-Zugang | Funktionierende Zugangsdaten beziehungsweise ein geeigneter Demomodus und verständliche Review-Hinweise. |
+| Reviewer-Zugang | Funktionierende Zugangsdaten und verständliche Review-Hinweise. |
 | iOS-Exportangaben | Verschlüsselungs-/Export-Compliance-Fragen passend zu den verwendeten Technologien beantworten. |
 | Versionsverwaltung | Eindeutige Android-Versionscodes und iOS-Buildnummern für die Uploads. |
 
@@ -328,7 +323,7 @@ muss in Play Console geprüft werden.
 - [ ] Auf realen Android-Geräten und iPhones testen, auf iPads bei entsprechender Gerätefreigabe.
 - [ ] Große Schrift, unterstützte Ausrichtungen und verschiedene Bildschirmgrößen prüfen.
 - [ ] Push-Ablehnung und späteren Widerruf berücksichtigen.
-- [ ] Release-Verhalten getrennt vom Debug-Demomodus prüfen.
+- [ ] Release-Verhalten getrennt vom Debug-Build prüfen.
 
 ## Reihenfolge bis zur Einreichung
 

@@ -21,7 +21,6 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,7 +40,6 @@ import clubsrating.composeapp.generated.resources.welcome_choice_register
 import clubsrating.composeapp.generated.resources.welcome_choice_register_hint
 import clubsrating.composeapp.generated.resources.welcome_choice_sign_in
 import clubsrating.composeapp.generated.resources.welcome_choice_sign_in_hint
-import clubsrating.composeapp.generated.resources.welcome_demo
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.AuthAnalyticsEvent
@@ -60,7 +58,6 @@ fun WelcomeScreen(
     onSignInClick: () -> Unit,
     onRegisterTeamClick: () -> Unit,
     onInvitationClick: () -> Unit,
-    onDemoClick: (() -> Unit)? = null,
 ) {
     TrackScreenView(AnalyticsScreen.WELCOME)
     WelcomeScreenContent(
@@ -76,12 +73,6 @@ fun WelcomeScreen(
             AnalyticsManager.logEvent(AuthAnalyticsEvent.INVITATION_CLICKED)
             onInvitationClick()
         },
-        onDemoClick = onDemoClick?.let { demo ->
-            {
-                AnalyticsManager.logEvent(AuthAnalyticsEvent.DEMO_CLICKED)
-                demo()
-            }
-        },
     )
 }
 
@@ -91,7 +82,6 @@ private fun WelcomeScreenContent(
     onSignInClick: () -> Unit,
     onRegisterTeamClick: () -> Unit,
     onInvitationClick: () -> Unit,
-    onDemoClick: (() -> Unit)?,
 ) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState())
@@ -140,11 +130,6 @@ private fun WelcomeScreenContent(
             hint = stringResource(Res.string.welcome_choice_join_hint),
             onClick = onInvitationClick,
         )
-        if (onDemoClick != null) {
-            TextButton(onClick = onDemoClick) {
-                Text(stringResource(Res.string.welcome_demo))
-            }
-        }
     }
 }
 
@@ -191,7 +176,6 @@ private fun WelcomeScreenPreview() {
             onSignInClick = {},
             onRegisterTeamClick = {},
             onInvitationClick = {},
-            onDemoClick = {},
         )
     }
 }
