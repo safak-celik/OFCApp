@@ -141,6 +141,9 @@
     <!-- Host: Aktionen starten -->
     <string name="home_start_poll_host">Spielerbewertung starten</string>
     <string name="home_voting_actions">Abstimmen</string>
+    <string name="home_vote_missing">Deine Stimme fehlt</string>
+    <string name="home_voting_actions_running">Umfrage läuft</string>
+    <string name="home_voting_actions_vote_missing">Umfrage läuft, deine Stimme fehlt</string>
     <string name="home_start_potd_host">POTD-Wahl starten</string>
     <!-- Teilnehmer: Warten (Ausgegraut) -->
     <!-- Teilnehmer: Aktiv (Klickbar) -->

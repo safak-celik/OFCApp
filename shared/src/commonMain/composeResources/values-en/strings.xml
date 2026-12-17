@@ -133,6 +133,9 @@
     <!-- Host: Start actions -->
     <string name="home_start_poll_host">Start Player Rating</string>
     <string name="home_voting_actions">Vote</string>
+    <string name="home_vote_missing">Your vote is missing</string>
+    <string name="home_voting_actions_running">Vote in progress</string>
+    <string name="home_voting_actions_vote_missing">Vote in progress, your vote is missing</string>
     <string name="home_start_potd_host">Start POTD Vote</string>
     <!-- Participant: Waiting (greyed out) -->
     <!-- Participant: Active (clickable) -->
