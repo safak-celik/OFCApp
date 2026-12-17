@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -99,6 +101,7 @@ fun NumberRatingBar(
     onRatingSelected: (Int) -> Unit,
 ) {
     val style = appDesignStyle()
+    val haptics = LocalHapticFeedback.current
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val availableWidth =
             maxWidth -
@@ -146,7 +149,10 @@ fun NumberRatingBar(
                                 .selectable(
                                     selected = isSelected,
                                     role = Role.RadioButton,
-                                    onClick = { onRatingSelected(number) },
+                                    onClick = {
+                                        if (!isSelected) haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                                        onRatingSelected(number)
+                                    },
                                 )
                                 .padding(vertical = DimensionsImplementation.spacing.spacingXXS),
                         ) {

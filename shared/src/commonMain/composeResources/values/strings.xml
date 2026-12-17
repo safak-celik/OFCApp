@@ -795,15 +795,15 @@
     <string name="host_tour_add_players_title">Spieler anlegen</string>
     <string name="host_tour_add_players_text">Übernimm deine Spieler aus eurem EA-Club. Wähle aus, wer zur Mannschaft gehört, und bestätige.</string>
     <string name="host_tour_create_code_title">Code verschicken</string>
-    <string name="host_tour_create_code_text">In dieser Liste erstellst du für jeden Spieler einen Einladungscode. Schick ihn per WhatsApp oder wie du willst, der Spieler tritt damit bei.</string>
+    <string name="host_tour_create_code_text">Bei jedem Spieler erstellst du hier einen Einladungscode. Schick ihn per WhatsApp oder wie du willst, der Spieler tritt damit bei.</string>
     <string name="host_tour_open_voting_title">Nach dem Spiel</string>
-    <string name="host_tour_open_voting_text">Über diesen Button startest du die Bewertung, sobald euer Spiel vorbei ist.</string>
+    <string name="host_tour_open_voting_text">Sobald euer Spiel vorbei ist, startest du hier die Bewertung.</string>
     <string name="host_tour_pick_participants_title">Wer hat gespielt?</string>
     <string name="host_tour_pick_participants_text">Wähle alle aus, die dabei waren. Abstimmen können nur Spieler, die sich schon in der App registriert haben.</string>
     <string name="host_tour_start_poll_title">Umfrage starten</string>
-    <string name="host_tour_start_poll_text">Mit diesem Button geht es los und deine Mannschaft wird benachrichtigt. In der Tour starten wir nichts.</string>
+    <string name="host_tour_start_poll_text">Mit diesem Button geht es los und die ausgewählten Spieler können abstimmen. In der Tour starten wir nichts.</string>
     <string name="host_tour_potd_title">Spieler des Tages</string>
-    <string name="host_tour_potd_text">Unter demselben Button startest du auch die Wahl zum Spieler des Tages. Das Team wählt dann gemeinsam den besten Spieler.</string>
+    <string name="host_tour_potd_text">Hier startest du die Wahl zum Spieler des Tages. Das Team wählt dann gemeinsam den besten Spieler.</string>
     <string name="host_tour_finish_title">Das war’s 🎉</string>
     <string name="host_tour_finish_text">Eine laufende Abstimmung kannst du als Host jederzeit oben rechts beenden. Diese Tour findest du in den Einstellungen wieder.</string>
     <string name="player_tour_entry_title">App-Tour ansehen</string>
@@ -829,4 +829,13 @@
     <string name="end_voting_confirm_potd_title">Spieler des Tages beenden?</string>
     <string name="end_voting_confirm_text">Die Abstimmung endet sofort für die ganze Mannschaft. Wer noch nicht abgestimmt hat, kann nicht mehr teilnehmen.</string>
     <string name="end_voting_confirm_action">Beenden</string>
+    <string name="survey_progress">%1$d von %2$d bewertet</string>
+    <string name="survey_incomplete_title">Trotzdem absenden?</string>
+    <plurals name="survey_incomplete_text">
+        <item quantity="one">Einen Spieler hast du noch nicht bewertet. Nach dem Absenden kannst du nichts mehr ändern.</item>
+        <item quantity="other">%1$d Spieler hast du noch nicht bewertet. Nach dem Absenden kannst du nichts mehr ändern.</item>
+    </plurals>
+    <string name="survey_incomplete_submit">Trotzdem absenden</string>
+    <string name="survey_incomplete_continue">Weiter bewerten</string>
+    <string name="summary_loading">Bewertungen werden geladen …</string>
 </resources>

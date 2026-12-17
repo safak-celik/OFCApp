@@ -30,6 +30,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -71,6 +73,7 @@ fun TeamCalendarEventCard(
     onExport: ((String) -> Unit)? = null,
 ) {
     val spacing = DimensionsImplementation.spacing
+    val haptics = LocalHapticFeedback.current
     val response = event.responseFor(currentUserId)
     val title = calendarEventTypeLabel(event.type)
     val responseColor = when (response) {
@@ -170,7 +173,10 @@ fun TeamCalendarEventCard(
                 ) {
                     FilterChip(
                         selected = response == CalendarResponse.ACCEPTED,
-                        onClick = onAgree,
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            onAgree()
+                        },
                         enabled = !currentUserId.isNullOrBlank() && !isResponding,
                         colors = FilterChipDefaults.filterChipColors(containerColor = style.filterChipContainerColor),
                         label = {
@@ -183,7 +189,10 @@ fun TeamCalendarEventCard(
                     )
                     FilterChip(
                         selected = response == CalendarResponse.DECLINED,
-                        onClick = onDecline,
+                        onClick = {
+                            haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+                            onDecline()
+                        },
                         enabled = !currentUserId.isNullOrBlank() && !isResponding,
                         colors = FilterChipDefaults.filterChipColors(
                             containerColor = style.filterChipContainerColor,

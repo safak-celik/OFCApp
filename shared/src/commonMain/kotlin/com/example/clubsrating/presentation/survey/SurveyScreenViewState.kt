@@ -34,6 +34,9 @@ data class SurveyScreenViewState(
     val hasAtLeastOneRating: Boolean
         get() = currentRatings.values.any { it > 0 }
 
+    val ratedCount: Int
+        get() = users.count { (currentRatings[it.name] ?: 0) > 0 }
+
     val canSubmit: Boolean
         get() =
             !isSubmitLoading &&

@@ -4,31 +4,46 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.summary_empty_desc
 import clubsrating.composeapp.generated.resources.summary_empty_title
+import clubsrating.composeapp.generated.resources.summary_loading
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
+import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.PlayerSummaryBar
+import com.example.clubsrating.components.SkeletonBlock
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.rememberSkeletonColor
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
 import com.example.clubsrating.feature.poll.domain.model.PotdWinner
@@ -86,15 +101,8 @@ internal fun SummaryScreenContent(
                 modifier = Modifier.fillMaxSize(),
             ) {
                 when {
-                    state.isLoading -> {
-                        Column(
-                            modifier = Modifier.fillMaxSize(),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
-                            CircularProgressIndicator()
-                        }
-                    }
+                    // Only while there is nothing to show yet: a refresh keeps the list and uses the pull indicator.
+                    state.isLoading && state.summaryEntries.isEmpty() -> SummarySkeleton()
 
                     state.summaryEntries.isEmpty() -> {
                         EmptySummaryScreenComponent()
@@ -128,6 +136,53 @@ internal fun SummaryScreenContent(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/** Placeholders in the shape of the winner banner and the player cards. */
+@Composable
+private fun SummarySkeleton() {
+    val spacing = DimensionsImplementation.spacing
+    val label = stringResource(Res.string.summary_loading)
+    val color = rememberSkeletonColor()
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState(), enabled = false)
+            .padding(top = spacing.spacingS)
+            .clearAndSetSemantics {
+                contentDescription = label
+                liveRegion = LiveRegionMode.Polite
+            },
+        verticalArrangement = Arrangement.spacedBy(spacing.spacingS),
+    ) {
+        AppCard(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
+            ) {
+                SkeletonBlock(color, Modifier.fillMaxWidth(0.55f).height(26.dp))
+                SkeletonBlock(color, Modifier.fillMaxWidth(0.25f).height(20.dp))
+            }
+        }
+        repeat(5) {
+            AppCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),
+                    verticalArrangement = Arrangement.spacedBy(spacing.spacingXS),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        SkeletonBlock(color, Modifier.size(32.dp))
+                        Spacer(Modifier.width(spacing.spacingXXS))
+                        SkeletonBlock(color, Modifier.width(120.dp).height(20.dp))
+                        Spacer(Modifier.weight(1f))
+                        SkeletonBlock(color, Modifier.width(44.dp).height(28.dp))
+                    }
+                    SkeletonBlock(color, Modifier.fillMaxWidth().height(spacing.spacingXS))
                 }
             }
         }

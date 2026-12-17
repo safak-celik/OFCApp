@@ -91,6 +91,7 @@ import com.example.clubsrating.components.buttons.AppFloatingActionButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.statsCardWidth
+import com.example.clubsrating.components.tour.LocalTourTargets
 import com.example.clubsrating.components.tour.TourTarget
 import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -490,13 +491,16 @@ private fun HomeVotingActions(
     onPollClick: () -> Unit,
     onPotdClick: () -> Unit,
 ) {
+    // The host tour points at the entries of this menu, so it is open while the tour does.
+    val tourTarget = LocalTourTargets.current?.active
+    val isOpen = expanded || tourTarget == TourTarget.VOTING_POLL_ACTION || tourTarget == TourTarget.VOTING_POTD_ACTION
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.End,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
     ) {
         AnimatedVisibility(
-            visible = expanded && showPollAction && showPotdAction,
+            visible = isOpen && showPollAction && showPotdAction,
             enter = fadeIn(tween(180)) + expandVertically(tween(180), expandFrom = Alignment.Bottom),
             exit = fadeOut(tween(140)) + shrinkVertically(tween(140), shrinkTowards = Alignment.Bottom),
         ) {
@@ -508,17 +512,19 @@ private fun HomeVotingActions(
                     icon = Icons.Default.SportsSoccer,
                     text = potdActionText,
                     onClick = onPotdClick,
+                    modifier = Modifier.tourTarget(TourTarget.VOTING_POTD_ACTION),
                 )
                 HomeVotingActionChip(
                     icon = Icons.Rounded.HowToVote,
                     text = pollActionText,
                     onClick = onPollClick,
+                    modifier = Modifier.tourTarget(TourTarget.VOTING_POLL_ACTION),
                 )
             }
         }
 
         AppFloatingActionButton(
-            modifier = Modifier.size(56.dp).tourTarget(TourTarget.VOTING_BUTTON),
+            modifier = Modifier.size(56.dp),
             onClick = {
                 when {
                     showPollAction && showPotdAction -> onToggleExpanded()
@@ -528,9 +534,9 @@ private fun HomeVotingActions(
             },
         ) {
             Icon(
-                imageVector = if (expanded) Icons.Rounded.Close else Icons.Rounded.HowToVote,
+                imageVector = if (isOpen) Icons.Rounded.Close else Icons.Rounded.HowToVote,
                 contentDescription = stringResource(
-                    if (expanded) Res.string.button_close else Res.string.home_voting_actions,
+                    if (isOpen) Res.string.button_close else Res.string.home_voting_actions,
                 ),
             )
         }
@@ -542,10 +548,12 @@ private fun HomeVotingActionChip(
     icon: ImageVector,
     text: String,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val style = appDesignStyle()
     Surface(
         onClick = onClick,
+        modifier = modifier,
         shape = MaterialTheme.shapes.medium,
         color = style.homeVotingActionContainerColor,
         contentColor = style.homeVotingActionContentColor,

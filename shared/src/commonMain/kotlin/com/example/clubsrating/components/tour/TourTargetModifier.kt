@@ -12,15 +12,21 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.milliseconds
 
-/** Marks an element as [target] of a guided tour and scrolls it into view while the tour points at it. */
-fun Modifier.tourTarget(target: TourTarget): Modifier = composed {
+/**
+ * Marks an element as [target] of a guided tour. Elements with the same target and different [part]s are highlighted
+ * together; the first part is scrolled into view while the tour points at the target.
+ */
+fun Modifier.tourTarget(
+    target: TourTarget,
+    part: Int = 0,
+): Modifier = composed {
     val registry = LocalTourTargets.current ?: return@composed Modifier
     val owner = remember { Any() }
     val requester = remember { BringIntoViewRequester() }
-    DisposableEffect(registry, target) {
-        onDispose { registry.remove(target, owner) }
+    DisposableEffect(registry, target, part) {
+        onDispose { registry.remove(target, part, owner) }
     }
-    val isActive = registry.active == target
+    val isActive = part == 0 && registry.active == target
     LaunchedEffect(isActive) {
         if (!isActive) return@LaunchedEffect
         // Let the screen transition settle first.
@@ -29,5 +35,5 @@ fun Modifier.tourTarget(target: TourTarget): Modifier = composed {
     }
     Modifier
         .bringIntoViewRequester(requester)
-        .onGloballyPositioned { registry.update(target, owner, it.boundsInRoot()) }
+        .onGloballyPositioned { registry.update(target, part, owner, it.boundsInRoot()) }
 }

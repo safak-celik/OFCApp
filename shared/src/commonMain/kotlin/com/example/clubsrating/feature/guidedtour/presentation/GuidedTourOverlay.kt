@@ -36,6 +36,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -67,6 +68,13 @@ import kotlin.math.roundToInt
 
 private const val SCRIM_ALPHA = 0.8f
 
+// In the dark theme the highlighted element is nearly as dark as the scrim, so darkening the rest is not enough:
+// the element is lifted and its frame gets brighter and a glow.
+private const val DARK_SCRIM_ALPHA = 0.88f
+private const val DARK_SPOTLIGHT_LIFT_ALPHA = 0.12f
+private const val DARK_FRAME_LIGHTENING = 0.35f
+private const val DARK_GLOW_ALPHA = 0.28f
+
 /**
  * Darkens the app, cuts out [targetBounds] (root coordinates) and explains the [step]. It swallows every touch: a tap on
  * the highlighted element only moves the tour on, so nothing in the app below can be triggered.
@@ -85,8 +93,10 @@ fun GuidedTourOverlay(
     val hole = animatedHole.takeIf { localBounds != null }
     val currentHole by rememberUpdatedState(localBounds)
     val currentOnEvent by rememberUpdatedState(onEvent)
-    val scrim = MaterialTheme.colorScheme.scrim.copy(alpha = SCRIM_ALPHA)
-    val highlight = MaterialTheme.colorScheme.primary
+    val colors = MaterialTheme.colorScheme
+    val isDark = isAppInDarkTheme()
+    val scrim = colors.scrim.copy(alpha = if (isDark) DARK_SCRIM_ALPHA else SCRIM_ALPHA)
+    val highlight = if (isDark) lerp(colors.primary, colors.onSurface, DARK_FRAME_LIGHTENING) else colors.primary
     val spacing = DimensionsImplementation.spacing
     val holePadding = spacing.spacing3XS
     val corner = spacing.spacingXS
@@ -110,6 +120,23 @@ fun GuidedTourOverlay(
             drawPath(path, scrim)
             if (hole != null) {
                 val frame = hole.inflate(holePadding.toPx())
+                if (isDark) {
+                    drawRoundRect(
+                        color = colors.onSurface.copy(alpha = DARK_SPOTLIGHT_LIFT_ALPHA),
+                        topLeft = frame.topLeft,
+                        size = frame.size,
+                        cornerRadius = CornerRadius(corner.toPx()),
+                    )
+                    val glowWidth = 6.dp.toPx()
+                    val glow = frame.inflate(glowWidth / 2)
+                    drawRoundRect(
+                        color = highlight.copy(alpha = DARK_GLOW_ALPHA),
+                        topLeft = glow.topLeft,
+                        size = glow.size,
+                        cornerRadius = CornerRadius(corner.toPx() + glowWidth / 2),
+                        style = Stroke(width = glowWidth),
+                    )
+                }
                 drawRoundRect(
                     color = highlight,
                     topLeft = frame.topLeft,
