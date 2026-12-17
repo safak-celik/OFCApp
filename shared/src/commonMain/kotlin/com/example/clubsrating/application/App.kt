@@ -621,7 +621,10 @@ private fun MainTabs(
     val tourViewModel: GuidedTourViewModel = rememberKoinGet()
     val tourStep = tourViewModel.state.step
     val tourTargets = remember { TourTargetRegistry() }
-    SideEffect { tourTargets.active = tourStep?.target }
+    SideEffect {
+        tourTargets.active = tourStep?.target
+        tourTargets.isTourRunning = tourStep != null
+    }
     // Hosts are offered their own tour; the one for players stays available to them in the settings.
     val offeredTour = if (loginState.isHost) GuidedTour.HOST else GuidedTour.PLAYER
     val isVotingActive = pollViewModel.state.votingStatus.isVotingActive || potdViewModel.state.isVotingActive

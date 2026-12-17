@@ -13,6 +13,9 @@ import androidx.compose.ui.geometry.Rect
 class TourTargetRegistry {
     var active: TourTarget? by mutableStateOf(null)
 
+    /** Also true for steps that point at nothing. */
+    var isTourRunning: Boolean by mutableStateOf(false)
+
     private val entries = mutableStateMapOf<Key, Entry>()
 
     /** The area covered by all visible parts of [target], or null if none is on screen. */
