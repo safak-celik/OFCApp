@@ -33,7 +33,6 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AlertDialog
@@ -44,7 +43,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -71,18 +69,14 @@ import clubsrating.composeapp.generated.resources.club_stats_stat_unavailable
 import clubsrating.composeapp.generated.resources.club_stats_top_performers
 import clubsrating.composeapp.generated.resources.common_retry
 import clubsrating.composeapp.generated.resources.lineup_builder_title
-import clubsrating.composeapp.generated.resources.lineup_cancel
 import clubsrating.composeapp.generated.resources.lineup_edit_tactic
 import clubsrating.composeapp.generated.resources.lineup_player_stats_current_rating
 import clubsrating.composeapp.generated.resources.lineup_player_stats_dialog_title
 import clubsrating.composeapp.generated.resources.lineup_player_stats_no_rating
-import clubsrating.composeapp.generated.resources.lineup_public_hint
 import clubsrating.composeapp.generated.resources.lineup_public_info_action
 import clubsrating.composeapp.generated.resources.lineup_public_info_description
 import clubsrating.composeapp.generated.resources.lineup_public_info_title
 import clubsrating.composeapp.generated.resources.lineup_public_notice
-import clubsrating.composeapp.generated.resources.lineup_public_toggle
-import clubsrating.composeapp.generated.resources.lineup_save_formation
 import clubsrating.composeapp.generated.resources.lineup_share
 import clubsrating.composeapp.generated.resources.not_loaded_desc
 import clubsrating.composeapp.generated.resources.not_loaded_stats
@@ -100,6 +94,7 @@ import com.example.clubsrating.analytics.trackMatchDetails
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.application.PlayerDetailTopBarTrendUi
 import com.example.clubsrating.components.AppModalBottomSheet
+import com.example.clubsrating.components.FullScreenOverlay
 import com.example.clubsrating.components.StatsCard
 import com.example.clubsrating.components.TwoPaneMinWidth
 import com.example.clubsrating.components.TwoPaneRow
@@ -124,6 +119,7 @@ import com.example.clubsrating.feature.clubstats.presentation.components.ClubSta
 import com.example.clubsrating.feature.clubstats.presentation.components.EaStaleDataNotice
 import com.example.clubsrating.feature.clubstats.presentation.components.RecentResultsSection
 import com.example.clubsrating.feature.clubstats.presentation.components.TopPerformerMatchStatsDialog
+import com.example.clubsrating.presentation.lineup.LineupEditorScreen
 import com.example.clubsrating.presentation.lineup.LineupEvent
 import com.example.clubsrating.presentation.lineup.LineupPlayer
 import com.example.clubsrating.presentation.lineup.LineupScreen
@@ -224,6 +220,22 @@ internal fun ProClubStatsScreenContent(
 
     LaunchedEffect(lineupState.isPublic) {
         if (!lineupState.isPublic) showLineupInfo = false
+    }
+
+    // The editor slides over this screen, which stays as it is underneath.
+    var lastEditingState by remember { mutableStateOf(lineupState) }
+    if (lineupState.isEditing) lastEditingState = lineupState
+    FullScreenOverlay(visible = lineupState.isEditing) {
+        LineupEditorScreen(
+            // While sliding out it keeps showing what was edited, without the sheet or dialog that closed it.
+            state = if (lineupState.isEditing) {
+                lineupState
+            } else {
+                lastEditingState.copy(editorPanel = null, nameDialog = null, pendingAction = null, positionAwaitingAssignment = null)
+            },
+            onEvent = onLineupEvent,
+            isActive = lineupState.isEditing,
+        )
     }
 
     PullToRefreshBox(
@@ -384,23 +396,6 @@ private fun ClubLineupSection(
 ) {
     Column {
         ClubLineupHeader(state = state, onEvent = onEvent)
-        if (state.isHost && state.isEditing && state.viewedPreset == null && !state.isLibraryEnabled) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = DimensionsImplementation.spacing.spacingXS)) {
-                    Text(stringResource(Res.string.lineup_public_toggle))
-                    Text(stringResource(Res.string.lineup_public_hint), style = MaterialTheme.typography.bodySmall)
-                }
-                Switch(
-                    checked = state.isPublic,
-                    onCheckedChange = { onEvent(LineupEvent.SetVisibility(it)) },
-                    enabled = !state.isUpdatingVisibility && !state.isSaving,
-                )
-            }
-        }
         if (state.isPublic && state.viewedPreset == null && !state.isEditing) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -439,7 +434,7 @@ private fun ClubLineupHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(
-            text = stringResource(if (state.isEditing) Res.string.lineup_edit_tactic else Res.string.lineup_builder_title),
+            text = stringResource(Res.string.lineup_builder_title),
             modifier = Modifier.weight(1f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -448,27 +443,15 @@ private fun ClubLineupHeader(
         )
         if (state.isHost) {
             Row {
-                if (state.isEditing) {
-                    TextButton(
-                        enabled = !state.isSaving,
-                        onClick = { onEvent(LineupEvent.CancelEditing) },
-                    ) {
-                        Text(stringResource(Res.string.lineup_cancel), color = MaterialTheme.colorScheme.error)
-                    }
-                }
-                if (!state.isEditing || !state.isLibraryEnabled) {
-                    IconButton(
-                        enabled = !state.isSaving && !state.isLoading,
-                        onClick = { onEvent(if (state.isEditing) LineupEvent.SaveFormation else LineupEvent.StartEditing) },
-                    ) {
-                        Icon(
-                            tint = AppColors.PrimaryColor,
-                            imageVector = if (state.isEditing) Icons.Rounded.Check else Icons.Rounded.Edit,
-                            contentDescription = stringResource(
-                                if (state.isEditing) Res.string.lineup_save_formation else Res.string.lineup_edit_tactic,
-                            ),
-                        )
-                    }
+                IconButton(
+                    enabled = !state.isSaving && !state.isLoading,
+                    onClick = { onEvent(LineupEvent.StartEditing) },
+                ) {
+                    Icon(
+                        tint = AppColors.PrimaryColor,
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = stringResource(Res.string.lineup_edit_tactic),
+                    )
                 }
                 IconButton(
                     enabled = !state.isSaving && !state.isSharingLineup,

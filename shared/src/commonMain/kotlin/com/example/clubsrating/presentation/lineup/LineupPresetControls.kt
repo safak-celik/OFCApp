@@ -54,7 +54,6 @@ import clubsrating.composeapp.generated.resources.lineup_editor_active
 import clubsrating.composeapp.generated.resources.lineup_editor_choose_preset
 import clubsrating.composeapp.generated.resources.lineup_editor_formation
 import clubsrating.composeapp.generated.resources.lineup_editor_options
-import clubsrating.composeapp.generated.resources.lineup_editor_position_hint
 import clubsrating.composeapp.generated.resources.lineup_editor_preview_hint
 import clubsrating.composeapp.generated.resources.lineup_editor_private_hint
 import clubsrating.composeapp.generated.resources.lineup_editor_save_active
@@ -169,6 +168,16 @@ internal fun LineupPresetControls(
         LineupLibraryError(state, onEvent)
     }
 
+    // While editing, the editor on top of this shows them.
+    if (!state.isEditing) LineupLibraryDialogs(state, onEvent)
+}
+
+/** Sheets and dialogs for saving, naming, activating and discarding lineups. */
+@Composable
+internal fun LineupLibraryDialogs(
+    state: LineupViewState,
+    onEvent: (LineupEvent) -> Unit,
+) {
     LineupEditorSheet(state, onEvent)
 
     state.nameDialog?.let { dialog ->
@@ -244,6 +253,7 @@ internal fun LineupPresetControls(
 internal fun LineupFormationControls(
     state: LineupViewState,
     onEvent: (LineupEvent) -> Unit,
+    onFormationChosen: () -> Unit = {},
 ) {
     val strikersDescription = stringResource(Res.string.lineup_editor_strikers)
     val formationDescription = stringResource(Res.string.lineup_editor_formation)
@@ -282,13 +292,15 @@ internal fun LineupFormationControls(
                 options = state.availableFormations,
                 selected = state.selectedFormation,
                 label = { it.label },
-                onSelected = { onEvent(LineupEvent.ChangeFormation(it)) },
+                onSelected = {
+                    onEvent(LineupEvent.ChangeFormation(it))
+                    onFormationChosen()
+                },
                 enabled = !state.isSaving,
                 state = listState,
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = formationDescription },
             )
         }
-        Text(stringResource(Res.string.lineup_editor_position_hint), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -433,7 +445,7 @@ private fun LineupSheetAction(
 }
 
 @Composable
-private fun LineupLibraryError(
+internal fun LineupLibraryError(
     state: LineupViewState,
     onEvent: (LineupEvent) -> Unit,
 ) {
