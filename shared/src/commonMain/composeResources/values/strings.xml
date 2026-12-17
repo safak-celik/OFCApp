@@ -221,7 +221,6 @@
     <string name="summary_title">Bewertungsübersicht</string>
     <string name="summary_empty_title">Noch keine Bewertungen vorhanden.</string>
     <string name="summary_empty_desc">Sobald Stimmen abgegeben wurden, erscheinen hier die Ergebnisse.</string>
-    <string name="summary_info">Hier siehst du alle erhaltenen Bewertungen und den Durchschnitt jedes Spielers. Ausreißer werden nicht im Durchschnitt berücksichtigt.</string>
     <string name="summary_potd_title">Player of the Day</string>
     <string name="summary_potd_none">Noch kein Gewinner festgelegt</string>
     <string name="summary_ratings_label">BEWERTUNGEN: %1$d</string>
@@ -252,13 +251,12 @@
     <string name="club_stats_stat_wins">Siege</string>
     <string name="club_stats_stat_draws">Remis</string>
     <string name="club_stats_stat_losses">Niederlagen</string>
-    <string name="club_stats_recent_results_title">Letzten Spielergebnisse</string>
+    <string name="club_stats_recent_results_title">Letzte Spielergebnisse</string>
     <string name="club_stats_recent_results_empty">Noch keine Spiele</string>
     <string name="club_stats_recent_results_empty_desc">Für diesen Spieltyp wurden keine Spiele gefunden. Wähle einen anderen Filter oder lade die Ergebnisse erneut.</string>
     <string name="club_stats_match_unknown_opponent">Unbekannter Gegner (Club %1$s)</string>
     <string name="club_stats_match_time_unavailable">Datum und Uhrzeit nicht verfügbar</string>
     <string name="club_match_details">Spielstatistik</string>
-    <string name="club_match_details_unavailable">Keine Spielstatistik verfügbar</string>
     <string name="club_match_close">Schließen</string>
     <string name="club_match_team_comparison">Teams</string>
     <string name="club_match_our_players">%1$s</string>
@@ -827,4 +825,8 @@
     <string name="settings_section_help">Hilfe</string>
     <string name="a11y_back">Zurück</string>
     <string name="app_maintenance_message">Aktuell finden Wartungsarbeiten statt. Bitte versuche es später erneut.</string>
+    <string name="end_voting_confirm_poll_title">Umfrage beenden?</string>
+    <string name="end_voting_confirm_potd_title">Spieler des Tages beenden?</string>
+    <string name="end_voting_confirm_text">Die Abstimmung endet sofort für die ganze Mannschaft. Wer noch nicht abgestimmt hat, kann nicht mehr teilnehmen.</string>
+    <string name="end_voting_confirm_action">Beenden</string>
 </resources>

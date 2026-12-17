@@ -16,7 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import clubsrating.composeapp.generated.resources.Res
@@ -36,6 +38,8 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.EndVotingConfirmationDialog
+import com.example.clubsrating.components.EndVotingKind
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerXXS
@@ -90,6 +94,14 @@ internal fun PotdScreenContent(
     state: PotdScreenUiState,
     onEvent: (PotdEvent) -> Unit,
 ) {
+    var isConfirmingEnd by remember { mutableStateOf(false) }
+    if (isConfirmingEnd) {
+        EndVotingConfirmationDialog(
+            kind = EndVotingKind.PLAYER_OF_THE_DAY,
+            onConfirm = { onEvent(PotdEvent.EndPotdAsHost) },
+            onDismiss = { isConfirmingEnd = false },
+        )
+    }
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
     val isEndLoading = state.actionState is PotdActionState.Loading && state.actionState.action == PotdAction.END_POTD
 
@@ -134,7 +146,7 @@ internal fun PotdScreenContent(
                         } else {
                             stringResource(Res.string.potd_end_now)
                         },
-                        onClick = { onEvent(PotdEvent.EndPotdAsHost) },
+                        onClick = { isConfirmingEnd = true },
                         enabled = !isEndLoading,
                     )
                 }

@@ -213,7 +213,6 @@
     <string name="summary_title">Ratings Overview</string>
     <string name="summary_empty_title">No ratings available yet.</string>
     <string name="summary_empty_desc">Once votes have been submitted, the results will appear here.</string>
-    <string name="summary_info">See all ratings each player has received and their average. Outliers are excluded from the average.</string>
     <string name="summary_potd_title">Player of the Day</string>
     <string name="summary_potd_none">No winner determined yet</string>
     <string name="summary_ratings_label">RATINGS: %1$d</string>
@@ -250,7 +249,6 @@
     <string name="club_stats_match_unknown_opponent">Unknown opponent (club %1$s)</string>
     <string name="club_stats_match_time_unavailable">Date and time unavailable</string>
     <string name="club_match_details">Match statistics</string>
-    <string name="club_match_details_unavailable">No match statistics available</string>
     <string name="club_match_close">Close</string>
     <string name="club_match_team_comparison">Teams</string>
     <string name="club_match_our_players">%1$s</string>
@@ -815,4 +813,8 @@
     <string name="settings_section_help">Help</string>
     <string name="a11y_back">Back</string>
     <string name="app_maintenance_message">The app is currently undergoing maintenance. Please try again later.</string>
+    <string name="end_voting_confirm_poll_title">End the poll?</string>
+    <string name="end_voting_confirm_potd_title">End player of the day?</string>
+    <string name="end_voting_confirm_text">The vote ends immediately for the whole team. Anyone who hasn’t voted yet won’t be able to take part.</string>
+    <string name="end_voting_confirm_action">End</string>
 </resources>
