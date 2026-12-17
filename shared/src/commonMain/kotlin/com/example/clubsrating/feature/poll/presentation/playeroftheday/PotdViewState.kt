@@ -43,7 +43,13 @@ data class PotdViewState(
     val actionState: PotdActionState = PotdActionState.Idle,
     val failedAction: FailedPotdAction? = null,
     val creatorPlayerName: String? = null,
+    /** Players of the team with an account. Empty until known. */
+    val registeredPlayers: List<String> = emptyList(),
 ) : BaseViewState {
+    /** Only hosts see who is registered, and only once that is known. */
+    val showsRegistrationStatus: Boolean
+        get() = isCurrentUserHost && registeredPlayers.isNotEmpty()
+
     val canEditParticipants: Boolean
         get() = isHostStatusResolved &&
             isCurrentUserHost &&

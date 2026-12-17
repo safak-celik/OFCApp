@@ -766,4 +766,9 @@
     <string name="not_loaded_desc">Du kannst es jederzeit noch einmal versuchen.</string>
     <string name="startup_slow_title">Das dauert länger als gewöhnlich</string>
     <string name="startup_slow_desc">Deine Mannschaft konnte noch nicht geladen werden. Prüfe deine Internetverbindung und versuche es noch einmal.</string>
+    <string name="participant_registered">Registriert</string>
+    <string name="participant_not_registered">Nicht registriert</string>
+    <string name="participant_registered_hint">kann abstimmen</string>
+    <string name="participant_not_registered_poll_hint">wird nur bewertet</string>
+    <string name="participant_not_registered_potd_hint">kann nur gewählt werden</string>
 </resources>

@@ -56,6 +56,12 @@ object PlayerDirectory {
     ) { clubKey, _ -> if (clubKey.isBlank()) emptyList() else playersForClub(clubKey) }
         .distinctUntilChanged()
 
+    fun observeCurrentClubRegisteredPlayers(): Flow<List<String>> = combine(
+        snapshotFlow { LoginSessionStore.currentClubKey },
+        rosterRevision,
+    ) { clubKey, _ -> if (clubKey.isBlank()) emptyList() else registeredPlayersForClub(clubKey) }
+        .distinctUntilChanged()
+
     fun observeCurrentClubHosts(): Flow<List<String>> = combine(
         snapshotFlow { LoginSessionStore.currentClubKey },
         rosterRevision,

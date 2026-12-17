@@ -65,6 +65,20 @@ class PotdViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private var serverMembers = listOf("Alex")
+
+    @Test
+    fun openingTheSelectionLoadsWhoIsRegistered() = runTest {
+        PlayerDirectory.syncRegisteredPlayers(club.key, listOf("Alex"))
+        val viewModel = viewModel()
+        assertEquals(listOf("Alex"), viewModel.state.registeredPlayers)
+
+        serverMembers = listOf("Alex", "Sam")
+        send(viewModel, PotdEvent.RefreshRegisteredPlayers)
+
+        assertEquals(listOf("Alex", "Sam"), viewModel.state.registeredPlayers)
+    }
+
     private fun TestScope.viewModel(): PotdViewModel {
         val login = object : LoginRepository {
             override suspend fun restoreSession(): Result<LoginSession?> {
@@ -80,6 +94,7 @@ class PotdViewModelTest {
             EndPotdAsHostUseCase(repository),
             HasUserVotedPotdUseCase(repository),
             IsCurrentUserHostPotdUseCase(repository),
+            { PlayerDirectory.syncRegisteredPlayers(club.key, serverMembers) },
         ).also {
             store.put("potd", it)
             advanceUntilIdle()
