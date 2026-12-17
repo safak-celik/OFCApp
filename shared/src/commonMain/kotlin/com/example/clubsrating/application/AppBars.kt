@@ -89,6 +89,8 @@ import clubsrating.composeapp.generated.resources.settings_switch_team
 import clubsrating.composeapp.generated.resources.settings_title
 import clubsrating.composeapp.generated.resources.team_switch_error
 import clubsrating.composeapp.generated.resources.team_switch_manage
+import com.example.clubsrating.components.EndVotingConfirmationDialog
+import com.example.clubsrating.components.EndVotingKind
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.appGlassBackground
 import com.example.clubsrating.components.tour.TourTarget
@@ -201,6 +203,22 @@ fun AppTopBar(
     if (currentRoute == null) return
     val pollState = pollViewModel.state
     val potdState = potdViewModel.state
+    var endVotingToConfirm by remember { mutableStateOf<EndVotingKind?>(null) }
+    endVotingToConfirm?.let { kind ->
+        EndVotingConfirmationDialog(
+            kind = kind,
+            onConfirm = {
+                when (kind) {
+                    EndVotingKind.POLL -> {
+                        pollViewModel.onEvent(PollEvent.EndPollAsHost)
+                        onNavigateToHomeScreen()
+                    }
+                    EndVotingKind.PLAYER_OF_THE_DAY -> potdViewModel.onEvent(PotdEvent.EndPotdAsHost)
+                }
+            },
+            onDismiss = { endVotingToConfirm = null },
+        )
+    }
     AppTopBarContent(
         currentRoute = currentRoute,
         title = title,
@@ -219,11 +237,8 @@ fun AppTopBar(
         onOpenTeamSwitcher = { sessionViewModel.onEvent(TeamSessionEvent.LoadTeams) },
         onSelectTeam = { sessionViewModel.onEvent(TeamSessionEvent.SwitchTeam(it)) },
         onManageTeams = { sessionViewModel.onEvent(TeamSessionEvent.Logout) },
-        onEndPoll = {
-            pollViewModel.onEvent(PollEvent.EndPollAsHost)
-            onNavigateToHomeScreen()
-        },
-        onEndPotd = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },
+        onEndPoll = { endVotingToConfirm = EndVotingKind.POLL },
+        onEndPotd = { endVotingToConfirm = EndVotingKind.PLAYER_OF_THE_DAY },
     )
 }
 

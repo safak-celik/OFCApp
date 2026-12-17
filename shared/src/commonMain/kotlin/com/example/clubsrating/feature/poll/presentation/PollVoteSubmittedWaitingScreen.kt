@@ -12,6 +12,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import clubsrating.composeapp.generated.resources.Res
@@ -25,6 +29,8 @@ import com.example.clubsrating.analytics.PollAnalyticsEvent
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.EndVotingConfirmationDialog
+import com.example.clubsrating.components.EndVotingKind
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -68,6 +74,14 @@ private fun PollVoteSubmittedWaitingScreenContent(
     onNavigationToSummaryClick: () -> Unit,
 ) {
     val floatingBottomBarInset = LocalFloatingBottomBarInset.current
+    var isConfirmingEnd by remember { mutableStateOf(false) }
+    if (isConfirmingEnd) {
+        EndVotingConfirmationDialog(
+            kind = EndVotingKind.POLL,
+            onConfirm = onCancelVoting,
+            onDismiss = { isConfirmingEnd = false },
+        )
+    }
     Column(
         modifier =
         Modifier
@@ -98,7 +112,7 @@ private fun PollVoteSubmittedWaitingScreenContent(
             SecondaryButton(
                 modifier = Modifier.fillMaxWidth(),
                 text = stringResource(Res.string.poll_submit_wait_button_cancel_voting),
-                onClick = onCancelVoting,
+                onClick = { isConfirmingEnd = true },
             )
         }
     }
