@@ -1,5 +1,6 @@
 package com.example.clubsrating.config
 
+import com.example.clubsrating.isAndroid
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.remoteconfig.remoteConfig
 import kotlinx.serialization.json.Json
@@ -13,6 +14,8 @@ import kotlin.time.Duration.Companion.seconds
 
 interface AppConfigService {
     suspend fun checkAppStatus(): Result<Boolean>
+
+    suspend fun loadMinimumAppVersion(): Result<String>
 
     suspend fun loadDynamicClubConfig(forceRefresh: Boolean = false): Result<DynamicClubConfig>
 }
@@ -35,6 +38,20 @@ class FirebaseAppConfigService : AppConfigService {
         remoteConfig.fetchAndActivate()
 
         remoteConfig.getValue(APP_ACTIVE_KEY).asBoolean()
+    }
+
+    override suspend fun loadMinimumAppVersion(): Result<String> = runCatching {
+        val remoteConfig = Firebase.remoteConfig
+        val key = if (isAndroid()) MIN_APP_VERSION_ANDROID_KEY else MIN_APP_VERSION_IOS_KEY
+
+        // Fail-open: A blank default means no update is required.
+        remoteConfig.setDefaults(key to "")
+        remoteConfig.settings {
+            minimumFetchInterval = REMOTE_CONFIG_FETCH_INTERVAL
+        }
+        remoteConfig.fetchAndActivate()
+
+        remoteConfig.getValue(key).asString().trim()
     }
 
     override suspend fun loadDynamicClubConfig(forceRefresh: Boolean): Result<DynamicClubConfig> = runCatching {
@@ -60,6 +77,8 @@ class FirebaseAppConfigService : AppConfigService {
 
     private companion object {
         private const val APP_ACTIVE_KEY = "is_app_active"
+        private const val MIN_APP_VERSION_ANDROID_KEY = "min_app_version_android"
+        private const val MIN_APP_VERSION_IOS_KEY = "min_app_version_ios"
         private const val BLOCKED_CLUBS_JSON_KEY = "blocked_clubs_json"
         private const val CLUBS_JSON_KEY = "clubs_catalog_json"
         private val REMOTE_CONFIG_FETCH_INTERVAL = 30.minutes

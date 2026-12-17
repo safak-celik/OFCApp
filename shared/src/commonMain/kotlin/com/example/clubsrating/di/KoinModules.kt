@@ -5,6 +5,7 @@ import com.example.clubsrating.application.TeamSessionViewModel
 import com.example.clubsrating.config.AppConfigService
 import com.example.clubsrating.config.AppConfigViewModel
 import com.example.clubsrating.config.FirebaseAppConfigService
+import com.example.clubsrating.config.getDisplayAppVersionName
 import com.example.clubsrating.core.data.network.FirebaseCallableClient
 import com.example.clubsrating.data.repository.auth.SessionStoreLoginRepository
 import com.example.clubsrating.data.repository.config.DomainAppConfigRepository
@@ -14,6 +15,7 @@ import com.example.clubsrating.data.repository.teamcalendar.DomainTeamCalendarRe
 import com.example.clubsrating.domain.repository.LineupRepository
 import com.example.clubsrating.domain.time.CalendarDateProvider
 import com.example.clubsrating.domain.time.SystemCalendarDateProvider
+import com.example.clubsrating.domain.usecase.config.CheckForceUpdateUseCase
 import com.example.clubsrating.feature.account.data.FirebaseAccountDeletionRepository
 import com.example.clubsrating.feature.account.data.FirebasePersonalAccountRepository
 import com.example.clubsrating.feature.account.domain.AccountDeletionRepository
@@ -184,6 +186,7 @@ val appModule: Module =
         // Domain UseCases (new clean architecture path)
         factory { DomainRestoreSessionUseCase(get()) }
         factory { DomainCheckAppStatusUseCase(get()) }
+        factory { CheckForceUpdateUseCase(repository = get(), installedVersion = getDisplayAppVersionName()) }
         factory { DomainStartPollAsHostUseCase(get()) }
         factory { DomainSubmitRatingsUseCase(get()) }
         factory { DomainObservePollStateUseCase(get()) }
@@ -246,6 +249,7 @@ val appModule: Module =
         factory {
             AppConfigViewModel(
                 checkAppStatusUseCase = get<DomainCheckAppStatusUseCase>(),
+                checkForceUpdateUseCase = get(),
             )
         }
         factory {

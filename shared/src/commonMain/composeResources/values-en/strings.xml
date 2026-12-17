@@ -812,6 +812,10 @@
     <string name="settings_section_help">Help</string>
     <string name="a11y_back">Back</string>
     <string name="app_maintenance_message">The app is currently undergoing maintenance. Please try again later.</string>
+    <string name="force_update_title">Update required</string>
+    <string name="force_update_message_android">This version of the app is no longer supported. Please open the Play Store and update the app.</string>
+    <string name="force_update_message_ios">This version of the app is no longer supported. Please open the App Store and update the app.</string>
+    <string name="force_update_installed_version">Installed version: %1$s</string>
     <string name="end_voting_confirm_poll_title">End the poll?</string>
     <string name="end_voting_confirm_potd_title">End player of the day?</string>
     <string name="end_voting_confirm_text">The vote ends immediately for the whole team. Anyone who hasn’t voted yet won’t be able to take part.</string>

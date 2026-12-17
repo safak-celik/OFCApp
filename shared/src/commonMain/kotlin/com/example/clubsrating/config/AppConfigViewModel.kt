@@ -3,6 +3,7 @@ package com.example.clubsrating.config
 import androidx.lifecycle.viewModelScope
 import com.example.clubsrating.base.BaseViewModel
 import com.example.clubsrating.domain.usecase.config.CheckAppStatusUseCase
+import com.example.clubsrating.domain.usecase.config.CheckForceUpdateUseCase
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -10,8 +11,11 @@ import kotlinx.coroutines.launch
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCase, initialState: AppConfigViewState = AppConfigViewState()) :
-    BaseViewModel<AppConfigViewState, AppConfigEvent>(initialState = initialState) {
+class AppConfigViewModel(
+    private val checkAppStatusUseCase: CheckAppStatusUseCase,
+    private val checkForceUpdateUseCase: CheckForceUpdateUseCase,
+    initialState: AppConfigViewState = AppConfigViewState(),
+) : BaseViewModel<AppConfigViewState, AppConfigEvent>(initialState = initialState) {
     private var monitoringJob: Job? = null
 
     override fun onEvent(event: AppConfigEvent) {
@@ -50,24 +54,18 @@ class AppConfigViewModel(private val checkAppStatusUseCase: CheckAppStatusUseCas
             updateState { copy(isLoading = true) }
         }
 
-        checkAppStatusUseCase()
-            .onSuccess { isActive ->
-                updateState {
-                    copy(
-                        isLoading = false,
-                        isAppActive = isActive,
-                    )
-                }
-            }
-            .onFailure {
+        val appStatus = checkAppStatusUseCase()
+        // Fail-open: Without an answer no update is forced.
+        val isUpdateRequired = checkForceUpdateUseCase().getOrDefault(false)
+
+        updateState {
+            copy(
+                isLoading = false,
                 // Fail-open: Bei Netzwerkfehlern bleibt die App aktiv.
-                updateState {
-                    copy(
-                        isLoading = false,
-                        isAppActive = true,
-                    )
-                }
-            }
+                isAppActive = appStatus.getOrDefault(true),
+                isUpdateRequired = isUpdateRequired,
+            )
+        }
     }
 
     private companion object {

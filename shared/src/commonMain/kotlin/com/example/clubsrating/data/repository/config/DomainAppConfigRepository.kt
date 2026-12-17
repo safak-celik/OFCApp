@@ -9,6 +9,8 @@ import com.example.clubsrating.config.DynamicClubConfig as LegacyDynamicClubConf
 class DomainAppConfigRepository(private val legacyService: LegacyAppConfigService) : AppConfigRepository {
     override suspend fun checkAppStatus(): Result<Boolean> = legacyService.checkAppStatus()
 
+    override suspend fun loadMinimumAppVersion(): Result<String> = legacyService.loadMinimumAppVersion()
+
     override suspend fun loadDynamicClubConfig(forceRefresh: Boolean): Result<DynamicClubConfig> =
         legacyService.loadDynamicClubConfig(forceRefresh).map { it.toDomain() }
 }

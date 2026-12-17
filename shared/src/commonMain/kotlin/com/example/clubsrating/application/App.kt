@@ -90,6 +90,7 @@ import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.AppConfigEvent
 import com.example.clubsrating.config.AppConfigViewModel
+import com.example.clubsrating.config.ForceUpdateScreen
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -184,6 +185,12 @@ fun App(signInProviders: ProviderSignInLaunchers = ProviderSignInLaunchers()) {
                     Text(stringResource(Res.string.app_session_loading))
                 }
             }
+            return@AppTheme
+        }
+
+        // The update block comes first: nothing behind it loads, signs in or registers for push.
+        if (appConfigState.isUpdateRequired) {
+            ForceUpdateScreen()
             return@AppTheme
         }
 
