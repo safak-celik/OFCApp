@@ -50,10 +50,12 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import clubsrating.composeapp.generated.resources.Res
+import clubsrating.composeapp.generated.resources.app_maintenance_message
 import clubsrating.composeapp.generated.resources.app_session_loading
 import clubsrating.composeapp.generated.resources.calendar_notification_team_unavailable
 import clubsrating.composeapp.generated.resources.club_search_title
 import clubsrating.composeapp.generated.resources.feedback_prompt_title
+import clubsrating.composeapp.generated.resources.nav_tab_calendar
 import clubsrating.composeapp.generated.resources.poll_participant_selection_title
 import clubsrating.composeapp.generated.resources.poll_title
 import clubsrating.composeapp.generated.resources.potd_participants_title
@@ -455,7 +457,7 @@ private fun AppMaintenanceModeOverlay() {
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            text = "Aktuell finden Wartungsarbeiten statt. Bitte versuche es später erneut",
+            text = stringResource(Res.string.app_maintenance_message),
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
@@ -552,7 +554,7 @@ private fun MainTabs(
             ClubStatsRoute -> ActiveClub.current.displayName
             ClubSearchRoute -> stringResource(Res.string.club_search_title)
             is ClubDetailsRoute -> currentRoute.displayName
-            TeamCalenderScreenRoute -> "Team-Calender"
+            TeamCalenderScreenRoute -> stringResource(Res.string.nav_tab_calendar)
             ProfileRoute -> stringResource(Res.string.settings_title)
             ExperimentalSettingsRoute -> stringResource(Res.string.settings_experimental_title)
             FeedbackRoute -> stringResource(Res.string.feedback_prompt_title)
