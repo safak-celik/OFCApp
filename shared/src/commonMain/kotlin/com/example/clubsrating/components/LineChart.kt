@@ -175,7 +175,7 @@ fun LineChart(
         }
     val chartContainerHeight = 220.dp
     val chartLeftPadding = 44.dp
-    val chartTopPadding = DimensionsImplementation.spacing.spacingS
+    val chartTopPadding = DimensionsImplementation.spacing.spacingM
     val chartBottomPadding = DimensionsImplementation.spacing.spacingL
     val canInteractWithPoints = enablePointInteraction && displayPointMarkers
     var selectedPointIndex by remember(points, canInteractWithPoints) { mutableStateOf<Int?>(null) }
@@ -1340,6 +1340,42 @@ private fun PreviewLineChart() = AppPreview {
                 invalidReason = null,
             ),
         ),
+    )
+}
+
+@ComponentPreviews
+@Composable
+private fun PreviewLineChartAtAxisLimits() = AppPreview {
+    LineChart(
+        titleAndSelectorsAreVisible = false,
+        values = listOf(10.0, 10.0, 10.0, 6.0, 10.0, 10.0, 10.0, 10.0, 2.0, 0.0, 0.0, 0.0, 4.0, 10.0, 10.0),
+        showXAxisLabels = false,
+    )
+}
+
+@ComponentPreviews
+@Composable
+private fun PreviewLiquidGlassLineChartAtAxisLimits() = AppPreview {
+    CompositionLocalProvider(LocalLiquidGlassEnabled provides true) {
+        LineChart(
+            titleAndSelectorsAreVisible = false,
+            values = listOf(10.0, 10.0, 10.0, 6.0, 10.0, 10.0, 10.0, 10.0, 2.0, 0.0, 0.0, 0.0, 4.0, 10.0, 10.0),
+            showXAxisLabels = false,
+            showPointMarkers = true,
+        )
+    }
+}
+
+@ComponentPreviews
+@Composable
+private fun PreviewPercentLineChartAtAxisLimits() = AppPreview {
+    LineChart(
+        titleAndSelectorsAreVisible = false,
+        values = listOf(100.0, 100.0, 100.0, 80.0, 100.0, 100.0, 90.0, 100.0, 0.0, 0.0, 100.0),
+        axisMaximum = 100.0,
+        yAxisLabels = listOf("100", "75", "50", "25", "0"),
+        showXAxisLabels = false,
+        showPointMarkers = true,
     )
 }
 
