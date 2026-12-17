@@ -138,12 +138,17 @@ private fun EditorTopRow(
 ) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(enabled = !state.isSaving, onClick = { onEvent(LineupEvent.CancelEditing) }) {
-            Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.lineup_cancel))
+            Icon(
+                Icons.Rounded.Close,
+                tint = MaterialTheme.colorScheme.onSurface,
+                contentDescription = stringResource(Res.string.lineup_cancel),
+            )
         }
         Text(
             text = state.viewedPreset?.name ?: stringResource(Res.string.lineup_editor_title),
             modifier = Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -187,7 +192,11 @@ private fun FormationRow(
         // Public visibility belongs to the team's active lineup; a variant is renamed or deleted outside the editor.
         if (state.viewedPreset == null) {
             IconButton(enabled = !state.isSaving, onClick = { onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.OPTIONS)) }) {
-                Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.lineup_editor_options))
+                Icon(
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    imageVector = Icons.Rounded.MoreVert,
+                    contentDescription = stringResource(Res.string.lineup_editor_options),
+                )
             }
         }
     }

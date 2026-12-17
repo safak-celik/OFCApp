@@ -133,6 +133,9 @@
     <!-- Host: Başlat -->
     <string name="home_start_poll_host">Oyuncu Değerlendirmesi Başlat</string>
     <string name="home_voting_actions">Oy Ver</string>
+    <string name="home_vote_missing">Oyun eksik</string>
+    <string name="home_voting_actions_running">Oylama sürüyor</string>
+    <string name="home_voting_actions_vote_missing">Oylama sürüyor, oyun eksik</string>
     <string name="home_start_potd_host">POTD Oylamasını Başlat</string>
     <!-- Katılımcı: Bekliyor (Gri) -->
     <!-- Katılımcı: Aktif (Tıklanabilir) -->

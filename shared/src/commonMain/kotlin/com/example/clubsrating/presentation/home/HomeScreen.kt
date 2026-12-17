@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -26,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.SportsSoccer
@@ -53,6 +55,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import clubsrating.composeapp.generated.resources.Res
@@ -63,7 +67,10 @@ import clubsrating.composeapp.generated.resources.home_join_potd_active
 import clubsrating.composeapp.generated.resources.home_last_performance
 import clubsrating.composeapp.generated.resources.home_start_poll_host
 import clubsrating.composeapp.generated.resources.home_start_potd_host
+import clubsrating.composeapp.generated.resources.home_vote_missing
 import clubsrating.composeapp.generated.resources.home_voting_actions
+import clubsrating.composeapp.generated.resources.home_voting_actions_running
+import clubsrating.composeapp.generated.resources.home_voting_actions_vote_missing
 import clubsrating.composeapp.generated.resources.player_detail_assists
 import clubsrating.composeapp.generated.resources.player_detail_goals
 import clubsrating.composeapp.generated.resources.player_detail_pass_success_rate
@@ -142,14 +149,7 @@ fun HomeScreen(
     TrackScreenView(AnalyticsScreen.HOME)
     val votingState by remember(pollViewModel, potdViewModel) {
         derivedStateOf {
-            val pollState = pollViewModel.state
-            val potdState = potdViewModel.state
-            HomeVotingUiState(
-                currentPollId = pollState.currentPollId,
-                isPollVotingActive = pollState.votingStatus.isVotingActive,
-                hasUserVotedInPoll = pollState.votingStatus.hasUserVoted,
-                isPotdVotingActive = potdState.isVotingActive,
-            )
+            homeVotingUiState(pollViewModel.state, potdViewModel.state)
         }
     }
     val state = viewModel.state
@@ -289,6 +289,7 @@ internal fun HomeScreenContent(
                 HomeVotingActions(
                     modifier = Modifier.padding(bottom = fabBottomPadding),
                     expanded = votingActionsExpanded,
+                    votingState = votingState,
                     showPollAction = showPollAction,
                     showPotdAction = showPotdAction,
                     pollActionText = pollActionText,
@@ -548,6 +549,7 @@ private fun HomePlayerStats(stats: HomePlayerStatsUi?) {
 private fun HomeVotingActions(
     modifier: Modifier,
     expanded: Boolean,
+    votingState: HomeVotingUiState,
     showPollAction: Boolean,
     showPotdAction: Boolean,
     pollActionText: String,
@@ -557,7 +559,8 @@ private fun HomeVotingActions(
     onPotdClick: () -> Unit,
 ) {
     // The host tour points at the entries of this menu, so it is open while the tour does.
-    val tourTarget = LocalTourTargets.current?.active
+    val tourTargets = LocalTourTargets.current
+    val tourTarget = tourTargets?.active
     val isOpen = expanded || tourTarget == TourTarget.VOTING_POLL_ACTION || tourTarget == TourTarget.VOTING_POTD_ACTION
     Column(
         modifier = modifier,
@@ -577,12 +580,14 @@ private fun HomeVotingActions(
                     icon = Icons.Default.SportsSoccer,
                     text = potdActionText,
                     onClick = onPotdClick,
+                    isVoteMissing = votingState.isPotdVoteMissing,
                     modifier = Modifier.tourTarget(TourTarget.VOTING_POTD_ACTION),
                 )
                 HomeVotingActionChip(
                     icon = Icons.Rounded.HowToVote,
                     text = pollActionText,
                     onClick = onPollClick,
+                    isVoteMissing = votingState.isPollVoteMissing,
                     modifier = Modifier.tourTarget(TourTarget.VOTING_POLL_ACTION),
                 )
             }
@@ -590,6 +595,8 @@ private fun HomeVotingActions(
 
         AppFloatingActionButton(
             modifier = Modifier.size(56.dp),
+            highlighted = votingState.isVotingActive,
+            pulsing = votingState.isVoteMissing && !isOpen && tourTargets?.isTourRunning != true,
             onClick = {
                 when {
                     showPollAction && showPotdAction -> onToggleExpanded()
@@ -601,7 +608,12 @@ private fun HomeVotingActions(
             Icon(
                 imageVector = if (isOpen) Icons.Rounded.Close else Icons.Rounded.HowToVote,
                 contentDescription = stringResource(
-                    if (isOpen) Res.string.button_close else Res.string.home_voting_actions,
+                    when {
+                        isOpen -> Res.string.button_close
+                        votingState.isVoteMissing -> Res.string.home_voting_actions_vote_missing
+                        votingState.isVotingActive -> Res.string.home_voting_actions_running
+                        else -> Res.string.home_voting_actions
+                    },
                 ),
             )
         }
@@ -613,12 +625,14 @@ private fun HomeVotingActionChip(
     icon: ImageVector,
     text: String,
     onClick: () -> Unit,
+    isVoteMissing: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val style = appDesignStyle()
+    val voteMissingDescription = stringResource(Res.string.home_vote_missing)
     Surface(
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.semantics { if (isVoteMissing) stateDescription = voteMissingDescription },
         shape = MaterialTheme.shapes.medium,
         color = style.homeVotingActionContainerColor,
         contentColor = style.homeVotingActionContentColor,
@@ -637,6 +651,13 @@ private fun HomeVotingActionChip(
         ) {
             Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(20.dp))
             Text(text = text, style = MaterialTheme.typography.labelLarge)
+            if (isVoteMissing) {
+                Box(
+                    Modifier
+                        .size(DimensionsImplementation.spacing.spacingXXS)
+                        .background(MaterialTheme.colorScheme.primary, CircleShape),
+                )
+            }
         }
     }
 }
@@ -686,13 +707,4 @@ private fun HomeLoadingScreenPreview() {
     }
 }
 
-private fun previewHomeVotingUiState(): HomeVotingUiState {
-    val pollState = previewPollState()
-    val potdState = previewPotdState()
-    return HomeVotingUiState(
-        currentPollId = pollState.currentPollId,
-        isPollVotingActive = pollState.votingStatus.isVotingActive,
-        hasUserVotedInPoll = pollState.votingStatus.hasUserVoted,
-        isPotdVotingActive = potdState.isVotingActive,
-    )
-}
+private fun previewHomeVotingUiState(): HomeVotingUiState = homeVotingUiState(previewPollState(), previewPotdState())
