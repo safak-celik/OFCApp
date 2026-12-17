@@ -43,6 +43,8 @@ import com.example.clubsrating.feature.guidedtour.presentation.GuidedTourViewMod
 import com.example.clubsrating.feature.poll.data.repository.FirestorePollRepository
 import com.example.clubsrating.feature.poll.data.repository.FirestorePotdRepository
 import com.example.clubsrating.feature.poll.data.repository.FirestoreRegisteredPlayersRefresher
+import com.example.clubsrating.feature.poll.data.repository.SettingsRatingDraftRepository
+import com.example.clubsrating.feature.poll.domain.repository.RatingDraftRepository
 import com.example.clubsrating.feature.poll.domain.repository.RegisteredPlayersRefresher
 import com.example.clubsrating.feature.poll.presentation.PollViewModel
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
@@ -276,8 +278,10 @@ val appModule: Module =
                 endPollUseCase = get<DomainEndPollUseCase>(),
                 hasUserVotedUseCase = get<DomainHasUserVotedUseCase>(),
                 isCurrentUserHostUseCase = get<DomainIsCurrentUserHostUseCase>(),
+                ratingDrafts = get(),
             )
         }
+        single<RatingDraftRepository> { SettingsRatingDraftRepository(settings = get()) }
         factory {
             SummaryViewModel(
                 loadCurrentPollSummaryUseCase = get(),

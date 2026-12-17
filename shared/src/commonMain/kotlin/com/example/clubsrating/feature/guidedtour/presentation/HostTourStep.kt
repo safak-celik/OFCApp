@@ -64,7 +64,7 @@ enum class HostTourStep(
     ),
     OPEN_VOTING(
         destination = TourDestination.HOME,
-        target = TourTarget.VOTING_BUTTON,
+        target = TourTarget.VOTING_POLL_ACTION,
         title = Res.string.host_tour_open_voting_title,
         text = Res.string.host_tour_open_voting_text,
     ),
@@ -82,7 +82,7 @@ enum class HostTourStep(
     ),
     PLAYER_OF_THE_DAY(
         destination = TourDestination.HOME,
-        target = TourTarget.VOTING_BUTTON,
+        target = TourTarget.VOTING_POTD_ACTION,
         title = Res.string.host_tour_potd_title,
         text = Res.string.host_tour_potd_text,
     ),

@@ -13,6 +13,8 @@ import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.model.isVotingSessionActive
 import com.example.clubsrating.feature.poll.domain.policy.VoteStatusPolicy
+import com.example.clubsrating.feature.poll.domain.repository.RatingDraftKey
+import com.example.clubsrating.feature.poll.domain.repository.RatingDraftRepository
 import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase
@@ -31,11 +33,16 @@ class SurveyScreenViewModel(
     private val endPollUseCase: EndPollUseCase,
     private val hasUserVotedUseCase: HasUserVotedUseCase,
     private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase,
+    private val ratingDrafts: RatingDraftRepository = RatingDraftRepository.None,
     initialState: SurveyScreenViewState = SurveyScreenViewState.empty(),
 ) : BaseViewModel<SurveyScreenViewState, SurveyScreenEvent>(initialState = initialState) {
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
     private var loggedInPlayerName: String? = null
+    private var loggedInTeamId: String? = null
+
+    /** The ballot the ratings on screen belong to; its draft has been restored. */
+    private var draftKey: RatingDraftKey? = null
     private var isPlayerResolved = false
     private var isPollResolved = false
 
@@ -68,6 +75,22 @@ class SurveyScreenViewModel(
         updateState {
             copy(currentRatings = currentRatings + (playerName to rating), submitFailure = null)
         }
+        draftKey?.let { ratingDrafts.save(it, state.currentRatings) }
+    }
+
+    /** Puts back what the player had already rated, once it is known who they are and which poll is running. */
+    private fun restoreDraft() {
+        if (!state.isVotingActive) return
+        val playerName = loggedInPlayerName ?: return
+        val teamId = loggedInTeamId ?: return
+        val pollId = state.currentPollId?.takeIf { it.isNotBlank() } ?: return
+        val key = RatingDraftKey(teamId = teamId, pollId = pollId, playerName = playerName)
+        if (key == draftKey) return
+        draftKey = key
+        val validNames = state.users.mapTo(mutableSetOf()) { it.name }
+        val draft = ratingDrafts.load(key).filterKeys { it in validNames }
+        // Anything rated while the session was still loading is newer than the draft.
+        updateState { copy(currentRatings = draft + currentRatings) }
     }
 
     private fun restoreLoggedInPlayer() {
@@ -75,8 +98,10 @@ class SurveyScreenViewModel(
             restoreSessionUseCase()
                 .onSuccess { session ->
                     loggedInPlayerName = session?.playerName
+                    loggedInTeamId = session?.clubKey
                     isPlayerResolved = true
                     syncUsersForAllowedParticipants(state.allowedParticipantNames, state.isVotingActive)
+                    restoreDraft()
                 }
                 .onFailure {
                     loggedInPlayerName = null
@@ -187,6 +212,7 @@ class SurveyScreenViewModel(
                                     },
                                 )
                             }
+                            restoreDraft()
                             resolveHasUserVoted()
                             if (pollSession.endTimeMs > 0) {
                                 startLocalCountdown(pollSession.endTimeMs)
@@ -322,6 +348,7 @@ class SurveyScreenViewModel(
             // A queued ballot is already visible in the local cache, but it has not arrived.
             val isQueued = result.exceptionOrNull()?.toAppError() == AppError.SEND_PENDING
             val wasStored = result.isSuccess || (!isQueued && hasUserVotedUseCase().getOrDefault(false))
+            if (wasStored) ratingDrafts.clear()
             updateState {
                 if (wasStored) {
                     copy(

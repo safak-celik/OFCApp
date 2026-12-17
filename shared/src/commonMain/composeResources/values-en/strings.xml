@@ -783,15 +783,15 @@
     <string name="host_tour_add_players_title">Add players</string>
     <string name="host_tour_add_players_text">Import your players from your EA club. Pick who belongs to the team and confirm.</string>
     <string name="host_tour_create_code_title">Send a code</string>
-    <string name="host_tour_create_code_text">In this list you create an invitation code for each player. Send it on WhatsApp or however you like, the player joins with it.</string>
+    <string name="host_tour_create_code_text">This is where you create an invitation code for each player. Send it on WhatsApp or however you like, the player joins with it.</string>
     <string name="host_tour_open_voting_title">After the match</string>
-    <string name="host_tour_open_voting_text">Use this button to start the ratings once your match is over.</string>
+    <string name="host_tour_open_voting_text">Once your match is over, this is where you start the ratings.</string>
     <string name="host_tour_pick_participants_title">Who played?</string>
     <string name="host_tour_pick_participants_text">Select everyone who took part. Only players who have already registered in the app can vote.</string>
     <string name="host_tour_start_poll_title">Start the poll</string>
-    <string name="host_tour_start_poll_text">This button starts it and notifies your team. We won’t start anything during the tour.</string>
+    <string name="host_tour_start_poll_text">This button starts it and the selected players can vote. We won’t start anything during the tour.</string>
     <string name="host_tour_potd_title">Player of the day</string>
-    <string name="host_tour_potd_text">The same button also starts the player of the day vote. The team then picks the best player together.</string>
+    <string name="host_tour_potd_text">This is where you start the player of the day vote. The team then picks the best player together.</string>
     <string name="host_tour_finish_title">That’s it 🎉</string>
     <string name="host_tour_finish_text">As a host you can end a running vote at any time at the top right. You can find this tour again in the settings.</string>
     <string name="player_tour_entry_title">Show app tour</string>
@@ -817,4 +817,13 @@
     <string name="end_voting_confirm_potd_title">End player of the day?</string>
     <string name="end_voting_confirm_text">The vote ends immediately for the whole team. Anyone who hasn’t voted yet won’t be able to take part.</string>
     <string name="end_voting_confirm_action">End</string>
+    <string name="survey_progress">%1$d of %2$d rated</string>
+    <string name="survey_incomplete_title">Send anyway?</string>
+    <plurals name="survey_incomplete_text">
+        <item quantity="one">You haven’t rated one player yet. You can’t change anything after sending.</item>
+        <item quantity="other">You haven’t rated %1$d players yet. You can’t change anything after sending.</item>
+    </plurals>
+    <string name="survey_incomplete_submit">Send anyway</string>
+    <string name="survey_incomplete_continue">Keep rating</string>
+    <string name="summary_loading">Loading ratings …</string>
 </resources>

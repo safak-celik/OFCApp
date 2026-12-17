@@ -7,15 +7,18 @@ import com.example.clubsrating.core.error.AppFailureException
 import com.example.clubsrating.domain.model.auth.LoginSession
 import com.example.clubsrating.domain.repository.LoginRepository
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
+import com.example.clubsrating.feature.poll.data.repository.SettingsRatingDraftRepository
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
 import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
 import com.example.clubsrating.feature.poll.domain.model.PollSession
 import com.example.clubsrating.feature.poll.domain.repository.PollRepository
+import com.example.clubsrating.feature.poll.domain.repository.RatingDraftKey
 import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.ObservePollStateUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.SubmitRatingsUseCase
+import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +43,9 @@ import kotlin.test.assertTrue
 class SurveyScreenViewModelTest {
     private val viewModels = ViewModelStore()
     private val repository = FakePollRepository()
+    private val settings = MapSettings()
+    private val drafts = SettingsRatingDraftRepository(settings)
+    private val draftKey = RatingDraftKey(teamId = "test", pollId = "round1", playerName = "Alex")
     private lateinit var analytics: AnalyticsRecorder
 
     @BeforeTest
@@ -164,6 +170,89 @@ class SurveyScreenViewModelTest {
         assertEquals(SurveyNavigationTarget.SUMMARY_SCREEN, viewModel.state.navigationTarget)
     }
 
+    @Test
+    fun ratingsAreStillThereWhenTheScreenIsOpenedAgain() = runTest {
+        readyToSubmit()
+        viewModels.clear()
+
+        val reopened = createViewModel()
+        advanceUntilIdle()
+
+        assertEquals(mapOf("Sam" to 8), reopened.state.currentRatings)
+        assertEquals(1, reopened.state.ratedCount)
+    }
+
+    @Test
+    fun theDraftOfAnotherPollIsNotUsed() = runTest {
+        drafts.save(draftKey.copy(pollId = "round0"), mapOf("Sam" to 3))
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.currentRatings.isEmpty())
+    }
+
+    @Test
+    fun theDraftOfAnotherTeamIsNotUsed() = runTest {
+        drafts.save(draftKey.copy(teamId = "other"), mapOf("Sam" to 3))
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.currentRatings.isEmpty())
+    }
+
+    @Test
+    fun theDraftOfAnotherPlayerIsNotUsed() = runTest {
+        drafts.save(draftKey.copy(playerName = "Kim"), mapOf("Sam" to 3))
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.currentRatings.isEmpty())
+    }
+
+    @Test
+    fun onlyRatingsOfCurrentParticipantsAreRestored() = runTest {
+        drafts.save(draftKey, mapOf("Sam" to 6, "Gone" to 9, "Alex" to 10))
+        val viewModel = createViewModel()
+        advanceUntilIdle()
+
+        assertEquals(mapOf("Sam" to 6), viewModel.state.currentRatings)
+    }
+
+    @Test
+    fun theDraftIsDeletedOnceTheBallotIsSent() = runTest {
+        val viewModel = readyToSubmit()
+        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+        advanceUntilIdle()
+
+        assertTrue(drafts.load(draftKey).isEmpty())
+    }
+
+    @Test
+    fun theDraftSurvivesAFailedSubmit() = runTest {
+        repository.submitResult = Result.failure(IllegalStateException("offline"))
+        val viewModel = readyToSubmit()
+        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+        advanceUntilIdle()
+
+        assertEquals(mapOf("Sam" to 8), drafts.load(draftKey))
+    }
+
+    @Test
+    fun aQueuedBallotKeepsItsDraft() = runTest {
+        repository.submitResult = Result.failure(AppFailureException(AppError.SEND_PENDING, "queued"))
+        val viewModel = readyToSubmit()
+        viewModel.onEvent(SurveyScreenEvent.SubmitRatings)
+        advanceUntilIdle()
+
+        assertEquals(mapOf("Sam" to 8), drafts.load(draftKey))
+    }
+
+    @Test
+    fun anUnreadableDraftIsIgnored() {
+        settings.putString("poll_rating_draft", "not json")
+        assertTrue(drafts.load(draftKey).isEmpty())
+    }
+
     private fun TestScope.readyToSubmit(): SurveyScreenViewModel {
         val viewModel = createViewModel()
         advanceUntilIdle()
@@ -183,6 +272,7 @@ class SurveyScreenViewModelTest {
         endPollUseCase = EndPollUseCase(repository),
         hasUserVotedUseCase = HasUserVotedUseCase(repository),
         isCurrentUserHostUseCase = IsCurrentUserHostUseCase(repository),
+        ratingDrafts = drafts,
     ).also { viewModels.put("survey", it) }
 
     private class FakePollRepository : PollRepository {

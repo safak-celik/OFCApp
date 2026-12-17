@@ -13,25 +13,36 @@ import androidx.compose.ui.geometry.Rect
 class TourTargetRegistry {
     var active: TourTarget? by mutableStateOf(null)
 
-    private val entries = mutableStateMapOf<TourTarget, Entry>()
+    private val entries = mutableStateMapOf<Key, Entry>()
 
-    fun boundsOf(target: TourTarget): Rect? = entries[target]?.bounds
+    /** The area covered by all visible parts of [target], or null if none is on screen. */
+    fun boundsOf(target: TourTarget): Rect? = entries.entries
+        .filter { (key, entry) -> key.target == target && !entry.bounds.isEmpty }
+        .map { it.value.bounds }
+        .reduceOrNull { all, part ->
+            Rect(minOf(all.left, part.left), minOf(all.top, part.top), maxOf(all.right, part.right), maxOf(all.bottom, part.bottom))
+        }
 
     internal fun update(
         target: TourTarget,
+        part: Int,
         owner: Any,
         bounds: Rect,
     ) {
-        entries[target] = Entry(owner, bounds)
+        entries[Key(target, part)] = Entry(owner, bounds)
     }
 
     // During a screen transition the next owner may register before the previous one is disposed.
     internal fun remove(
         target: TourTarget,
+        part: Int,
         owner: Any,
     ) {
-        if (entries[target]?.owner === owner) entries.remove(target)
+        val key = Key(target, part)
+        if (entries[key]?.owner === owner) entries.remove(key)
     }
+
+    private data class Key(val target: TourTarget, val part: Int)
 
     private data class Entry(val owner: Any, val bounds: Rect)
 }
