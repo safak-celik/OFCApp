@@ -50,6 +50,8 @@ import clubsrating.composeapp.generated.resources.account_delete_title
 import clubsrating.composeapp.generated.resources.common_logout
 import clubsrating.composeapp.generated.resources.host_tour_settings_description
 import clubsrating.composeapp.generated.resources.host_tour_settings_title
+import clubsrating.composeapp.generated.resources.player_tour_entry_description
+import clubsrating.composeapp.generated.resources.player_tour_entry_title
 import clubsrating.composeapp.generated.resources.privacy_policy_description
 import clubsrating.composeapp.generated.resources.privacy_policy_title
 import clubsrating.composeapp.generated.resources.settings_analytics_description
@@ -361,6 +363,13 @@ private fun LazyListScope.teamSettingsItems(team: TeamSettings) {
                 onClick = team.onOpenMembers,
             )
         }
+    }
+    item {
+        ActionCard(
+            title = stringResource(Res.string.player_tour_entry_title),
+            description = stringResource(Res.string.player_tour_entry_description),
+            onClick = team.onStartAppTour,
+        )
     }
     item {
         ActionCard(
@@ -800,7 +809,7 @@ private fun SettingsScreenTeamHostGlassPreview() {
                 onThemeColorModeChanged = {},
                 onNavigateToFeedback = {},
                 onLogout = {},
-                teamSettings = TeamSettings(isHost = true, {}, {}, {}, {}, {}),
+                teamSettings = TeamSettings(isHost = true, {}, {}, {}, {}, {}, {}),
                 appVersionName = "1.0.0",
             )
         }
@@ -821,7 +830,7 @@ private fun SettingsScreenTeamMemberPreview() {
             onThemeColorModeChanged = {},
             onNavigateToFeedback = {},
             onLogout = {},
-            teamSettings = TeamSettings(isHost = false, {}, {}, {}, {}, {}),
+            teamSettings = TeamSettings(isHost = false, {}, {}, {}, {}, {}, {}),
             appVersionName = "1.0.0",
         )
     }

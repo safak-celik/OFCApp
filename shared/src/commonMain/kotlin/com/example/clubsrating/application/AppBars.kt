@@ -148,6 +148,7 @@ fun AppNavigationRail(
         Spacer(modifier = Modifier.weight(1f))
         AppTab.entries.forEachIndexed { index, tab ->
             NavigationRailItem(
+                modifier = Modifier.tourTarget(tab.tourTarget),
                 selected = selectedTabIndex == index,
                 onClick = { onSelectTab(index) },
                 icon = {
@@ -596,6 +597,7 @@ private fun RowScope.AppAnimatedBottomBarItem(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
+            .tourTarget(tab.tourTarget)
             .selectable(
                 selected = selected,
                 role = Role.Tab,
@@ -678,6 +680,14 @@ private fun RowScope.AppAnimatedBottomBarItem(
         }
     }
 }
+
+private val AppTab.tourTarget: TourTarget
+    get() = when (this) {
+        AppTab.HOME -> TourTarget.TAB_HOME
+        AppTab.SUMMARY -> TourTarget.TAB_SUMMARY
+        AppTab.TEAM_CALENDER -> TourTarget.TAB_CALENDAR
+        AppTab.OTIS -> TourTarget.TAB_CLUB_STATS
+    }
 
 @Composable
 private fun AppTabIcon(

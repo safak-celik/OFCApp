@@ -1,4 +1,4 @@
-package com.example.clubsrating.feature.hosttour.presentation
+package com.example.clubsrating.feature.guidedtour.presentation
 
 import androidx.compose.animation.core.animateRectAsState
 import androidx.compose.foundation.Canvas
@@ -49,13 +49,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
-import clubsrating.composeapp.generated.resources.host_tour_back
-import clubsrating.composeapp.generated.resources.host_tour_done
-import clubsrating.composeapp.generated.resources.host_tour_later
-import clubsrating.composeapp.generated.resources.host_tour_next
-import clubsrating.composeapp.generated.resources.host_tour_progress
-import clubsrating.composeapp.generated.resources.host_tour_skip
-import clubsrating.composeapp.generated.resources.host_tour_start
+import clubsrating.composeapp.generated.resources.guided_tour_back
+import clubsrating.composeapp.generated.resources.guided_tour_done
+import clubsrating.composeapp.generated.resources.guided_tour_later
+import clubsrating.composeapp.generated.resources.guided_tour_next
+import clubsrating.composeapp.generated.resources.guided_tour_progress
+import clubsrating.composeapp.generated.resources.guided_tour_skip
+import clubsrating.composeapp.generated.resources.guided_tour_start
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.LocalLiquidGlassEnabled
@@ -72,10 +72,11 @@ private const val SCRIM_ALPHA = 0.8f
  * the highlighted element only moves the tour on, so nothing in the app below can be triggered.
  */
 @Composable
-fun HostTourOverlay(
-    step: HostTourStep,
+fun GuidedTourOverlay(
+    step: TourStep,
+    teamName: String,
     targetBounds: Rect?,
-    onEvent: (HostTourEvent) -> Unit,
+    onEvent: (GuidedTourEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var origin by remember { mutableStateOf(Offset.Zero) }
@@ -96,7 +97,7 @@ fun HostTourOverlay(
             .onGloballyPositioned { origin = it.positionInRoot() }
             .pointerInput(Unit) {
                 detectTapGestures { position ->
-                    if (currentHole?.contains(position) == true) currentOnEvent(HostTourEvent.Next)
+                    if (currentHole?.contains(position) == true) currentOnEvent(GuidedTourEvent.Next)
                 }
             },
     ) {
@@ -119,7 +120,7 @@ fun HostTourOverlay(
             }
         }
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing).padding(spacing.spacingS)) {
-            TooltipPlacement(anchor = localBounds) { HostTourCaption(step, onEvent) }
+            TooltipPlacement(anchor = localBounds) { TourCaption(step, teamName, onEvent) }
         }
     }
 }
@@ -155,9 +156,10 @@ private fun TooltipPlacement(
 }
 
 @Composable
-private fun HostTourCaption(
-    step: HostTourStep,
-    onEvent: (HostTourEvent) -> Unit,
+private fun TourCaption(
+    step: TourStep,
+    teamName: String,
+    onEvent: (GuidedTourEvent) -> Unit,
 ) {
     val spacing = DimensionsImplementation.spacing
     // The scrim is dark in both themes, so the text needs the light colors of either scheme.
@@ -176,16 +178,19 @@ private fun HostTourCaption(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
     ) {
-        val isWelcome = step == HostTourStep.WELCOME
+        val steps = step.tour.steps
+        val index = steps.indexOf(step)
+        val isWelcome = index == 0
+        val isLast = index == steps.lastIndex
         if (!isWelcome) {
             Text(
-                text = stringResource(Res.string.host_tour_progress, step.ordinal, HostTourStep.entries.lastIndex),
+                text = stringResource(Res.string.guided_tour_progress, index, steps.lastIndex),
                 style = MaterialTheme.typography.labelMedium,
                 color = accentColor,
             )
         }
         Text(
-            text = stringResource(step.title),
+            text = stringResource(step.title, teamName),
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,
@@ -198,14 +203,14 @@ private fun HostTourCaption(
             textAlign = TextAlign.Center,
             color = contentColor,
         )
-        val primaryLabel = when (step) {
-            HostTourStep.WELCOME -> Res.string.host_tour_start
-            HostTourStep.FINISH -> Res.string.host_tour_done
-            else -> Res.string.host_tour_next
+        val primaryLabel = when {
+            isWelcome -> Res.string.guided_tour_start
+            isLast -> Res.string.guided_tour_done
+            else -> Res.string.guided_tour_next
         }
         PrimaryButton(
             text = stringResource(primaryLabel),
-            onClick = { onEvent(HostTourEvent.Next) },
+            onClick = { onEvent(GuidedTourEvent.Next) },
             modifier = Modifier.fillMaxWidth().padding(top = spacing.spacingXXS),
         )
         FlowRow(
@@ -214,17 +219,17 @@ private fun HostTourCaption(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             if (isWelcome) {
-                TextButton(onClick = { onEvent(HostTourEvent.Postpone) }, colors = textButtonColors) {
-                    Text(stringResource(Res.string.host_tour_later))
+                TextButton(onClick = { onEvent(GuidedTourEvent.Postpone) }, colors = textButtonColors) {
+                    Text(stringResource(Res.string.guided_tour_later))
                 }
-            } else if (step != HostTourStep.FINISH) {
-                TextButton(onClick = { onEvent(HostTourEvent.Skip) }, colors = textButtonColors) {
-                    Text(stringResource(Res.string.host_tour_skip))
+            } else if (!isLast) {
+                TextButton(onClick = { onEvent(GuidedTourEvent.Skip) }, colors = textButtonColors) {
+                    Text(stringResource(Res.string.guided_tour_skip))
                 }
             }
-            if (step.ordinal > HostTourStep.OPEN_SETTINGS.ordinal) {
-                TextButton(onClick = { onEvent(HostTourEvent.Previous) }, colors = textButtonColors) {
-                    Text(stringResource(Res.string.host_tour_back))
+            if (index > 1) {
+                TextButton(onClick = { onEvent(GuidedTourEvent.Previous) }, colors = textButtonColors) {
+                    Text(stringResource(Res.string.guided_tour_back))
                 }
             }
         }
@@ -234,13 +239,13 @@ private fun HostTourCaption(
 @ScreenPreviews
 @Composable
 private fun HostTourWelcomePreview() {
-    AppPreview { HostTourOverlay(HostTourStep.WELCOME, targetBounds = null, onEvent = {}) }
+    AppPreview { GuidedTourOverlay(HostTourStep.WELCOME, "Pro Clubs United", targetBounds = null, onEvent = {}) }
 }
 
 @ScreenPreviews
 @Composable
 private fun HostTourSpotlightPreview() {
-    AppPreview { HostTourOverlay(HostTourStep.OPEN_VOTING, targetBounds = Rect(700f, 1500f, 860f, 1660f), onEvent = {}) }
+    AppPreview { GuidedTourOverlay(HostTourStep.OPEN_VOTING, "Pro Clubs United", targetBounds = Rect(700f, 1500f, 860f, 1660f), onEvent = {}) }
 }
 
 @ScreenPreviews
@@ -248,7 +253,7 @@ private fun HostTourSpotlightPreview() {
 private fun HostTourGlassPreview() {
     AppPreview {
         CompositionLocalProvider(LocalLiquidGlassEnabled provides true) {
-            HostTourOverlay(HostTourStep.ADD_PLAYERS, targetBounds = Rect(40f, 400f, 900f, 520f), onEvent = {})
+            GuidedTourOverlay(HostTourStep.ADD_PLAYERS, "Pro Clubs United", targetBounds = Rect(40f, 400f, 900f, 520f), onEvent = {})
         }
     }
 }
