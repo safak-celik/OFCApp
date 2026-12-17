@@ -53,9 +53,11 @@ import com.example.clubsrating.feature.team.data.FirebaseTeamManagementRepositor
 import com.example.clubsrating.feature.team.data.FirebaseTeamRegistrationRepository
 import com.example.clubsrating.feature.team.data.FirestoreTeamMembershipRepository
 import com.example.clubsrating.feature.team.data.SettingsActiveTeamRepository
+import com.example.clubsrating.feature.team.data.SettingsEaRosterCache
 import com.example.clubsrating.feature.team.domain.invitation.TeamInvitationRepository
 import com.example.clubsrating.feature.team.domain.management.TeamManagementRepository
 import com.example.clubsrating.feature.team.domain.membership.ActiveTeamRepository
+import com.example.clubsrating.feature.team.domain.membership.LoadEaRosterUseCase
 import com.example.clubsrating.feature.team.domain.membership.TeamMembershipRepository
 import com.example.clubsrating.feature.team.domain.membership.VerifiedAccountCheck
 import com.example.clubsrating.feature.team.domain.registration.EaClubDirectory
@@ -142,7 +144,7 @@ val appModule: Module =
                 activeTeam = get(),
                 memberships = get(),
                 loadDynamicClubConfig = get(),
-                eaClubDirectory = get(),
+                loadEaRoster = LoadEaRosterUseCase(directory = get(), cache = SettingsEaRosterCache(settings = get())),
             )
         }
         factory<VerifiedAccountCheck> {

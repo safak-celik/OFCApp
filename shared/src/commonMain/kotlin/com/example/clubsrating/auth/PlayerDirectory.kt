@@ -2,6 +2,7 @@ package com.example.clubsrating.auth
 
 import androidx.compose.runtime.snapshotFlow
 import com.example.clubsrating.config.ActiveClub
+import com.example.clubsrating.feature.team.domain.membership.EaRosterSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -15,7 +16,23 @@ object PlayerDirectory {
     private val playersByClub = mutableMapOf<String, List<String>>()
     private val hostsByClub = mutableMapOf<String, Set<String>>()
     private val registeredByClub = mutableMapOf<String, List<String>>()
+    private val rosterSourceByClub = mutableMapOf<String, EaRosterSource>()
     private val rosterRevision = MutableStateFlow(0L)
+
+    fun syncRosterSource(
+        clubKey: String,
+        source: EaRosterSource,
+    ) {
+        rosterSourceByClub[normalizeKey(clubKey)] = source
+        notifyClubContextChanged()
+    }
+
+    /** Where the EA part of the current team's player list comes from; null before it was loaded. */
+    fun observeCurrentClubRosterSource(): Flow<EaRosterSource?> = combine(
+        snapshotFlow { LoginSessionStore.currentClubKey },
+        rosterRevision,
+    ) { clubKey, _ -> rosterSourceByClub[normalizeKey(clubKey)] }
+        .distinctUntilChanged()
 
     val players: List<String>
         get() = playersForClub(ActiveClub.current.key)

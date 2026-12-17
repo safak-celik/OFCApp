@@ -2,6 +2,8 @@ package com.example.clubsrating.presentation.teamcalendar
 
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,6 +14,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Refresh
@@ -44,6 +48,8 @@ import clubsrating.composeapp.generated.resources.calendar_export_invalid_time
 import clubsrating.composeapp.generated.resources.calendar_export_unavailable
 import clubsrating.composeapp.generated.resources.calendar_notification_event_unavailable
 import clubsrating.composeapp.generated.resources.calendar_pending_title
+import clubsrating.composeapp.generated.resources.calendar_select_event_description
+import clubsrating.composeapp.generated.resources.calendar_select_event_title
 import clubsrating.composeapp.generated.resources.calendar_upcoming_title
 import clubsrating.composeapp.generated.resources.common_retry
 import clubsrating.composeapp.generated.resources.event_add
@@ -59,6 +65,7 @@ import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.BottomSheet
+import com.example.clubsrating.components.TwoPaneMinWidth
 import com.example.clubsrating.components.buttons.AppFloatingActionButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportActionError
@@ -172,73 +179,103 @@ internal fun TeamCalendarScreenContent(
     onExport: (String, String) -> Unit = { _, _ -> },
 ) {
     val bottomInset = LocalFloatingBottomBarInset.current
-    val respond = remember(listState, onEvent) {
-        { event: TeamCalendarScreenEvent ->
-            listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
-            onEvent(TeamCalendarScreenEvent.DismissDetails)
-            onEvent(event)
-        }
-    }
-
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
-        floatingActionButton = {
-            if (state.isCurrentUserHost) {
-                AppFloatingActionButton(
-                    modifier = Modifier.padding(bottom = (bottomInset - DimensionsImplementation.spacing.spacingM).coerceAtLeast(0.dp)),
-                    onClick = { onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today)) },
-                ) {
-                    Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.event_add))
-                }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // On a tablet the selected event is shown next to the list instead of in a sheet over it.
+        val isTwoPane = maxWidth >= TwoPaneMinWidth
+        val respond = remember(listState, onEvent, isTwoPane) {
+            { event: TeamCalendarScreenEvent ->
+                listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+                if (!isTwoPane) onEvent(TeamCalendarScreenEvent.DismissDetails)
+                onEvent(event)
             }
-        },
-    ) { padding ->
-        TeamCalendarEventList(
-            events = state.allEvents,
-            currentUserId = state.currentUserId,
-            isHost = state.isCurrentUserHost,
-            today = today,
-            isLoading = state.isLoading,
-            loadError = state.loadError,
-            pendingReactionIds = state.pendingReactionIds,
-            listState = listState,
-            bottomPadding = maxOf(bottomInset, padding.calculateBottomPadding()) + DimensionsImplementation.spacing.spacing4XL,
-            onEvent = onEvent,
-            onRespond = respond,
-            onOpenDetails = {
-                onDetailsOpened()
-                onEvent(TeamCalendarScreenEvent.OpenDetails(it))
-            },
-        )
-    }
-    val detailsEvent = state.detailsEventId?.let { id -> state.allEvents.firstOrNull { it.id == id } }
-    if (detailsEvent != null) {
-        BottomSheet(onDismissRequest = { onEvent(TeamCalendarScreenEvent.DismissDetails) }) {
+        }
+        val detailsEvent = state.detailsEventId?.let { id -> state.allEvents.firstOrNull { it.id == id } }
+        val details: @Composable (CalendarEventUiModel) -> Unit = { event ->
             TeamCalendarEventCard(
-                event = detailsEvent,
+                event = event,
                 currentUserId = state.currentUserId,
-                isResponding = detailsEvent.id in state.pendingReactionIds,
+                isResponding = event.id in state.pendingReactionIds,
                 today = today,
-                onAgree = { respond(TeamCalendarScreenEvent.ToggleLike(detailsEvent.id)) },
-                onDecline = { respond(TeamCalendarScreenEvent.ToggleDislike(detailsEvent.id)) },
+                onAgree = { respond(TeamCalendarScreenEvent.ToggleLike(event.id)) },
+                onDecline = { respond(TeamCalendarScreenEvent.ToggleDislike(event.id)) },
                 onShowParticipants = {
-                    onEvent(TeamCalendarScreenEvent.DismissDetails)
-                    onEvent(TeamCalendarScreenEvent.ShowParticipants(detailsEvent.id))
+                    if (!isTwoPane) onEvent(TeamCalendarScreenEvent.DismissDetails)
+                    onEvent(TeamCalendarScreenEvent.ShowParticipants(event.id))
                 },
-                onExport = if (isExportAvailable && detailsEvent.responseFor(state.currentUserId) == CalendarResponse.ACCEPTED) {
-                    { title -> onExport(detailsEvent.id, title) }
+                onExport = if (isExportAvailable && event.responseFor(state.currentUserId) == CalendarResponse.ACCEPTED) {
+                    { title -> onExport(event.id, title) }
                 } else {
                     null
                 },
                 onDelete = if (state.isCurrentUserHost) {
                     {
                         onEvent(TeamCalendarScreenEvent.DismissDetails)
-                        onEvent(TeamCalendarScreenEvent.DeleteEvent(detailsEvent.id))
+                        onEvent(TeamCalendarScreenEvent.DeleteEvent(event.id))
                     }
                 } else {
                     null
                 },
             )
+        }
+
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0f),
+            floatingActionButton = {
+                if (state.isCurrentUserHost) {
+                    AppFloatingActionButton(
+                        modifier = Modifier.padding(bottom = (bottomInset - DimensionsImplementation.spacing.spacingM).coerceAtLeast(0.dp)),
+                        onClick = { onEvent(TeamCalendarScreenEvent.OpenCreateEventSheet(today)) },
+                    ) {
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(Res.string.event_add))
+                    }
+                }
+            },
+        ) { padding ->
+            val list: @Composable () -> Unit = {
+                TeamCalendarEventList(
+                    events = state.allEvents,
+                    currentUserId = state.currentUserId,
+                    isHost = state.isCurrentUserHost,
+                    today = today,
+                    isLoading = state.isLoading,
+                    loadError = state.loadError,
+                    pendingReactionIds = state.pendingReactionIds,
+                    listState = listState,
+                    bottomPadding = maxOf(bottomInset, padding.calculateBottomPadding()) + DimensionsImplementation.spacing.spacing4XL,
+                    onEvent = onEvent,
+                    onRespond = respond,
+                    onOpenDetails = {
+                        onDetailsOpened()
+                        onEvent(TeamCalendarScreenEvent.OpenDetails(it))
+                    },
+                )
+            }
+            if (isTwoPane && state.allEvents.isNotEmpty()) {
+                Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingM)) {
+                    Box(Modifier.weight(1f)) { list() }
+                    Column(
+                        Modifier.weight(1f).verticalScroll(rememberScrollState())
+                            .padding(top = DimensionsImplementation.spacing.spacingS),
+                    ) {
+                        if (detailsEvent != null) {
+                            details(detailsEvent)
+                        } else {
+                            AppStateHeader(
+                                title = stringResource(Res.string.calendar_select_event_title),
+                                description = stringResource(Res.string.calendar_select_event_description),
+                                icon = Icons.Outlined.CalendarMonth,
+                            )
+                        }
+                    }
+                }
+            } else {
+                list()
+            }
+        }
+        if (!isTwoPane && detailsEvent != null) {
+            BottomSheet(onDismissRequest = { onEvent(TeamCalendarScreenEvent.DismissDetails) }) {
+                details(detailsEvent)
+            }
         }
     }
     if (state.isCreateSheetOpen && state.isCurrentUserHost) {

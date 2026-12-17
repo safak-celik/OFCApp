@@ -1,6 +1,7 @@
 package com.example.clubsrating.feature.clubstats.presentation.details
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -23,6 +24,8 @@ import com.example.clubsrating.analytics.AnalyticsSource
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.analytics.trackMatchDetails
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
+import com.example.clubsrating.components.TwoPaneMinWidth
+import com.example.clubsrating.components.TwoPaneRow
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.description
@@ -102,80 +105,117 @@ internal fun ClubDetailsScreenContent(
                 onDismiss = { onEvent(ClubDetailsEvent.CloseTopPerformerMatchStats) },
             )
         }
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                top = DimensionsImplementation.spacing.spacingS,
-                bottom = bottomInset + DimensionsImplementation.spacing.spacingS,
-            ),
-            verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
-        ) {
-            if (showHeaderWithoutStats) {
-                item(key = "club-header") {
-                    ClubDetailsHeaderItem(club = club, stats = null)
-                }
-            }
-
-            when {
-                loadedStats != null -> {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val isTwoPane = maxWidth >= TwoPaneMinWidth
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    top = DimensionsImplementation.spacing.spacingS,
+                    bottom = bottomInset + DimensionsImplementation.spacing.spacingS,
+                ),
+                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+            ) {
+                if (showHeaderWithoutStats) {
                     item(key = "club-header") {
-                        ClubDetailsHeaderItem(club = club, stats = loadedStats)
+                        ClubDetailsHeaderItem(club = club, stats = null)
                     }
-                    loadedStats.staleStatsSince?.let { fetchedAt ->
-                        item(key = "stats-stale-data") {
-                            ClubDetailsStaleDataItem(
-                                fetchedAt = fetchedAt,
+                }
+
+                when {
+                    loadedStats != null && isTwoPane -> item(key = "two-pane") {
+                        TwoPaneRow(
+                            start = {
+                                ClubDetailsHeaderItem(club = club, stats = loadedStats)
+                                loadedStats.staleStatsSince?.let { fetchedAt ->
+                                    ClubDetailsStaleDataItem(fetchedAt = fetchedAt, onRefresh = { onEvent(ClubDetailsEvent.Refresh) })
+                                }
+                                ClubDetailsTopPerformersItem(
+                                    stats = loadedStats,
+                                    selectedFilter = state.selectedFilter,
+                                    onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
+                                    onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
+                                    onPlayerClick = { onEvent(ClubDetailsEvent.OpenTopPerformerMatchStats(it)) },
+                                )
+                                state.publicLineup?.let { lineup ->
+                                    ClubDetailsPublicLineupTitleItem()
+                                    ClubDetailsPublicLineupItem(lineup = lineup)
+                                }
+                                state.lineupError?.let { error -> ClubDetailsLineupErrorItem(error = error) }
+                            },
+                            end = {
+                                ClubDetailsRecentResultsItem(
+                                    club = club,
+                                    stats = loadedStats,
+                                    selectedMatchType = state.selectedMatchType,
+                                    isLoadingResults = state.isLoadingResults,
+                                    onMatchTypeChange = { onEvent(ClubDetailsEvent.ChangeMatchType(it)) },
+                                    onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
+                                    onMatchDetailsOpened = onMatchDetailsOpened,
+                                )
+                            },
+                        )
+                    }
+
+                    loadedStats != null -> {
+                        item(key = "club-header") {
+                            ClubDetailsHeaderItem(club = club, stats = loadedStats)
+                        }
+                        loadedStats.staleStatsSince?.let { fetchedAt ->
+                            item(key = "stats-stale-data") {
+                                ClubDetailsStaleDataItem(
+                                    fetchedAt = fetchedAt,
+                                    onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
+                                )
+                            }
+                        }
+                        item(key = "recent-results") {
+                            ClubDetailsRecentResultsItem(
+                                club = club,
+                                stats = loadedStats,
+                                selectedMatchType = state.selectedMatchType,
+                                isLoadingResults = state.isLoadingResults,
+                                onMatchTypeChange = { onEvent(ClubDetailsEvent.ChangeMatchType(it)) },
                                 onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
+                                onMatchDetailsOpened = onMatchDetailsOpened,
                             )
                         }
+                        item(key = "top-performers") {
+                            ClubDetailsTopPerformersItem(
+                                stats = loadedStats,
+                                selectedFilter = state.selectedFilter,
+                                onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
+                                onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
+                                onPlayerClick = { onEvent(ClubDetailsEvent.OpenTopPerformerMatchStats(it)) },
+                            )
+                        }
+                        state.publicLineup?.let { lineup ->
+                            item(key = "public-lineup-title") {
+                                ClubDetailsPublicLineupTitleItem()
+                            }
+                            item(key = "public-lineup") {
+                                ClubDetailsPublicLineupItem(lineup = lineup)
+                            }
+                        }
+                        state.lineupError?.let { error ->
+                            item(key = "lineup-error") {
+                                ClubDetailsLineupErrorItem(error = error)
+                            }
+                        }
                     }
-                    item(key = "recent-results") {
-                        ClubDetailsRecentResultsItem(
-                            club = club,
-                            stats = loadedStats,
-                            selectedMatchType = state.selectedMatchType,
-                            isLoadingResults = state.isLoadingResults,
-                            onMatchTypeChange = { onEvent(ClubDetailsEvent.ChangeMatchType(it)) },
+
+                    state.isLoading || (state.isLoadingLineup && state.error == null) -> {
+                        item(key = "stats-loading") {
+                            ClubDetailsLoadingItem()
+                        }
+                    }
+
+                    else -> item(key = "stats-unavailable") {
+                        ClubDetailsUnavailableItem(
+                            title = unavailableMessage,
                             onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
-                            onMatchDetailsOpened = onMatchDetailsOpened,
                         )
                     }
-                    item(key = "top-performers") {
-                        ClubDetailsTopPerformersItem(
-                            stats = loadedStats,
-                            selectedFilter = state.selectedFilter,
-                            onFilterChange = { onEvent(ClubDetailsEvent.ChangeFilter(it)) },
-                            onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
-                            onPlayerClick = { onEvent(ClubDetailsEvent.OpenTopPerformerMatchStats(it)) },
-                        )
-                    }
-                    state.publicLineup?.let { lineup ->
-                        item(key = "public-lineup-title") {
-                            ClubDetailsPublicLineupTitleItem()
-                        }
-                        item(key = "public-lineup") {
-                            ClubDetailsPublicLineupItem(lineup = lineup)
-                        }
-                    }
-                    state.lineupError?.let { error ->
-                        item(key = "lineup-error") {
-                            ClubDetailsLineupErrorItem(error = error)
-                        }
-                    }
-                }
-
-                state.isLoading || (state.isLoadingLineup && state.error == null) -> {
-                    item(key = "stats-loading") {
-                        ClubDetailsLoadingItem()
-                    }
-                }
-
-                else -> item(key = "stats-unavailable") {
-                    ClubDetailsUnavailableItem(
-                        title = unavailableMessage,
-                        onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
-                    )
                 }
             }
         }

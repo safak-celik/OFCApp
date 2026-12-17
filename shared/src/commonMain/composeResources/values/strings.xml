@@ -848,4 +848,7 @@
     <string name="voting_closed_ended_title">Umfrage beendet</string>
     <string name="voting_closed_ended_description">Dein Host hat die Umfrage beendet. Deine Bewertung zählt leider nicht.</string>
     <string name="voting_closed_results">Zu den Ergebnissen</string>
+    <string name="calendar_select_event_title">Termin auswählen</string>
+    <string name="calendar_select_event_description">Tippe links auf einen Termin, um die Details zu sehen.</string>
+    <string name="roster_incomplete_notice">Der Kader von EA konnte nicht geladen werden. Es fehlen wahrscheinlich Spieler.</string>
 </resources>

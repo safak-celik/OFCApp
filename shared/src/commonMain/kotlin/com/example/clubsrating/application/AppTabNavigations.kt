@@ -165,13 +165,15 @@ fun HomeTabNavigation(
             }
 
             entry<PollParticipantSelectionRoute> {
-                PollParticipantSelectionScreen(
-                    onPollStarted = {
-                        backStack.removeLastOrNull()
-                        backStack.add(SurveyScreenRoute)
-                    },
-                    viewModel = pollViewModel,
-                )
+                WithRosterNotice(sessionViewModel) {
+                    PollParticipantSelectionScreen(
+                        onPollStarted = {
+                            backStack.removeLastOrNull()
+                            backStack.add(SurveyScreenRoute)
+                        },
+                        viewModel = pollViewModel,
+                    )
+                }
             }
 
             entry<SurveyScreenRoute> {
@@ -213,10 +215,12 @@ fun HomeTabNavigation(
             }
 
             entry<PotdParticipantSelectionRoute> {
-                PotdParticipantSelectionScreen(
-                    onPotdStarted = { backStack.add(PotdVoteRoute) },
-                    viewModel = potdViewModel,
-                )
+                WithRosterNotice(sessionViewModel) {
+                    PotdParticipantSelectionScreen(
+                        onPotdStarted = { backStack.add(PotdVoteRoute) },
+                        viewModel = potdViewModel,
+                    )
+                }
             }
 
             entry<PotdVoteRoute> {
@@ -336,7 +340,10 @@ fun HomeTabNavigation(
     if (backStack.lastOrNull() == FeedbackRoute) {
         navigationContent()
     } else {
-        AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        AppScreenContainer(
+            modifier = Modifier.padding(rootPadding),
+            maxContentWidth = if (backStack.lastOrNull() == HomeScreenRoute) ContentWidth.Wide else ContentWidth.Readable,
+        ) {
             navigationContent()
         }
     }
@@ -447,7 +454,16 @@ fun SummaryTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+    AppScreenContainer(
+        modifier = Modifier.padding(rootPadding),
+        maxContentWidth = if (backStack.lastOrNull() ==
+            SummaryScreenRoute
+        ) {
+            ContentWidth.Wide
+        } else {
+            ContentWidth.Readable
+        },
+    ) {
         NavDisplay(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
@@ -522,7 +538,7 @@ fun ClubStatsTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+    AppScreenContainer(modifier = Modifier.padding(rootPadding), maxContentWidth = ContentWidth.Wide) {
         NavDisplay(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
@@ -554,7 +570,7 @@ fun TeamCalenderTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+    AppScreenContainer(modifier = Modifier.padding(rootPadding), maxContentWidth = ContentWidth.Wide) {
         NavDisplay(
             entries = entries,
             modifier = Modifier.fillMaxSize(),

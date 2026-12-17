@@ -801,4 +801,7 @@
     <string name="voting_closed_ended_title">Anket bitti</string>
     <string name="voting_closed_ended_description">Yöneticin anketi bitirdi. Maalesef değerlendirmen sayılmıyor.</string>
     <string name="voting_closed_results">Sonuçlara git</string>
+    <string name="calendar_select_event_title">Bir etkinlik seç</string>
+    <string name="calendar_select_event_description">Ayrıntıları görmek için soldaki bir etkinliğe dokun.</string>
+    <string name="roster_incomplete_notice">Kadro EA’dan yüklenemedi. Muhtemelen bazı oyuncular eksik.</string>
 </resources>

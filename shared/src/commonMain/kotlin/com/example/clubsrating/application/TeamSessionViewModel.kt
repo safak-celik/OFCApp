@@ -54,8 +54,15 @@ class TeamSessionViewModel(
 
     private fun refreshSquad() {
         val source = squadRefresher ?: return
-        if (!state.isLoggedIn || !state.isPersonal) return
-        launchAction { source.refreshSquad() }
+        if (!state.isLoggedIn || !state.isPersonal || state.isSquadRefreshing) return
+        updateState { copy(isSquadRefreshing = true) }
+        launchAction {
+            try {
+                source.refreshSquad()
+            } finally {
+                updateState { copy(isSquadRefreshing = false) }
+            }
+        }
     }
 
     private fun enter(session: LoginSession) {
