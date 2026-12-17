@@ -204,8 +204,15 @@ internal fun ClubSearchScreenContent(
     val favoriteIds = remember(state.favoriteClubs) {
         state.favoriteClubs.map { it.platform.lowercase() to it.eaClubId }.toSet()
     }
-    val visibleRecentClubs = remember(state.recentClubs, favoriteIds) {
-        state.recentClubs.filterNot { (it.platform.lowercase() to it.eaClubId) in favoriteIds }
+    // Subscribed on another device: listed with the favorites, otherwise the bell could not be switched off here.
+    val favoriteSectionClubs = remember(state.favoriteClubs, state.matchSubscriptions, favoriteIds) {
+        state.favoriteClubs + state.matchSubscriptions
+            .filterNot { (it.platform.lowercase() to it.clubId) in favoriteIds }
+            .map { ClubDefinition(it.key, it.clubId, it.platform, it.displayName) }
+    }
+    val visibleRecentClubs = remember(state.recentClubs, favoriteSectionClubs) {
+        val listedIds = favoriteSectionClubs.map { it.platform.lowercase() to it.eaClubId }.toSet()
+        state.recentClubs.filterNot { (it.platform.lowercase() to it.eaClubId) in listedIds }
     }
     val canAddFavorite = state.favoriteClubs.size < RecentClubsRepository.FAVORITES_LIMIT
     if (state.showComparison) {
@@ -226,7 +233,8 @@ internal fun ClubSearchScreenContent(
             confirmButton = {
                 TextButton(
                     onClick = { onEvent(ClubSearchEvent.SetMatchNotifications(club, true)) },
-                    enabled = state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
+                    enabled = !state.isSyncingMatchNotifications &&
+                        state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
                 ) {
                     Text(
                         stringResource(
@@ -340,7 +348,7 @@ internal fun ClubSearchScreenContent(
                             }
                         }
                     }
-                    if (state.favoriteClubs.isNotEmpty()) {
+                    if (favoriteSectionClubs.isNotEmpty()) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
@@ -369,14 +377,15 @@ internal fun ClubSearchScreenContent(
                                 )
                             }
                         }
-                        items(state.favoriteClubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
+                        items(favoriteSectionClubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
                             ClubSearchResultCard(
                                 club = club,
                                 modifier = Modifier.animateItem(),
-                                isFavorite = true,
+                                isFavorite = (club.platform.lowercase() to club.eaClubId) in favoriteIds,
                                 canAddFavorite = canAddFavorite,
                                 onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
                                 matchNotificationsAvailable = state.matchNotificationsAvailable,
+                                matchNotificationsBusy = state.isSyncingMatchNotifications,
                                 canEnableMatchNotifications = state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
                                 matchNotificationsEnabled = ClubDefinition.eaSearchKey(club.platform, club.eaClubId) in state.matchNotificationKeys,
                                 onMatchNotificationsToggle = {
@@ -414,7 +423,7 @@ internal fun ClubSearchScreenContent(
                                 }
                             }
                         }
-                    } else if (state.favoriteClubs.isEmpty() && state.historyError == null && state.favoritesError == null) {
+                    } else if (favoriteSectionClubs.isEmpty() && state.historyError == null && state.favoritesError == null) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
                             ClubStatsStateCard(
                                 title = stringResource(Res.string.club_search_intro_title),
@@ -486,6 +495,7 @@ internal fun ClubSearchScreenContent(
                             canAddFavorite = canAddFavorite,
                             onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
                             matchNotificationsAvailable = state.matchNotificationsAvailable,
+                            matchNotificationsBusy = state.isSyncingMatchNotifications,
                             canEnableMatchNotifications = state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
                             matchNotificationsEnabled = ClubDefinition.eaSearchKey(club.platform, club.eaClubId) in state.matchNotificationKeys,
                             onMatchNotificationsToggle = {
@@ -584,6 +594,7 @@ private fun ClubSearchResultCard(
     summaryResult: Result<ClubSearchSummaryUi>?,
     onSummaryLoad: (Boolean) -> Unit,
     matchNotificationsAvailable: Boolean = true,
+    matchNotificationsBusy: Boolean = false,
     canEnableMatchNotifications: Boolean = true,
     matchNotificationsEnabled: Boolean = false,
     onMatchNotificationsToggle: () -> Unit = {},
@@ -630,10 +641,10 @@ private fun ClubSearchResultCard(
                         tint = if (isFavorite) Color(0xFFFF3B5C) else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if (isFavorite && matchNotificationsAvailable) {
+                if ((isFavorite || matchNotificationsEnabled) && matchNotificationsAvailable) {
                     IconButton(
                         onClick = onMatchNotificationsToggle,
-                        enabled = matchNotificationsEnabled || canEnableMatchNotifications,
+                        enabled = !matchNotificationsBusy && (matchNotificationsEnabled || canEnableMatchNotifications),
                     ) {
                         Icon(
                             if (matchNotificationsEnabled) Icons.Default.NotificationsActive else Icons.Outlined.NotificationsNone,
