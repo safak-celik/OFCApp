@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -28,6 +29,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +48,10 @@ import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.account_delete_title
 import clubsrating.composeapp.generated.resources.common_logout
+import clubsrating.composeapp.generated.resources.host_tour_settings_description
+import clubsrating.composeapp.generated.resources.host_tour_settings_title
+import clubsrating.composeapp.generated.resources.player_tour_entry_description
+import clubsrating.composeapp.generated.resources.player_tour_entry_title
 import clubsrating.composeapp.generated.resources.privacy_policy_description
 import clubsrating.composeapp.generated.resources.privacy_policy_title
 import clubsrating.composeapp.generated.resources.settings_analytics_description
@@ -55,8 +61,8 @@ import clubsrating.composeapp.generated.resources.settings_experimental_descript
 import clubsrating.composeapp.generated.resources.settings_experimental_title
 import clubsrating.composeapp.generated.resources.settings_feedback_description
 import clubsrating.composeapp.generated.resources.settings_feedback_title
-import clubsrating.composeapp.generated.resources.settings_section_app
 import clubsrating.composeapp.generated.resources.settings_section_appearance
+import clubsrating.composeapp.generated.resources.settings_section_help
 import clubsrating.composeapp.generated.resources.settings_section_privacy
 import clubsrating.composeapp.generated.resources.settings_switch_team
 import clubsrating.composeapp.generated.resources.settings_theme_card_description
@@ -83,6 +89,18 @@ import clubsrating.composeapp.generated.resources.settings_theme_mode_light
 import clubsrating.composeapp.generated.resources.settings_theme_mode_light_description
 import clubsrating.composeapp.generated.resources.settings_theme_mode_system
 import clubsrating.composeapp.generated.resources.settings_theme_mode_system_description
+import clubsrating.composeapp.generated.resources.team_details_delete
+import clubsrating.composeapp.generated.resources.team_details_description_member
+import clubsrating.composeapp.generated.resources.team_details_leave
+import clubsrating.composeapp.generated.resources.team_settings_delete_description
+import clubsrating.composeapp.generated.resources.team_settings_invite
+import clubsrating.composeapp.generated.resources.team_settings_invite_description
+import clubsrating.composeapp.generated.resources.team_settings_leave_description
+import clubsrating.composeapp.generated.resources.team_settings_members
+import clubsrating.composeapp.generated.resources.team_settings_members_roles
+import clubsrating.composeapp.generated.resources.team_settings_members_roles_description
+import clubsrating.composeapp.generated.resources.team_settings_section_manage
+import clubsrating.composeapp.generated.resources.team_settings_section_mine
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.AnalyticsParamKey
 import com.example.clubsrating.analytics.AnalyticsScreen
@@ -93,6 +111,8 @@ import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.tour.TourTarget
+import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.config.getDisplayAppVersionName
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacer2XS
@@ -102,6 +122,7 @@ import com.example.clubsrating.presentation.onboarding.googleanalytics.PrivacyCo
 import com.example.clubsrating.presentation.privacy.PRIVACY_POLICY_URL
 import com.example.clubsrating.utils.AppColors
 import com.example.clubsrating.utils.AppTextStyles
+import com.example.clubsrating.utils.LocalLiquidGlassEnabled
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ScreenPreviews
 import org.jetbrains.compose.resources.stringResource
@@ -118,6 +139,7 @@ fun SettingsScreen(
     onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
     onDeleteAccount: (() -> Unit)? = null,
+    teamSettings: TeamSettings? = null,
 ) {
     TrackScreenView(AnalyticsScreen.SETTINGS)
 
@@ -159,6 +181,7 @@ fun SettingsScreen(
             onLogout()
         },
         onDeleteAccount = onDeleteAccount,
+        teamSettings = teamSettings,
     )
 }
 
@@ -174,6 +197,7 @@ private fun SettingsScreenContent(
     onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
     onDeleteAccount: (() -> Unit)? = null,
+    teamSettings: TeamSettings? = null,
     appVersionName: String,
     onConsentSheetOpened: () -> Unit = {},
 ) {
@@ -190,29 +214,7 @@ private fun SettingsScreenContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
-        item {
-            SettingsSectionHeader(stringResource(Res.string.settings_section_privacy))
-        }
-
-        item {
-            ProfileToggleItem(
-                title = stringResource(Res.string.settings_analytics_title),
-                description = stringResource(Res.string.settings_analytics_description),
-                checked = isAnalyticsEnabled,
-                onCheckedChange = {
-                    onConsentSheetOpened()
-                    showAnalyticsConsentSheet = true
-                },
-            )
-        }
-
-        item {
-            ActionCard(
-                title = stringResource(Res.string.privacy_policy_title),
-                description = stringResource(Res.string.privacy_policy_description),
-                onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
-            )
-        }
+        if (teamSettings != null) teamSettingsItems(teamSettings)
 
         item {
             SettingsSectionHeader(stringResource(Res.string.settings_section_appearance))
@@ -235,8 +237,18 @@ private fun SettingsScreenContent(
             )
         }
         item {
-            SettingsSectionHeader(stringResource(Res.string.settings_section_app))
+            ActionCard(
+                title = stringResource(Res.string.settings_experimental_title),
+                description = stringResource(Res.string.settings_experimental_description),
+                onClick = onNavigateToExperimental,
+            )
         }
+
+        item {
+            SettingsSectionHeader(stringResource(Res.string.settings_section_help))
+        }
+
+        if (teamSettings != null) tourItems(teamSettings)
 
         item {
             ActionCard(
@@ -247,10 +259,26 @@ private fun SettingsScreenContent(
         }
 
         item {
+            SettingsSectionHeader(stringResource(Res.string.settings_section_privacy))
+        }
+
+        item {
+            ProfileToggleItem(
+                title = stringResource(Res.string.settings_analytics_title),
+                description = stringResource(Res.string.settings_analytics_description),
+                checked = isAnalyticsEnabled,
+                onCheckedChange = {
+                    onConsentSheetOpened()
+                    showAnalyticsConsentSheet = true
+                },
+            )
+        }
+
+        item {
             ActionCard(
-                title = stringResource(Res.string.settings_experimental_title),
-                description = stringResource(Res.string.settings_experimental_description),
-                onClick = onNavigateToExperimental,
+                title = stringResource(Res.string.privacy_policy_title),
+                description = stringResource(Res.string.privacy_policy_description),
+                onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
             )
         }
 
@@ -278,6 +306,18 @@ private fun SettingsScreenContent(
                 }
             }
         }
+
+        // The most destructive action comes last, away from the everyday entries.
+        if (teamSettings?.isHost == true) {
+            item {
+                ActionCard(
+                    title = stringResource(Res.string.team_details_delete),
+                    description = stringResource(Res.string.team_settings_delete_description),
+                    onClick = teamSettings.onOpenDelete,
+                    titleColor = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
     }
 
     if (showAnalyticsConsentSheet) {
@@ -291,6 +331,63 @@ private fun SettingsScreenContent(
                 onAnalyticsChanged(false)
             },
         )
+    }
+}
+
+private fun LazyListScope.teamSettingsItems(team: TeamSettings) {
+    if (team.isHost) {
+        item { SettingsSectionHeader(stringResource(Res.string.team_settings_section_manage)) }
+        item {
+            ActionCard(
+                title = stringResource(Res.string.team_settings_members_roles),
+                description = stringResource(Res.string.team_settings_members_roles_description),
+                onClick = team.onOpenMembers,
+            )
+        }
+        item {
+            ActionCard(
+                title = stringResource(Res.string.team_settings_invite),
+                description = stringResource(Res.string.team_settings_invite_description),
+                onClick = team.onOpenInvitations,
+                modifier = Modifier.tourTarget(TourTarget.SETTINGS_INVITE_PLAYERS),
+            )
+        }
+    }
+    item { SettingsSectionHeader(stringResource(Res.string.team_settings_section_mine)) }
+    if (!team.isHost) {
+        item {
+            ActionCard(
+                title = stringResource(Res.string.team_settings_members),
+                description = stringResource(Res.string.team_details_description_member),
+                onClick = team.onOpenMembers,
+            )
+        }
+    }
+    item {
+        ActionCard(
+            title = stringResource(Res.string.team_details_leave),
+            description = stringResource(Res.string.team_settings_leave_description),
+            onClick = team.onOpenLeave,
+        )
+    }
+}
+
+private fun LazyListScope.tourItems(team: TeamSettings) {
+    item {
+        ActionCard(
+            title = stringResource(Res.string.player_tour_entry_title),
+            description = stringResource(Res.string.player_tour_entry_description),
+            onClick = team.onStartAppTour,
+        )
+    }
+    if (team.isHost) {
+        item {
+            ActionCard(
+                title = stringResource(Res.string.host_tour_settings_title),
+                description = stringResource(Res.string.host_tour_settings_description),
+                onClick = team.onStartHostTour,
+            )
+        }
     }
 }
 
@@ -635,9 +732,11 @@ private fun ActionCard(
     title: String,
     description: String,
     onClick: () -> Unit,
+    titleColor: Color = MaterialTheme.colorScheme.onSurface,
+    modifier: Modifier = Modifier,
 ) {
     AppCard(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Row(
             modifier = Modifier.clickable { onClick() }.padding(20.dp),
@@ -648,7 +747,7 @@ private fun ActionCard(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = titleColor,
                     fontWeight = FontWeight.Medium,
                 )
                 VerticalSpacerXXS()
@@ -701,6 +800,48 @@ private fun SettingsScreenPlayerPreview() {
             onThemeColorModeChanged = {},
             onNavigateToFeedback = {},
             onLogout = {},
+            appVersionName = "1.0.0",
+        )
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun SettingsScreenTeamHostGlassPreview() {
+    AppPreview {
+        CompositionLocalProvider(LocalLiquidGlassEnabled provides true) {
+            SettingsScreenContent(
+                isAnalyticsEnabled = true,
+                selectedThemeMode = ProfileThemeMode.SYSTEM,
+                selectedThemeColorMode = ProfileThemeColorMode.GREEN,
+                onNavigateToExperimental = {},
+                onAnalyticsChanged = {},
+                onThemeModeChanged = {},
+                onThemeColorModeChanged = {},
+                onNavigateToFeedback = {},
+                onLogout = {},
+                teamSettings = TeamSettings(isHost = true, {}, {}, {}, {}, {}, {}),
+                appVersionName = "1.0.0",
+            )
+        }
+    }
+}
+
+@ScreenPreviews
+@Composable
+private fun SettingsScreenTeamMemberPreview() {
+    AppPreview {
+        SettingsScreenContent(
+            isAnalyticsEnabled = false,
+            selectedThemeMode = ProfileThemeMode.SYSTEM,
+            selectedThemeColorMode = ProfileThemeColorMode.GREEN,
+            onNavigateToExperimental = {},
+            onAnalyticsChanged = {},
+            onThemeModeChanged = {},
+            onThemeColorModeChanged = {},
+            onNavigateToFeedback = {},
+            onLogout = {},
+            teamSettings = TeamSettings(isHost = false, {}, {}, {}, {}, {}, {}),
             appVersionName = "1.0.0",
         )
     }

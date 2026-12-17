@@ -121,7 +121,7 @@ class ClubStatsViewModel(
                                     recentResultsError = null,
                                     recentResultsFailure = null,
                                     staleResultsSince = cached.staleSince,
-                                    staleError = cached.staleError ?: stats?.staleError.takeIf { stats?.staleStatsSince != null },
+                                    staleError = cached.staleError ?: stats.staleError.takeIf { stats.staleStatsSince != null },
                                 ),
                                 isLoadingResults = false,
                             )

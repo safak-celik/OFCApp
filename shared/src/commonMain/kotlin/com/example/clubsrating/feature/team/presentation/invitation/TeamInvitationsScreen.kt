@@ -69,6 +69,9 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.tour.LocalTourTargets
+import com.example.clubsrating.components.tour.TourTarget
+import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerS
 import com.example.clubsrating.feature.team.domain.invitation.CreatedInvitation
@@ -103,6 +106,11 @@ internal fun TeamInvitationsScreen(
     teamName: String,
     onEvent: (TeamInvitationsEvent) -> Unit,
 ) {
+    val tourTarget = LocalTourTargets.current?.active
+    if (tourTarget == TourTarget.INVITATIONS_ADD_PLAYERS || tourTarget == TourTarget.INVITATIONS_ROSTER) {
+        InvitationTourExample(tourTarget)
+        return
+    }
     val nowMs = Clock.System.now().toEpochMilliseconds()
     ReportActionError(
         key = "team_invitations",
@@ -237,14 +245,17 @@ private fun EaImportSection(
     pending: EaImportState,
     isBusy: Boolean,
     onEvent: (TeamInvitationsEvent) -> Unit,
+    isCompact: Boolean = false,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS)) {
         SectionTitle(stringResource(Res.string.team_inv_ea_title))
-        Text(
-            text = stringResource(Res.string.team_inv_ea_description),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (!isCompact) {
+            Text(
+                text = stringResource(Res.string.team_inv_ea_description),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         pending.candidates.forEach { name ->
             PlayerSelectionCard(
                 playerName = name,
@@ -260,12 +271,14 @@ private fun EaImportSection(
             onClick = { onEvent(TeamInvitationsEvent.ConfirmEaImport) },
             modifier = Modifier.fillMaxWidth(),
         )
-        SecondaryButton(
-            text = stringResource(Res.string.team_inv_ea_cancel),
-            enabled = !isBusy,
-            onClick = { onEvent(TeamInvitationsEvent.CancelEaImport) },
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
+        if (!isCompact) {
+            SecondaryButton(
+                text = stringResource(Res.string.team_inv_ea_cancel),
+                enabled = !isBusy,
+                onClick = { onEvent(TeamInvitationsEvent.CancelEaImport) },
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
     }
 }
 
@@ -286,6 +299,33 @@ private fun RosterSection(
                 isBusy = isBusy,
                 onEvent = onEvent,
             )
+        }
+    }
+}
+
+/**
+ * What the host tour shows in place of the screen. A new team often has nothing to point at yet, so it uses the real
+ * components with sample players. The tour swallows all touches, so none of the actions can be triggered.
+ */
+@Composable
+private fun InvitationTourExample(target: TourTarget) {
+    Column(Modifier.fillMaxSize().padding(vertical = DimensionsImplementation.spacing.spacingS)) {
+        Box(Modifier.fillMaxWidth().tourTarget(target)) {
+            if (target == TourTarget.INVITATIONS_ADD_PLAYERS) {
+                EaImportSection(
+                    pending = EaImportState(candidates = listOf("Sam", "Kim", "Robin"), selected = setOf("Sam", "Kim")),
+                    isBusy = false,
+                    onEvent = {},
+                    isCompact = true,
+                )
+            } else {
+                RosterPlayerCard(
+                    player = TeamPlayer(id = "tour-example", name = "Sam", isClaimed = false),
+                    activeInvitation = null,
+                    isBusy = false,
+                    onEvent = {},
+                )
+            }
         }
     }
 }

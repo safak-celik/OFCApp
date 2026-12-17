@@ -15,6 +15,12 @@ sealed interface TeamSessionEvent : BaseEvent {
 
     data object DismissSwitchError : TeamSessionEvent
 
+    /** The selected membership changed: left or deleted ([teamId] is null) or re-read with a possibly new role. */
+    data class ActiveTeamChanged(val teamId: String?, val isHost: Boolean) : TeamSessionEvent
+
+    /** Players or members may have changed in the team settings. */
+    data object RefreshSquad : TeamSessionEvent
+
     /** Leaves the team (personal accounts stay signed in and return to their team overview). */
     data object Logout : TeamSessionEvent
 }

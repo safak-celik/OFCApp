@@ -1,6 +1,7 @@
 package com.example.clubsrating.application
 
 import androidx.compose.animation.core.MutableTransitionState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,7 @@ import androidx.navigation3.runtime.rememberDecoratedNavEntries
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.example.clubsrating.auth.LoginSessionStore
+import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubCatalog
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.feature.clubstats.presentation.ClubStatsViewModel
@@ -29,16 +31,23 @@ import com.example.clubsrating.feature.clubstats.presentation.details.ClubDetail
 import com.example.clubsrating.feature.clubstats.presentation.search.ClubSearchEvent
 import com.example.clubsrating.feature.clubstats.presentation.search.ClubSearchScreen
 import com.example.clubsrating.feature.clubstats.presentation.search.ClubSearchViewModel
+import com.example.clubsrating.feature.guidedtour.domain.GuidedTour
 import com.example.clubsrating.feature.poll.presentation.PollEvent.EndPollAsHost
 import com.example.clubsrating.feature.poll.presentation.PollEvent.RefreshVoteStatus
 import com.example.clubsrating.feature.poll.presentation.PollParticipantSelectionScreen
 import com.example.clubsrating.feature.poll.presentation.PollScreen
 import com.example.clubsrating.feature.poll.presentation.PollViewModel
 import com.example.clubsrating.feature.poll.presentation.PollVoteSubmittedWaitingScreen
+import com.example.clubsrating.feature.poll.presentation.VotingClosedScreen
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdParticipantSelectionScreen
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdScreen
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdVoteScreen
+import com.example.clubsrating.feature.team.presentation.details.TeamDetailsRoot
+import com.example.clubsrating.feature.team.presentation.details.TeamDetailsSection
+import com.example.clubsrating.feature.team.presentation.details.TeamDetailsViewModel
+import com.example.clubsrating.feature.team.presentation.invitation.TeamInvitationsRoot
+import com.example.clubsrating.feature.team.presentation.invitation.TeamInvitationsViewModel
 import com.example.clubsrating.presentation.feedback.AnimatedFeedbackScreen
 import com.example.clubsrating.presentation.feedback.FeedbackScreenViewModel
 import com.example.clubsrating.presentation.home.HomeScreen
@@ -51,6 +60,7 @@ import com.example.clubsrating.presentation.settings.ExperimentalSettingsScreen
 import com.example.clubsrating.presentation.settings.SettingsScreen
 import com.example.clubsrating.presentation.settings.SettingsScreenEvent
 import com.example.clubsrating.presentation.settings.SettingsScreenViewModel
+import com.example.clubsrating.presentation.settings.TeamSettings
 import com.example.clubsrating.presentation.summary.SummaryScreen
 import com.example.clubsrating.presentation.summary.SummaryViewModel
 import com.example.clubsrating.presentation.summary.details.PlayerRatingsDetailScreen
@@ -84,6 +94,7 @@ fun HomeTabNavigation(
     today: LocalDate,
     onNavigateToTeamCalendar: () -> Unit,
     onDismissCalendarInvitation: () -> Unit,
+    onStartTour: (GuidedTour) -> Unit,
 ) {
     val loginState = sessionViewModel.state
     val profileSettingsState = settingsScreenViewModel.state
@@ -154,13 +165,15 @@ fun HomeTabNavigation(
             }
 
             entry<PollParticipantSelectionRoute> {
-                PollParticipantSelectionScreen(
-                    onPollStarted = {
-                        backStack.removeLastOrNull()
-                        backStack.add(SurveyScreenRoute)
-                    },
-                    viewModel = pollViewModel,
-                )
+                WithRosterNotice(sessionViewModel) {
+                    PollParticipantSelectionScreen(
+                        onPollStarted = {
+                            backStack.removeLastOrNull()
+                            backStack.add(SurveyScreenRoute)
+                        },
+                        viewModel = pollViewModel,
+                    )
+                }
             }
 
             entry<SurveyScreenRoute> {
@@ -172,7 +185,25 @@ fun HomeTabNavigation(
                         backStack.add(HomeScreenRoute)
                         onNavigateToSummary()
                     },
+                    onVotingClosed = { endedByHost ->
+                        // The ballot is replaced, so that going back leads home and not to it.
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                        backStack.add(VotingClosedRoute(endedByHost))
+                    },
                     viewModel = surveyViewModel,
+                )
+            }
+
+            entry<VotingClosedRoute> { route ->
+                VotingClosedScreen(
+                    endedByHost = route.endedByHost,
+                    onShowResults = {
+                        backStack.clear()
+                        backStack.add(HomeScreenRoute)
+                        onNavigateToSummary()
+                    },
+                    bottomInset = LocalFloatingBottomBarInset.current,
                 )
             }
 
@@ -184,10 +215,12 @@ fun HomeTabNavigation(
             }
 
             entry<PotdParticipantSelectionRoute> {
-                PotdParticipantSelectionScreen(
-                    onPotdStarted = { backStack.add(PotdVoteRoute) },
-                    viewModel = potdViewModel,
-                )
+                WithRosterNotice(sessionViewModel) {
+                    PotdParticipantSelectionScreen(
+                        onPotdStarted = { backStack.add(PotdVoteRoute) },
+                        viewModel = potdViewModel,
+                    )
+                }
             }
 
             entry<PotdVoteRoute> {
@@ -221,6 +254,19 @@ fun HomeTabNavigation(
                         settingsScreenViewModel.onEvent(SettingsScreenEvent.SetThemeColorMode(mode))
                     },
                     onNavigateToFeedback = { backStack.add(FeedbackRoute) },
+                    teamSettings = if (loginState.isPersonal) {
+                        TeamSettings(
+                            isHost = loginState.isHost,
+                            onOpenMembers = { backStack.add(TeamMembersRoute) },
+                            onOpenInvitations = { backStack.add(TeamInvitationsRoute) },
+                            onOpenLeave = { backStack.add(TeamLeaveRoute) },
+                            onOpenDelete = { backStack.add(TeamDeleteRoute) },
+                            onStartHostTour = { onStartTour(GuidedTour.HOST) },
+                            onStartAppTour = { onStartTour(GuidedTour.PLAYER) },
+                        )
+                    } else {
+                        null
+                    },
                     onLogout = { sessionViewModel.onEvent(TeamSessionEvent.Logout) },
                     // Deleting an account is only possible for personal accounts.
                     onDeleteAccount = if (LoginSessionStore.personalSession != null) onDeleteAccount else null,
@@ -233,6 +279,26 @@ fun HomeTabNavigation(
                         settingsScreenViewModel.onEvent(SettingsScreenEvent.SetLiquidGlassEnabled(enabled))
                     },
                 )
+            }
+            entry<TeamMembersRoute> {
+                TeamDetailsEntry(TeamDetailsSection.MEMBERS, loginState.selectedClubKey, sessionViewModel)
+            }
+            entry<TeamLeaveRoute> {
+                TeamDetailsEntry(TeamDetailsSection.LEAVE, loginState.selectedClubKey, sessionViewModel)
+            }
+            entry<TeamDeleteRoute> {
+                TeamDetailsEntry(TeamDetailsSection.DELETE, loginState.selectedClubKey, sessionViewModel)
+            }
+            entry<TeamInvitationsRoute> {
+                val invitationsViewModel: TeamInvitationsViewModel = rememberKoinGet()
+                RefreshSquadOnLeave(sessionViewModel)
+                Box(modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current)) {
+                    TeamInvitationsRoot(
+                        viewModel = invitationsViewModel,
+                        teamId = loginState.selectedClubKey,
+                        teamName = ActiveClub.current.displayName,
+                    )
+                }
             }
             entry<FeedbackRoute> {
                 val feedbackViewModel: FeedbackScreenViewModel = rememberKoinGet()
@@ -274,9 +340,40 @@ fun HomeTabNavigation(
     if (backStack.lastOrNull() == FeedbackRoute) {
         navigationContent()
     } else {
-        AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+        AppScreenContainer(
+            modifier = Modifier.padding(rootPadding),
+            maxContentWidth = if (backStack.lastOrNull() == HomeScreenRoute) ContentWidth.Wide else ContentWidth.Readable,
+        ) {
             navigationContent()
         }
+    }
+}
+
+@Composable
+private fun TeamDetailsEntry(
+    section: TeamDetailsSection,
+    teamId: String,
+    sessionViewModel: TeamSessionViewModel,
+) {
+    val detailsViewModel: TeamDetailsViewModel = rememberKoinGet()
+    RefreshSquadOnLeave(sessionViewModel)
+    Box(modifier = Modifier.padding(bottom = LocalFloatingBottomBarInset.current)) {
+        TeamDetailsRoot(
+            viewModel = detailsViewModel,
+            teamId = teamId,
+            teamName = ActiveClub.current.displayName,
+            section = section,
+            // Leaving or deleting clears the active team, which closes the session (see App).
+            onTeamClosed = {},
+        )
+    }
+}
+
+/** The voting screens read players and hosts from a snapshot taken when the team was opened. */
+@Composable
+private fun RefreshSquadOnLeave(sessionViewModel: TeamSessionViewModel) {
+    DisposableEffect(sessionViewModel) {
+        onDispose { sessionViewModel.onEvent(TeamSessionEvent.RefreshSquad) }
     }
 }
 
@@ -357,7 +454,16 @@ fun SummaryTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+    AppScreenContainer(
+        modifier = Modifier.padding(rootPadding),
+        maxContentWidth = if (backStack.lastOrNull() ==
+            SummaryScreenRoute
+        ) {
+            ContentWidth.Wide
+        } else {
+            ContentWidth.Readable
+        },
+    ) {
         NavDisplay(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
@@ -432,7 +538,7 @@ fun ClubStatsTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+    AppScreenContainer(modifier = Modifier.padding(rootPadding), maxContentWidth = ContentWidth.Wide) {
         NavDisplay(
             entries = entries,
             modifier = Modifier.fillMaxSize(),
@@ -464,7 +570,7 @@ fun TeamCalenderTabNavigation(
 
     val entries = rememberDecoratedNavEntries(backStack, decorators, entryProvider)
 
-    AppScreenContainer(modifier = Modifier.padding(rootPadding)) {
+    AppScreenContainer(modifier = Modifier.padding(rootPadding), maxContentWidth = ContentWidth.Wide) {
         NavDisplay(
             entries = entries,
             modifier = Modifier.fillMaxSize(),

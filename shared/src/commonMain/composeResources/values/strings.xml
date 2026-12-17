@@ -82,7 +82,7 @@
     <!-- Navigation -->
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_summary">Summary</string>
-    <string name="nav_tab_club_stats">Team</string>
+    <string name="nav_tab_club_stats">Club</string>
     <string name="nav_tab_calendar">Kalender</string>
 
     <!-- Common -->
@@ -221,7 +221,6 @@
     <string name="summary_title">Bewertungsübersicht</string>
     <string name="summary_empty_title">Noch keine Bewertungen vorhanden.</string>
     <string name="summary_empty_desc">Sobald Stimmen abgegeben wurden, erscheinen hier die Ergebnisse.</string>
-    <string name="summary_info">Hier siehst du alle erhaltenen Bewertungen und den Durchschnitt jedes Spielers. Ausreißer werden nicht im Durchschnitt berücksichtigt.</string>
     <string name="summary_potd_title">Player of the Day</string>
     <string name="summary_potd_none">Noch kein Gewinner festgelegt</string>
     <string name="summary_ratings_label">BEWERTUNGEN: %1$d</string>
@@ -252,13 +251,12 @@
     <string name="club_stats_stat_wins">Siege</string>
     <string name="club_stats_stat_draws">Remis</string>
     <string name="club_stats_stat_losses">Niederlagen</string>
-    <string name="club_stats_recent_results_title">Letzten Spielergebnisse</string>
+    <string name="club_stats_recent_results_title">Letzte Spielergebnisse</string>
     <string name="club_stats_recent_results_empty">Noch keine Spiele</string>
     <string name="club_stats_recent_results_empty_desc">Für diesen Spieltyp wurden keine Spiele gefunden. Wähle einen anderen Filter oder lade die Ergebnisse erneut.</string>
     <string name="club_stats_match_unknown_opponent">Unbekannter Gegner (Club %1$s)</string>
     <string name="club_stats_match_time_unavailable">Datum und Uhrzeit nicht verfügbar</string>
     <string name="club_match_details">Spielstatistik</string>
-    <string name="club_match_details_unavailable">Keine Spielstatistik verfügbar</string>
     <string name="club_match_close">Schließen</string>
     <string name="club_match_team_comparison">Teams</string>
     <string name="club_match_our_players">%1$s</string>
@@ -347,9 +345,6 @@
     <string name="lineup_editor_activate">Aktivieren</string>
     <string name="lineup_editor_choose_preset">Aufstellung wählen</string>
     <string name="lineup_editor_formation">Formation</string>
-    <string name="lineup_editor_position_hint">Position antippen, um Spieler zuzuweisen.</string>
-    <string name="lineup_editor_strikers">Stürmer inklusive Flügel</string>
-    <string name="lineup_filter_title">Stürmer</string>
     <string name="lineup_editor_save_title">Aufstellung speichern</string>
     <string name="lineup_editor_save_active">Aktive Aufstellung aktualisieren</string>
     <string name="lineup_editor_save_active_hint">Übernimmt die Änderungen für dein Team. Bei öffentlicher Freigabe sehen sie auch andere Teams.</string>
@@ -398,7 +393,6 @@
     <string name="lineup_remove_player">Entfernen</string>
     <string name="lineup_cancel">Abbrechen</string>
     <string name="lineup_edit_tactic">Taktik Bearbeiten</string>
-    <string name="lineup_save_formation">Formation speichern</string>
     <string name="lineup_player_stats_dialog_title">%1$s Statistiken</string>
     <string name="lineup_player_stats_current_rating">Aktuelle Form</string>
     <string name="lineup_player_stats_no_rating">Noch keine Bewertung</string>
@@ -443,7 +437,6 @@
     <string name="settings_section_privacy">Datenschutz</string>
     <string name="settings_section_appearance">Darstellung</string>
     <string name="settings_section_team">Teamverwaltung</string>
-    <string name="settings_section_app">App</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
     <string name="settings_feedback_title">App-Feedback</string>
@@ -485,7 +478,7 @@
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>
     <string name="a11y_summary">Summary</string>
-    <string name="a11y_ofc">OFC</string>
+    <string name="a11y_ofc">Club</string>
     <string name="a11y_calendar">Kalender</string>
 
     <!-- Onboarding / App Tour -->
@@ -696,7 +689,7 @@
     <string name="team_details_error_founder">Diese Person hat die Mannschaft gegründet und kann von anderen Hosts nicht entfernt oder herabgestuft werden.</string>
     <string name="team_details_error_confirmation">Der eingegebene Name stimmt nicht mit der Mannschaft überein.</string>
     <string name="settings_switch_team">Mannschaft wechseln</string>
-    <string name="team_switch_manage">Mannschaften verwalten</string>
+    <string name="team_switch_manage">Gründen oder beitreten</string>
     <string name="team_switch_error">Mannschaften konnten nicht geladen oder gewechselt werden.</string>
     <string name="team_hub_blocked">Diese Mannschaft ist aktuell gesperrt.</string>
     <string name="account_delete_title">Konto löschen</string>
@@ -771,4 +764,90 @@
     <string name="participant_registered_hint">kann abstimmen</string>
     <string name="participant_not_registered_poll_hint">wird nur bewertet</string>
     <string name="participant_not_registered_potd_hint">kann nur gewählt werden</string>
+    <string name="team_settings_section_manage">Mannschaft verwalten</string>
+    <string name="team_settings_section_mine">Meine Mannschaft</string>
+    <string name="team_settings_members">Mitglieder</string>
+    <string name="team_settings_members_roles">Mitglieder &amp; Rollen</string>
+    <string name="team_settings_members_roles_description">Mitglieder ansehen, zum Host machen oder entfernen.</string>
+    <string name="team_settings_invite">Spieler einladen</string>
+    <string name="team_settings_invite_description">Spieler anlegen und Einladungscodes erstellen.</string>
+    <string name="team_settings_delete_description">Die Mannschaft mit allen Mitgliedschaften endgültig löschen.</string>
+    <string name="team_settings_leave_description">Du verlierst den Zugang zu dieser Mannschaft.</string>
+    <string name="guided_tour_start">Los geht’s</string>
+    <string name="guided_tour_later">Später</string>
+    <string name="guided_tour_next">Weiter</string>
+    <string name="guided_tour_back">Zurück</string>
+    <string name="guided_tour_skip">Tour überspringen</string>
+    <string name="guided_tour_done">Fertig</string>
+    <string name="guided_tour_progress">Schritt %1$d von %2$d</string>
+    <string name="host_tour_settings_title">Host-Tour ansehen</string>
+    <string name="host_tour_settings_description">So lädst du Spieler ein und startest Abstimmungen.</string>
+    <string name="host_tour_welcome_title">Du bist Host 👑</string>
+    <string name="host_tour_welcome_text">In 2 Minuten zeigen wir dir, wie du Spieler einlädst und Abstimmungen startest. Keine Sorge, während der Tour wird nichts gestartet oder verschickt.</string>
+    <string name="host_tour_open_settings_title">Deine Mannschaft verwalten</string>
+    <string name="host_tour_open_settings_text">Alles, was du als Host einrichtest, findest du in den Einstellungen.</string>
+    <string name="host_tour_open_invitations_title">Spieler einladen</string>
+    <string name="host_tour_open_invitations_text">Zuerst holst du deine Spieler in die App. Das machst du hier.</string>
+    <string name="host_tour_add_players_title">Spieler anlegen</string>
+    <string name="host_tour_add_players_text">Übernimm deine Spieler aus eurem EA-Club. Wähle aus, wer zur Mannschaft gehört, und bestätige.</string>
+    <string name="host_tour_create_code_title">Code verschicken</string>
+    <string name="host_tour_create_code_text">Bei jedem Spieler erstellst du hier einen Einladungscode. Schick ihn per WhatsApp oder wie du willst, der Spieler tritt damit bei.</string>
+    <string name="host_tour_open_voting_title">Nach dem Spiel</string>
+    <string name="host_tour_open_voting_text">Sobald euer Spiel vorbei ist, startest du hier die Bewertung.</string>
+    <string name="host_tour_pick_participants_title">Wer hat gespielt?</string>
+    <string name="host_tour_pick_participants_text">Wähle alle aus, die dabei waren. Abstimmen können nur Spieler, die sich schon in der App registriert haben.</string>
+    <string name="host_tour_start_poll_title">Umfrage starten</string>
+    <string name="host_tour_start_poll_text">Mit diesem Button geht es los und die ausgewählten Spieler können abstimmen. In der Tour starten wir nichts.</string>
+    <string name="host_tour_potd_title">Spieler des Tages</string>
+    <string name="host_tour_potd_text">Hier startest du die Wahl zum Spieler des Tages. Das Team wählt dann gemeinsam den besten Spieler.</string>
+    <string name="host_tour_finish_title">Das war’s 🎉</string>
+    <string name="host_tour_finish_text">Eine laufende Abstimmung kannst du als Host jederzeit oben rechts beenden. Diese Tour findest du in den Einstellungen wieder.</string>
+    <string name="player_tour_entry_title">App-Tour ansehen</string>
+    <string name="player_tour_entry_description">Wir zeigen dir, wo du was in der App findest.</string>
+    <string name="player_tour_welcome_title">Willkommen bei %1$s ⚽</string>
+    <string name="player_tour_welcome_text">Wir zeigen dir in einer Minute, wo du was in der App findest.</string>
+    <string name="player_tour_home_title">Deine Übersicht</string>
+    <string name="player_tour_home_text">Auf Home siehst du, wie es bei dir läuft: deine Bewertungen und deine Stats.</string>
+    <string name="player_tour_voting_title">Abstimmen</string>
+    <string name="player_tour_voting_text">Wenn dein Host eine Abstimmung startet, erscheint oben so eine Einladung. Tippe auf sie und gib deine Stimme ab. Das hier ist nur ein Beispiel.</string>
+    <string name="player_tour_summary_title">Bewertungen</string>
+    <string name="player_tour_summary_text">Hier siehst du, wie dein Team dich bewertet hat und wie die anderen dastehen.</string>
+    <string name="player_tour_calendar_title">Kalender</string>
+    <string name="player_tour_calendar_text">Hier findest du eure Trainings und Spiele. Sag zu oder ab, damit dein Team planen kann.</string>
+    <string name="player_tour_club_stats_title">Euer Club</string>
+    <string name="player_tour_club_stats_text">Hier sind eure Club-Stats aus EA. Du kannst auch nach anderen Clubs suchen.</string>
+    <string name="player_tour_settings_title">Das war’s 🎉</string>
+    <string name="player_tour_settings_text">In den Einstellungen änderst du das Design und siehst deine Mannschaft. Dort kannst du dir auch diese Tour noch einmal ansehen.</string>
+    <string name="settings_section_help">Hilfe</string>
+    <string name="a11y_back">Zurück</string>
+    <string name="app_maintenance_message">Aktuell finden Wartungsarbeiten statt. Bitte versuche es später erneut.</string>
+    <string name="end_voting_confirm_poll_title">Umfrage beenden?</string>
+    <string name="end_voting_confirm_potd_title">Spieler des Tages beenden?</string>
+    <string name="end_voting_confirm_text">Die Abstimmung endet sofort für die ganze Mannschaft. Wer noch nicht abgestimmt hat, kann nicht mehr teilnehmen.</string>
+    <string name="end_voting_confirm_action">Beenden</string>
+    <string name="survey_progress">%1$d von %2$d bewertet</string>
+    <string name="survey_incomplete_title">Trotzdem absenden?</string>
+    <plurals name="survey_incomplete_text">
+        <item quantity="one">Einen Spieler hast du noch nicht bewertet. Nach dem Absenden kannst du nichts mehr ändern.</item>
+        <item quantity="other">%1$d Spieler hast du noch nicht bewertet. Nach dem Absenden kannst du nichts mehr ändern.</item>
+    </plurals>
+    <string name="survey_incomplete_submit">Trotzdem absenden</string>
+    <string name="survey_incomplete_continue">Weiter bewerten</string>
+    <string name="summary_loading">Bewertungen werden geladen …</string>
+    <string name="survey_rating_clear">Bewertung für %1$s löschen</string>
+    <string name="summary_status_waiting_title">Stimme abgegeben</string>
+    <string name="summary_status_waiting_text">Die Ergebnisse erscheinen, sobald alle abgestimmt haben.</string>
+    <string name="summary_status_calculating">Ergebnis wird berechnet …</string>
+    <string name="survey_ending_soon">Noch %1$d Sek.</string>
+    <string name="voting_closed_time_up_title">Zeit abgelaufen</string>
+    <string name="voting_closed_time_up_description">Deine Bewertung zählt leider nicht, sie wurde nicht rechtzeitig abgeschickt.</string>
+    <string name="voting_closed_ended_title">Umfrage beendet</string>
+    <string name="voting_closed_ended_description">Dein Host hat die Umfrage beendet. Deine Bewertung zählt leider nicht.</string>
+    <string name="voting_closed_results">Zu den Ergebnissen</string>
+    <string name="calendar_select_event_title">Termin auswählen</string>
+    <string name="calendar_select_event_description">Tippe links auf einen Termin, um die Details zu sehen.</string>
+    <string name="roster_incomplete_notice">Der Kader von EA konnte nicht geladen werden. Es fehlen wahrscheinlich Spieler.</string>
+    <string name="lineup_editor_title">Aufstellung bearbeiten</string>
+    <string name="lineup_editor_filled">%1$d von %2$d Positionen besetzt</string>
+    <string name="lineup_player_done">Fertig</string>
 </resources>

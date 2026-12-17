@@ -8,7 +8,7 @@ import com.example.clubsrating.core.auth.teamSessionResult
 import com.example.clubsrating.core.data.asFirestoreFailure
 import com.example.clubsrating.core.data.awaitServerWrite
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
-import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
+import com.example.clubsrating.feature.poll.domain.model.PollResults
 import com.example.clubsrating.feature.poll.domain.model.PollSession
 import com.example.clubsrating.feature.poll.domain.policy.aggregatePlayerSummaries
 import com.example.clubsrating.feature.poll.domain.repository.PollRepository
@@ -18,6 +18,8 @@ import dev.gitlive.firebase.firestore.DocumentSnapshot
 import dev.gitlive.firebase.firestore.firestore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.map
 import kotlin.time.Clock
 
@@ -111,9 +113,21 @@ class FirestorePollRepository : PollRepository {
         }
     }
 
-    override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = teamSessionResult {
-        aggregatePlayerSummaries(loadPublishedRatings())
-    }
+    override fun observePollResults(): Flow<Result<PollResults>> = resultsCollection
+        // With metadata changes, so that "there really are no results" arrives as well after an empty cache.
+        .snapshots(includeMetadataChanges = true)
+        .guardTeamSessionSnapshots()
+        .filterNot { snapshot -> snapshot.metadata.isFromCache && snapshot.documents.isEmpty() }
+        .map { snapshot ->
+            Result.success(
+                PollResults(
+                    summaries = aggregatePlayerSummaries(snapshot.documents.flatMap(::ratingEntriesOf)),
+                    roundIds = snapshot.documents.mapTo(mutableSetOf()) { it.id },
+                ),
+            )
+        }
+        .distinctUntilChanged()
+        .catch { throwable -> emit(Result.failure(throwable.asFirestoreFailure())) }
 
     override suspend fun hasUserVoted(): Result<Boolean> = teamSessionResult {
         val voterId = currentVoterId()
@@ -145,13 +159,13 @@ class FirestorePollRepository : PollRepository {
             .sortedWith(compareByDescending<PlayerRatingEntry> { it.createdAtMs }.thenByDescending { it.pollId })
     }
 
-    private suspend fun loadPublishedRatings(): List<PlayerRatingEntry> = resultsCollection.get().documents.flatMap { document ->
-        publishedRatingEntries(
-            pollId = document.id,
-            createdAtMs = document.get<Long?>("createdAt") ?: 0L,
-            ratingsByPlayer = document.get<Map<String, List<Long>>>("ratings"),
-        )
-    }
+    private suspend fun loadPublishedRatings(): List<PlayerRatingEntry> = resultsCollection.get().documents.flatMap(::ratingEntriesOf)
+
+    private fun ratingEntriesOf(document: DocumentSnapshot): List<PlayerRatingEntry> = publishedRatingEntries(
+        pollId = document.id,
+        createdAtMs = document.get<Long?>("createdAt") ?: 0L,
+        ratingsByPlayer = document.get<Map<String, List<Long>>>("ratings"),
+    )
 
     override fun observePollState(): Flow<Result<PollSession>> = pollDoc.snapshots.guardTeamSessionSnapshots()
         .map { snapshot ->

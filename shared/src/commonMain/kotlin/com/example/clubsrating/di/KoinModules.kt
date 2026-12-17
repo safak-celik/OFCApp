@@ -37,9 +37,14 @@ import com.example.clubsrating.feature.clubstats.domain.repository.RecentClubsRe
 import com.example.clubsrating.feature.clubstats.presentation.ClubStatsViewModel
 import com.example.clubsrating.feature.clubstats.presentation.details.ClubDetailsViewModel
 import com.example.clubsrating.feature.clubstats.presentation.search.ClubSearchViewModel
+import com.example.clubsrating.feature.guidedtour.data.SettingsGuidedTourRepository
+import com.example.clubsrating.feature.guidedtour.domain.GuidedTourRepository
+import com.example.clubsrating.feature.guidedtour.presentation.GuidedTourViewModel
 import com.example.clubsrating.feature.poll.data.repository.FirestorePollRepository
 import com.example.clubsrating.feature.poll.data.repository.FirestorePotdRepository
 import com.example.clubsrating.feature.poll.data.repository.FirestoreRegisteredPlayersRefresher
+import com.example.clubsrating.feature.poll.data.repository.SettingsRatingDraftRepository
+import com.example.clubsrating.feature.poll.domain.repository.RatingDraftRepository
 import com.example.clubsrating.feature.poll.domain.repository.RegisteredPlayersRefresher
 import com.example.clubsrating.feature.poll.presentation.PollViewModel
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
@@ -48,9 +53,11 @@ import com.example.clubsrating.feature.team.data.FirebaseTeamManagementRepositor
 import com.example.clubsrating.feature.team.data.FirebaseTeamRegistrationRepository
 import com.example.clubsrating.feature.team.data.FirestoreTeamMembershipRepository
 import com.example.clubsrating.feature.team.data.SettingsActiveTeamRepository
+import com.example.clubsrating.feature.team.data.SettingsEaRosterCache
 import com.example.clubsrating.feature.team.domain.invitation.TeamInvitationRepository
 import com.example.clubsrating.feature.team.domain.management.TeamManagementRepository
 import com.example.clubsrating.feature.team.domain.membership.ActiveTeamRepository
+import com.example.clubsrating.feature.team.domain.membership.LoadEaRosterUseCase
 import com.example.clubsrating.feature.team.domain.membership.TeamMembershipRepository
 import com.example.clubsrating.feature.team.domain.membership.VerifiedAccountCheck
 import com.example.clubsrating.feature.team.domain.registration.EaClubDirectory
@@ -101,8 +108,8 @@ import com.example.clubsrating.feature.poll.domain.repository.PotdRepository as 
 import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase as DomainEndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase as DomainHasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase as DomainIsCurrentUserHostUseCase
-import com.example.clubsrating.feature.poll.domain.usecase.poll.LoadCurrentPollSummaryUseCase as DomainLoadCurrentPollSummaryUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.LoadPlayerRatingsUseCase as DomainLoadPlayerRatingsUseCase
+import com.example.clubsrating.feature.poll.domain.usecase.poll.ObservePollResultsUseCase as DomainObservePollResultsUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.ObservePollStateUseCase as DomainObservePollStateUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.ResetAllRatingsAsHostUseCase as DomainResetAllRatingsAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.StartPollAsHostUseCase as DomainStartPollAsHostUseCase
@@ -110,8 +117,8 @@ import com.example.clubsrating.feature.poll.domain.usecase.poll.SubmitRatingsUse
 import com.example.clubsrating.feature.poll.domain.usecase.potd.EndPotdAsHostUseCase as DomainEndPotdAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.HasUserVotedPotdUseCase as DomainHasUserVotedPotdUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.IsCurrentUserHostPotdUseCase as DomainIsCurrentUserHostPotdUseCase
-import com.example.clubsrating.feature.poll.domain.usecase.potd.LoadCurrentPotdWinnerUseCase as DomainLoadCurrentPotdWinnerUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.LoadPlayerPotdTitlesCountUseCase as DomainLoadPlayerPotdTitlesCountUseCase
+import com.example.clubsrating.feature.poll.domain.usecase.potd.ObserveCurrentPotdWinnerUseCase as DomainObserveCurrentPotdWinnerUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.ObservePotdStateUseCase as DomainObservePotdStateUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.StartPotdAsHostUseCase as DomainStartPotdAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.potd.SubmitPotdVoteUseCase as DomainSubmitPotdVoteUseCase
@@ -137,7 +144,7 @@ val appModule: Module =
                 activeTeam = get(),
                 memberships = get(),
                 loadDynamicClubConfig = get(),
-                eaClubDirectory = get(),
+                loadEaRoster = LoadEaRosterUseCase(directory = get(), cache = SettingsEaRosterCache(settings = get())),
             )
         }
         factory<VerifiedAccountCheck> {
@@ -184,7 +191,7 @@ val appModule: Module =
         factory { DomainResetAllRatingsAsHostUseCase(get()) }
         factory { DomainHasUserVotedUseCase(get()) }
         factory { DomainIsCurrentUserHostUseCase(get()) }
-        factory { DomainLoadCurrentPollSummaryUseCase(get()) }
+        factory { DomainObservePollResultsUseCase(get()) }
         factory { DomainLoadPlayerRatingsUseCase(get()) }
         factory { DomainStartPotdAsHostUseCase(get()) }
         factory { DomainSubmitPotdVoteUseCase(get()) }
@@ -192,7 +199,7 @@ val appModule: Module =
         factory { DomainEndPotdAsHostUseCase(get()) }
         factory { DomainHasUserVotedPotdUseCase(get()) }
         factory { DomainIsCurrentUserHostPotdUseCase(get()) }
-        factory { DomainLoadCurrentPotdWinnerUseCase(get()) }
+        factory { DomainObserveCurrentPotdWinnerUseCase(get()) }
         factory { DomainLoadPlayerPotdTitlesCountUseCase(get()) }
         factory { DomainSubmitAppFeedbackUseCase(get()) }
         factory { DomainLoadClubStatsUseCase(get()) }
@@ -226,7 +233,13 @@ val appModule: Module =
         factory { AccountDeletionViewModel(repository = get()) }
         factory { TeamRegistrationViewModel(directory = get(), repository = get(), activeTeam = get()) }
         factory { TeamHubViewModel(memberships = get(), activeTeam = get()) }
-        factory { TeamSessionViewModel(personalTeamExit = get<PersonalTeamSessions>(), teamSwitcher = get<PersonalTeamSessions>()) }
+        factory {
+            TeamSessionViewModel(
+                personalTeamExit = get<PersonalTeamSessions>(),
+                teamSwitcher = get<PersonalTeamSessions>(),
+                squadRefresher = get<PersonalTeamSessions>(),
+            )
+        }
         factory { TeamDetailsViewModel(repository = get(), activeTeam = get()) }
         factory { TeamInvitationsViewModel(repository = get(), directory = get()) }
         factory { RedeemInvitationViewModel(repository = get(), accountCheck = get(), activeTeam = get()) }
@@ -267,12 +280,16 @@ val appModule: Module =
                 endPollUseCase = get<DomainEndPollUseCase>(),
                 hasUserVotedUseCase = get<DomainHasUserVotedUseCase>(),
                 isCurrentUserHostUseCase = get<DomainIsCurrentUserHostUseCase>(),
+                ratingDrafts = get(),
             )
         }
+        single<RatingDraftRepository> { SettingsRatingDraftRepository(settings = get()) }
         factory {
             SummaryViewModel(
-                loadCurrentPollSummaryUseCase = get(),
-                loadCurrentPotdWinnerUseCase = get(),
+                observePollResults = get(),
+                observePollState = get(),
+                hasUserVoted = get(),
+                observeCurrentPotdWinner = get(),
             )
         }
         factory { params ->
@@ -326,6 +343,8 @@ val appModule: Module =
         }
         // Onboarding
         factory { AppTourViewModel(settings = get()) }
+        single<GuidedTourRepository> { SettingsGuidedTourRepository(settings = get()) }
+        factory { GuidedTourViewModel(repository = get()) }
         factory { PrivacyConsentViewModel(settings = get()) }
         factory { SettingsScreenViewModel(settings = get()) }
         // What's New after Update

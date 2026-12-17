@@ -6,7 +6,9 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -28,7 +30,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.club_match_details
-import clubsrating.composeapp.generated.resources.club_match_details_unavailable
 import clubsrating.composeapp.generated.resources.club_stats_loading
 import clubsrating.composeapp.generated.resources.club_stats_match_time_unavailable
 import clubsrating.composeapp.generated.resources.club_stats_match_type_friendlies
@@ -179,35 +180,34 @@ fun RecentResultsSection(
                             )
                         }
                     }
-                    Text(
-                        stringResource(
-                            if (match.details == null) Res.string.club_match_details_unavailable else Res.string.club_match_details,
-                        ),
-                        style = MaterialTheme.typography.labelLarge,
-                        textAlign = TextAlign.End,
-                        color = when {
-                            match.details == null -> MaterialTheme.colorScheme.onSurfaceVariant
-                            isDetailsPressed -> AppColors.PrimaryDarkColor
-                            else -> AppColors.PrimaryColor
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                start = DimensionsImplementation.spacing.spacingS,
-                                end = DimensionsImplementation.spacing.spacingS,
-                                top = DimensionsImplementation.spacing.spacingXS,
-                                bottom = DimensionsImplementation.spacing.spacingXS,
-                            )
-                            .clickable(
-                                interactionSource = detailsInteractionSource,
-                                indication = null,
-                                enabled = match.details != null,
-                                onClick = {
-                                    onMatchDetailsOpened()
-                                    selectedMatch = match
-                                },
+                    if (match.details == null) {
+                        Spacer(Modifier.height(DimensionsImplementation.spacing.spacingS))
+                    } else {
+                        Text(
+                            stringResource(
+                                Res.string.club_match_details,
                             ),
-                    )
+                            style = MaterialTheme.typography.labelLarge,
+                            textAlign = TextAlign.End,
+                            color = if (isDetailsPressed) AppColors.PrimaryDarkColor else AppColors.PrimaryColor,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(
+                                    start = DimensionsImplementation.spacing.spacingS,
+                                    end = DimensionsImplementation.spacing.spacingS,
+                                    top = DimensionsImplementation.spacing.spacingXS,
+                                    bottom = DimensionsImplementation.spacing.spacingXS,
+                                )
+                                .clickable(
+                                    interactionSource = detailsInteractionSource,
+                                    indication = null,
+                                    onClick = {
+                                        onMatchDetailsOpened()
+                                        selectedMatch = match
+                                    },
+                                ),
+                        )
+                    }
                 }
                 if (index < visibleResults.lastIndex) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

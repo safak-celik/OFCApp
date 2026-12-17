@@ -33,6 +33,7 @@ class TeamSessionViewModelTest {
     private val session = LoginSession(playerName = "Alex", isHost = true, clubKey = "pt_common-gen5_111", isPersonal = true)
     private val switcher = FakeTeamSwitcher()
     private var exits = 0
+    private var squadRefreshes = 0
 
     @BeforeTest
     fun setUp() {
@@ -163,8 +164,82 @@ class TeamSessionViewModelTest {
         assertFalse(vm.state.isLoggedIn)
     }
 
-    private fun viewModel(): TeamSessionViewModel =
-        TeamSessionViewModel(personalTeamExit = { exits++ }, teamSwitcher = switcher).also { store.put("session", it) }
+    @Test
+    fun leavingOrDeletingTheOpenTeamClosesTheSession() = runTest {
+        val vm = enteredViewModel()
+        vm.onEvent(TeamSessionEvent.ActiveTeamChanged(teamId = null, isHost = false))
+        advanceUntilIdle()
+
+        assertEquals(1, exits)
+        assertFalse(vm.state.isLoggedIn)
+    }
+
+    @Test
+    fun aMissingTeamAfterTheSessionWasClearedDoesNotExitAgain() = runTest {
+        val vm = enteredViewModel()
+        LoginSessionStore.clear()
+        vm.onEvent(TeamSessionEvent.ActiveTeamChanged(teamId = null, isHost = false))
+        advanceUntilIdle()
+
+        assertEquals(0, exits)
+    }
+
+    @Test
+    fun losingTheOwnHostRoleUpdatesTheSessionAndReloadsTheSquad() = runTest {
+        val vm = enteredViewModel()
+        vm.onEvent(TeamSessionEvent.ActiveTeamChanged(session.clubKey, isHost = false))
+        advanceUntilIdle()
+
+        assertFalse(vm.state.isHost)
+        assertFalse(LoginSessionStore.isCurrentUserHost)
+        assertTrue(vm.state.isLoggedIn)
+        assertEquals(1, squadRefreshes)
+    }
+
+    @Test
+    fun anUnchangedMembershipDoesNothing() = runTest {
+        val vm = enteredViewModel()
+        vm.onEvent(TeamSessionEvent.ActiveTeamChanged(session.clubKey, isHost = true))
+        advanceUntilIdle()
+
+        assertTrue(vm.state.isHost)
+        assertEquals(0, squadRefreshes)
+        assertEquals(0, exits)
+    }
+
+    @Test
+    fun theRoleInAnotherTeamDoesNotTouchTheOpenSession() = runTest {
+        val vm = enteredViewModel()
+        vm.onEvent(TeamSessionEvent.ActiveTeamChanged("pt_common-gen5_222", isHost = false))
+        advanceUntilIdle()
+
+        assertTrue(LoginSessionStore.isCurrentUserHost)
+        assertEquals(0, squadRefreshes)
+    }
+
+    @Test
+    fun theSquadIsOnlyReloadedInsideAPersonalTeam() = runTest {
+        val vm = viewModel()
+        vm.onEvent(TeamSessionEvent.RefreshSquad)
+        advanceUntilIdle()
+        assertEquals(0, squadRefreshes)
+
+        vm.onEvent(TeamSessionEvent.Enter(session))
+        vm.onEvent(TeamSessionEvent.RefreshSquad)
+        advanceUntilIdle()
+        assertEquals(1, squadRefreshes)
+    }
+
+    private fun enteredViewModel(): TeamSessionViewModel {
+        LoginSessionStore.currentSession = session
+        return viewModel().also { it.onEvent(TeamSessionEvent.Enter(session)) }
+    }
+
+    private fun viewModel(): TeamSessionViewModel = TeamSessionViewModel(
+        personalTeamExit = { exits++ },
+        teamSwitcher = switcher,
+        squadRefresher = { squadRefreshes++ },
+    ).also { store.put("session", it) }
 
     private class FakeTeamSwitcher : PersonalTeamSwitcher {
         val choices =

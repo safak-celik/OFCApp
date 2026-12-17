@@ -82,13 +82,19 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
+import clubsrating.composeapp.generated.resources.a11y_back
 import clubsrating.composeapp.generated.resources.club_search_title
 import clubsrating.composeapp.generated.resources.poll_end_action
 import clubsrating.composeapp.generated.resources.settings_switch_team
+import clubsrating.composeapp.generated.resources.settings_title
 import clubsrating.composeapp.generated.resources.team_switch_error
 import clubsrating.composeapp.generated.resources.team_switch_manage
+import com.example.clubsrating.components.EndVotingConfirmationDialog
+import com.example.clubsrating.components.EndVotingKind
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.appGlassBackground
+import com.example.clubsrating.components.tour.TourTarget
+import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.poll.presentation.PollAction
 import com.example.clubsrating.feature.poll.presentation.PollEvent
@@ -146,6 +152,7 @@ fun AppNavigationRail(
         Spacer(modifier = Modifier.weight(1f))
         AppTab.entries.forEachIndexed { index, tab ->
             NavigationRailItem(
+                modifier = Modifier.tourTarget(tab.tourTarget),
                 selected = selectedTabIndex == index,
                 onClick = { onSelectTab(index) },
                 icon = {
@@ -196,6 +203,22 @@ fun AppTopBar(
     if (currentRoute == null) return
     val pollState = pollViewModel.state
     val potdState = potdViewModel.state
+    var endVotingToConfirm by remember { mutableStateOf<EndVotingKind?>(null) }
+    endVotingToConfirm?.let { kind ->
+        EndVotingConfirmationDialog(
+            kind = kind,
+            onConfirm = {
+                when (kind) {
+                    EndVotingKind.POLL -> {
+                        pollViewModel.onEvent(PollEvent.EndPollAsHost)
+                        onNavigateToHomeScreen()
+                    }
+                    EndVotingKind.PLAYER_OF_THE_DAY -> potdViewModel.onEvent(PotdEvent.EndPotdAsHost)
+                }
+            },
+            onDismiss = { endVotingToConfirm = null },
+        )
+    }
     AppTopBarContent(
         currentRoute = currentRoute,
         title = title,
@@ -214,11 +237,8 @@ fun AppTopBar(
         onOpenTeamSwitcher = { sessionViewModel.onEvent(TeamSessionEvent.LoadTeams) },
         onSelectTeam = { sessionViewModel.onEvent(TeamSessionEvent.SwitchTeam(it)) },
         onManageTeams = { sessionViewModel.onEvent(TeamSessionEvent.Logout) },
-        onEndPoll = {
-            pollViewModel.onEvent(PollEvent.EndPollAsHost)
-            onNavigateToHomeScreen()
-        },
-        onEndPotd = { potdViewModel.onEvent(PotdEvent.EndPotdAsHost) },
+        onEndPoll = { endVotingToConfirm = EndVotingKind.POLL },
+        onEndPotd = { endVotingToConfirm = EndVotingKind.PLAYER_OF_THE_DAY },
     )
 }
 
@@ -346,7 +366,7 @@ internal fun AppTopBarContent(
         navigationIcon = {
             if (showBackButton) {
                 IconButton(onClick = onNavigateBack) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.a11y_back))
                 }
             }
         },
@@ -393,8 +413,8 @@ internal fun AppTopBarContent(
                             onManageTeams = onManageTeams,
                         )
                     }
-                    IconButton(onClick = onNavigateToProfile) {
-                        Icon(Icons.Default.Settings, contentDescription = null)
+                    IconButton(onClick = onNavigateToProfile, modifier = Modifier.tourTarget(TourTarget.SETTINGS_BUTTON)) {
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(Res.string.settings_title))
                     }
                 }
 
@@ -594,6 +614,7 @@ private fun RowScope.AppAnimatedBottomBarItem(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
+            .tourTarget(tab.tourTarget)
             .selectable(
                 selected = selected,
                 role = Role.Tab,
@@ -676,6 +697,14 @@ private fun RowScope.AppAnimatedBottomBarItem(
         }
     }
 }
+
+private val AppTab.tourTarget: TourTarget
+    get() = when (this) {
+        AppTab.HOME -> TourTarget.TAB_HOME
+        AppTab.SUMMARY -> TourTarget.TAB_SUMMARY
+        AppTab.TEAM_CALENDER -> TourTarget.TAB_CALENDAR
+        AppTab.OTIS -> TourTarget.TAB_CLUB_STATS
+    }
 
 @Composable
 private fun AppTabIcon(

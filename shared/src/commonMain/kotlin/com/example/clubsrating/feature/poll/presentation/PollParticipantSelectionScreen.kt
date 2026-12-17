@@ -1,6 +1,7 @@
 package com.example.clubsrating.feature.poll.presentation
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material.icons.rounded.Lock
@@ -52,6 +54,9 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.tour.LocalTourTargets
+import com.example.clubsrating.components.tour.TourTarget
+import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerS
@@ -132,8 +137,27 @@ private fun ParticipantList(
     val selectedParticipantsSet = remember(selectedParticipants) { selectedParticipants.toSet() }
     val canEditParticipants = state.canEditParticipants && !isStartLoading
 
+    val listState = rememberLazyListState()
+    val tourTarget = LocalTourTargets.current?.active
+    val showsHostStatus = !state.isHostStatusResolved ||
+        state.hostStatusFailure != null ||
+        !state.isCurrentUserHost ||
+        state.votingStatus.isVotingActive
+    // Description and end option come first, followed by two optional items.
+    val countRowIndex = 2 + (if (showsHostStatus) 1 else 0) + (if (showsRegistrationStatus) 1 else 0)
+    // Items outside the viewport are not composed, so the list has to scroll before the tour can point at them.
+    LaunchedEffect(tourTarget) {
+        when (tourTarget) {
+            // To the top, so the first players fit into the highlight as well.
+            TourTarget.POLL_PARTICIPANTS -> listState.animateScrollToItem(countRowIndex)
+            TourTarget.POLL_START_BUTTON -> listState.animateScrollToItem((listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
+            else -> Unit
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(
                 top = DimensionsImplementation.spacing.spacingS,
@@ -150,12 +174,7 @@ private fun ParticipantList(
                 )
                 VerticalSpacerXS()
             }
-            if (
-                !state.isHostStatusResolved ||
-                state.hostStatusFailure != null ||
-                !state.isCurrentUserHost ||
-                state.votingStatus.isVotingActive
-            ) {
+            if (showsHostStatus) {
                 item(key = "host_status") {
                     AppGlassSurface(
                         shape = MaterialTheme.shapes.medium,
@@ -222,7 +241,7 @@ private fun ParticipantList(
 
             item(key = "participant_count_filter") {
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().tourTarget(TourTarget.POLL_PARTICIPANTS),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
@@ -259,17 +278,26 @@ private fun ParticipantList(
                 key = { "participant:$it" },
                 contentType = { "participant_item" },
             ) { playerName ->
-                ParticipantItemCard(
-                    playerName = playerName,
-                    isSelected = playerName in selectedParticipantsSet,
-                    onToggle = { onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
-                    enabled = canEditParticipants,
-                    isRegistered = if (showsRegistrationStatus) {
-                        ParticipantRegistrationPolicy.isRegistered(playerName, state.registeredPlayers)
-                    } else {
-                        null
-                    },
-                )
+                val position = availableParticipants.indexOf(playerName)
+                // The tour highlights the count together with the first few players.
+                val tourModifier = if (position < TOUR_HIGHLIGHTED_PLAYERS) {
+                    Modifier.tourTarget(TourTarget.POLL_PARTICIPANTS, part = position + 1)
+                } else {
+                    Modifier
+                }
+                Box(tourModifier) {
+                    ParticipantItemCard(
+                        playerName = playerName,
+                        isSelected = playerName in selectedParticipantsSet,
+                        onToggle = { onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
+                        enabled = canEditParticipants,
+                        isRegistered = if (showsRegistrationStatus) {
+                            ParticipantRegistrationPolicy.isRegistered(playerName, state.registeredPlayers)
+                        } else {
+                            null
+                        },
+                    )
+                }
             }
 
             item(key = "start_poll_button") {
@@ -281,6 +309,7 @@ private fun ParticipantList(
                     } else {
                         stringResource(Res.string.poll_start_button)
                     },
+                    modifier = Modifier.tourTarget(TourTarget.POLL_START_BUTTON),
                     onClick = { onEvent(PollEvent.StartPollAsHost) },
                     enabled = canEditParticipants && state.selectedParticipants.isNotEmpty(),
                 )
@@ -288,6 +317,8 @@ private fun ParticipantList(
         }
     }
 }
+
+private const val TOUR_HIGHLIGHTED_PLAYERS = 3
 
 @Composable
 fun ParticipantItemCard(

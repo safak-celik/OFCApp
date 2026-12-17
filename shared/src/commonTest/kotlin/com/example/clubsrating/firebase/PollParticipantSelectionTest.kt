@@ -14,7 +14,7 @@ import com.example.clubsrating.domain.model.auth.LoginSession
 import com.example.clubsrating.domain.repository.LoginRepository
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
-import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
+import com.example.clubsrating.feature.poll.domain.model.PollResults
 import com.example.clubsrating.feature.poll.domain.model.PollSession
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.repository.PollRepository
@@ -33,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -467,7 +468,7 @@ class PollParticipantSelectionTest {
         override suspend fun submitRatings(ratingsMap: Map<String, Int>): Result<Unit> = error("Unexpected submit")
         override suspend fun endPoll(): Result<Unit> = error("Unexpected end")
         override suspend fun resetAllRatingsAsHost(): Result<Unit> = error("Unexpected reset")
-        override suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>> = error("Unexpected summary")
+        override fun observePollResults(): Flow<Result<PollResults>> = error("Not expected in this test")
         override suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>> = error("Unexpected ratings")
     }
 }

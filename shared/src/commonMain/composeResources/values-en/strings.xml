@@ -82,7 +82,7 @@
     <!-- Navigation -->
     <string name="nav_tab_home">Home</string>
     <string name="nav_tab_summary">Summary</string>
-    <string name="nav_tab_club_stats">Team</string>
+    <string name="nav_tab_club_stats">Club</string>
     <string name="nav_tab_calendar">Calendar</string>
 
     <!-- Common -->
@@ -213,7 +213,6 @@
     <string name="summary_title">Ratings Overview</string>
     <string name="summary_empty_title">No ratings available yet.</string>
     <string name="summary_empty_desc">Once votes have been submitted, the results will appear here.</string>
-    <string name="summary_info">See all ratings each player has received and their average. Outliers are excluded from the average.</string>
     <string name="summary_potd_title">Player of the Day</string>
     <string name="summary_potd_none">No winner determined yet</string>
     <string name="summary_ratings_label">RATINGS: %1$d</string>
@@ -250,7 +249,6 @@
     <string name="club_stats_match_unknown_opponent">Unknown opponent (club %1$s)</string>
     <string name="club_stats_match_time_unavailable">Date and time unavailable</string>
     <string name="club_match_details">Match statistics</string>
-    <string name="club_match_details_unavailable">No match statistics available</string>
     <string name="club_match_close">Close</string>
     <string name="club_match_team_comparison">Teams</string>
     <string name="club_match_our_players">%1$s</string>
@@ -339,9 +337,6 @@
     <string name="lineup_editor_activate">Activate</string>
     <string name="lineup_editor_choose_preset">Choose lineup</string>
     <string name="lineup_editor_formation">Formation</string>
-    <string name="lineup_editor_position_hint">Tap a position to assign a player.</string>
-    <string name="lineup_editor_strikers">Forwards including wingers</string>
-    <string name="lineup_filter_title">Forwards</string>
     <string name="lineup_editor_save_title">Save lineup</string>
     <string name="lineup_editor_save_active">Update active lineup</string>
     <string name="lineup_editor_save_active_hint">Applies your changes to the team lineup. Other teams also see them if public sharing is enabled.</string>
@@ -390,7 +385,6 @@
     <string name="lineup_remove_player">Remove</string>
     <string name="lineup_cancel">Cancel</string>
     <string name="lineup_edit_tactic">Edit tactic</string>
-    <string name="lineup_save_formation">Save formation</string>
     <string name="lineup_player_stats_dialog_title">%1$s stats</string>
     <string name="lineup_player_stats_current_rating">Current rating</string>
     <string name="lineup_player_stats_no_rating">No rating yet</string>
@@ -435,7 +429,6 @@
     <string name="settings_section_privacy">Privacy</string>
     <string name="settings_section_appearance">Appearance</string>
     <string name="settings_section_team">Team management</string>
-    <string name="settings_section_app">App</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Enable or disable anonymous usage analytics.</string>
     <string name="settings_feedback_title">App Feedback</string>
@@ -473,7 +466,7 @@
     <!-- Accessibility -->
     <string name="a11y_home">Home</string>
     <string name="a11y_summary">Summary</string>
-    <string name="a11y_ofc">OFC</string>
+    <string name="a11y_ofc">Club</string>
     <string name="a11y_calendar">Calendar</string>
 
     <!-- Onboarding / App Tour -->
@@ -684,7 +677,7 @@
     <string name="team_details_error_founder">This person founded the team and cannot be removed or demoted by other hosts.</string>
     <string name="team_details_error_confirmation">The entered name does not match the team.</string>
     <string name="settings_switch_team">Switch team</string>
-    <string name="team_switch_manage">Manage teams</string>
+    <string name="team_switch_manage">Create or join</string>
     <string name="team_switch_error">Teams could not be loaded or switched.</string>
     <string name="team_hub_blocked">This team is currently blocked.</string>
     <string name="account_delete_title">Delete account</string>
@@ -759,4 +752,90 @@
     <string name="participant_registered_hint">can vote</string>
     <string name="participant_not_registered_poll_hint">can only be rated</string>
     <string name="participant_not_registered_potd_hint">can only be voted for</string>
+    <string name="team_settings_section_manage">Manage team</string>
+    <string name="team_settings_section_mine">My team</string>
+    <string name="team_settings_members">Members</string>
+    <string name="team_settings_members_roles">Members &amp; roles</string>
+    <string name="team_settings_members_roles_description">View members, make them host or remove them.</string>
+    <string name="team_settings_invite">Invite players</string>
+    <string name="team_settings_invite_description">Add players and create invitation codes.</string>
+    <string name="team_settings_delete_description">Permanently delete the team and all memberships.</string>
+    <string name="team_settings_leave_description">You will lose access to this team.</string>
+    <string name="guided_tour_start">Let’s go</string>
+    <string name="guided_tour_later">Later</string>
+    <string name="guided_tour_next">Next</string>
+    <string name="guided_tour_back">Back</string>
+    <string name="guided_tour_skip">Skip tour</string>
+    <string name="guided_tour_done">Done</string>
+    <string name="guided_tour_progress">Step %1$d of %2$d</string>
+    <string name="host_tour_settings_title">Show host tour</string>
+    <string name="host_tour_settings_description">How to invite players and start votes.</string>
+    <string name="host_tour_welcome_title">You are a host 👑</string>
+    <string name="host_tour_welcome_text">In 2 minutes we’ll show you how to invite players and start votes. Don’t worry, nothing is started or sent during the tour.</string>
+    <string name="host_tour_open_settings_title">Manage your team</string>
+    <string name="host_tour_open_settings_text">Everything you set up as a host is in the settings.</string>
+    <string name="host_tour_open_invitations_title">Invite players</string>
+    <string name="host_tour_open_invitations_text">First you bring your players into the app. You do that here.</string>
+    <string name="host_tour_add_players_title">Add players</string>
+    <string name="host_tour_add_players_text">Import your players from your EA club. Pick who belongs to the team and confirm.</string>
+    <string name="host_tour_create_code_title">Send a code</string>
+    <string name="host_tour_create_code_text">This is where you create an invitation code for each player. Send it on WhatsApp or however you like, the player joins with it.</string>
+    <string name="host_tour_open_voting_title">After the match</string>
+    <string name="host_tour_open_voting_text">Once your match is over, this is where you start the ratings.</string>
+    <string name="host_tour_pick_participants_title">Who played?</string>
+    <string name="host_tour_pick_participants_text">Select everyone who took part. Only players who have already registered in the app can vote.</string>
+    <string name="host_tour_start_poll_title">Start the poll</string>
+    <string name="host_tour_start_poll_text">This button starts it and the selected players can vote. We won’t start anything during the tour.</string>
+    <string name="host_tour_potd_title">Player of the day</string>
+    <string name="host_tour_potd_text">This is where you start the player of the day vote. The team then picks the best player together.</string>
+    <string name="host_tour_finish_title">That’s it 🎉</string>
+    <string name="host_tour_finish_text">As a host you can end a running vote at any time at the top right. You can find this tour again in the settings.</string>
+    <string name="player_tour_entry_title">Show app tour</string>
+    <string name="player_tour_entry_description">We’ll show you where to find things in the app.</string>
+    <string name="player_tour_welcome_title">Welcome to %1$s ⚽</string>
+    <string name="player_tour_welcome_text">In one minute we’ll show you where to find things in the app.</string>
+    <string name="player_tour_home_title">Your overview</string>
+    <string name="player_tour_home_text">Home shows you how things are going for you: your ratings and your stats.</string>
+    <string name="player_tour_voting_title">Voting</string>
+    <string name="player_tour_voting_text">When your host starts a vote, an invitation like this appears at the top. Tap it and cast your vote. This is just an example.</string>
+    <string name="player_tour_summary_title">Ratings</string>
+    <string name="player_tour_summary_text">Here you see how your team rated you and how the others are doing.</string>
+    <string name="player_tour_calendar_title">Calendar</string>
+    <string name="player_tour_calendar_text">Your training sessions and matches are here. Accept or decline so your team can plan.</string>
+    <string name="player_tour_club_stats_title">Your club</string>
+    <string name="player_tour_club_stats_text">These are your club stats from EA. You can also search for other clubs.</string>
+    <string name="player_tour_settings_title">That’s it 🎉</string>
+    <string name="player_tour_settings_text">In the settings you can change the design and see your team. You can also watch this tour again there.</string>
+    <string name="settings_section_help">Help</string>
+    <string name="a11y_back">Back</string>
+    <string name="app_maintenance_message">The app is currently undergoing maintenance. Please try again later.</string>
+    <string name="end_voting_confirm_poll_title">End the poll?</string>
+    <string name="end_voting_confirm_potd_title">End player of the day?</string>
+    <string name="end_voting_confirm_text">The vote ends immediately for the whole team. Anyone who hasn’t voted yet won’t be able to take part.</string>
+    <string name="end_voting_confirm_action">End</string>
+    <string name="survey_progress">%1$d of %2$d rated</string>
+    <string name="survey_incomplete_title">Send anyway?</string>
+    <plurals name="survey_incomplete_text">
+        <item quantity="one">You haven’t rated one player yet. You can’t change anything after sending.</item>
+        <item quantity="other">You haven’t rated %1$d players yet. You can’t change anything after sending.</item>
+    </plurals>
+    <string name="survey_incomplete_submit">Send anyway</string>
+    <string name="survey_incomplete_continue">Keep rating</string>
+    <string name="summary_loading">Loading ratings …</string>
+    <string name="survey_rating_clear">Remove rating for %1$s</string>
+    <string name="summary_status_waiting_title">Vote submitted</string>
+    <string name="summary_status_waiting_text">The results appear as soon as everyone has voted.</string>
+    <string name="summary_status_calculating">Calculating the result …</string>
+    <string name="survey_ending_soon">%1$d sec left</string>
+    <string name="voting_closed_time_up_title">Time’s up</string>
+    <string name="voting_closed_time_up_description">Unfortunately your rating doesn’t count, it wasn’t sent in time.</string>
+    <string name="voting_closed_ended_title">Poll ended</string>
+    <string name="voting_closed_ended_description">Your host has ended the poll. Unfortunately your rating doesn’t count.</string>
+    <string name="voting_closed_results">See the results</string>
+    <string name="calendar_select_event_title">Select an event</string>
+    <string name="calendar_select_event_description">Tap an event on the left to see its details.</string>
+    <string name="roster_incomplete_notice">The squad couldn’t be loaded from EA. Some players are probably missing.</string>
+    <string name="lineup_editor_title">Edit lineup</string>
+    <string name="lineup_editor_filled">%1$d of %2$d positions filled</string>
+    <string name="lineup_player_done">Done</string>
 </resources>

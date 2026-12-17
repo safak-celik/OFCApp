@@ -12,7 +12,6 @@ internal fun previewLineupState(formation: LineupFormation = LineupFormation.F_4
     return LineupViewState.empty().copy(
         availablePlayers = players,
         selectedFormation = formation,
-        strikerFilter = LineupStrikerFilter.entries.first { it.count == formation.strikerCount },
         fieldPositions = formation.fieldPositions.mapIndexed { index, position -> position.positionId to players[index] }.toMap(),
         currentPlayerName = "Alex",
         isLoading = false,

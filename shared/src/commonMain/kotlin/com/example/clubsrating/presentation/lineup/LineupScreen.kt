@@ -76,6 +76,7 @@ import clubsrating.composeapp.generated.resources.lineup_cancel
 import clubsrating.composeapp.generated.resources.lineup_no_players
 import clubsrating.composeapp.generated.resources.lineup_player_assigned_elsewhere
 import clubsrating.composeapp.generated.resources.lineup_player_dialog_title
+import clubsrating.composeapp.generated.resources.lineup_player_done
 import clubsrating.composeapp.generated.resources.lineup_player_search
 import clubsrating.composeapp.generated.resources.lineup_player_search_empty
 import clubsrating.composeapp.generated.resources.lineup_player_selected
@@ -94,6 +95,7 @@ import com.example.clubsrating.utils.preview.ComponentPreviews
 import com.example.clubsrating.utils.preview.ScreenPreviews
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -127,9 +129,6 @@ internal fun LineupScreenContent(
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
     ) {
         if (state.isLibraryEnabled) LineupPresetControls(state, onEvent)
-        if (state.isEditing) {
-            LineupFormationControls(state, onEvent)
-        }
 
         LineupFieldShare(
             state = state,
@@ -140,17 +139,26 @@ internal fun LineupScreenContent(
         )
     }
 
-    state.positionAwaitingAssignment?.let { positionId ->
-        PlayerSelectionDialog(
-            positionId = positionId,
-            assignedPlayer = state.fieldPositions[positionId],
-            assignments = state.fieldPositions,
-            players = state.availablePlayers,
-            onPlayerSelected = { onEvent(LineupEvent.PlayerSelected(it)) },
-            onRemovePlayer = { onEvent(LineupEvent.RemovePlayerFromPosition(positionId)) },
-            onDismiss = { onEvent(LineupEvent.DismissPlayerSelection) },
-        )
-    }
+    // While editing, the editor on top of this shows the picker.
+    if (!state.isEditing) LineupPlayerPicker(state, onEvent)
+}
+
+/** The sheet for choosing the player of the position that was tapped. */
+@Composable
+internal fun LineupPlayerPicker(
+    state: LineupViewState,
+    onEvent: (LineupEvent) -> Unit,
+) {
+    val positionId = state.positionAwaitingAssignment ?: return
+    PlayerSelectionDialog(
+        positionId = positionId,
+        assignedPlayer = state.fieldPositions[positionId],
+        assignments = state.fieldPositions,
+        players = state.availablePlayers,
+        onPlayerSelected = { onEvent(LineupEvent.PlayerSelected(it)) },
+        onRemovePlayer = { onEvent(LineupEvent.RemovePlayerFromPosition(positionId)) },
+        onDismiss = { onEvent(LineupEvent.DismissPlayerSelection) },
+    )
 }
 
 @Composable
@@ -230,19 +238,27 @@ private fun LineupFieldShare(
     )
 }
 
+/** [fillHeight] makes the field as tall as its parent instead of giving it its own height. */
 @Composable
-private fun FootballField(
+internal fun FootballField(
     state: LineupViewState,
     onPositionClick: (LineupPositionId) -> Unit,
     onReadOnlyPlayerClick: (LineupPlayer) -> Unit,
     isTabletLayout: Boolean,
     modifier: Modifier = Modifier,
+    fillHeight: Boolean = false,
 ) {
     BoxWithConstraints(
         modifier =
         modifier
             .fillMaxWidth()
-            .then(if (isTabletLayout) Modifier.aspectRatio(1f / 1.5f) else Modifier.height(520.dp))
+            .then(
+                when {
+                    fillHeight -> Modifier.fillMaxSize()
+                    isTabletLayout -> Modifier.aspectRatio(1f / 1.5f)
+                    else -> Modifier.height(520.dp)
+                },
+            )
             .clip(MaterialTheme.shapes.large)
             .background(
                 Brush.verticalGradient(
@@ -372,23 +388,37 @@ private fun FieldPositionItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            imageVector = if (isEditable && !isAssigned) Icons.Rounded.Add else Icons.Default.Person,
-            contentDescription = null,
-            tint = if (isAssigned || isEditable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(22.dp),
-        )
+        if (assignedPlayer == null) {
+            Icon(
+                imageVector = if (isEditable) Icons.Rounded.Add else Icons.Default.Person,
+                contentDescription = null,
+                tint = if (isEditable) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp),
+            )
+        } else {
+            Text(
+                text = assignedPlayer.name,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
+        }
+        // Stays visible once a player is assigned, so a full lineup still shows who plays where.
         Text(
-            text = assignedPlayer?.name ?: positionId.label,
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = if (isAssigned) FontWeight.SemiBold else FontWeight.Normal,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
+            text = positionId.label,
+            style = if (isAssigned) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium,
+            color = if (isAssigned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
         )
     }
 }
+
+private const val SELECTION_GUARD_MILLIS = 350L
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -402,6 +432,12 @@ private fun PlayerSelectionDialog(
     onDismiss: () -> Unit,
 ) {
     var query by remember(positionId) { mutableStateOf("") }
+    // The sheet moves on to the next position under the finger, so the second tap of a double tap must not assign.
+    var acceptsSelection by remember(positionId) { mutableStateOf(false) }
+    LaunchedEffect(positionId) {
+        delay(SELECTION_GUARD_MILLIS)
+        acceptsSelection = true
+    }
     val filteredPlayers = remember(players, query) {
         val search = query.trim()
         if (search.isEmpty()) {
@@ -485,7 +521,7 @@ private fun PlayerSelectionDialog(
                             player = player,
                             isSelected = isSelected,
                             assignedElsewhere = assignedPosition?.takeIf { !isSelected && it != positionId },
-                            onClick = { onPlayerSelected(player) },
+                            onClick = { if (acceptsSelection) onPlayerSelected(player) },
                         )
                     }
                 }
@@ -504,7 +540,7 @@ private fun PlayerSelectionDialog(
                     }
                 }
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(Res.string.lineup_cancel))
+                    Text(stringResource(if (assignedPlayer == null) Res.string.lineup_player_done else Res.string.lineup_cancel))
                 }
             }
         }
@@ -583,7 +619,7 @@ private fun PlayerSelectionRow(
 @Composable
 private fun LineupScreenFormationPreview(formation: LineupFormation) {
     AppPreview {
-        LineupScreen(
+        LineupEditorScreen(
             state = previewLineupState(formation).copy(isEditing = true, isHost = true, isEditable = true),
             onEvent = {},
         )
@@ -745,13 +781,5 @@ private fun LineupPlayerSelectionDialogPreview() {
             previewLineupState().copy(isEditing = true, positionAwaitingAssignment = LineupPositionId.ST),
             {},
         )
-    }
-}
-
-@ComponentPreviews
-@Composable
-private fun FormationSelectorPreview() {
-    AppPreview {
-        LineupFormationControls(previewLineupState().copy(isEditing = true), {})
     }
 }

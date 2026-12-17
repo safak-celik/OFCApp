@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
@@ -52,9 +50,7 @@ import clubsrating.composeapp.generated.resources.lineup_cancel
 import clubsrating.composeapp.generated.resources.lineup_editor_activate
 import clubsrating.composeapp.generated.resources.lineup_editor_active
 import clubsrating.composeapp.generated.resources.lineup_editor_choose_preset
-import clubsrating.composeapp.generated.resources.lineup_editor_formation
 import clubsrating.composeapp.generated.resources.lineup_editor_options
-import clubsrating.composeapp.generated.resources.lineup_editor_position_hint
 import clubsrating.composeapp.generated.resources.lineup_editor_preview_hint
 import clubsrating.composeapp.generated.resources.lineup_editor_private_hint
 import clubsrating.composeapp.generated.resources.lineup_editor_save_active
@@ -62,10 +58,6 @@ import clubsrating.composeapp.generated.resources.lineup_editor_save_active_hint
 import clubsrating.composeapp.generated.resources.lineup_editor_save_new_hint
 import clubsrating.composeapp.generated.resources.lineup_editor_save_title
 import clubsrating.composeapp.generated.resources.lineup_editor_save_variant_hint
-import clubsrating.composeapp.generated.resources.lineup_editor_strikers
-import clubsrating.composeapp.generated.resources.lineup_filter_one_striker
-import clubsrating.composeapp.generated.resources.lineup_filter_strikers
-import clubsrating.composeapp.generated.resources.lineup_filter_title
 import clubsrating.composeapp.generated.resources.lineup_preset_activate
 import clubsrating.composeapp.generated.resources.lineup_preset_activate_message
 import clubsrating.composeapp.generated.resources.lineup_preset_active
@@ -89,7 +81,6 @@ import clubsrating.composeapp.generated.resources.lineup_preset_update
 import clubsrating.composeapp.generated.resources.lineup_public_hint
 import clubsrating.composeapp.generated.resources.lineup_public_toggle
 import com.example.clubsrating.components.AppModalBottomSheet
-import com.example.clubsrating.components.buttons.FilterButton
 import com.example.clubsrating.components.error.description
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.domain.repository.LineupFailure
@@ -169,6 +160,16 @@ internal fun LineupPresetControls(
         LineupLibraryError(state, onEvent)
     }
 
+    // While editing, the editor on top of this shows them.
+    if (!state.isEditing) LineupLibraryDialogs(state, onEvent)
+}
+
+/** Sheets and dialogs for saving, naming, activating and discarding lineups. */
+@Composable
+internal fun LineupLibraryDialogs(
+    state: LineupViewState,
+    onEvent: (LineupEvent) -> Unit,
+) {
     LineupEditorSheet(state, onEvent)
 
     state.nameDialog?.let { dialog ->
@@ -237,58 +238,6 @@ internal fun LineupPresetControls(
                 }
             },
         )
-    }
-}
-
-@Composable
-internal fun LineupFormationControls(
-    state: LineupViewState,
-    onEvent: (LineupEvent) -> Unit,
-) {
-    val strikersDescription = stringResource(Res.string.lineup_editor_strikers)
-    val formationDescription = stringResource(Res.string.lineup_editor_formation)
-    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
-        Row(
-            Modifier.fillMaxWidth().selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(Res.string.lineup_filter_title),
-                modifier = Modifier.widthIn(max = 64.dp).semantics { contentDescription = strikersDescription },
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            FilterButton(
-                options = LineupStrikerFilter.entries,
-                selected = state.strikerFilter,
-                label = { it.count.toString() },
-                onSelected = { onEvent(LineupEvent.ChangeStrikerFilter(it)) },
-                enabled = !state.isSaving,
-                modifier = Modifier.weight(1f),
-                itemContentDescription = { filter ->
-                    if (filter.count == 1) {
-                        stringResource(Res.string.lineup_filter_one_striker)
-                    } else {
-                        stringResource(Res.string.lineup_filter_strikers, filter.count)
-                    }
-                },
-            )
-        }
-        key(state.strikerFilter) {
-            val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.selectedFormationIndex)
-            FilterButton(
-                options = state.availableFormations,
-                selected = state.selectedFormation,
-                label = { it.label },
-                onSelected = { onEvent(LineupEvent.ChangeFormation(it)) },
-                enabled = !state.isSaving,
-                state = listState,
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = formationDescription },
-            )
-        }
-        Text(stringResource(Res.string.lineup_editor_position_hint), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -433,7 +382,7 @@ private fun LineupSheetAction(
 }
 
 @Composable
-private fun LineupLibraryError(
+internal fun LineupLibraryError(
     state: LineupViewState,
     onEvent: (LineupEvent) -> Unit,
 ) {

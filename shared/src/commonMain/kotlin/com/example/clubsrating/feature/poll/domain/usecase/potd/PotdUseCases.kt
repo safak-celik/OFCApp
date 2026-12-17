@@ -61,8 +61,8 @@ class ObservePotdStateUseCase(private val repository: PotdRepository) {
     operator fun invoke(): Flow<Result<PotdSession>> = repository.observePotdState()
 }
 
-class LoadCurrentPotdWinnerUseCase(private val repository: PotdRepository) {
-    suspend operator fun invoke(): Result<PotdWinner?> = repository.loadCurrentWinner()
+class ObserveCurrentPotdWinnerUseCase(private val repository: PotdRepository) {
+    operator fun invoke(): Flow<Result<PotdWinner?>> = repository.observeCurrentWinner()
 }
 
 class LoadPlayerPotdTitlesCountUseCase(private val repository: PotdRepository) {

@@ -1,7 +1,7 @@
 package com.example.clubsrating.feature.poll.domain.repository
 
 import com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry
-import com.example.clubsrating.feature.poll.domain.model.PlayerSummary
+import com.example.clubsrating.feature.poll.domain.model.PollResults
 import com.example.clubsrating.feature.poll.domain.model.PollSession
 import kotlinx.coroutines.flow.Flow
 
@@ -21,7 +21,8 @@ interface PollRepository {
 
     suspend fun isCurrentUserHost(): Result<Boolean>
 
-    suspend fun loadCurrentPollSummary(): Result<List<PlayerSummary>>
+    /** The results of all finished rounds. Emits again when the server publishes the result of another round. */
+    fun observePollResults(): Flow<Result<PollResults>>
 
     suspend fun loadPlayerRatings(playerName: String): Result<List<PlayerRatingEntry>>
 

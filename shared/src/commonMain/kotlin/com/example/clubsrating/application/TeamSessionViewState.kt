@@ -9,6 +9,8 @@ data class TeamSessionViewState(
     val selectedPlayer: String = "",
     val selectedClubKey: String = "",
     val isPersonal: Boolean = false,
+    val isHost: Boolean = false,
+    val isSquadRefreshing: Boolean = false,
     val switcher: TeamSwitcherState = TeamSwitcherState(),
 ) : BaseViewState
 

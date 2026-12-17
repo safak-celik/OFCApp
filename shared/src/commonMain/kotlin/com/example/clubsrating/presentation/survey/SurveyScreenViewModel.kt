@@ -13,6 +13,9 @@ import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.model.isVotingSessionActive
 import com.example.clubsrating.feature.poll.domain.policy.VoteStatusPolicy
+import com.example.clubsrating.feature.poll.domain.repository.OpenBallot
+import com.example.clubsrating.feature.poll.domain.repository.RatingDraftKey
+import com.example.clubsrating.feature.poll.domain.repository.RatingDraftRepository
 import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase
@@ -31,11 +34,22 @@ class SurveyScreenViewModel(
     private val endPollUseCase: EndPollUseCase,
     private val hasUserVotedUseCase: HasUserVotedUseCase,
     private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase,
+    private val ratingDrafts: RatingDraftRepository = RatingDraftRepository.None,
+    private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     initialState: SurveyScreenViewState = SurveyScreenViewState.empty(),
 ) : BaseViewModel<SurveyScreenViewState, SurveyScreenEvent>(initialState = initialState) {
     private var countdownJob: Job? = null
     private var voteStatusJob: Job? = null
     private var loggedInPlayerName: String? = null
+    private var loggedInTeamId: String? = null
+    private var isLoggedInHost = false
+    private var isSubmitInFlight = false
+
+    /** End of the running poll as last reported by the server; 0 without a time limit. */
+    private var runningEndTimeMs = 0L
+
+    /** The ballot the ratings on screen belong to; its draft has been restored. */
+    private var draftKey: RatingDraftKey? = null
     private var isPlayerResolved = false
     private var isPollResolved = false
 
@@ -48,6 +62,7 @@ class SurveyScreenViewModel(
     override fun onEvent(event: SurveyScreenEvent) {
         when (event) {
             is SurveyScreenEvent.OnRatingChanged -> updateRating(event.playerName, event.rating)
+            is SurveyScreenEvent.ClearRating -> clearRating(event.playerName)
             SurveyScreenEvent.SubmitRatings -> {
                 AnalyticsManager.logEvent(PollAnalyticsEvent.SURVEY_SUBMIT_CLICKED)
                 submitRatings()
@@ -68,6 +83,64 @@ class SurveyScreenViewModel(
         updateState {
             copy(currentRatings = currentRatings + (playerName to rating), submitFailure = null)
         }
+        draftKey?.let { ratingDrafts.save(it, state.currentRatings) }
+    }
+
+    // Removed rather than set to 0: a ballot may only contain ratings from 1 to 10.
+    private fun clearRating(playerName: String) {
+        if (state.isSubmitLoading || playerName !in state.currentRatings) return
+        updateState { copy(currentRatings = currentRatings - playerName, submitFailure = null) }
+        draftKey?.let { ratingDrafts.save(it, state.currentRatings) }
+    }
+
+    private fun currentBallotKey(): RatingDraftKey? {
+        val playerName = loggedInPlayerName ?: return null
+        val teamId = loggedInTeamId ?: return null
+        val pollId = state.currentPollId?.takeIf { it.isNotBlank() } ?: return null
+        return RatingDraftKey(teamId = teamId, pollId = pollId, playerName = playerName)
+    }
+
+    /** Notes that this player still owes a ballot, as long as that can be known for sure. */
+    private fun noteOpenBallot() {
+        if (!state.isVotingActive || !state.isVoteStatusResolved || !state.isCurrentUserEligibleForCurrentPoll) return
+        val key = currentBallotKey() ?: return
+        if (state.hasUserVoted) {
+            ratingDrafts.clearOpenBallot()
+        } else {
+            ratingDrafts.saveOpenBallot(OpenBallot(key, runningEndTimeMs))
+        }
+    }
+
+    /**
+     * Sends the player on if the poll closed while their ballot was still outstanding, also if that happened while
+     * they were on another screen. Without a note of an outstanding ballot nothing is claimed about their vote.
+     */
+    private fun handleClosedPoll() {
+        // A ballot that is on its way may still arrive; its answer decides.
+        if (state.isVotingActive || isSubmitInFlight || !isPlayerResolved) return
+        val open = ratingDrafts.openBallot() ?: return
+        if (open.key != currentBallotKey()) return
+        ratingDrafts.clearOpenBallot()
+        ratingDrafts.clear()
+        val timeIsUp = open.endTimeMs in 1..now()
+        // A host who ends the poll knows that they did.
+        if (!timeIsUp && isLoggedInHost) return
+        updateState { copy(navigationTarget = if (timeIsUp) SurveyNavigationTarget.TIME_UP else SurveyNavigationTarget.ENDED_BY_HOST) }
+    }
+
+    /** Puts back what the player had already rated, once it is known who they are and which poll is running. */
+    private fun restoreDraft() {
+        if (!state.isVotingActive) return
+        val playerName = loggedInPlayerName ?: return
+        val teamId = loggedInTeamId ?: return
+        val pollId = state.currentPollId?.takeIf { it.isNotBlank() } ?: return
+        val key = RatingDraftKey(teamId = teamId, pollId = pollId, playerName = playerName)
+        if (key == draftKey) return
+        draftKey = key
+        val validNames = state.users.mapTo(mutableSetOf()) { it.name }
+        val draft = ratingDrafts.load(key).filterKeys { it in validNames }
+        // Anything rated while the session was still loading is newer than the draft.
+        updateState { copy(currentRatings = draft + currentRatings) }
     }
 
     private fun restoreLoggedInPlayer() {
@@ -75,8 +148,13 @@ class SurveyScreenViewModel(
             restoreSessionUseCase()
                 .onSuccess { session ->
                     loggedInPlayerName = session?.playerName
+                    loggedInTeamId = session?.clubKey
+                    isLoggedInHost = session?.isHost == true
                     isPlayerResolved = true
                     syncUsersForAllowedParticipants(state.allowedParticipantNames, state.isVotingActive)
+                    restoreDraft()
+                    noteOpenBallot()
+                    if (isPollResolved) handleClosedPoll()
                 }
                 .onFailure {
                     loggedInPlayerName = null
@@ -158,7 +236,8 @@ class SurveyScreenViewModel(
                     .onSuccess { pollSession ->
                         isPollResolved = true
                         val selectedParticipants = pollSession.selectedParticipants
-                        if (isVotingSessionActive(pollSession.isActive, pollSession.endTimeMs, Clock.System.now().toEpochMilliseconds())) {
+                        if (isVotingSessionActive(pollSession.isActive, pollSession.endTimeMs, now())) {
+                            runningEndTimeMs = pollSession.endTimeMs
                             val isNewRound = state.currentPollId != pollSession.pollId
                             val users = buildSurveyUsers(selectedParticipants, loggedInPlayerName)
                             val validNames = users.mapTo(mutableSetOf()) { it.name }
@@ -187,6 +266,7 @@ class SurveyScreenViewModel(
                                     },
                                 )
                             }
+                            restoreDraft()
                             resolveHasUserVoted()
                             if (pollSession.endTimeMs > 0) {
                                 startLocalCountdown(pollSession.endTimeMs)
@@ -216,6 +296,7 @@ class SurveyScreenViewModel(
                             }
                             voteStatusJob?.cancel()
                             countdownJob?.cancel()
+                            handleClosedPoll()
                         }
                     }
                     .onFailure {
@@ -242,6 +323,7 @@ class SurveyScreenViewModel(
                         isVoteStatusResolved = true,
                     )
                 }
+                noteOpenBallot()
             }
     }
 
@@ -251,8 +333,7 @@ class SurveyScreenViewModel(
         countdownJob =
             viewModelScope.launch {
                 while (true) {
-                    val nowMs = Clock.System.now().toEpochMilliseconds()
-                    val remainingMs = endTimeMs - nowMs
+                    val remainingMs = endTimeMs - now()
 
                     if (remainingMs > 0) {
                         updateState { copy(timeLeftSeconds = (remainingMs / 1000).toInt()) }
@@ -262,9 +343,10 @@ class SurveyScreenViewModel(
                             copy(
                                 timeLeftSeconds = 0,
                                 isVotingActive = false,
-                                isSubmitLoading = false,
+                                isSubmitLoading = isSubmitInFlight,
                             )
                         }
+                        handleClosedPoll()
                         break
                     }
                 }
@@ -303,12 +385,14 @@ class SurveyScreenViewModel(
             )
         }
 
+        isSubmitInFlight = true
         launchAction {
             val ratingsWithoutSelf =
                 state.currentRatings
                     .filterKeys { ratedPlayer -> ratedPlayer != loggedInPlayerName }
 
             if (ratingsWithoutSelf.isEmpty()) {
+                isSubmitInFlight = false
                 updateState {
                     copy(
                         isSubmitLoading = false,
@@ -322,6 +406,11 @@ class SurveyScreenViewModel(
             // A queued ballot is already visible in the local cache, but it has not arrived.
             val isQueued = result.exceptionOrNull()?.toAppError() == AppError.SEND_PENDING
             val wasStored = result.isSuccess || (!isQueued && hasUserVotedUseCase().getOrDefault(false))
+            isSubmitInFlight = false
+            if (wasStored) {
+                ratingDrafts.clear()
+                ratingDrafts.clearOpenBallot()
+            }
             updateState {
                 if (wasStored) {
                     copy(
@@ -337,6 +426,7 @@ class SurveyScreenViewModel(
                     )
                 }
             }
+            if (!wasStored) handleClosedPoll()
         }
     }
 
