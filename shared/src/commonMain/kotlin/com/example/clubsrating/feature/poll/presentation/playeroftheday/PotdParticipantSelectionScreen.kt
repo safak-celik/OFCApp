@@ -28,6 +28,8 @@ import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.common_all
 import clubsrating.composeapp.generated.resources.common_loading_check_host
 import clubsrating.composeapp.generated.resources.common_none
+import clubsrating.composeapp.generated.resources.participant_not_registered_potd_hint
+import clubsrating.composeapp.generated.resources.participant_registered_hint
 import clubsrating.composeapp.generated.resources.potd_participants_desc
 import clubsrating.composeapp.generated.resources.potd_participants_selected_count
 import clubsrating.composeapp.generated.resources.potd_selection_active
@@ -41,10 +43,12 @@ import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppGlassSurface
 import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.PlayerSelectionCard
+import com.example.clubsrating.components.RegistrationLegend
 import com.example.clubsrating.components.buttons.FilterButton
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerS
+import com.example.clubsrating.feature.poll.domain.policy.ParticipantRegistrationPolicy
 import com.example.clubsrating.feature.poll.presentation.VotingEndOptionSelector
 import com.example.clubsrating.presentation.previewPotdState
 import com.example.clubsrating.utils.AppTextStyles
@@ -62,6 +66,7 @@ fun PotdParticipantSelectionScreen(
 
     LaunchedEffect(viewModel) {
         viewModel.onEvent(PotdEvent.ResetEndOption)
+        viewModel.onEvent(PotdEvent.RefreshRegisteredPlayers)
     }
 
     LaunchedEffect(state.actionState) {
@@ -91,7 +96,10 @@ internal fun PotdParticipantSelectionScreenContent(
     state: PotdViewState,
     onEvent: (PotdEvent) -> Unit,
 ) {
-    val sortedAvailableParticipants = remember(state.availableParticipants) { state.availableParticipants.sortedBy { it.lowercase() } }
+    val showsRegistrationStatus = state.showsRegistrationStatus
+    val sortedAvailableParticipants = remember(state.availableParticipants, state.registeredPlayers, showsRegistrationStatus) {
+        ParticipantRegistrationPolicy.sorted(state.availableParticipants, if (showsRegistrationStatus) state.registeredPlayers else emptyList())
+    }
     val isStartLoading = state.actionState is PotdActionState.Loading && state.actionState.action == PotdAction.START_POTD
     val selectedParticipantsSet = remember(state.selectedParticipants) { state.selectedParticipants.toSet() }
     val canEditParticipants = state.canEditParticipants && !isStartLoading
@@ -158,6 +166,15 @@ internal fun PotdParticipantSelectionScreenContent(
                 )
             }
 
+            if (showsRegistrationStatus) {
+                item {
+                    RegistrationLegend(
+                        registeredHint = stringResource(Res.string.participant_registered_hint),
+                        notRegisteredHint = stringResource(Res.string.participant_not_registered_potd_hint),
+                    )
+                }
+            }
+
             item {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -202,6 +219,11 @@ internal fun PotdParticipantSelectionScreenContent(
                     isSelected = playerName in selectedParticipantsSet,
                     onClick = { onEvent(PotdEvent.ToggleParticipantSelection(playerName)) },
                     enabled = canEditParticipants,
+                    isRegistered = if (showsRegistrationStatus) {
+                        ParticipantRegistrationPolicy.isRegistered(playerName, state.registeredPlayers)
+                    } else {
+                        null
+                    },
                 )
             }
             item {

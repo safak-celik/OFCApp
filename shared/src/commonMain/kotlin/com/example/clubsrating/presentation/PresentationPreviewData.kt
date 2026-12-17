@@ -9,6 +9,7 @@ internal fun previewPollState() = PollViewState(
     currentPlayerName = "Alex",
     availableParticipants = listOf("Alex", "Sam", "Jordan"),
     selectedParticipants = listOf("Alex", "Sam"),
+    registeredPlayers = listOf("Alex", "Sam"),
     isCurrentUserHost = true,
     isHostStatusResolved = true,
 )
@@ -23,6 +24,7 @@ internal fun previewPotdState() = PotdViewState(
     isVoteStatusResolved = true,
     isHostStatusResolved = true,
     isCurrentUserHost = true,
+    registeredPlayers = listOf("Alex", "Sam"),
 )
 
 internal fun previewRatingEntries() = listOf(8.0, 7.5, 9.0, 8.5, 8.0).mapIndexed { index, average ->

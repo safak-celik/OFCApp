@@ -719,4 +719,9 @@
     <string name="not_loaded_desc">İstediğin zaman tekrar deneyebilirsin.</string>
     <string name="startup_slow_title">Bu normalden uzun sürüyor</string>
     <string name="startup_slow_desc">Takımın henüz yüklenemedi. İnternet bağlantını kontrol et ve tekrar dene.</string>
+    <string name="participant_registered">Kayıtlı</string>
+    <string name="participant_not_registered">Kayıtlı değil</string>
+    <string name="participant_registered_hint">oy kullanabilir</string>
+    <string name="participant_not_registered_poll_hint">yalnızca puanlanabilir</string>
+    <string name="participant_not_registered_potd_hint">yalnızca oy alabilir</string>
 </resources>

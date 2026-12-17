@@ -26,6 +26,8 @@ sealed interface PollEvent : BaseEvent {
 
     data object RefreshHostStatus : PollEvent
 
+    data object RefreshRegisteredPlayers : PollEvent
+
     data object ConsumeActionState : PollEvent
 
     data object DismissActionError : PollEvent

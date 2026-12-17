@@ -30,6 +30,8 @@ import clubsrating.composeapp.generated.resources.common_all
 import clubsrating.composeapp.generated.resources.common_loading_check_host
 import clubsrating.composeapp.generated.resources.common_none
 import clubsrating.composeapp.generated.resources.common_retry
+import clubsrating.composeapp.generated.resources.participant_not_registered_poll_hint
+import clubsrating.composeapp.generated.resources.participant_registered_hint
 import clubsrating.composeapp.generated.resources.poll_host_check_failed
 import clubsrating.composeapp.generated.resources.poll_participant_selection_count
 import clubsrating.composeapp.generated.resources.poll_participant_selection_desc
@@ -44,6 +46,7 @@ import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppGlassSurface
 import com.example.clubsrating.components.AppStateHeader
 import com.example.clubsrating.components.PlayerSelectionCard
+import com.example.clubsrating.components.RegistrationLegend
 import com.example.clubsrating.components.buttons.FilterButton
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
@@ -53,6 +56,7 @@ import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerS
 import com.example.clubsrating.dimensions.VerticalSpacerXS
+import com.example.clubsrating.feature.poll.domain.policy.ParticipantRegistrationPolicy
 import com.example.clubsrating.presentation.previewPollState
 import com.example.clubsrating.utils.AppTextStyles
 import com.example.clubsrating.utils.preview.AppPreview
@@ -71,6 +75,7 @@ fun PollParticipantSelectionScreen(
     LaunchedEffect(viewModel) {
         viewModel.onEvent(PollEvent.ResetEndOption)
         viewModel.onEvent(PollEvent.RefreshHostStatus)
+        viewModel.onEvent(PollEvent.RefreshRegisteredPlayers)
     }
 
     LaunchedEffect(state.actionState) {
@@ -119,7 +124,10 @@ private fun ParticipantList(
     isStartLoading: Boolean,
     onEvent: (PollEvent) -> Unit,
 ) {
-    val availableParticipants = remember(state.availableParticipants) { state.availableParticipants.sortedBy { it.lowercase() } }
+    val showsRegistrationStatus = state.showsRegistrationStatus
+    val availableParticipants = remember(state.availableParticipants, state.registeredPlayers, showsRegistrationStatus) {
+        ParticipantRegistrationPolicy.sorted(state.availableParticipants, if (showsRegistrationStatus) state.registeredPlayers else emptyList())
+    }
     val selectedParticipants = state.selectedParticipants
     val selectedParticipantsSet = remember(selectedParticipants) { selectedParticipants.toSet() }
     val canEditParticipants = state.canEditParticipants && !isStartLoading
@@ -203,6 +211,15 @@ private fun ParticipantList(
                 )
             }
 
+            if (showsRegistrationStatus) {
+                item(key = "registration_legend") {
+                    RegistrationLegend(
+                        registeredHint = stringResource(Res.string.participant_registered_hint),
+                        notRegisteredHint = stringResource(Res.string.participant_not_registered_poll_hint),
+                    )
+                }
+            }
+
             item(key = "participant_count_filter") {
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
@@ -247,6 +264,11 @@ private fun ParticipantList(
                     isSelected = playerName in selectedParticipantsSet,
                     onToggle = { onEvent(PollEvent.ToggleParticipantSelection(playerName)) },
                     enabled = canEditParticipants,
+                    isRegistered = if (showsRegistrationStatus) {
+                        ParticipantRegistrationPolicy.isRegistered(playerName, state.registeredPlayers)
+                    } else {
+                        null
+                    },
                 )
             }
 
@@ -273,12 +295,14 @@ fun ParticipantItemCard(
     isSelected: Boolean,
     onToggle: () -> Unit,
     enabled: Boolean = true,
+    isRegistered: Boolean? = null,
 ) {
     PlayerSelectionCard(
         playerName = playerName,
         isSelected = isSelected,
         onClick = onToggle,
         enabled = enabled,
+        isRegistered = isRegistered,
     )
 }
 

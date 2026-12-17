@@ -34,6 +34,8 @@ fun PlayerSelectionCard(
     onClick: () -> Unit,
     singleSelection: Boolean = false,
     enabled: Boolean = true,
+    /** Shows a dot next to the name telling whether the player has an account; null shows no dot. */
+    isRegistered: Boolean? = null,
 ) {
     val style = appDesignStyle()
     val background by animateColorAsState(
@@ -66,12 +68,19 @@ fun PlayerSelectionCard(
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = playerName,
+            Row(
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = playerName,
+                    modifier = Modifier.weight(1f, fill = false),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                isRegistered?.let { RegistrationDot(it) }
+            }
             if (singleSelection) {
                 RadioButton(selected = isSelected, onClick = null, enabled = enabled)
             } else {
@@ -89,6 +98,8 @@ private fun PlayerSelectionCardPreview() {
             PlayerSelectionCard("Alex", isSelected = true, onClick = {})
             PlayerSelectionCard("Sam", isSelected = false, onClick = {})
             PlayerSelectionCard("Jordan", isSelected = true, onClick = {}, singleSelection = true)
+            PlayerSelectionCard("Taylor", isSelected = true, onClick = {}, isRegistered = true)
+            PlayerSelectionCard("Casey", isSelected = false, onClick = {}, isRegistered = false)
         }
     }
 }
