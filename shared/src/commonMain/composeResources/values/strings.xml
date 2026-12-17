@@ -345,7 +345,6 @@
     <string name="lineup_editor_activate">Aktivieren</string>
     <string name="lineup_editor_choose_preset">Aufstellung wählen</string>
     <string name="lineup_editor_formation">Formation</string>
-    <string name="lineup_editor_position_hint">Position antippen, um Spieler zuzuweisen.</string>
     <string name="lineup_editor_strikers">Stürmer inklusive Flügel</string>
     <string name="lineup_filter_title">Stürmer</string>
     <string name="lineup_editor_save_title">Aufstellung speichern</string>
@@ -396,7 +395,6 @@
     <string name="lineup_remove_player">Entfernen</string>
     <string name="lineup_cancel">Abbrechen</string>
     <string name="lineup_edit_tactic">Taktik Bearbeiten</string>
-    <string name="lineup_save_formation">Formation speichern</string>
     <string name="lineup_player_stats_dialog_title">%1$s Statistiken</string>
     <string name="lineup_player_stats_current_rating">Aktuelle Form</string>
     <string name="lineup_player_stats_no_rating">Noch keine Bewertung</string>
@@ -851,4 +849,6 @@
     <string name="calendar_select_event_title">Termin auswählen</string>
     <string name="calendar_select_event_description">Tippe links auf einen Termin, um die Details zu sehen.</string>
     <string name="roster_incomplete_notice">Der Kader von EA konnte nicht geladen werden. Es fehlen wahrscheinlich Spieler.</string>
+    <string name="lineup_editor_title">Aufstellung bearbeiten</string>
+    <string name="lineup_editor_filled">%1$d von %2$d Positionen besetzt</string>
 </resources>

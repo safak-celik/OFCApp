@@ -53,6 +53,10 @@ data class LineupViewState(
     val formationPositions: List<LineupFieldPosition>
         get() = selectedFormation.fieldPositions
 
+    /** How many positions of the selected formation have a player. */
+    val filledPositionCount: Int
+        get() = formationPositions.count { it.positionId in fieldPositions }
+
     val availableFormations: List<LineupFormation>
         get() = LineupFormation.entries.filter { it.strikerCount == strikerFilter.count }
 

@@ -75,6 +75,9 @@ import com.example.clubsrating.analytics.BannerAnalyticsEvent
 import com.example.clubsrating.analytics.TrackInvitationVisibility
 import com.example.clubsrating.analytics.trackAuthFlow
 import com.example.clubsrating.analytics.trackInvitation
+import com.example.clubsrating.components.FullScreenController
+import com.example.clubsrating.components.FullScreenHost
+import com.example.clubsrating.components.LocalFullScreenController
 import com.example.clubsrating.components.error.AppErrorSheetController
 import com.example.clubsrating.components.error.AppErrorSheetHost
 import com.example.clubsrating.components.error.LocalAppErrorSheet
@@ -679,11 +682,12 @@ private fun MainTabs(
         return
     }
 
-    CompositionLocalProvider(LocalTourTargets provides tourTargets) {
+    val fullScreen = remember { FullScreenController() }
+    CompositionLocalProvider(LocalTourTargets provides tourTargets, LocalFullScreenController provides fullScreen) {
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
                 // Screen readers must not reach the app below the tour either.
-                modifier = if (tourStep != null) Modifier.clearAndSetSemantics {} else Modifier,
+                modifier = if (tourStep != null || fullScreen.isVisible) Modifier.clearAndSetSemantics {} else Modifier,
                 containerColor = appBackgroundColor,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {
@@ -793,6 +797,7 @@ private fun MainTabs(
                     }
                 }
             }
+            FullScreenHost(fullScreen)
             // The player tour shows an example invitation in this place.
             if (currentRoute != FeedbackRoute && tourStep?.tour != GuidedTour.PLAYER) {
                 VotingInvitationOverlay(

@@ -337,7 +337,6 @@
     <string name="lineup_editor_activate">Etkinleştir</string>
     <string name="lineup_editor_choose_preset">Kadro seç</string>
     <string name="lineup_editor_formation">Diziliş</string>
-    <string name="lineup_editor_position_hint">Oyuncu atamak için bir pozisyona dokun.</string>
     <string name="lineup_editor_strikers">Kanatlar dahil forvetler</string>
     <string name="lineup_filter_title">Forvetler</string>
     <string name="lineup_editor_save_title">Kadroyu kaydet</string>
@@ -388,7 +387,6 @@
     <string name="lineup_remove_player">Kaldir</string>
     <string name="lineup_cancel">Iptal</string>
     <string name="lineup_edit_tactic">Taktigi duzenle</string>
-    <string name="lineup_save_formation">Formasyonu kaydet</string>
     <string name="lineup_player_stats_dialog_title">%1$s istatistikleri</string>
     <string name="lineup_player_stats_current_rating">Güncel puan</string>
     <string name="lineup_player_stats_no_rating">Henüz puan yok</string>
@@ -804,4 +802,6 @@
     <string name="calendar_select_event_title">Bir etkinlik seç</string>
     <string name="calendar_select_event_description">Ayrıntıları görmek için soldaki bir etkinliğe dokun.</string>
     <string name="roster_incomplete_notice">Kadro EA’dan yüklenemedi. Muhtemelen bazı oyuncular eksik.</string>
+    <string name="lineup_editor_title">Kadroyu düzenle</string>
+    <string name="lineup_editor_filled">%2$d pozisyondan %1$d dolu</string>
 </resources>
