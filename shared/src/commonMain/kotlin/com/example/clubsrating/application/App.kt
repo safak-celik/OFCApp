@@ -79,7 +79,9 @@ import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.components.tour.LocalTourTargets
+import com.example.clubsrating.components.tour.TourTarget
 import com.example.clubsrating.components.tour.TourTargetRegistry
+import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.AppConfigEvent
 import com.example.clubsrating.config.AppConfigViewModel
@@ -89,11 +91,13 @@ import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.account.domain.AccountSessionInvalidException
 import com.example.clubsrating.feature.account.domain.PersonalAccountRepository
 import com.example.clubsrating.feature.account.domain.ProviderSignInLaunchers
-import com.example.clubsrating.feature.hosttour.presentation.HostTourDestination
-import com.example.clubsrating.feature.hosttour.presentation.HostTourEvent
-import com.example.clubsrating.feature.hosttour.presentation.HostTourOverlay
-import com.example.clubsrating.feature.hosttour.presentation.HostTourStep
-import com.example.clubsrating.feature.hosttour.presentation.HostTourViewModel
+import com.example.clubsrating.feature.guidedtour.domain.GuidedTour
+import com.example.clubsrating.feature.guidedtour.presentation.GuidedTourEvent
+import com.example.clubsrating.feature.guidedtour.presentation.GuidedTourOverlay
+import com.example.clubsrating.feature.guidedtour.presentation.GuidedTourViewModel
+import com.example.clubsrating.feature.guidedtour.presentation.PlayerTourStep
+import com.example.clubsrating.feature.guidedtour.presentation.TourDestination
+import com.example.clubsrating.feature.guidedtour.presentation.steps
 import com.example.clubsrating.feature.poll.presentation.PollViewModel
 import com.example.clubsrating.feature.poll.presentation.VotingErrorReports
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
@@ -608,37 +612,53 @@ private fun MainTabs(
         }
     }
 
-    val hostTourViewModel: HostTourViewModel = rememberKoinGet()
-    val hostTourStep = hostTourViewModel.state.step
+    val tourViewModel: GuidedTourViewModel = rememberKoinGet()
+    val tourStep = tourViewModel.state.step
     val tourTargets = remember { TourTargetRegistry() }
-    SideEffect { tourTargets.active = hostTourStep?.target }
-    val canOfferHostTour = loginState.isPersonal &&
-        loginState.isHost &&
+    SideEffect { tourTargets.active = tourStep?.target }
+    // Hosts are offered their own tour; the one for players stays available to them in the settings.
+    val offeredTour = if (loginState.isHost) GuidedTour.HOST else GuidedTour.PLAYER
+    val isVotingActive = pollViewModel.state.votingStatus.isVotingActive || potdViewModel.state.isVotingActive
+    val canOfferTour = loginState.isPersonal &&
         privacyConsentViewModel.state.isConsentResolved &&
         !feedbackState.shouldShowPrompt &&
         pendingFavoriteMatch == null &&
         pendingCalendarNotification == null &&
         selectedTabIndex == 0 &&
-        currentRoute == HomeScreenRoute
-    LaunchedEffect(canOfferHostTour) {
-        if (canOfferHostTour) hostTourViewModel.onEvent(HostTourEvent.Offer)
+        currentRoute == HomeScreenRoute &&
+        // A player who opens the app to vote should get to vote first.
+        (offeredTour == GuidedTour.HOST || !isVotingActive)
+    LaunchedEffect(canOfferTour) {
+        if (canOfferTour) tourViewModel.onEvent(GuidedTourEvent.Offer(offeredTour))
     }
-    var wasHostTourShown by remember { mutableStateOf(false) }
-    LaunchedEffect(hostTourStep) {
-        val destination = hostTourStep?.destination
+    var wasTourShown by remember { mutableStateOf(false) }
+    var wasTourInterrupted by remember { mutableStateOf(false) }
+    LaunchedEffect(tourStep) {
+        val destination = tourStep?.destination
         if (destination == null) {
-            // The tour ends where it began, also when it was skipped on another screen.
-            if (wasHostTourShown && selectedTabIndex == 0) homeBackStack.showHostTourDestination(HostTourDestination.HOME)
-            wasHostTourShown = false
+            // The tour ends on the home screen, unless a notification is taking the user somewhere else.
+            if (wasTourShown && !wasTourInterrupted) {
+                homeBackStack.showTourDestination(TourDestination.HOME)
+                selectedTabIndex = 0
+            }
+            wasTourShown = false
+            wasTourInterrupted = false
             return@LaunchedEffect
         }
-        wasHostTourShown = true
-        selectedTabIndex = 0
-        homeBackStack.showHostTourDestination(destination)
+        wasTourShown = true
+        if (destination.tab == AppTab.HOME) {
+            homeBackStack.showTourDestination(destination)
+            selectedTabIndex = 0
+        } else {
+            navigateToTabRoot(destination.tab.ordinal)
+        }
     }
     // A notification may open another tab in the middle of the tour; the tour steps aside.
     LaunchedEffect(pendingFavoriteMatch, pendingCalendarNotification) {
-        if (pendingFavoriteMatch != null || pendingCalendarNotification != null) hostTourViewModel.onEvent(HostTourEvent.Postpone)
+        if (tourStep != null && (pendingFavoriteMatch != null || pendingCalendarNotification != null)) {
+            wasTourInterrupted = true
+            tourViewModel.onEvent(GuidedTourEvent.Postpone)
+        }
     }
 
     val appBackgroundColor = MaterialTheme.colorScheme.background
@@ -660,7 +680,7 @@ private fun MainTabs(
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
                 // Screen readers must not reach the app below the tour either.
-                modifier = if (hostTourStep != null) Modifier.clearAndSetSemantics {} else Modifier,
+                modifier = if (tourStep != null) Modifier.clearAndSetSemantics {} else Modifier,
                 containerColor = appBackgroundColor,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {
@@ -728,7 +748,7 @@ private fun MainTabs(
                                                 onDismissCalendarInvitation = {
                                                     dismissedCalendarEventIds = dismissedCalendarEventIds + calendarHomeState.pendingEventIds
                                                 },
-                                                onStartHostTour = { hostTourViewModel.onEvent(HostTourEvent.Replay) },
+                                                onStartTour = { tourViewModel.onEvent(GuidedTourEvent.Replay(it)) },
                                             )
 
                                         1 ->
@@ -770,7 +790,8 @@ private fun MainTabs(
                     }
                 }
             }
-            if (currentRoute != FeedbackRoute) {
+            // The player tour shows an example invitation in this place.
+            if (currentRoute != FeedbackRoute && tourStep?.tour != GuidedTour.PLAYER) {
                 VotingInvitationOverlay(
                     modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding(),
                     pollViewModel = pollViewModel,
@@ -802,18 +823,35 @@ private fun MainTabs(
                     },
                 )
             }
-            if (hostTourStep != null) {
+            if (tourStep == PlayerTourStep.VOTING) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .tourTarget(TourTarget.VOTING_INVITATION_EXAMPLE)
+                        .clearAndSetSemantics {},
+                ) {
+                    VotingInvitationBanner(
+                        invitation = VotingInvitation(VotingInvitationType.POLL, roundId = "tour-example", secondsRemaining = 283),
+                        onJoin = {},
+                        onDismiss = {},
+                    )
+                }
+            }
+            if (tourStep != null) {
                 NavigationBackHandler(
                     state = rememberNavigationEventState(NavigationEventInfo.None),
                     isBackEnabled = true,
                     onBackCompleted = {
-                        hostTourViewModel.onEvent(if (hostTourStep == HostTourStep.WELCOME) HostTourEvent.Postpone else HostTourEvent.Previous)
+                        val isWelcome = tourStep == tourStep.tour.steps.first()
+                        tourViewModel.onEvent(if (isWelcome) GuidedTourEvent.Postpone else GuidedTourEvent.Previous)
                     },
                 )
-                HostTourOverlay(
-                    step = hostTourStep,
-                    targetBounds = hostTourStep.target?.let(tourTargets::boundsOf),
-                    onEvent = hostTourViewModel::onEvent,
+                GuidedTourOverlay(
+                    step = tourStep,
+                    teamName = ActiveClub.current.displayName,
+                    targetBounds = tourStep.target?.let(tourTargets::boundsOf),
+                    onEvent = tourViewModel::onEvent,
                 )
             }
         }

@@ -31,6 +31,7 @@ import com.example.clubsrating.feature.clubstats.presentation.details.ClubDetail
 import com.example.clubsrating.feature.clubstats.presentation.search.ClubSearchEvent
 import com.example.clubsrating.feature.clubstats.presentation.search.ClubSearchScreen
 import com.example.clubsrating.feature.clubstats.presentation.search.ClubSearchViewModel
+import com.example.clubsrating.feature.guidedtour.domain.GuidedTour
 import com.example.clubsrating.feature.poll.presentation.PollEvent.EndPollAsHost
 import com.example.clubsrating.feature.poll.presentation.PollEvent.RefreshVoteStatus
 import com.example.clubsrating.feature.poll.presentation.PollParticipantSelectionScreen
@@ -92,7 +93,7 @@ fun HomeTabNavigation(
     today: LocalDate,
     onNavigateToTeamCalendar: () -> Unit,
     onDismissCalendarInvitation: () -> Unit,
-    onStartHostTour: () -> Unit,
+    onStartTour: (GuidedTour) -> Unit,
 ) {
     val loginState = sessionViewModel.state
     val profileSettingsState = settingsScreenViewModel.state
@@ -237,7 +238,8 @@ fun HomeTabNavigation(
                             onOpenInvitations = { backStack.add(TeamInvitationsRoute) },
                             onOpenLeave = { backStack.add(TeamLeaveRoute) },
                             onOpenDelete = { backStack.add(TeamDeleteRoute) },
-                            onStartHostTour = onStartHostTour,
+                            onStartHostTour = { onStartTour(GuidedTour.HOST) },
+                            onStartAppTour = { onStartTour(GuidedTour.PLAYER) },
                         )
                     } else {
                         null
