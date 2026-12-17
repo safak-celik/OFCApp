@@ -21,16 +21,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.MoreVert
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -57,7 +54,6 @@ import clubsrating.composeapp.generated.resources.lineup_editor_options
 import clubsrating.composeapp.generated.resources.lineup_editor_title
 import clubsrating.composeapp.generated.resources.lineup_preset_missing_players
 import clubsrating.composeapp.generated.resources.lineup_preset_save
-import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.LocalLiquidGlassEnabled
 import com.example.clubsrating.utils.preview.AppPreview
@@ -103,7 +99,7 @@ internal fun LineupEditorScreen(
             )
         }
         LineupLibraryError(state, onEvent)
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(spacing.spacingS)) {
             val fieldHeight = max(maxHeight, MinFieldHeight)
             Box(
                 modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -123,7 +119,16 @@ internal fun LineupEditorScreen(
 
     LineupLibraryDialogs(state, onEvent)
     LineupPlayerPicker(state, onEvent)
-    if (isChoosingFormation) FormationSheet(state, onEvent, onDismiss = { isChoosingFormation = false })
+    if (isChoosingFormation) {
+        LineupFormationSheet(
+            selected = state.selectedFormation,
+            onSelected = {
+                onEvent(LineupEvent.ChangeFormation(it))
+                isChoosingFormation = false
+            },
+            onDismiss = { isChoosingFormation = false },
+        )
+    }
 }
 
 @Composable
@@ -160,7 +165,7 @@ private fun FormationRow(
     val filled = state.filledPositionCount
     val total = state.formationPositions.size
     val filledDescription = stringResource(Res.string.lineup_editor_filled, filled, total)
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = spacing.spacingS), verticalAlignment = Alignment.CenterVertically) {
         OutlinedButton(
             onClick = onChooseFormation,
             enabled = !state.isSaving,
@@ -184,31 +189,6 @@ private fun FormationRow(
             IconButton(enabled = !state.isSaving, onClick = { onEvent(LineupEvent.OpenEditorPanel(LineupEditorPanel.OPTIONS)) }) {
                 Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(Res.string.lineup_editor_options))
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun FormationSheet(
-    state: LineupViewState,
-    onEvent: (LineupEvent) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AppModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberBottomSheetState(
-            initialValue = SheetValue.Hidden,
-            enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
-        ),
-    ) {
-        val spacing = DimensionsImplementation.spacing
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = spacing.spacingS).padding(bottom = spacing.spacingM),
-            verticalArrangement = Arrangement.spacedBy(spacing.spacingXS),
-        ) {
-            Text(stringResource(Res.string.lineup_editor_formation), style = MaterialTheme.typography.titleMedium)
-            LineupFormationControls(state, onEvent, onFormationChosen = onDismiss)
         }
     }
 }

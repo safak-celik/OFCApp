@@ -6,9 +6,9 @@ import kotlin.test.assertTrue
 
 class LineupModelsTest {
     @Test
-    fun strikerFiltersIncludeWingersButNotAttackingMidfielders() {
+    fun formationsAreGroupedByForwardsIncludingWingersButNotAttackingMidfielders() {
         val expected = mapOf(
-            LineupStrikerFilter.ONE to setOf(
+            1 to setOf(
                 LineupFormation.F_4_4_1_1,
                 LineupFormation.F_4_2_3_1_WIDE,
                 LineupFormation.F_4_2_3_1,
@@ -19,7 +19,7 @@ class LineupModelsTest {
                 LineupFormation.F_3_4_2_1,
                 LineupFormation.F_5_4_1,
             ),
-            LineupStrikerFilter.TWO to setOf(
+            2 to setOf(
                 LineupFormation.F_4_3_1_2,
                 LineupFormation.F_4_1_2_1_2_NARROW,
                 LineupFormation.F_4_4_2_MID,
@@ -34,7 +34,7 @@ class LineupModelsTest {
                 LineupFormation.F_3_1_4_2,
                 LineupFormation.F_4_4_2,
             ),
-            LineupStrikerFilter.THREE to setOf(
+            3 to setOf(
                 LineupFormation.F_4_2_1_3,
                 LineupFormation.F_4_3_3_HOLDING,
                 LineupFormation.F_4_3_3_WIDE_AM,
@@ -43,37 +43,18 @@ class LineupModelsTest {
                 LineupFormation.F_5_2_3,
                 LineupFormation.F_3_4_3,
             ),
-            LineupStrikerFilter.FOUR to setOf(LineupFormation.F_4_2_4),
+            4 to setOf(LineupFormation.F_4_2_4),
         )
 
-        expected.forEach { (filter, formations) ->
-            val state = LineupViewState.empty().copy(strikerFilter = filter)
-            assertEquals(formations, state.availableFormations.toSet(), filter.name)
-        }
-        assertEquals(LineupFormation.entries.toSet(), expected.values.flatten().toSet())
-        assertEquals(expected.keys, LineupStrikerFilter.entries.toSet())
-        val initialState = LineupViewState.empty()
-        assertEquals(initialState.selectedFormation.strikerCount, initialState.strikerFilter.count)
-        assertTrue(initialState.selectedFormation in initialState.availableFormations)
+        assertEquals(expected, formationsByStrikerCount.mapValues { it.value.toSet() })
+        assertEquals(listOf(1, 2, 3, 4), formationsByStrikerCount.keys.toList())
     }
 
     @Test
-    fun filteringDoesNotChangeTheSelectedFormationOrAssignments() {
-        val original = previewLineupState(LineupFormation.F_4_2_3_1_WIDE)
-        val filtered = original.copy(strikerFilter = LineupStrikerFilter.FOUR)
-
-        assertEquals(original.selectedFormation, filtered.selectedFormation)
-        assertEquals(original.fieldPositions, filtered.fieldPositions)
-        assertEquals(listOf(LineupFormation.F_4_2_4), filtered.availableFormations)
-        assertEquals(0, filtered.selectedFormationIndex)
-    }
-
-    @Test
-    fun formationRowInitiallyScrollsToTheSelectionForEveryFormation() {
-        LineupFormation.entries.forEach { formation ->
-            val state = previewLineupState(formation)
-            assertEquals(formation, state.availableFormations[state.selectedFormationIndex])
-        }
+    fun everyFormationIsOfferedExactlyOnce() {
+        val offered = formationsByStrikerCount.values.flatten()
+        assertEquals(LineupFormation.entries.size, offered.size)
+        assertEquals(LineupFormation.entries.toSet(), offered.toSet())
     }
 
     @Test

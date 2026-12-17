@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
@@ -410,20 +411,12 @@ class LineupViewModelTest {
     }
 
     @Test
-    fun inlineFormationSelectionUpdatesOnlyTheDraftAndDoesNotOpenAnyDialog() = runTest {
+    fun formationSelectionUpdatesOnlyTheDraftAndDoesNotOpenAnyDialog() = runTest {
         val vm = viewModel()
         advanceUntilIdle()
         vm.onEvent(LineupEvent.StartEditing)
-        vm.onEvent(LineupEvent.ChangeStrikerFilter(LineupStrikerFilter.THREE))
-        assertNull(vm.state.editorPanel)
-        assertEquals(active.formation, vm.state.selectedFormation)
-        assertEquals(active.assignments, vm.state.fieldPositions)
-        assertTrue(vm.state.availableFormations.all { it.strikerCount == 3 })
         vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_3_3))
-        assertNull(vm.state.editorPanel)
         assertEquals(LineupFormation.F_4_3_3, vm.state.selectedFormation)
-        vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_3_3_WIDE_AM))
-        assertEquals(LineupFormation.F_4_3_3_WIDE_AM, vm.state.selectedFormation)
         assertNull(vm.state.editorPanel)
         assertNull(vm.state.pendingAction)
         assertNull(vm.state.nameDialog)
@@ -434,25 +427,83 @@ class LineupViewModelTest {
     }
 
     @Test
-    fun inlineFormationControlsRequireEditingAndKeepAssignmentsWhenOnlyFiltering() = runTest {
+    fun theFormationCannotBeChangedOutsideTheEditor() = runTest {
         val vm = viewModel()
         advanceUntilIdle()
-        val initialFilter = vm.state.strikerFilter
-        vm.onEvent(LineupEvent.ChangeStrikerFilter(LineupStrikerFilter.FOUR))
         vm.onEvent(LineupEvent.ChangeFormation(LineupFormation.F_4_2_4))
-        assertEquals(initialFilter, vm.state.strikerFilter)
         assertEquals(active.formation, vm.state.selectedFormation)
         assertEquals(active.assignments, vm.state.fieldPositions)
+    }
+
+    @Test
+    fun fillingAnEmptyPositionContinuesWithTheNextFreeOne() = runTest {
+        val vm = editingWithEmptyField()
+        assign(vm, LineupPositionId.GK, squad[0])
+        assertEquals(LineupPositionId.LB, vm.state.positionAwaitingAssignment)
+        vm.onEvent(LineupEvent.PlayerSelected(squad[1]))
+        assertEquals(LineupPositionId.LCB, vm.state.positionAwaitingAssignment)
+        assertEquals(mapOf(LineupPositionId.GK to squad[0], LineupPositionId.LB to squad[1]), vm.state.fieldPositions)
+    }
+
+    @Test
+    fun positionsThatAreAlreadyFilledAreSkipped() = runTest {
+        val vm = editingWithEmptyField()
+        assign(vm, LineupPositionId.LB, squad[0])
+        assign(vm, LineupPositionId.GK, squad[1])
+        assertEquals(LineupPositionId.LCB, vm.state.positionAwaitingAssignment)
+    }
+
+    @Test
+    fun afterTheLastPositionItContinuesAtTheStart() = runTest {
+        val vm = editingWithEmptyField()
+        assign(vm, active.formation.fieldPositions.last().positionId, squad[0])
+        assertEquals(LineupPositionId.GK, vm.state.positionAwaitingAssignment)
+    }
+
+    @Test
+    fun replacingAPlayerClosesTheSelection() = runTest {
+        val vm = editingWithEmptyField()
+        assign(vm, LineupPositionId.GK, squad[0])
+        assign(vm, LineupPositionId.GK, squad[1])
+        assertNull(vm.state.positionAwaitingAssignment)
+        assertEquals(mapOf(LineupPositionId.GK to squad[1]), vm.state.fieldPositions)
+    }
+
+    @Test
+    fun theSelectionClosesOnceTheLineupIsFull() = runTest {
+        val vm = editingWithEmptyField()
+        vm.onEvent(LineupEvent.PositionClicked(LineupPositionId.GK))
+        squad.take(11).forEach { vm.onEvent(LineupEvent.PlayerSelected(it)) }
+        assertEquals(11, vm.state.filledPositionCount)
+        assertNull(vm.state.positionAwaitingAssignment)
+    }
+
+    @Test
+    fun theSelectionClosesWhenNobodyIsLeftToAssign() = runTest {
+        val vm = editingWithEmptyField(squad.take(2))
+        assign(vm, LineupPositionId.GK, squad[0])
+        vm.onEvent(LineupEvent.PlayerSelected(squad[1]))
+        assertNull(vm.state.positionAwaitingAssignment)
+    }
+
+    private val squad = List(12) { LineupPlayer("player-$it", "Player $it", "") }
+
+    private fun TestScope.editingWithEmptyField(players: List<LineupPlayer> = squad): LineupViewModel {
+        repository.active.value = active.copy(assignments = emptyMap())
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.setAvailablePlayers(players)
         vm.onEvent(LineupEvent.StartEditing)
-        LineupStrikerFilter.entries.forEach { filter ->
-            vm.onEvent(LineupEvent.ChangeStrikerFilter(filter))
-            assertEquals(filter, vm.state.strikerFilter)
-            assertEquals(active.formation, vm.state.selectedFormation)
-            assertEquals(active.assignments, vm.state.fieldPositions)
-            assertNull(vm.state.editorPanel)
-        }
-        assertFalse(vm.state.hasUnsavedChanges)
-        assertEquals(0, repository.writes)
+        return vm
+    }
+
+    private fun assign(
+        vm: LineupViewModel,
+        position: LineupPositionId,
+        player: LineupPlayer,
+    ) {
+        vm.onEvent(LineupEvent.PositionClicked(position))
+        vm.onEvent(LineupEvent.PlayerSelected(player))
     }
 
     @Test
