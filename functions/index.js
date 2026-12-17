@@ -560,3 +560,14 @@ exports.finalizePotdWinnerWhenSessionEnds = onDocumentWritten(
     });
   },
 );
+
+// Only the test project gets the fake EA API; in production this function does not exist.
+if (process.env.GCLOUD_PROJECT === "ofcapp-debug") {
+  const { onRequest } = require("firebase-functions/v2/https");
+  const fakeEa = require("./test-env/fake-ea");
+  exports.fakeEa = onRequest({ invoker: "public" }, async (request, response) => {
+    const overrides = (await admin.firestore().doc("test_env/ea").get()).data() || {};
+    const { status, body } = fakeEa.respond(request.path, request.query, overrides);
+    response.status(status).json(body);
+  });
+}

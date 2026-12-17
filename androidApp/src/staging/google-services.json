@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "880043470529",
+    "project_id": "ofcapp-debug",
+    "storage_bucket": "ofcapp-debug.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:880043470529:android:16a57e68f85cbe39d0ae40",
+        "android_client_info": {
+          "package_name": "com.example.ofcapp.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQ8g6tgEF2pg_CcvIBrmUWne0GboT3oqw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:880043470529:android:f73d7ca704e7d6fad0ae40",
+        "android_client_info": {
+          "package_name": "com.safakcelik.ctrapp.test"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBQ8g6tgEF2pg_CcvIBrmUWne0GboT3oqw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
