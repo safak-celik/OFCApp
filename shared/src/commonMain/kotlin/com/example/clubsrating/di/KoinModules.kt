@@ -226,7 +226,13 @@ val appModule: Module =
         factory { AccountDeletionViewModel(repository = get()) }
         factory { TeamRegistrationViewModel(directory = get(), repository = get(), activeTeam = get()) }
         factory { TeamHubViewModel(memberships = get(), activeTeam = get()) }
-        factory { TeamSessionViewModel(personalTeamExit = get<PersonalTeamSessions>(), teamSwitcher = get<PersonalTeamSessions>()) }
+        factory {
+            TeamSessionViewModel(
+                personalTeamExit = get<PersonalTeamSessions>(),
+                teamSwitcher = get<PersonalTeamSessions>(),
+                squadRefresher = get<PersonalTeamSessions>(),
+            )
+        }
         factory { TeamDetailsViewModel(repository = get(), activeTeam = get()) }
         factory { TeamInvitationsViewModel(repository = get(), directory = get()) }
         factory { RedeemInvitationViewModel(repository = get(), accountCheck = get(), activeTeam = get()) }

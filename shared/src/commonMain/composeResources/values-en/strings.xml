@@ -684,7 +684,7 @@
     <string name="team_details_error_founder">This person founded the team and cannot be removed or demoted by other hosts.</string>
     <string name="team_details_error_confirmation">The entered name does not match the team.</string>
     <string name="settings_switch_team">Switch team</string>
-    <string name="team_switch_manage">Manage teams</string>
+    <string name="team_switch_manage">Create or join</string>
     <string name="team_switch_error">Teams could not be loaded or switched.</string>
     <string name="team_hub_blocked">This team is currently blocked.</string>
     <string name="account_delete_title">Delete account</string>
@@ -759,4 +759,13 @@
     <string name="participant_registered_hint">can vote</string>
     <string name="participant_not_registered_poll_hint">can only be rated</string>
     <string name="participant_not_registered_potd_hint">can only be voted for</string>
+    <string name="team_settings_section_manage">Manage team</string>
+    <string name="team_settings_section_mine">My team</string>
+    <string name="team_settings_members">Members</string>
+    <string name="team_settings_members_roles">Members &amp; roles</string>
+    <string name="team_settings_members_roles_description">View members, make them host or remove them.</string>
+    <string name="team_settings_invite">Invite players</string>
+    <string name="team_settings_invite_description">Add players and create invitation codes.</string>
+    <string name="team_settings_delete_description">Permanently delete the team and all memberships.</string>
+    <string name="team_settings_leave_description">You will lose access to this team.</string>
 </resources>

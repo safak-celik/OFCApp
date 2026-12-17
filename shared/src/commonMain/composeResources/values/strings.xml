@@ -696,7 +696,7 @@
     <string name="team_details_error_founder">Diese Person hat die Mannschaft gegründet und kann von anderen Hosts nicht entfernt oder herabgestuft werden.</string>
     <string name="team_details_error_confirmation">Der eingegebene Name stimmt nicht mit der Mannschaft überein.</string>
     <string name="settings_switch_team">Mannschaft wechseln</string>
-    <string name="team_switch_manage">Mannschaften verwalten</string>
+    <string name="team_switch_manage">Gründen oder beitreten</string>
     <string name="team_switch_error">Mannschaften konnten nicht geladen oder gewechselt werden.</string>
     <string name="team_hub_blocked">Diese Mannschaft ist aktuell gesperrt.</string>
     <string name="account_delete_title">Konto löschen</string>
@@ -771,4 +771,13 @@
     <string name="participant_registered_hint">kann abstimmen</string>
     <string name="participant_not_registered_poll_hint">wird nur bewertet</string>
     <string name="participant_not_registered_potd_hint">kann nur gewählt werden</string>
+    <string name="team_settings_section_manage">Mannschaft verwalten</string>
+    <string name="team_settings_section_mine">Meine Mannschaft</string>
+    <string name="team_settings_members">Mitglieder</string>
+    <string name="team_settings_members_roles">Mitglieder &amp; Rollen</string>
+    <string name="team_settings_members_roles_description">Mitglieder ansehen, zum Host machen oder entfernen.</string>
+    <string name="team_settings_invite">Spieler einladen</string>
+    <string name="team_settings_invite_description">Spieler anlegen und Einladungscodes erstellen.</string>
+    <string name="team_settings_delete_description">Die Mannschaft mit allen Mitgliedschaften endgültig löschen.</string>
+    <string name="team_settings_leave_description">Du verlierst den Zugang zu dieser Mannschaft.</string>
 </resources>

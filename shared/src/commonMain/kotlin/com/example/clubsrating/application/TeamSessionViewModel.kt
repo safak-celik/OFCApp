@@ -5,6 +5,7 @@ import com.example.clubsrating.analytics.AnalyticsSource
 import com.example.clubsrating.analytics.trackTeamSelected
 import com.example.clubsrating.auth.LoginSession
 import com.example.clubsrating.auth.LoginSessionStore
+import com.example.clubsrating.auth.PersonalSquadRefresher
 import com.example.clubsrating.auth.PersonalTeamExit
 import com.example.clubsrating.auth.PersonalTeamSwitcher
 import com.example.clubsrating.base.BaseViewModel
@@ -17,16 +18,44 @@ import kotlinx.coroutines.launch
  * The team the main app currently works in: a personal-account membership.
  * The session objects themselves live in LoginSessionStore and ActiveClub, which the features read.
  */
-class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, private val teamSwitcher: PersonalTeamSwitcher? = null) :
-    BaseViewModel<TeamSessionViewState, TeamSessionEvent>(initialState = TeamSessionViewState()) {
+class TeamSessionViewModel(
+    private val personalTeamExit: PersonalTeamExit,
+    private val teamSwitcher: PersonalTeamSwitcher? = null,
+    private val squadRefresher: PersonalSquadRefresher? = null,
+) : BaseViewModel<TeamSessionViewState, TeamSessionEvent>(initialState = TeamSessionViewState()) {
     override fun onEvent(event: TeamSessionEvent) {
         when (event) {
             is TeamSessionEvent.Enter -> enter(event.session)
             TeamSessionEvent.LoadTeams -> loadTeams()
             is TeamSessionEvent.SwitchTeam -> switchTeam(event.teamId)
             TeamSessionEvent.DismissSwitchError -> updateSwitcher { copy(switchFailure = null) }
+            is TeamSessionEvent.ActiveTeamChanged -> onActiveTeamChanged(event.teamId, event.isHost)
+            TeamSessionEvent.RefreshSquad -> refreshSquad()
             TeamSessionEvent.Logout -> logout()
         }
+    }
+
+    private fun onActiveTeamChanged(
+        teamId: String?,
+        isHost: Boolean,
+    ) {
+        val session = LoginSessionStore.personalSession ?: return
+        if (!state.isLoggedIn) return
+        if (teamId == null) {
+            logout()
+            return
+        }
+        // Another id means a team switch is running; that path opens the new team itself.
+        if (teamId != session.clubKey || isHost == session.isHost) return
+        LoginSessionStore.currentSession = session.copy(isHost = isHost)
+        updateState { copy(isHost = isHost) }
+        refreshSquad()
+    }
+
+    private fun refreshSquad() {
+        val source = squadRefresher ?: return
+        if (!state.isLoggedIn || !state.isPersonal) return
+        launchAction { source.refreshSquad() }
     }
 
     private fun enter(session: LoginSession) {
@@ -36,6 +65,7 @@ class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, priva
                 selectedPlayer = session.playerName,
                 selectedClubKey = session.clubKey,
                 isPersonal = session.isPersonal,
+                isHost = session.isHost,
             )
         }
     }
