@@ -23,7 +23,6 @@ data class LineupViewState(
     val isPublic: Boolean = false,
     val isUpdatingVisibility: Boolean = false,
     val visibilityFailure: ActionFailure? = null,
-    val strikerFilter: LineupStrikerFilter = LineupStrikerFilter.entries.first { it.count == selectedFormation.strikerCount },
     val isLibraryEnabled: Boolean = false,
     val presets: List<LineupPreset> = emptyList(),
     val isLoadingPresets: Boolean = false,
@@ -57,11 +56,17 @@ data class LineupViewState(
     val filledPositionCount: Int
         get() = formationPositions.count { it.positionId in fieldPositions }
 
-    val availableFormations: List<LineupFormation>
-        get() = LineupFormation.entries.filter { it.strikerCount == strikerFilter.count }
-
-    val selectedFormationIndex: Int
-        get() = availableFormations.indexOf(selectedFormation).coerceAtLeast(0)
+    /**
+     * The free position to fill after [position]: the next one in formation order, continuing at the start. Null when
+     * the lineup is full or there is nobody left to put on it.
+     */
+    fun nextFreePositionAfter(position: LineupPositionId): LineupPositionId? {
+        val assignedIds = fieldPositions.values.map { it.id }.toSet()
+        if (availablePlayers.all { it.id in assignedIds }) return null
+        val order = formationPositions.map { it.positionId }
+        val start = order.indexOf(position) + 1
+        return (order.drop(start) + order.take(start)).firstOrNull { it !in fieldPositions }
+    }
 
     val hasUnsavedChanges: Boolean
         get() = isEditing && editorOriginal?.let { it.formation != selectedFormation || it.assignments != fieldPositions } == true

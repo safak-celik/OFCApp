@@ -76,6 +76,7 @@ import clubsrating.composeapp.generated.resources.lineup_cancel
 import clubsrating.composeapp.generated.resources.lineup_no_players
 import clubsrating.composeapp.generated.resources.lineup_player_assigned_elsewhere
 import clubsrating.composeapp.generated.resources.lineup_player_dialog_title
+import clubsrating.composeapp.generated.resources.lineup_player_done
 import clubsrating.composeapp.generated.resources.lineup_player_search
 import clubsrating.composeapp.generated.resources.lineup_player_search_empty
 import clubsrating.composeapp.generated.resources.lineup_player_selected
@@ -94,6 +95,7 @@ import com.example.clubsrating.utils.preview.ComponentPreviews
 import com.example.clubsrating.utils.preview.ScreenPreviews
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -416,6 +418,8 @@ private fun FieldPositionItem(
     }
 }
 
+private const val SELECTION_GUARD_MILLIS = 350L
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PlayerSelectionDialog(
@@ -428,6 +432,12 @@ private fun PlayerSelectionDialog(
     onDismiss: () -> Unit,
 ) {
     var query by remember(positionId) { mutableStateOf("") }
+    // The sheet moves on to the next position under the finger, so the second tap of a double tap must not assign.
+    var acceptsSelection by remember(positionId) { mutableStateOf(false) }
+    LaunchedEffect(positionId) {
+        delay(SELECTION_GUARD_MILLIS)
+        acceptsSelection = true
+    }
     val filteredPlayers = remember(players, query) {
         val search = query.trim()
         if (search.isEmpty()) {
@@ -511,7 +521,7 @@ private fun PlayerSelectionDialog(
                             player = player,
                             isSelected = isSelected,
                             assignedElsewhere = assignedPosition?.takeIf { !isSelected && it != positionId },
-                            onClick = { onPlayerSelected(player) },
+                            onClick = { if (acceptsSelection) onPlayerSelected(player) },
                         )
                     }
                 }
@@ -530,7 +540,7 @@ private fun PlayerSelectionDialog(
                     }
                 }
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(Res.string.lineup_cancel))
+                    Text(stringResource(if (assignedPlayer == null) Res.string.lineup_player_done else Res.string.lineup_cancel))
                 }
             }
         }
@@ -771,13 +781,5 @@ private fun LineupPlayerSelectionDialogPreview() {
             previewLineupState().copy(isEditing = true, positionAwaitingAssignment = LineupPositionId.ST),
             {},
         )
-    }
-}
-
-@ComponentPreviews
-@Composable
-private fun FormationSelectorPreview() {
-    AppPreview {
-        LineupFormationControls(previewLineupState().copy(isEditing = true), {})
     }
 }

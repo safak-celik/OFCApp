@@ -2,13 +2,6 @@ package com.example.clubsrating.presentation.lineup
 
 data class LineupPlayer(val id: String, val name: String, val position: String)
 
-enum class LineupStrikerFilter(val count: Int) {
-    ONE(1),
-    TWO(2),
-    THREE(3),
-    FOUR(4),
-}
-
 enum class LineupFormation(val label: String) {
     F_4_2_1_3("4-2-1-3"),
     F_4_3_1_2("4-3-1-2"),
@@ -79,6 +72,10 @@ val LineupFormation.strikerCount: Int
             it.positionId == LineupPositionId.LW ||
             it.positionId == LineupPositionId.RW
     }
+
+/** All formations grouped by their number of forwards (wingers included), fewest first. */
+val formationsByStrikerCount: Map<Int, List<LineupFormation>> =
+    LineupFormation.entries.sortedBy { it.strikerCount }.groupBy { it.strikerCount }
 
 val LineupFormation.fieldPositions: List<LineupFieldPosition>
     get() =

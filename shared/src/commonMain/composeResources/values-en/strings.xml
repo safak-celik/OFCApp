@@ -337,8 +337,6 @@
     <string name="lineup_editor_activate">Activate</string>
     <string name="lineup_editor_choose_preset">Choose lineup</string>
     <string name="lineup_editor_formation">Formation</string>
-    <string name="lineup_editor_strikers">Forwards including wingers</string>
-    <string name="lineup_filter_title">Forwards</string>
     <string name="lineup_editor_save_title">Save lineup</string>
     <string name="lineup_editor_save_active">Update active lineup</string>
     <string name="lineup_editor_save_active_hint">Applies your changes to the team lineup. Other teams also see them if public sharing is enabled.</string>
@@ -839,4 +837,5 @@
     <string name="roster_incomplete_notice">The squad couldn’t be loaded from EA. Some players are probably missing.</string>
     <string name="lineup_editor_title">Edit lineup</string>
     <string name="lineup_editor_filled">%1$d of %2$d positions filled</string>
+    <string name="lineup_player_done">Done</string>
 </resources>

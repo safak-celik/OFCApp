@@ -48,9 +48,6 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
         }
         if (state.isSaving) return
         when (event) {
-            is LineupEvent.ChangeStrikerFilter -> {
-                if (ensureEditable()) updateState { copy(strikerFilter = event.filter) }
-            }
             is LineupEvent.ChangeFormation -> {
                 if (!ensureEditable()) return
                 val positions = event.formation.fieldPositions.map { it.positionId }.toSet()
@@ -220,7 +217,6 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
             copy(
                 selectedFormation = formation,
                 fieldPositions = lineup?.assignments.orEmpty(),
-                strikerFilter = LineupStrikerFilter.entries.first { it.count == formation.strikerCount },
                 positionAwaitingAssignment = null,
             )
         }
@@ -286,7 +282,6 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
                 isEditing = true,
                 isEditable = true,
                 editorOriginal = currentDraft(),
-                strikerFilter = LineupStrikerFilter.entries.first { it.count == selectedFormation.strikerCount },
                 libraryError = null,
                 editorPanel = null,
             )
@@ -304,11 +299,11 @@ class LineupViewModel(private val repository: LineupRepository, initialState: Li
             updateState { copy(libraryError = LineupFailure.INVALID_DATA) }
             return
         }
+        // Filling an empty position continues with the next one; replacing a player is a single correction.
+        val wasEmpty = target !in state.fieldPositions
         updateState {
-            copy(
-                fieldPositions = fieldPositions.filterValues { it.id != player.id } + (target to player),
-                positionAwaitingAssignment = null,
-            )
+            val assigned = copy(fieldPositions = fieldPositions.filterValues { it.id != player.id } + (target to player))
+            assigned.copy(positionAwaitingAssignment = if (wasEmpty) assigned.nextFreePositionAfter(target) else null)
         }
     }
 

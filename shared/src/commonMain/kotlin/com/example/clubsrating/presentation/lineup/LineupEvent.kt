@@ -3,7 +3,6 @@ package com.example.clubsrating.presentation.lineup
 import com.example.clubsrating.base.BaseEvent
 
 sealed interface LineupEvent : BaseEvent {
-    data class ChangeStrikerFilter(val filter: LineupStrikerFilter) : LineupEvent
     data class ChangeFormation(val formation: LineupFormation) : LineupEvent
     data class PositionClicked(val positionId: LineupPositionId) : LineupEvent
     data class PlayerSelected(val player: LineupPlayer) : LineupEvent

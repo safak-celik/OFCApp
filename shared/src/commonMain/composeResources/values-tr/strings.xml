@@ -337,8 +337,6 @@
     <string name="lineup_editor_activate">Etkinleştir</string>
     <string name="lineup_editor_choose_preset">Kadro seç</string>
     <string name="lineup_editor_formation">Diziliş</string>
-    <string name="lineup_editor_strikers">Kanatlar dahil forvetler</string>
-    <string name="lineup_filter_title">Forvetler</string>
     <string name="lineup_editor_save_title">Kadroyu kaydet</string>
     <string name="lineup_editor_save_active">Aktif kadroyu güncelle</string>
     <string name="lineup_editor_save_active_hint">Değişiklikleri takım kadrosuna uygular. Herkese açık paylaşım etkinse diğer takımlar da görür.</string>
@@ -804,4 +802,5 @@
     <string name="roster_incomplete_notice">Kadro EA’dan yüklenemedi. Muhtemelen bazı oyuncular eksik.</string>
     <string name="lineup_editor_title">Kadroyu düzenle</string>
     <string name="lineup_editor_filled">%2$d pozisyondan %1$d dolu</string>
+    <string name="lineup_player_done">Bitti</string>
 </resources>

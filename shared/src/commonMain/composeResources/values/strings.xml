@@ -345,8 +345,6 @@
     <string name="lineup_editor_activate">Aktivieren</string>
     <string name="lineup_editor_choose_preset">Aufstellung wählen</string>
     <string name="lineup_editor_formation">Formation</string>
-    <string name="lineup_editor_strikers">Stürmer inklusive Flügel</string>
-    <string name="lineup_filter_title">Stürmer</string>
     <string name="lineup_editor_save_title">Aufstellung speichern</string>
     <string name="lineup_editor_save_active">Aktive Aufstellung aktualisieren</string>
     <string name="lineup_editor_save_active_hint">Übernimmt die Änderungen für dein Team. Bei öffentlicher Freigabe sehen sie auch andere Teams.</string>
@@ -851,4 +849,5 @@
     <string name="roster_incomplete_notice">Der Kader von EA konnte nicht geladen werden. Es fehlen wahrscheinlich Spieler.</string>
     <string name="lineup_editor_title">Aufstellung bearbeiten</string>
     <string name="lineup_editor_filled">%1$d von %2$d Positionen besetzt</string>
+    <string name="lineup_player_done">Fertig</string>
 </resources>
