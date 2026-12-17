@@ -824,6 +824,10 @@
     <string name="settings_section_help">Hilfe</string>
     <string name="a11y_back">Zurück</string>
     <string name="app_maintenance_message">Aktuell finden Wartungsarbeiten statt. Bitte versuche es später erneut.</string>
+    <string name="force_update_title">Update erforderlich</string>
+    <string name="force_update_message_android">Diese Version der App wird nicht mehr unterstützt. Bitte öffne den Play Store und aktualisiere die App.</string>
+    <string name="force_update_message_ios">Diese Version der App wird nicht mehr unterstützt. Bitte öffne den App Store und aktualisiere die App.</string>
+    <string name="force_update_installed_version">Installierte Version: %1$s</string>
     <string name="end_voting_confirm_poll_title">Umfrage beenden?</string>
     <string name="end_voting_confirm_potd_title">Spieler des Tages beenden?</string>
     <string name="end_voting_confirm_text">Die Abstimmung endet sofort für die ganze Mannschaft. Wer noch nicht abgestimmt hat, kann nicht mehr teilnehmen.</string>

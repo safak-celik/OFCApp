@@ -777,6 +777,10 @@
     <string name="settings_section_help">Yardım</string>
     <string name="a11y_back">Geri</string>
     <string name="app_maintenance_message">Şu anda bakım çalışması yapılıyor. Lütfen daha sonra tekrar dene.</string>
+    <string name="force_update_title">Güncelleme gerekli</string>
+    <string name="force_update_message_android">Uygulamanın bu sürümü artık desteklenmiyor. Lütfen Play Store\'u açıp uygulamayı güncelle.</string>
+    <string name="force_update_message_ios">Uygulamanın bu sürümü artık desteklenmiyor. Lütfen App Store\'u açıp uygulamayı güncelle.</string>
+    <string name="force_update_installed_version">Yüklü sürüm: %1$s</string>
     <string name="end_voting_confirm_poll_title">Anket bitirilsin mi?</string>
     <string name="end_voting_confirm_potd_title">Günün oyuncusu oylaması bitirilsin mi?</string>
     <string name="end_voting_confirm_text">Oylama tüm takım için hemen biter. Henüz oy vermemiş olanlar katılamaz.</string>
