@@ -87,7 +87,6 @@ import com.example.clubsrating.feature.team.domain.membership.ActiveTeamReposito
 import com.example.clubsrating.feature.team.domain.membership.TeamMembershipRepository
 import com.example.clubsrating.feature.team.presentation.hub.TeamOpenError
 import com.example.clubsrating.notifications.FavoriteMatchNotificationNavigation
-import com.example.clubsrating.notifications.SyncFavoriteMatchSubscriptions
 import com.example.clubsrating.notifications.TeamCalendarNotificationNavigation
 import com.example.clubsrating.presentation.feedback.AnimatedFeedbackScreen
 import com.example.clubsrating.presentation.feedback.FeedbackScreenEvent
@@ -197,7 +196,6 @@ private fun AppMainContent(
 
     val sessionViewModel: TeamSessionViewModel = rememberKoinGet()
     val sessionState = sessionViewModel.state
-    SyncFavoriteMatchSubscriptions(sessionState.isLoggedIn, sessionState.selectedClubKey, sessionState.selectedPlayer)
     val authFlow = rememberAuthFlow()
 
     val personalAccountRepository: PersonalAccountRepository = rememberKoinGet()

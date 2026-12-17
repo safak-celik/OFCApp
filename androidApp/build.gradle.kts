@@ -79,6 +79,12 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
         }
+        // Installs next to the real app and talks to the Firebase project ofcapp-debug.
+        create("staging") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".test"
+            matchingFallbacks += "debug"
+        }
     }
 
     compileOptions {
@@ -99,6 +105,7 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.appcheck.playintegrity)
     debugImplementation(libs.firebase.appcheck.debug)
+    "stagingImplementation"(libs.firebase.appcheck.debug)
     implementation(libs.koin.android)
     implementation(libs.kotlinx.coroutines.core)
     debugImplementation(libs.compose.uiTooling)

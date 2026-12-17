@@ -304,8 +304,8 @@
     <string name="club_search_match_notifications_later">Not now</string>
     <string name="club_search_match_notifications_limit">Subscribe to at most two teams</string>
     <string name="club_search_match_notifications_syncing">Synchronizing notification settings …</string>
-    <string name="club_search_match_notifications_error">Team notifications not synchronized yet</string>
-    <string name="club_search_match_notifications_error_desc">Your change is saved locally but has not been confirmed by the server. The previous setting remains in effect there until synchronization succeeds.</string>
+    <string name="club_search_match_notifications_error">Team notifications not updated</string>
+    <string name="club_search_match_notifications_error_desc">Your setting could not be loaded or saved. Check your connection and try again.</string>
     <string name="club_search_favorites_limit">Up to 5 favorites</string>
     <string name="club_compare_title">Compare teams</string>
     <string name="club_compare_select">Select two teams to compare.</string>

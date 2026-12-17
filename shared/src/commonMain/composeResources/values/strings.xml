@@ -312,8 +312,8 @@
     <string name="club_search_match_notifications_later">Nicht jetzt</string>
     <string name="club_search_match_notifications_limit">Maximal zwei Mannschaften abonnierbar</string>
     <string name="club_search_match_notifications_syncing">Benachrichtigungs-Einstellungen werden synchronisiert …</string>
-    <string name="club_search_match_notifications_error">Team-Push noch nicht synchronisiert</string>
-    <string name="club_search_match_notifications_error_desc">Die Änderung ist lokal gespeichert, aber noch nicht auf dem Server bestätigt. Bis zur Synchronisierung gilt dort die vorherige Einstellung.</string>
+    <string name="club_search_match_notifications_error">Team-Push nicht aktualisiert</string>
+    <string name="club_search_match_notifications_error_desc">Deine Einstellung konnte nicht geladen oder gespeichert werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="club_search_favorites_limit">Maximal 5 Favoriten</string>
     <string name="club_compare_title">Mannschaften vergleichen</string>
     <string name="club_compare_select">Wähle zwei Mannschaften für den Vergleich aus.</string>

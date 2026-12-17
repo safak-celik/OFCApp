@@ -7,7 +7,6 @@ import com.example.clubsrating.feature.clubstats.domain.repository.RecentClubsRe
 import com.russhwolf.settings.Settings
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlin.uuid.Uuid
 
 class SettingsRecentClubsRepository(private val settings: Settings = Settings()) : RecentClubsRepository {
     private val json = Json { ignoreUnknownKeys = true }
@@ -15,79 +14,12 @@ class SettingsRecentClubsRepository(private val settings: Settings = Settings())
         FAVORITES_KEY to listOf(DemoTeam.opponents[0].club, DemoTeam.opponents[1].club),
         RECENT_KEY to listOf(DemoTeam.opponents[2].club, DemoTeam.club),
     )
-    private var demoMatchSubscriptions = emptyList<FavoriteMatchSubscription>()
 
-    private fun readMatchSubscriptions(): List<FavoriteMatchSubscription> {
-        val subscriptions = if (DemoTeam.isSession) {
-            demoMatchSubscriptions
-        } else {
-            settings.getStringOrNull(MATCH_SUBSCRIPTIONS_KEY)?.let { json.decodeFromString<List<FavoriteMatchSubscription>>(it) }.orEmpty()
-        }
-        require(
-            subscriptions.size <= RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT &&
-                subscriptions.distinctBy { it.key }.size == subscriptions.size,
-        ) {
-            "Invalid saved match subscriptions"
-        }
-        subscriptions.forEach {
-            require(
-                it.clubId.matches(Regex("[0-9]{1,20}")) &&
-                    it.platform in listOf("common-gen5", "common-gen4", "nx") &&
-                    it.displayName.isNotBlank() &&
-                    it.displayName.length <= 120 &&
-                    it.activationId.matches(Regex("[a-zA-Z0-9-]{1,64}")),
-            ) {
-                "Invalid saved match subscription"
-            }
-        }
-        return subscriptions
-    }
-
-    override fun loadMatchSubscriptions(): Result<List<FavoriteMatchSubscription>> = runCatching {
-        val favorites = loadFavorites().getOrThrow().map { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) }.toSet()
-        readMatchSubscriptions().filter { it.key in favorites }
-    }
-
-    override fun setMatchNotifications(
-        club: ClubDefinition,
-        enabled: Boolean,
-    ): Result<List<FavoriteMatchSubscription>> = runCatching {
-        val key = ClubDefinition.eaSearchKey(club.platform, club.eaClubId)
-        val subscriptions = loadMatchSubscriptions().getOrThrow()
-        val updated = if (enabled) {
-            require(loadFavorites().getOrThrow().any { it.sameClubAs(club) }) { "Nur Favoriten können abonniert werden." }
-            require(
-                club.eaClubId.matches(Regex("[0-9]{1,20}")) &&
-                    club.platform.lowercase() in listOf("common-gen5", "common-gen4", "nx") &&
-                    club.displayName.isNotBlank() &&
-                    club.displayName.length <= 120,
-            ) { "Ungültige Mannschaft für Team-Benachrichtigungen." }
-            if (subscriptions.any { it.key == key }) {
-                subscriptions
-            } else {
-                check(subscriptions.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT) {
-                    "Benachrichtigungen sind für maximal zwei Mannschaften möglich."
-                }
-                subscriptions + FavoriteMatchSubscription(
-                    clubId = club.eaClubId,
-                    platform = club.platform.lowercase(),
-                    displayName = club.displayName,
-                    activationId = Uuid.random().toString(),
-                )
-            }
-        } else {
-            subscriptions.filterNot { it.key == key }
-        }
-        saveMatchSubscriptions(updated)
-        updated
-    }
-
-    private fun saveMatchSubscriptions(subscriptions: List<FavoriteMatchSubscription>) {
-        if (DemoTeam.isSession) {
-            demoMatchSubscriptions = subscriptions
-        } else {
-            settings.putString(MATCH_SUBSCRIPTIONS_KEY, json.encodeToString(subscriptions))
-        }
+    /** Subscriptions that older app versions stored on the device. Only used to pick which legacy favorites to keep. */
+    private fun legacySubscribedKeys(): Set<String> {
+        if (DemoTeam.isSession) return emptySet()
+        val stored = settings.getStringOrNull(MATCH_SUBSCRIPTIONS_KEY) ?: return emptySet()
+        return json.decodeFromString<List<FavoriteMatchSubscription>>(stored).map { it.key }.toSet()
     }
 
     override fun load(): Result<List<ClubDefinition>> = runCatching {
@@ -103,13 +35,11 @@ class SettingsRecentClubsRepository(private val settings: Settings = Settings())
         if (favorites.size <= RecentClubsRepository.FAVORITES_LIMIT) {
             favorites
         } else {
-            val subscriptions = readMatchSubscriptions()
-            val subscribedKeys = subscriptions.map { it.key }.toSet()
+            val subscribedKeys = legacySubscribedKeys()
             val priority = favorites.filter { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) in subscribedKeys }
             val retainedKeys = (priority + favorites).distinctBy { it.platform.lowercase() to it.eaClubId }
                 .take(RecentClubsRepository.FAVORITES_LIMIT).map { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) }.toSet()
             val retained = favorites.filter { ClubDefinition.eaSearchKey(it.platform, it.eaClubId) in retainedKeys }
-            saveMatchSubscriptions(subscriptions.filter { it.key in retainedKeys })
             saveClubs(FAVORITES_KEY, retained)
             retained
         }
@@ -139,7 +69,6 @@ class SettingsRecentClubsRepository(private val settings: Settings = Settings())
         val favorites = loadFavorites().getOrThrow()
         val history = readClubs(RECENT_KEY)
         val updated = if (favorites.any { it.sameClubAs(club) }) {
-            setMatchNotifications(club, false).getOrThrow()
             favorites.filterNot { it.sameClubAs(club) }
         } else {
             check(favorites.size < RecentClubsRepository.FAVORITES_LIMIT) {

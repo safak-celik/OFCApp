@@ -10,10 +10,12 @@ import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.domain.model.config.DomainClubDefinition
 import com.example.clubsrating.feature.clubstats.domain.model.CachedClubResults
+import com.example.clubsrating.feature.clubstats.domain.model.FavoriteMatchSubscription
 import com.example.clubsrating.feature.clubstats.domain.model.ProClubMatchType
 import com.example.clubsrating.feature.clubstats.domain.repository.ClubStatsRepository
 import com.example.clubsrating.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
 import com.example.clubsrating.feature.clubstats.domain.repository.RecentClubsRepository
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -22,7 +24,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -36,7 +40,8 @@ class ClubSearchViewModel(
     private val summaryJobs = mutableMapOf<Pair<String, String>, Job>()
     private val summarySlots = Semaphore(3)
     private var pendingHistoryClub: ClubDefinition? = null
-    private var matchNotificationsJob: Job? = null
+    private val matchNotificationsMutex = Mutex()
+    private var pendingMatchNotificationRequests = 0
     private val comparisonJobs = mutableMapOf<String, Job>()
 
     override fun onEvent(event: ClubSearchEvent) {
@@ -53,6 +58,7 @@ class ClubSearchViewModel(
             ClubSearchEvent.LoadHistory -> {
                 updateHistory(pendingHistoryClub?.let(recentClubsRepository::record) ?: recentClubsRepository.load())
                 updateFavorites(recentClubsRepository.loadFavorites())
+                loadMatchNotifications()
             }
             ClubSearchEvent.ClearHistory -> {
                 AnalyticsManager.logEvent(FeatureAnalyticsEvent.HISTORY_CLEARED)
@@ -72,18 +78,13 @@ class ClubSearchViewModel(
                 if (result.isSuccess) {
                     updateHistory(recentClubsRepository.load())
                     updateState { copy(notificationPromptClub = if (wasFavorite || !matchNotificationsAvailable) null else event.club) }
+                    if (wasFavorite) setMatchNotifications(event.club, enabled = false)
                 }
             }
             is ClubSearchEvent.SetMatchNotifications -> {
                 trackMatchNotificationsToggled(event.enabled)
-                recentClubsRepository.setMatchNotifications(event.club, event.enabled)
-                    .onSuccess {
-                        updateState {
-                            copy(notificationPromptClub = null, matchNotificationKeys = it.map { subscription -> subscription.key }.toSet())
-                        }
-                        synchronizeMatchNotifications()
-                    }
-                    .onFailure { error -> updateState { copy(matchNotificationsError = error) } }
+                updateState { copy(notificationPromptClub = null) }
+                setMatchNotifications(event.club, event.enabled)
             }
             ClubSearchEvent.DismissNotificationPrompt -> updateState { copy(notificationPromptClub = null) }
             ClubSearchEvent.RetryMatchNotifications -> loadMatchNotifications()
@@ -229,6 +230,7 @@ class ClubSearchViewModel(
                 try {
                     updateHistory(pendingHistoryClub?.let(recentClubsRepository::record) ?: recentClubsRepository.load())
                     updateFavorites(recentClubsRepository.loadFavorites())
+                    loadMatchNotifications()
                     val query = state.query.trim()
                     if (query.length >= 3) {
                         repository.searchClubs(query)
@@ -317,27 +319,44 @@ class ClubSearchViewModel(
         result
             .onSuccess {
                 updateState { copy(favoriteClubs = it, favoritesError = null) }
-                loadMatchNotifications()
             }
             .onFailure { updateState { copy(favoritesError = it) } }
     }
 
     private fun loadMatchNotifications() {
-        recentClubsRepository.loadMatchSubscriptions()
-            .onSuccess {
-                updateState { copy(matchNotificationKeys = it.map { subscription -> subscription.key }.toSet()) }
-                synchronizeMatchNotifications()
-            }
-            .onFailure { error -> updateState { copy(matchNotificationsError = error) } }
+        if (!state.matchNotificationsAvailable) return
+        val block = matchNotificationsRequest { matchSubscriptionsRepository.load() }
+        viewModelScope.launch(block = block)
     }
 
-    private fun synchronizeMatchNotifications() {
-        matchNotificationsJob?.cancel()
+    private fun setMatchNotifications(
+        club: ClubDefinition,
+        enabled: Boolean,
+    ) {
+        if (!state.matchNotificationsAvailable) return
+        launchAction(matchNotificationsRequest { matchSubscriptionsRepository.setEnabled(club, enabled) })
+    }
+
+    /** Requests run one after the other, so an older answer never replaces the result of a newer change. */
+    private fun matchNotificationsRequest(request: suspend () -> Result<List<FavoriteMatchSubscription>>): suspend CoroutineScope.() -> Unit {
+        pendingMatchNotificationRequests++
         updateState { copy(isSyncingMatchNotifications = true, matchNotificationsError = null) }
-        matchNotificationsJob = viewModelScope.launch {
-            val result = matchSubscriptionsRepository.synchronize()
-            ensureActive()
-            updateState { copy(isSyncingMatchNotifications = false, matchNotificationsError = result.exceptionOrNull()) }
+        return {
+            try {
+                matchNotificationsMutex.withLock {
+                    val result = request()
+                    ensureActive()
+                    result
+                        .onSuccess { updateState { copy(matchSubscriptions = it, matchNotificationsError = null) } }
+                        .onFailure { error ->
+                            // A change can fail because another device was faster, so show what the server has now.
+                            val current = matchSubscriptionsRepository.load().getOrNull()
+                            updateState { copy(matchSubscriptions = current ?: matchSubscriptions, matchNotificationsError = error) }
+                        }
+                }
+            } finally {
+                if (--pendingMatchNotificationRequests == 0) updateState { copy(isSyncingMatchNotifications = false) }
+            }
         }
     }
 }

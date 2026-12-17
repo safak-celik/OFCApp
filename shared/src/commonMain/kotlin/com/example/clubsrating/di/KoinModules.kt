@@ -164,7 +164,7 @@ val appModule: Module =
         single<ClubStatsDataSource> { DemoClubStatsRepository(EaClubStatsRepository(httpClient = get())) }
         single<PlayerMatchHistoryRepository> { EaPlayerMatchHistoryRepository(get<DomainClubStatsRepositoryContract>()) }
         single<RecentClubsRepository> { SettingsRecentClubsRepository(settings = get()) }
-        single<FavoriteMatchSubscriptionsRepository> { FirestoreFavoriteMatchSubscriptionsRepository(recentClubsRepository = get()) }
+        single<FavoriteMatchSubscriptionsRepository> { FirestoreFavoriteMatchSubscriptionsRepository() }
         single<DomainClubStatsRepositoryContract> {
             ClubStatsRepositoryAdapter(
                 dataSource = get<ClubStatsDataSource>(),
