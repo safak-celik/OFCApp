@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material.icons.rounded.Lock
@@ -52,6 +53,9 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.tour.LocalTourTargets
+import com.example.clubsrating.components.tour.TourTarget
+import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerS
@@ -132,8 +136,20 @@ private fun ParticipantList(
     val selectedParticipantsSet = remember(selectedParticipants) { selectedParticipants.toSet() }
     val canEditParticipants = state.canEditParticipants && !isStartLoading
 
+    val listState = rememberLazyListState()
+    val tourTarget = LocalTourTargets.current?.active
+    // Items outside the viewport are not composed, so the list has to scroll before the tour can point at them.
+    LaunchedEffect(tourTarget) {
+        when (tourTarget) {
+            TourTarget.POLL_PARTICIPANTS -> listState.animateScrollToItem(0)
+            TourTarget.POLL_START_BUTTON -> listState.animateScrollToItem((listState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
+            else -> Unit
+        }
+    }
+
     Column(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(
                 top = DimensionsImplementation.spacing.spacingS,
@@ -222,7 +238,7 @@ private fun ParticipantList(
 
             item(key = "participant_count_filter") {
                 FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().tourTarget(TourTarget.POLL_PARTICIPANTS),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
@@ -281,6 +297,7 @@ private fun ParticipantList(
                     } else {
                         stringResource(Res.string.poll_start_button)
                     },
+                    modifier = Modifier.tourTarget(TourTarget.POLL_START_BUTTON),
                     onClick = { onEvent(PollEvent.StartPollAsHost) },
                     enabled = canEditParticipants && state.selectedParticipants.isNotEmpty(),
                 )

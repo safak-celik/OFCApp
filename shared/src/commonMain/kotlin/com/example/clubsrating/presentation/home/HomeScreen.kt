@@ -91,6 +91,8 @@ import com.example.clubsrating.components.buttons.AppFloatingActionButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.statsCardWidth
+import com.example.clubsrating.components.tour.TourTarget
+import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacerM
 import com.example.clubsrating.dimensions.VerticalSpacerS
@@ -516,7 +518,7 @@ private fun HomeVotingActions(
         }
 
         AppFloatingActionButton(
-            modifier = Modifier.size(56.dp),
+            modifier = Modifier.size(56.dp).tourTarget(TourTarget.VOTING_BUTTON),
             onClick = {
                 when {
                     showPollAction && showPotdAction -> onToggleExpanded()
