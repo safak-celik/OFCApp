@@ -476,8 +476,11 @@ class EaClubStatsRepository(
         parse: (String) -> T,
         errorMessage: (Int) -> String,
     ): EaCachedValue<T> {
-        val key = EaRequestKey(endpoint, queryParameters, validationTarget)
-        val load: suspend () -> String = { requestEaText(endpoint, queryParameters, targetClub, referrer, errorMessage) }
+        // Resolved before the cache key is built: some requests carry no club id, and the review team's sample data
+        // must never be served to another club from the cache.
+        val url = Endpoint.forClub(endpoint, targetClub?.eaClubId)
+        val key = EaRequestKey(url, queryParameters, validationTarget)
+        val load: suspend () -> String = { requestEaText(url, queryParameters, targetClub, referrer, errorMessage) }
         return if (allowStale) {
             responseCache.getOrLoadWithFallback(key, lifetime, parse, load)
         } else {

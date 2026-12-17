@@ -3,7 +3,6 @@ package com.example.clubsrating.analytics
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.example.clubsrating.demo.DemoTeam
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.analytics.analytics
 
@@ -31,7 +30,7 @@ object AnalyticsManager {
     }
 
     fun logScreen(screenName: String) {
-        if (!isConsentGranted || DemoTeam.isSession) return
+        if (!isConsentGranted) return
 
         val normalizedScreenName = screenName.trim()
         if (normalizedScreenName.isEmpty()) return
@@ -43,7 +42,7 @@ object AnalyticsManager {
         eventName: String,
         params: Map<String, Any>? = null,
     ) {
-        if (!isConsentGranted || DemoTeam.isSession) return
+        if (!isConsentGranted) return
 
         val normalizedEventName = eventName.trim()
         if (normalizedEventName.isEmpty()) return

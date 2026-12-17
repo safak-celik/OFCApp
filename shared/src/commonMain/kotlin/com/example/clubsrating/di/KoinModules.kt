@@ -11,13 +11,6 @@ import com.example.clubsrating.data.repository.config.DomainAppConfigRepository
 import com.example.clubsrating.data.repository.feedback.DomainFeedbackRepository
 import com.example.clubsrating.data.repository.lineup.FirestoreLineupRepository
 import com.example.clubsrating.data.repository.teamcalendar.DomainTeamCalendarRepository
-import com.example.clubsrating.demo.DemoCalendarRepository
-import com.example.clubsrating.demo.DemoClubStatsRepository
-import com.example.clubsrating.demo.DemoPollRepository
-import com.example.clubsrating.demo.DemoPotdRepository
-import com.example.clubsrating.demo.RoutedCalendarRepository
-import com.example.clubsrating.demo.RoutedPollRepository
-import com.example.clubsrating.demo.RoutedPotdRepository
 import com.example.clubsrating.domain.repository.LineupRepository
 import com.example.clubsrating.domain.time.CalendarDateProvider
 import com.example.clubsrating.domain.time.SystemCalendarDateProvider
@@ -46,6 +39,8 @@ import com.example.clubsrating.feature.clubstats.presentation.details.ClubDetail
 import com.example.clubsrating.feature.clubstats.presentation.search.ClubSearchViewModel
 import com.example.clubsrating.feature.poll.data.repository.FirestorePollRepository
 import com.example.clubsrating.feature.poll.data.repository.FirestorePotdRepository
+import com.example.clubsrating.feature.poll.data.repository.FirestoreRegisteredPlayersRefresher
+import com.example.clubsrating.feature.poll.domain.repository.RegisteredPlayersRefresher
 import com.example.clubsrating.feature.poll.presentation.PollViewModel
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.clubsrating.feature.team.data.FirebaseTeamInvitationRepository
@@ -158,10 +153,11 @@ val appModule: Module =
         single<DomainLoginRepositoryContract> { SessionStoreLoginRepository() }
         single<AppConfigService> { FirebaseAppConfigService() }
         single<DomainAppConfigRepositoryContract> { DomainAppConfigRepository(legacyService = get<AppConfigService>()) }
-        single<DomainPollRepositoryContract> { RoutedPollRepository(FirestorePollRepository(), DemoPollRepository()) }
-        single<DomainPotdRepositoryContract> { RoutedPotdRepository(FirestorePotdRepository(), DemoPotdRepository()) }
+        single<DomainPollRepositoryContract> { FirestorePollRepository() }
+        single<DomainPotdRepositoryContract> { FirestorePotdRepository() }
+        single<RegisteredPlayersRefresher> { FirestoreRegisteredPlayersRefresher() }
         single<DomainFeedbackRepositoryContract> { DomainFeedbackRepository() }
-        single<ClubStatsDataSource> { DemoClubStatsRepository(EaClubStatsRepository(httpClient = get())) }
+        single<ClubStatsDataSource> { EaClubStatsRepository(httpClient = get()) }
         single<PlayerMatchHistoryRepository> { EaPlayerMatchHistoryRepository(get<DomainClubStatsRepositoryContract>()) }
         single<RecentClubsRepository> { SettingsRecentClubsRepository(settings = get()) }
         single<FavoriteMatchSubscriptionsRepository> { FirestoreFavoriteMatchSubscriptionsRepository() }
@@ -171,7 +167,7 @@ val appModule: Module =
             )
         }
         single<DomainTeamCalendarRepositoryContract> {
-            RoutedCalendarRepository(DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>()), DemoCalendarRepository())
+            DomainTeamCalendarRepository(loginRepository = get<DomainLoginRepositoryContract>())
         }
         single<CalendarDateProvider> { SystemCalendarDateProvider }
         single { FirestoreLineupRepository() }
@@ -257,6 +253,7 @@ val appModule: Module =
                 submitRatingsUseCase = get<DomainSubmitRatingsUseCase>(),
                 observePollStateUseCase = get<DomainObservePollStateUseCase>(),
                 endPollUseCase = get<DomainEndPollUseCase>(),
+                registeredPlayersRefresher = get(),
                 resetAllRatingsAsHostUseCase = get<DomainResetAllRatingsAsHostUseCase>(),
                 hasUserVotedUseCase = get<DomainHasUserVotedUseCase>(),
                 isCurrentUserHostUseCase = get<DomainIsCurrentUserHostUseCase>(),
@@ -294,6 +291,7 @@ val appModule: Module =
         }
         factory {
             PotdViewModel(
+                registeredPlayersRefresher = get(),
                 restoreSessionUseCase = get<DomainRestoreSessionUseCase>(),
                 startPotdAsHostUseCase = get<DomainStartPotdAsHostUseCase>(),
                 submitPotdVoteUseCase = get<DomainSubmitPotdVoteUseCase>(),

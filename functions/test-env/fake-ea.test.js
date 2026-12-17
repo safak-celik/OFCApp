@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { respond, CLUB } = require("./fake-ea");
+const { respond, respondInProduction, CLUB, RIVAL, MEMBERS } = require("./fake-ea");
 const { verifyEaClub } = require("../team-registry");
 
 const api = (path, query = {}, overrides = {}) => respond(`/api/fc/${path}`, query, overrides, 1_800_000_000_000);
@@ -18,8 +18,8 @@ test("an unknown club does not exist", () => {
 });
 
 test("matches are filtered by type", () => {
-  assert.equal(api("clubs/matches", { clubIds: CLUB.id, matchType: "leagueMatch" }).body.length, 3);
-  assert.equal(api("clubs/matches", { clubIds: CLUB.id, matchType: "playoffMatch" }).body.length, 1);
+  assert.equal(api("clubs/matches", { clubIds: CLUB.id, matchType: "leagueMatch" }).body.length, 10);
+  assert.equal(api("clubs/matches", { clubIds: CLUB.id, matchType: "playoffMatch" }).body.length, 2);
 });
 
 test("matches can be replaced", () => {
@@ -43,4 +43,27 @@ test("the search only answers for its platform", () => {
 test("a failure can be simulated for every endpoint", () => {
   assert.equal(api("members/stats", { clubId: CLUB.id }, { failureStatus: 403 }).status, 403);
   assert.equal(api("clubs/info", { clubIds: CLUB.id }, { failureStatus: 500 }).status, 500);
+});
+
+test("every member has stats in every match, and their goals add up to the result", () => {
+  for (const match of api("clubs/matches", { clubIds: CLUB.id }).body) {
+    const players = Object.values(match.players[CLUB.id]);
+    assert.deepEqual(players.map((player) => player.playername), MEMBERS.map((member) => member.name));
+    assert.equal(players.reduce((sum, player) => sum + Number(player.goals), 0), Number(match.clubs[CLUB.id].goals));
+  }
+});
+
+test("production serves the review team", () => {
+  assert.equal(respondInProduction("/api/fc/members/stats", { clubId: CLUB.id }).body.members.length, MEMBERS.length);
+});
+
+test("production serves no other club", () => {
+  assert.equal(respondInProduction("/api/fc/members/stats", { clubId: "900" }).status, 404);
+  assert.equal(respondInProduction("/api/fc/clubs/info", { clubIds: RIVAL.id }).status, 404);
+  assert.equal(respondInProduction("/api/fc/currentSeasonLeaderboard/search", { platform: "common-gen5", clubName: "CTR" }).status, 404);
+});
+
+test("production leaderboards list only the review team", () => {
+  const { body } = respondInProduction("/api/fc/currentSeasonLeaderboard", { platform: "common-gen5" });
+  assert.deepEqual(body.map((row) => row.clubId), [CLUB.id]);
 });

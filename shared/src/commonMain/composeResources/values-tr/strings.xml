@@ -320,7 +320,6 @@
     <string name="club_search_favorites_info_history">Favorilerine ek olarak son görüntülediğin en fazla beş takım kaydedilir. Favoriler geçmişte tekrar gösterilmez.</string>
     <string name="club_search_favorites_info_notifications_title">Takım bildirimleri</string>
     <string name="club_search_favorites_info_notifications">En fazla %1$d favori için zili aç. Yeni maçların rakiplerini ve skorlarını, lig yükselme ve düşmelerini ve Elite başarısını öğren. Cihaz ayarlarında bildirimlere izin ver. Takip ilk başarılı sunucu sorgusundan sonra başlar; EA gecikmeleri bildirimi etkileyebilir.</string>
-    <string name="club_search_favorites_info_notifications_demo">Test takımında takım bildirimleri kullanılamaz.</string>
     <string name="club_search_favorites_error">Favoriler kullanılamıyor</string>
     <string name="club_search_favorites_error_desc">Favoriler yüklenemedi veya kaydedilemedi. Tekrar dene.</string>
     <string name="club_search_intro_title">Takımları keşfet</string>
@@ -652,7 +651,6 @@
     <string name="settings_switch_team">Takım değiştir</string>
     <string name="team_switch_manage">Takımları yönet</string>
     <string name="team_switch_error">Takımlar yüklenemedi veya değiştirilemedi.</string>
-    <string name="welcome_demo">Demoyu görüntüle</string>
     <string name="team_hub_blocked">Bu takım şu anda engellenmiş.</string>
     <string name="account_delete_title">Hesabı sil</string>
     <string name="account_delete_description">Hesabın ve üyeliklerin kalıcı olarak silinecek. Oyuncu profillerin takımlarda kalır ve yeniden atanabilir.</string>
@@ -721,4 +719,9 @@
     <string name="not_loaded_desc">İstediğin zaman tekrar deneyebilirsin.</string>
     <string name="startup_slow_title">Bu normalden uzun sürüyor</string>
     <string name="startup_slow_desc">Takımın henüz yüklenemedi. İnternet bağlantını kontrol et ve tekrar dene.</string>
+    <string name="participant_registered">Kayıtlı</string>
+    <string name="participant_not_registered">Kayıtlı değil</string>
+    <string name="participant_registered_hint">oy kullanabilir</string>
+    <string name="participant_not_registered_poll_hint">yalnızca puanlanabilir</string>
+    <string name="participant_not_registered_potd_hint">yalnızca oy alabilir</string>
 </resources>

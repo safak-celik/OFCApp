@@ -4,7 +4,6 @@ import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.core.auth.requireTeamSessionUserId
 import com.example.clubsrating.core.auth.teamSessionResult
-import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.domain.model.feedback.AppFeedbackInput
 import com.example.clubsrating.domain.repository.FeedbackRepository
 import com.example.clubsrating.utils.formatTimestampForFirebase
@@ -17,7 +16,6 @@ class DomainFeedbackRepository : FeedbackRepository {
 
     override suspend fun submitFeedback(input: AppFeedbackInput): Result<Unit> {
         val validation = runCatching {
-            require(!DemoTeam.isSession) { "Feedback ist im Test-Team nicht verfügbar." }
             require(input.designRating in 1..5) { "Design-Bewertung muss zwischen 1 und 5 liegen." }
             require(input.functionalityRating in 1..5) { "Funktions-Bewertung muss zwischen 1 und 5 liegen." }
             require(input.overallRating in 1..5) { "Gesamt-Bewertung muss zwischen 1 und 5 liegen." }
@@ -28,8 +26,6 @@ class DomainFeedbackRepository : FeedbackRepository {
     }
 
     private suspend fun submitTeamFeedback(input: AppFeedbackInput): Result<Unit> = teamSessionResult {
-        require(!DemoTeam.isSession) { "Feedback ist im Test-Team nicht verfügbar." }
-
         val uid = ensureUserId()
         val nowMs = Clock.System.now().toEpochMilliseconds()
         val submittedAtFormatted = formatTimestampForFirebase(nowMs)

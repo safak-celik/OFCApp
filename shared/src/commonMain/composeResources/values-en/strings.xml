@@ -320,7 +320,6 @@
     <string name="club_search_favorites_info_history">Up to five recently viewed teams are saved in addition to your favorites. Favorites do not appear in history.</string>
     <string name="club_search_favorites_info_notifications_title">Team notifications</string>
     <string name="club_search_favorites_info_notifications">Turn on the bell for up to %1$d favorites. Receive new final scores and opponents, as well as promotions, relegations and Elite achievements. Allow notifications in your device settings. Monitoring starts after the first successful server fetch; EA delays may affect delivery.</string>
-    <string name="club_search_favorites_info_notifications_demo">Team notifications are unavailable in the test team.</string>
     <string name="club_search_favorites_error">Favorites unavailable</string>
     <string name="club_search_favorites_error_desc">Favorites could not be loaded or saved. Please try again.</string>
     <string name="club_search_intro_title">Discover teams</string>
@@ -687,7 +686,6 @@
     <string name="settings_switch_team">Switch team</string>
     <string name="team_switch_manage">Manage teams</string>
     <string name="team_switch_error">Teams could not be loaded or switched.</string>
-    <string name="welcome_demo">View demo</string>
     <string name="team_hub_blocked">This team is currently blocked.</string>
     <string name="account_delete_title">Delete account</string>
     <string name="account_delete_description">Your account and memberships will be deleted permanently. Your player profiles stay with the teams and can be assigned again.</string>
@@ -756,4 +754,9 @@
     <string name="not_loaded_desc">You can try again at any time.</string>
     <string name="startup_slow_title">This is taking longer than usual</string>
     <string name="startup_slow_desc">Your team could not be loaded yet. Check your internet connection and try again.</string>
+    <string name="participant_registered">Registered</string>
+    <string name="participant_not_registered">Not registered</string>
+    <string name="participant_registered_hint">can vote</string>
+    <string name="participant_not_registered_poll_hint">can only be rated</string>
+    <string name="participant_not_registered_potd_hint">can only be voted for</string>
 </resources>

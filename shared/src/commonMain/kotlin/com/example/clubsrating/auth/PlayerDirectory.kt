@@ -2,7 +2,6 @@ package com.example.clubsrating.auth
 
 import androidx.compose.runtime.snapshotFlow
 import com.example.clubsrating.config.ActiveClub
-import com.example.clubsrating.demo.DemoTeam
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -10,7 +9,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
  * Player and host names of the active team, read by the voting screens. Filled from the team's server data
- * when a personal team is opened (see PersonalTeamSessions); the demo team uses its bundled roster.
+ * when a personal team is opened (see PersonalTeamSessions).
  */
 object PlayerDirectory {
     private val playersByClub = mutableMapOf<String, List<String>>()
@@ -39,10 +38,7 @@ object PlayerDirectory {
         notifyClubContextChanged()
     }
 
-    fun registeredPlayersForClub(clubKey: String = ActiveClub.current.key): List<String> {
-        if (DemoTeam.isClub(clubKey)) return DemoTeam.players
-        return registeredByClub[normalizeKey(clubKey)].orEmpty()
-    }
+    fun registeredPlayersForClub(clubKey: String = ActiveClub.current.key): List<String> = registeredByClub[normalizeKey(clubKey)].orEmpty()
 
     fun registerHostPlayersForClub(
         clubKey: String,
@@ -52,15 +48,18 @@ object PlayerDirectory {
         notifyClubContextChanged()
     }
 
-    fun playersForClub(clubKey: String): List<String> {
-        if (DemoTeam.isClub(clubKey)) return DemoTeam.players
-        return playersByClub[normalizeKey(clubKey)].orEmpty()
-    }
+    fun playersForClub(clubKey: String): List<String> = playersByClub[normalizeKey(clubKey)].orEmpty()
 
     fun observeCurrentClubPlayers(): Flow<List<String>> = combine(
         snapshotFlow { LoginSessionStore.currentClubKey },
         rosterRevision,
     ) { clubKey, _ -> if (clubKey.isBlank()) emptyList() else playersForClub(clubKey) }
+        .distinctUntilChanged()
+
+    fun observeCurrentClubRegisteredPlayers(): Flow<List<String>> = combine(
+        snapshotFlow { LoginSessionStore.currentClubKey },
+        rosterRevision,
+    ) { clubKey, _ -> if (clubKey.isBlank()) emptyList() else registeredPlayersForClub(clubKey) }
         .distinctUntilChanged()
 
     fun observeCurrentClubHosts(): Flow<List<String>> = combine(
@@ -73,9 +72,8 @@ object PlayerDirectory {
         rosterRevision.value += 1L
     }
 
-    fun hostContactsForClub(clubKey: String = ActiveClub.current.key): List<String> =
-        (if (DemoTeam.isClub(clubKey)) setOf(DemoTeam.HOST) else hostsByClub[normalizeKey(clubKey)].orEmpty())
-            .sortedBy { it.lowercase() }
+    fun hostContactsForClub(clubKey: String = ActiveClub.current.key): List<String> = (hostsByClub[normalizeKey(clubKey)].orEmpty())
+        .sortedBy { it.lowercase() }
 
     fun isPlayerKnown(
         playerName: String,

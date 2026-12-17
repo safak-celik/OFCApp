@@ -2,7 +2,6 @@ package com.example.clubsrating.feature.clubstats.data.repository
 
 import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.config.ClubDefinition
-import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.feature.clubstats.domain.model.FavoriteMatchSubscription
 import com.example.clubsrating.feature.clubstats.domain.policy.MatchSubscriptionPolicy
 import com.example.clubsrating.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
@@ -61,13 +60,9 @@ class FirestoreFavoriteMatchSubscriptionsRepository : FavoriteMatchSubscriptions
     }
 
     private suspend fun request(block: suspend (uid: String) -> List<FavoriteMatchSubscription>): Result<List<FavoriteMatchSubscription>> = try {
-        if (DemoTeam.isSession) {
-            Result.success(emptyList())
-        } else {
-            val user = Firebase.auth.currentUser ?: error("Keine angemeldete Firebase-Session.")
-            check(LoginSessionStore.personalSession != null && !user.isAnonymous) { "Bitte melde dich mit deinem Konto an." }
-            Result.success(withTimeout(15.seconds) { block(user.uid) })
-        }
+        val user = Firebase.auth.currentUser ?: error("Keine angemeldete Firebase-Session.")
+        check(LoginSessionStore.personalSession != null && !user.isAnonymous) { "Bitte melde dich mit deinem Konto an." }
+        Result.success(withTimeout(15.seconds) { block(user.uid) })
     } catch (error: TimeoutCancellationException) {
         Result.failure(IllegalStateException("Team-Benachrichtigungen: Der Server hat nicht rechtzeitig geantwortet.", error))
     } catch (error: CancellationException) {

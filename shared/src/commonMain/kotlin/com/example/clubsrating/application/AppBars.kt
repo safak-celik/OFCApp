@@ -238,7 +238,7 @@ internal fun AppTopBarContent(
     onNavigateToClubSearch: () -> Unit,
     onEndPoll: () -> Unit,
     onEndPotd: () -> Unit,
-    // Null hides the team picker (demo team).
+    // Null hides the team picker.
     teamSwitcher: TeamSwitcherState? = null,
     onOpenTeamSwitcher: () -> Unit = {},
     onSelectTeam: (String) -> Unit = {},

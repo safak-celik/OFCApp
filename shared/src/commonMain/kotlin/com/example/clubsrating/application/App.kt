@@ -64,7 +64,6 @@ import com.example.clubsrating.analytics.BannerAnalyticsEvent
 import com.example.clubsrating.analytics.TrackInvitationVisibility
 import com.example.clubsrating.analytics.trackAuthFlow
 import com.example.clubsrating.analytics.trackInvitation
-import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.components.error.AppErrorSheetController
 import com.example.clubsrating.components.error.AppErrorSheetHost
 import com.example.clubsrating.components.error.LocalAppErrorSheet
@@ -75,7 +74,6 @@ import com.example.clubsrating.config.AppConfigEvent
 import com.example.clubsrating.config.AppConfigViewModel
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.core.error.toAppError
-import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.account.domain.AccountSessionInvalidException
 import com.example.clubsrating.feature.account.domain.PersonalAccountRepository
@@ -174,7 +172,7 @@ fun App(signInProviders: ProviderSignInLaunchers = ProviderSignInLaunchers()) {
             }
             AppErrorSheetHost(errorSheet)
 
-            if (!appConfigState.isAppActive && !(DemoTeam.enabled && (!LoginSessionStore.isLoggedIn || DemoTeam.isSession))) {
+            if (!appConfigState.isAppActive) {
                 AppMaintenanceModeOverlay()
             }
         }
@@ -286,7 +284,6 @@ private fun AppMainContent(
     ) {
         val target = pendingCalendarNotification ?: return@LaunchedEffect
         if (!isStartupResolved) return@LaunchedEffect
-        if (DemoTeam.isSession) return@LaunchedEffect
         if (verifiedCalendarRequest != target.requestId) {
             val accountResult = personalAccountRepository.currentAccount()
             if (accountResult.isFailure) {
@@ -358,7 +355,6 @@ private fun AppMainContent(
                 flow = authFlow,
                 signInProviders = signInProviders,
                 teamOpenError = teamOpenError,
-                onStartDemo = if (DemoTeam.enabled) ({ sessionViewModel.onEvent(TeamSessionEvent.StartDemo) }) else null,
                 onAccountDeleted = activeTeamRepository::clear,
             )
         }
@@ -576,11 +572,9 @@ private fun MainTabs(
     }
     LaunchedEffect(pendingFavoriteMatch?.requestId) {
         pendingFavoriteMatch?.let { target ->
-            if (!DemoTeam.isSession) {
-                navigateToTabRoot(3)
-                clubStatsBackStack.add(ClubDetailsRoute(target.clubId, target.platform, target.displayName))
-                FavoriteMatchNotificationNavigation.consume(target.requestId)
-            }
+            navigateToTabRoot(3)
+            clubStatsBackStack.add(ClubDetailsRoute(target.clubId, target.platform, target.displayName))
+            FavoriteMatchNotificationNavigation.consume(target.requestId)
         }
     }
 

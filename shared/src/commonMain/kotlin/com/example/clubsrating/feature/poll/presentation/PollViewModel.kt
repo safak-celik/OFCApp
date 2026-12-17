@@ -15,6 +15,7 @@ import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
 import com.example.clubsrating.feature.poll.domain.model.VotingEndOption
 import com.example.clubsrating.feature.poll.domain.model.isVotingSessionActive
 import com.example.clubsrating.feature.poll.domain.policy.VoteStatusPolicy
+import com.example.clubsrating.feature.poll.domain.repository.RegisteredPlayersRefresher
 import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase
@@ -40,6 +41,7 @@ class PollViewModel(
     private val resetAllRatingsAsHostUseCase: ResetAllRatingsAsHostUseCase,
     private val hasUserVotedUseCase: HasUserVotedUseCase,
     private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase,
+    private val registeredPlayersRefresher: RegisteredPlayersRefresher = RegisteredPlayersRefresher {},
 ) : BaseViewModel<PollViewState, PollEvent>(
     initialState = PollViewState(),
 ) {
@@ -51,6 +53,7 @@ class PollViewModel(
     init {
         observeAvailableParticipants()
         observeHostStatus()
+        observeRegisteredPlayers()
         observePollState()
     }
 
@@ -70,6 +73,7 @@ class PollViewModel(
             is PollEvent.SubmitRatings -> submitRatings(event.ratings)
             PollEvent.RefreshVoteStatus -> refreshVoteStatus()
             PollEvent.RefreshHostStatus -> resolveHostStatus()
+            PollEvent.RefreshRegisteredPlayers -> refreshRegisteredPlayers()
             PollEvent.ConsumeActionState -> consumeActionState()
             PollEvent.DismissActionError -> updateState { copy(failedAction = null) }
         }
@@ -199,6 +203,22 @@ class PollViewModel(
         updateState {
             copy(isCurrentUserHost = false, isHostStatusResolved = true, hostStatusFailure = throwable.toAppError())
         }
+    }
+
+    private fun observeRegisteredPlayers() {
+        viewModelScope.launch {
+            PlayerDirectory.observeCurrentClubRegisteredPlayers().collect { players ->
+                updateState { copy(registeredPlayers = players) }
+            }
+        }
+    }
+
+    private var registeredPlayersJob: Job? = null
+
+    // Someone may have joined since the team was opened.
+    private fun refreshRegisteredPlayers() {
+        if (registeredPlayersJob?.isActive == true) return
+        registeredPlayersJob = viewModelScope.launch { registeredPlayersRefresher.refresh() }
     }
 
     private fun consumeActionState() {

@@ -9,7 +9,6 @@ import com.example.clubsrating.auth.asRevoker
 import com.example.clubsrating.core.AppCheckTokenBridge
 import com.example.clubsrating.core.asProvider
 import com.example.clubsrating.core.data.network.installAppCheckTokenProvider
-import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.di.appModule
 import com.example.clubsrating.feature.account.domain.ProviderSignInLaunchers
 import org.koin.core.context.startKoin
@@ -30,13 +29,11 @@ private val koinInitialized: Boolean =
     }
 
 fun mainViewController(
-    debug: Boolean,
     appleSignIn: NativeSignInBridge?,
     googleSignIn: NativeSignInBridge?,
     appleTokenRevoke: AppleTokenRevokeBridge?,
     appCheck: AppCheckTokenBridge?,
 ): UIViewController {
-    DemoTeam.enabled = debug
     appCheck?.let { installAppCheckTokenProvider(it.asProvider()) }
     val signInProviders = ProviderSignInLaunchers(
         google = googleSignIn?.asLauncher(),

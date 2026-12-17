@@ -79,7 +79,6 @@ import clubsrating.composeapp.generated.resources.club_search_favorites_info_des
 import clubsrating.composeapp.generated.resources.club_search_favorites_info_history
 import clubsrating.composeapp.generated.resources.club_search_favorites_info_history_title
 import clubsrating.composeapp.generated.resources.club_search_favorites_info_notifications
-import clubsrating.composeapp.generated.resources.club_search_favorites_info_notifications_demo
 import clubsrating.composeapp.generated.resources.club_search_favorites_info_notifications_title
 import clubsrating.composeapp.generated.resources.club_search_favorites_info_open
 import clubsrating.composeapp.generated.resources.club_search_favorites_info_title
@@ -220,7 +219,6 @@ internal fun ClubSearchScreenContent(
     }
     if (showFavoritesInfo) {
         FavoritesInfoDialog(
-            matchNotificationsAvailable = state.matchNotificationsAvailable,
             onDismiss = { showFavoritesInfo = false },
         )
     }
@@ -384,7 +382,6 @@ internal fun ClubSearchScreenContent(
                                 isFavorite = (club.platform.lowercase() to club.eaClubId) in favoriteIds,
                                 canAddFavorite = canAddFavorite,
                                 onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
-                                matchNotificationsAvailable = state.matchNotificationsAvailable,
                                 matchNotificationsBusy = state.isSyncingMatchNotifications,
                                 canEnableMatchNotifications = state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
                                 matchNotificationsEnabled = ClubDefinition.eaSearchKey(club.platform, club.eaClubId) in state.matchNotificationKeys,
@@ -444,7 +441,6 @@ internal fun ClubSearchScreenContent(
                             isFavorite = false,
                             canAddFavorite = canAddFavorite,
                             onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
-                            matchNotificationsAvailable = state.matchNotificationsAvailable,
                             summaryResult = state.summaries[club.platform.lowercase() to club.eaClubId],
                             onSummaryLoad = { retry -> onEvent(ClubSearchEvent.LoadClubSummary(club, retry)) },
                         ) {
@@ -494,7 +490,6 @@ internal fun ClubSearchScreenContent(
                             isFavorite = (club.platform.lowercase() to club.eaClubId) in favoriteIds,
                             canAddFavorite = canAddFavorite,
                             onFavoriteToggle = { onEvent(ClubSearchEvent.ToggleFavorite(club)) },
-                            matchNotificationsAvailable = state.matchNotificationsAvailable,
                             matchNotificationsBusy = state.isSyncingMatchNotifications,
                             canEnableMatchNotifications = state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
                             matchNotificationsEnabled = ClubDefinition.eaSearchKey(club.platform, club.eaClubId) in state.matchNotificationKeys,
@@ -520,10 +515,7 @@ internal fun ClubSearchScreenContent(
 }
 
 @Composable
-private fun FavoritesInfoDialog(
-    matchNotificationsAvailable: Boolean,
-    onDismiss: () -> Unit,
-) {
+private fun FavoritesInfoDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
@@ -546,14 +538,10 @@ private fun FavoritesInfoDialog(
                 FavoritesInfoItem(
                     icon = Icons.Outlined.NotificationsNone,
                     title = stringResource(Res.string.club_search_favorites_info_notifications_title),
-                    description = if (matchNotificationsAvailable) {
-                        stringResource(
-                            Res.string.club_search_favorites_info_notifications,
-                            RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
-                        )
-                    } else {
-                        stringResource(Res.string.club_search_favorites_info_notifications_demo)
-                    },
+                    description = stringResource(
+                        Res.string.club_search_favorites_info_notifications,
+                        RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
+                    ),
                 )
             }
         },
@@ -581,7 +569,7 @@ private fun FavoritesInfoItem(
 @ComponentPreviews
 @Composable
 private fun FavoritesInfoDialogPreview() {
-    AppPreview { FavoritesInfoDialog(matchNotificationsAvailable = true, onDismiss = {}) }
+    AppPreview { FavoritesInfoDialog(onDismiss = {}) }
 }
 
 @Composable
@@ -593,7 +581,6 @@ private fun ClubSearchResultCard(
     onFavoriteToggle: () -> Unit,
     summaryResult: Result<ClubSearchSummaryUi>?,
     onSummaryLoad: (Boolean) -> Unit,
-    matchNotificationsAvailable: Boolean = true,
     matchNotificationsBusy: Boolean = false,
     canEnableMatchNotifications: Boolean = true,
     matchNotificationsEnabled: Boolean = false,
@@ -641,7 +628,7 @@ private fun ClubSearchResultCard(
                         tint = if (isFavorite) Color(0xFFFF3B5C) else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                if ((isFavorite || matchNotificationsEnabled) && matchNotificationsAvailable) {
+                if (isFavorite || matchNotificationsEnabled) {
                     IconButton(
                         onClick = onMatchNotificationsToggle,
                         enabled = !matchNotificationsBusy && (matchNotificationsEnabled || canEnableMatchNotifications),

@@ -18,6 +18,8 @@ sealed interface PotdEvent : BaseEvent {
 
     data object ResetEndOption : PotdEvent
 
+    data object RefreshRegisteredPlayers : PotdEvent
+
     data class SelectCandidate(val playerName: String) : PotdEvent
 
     data object SubmitVote : PotdEvent

@@ -187,7 +187,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
 
     private func syncFcmTokenWithOverride(tokenOverride: String?) {
-        if DemoTeam.shared.isSession { return }
         if let tokenOverride, !tokenOverride.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             let maskedTokenPrefix = tokenOverride.prefix(12)
             print("Persisting provided FCM token: \(maskedTokenPrefix)...")
@@ -217,7 +216,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationC
     }
 
     private func persistFcmToken(_ token: String) {
-        if DemoTeam.shared.isSession { return }
         guard let user = Auth.auth().currentUser, !user.isAnonymous else {
             print("Skipping FCM token sync because no personal account is signed in")
             return
