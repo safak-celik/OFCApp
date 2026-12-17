@@ -68,9 +68,9 @@ import kotlin.math.roundToInt
 
 private const val SCRIM_ALPHA = 0.8f
 
-// In the dark theme the highlighted element is nearly as dark as the scrim, so darkening the rest is not enough:
-// the element is lifted and its frame gets brighter and a glow.
-private const val DARK_SCRIM_ALPHA = 0.88f
+// The dark theme is dark already, so a lighter scrim keeps the app behind it recognizable. The highlighted element
+// stands out through a lift, a brighter frame and a glow instead.
+private const val DARK_SCRIM_ALPHA = 0.5f
 private const val DARK_SPOTLIGHT_LIFT_ALPHA = 0.12f
 private const val DARK_FRAME_LIGHTENING = 0.35f
 private const val DARK_GLOW_ALPHA = 0.28f
