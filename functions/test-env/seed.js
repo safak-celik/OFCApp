@@ -23,10 +23,10 @@ const registry = require("../team-registry");
 const { CLUB, MEMBERS, PLATFORM } = require("./fake-ea");
 
 const TEAM_ID = `pt_${PLATFORM}_${CLUB.id}`;
-const DOMAIN = "ctrtest.example";
+const DOMAIN = "clubsrating.de";
 const ACCOUNTS = [
-  { email: `host@${DOMAIN}`, playerName: "TestHost" },
-  ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ email: `spieler${n}@${DOMAIN}`, playerName: `TestSpieler${n}` })),
+  { email: `test1@${DOMAIN}`, playerName: "TestHost" },
+  ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ email: `test${n + 1}@${DOMAIN}`, playerName: `TestSpieler${n}` })),
 ];
 
 const emulated = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
