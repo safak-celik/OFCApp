@@ -69,7 +69,7 @@ integration("nothing is published while the round is running", async () => {
 
 integration("the result holds the sorted ratings per player and nothing else", async () => {
   await end();
-  assert.deepEqual(await data(result), { createdAt: 1000, ratings: { Sam: [10, 7, 4] } });
+  assert.deepEqual(await data(result), { createdAt: 1000, ratings: { Alex: [6], Kim: [9, 8], Sam: [10, 7, 4] } });
 });
 
 integration("no voter name and no time of a ballot appears in the result", async () => {
@@ -81,11 +81,20 @@ integration("no voter name and no time of a ballot appears in the result", async
   assert.equal(published.createdAt, 1000);
 });
 
-integration("a player with fewer than three ratings is left out", async () => {
+integration("a round between two players publishes both ratings", async () => {
+  await db.doc(`${round}/user_ratings/Robin`).delete();
+  await ballot("Alex", { Kim: 9 });
+  await ballot("Kim", { Alex: 6 });
   await end();
-  const { ratings } = await data(result);
-  assert.equal("Kim" in ratings, false);
-  assert.equal("Alex" in ratings, false);
+  assert.deepEqual((await data(result)).ratings, { Alex: [6], Kim: [9] });
+});
+
+integration("a single ballot is published", () => {
+  assert.deepEqual(results.anonymousRatings([{ ratings: { Sam: 8 } }]), { Sam: [8] });
+});
+
+integration("a player nobody gave a valid rating is left out", () => {
+  assert.deepEqual(results.anonymousRatings([{ ratings: { Sam: 8, Kim: 999 } }]), { Sam: [8] });
 });
 
 integration("starting the next round publishes the one before it", async () => {
@@ -98,7 +107,7 @@ integration("a published result does not change when a ballot is removed afterwa
   await end();
   await db.doc(`${round}/user_ratings/Alex`).delete();
   assert.equal(await results.publishRound(db, clubId, "1000"), false);
-  assert.deepEqual((await data(result)).ratings, { Sam: [10, 7, 4] });
+  assert.deepEqual((await data(result)).ratings, { Alex: [6], Kim: [9, 8], Sam: [10, 7, 4] });
 });
 
 integration("a round that was deleted gets no result", async () => {

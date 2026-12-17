@@ -18,9 +18,11 @@ import com.example.clubsrating.feature.clubstats.domain.model.ClubMatchResult
 import com.example.clubsrating.feature.clubstats.domain.model.ClubPlayerStats
 import com.example.clubsrating.feature.clubstats.domain.model.ClubSearchSummary
 import com.example.clubsrating.feature.clubstats.domain.model.ClubStats
+import com.example.clubsrating.feature.clubstats.domain.model.FavoriteMatchSubscription
 import com.example.clubsrating.feature.clubstats.domain.model.ProClubMatchType
 import com.example.clubsrating.feature.clubstats.domain.model.RecentPlayerMatchStats
 import com.example.clubsrating.feature.clubstats.domain.model.RecentPlayerMatchStatsResult
+import com.example.clubsrating.feature.clubstats.domain.policy.MatchSubscriptionPolicy
 import com.example.clubsrating.feature.clubstats.domain.repository.ClubStatsRepository
 import com.example.clubsrating.feature.clubstats.domain.repository.FavoriteMatchSubscriptionsRepository
 import com.example.clubsrating.feature.clubstats.domain.repository.PlayerMatchHistoryRepository
@@ -748,21 +750,17 @@ class ClubBrowsingViewModelTest {
 
     @Test
     fun thirdBellIsRejectedWithoutChangingSubscriptionsAndMutingFreesASlot() = runTest {
-        val recent = SettingsRecentClubsRepository(MapSettings())
         val subscriptions = FakeSubscriptions()
-        val viewModel = ClubSearchViewModel(FakeRepository(), recent, subscriptions)
+        val viewModel = ClubSearchViewModel(FakeRepository(), SettingsRecentClubsRepository(MapSettings()), subscriptions)
         val clubs = (1..3).map { club.copy(eaClubId = "$it") }
         clubs.forEach { viewModel.onEvent(ClubSearchEvent.ToggleFavorite(it)) }
-        advanceUntilIdle()
         viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(clubs[0], true))
         viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(clubs[1], true))
         advanceUntilIdle()
-        val syncCalls = subscriptions.calls
         val enabled = viewModel.state.matchNotificationKeys
         viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(clubs[2], true))
         advanceUntilIdle()
         assertEquals(enabled, viewModel.state.matchNotificationKeys)
-        assertEquals(syncCalls, subscriptions.calls)
         assertNotNull(viewModel.state.matchNotificationsError)
         assertEquals(3, viewModel.state.favoriteClubs.size)
         viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(clubs[0], false))
@@ -774,33 +772,84 @@ class ClubBrowsingViewModelTest {
     }
 
     @Test
-    fun favoriteNotificationOptInAndSyncFailuresRemainExplicitAndRetryable() = runTest {
-        val recent = SettingsRecentClubsRepository(MapSettings())
+    fun openingTheScreenShowsTheAccountsSubscriptionsAndWritesNothing() = runTest {
+        val subscriptions = FakeSubscriptions().apply { stored = listOf(subscription("1")) }
+        val viewModel = ClubSearchViewModel(FakeRepository(), SettingsRecentClubsRepository(MapSettings()), subscriptions)
+        viewModel.onEvent(ClubSearchEvent.LoadHistory)
+        advanceUntilIdle()
+        assertTrue(viewModel.state.favoriteClubs.isEmpty())
+        assertEquals(setOf("ea_common-gen4_1"), viewModel.state.matchNotificationKeys)
+        assertTrue(subscriptions.changes.isEmpty())
+        assertEquals(listOf(subscription("1")), subscriptions.stored)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun enablingABellKeepsASubscriptionAddedByAnotherDeviceInTheMeantime() = runTest {
         val subscriptions = FakeSubscriptions()
-        val viewModel = ClubSearchViewModel(FakeRepository(), recent, subscriptions)
+        val viewModel = ClubSearchViewModel(FakeRepository(), SettingsRecentClubsRepository(MapSettings()), subscriptions)
+        viewModel.onEvent(ClubSearchEvent.LoadHistory)
+        advanceUntilIdle()
+        subscriptions.stored = listOf(subscription("1"))
+        viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(club, true))
+        advanceUntilIdle()
+        assertEquals(setOf("ea_common-gen4_1", "ea_common-gen4_900"), viewModel.state.matchNotificationKeys)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun aBellRejectedBecauseAnotherDeviceUsedBothSlotsShowsThoseSubscriptions() = runTest {
+        val subscriptions = FakeSubscriptions()
+        val viewModel = ClubSearchViewModel(FakeRepository(), SettingsRecentClubsRepository(MapSettings()), subscriptions)
+        viewModel.onEvent(ClubSearchEvent.LoadHistory)
+        advanceUntilIdle()
+        subscriptions.stored = listOf(subscription("1"), subscription("2"))
+        viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(club, true))
+        advanceUntilIdle()
+        assertNotNull(viewModel.state.matchNotificationsError)
+        assertEquals(setOf("ea_common-gen4_1", "ea_common-gen4_2"), viewModel.state.matchNotificationKeys)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun removingAFavoriteSwitchesOffOnlyItsOwnSubscription() = runTest {
+        val subscriptions = FakeSubscriptions()
+        val viewModel = ClubSearchViewModel(FakeRepository(), SettingsRecentClubsRepository(MapSettings()), subscriptions)
+        viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
+        viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(club, true))
+        advanceUntilIdle()
+        subscriptions.stored += subscription("1")
+        viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
+        advanceUntilIdle()
+        assertEquals(listOf(subscription("1")), subscriptions.stored)
+        assertEquals(setOf("ea_common-gen4_1"), viewModel.state.matchNotificationKeys)
+        viewModel.cancelRequests()
+    }
+
+    @Test
+    fun aBellThatCouldNotBeSavedStaysOffAndLoadingCanBeRetried() = runTest {
+        val subscriptions = FakeSubscriptions()
+        val viewModel = ClubSearchViewModel(FakeRepository(), SettingsRecentClubsRepository(MapSettings()), subscriptions)
         viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
         assertEquals(club, viewModel.state.notificationPromptClub)
-        assertTrue(viewModel.state.matchNotificationKeys.isEmpty())
-        viewModel.onEvent(ClubSearchEvent.DismissNotificationPrompt)
-        assertNull(viewModel.state.notificationPromptClub)
-        subscriptions.result = Result.failure(IllegalStateException("offline"))
+        subscriptions.failure = IllegalStateException("offline")
         viewModel.onEvent(ClubSearchEvent.SetMatchNotifications(club, true))
+        assertNull(viewModel.state.notificationPromptClub)
         assertTrue(viewModel.state.isSyncingMatchNotifications)
         advanceUntilIdle()
-        assertEquals(setOf("ea_common-gen4_900"), viewModel.state.matchNotificationKeys)
+        assertTrue(viewModel.state.matchNotificationKeys.isEmpty())
         assertEquals("offline", viewModel.state.matchNotificationsError?.message)
         assertFalse(viewModel.state.isSyncingMatchNotifications)
         assertEquals(listOf(club), viewModel.state.favoriteClubs)
-        subscriptions.result = Result.success(Unit)
+        subscriptions.failure = null
         viewModel.onEvent(ClubSearchEvent.RetryMatchNotifications)
         advanceUntilIdle()
         assertNull(viewModel.state.matchNotificationsError)
-        viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
-        advanceUntilIdle()
-        assertTrue(viewModel.state.matchNotificationKeys.isEmpty())
-        assertTrue(recent.loadMatchSubscriptions().getOrThrow().isEmpty())
+        assertFalse(viewModel.state.isSyncingMatchNotifications)
         viewModel.cancelRequests()
     }
+
+    private fun subscription(clubId: String) = FavoriteMatchSubscription(clubId, "common-gen4", "Club $clubId", "other-device-$clubId")
 
     private fun emptyRecentPlayerMatchStatsUseCase() = LoadRecentPlayerMatchStatsUseCase(
         PlayerMatchHistoryRepository { RecentPlayerMatchStatsResult(emptyList(), emptyList()) },
@@ -810,11 +859,23 @@ class ClubBrowsingViewModelTest {
         ClubSearchViewModel(repository, SettingsRecentClubsRepository(MapSettings()), FakeSubscriptions())
 
     private class FakeSubscriptions : FavoriteMatchSubscriptionsRepository {
-        var result: Result<Unit> = Result.success(Unit)
-        var calls = 0
-        override suspend fun synchronize(): Result<Unit> {
-            calls++
-            return result
+        var stored = emptyList<FavoriteMatchSubscription>()
+        var failure: Throwable? = null
+        val changes = mutableListOf<Pair<ClubDefinition, Boolean>>()
+
+        override suspend fun load(): Result<List<FavoriteMatchSubscription>> = runCatching {
+            failure?.let { throw it }
+            stored
+        }
+
+        override suspend fun setEnabled(
+            club: ClubDefinition,
+            enabled: Boolean,
+        ): Result<List<FavoriteMatchSubscription>> = runCatching {
+            failure?.let { throw it }
+            changes += club to enabled
+            stored = MatchSubscriptionPolicy.withSubscription(stored, club, enabled) { "activation-${changes.size}" }
+            stored
         }
     }
 

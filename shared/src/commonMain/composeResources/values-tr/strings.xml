@@ -304,8 +304,8 @@
     <string name="club_search_match_notifications_later">Şimdi değil</string>
     <string name="club_search_match_notifications_limit">En fazla iki takım takip edilebilir</string>
     <string name="club_search_match_notifications_syncing">Bildirim ayarları eşitleniyor …</string>
-    <string name="club_search_match_notifications_error">Takım bildirimleri henüz eşitlenmedi</string>
-    <string name="club_search_match_notifications_error_desc">Değişiklik cihazda kaydedildi, ancak sunucu henüz onaylamadı. Eşitleme tamamlanana kadar sunucuda önceki ayar geçerlidir.</string>
+    <string name="club_search_match_notifications_error">Takım bildirimleri güncellenemedi</string>
+    <string name="club_search_match_notifications_error_desc">Ayarın yüklenemedi veya kaydedilemedi. Bağlantını kontrol edip tekrar dene.</string>
     <string name="club_search_favorites_limit">En fazla 5 favori</string>
     <string name="club_compare_title">Takımları karşılaştır</string>
     <string name="club_compare_select">Karşılaştırmak için iki takim seç.</string>

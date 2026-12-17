@@ -5,6 +5,7 @@ import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.feature.clubstats.domain.model.CachedClubResults
 import com.example.clubsrating.feature.clubstats.domain.model.ClubDivision
 import com.example.clubsrating.feature.clubstats.domain.model.ClubStats
+import com.example.clubsrating.feature.clubstats.domain.model.FavoriteMatchSubscription
 import kotlin.time.Instant
 
 data class ClubSearchViewState(
@@ -18,7 +19,7 @@ data class ClubSearchViewState(
     val historyError: Throwable? = null,
     val favoritesError: Throwable? = null,
     val matchNotificationsAvailable: Boolean = true,
-    val matchNotificationKeys: Set<String> = emptySet(),
+    val matchSubscriptions: List<FavoriteMatchSubscription> = emptyList(),
     val isSyncingMatchNotifications: Boolean = false,
     val matchNotificationsError: Throwable? = null,
     val notificationPromptClub: ClubDefinition? = null,
@@ -30,7 +31,9 @@ data class ClubSearchViewState(
     val comparisonResults: Map<String, Result<ClubStats>> = emptyMap(),
     val comparisonRecentResults: Map<String, Result<CachedClubResults>> = emptyMap(),
     val comparisonLoadingKeys: Set<String> = emptySet(),
-) : BaseViewState
+) : BaseViewState {
+    val matchNotificationKeys: Set<String> get() = matchSubscriptions.map { it.key }.toSet()
+}
 
 data class ClubSearchSummaryUi(
     val currentDivision: ClubDivision?,

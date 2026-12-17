@@ -3,10 +3,10 @@
  * server side; clients read poll_results/{id}, which this module writes once, when the round is over.
  */
 
-// With one or two ratings, whoever knows who voted (or their own ballot) knows who gave which rating.
-const MIN_RATINGS_PER_PLAYER = 3;
-
-/** Ratings per player, highest first. Sorting removes any trace of the order in which the ballots came in. */
+/**
+ * Ratings per player, highest first. Sorting removes any trace of the order in which the ballots came in. Every rating
+ * counts, so that rounds with only two participants have a result; with so few ratings it can be obvious who gave them.
+ */
 function anonymousRatings(ballots) {
   const byPlayer = new Map();
   for (const ballot of ballots) {
@@ -22,7 +22,7 @@ function anonymousRatings(ballots) {
   const result = {};
   for (const player of [...byPlayer.keys()].sort()) {
     const ratings = byPlayer.get(player);
-    if (ratings.length >= MIN_RATINGS_PER_PLAYER) result[player] = ratings.sort((a, b) => b - a);
+    result[player] = ratings.sort((a, b) => b - a);
   }
   return result;
 }
@@ -87,4 +87,4 @@ async function backfill(db, { apply = false } = {}) {
   return summary;
 }
 
-module.exports = { MIN_RATINGS_PER_PLAYER, anonymousRatings, publishRound, endedRoundId, removeRound, backfill };
+module.exports = { anonymousRatings, publishRound, endedRoundId, removeRound, backfill };

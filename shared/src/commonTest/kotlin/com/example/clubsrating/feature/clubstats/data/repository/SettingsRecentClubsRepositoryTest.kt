@@ -11,23 +11,6 @@ class SettingsRecentClubsRepositoryTest {
     private val club = ClubDefinition("first", "900", "common-gen5", "First FC")
 
     @Test
-    fun onlyTwoBellsCanBeEnabledWhileFiveFavoritesRemainAvailable() {
-        val settings = MapSettings()
-        val repository = SettingsRecentClubsRepository(settings)
-        val clubs = (1..5).map { club.copy(eaClubId = "$it") }
-        clubs.forEach { repository.toggleFavorite(it).getOrThrow() }
-        repository.setMatchNotifications(clubs[0], true).getOrThrow()
-        repository.setMatchNotifications(clubs[1], true).getOrThrow()
-        assertTrue(repository.setMatchNotifications(clubs[2], true).isFailure)
-        assertEquals(2, repository.loadMatchSubscriptions().getOrThrow().size)
-        assertEquals(5, repository.loadFavorites().getOrThrow().size)
-        assertEquals(2, repository.setMatchNotifications(clubs[0], true).getOrThrow().size)
-        repository.setMatchNotifications(clubs[0], false).getOrThrow()
-        repository.setMatchNotifications(clubs[2], true).getOrThrow()
-        assertEquals(listOf("2", "3"), SettingsRecentClubsRepository(settings).loadMatchSubscriptions().getOrThrow().map { it.clubId })
-    }
-
-    @Test
     fun favoritesSurviveClearingHistoryAndReloadingTheRepository() {
         val settings = MapSettings()
         val repository = SettingsRecentClubsRepository(settings)
@@ -116,11 +99,9 @@ class SettingsRecentClubsRepositoryTest {
         )
         val repository = SettingsRecentClubsRepository(settings)
         assertEquals(listOf("7", "6", "5", "2", "1"), repository.loadFavorites().getOrThrow().map { it.eaClubId })
-        assertEquals(listOf("one", "two"), repository.loadMatchSubscriptions().getOrThrow().map { it.activationId })
         assertEquals(listOf("10", "9", "8", "4", "3"), repository.load().getOrThrow().map { it.eaClubId })
         val reloaded = SettingsRecentClubsRepository(settings)
         assertEquals(listOf("7", "6", "5", "2", "1"), reloaded.loadFavorites().getOrThrow().map { it.eaClubId })
-        assertEquals(listOf("one", "two"), reloaded.loadMatchSubscriptions().getOrThrow().map { it.activationId })
         assertEquals(listOf("10", "9", "8", "4", "3"), reloaded.load().getOrThrow().map { it.eaClubId })
     }
 
@@ -134,45 +115,6 @@ class SettingsRecentClubsRepositoryTest {
         assertTrue(repository.load().isFailure)
         assertEquals(listOf(club), repository.loadFavorites().getOrThrow())
         repository.clear().getOrThrow()
-        assertEquals(listOf(club), repository.loadFavorites().getOrThrow())
-    }
-
-    @Test
-    fun existingAndNewFavoritesRequireExplicitNotificationOptIn() {
-        val repository = SettingsRecentClubsRepository(MapSettings())
-        repository.toggleFavorite(club).getOrThrow()
-        assertTrue(repository.loadMatchSubscriptions().getOrThrow().isEmpty())
-        assertTrue(repository.setMatchNotifications(club.copy(eaClubId = "901"), true).isFailure)
-        val subscription = repository.setMatchNotifications(club, true).getOrThrow().single()
-        assertEquals("ea_common-gen5_900", subscription.key)
-        assertEquals(subscription, repository.setMatchNotifications(club, true).getOrThrow().single())
-    }
-
-    @Test
-    fun subscriptionsSurviveRestartAndHistoryClearingButNotFavoriteRemoval() {
-        val settings = MapSettings()
-        val repository = SettingsRecentClubsRepository(settings)
-        repository.toggleFavorite(club).getOrThrow()
-        val initial = repository.setMatchNotifications(club, true).getOrThrow().single()
-        repository.clear().getOrThrow()
-        val reloaded = SettingsRecentClubsRepository(settings)
-        assertEquals(initial, reloaded.loadMatchSubscriptions().getOrThrow().single())
-        reloaded.toggleFavorite(club.copy(platform = "COMMON-GEN5")).getOrThrow()
-        assertTrue(reloaded.loadMatchSubscriptions().getOrThrow().isEmpty())
-        reloaded.toggleFavorite(club).getOrThrow()
-        assertTrue(reloaded.loadMatchSubscriptions().getOrThrow().isEmpty())
-        val reenabled = reloaded.setMatchNotifications(club, true).getOrThrow().single()
-        assertFalse(initial.activationId == reenabled.activationId)
-    }
-
-    @Test
-    fun mutingAndReenablingCreatesANewActivationWithoutChangingFavorites() {
-        val repository = SettingsRecentClubsRepository(MapSettings())
-        repository.toggleFavorite(club).getOrThrow()
-        val initial = repository.setMatchNotifications(club, true).getOrThrow().single()
-        assertTrue(repository.setMatchNotifications(club, false).getOrThrow().isEmpty())
-        val reenabled = repository.setMatchNotifications(club, true).getOrThrow().single()
-        assertFalse(initial.activationId == reenabled.activationId)
         assertEquals(listOf(club), repository.loadFavorites().getOrThrow())
     }
 }
