@@ -49,7 +49,6 @@ enum class AuthAnalyticsEvent(override val value: String) : AnalyticsEventName {
     LOGIN_FAILED("auth_login_failed"),
     ACCOUNT_CLICKED("auth_account_clicked"),
     INVITATION_CLICKED("auth_invitation_clicked"),
-    DEMO_CLICKED("auth_demo_clicked"),
     ACCOUNT_REGISTER_CLICKED("auth_account_register_clicked"),
     ACCOUNT_REGISTER_SUCCEEDED("auth_account_register_succeeded"),
     ACCOUNT_REGISTER_FAILED("auth_account_register_failed"),

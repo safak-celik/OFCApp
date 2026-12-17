@@ -560,3 +560,16 @@ exports.finalizePotdWinnerWhenSessionEnds = onDocumentWritten(
     });
   },
 );
+
+// Sample data in EA's format: for the whole test project, and in production only for the app store review team.
+if (["ofcapp", "ofcapp-debug"].includes(process.env.GCLOUD_PROJECT)) {
+  const { onRequest } = require("firebase-functions/v2/https");
+  const fakeEa = require("./test-env/fake-ea");
+  const isTestProject = process.env.GCLOUD_PROJECT === "ofcapp-debug";
+  exports.fakeEa = onRequest({ invoker: "public", maxInstances: 5 }, async (request, response) => {
+    const { status, body } = isTestProject
+      ? fakeEa.respond(request.path, request.query, (await admin.firestore().doc("test_env/ea").get()).data() || {})
+      : fakeEa.respondInProduction(request.path, request.query);
+    response.status(status).json(body);
+  });
+}

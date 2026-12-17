@@ -3,13 +3,10 @@ package com.example.clubsrating.feature.clubstats.presentation.search
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.AnalyticsRecorder
 import com.example.clubsrating.analytics.FeatureAnalyticsEvent
-import com.example.clubsrating.auth.LoginSession
-import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.core.error.AppFailureException
-import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.domain.model.config.DomainClubDefinition
 import com.example.clubsrating.feature.clubstats.data.repository.SettingsRecentClubsRepository
 import com.example.clubsrating.feature.clubstats.domain.model.CachedClubResults
@@ -117,56 +114,6 @@ class ClubBrowsingViewModelTest {
         } finally {
             viewModel.cancelRequests()
             recorder.restore()
-        }
-    }
-
-    @Test
-    fun demoFavoritesDoNotOfferResultNotifications() = runTest {
-        val previousSession = LoginSessionStore.currentSession
-        val wasDemoEnabled = DemoTeam.enabled
-        try {
-            DemoTeam.enabled = true
-            LoginSessionStore.currentSession = LoginSession(DemoTeam.HOST, true, DemoTeam.club.key)
-            val viewModel = searchViewModel(FakeRepository())
-            viewModel.onEvent(ClubSearchEvent.ToggleFavorite(club))
-            advanceUntilIdle()
-            assertFalse(viewModel.state.matchNotificationsAvailable)
-            assertNull(viewModel.state.notificationPromptClub)
-            assertEquals(
-                listOf(club) + DemoTeam.opponents.take(2).map { it.club },
-                viewModel.state.favoriteClubs,
-            )
-            viewModel.cancelRequests()
-        } finally {
-            LoginSessionStore.currentSession = previousSession
-            DemoTeam.enabled = wasDemoEnabled
-        }
-    }
-
-    @Test
-    fun demoHistoryLoadsSeededFavoritesAndRecentClubsWithoutEnablingNotifications() = runTest {
-        val previousSession = LoginSessionStore.currentSession
-        val wasDemoEnabled = DemoTeam.enabled
-        try {
-            DemoTeam.enabled = true
-            LoginSessionStore.currentSession = LoginSession(DemoTeam.HOST, true, DemoTeam.club.key)
-            val viewModel = ClubSearchViewModel(
-                FakeRepository(),
-                SettingsRecentClubsRepository(MapSettings()),
-                FakeSubscriptions(),
-            )
-
-            viewModel.onEvent(ClubSearchEvent.LoadHistory)
-            advanceUntilIdle()
-
-            assertEquals(DemoTeam.opponents.take(2).map { it.club }, viewModel.state.favoriteClubs)
-            assertEquals(listOf(DemoTeam.opponents[2].club, DemoTeam.club), viewModel.state.recentClubs)
-            assertFalse(viewModel.state.matchNotificationsAvailable)
-            assertTrue(viewModel.state.matchNotificationKeys.isEmpty())
-            viewModel.cancelRequests()
-        } finally {
-            LoginSessionStore.currentSession = previousSession
-            DemoTeam.enabled = wasDemoEnabled
         }
     }
 

@@ -7,10 +7,10 @@ import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.core.error.AppFailureException
-import com.example.clubsrating.demo.DemoPollRepository
 import com.example.clubsrating.domain.model.auth.LoginSession
 import com.example.clubsrating.domain.repository.LoginRepository
 import com.example.clubsrating.domain.usecase.login.RestoreSessionUseCase
+import com.example.clubsrating.feature.poll.UnusedPollRepository
 import com.example.clubsrating.feature.poll.domain.model.PollSession
 import com.example.clubsrating.feature.poll.domain.repository.PollRepository
 import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase
@@ -303,7 +303,7 @@ class PollViewModelTest {
         assertTrue(viewModel.state.votingStatus.hasUserVoted)
     }
 
-    private class FakePollRepository : PollRepository by DemoPollRepository() {
+    private class FakePollRepository : PollRepository by UnusedPollRepository {
         // Nothing is emitted until a test sets a session: a stored round brings its own participants.
         val session = MutableStateFlow<Result<PollSession>?>(null)
         var host: Result<Boolean> = Result.success(true)

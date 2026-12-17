@@ -74,7 +74,6 @@ internal fun AuthEntryContent(
     flow: AuthFlow,
     signInProviders: ProviderSignInLaunchers,
     teamOpenError: TeamOpenError?,
-    onStartDemo: (() -> Unit)?,
     onAccountDeleted: () -> Unit,
 ) {
     val teamRegistrationViewModel: TeamRegistrationViewModel = rememberKoinGet()
@@ -109,7 +108,6 @@ internal fun AuthEntryContent(
                     onSignInClick = flow::chooseSignIn,
                     onRegisterTeamClick = flow::chooseRegisterTeam,
                     onInvitationClick = flow::chooseJoinWithCode,
-                    onDemoClick = onStartDemo,
                 )
                 AuthEntryScreen.ACCOUNT -> {
                     val personalAccountViewModel: PersonalAccountViewModel = rememberKoinGet()

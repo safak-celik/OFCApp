@@ -7,7 +7,6 @@ import com.example.clubsrating.analytics.FeatureAnalyticsEvent
 import com.example.clubsrating.analytics.trackMatchNotificationsToggled
 import com.example.clubsrating.base.BaseViewModel
 import com.example.clubsrating.config.ClubDefinition
-import com.example.clubsrating.demo.DemoTeam
 import com.example.clubsrating.domain.model.config.DomainClubDefinition
 import com.example.clubsrating.feature.clubstats.domain.model.CachedClubResults
 import com.example.clubsrating.feature.clubstats.domain.model.FavoriteMatchSubscription
@@ -34,7 +33,7 @@ class ClubSearchViewModel(
     private val repository: ClubStatsRepository,
     private val recentClubsRepository: RecentClubsRepository,
     private val matchSubscriptionsRepository: FavoriteMatchSubscriptionsRepository,
-) : BaseViewModel<ClubSearchViewState, ClubSearchEvent>(ClubSearchViewState(matchNotificationsAvailable = !DemoTeam.isSession)) {
+) : BaseViewModel<ClubSearchViewState, ClubSearchEvent>(ClubSearchViewState()) {
     private var searchJob: Job? = null
     private var refreshJob: Job? = null
     private val summaryJobs = mutableMapOf<Pair<String, String>, Job>()
@@ -77,7 +76,7 @@ class ClubSearchViewModel(
                 updateFavorites(result)
                 if (result.isSuccess) {
                     updateHistory(recentClubsRepository.load())
-                    updateState { copy(notificationPromptClub = if (wasFavorite || !matchNotificationsAvailable) null else event.club) }
+                    updateState { copy(notificationPromptClub = if (wasFavorite) null else event.club) }
                     if (wasFavorite) setMatchNotifications(event.club, enabled = false)
                 }
             }
@@ -324,7 +323,6 @@ class ClubSearchViewModel(
     }
 
     private fun loadMatchNotifications() {
-        if (!state.matchNotificationsAvailable) return
         val block = matchNotificationsRequest { matchSubscriptionsRepository.load() }
         viewModelScope.launch(block = block)
     }
@@ -333,7 +331,6 @@ class ClubSearchViewModel(
         club: ClubDefinition,
         enabled: Boolean,
     ) {
-        if (!state.matchNotificationsAvailable) return
         launchAction(matchNotificationsRequest { matchSubscriptionsRepository.setEnabled(club, enabled) })
     }
 

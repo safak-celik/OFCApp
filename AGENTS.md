@@ -24,7 +24,7 @@ Die Regeln gelten auf Paketebene innerhalb der aktuellen `:shared`-Struktur; Gra
 ## Domänen- und Datenfluss (wichtig vor Änderungen)
 - Club-Kontext ist global über `ActiveClub`/`ClubCatalog` (`clubsrating`); viele Repositories lesen Firestore-Pfade dynamisch via `ActiveClub.current.firestoreId`.
 - Login über persönliche Firebase-Konten (E-Mail/Passwort, Google, Apple; `feature/account`). Mannschaften, Mitgliedschaften, Rollen und Spielerprofile liegen serverseitig in `team_registry/{teamId}` (+ `members/{uid}`, `players/{id}`, `invitations/{id}`) mit Index `account_teams/{uid}/memberships/{teamId}`; schreiben dürfen nur Cloud Functions (`functions/team-registry.js`). Team-IDs: `pt_<platform>_<eaClubId>`.
-- Wird eine Mannschaft geöffnet, setzt `application/PersonalTeamSessions` die gemeinsamen Sitzungsobjekte (`LoginSessionStore`, `ActiveClub`, Kader/Hosts in `PlayerDirectory`); `application/TeamSessionViewModel` steuert Hauptbereich, Demo-Einstieg und „Mannschaft wechseln“.
+- Wird eine Mannschaft geöffnet, setzt `application/PersonalTeamSessions` die gemeinsamen Sitzungsobjekte (`LoginSessionStore`, `ActiveClub`, Kader/Hosts in `PlayerDirectory`); `application/TeamSessionViewModel` steuert Hauptbereich und „Mannschaft wechseln“.
 - Poll/POTD sind club-namespaced unter `clubs/{clubId}/...`. Poll/POTD-UseCases liegen unter `clubsrating`.
 - Firestore Rules erzwingen dieses Modell (`firestore.rules`): Zugriff auf `clubs/{clubId}/...` nur für aktive Mitglieder aus `team_registry/{clubId}/members`, Host-Rechte und Spielername kommen von dort. Das frühere anonyme `app_sessions` ist gesperrt.
 - Registrierung neuer Mannschaften ist über `team_registration_control/state` gesteuert (`enabled`, `legacyResetComplete`, `legacyAccessDisabled`; vorher nur `testAccountIds`).
@@ -60,7 +60,6 @@ Die Regeln gelten auf Paketebene innerhalb der aktuellen `:shared`-Struktur; Gra
 - Neue ViewModels/UseCases/Repos immer im Koin-Modul registrieren, sonst Laufzeitfehler bei `rememberKoinGet()`.
 - Host-Rechte: Die App nutzt die Rolle aus der Session für die UI; durchgesetzt werden sie serverseitig über die Rules und die Callable Functions.
 - `PlayerDirectory` ist nur noch der Kader-/Host-Speicher der aktiven Mannschaft (keine Passwörter mehr).
-- Der Demo-Modus (`DemoTeam`, nur Debug-Builds) startet ohne Konto über den Willkommens-Screen; Demo-Repositories greifen nie auf Firebase zu.
 
 ## Migration-Kontext (Otis)
 - Legacy-Migration von globalen Collections zu `clubs/otis_pro_clubs/*` ist dokumentiert in `MIGRATION_QUICKSTART.md` und `MIGRATION_GUIDE.md`.

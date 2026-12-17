@@ -6,8 +6,6 @@ import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.auth.guardTeamSessionSnapshots
 import com.example.clubsrating.core.auth.requireTeamSessionUserId
-import com.example.clubsrating.demo.DemoTeam
-import com.example.clubsrating.demo.requireHost
 import com.example.clubsrating.domain.repository.LineupException
 import com.example.clubsrating.domain.repository.LineupFailure
 import com.example.clubsrating.domain.repository.LineupPreset
@@ -19,7 +17,6 @@ import com.example.clubsrating.feature.clubstats.domain.repository.ClubPublicLin
 import com.example.clubsrating.presentation.lineup.LineupFormation
 import com.example.clubsrating.presentation.lineup.LineupPlayer
 import com.example.clubsrating.presentation.lineup.LineupPositionId
-import com.example.clubsrating.presentation.lineup.fieldPositions
 import com.example.clubsrating.utils.formatTimestampForFirebase
 import dev.gitlive.firebase.Firebase
 import dev.gitlive.firebase.firestore.DocumentSnapshot
@@ -29,9 +26,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -44,32 +39,6 @@ class FirestoreLineupRepository :
     LineupRepository,
     ClubPublicLineupRepository {
     private val db = Firebase.firestore
-    private val demoLineup = MutableStateFlow<SavedLineup?>(
-        SavedLineup(
-            LineupFormation.F_4_2_3_1_WIDE,
-            listOf(
-                LineupPositionId.ST,
-                LineupPositionId.CM,
-                LineupPositionId.LM,
-                LineupPositionId.RM,
-                LineupPositionId.LCB,
-                LineupPositionId.GK,
-            ).zip(DemoTeam.players).associate { (position, name) ->
-                position to LineupPlayer(name.trim().lowercase(), name, position.label)
-            },
-        ),
-    )
-    private val demoVisibility = MutableStateFlow(true)
-    private val demoPresets = MutableStateFlow<List<LineupPreset>>(emptyList())
-    private val demoOpponentLineups = DemoTeam.opponents.associate { fixture ->
-        val formation = LineupFormation.F_4_2_3_1_WIDE
-        fixture.club.key to SavedLineup(
-            formation = formation,
-            assignments = formation.fieldPositions.zip(fixture.players).associate { (position, name) ->
-                position.positionId to LineupPlayer(name.trim().lowercase(), name, position.positionId.label)
-            },
-        )
-    }
     private val lineupDoc
         get() = lineupDoc(ActiveClub.current.firestoreId)
 
@@ -89,7 +58,6 @@ class FirestoreLineupRepository :
         val club = session?.clubKey
         when {
             club == null -> emptyFlow()
-            DemoTeam.isClub(club) -> demoVisibility.map { Result.success(it) }
             else -> visibilityDoc(club).snapshots.guardTeamSessionSnapshots()
                 .map { snapshot -> runCatching { snapshot.exists && snapshot.get<Boolean>("isPublic") } }
                 .catch { emit(Result.failure(it)) }
@@ -101,12 +69,6 @@ class FirestoreLineupRepository :
             val sessionClub = session?.clubKey
             when {
                 sessionClub == null -> emptyFlow()
-                DemoTeam.isClub(sessionClub) && DemoTeam.isClub(club.key) ->
-                    combine(demoVisibility, demoLineup) { visible, lineup -> Result.success(if (visible) lineup else null) }
-                DemoTeam.isClub(sessionClub) && DemoTeam.isDemoClub(club.key) ->
-                    flowOf(Result.success(DemoTeam.findFixture(club.key)?.let { demoOpponentLineups[it.club.key] }))
-                DemoTeam.isClub(sessionClub) || DemoTeam.isDemoClub(club.key) ->
-                    flowOf(Result.failure(IllegalStateException("Diese Mannschaft ist offline nicht verfügbar.")))
                 else -> visibilityDoc(club.firestoreId).snapshots.guardTeamSessionSnapshots().flatMapLatest { visibility ->
                     if (!visibility.exists || !visibility.get<Boolean>("isPublic")) {
                         flowOf(Result.success(null))
@@ -118,12 +80,6 @@ class FirestoreLineupRepository :
         }
 
     override suspend fun setVisibility(isPublic: Boolean): Result<Unit> = lineupResult(requireSession = true) {
-        if (DemoTeam.isSession) {
-            requireHost()
-            if (isPublic) require(demoLineup.value != null) { "Speichere zuerst eine Aufstellung." }
-            demoVisibility.value = isPublic
-            return@lineupResult
-        }
         val session = LoginSessionStore.currentSession
         require(session?.isHost == true && session.clubKey == ActiveClub.current.firestoreId) {
             "Nur der Host kann die Aufstellung veröffentlichen."
@@ -136,7 +92,6 @@ class FirestoreLineupRepository :
         val club = session?.clubKey
         when {
             club == null -> emptyFlow()
-            DemoTeam.isClub(club) -> demoLineup.map { Result.success(it) }
             else -> observeLineup(club)
         }
     }
@@ -165,24 +120,19 @@ class FirestoreLineupRepository :
         lineup.validate()
         val now = maxOf(Clock.System.now().toEpochMilliseconds(), lineup.revision + 1)
         val saved = lineup.copy(revision = now)
-        if (DemoTeam.isClub(clubId)) {
-            checkRevision(demoLineup.value?.revision ?: 0, lineup.revision)
-            demoLineup.value = saved
-        } else {
-            db.runTransaction {
-                val ref = lineupDoc(clubId)
-                val current = get(ref)
-                checkRevision(if (current.exists) current.get<Long?>("updatedAt") ?: 0 else 0, lineup.revision)
-                requireClubHost(clubId)
-                set(
-                    ref,
-                    lineup.storageValues() + mapOf(
-                        "updatedAt" to now,
-                        "updatedAtFormatted" to formatTimestampForFirebase(now),
-                        "updatedBy" to author,
-                    ),
-                )
-            }
+        db.runTransaction {
+            val ref = lineupDoc(clubId)
+            val current = get(ref)
+            checkRevision(if (current.exists) current.get<Long?>("updatedAt") ?: 0 else 0, lineup.revision)
+            requireClubHost(clubId)
+            set(
+                ref,
+                lineup.storageValues() + mapOf(
+                    "updatedAt" to now,
+                    "updatedAtFormatted" to formatTimestampForFirebase(now),
+                    "updatedBy" to author,
+                ),
+            )
         }
         saved
     }
@@ -192,7 +142,6 @@ class FirestoreLineupRepository :
             val club = session?.clubKey
             when {
                 club == null -> flowOf(Result.success(emptyList()))
-                DemoTeam.isClub(club) -> demoPresets.map { Result.success(it) }
                 else -> presetCollection(club).snapshots.guardTeamSessionSnapshots().map { snapshot ->
                     lineupResult { snapshot.documents.map { it.readPreset() }.sortedBy { it.name.lowercase() } }
                 }.catch { emit(Result.failure(it)) }
@@ -219,27 +168,22 @@ class FirestoreLineupRepository :
             updatedAt = now,
             updatedBy = author,
         )
-        if (DemoTeam.isClub(clubId)) {
-            checkRevision(demoPresets.value.find { it.id == saved.id }?.revision ?: 0, existing?.revision ?: 0)
-            demoPresets.value = (demoPresets.value.filterNot { it.id == saved.id } + saved).sortedBy { it.name.lowercase() }
-        } else {
-            db.runTransaction {
-                val ref = presetCollection(clubId).document(saved.id)
-                val current = get(ref)
-                checkRevision(if (current.exists) current.get<Long>("revision") else 0, existing?.revision ?: 0)
-                requireClubHost(clubId)
-                set(
-                    ref,
-                    saved.lineup.storageValues(structured = true) + mapOf(
-                        "name" to saved.name,
-                        "revision" to saved.revision,
-                        "createdAt" to saved.createdAt,
-                        "createdBy" to saved.createdBy,
-                        "updatedAt" to saved.updatedAt,
-                        "updatedBy" to saved.updatedBy,
-                    ),
-                )
-            }
+        db.runTransaction {
+            val ref = presetCollection(clubId).document(saved.id)
+            val current = get(ref)
+            checkRevision(if (current.exists) current.get<Long>("revision") else 0, existing?.revision ?: 0)
+            requireClubHost(clubId)
+            set(
+                ref,
+                saved.lineup.storageValues(structured = true) + mapOf(
+                    "name" to saved.name,
+                    "revision" to saved.revision,
+                    "createdAt" to saved.createdAt,
+                    "createdBy" to saved.createdBy,
+                    "updatedAt" to saved.updatedAt,
+                    "updatedBy" to saved.updatedBy,
+                ),
+            )
         }
         saved
     }
@@ -249,17 +193,12 @@ class FirestoreLineupRepository :
         preset: LineupPreset,
     ): Result<Unit> = lineupResult(requireSession = true) {
         requireClubHost(clubId)
-        if (DemoTeam.isClub(clubId)) {
-            checkRevision(demoPresets.value.find { it.id == preset.id }?.revision ?: 0, preset.revision)
-            demoPresets.value = demoPresets.value.filterNot { it.id == preset.id }
-        } else {
-            db.runTransaction {
-                val ref = presetCollection(clubId).document(preset.id)
-                val current = get(ref)
-                checkRevision(if (current.exists) current.get<Long>("revision") else 0, preset.revision)
-                requireClubHost(clubId)
-                delete(ref)
-            }
+        db.runTransaction {
+            val ref = presetCollection(clubId).document(preset.id)
+            val current = get(ref)
+            checkRevision(if (current.exists) current.get<Long>("revision") else 0, preset.revision)
+            requireClubHost(clubId)
+            delete(ref)
         }
     }
 
@@ -283,7 +222,7 @@ private suspend fun <T> lineupResult(
     requireSession: Boolean = false,
     block: suspend () -> T,
 ): Result<T> = try {
-    if (requireSession && !DemoTeam.isSession) requireTeamSessionUserId()
+    if (requireSession) requireTeamSessionUserId()
     val value = block()
     currentCoroutineContext().ensureActive()
     Result.success(value)

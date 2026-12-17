@@ -14,6 +14,11 @@ const MAX_FAILED_REDEEMS_PER_WINDOW = 10;
 const MAX_FAILED_PREVIEWS_PER_WINDOW = 20;
 const { FieldValue } = require("firebase-admin/firestore");
 
+// The test project asks its own fake EA API, every other project asks EA.
+const EA_API_BASE_URL = process.env.GCLOUD_PROJECT === "ofcapp-debug"
+  ? "https://us-central1-ofcapp-debug.cloudfunctions.net/fakeEa/api/fc"
+  : "https://proclubs.ea.com/api/fc";
+
 class TeamRegistryError extends Error {
   constructor(code) {
     super(code);
@@ -83,7 +88,7 @@ function normalizeClubReference(input) {
 async function verifyEaClub(eaClubId, platform, fetcher = fetch) {
   let payload;
   try {
-    const url = new URL("https://proclubs.ea.com/api/fc/clubs/info");
+    const url = new URL(`${EA_API_BASE_URL}/clubs/info`);
     url.searchParams.set("platform", platform);
     url.searchParams.set("clubIds", eaClubId);
     const response = await fetcher(url, {

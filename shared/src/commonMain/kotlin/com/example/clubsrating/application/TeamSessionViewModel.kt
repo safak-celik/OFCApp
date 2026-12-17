@@ -7,16 +7,14 @@ import com.example.clubsrating.auth.LoginSession
 import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.auth.PersonalTeamExit
 import com.example.clubsrating.auth.PersonalTeamSwitcher
-import com.example.clubsrating.auth.PlayerDirectory
 import com.example.clubsrating.base.BaseViewModel
 import com.example.clubsrating.components.error.ActionFailure
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.core.error.toAppError
-import com.example.clubsrating.demo.DemoTeam
 import kotlinx.coroutines.launch
 
 /**
- * The team the main app currently works in: a personal-account membership or the local demo team.
+ * The team the main app currently works in: a personal-account membership.
  * The session objects themselves live in LoginSessionStore and ActiveClub, which the features read.
  */
 class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, private val teamSwitcher: PersonalTeamSwitcher? = null) :
@@ -27,7 +25,6 @@ class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, priva
             TeamSessionEvent.LoadTeams -> loadTeams()
             is TeamSessionEvent.SwitchTeam -> switchTeam(event.teamId)
             TeamSessionEvent.DismissSwitchError -> updateSwitcher { copy(switchFailure = null) }
-            TeamSessionEvent.StartDemo -> startDemo()
             TeamSessionEvent.Logout -> logout()
         }
     }
@@ -74,15 +71,6 @@ class TeamSessionViewModel(private val personalTeamExit: PersonalTeamExit, priva
                 },
             )
         }
-    }
-
-    private fun startDemo() {
-        if (!DemoTeam.enabled) return
-        ActiveClub.setCurrent(DemoTeam.club)
-        val session = LoginSession(playerName = DemoTeam.HOST, isHost = true, clubKey = DemoTeam.club.key)
-        LoginSessionStore.currentSession = session
-        PlayerDirectory.notifyClubContextChanged()
-        enter(session)
     }
 
     private fun logout() {

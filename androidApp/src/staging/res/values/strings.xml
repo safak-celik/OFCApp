@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" tools:ignore="MissingTranslation">CTR Test</string>
+    <!-- The test project has no Google sign-in; the app treats this value as "not configured". -->
+    <string name="default_web_client_id" translatable="false">not-configured</string>
+</resources>
