@@ -75,6 +75,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -118,11 +119,14 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 private val ClassicBottomBarHeight = 76.dp
+
+/** The bar grows with the system font size so the tab labels are not cut off; beyond this scale the labels are truncated. */
+private const val MAX_BOTTOM_BAR_FONT_SCALE = 1.6f
 private val FloatingBottomBarContentClearance = DimensionsImplementation.spacing.spacingM
 private val FloatingBottomBarMaxWidth = 800.dp
 
 @Composable
-internal fun floatingBottomBarHeight(): Dp = ClassicBottomBarHeight
+internal fun floatingBottomBarHeight(): Dp = ClassicBottomBarHeight * LocalDensity.current.fontScale.coerceIn(1f, MAX_BOTTOM_BAR_FONT_SCALE)
 
 @Composable
 internal fun floatingBottomBarReservedSpace(): Dp = floatingBottomBarHeight() + FloatingBottomBarContentClearance
