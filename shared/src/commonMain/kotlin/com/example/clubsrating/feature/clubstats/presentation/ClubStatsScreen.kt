@@ -27,14 +27,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.TrendingDown
 import androidx.compose.material.icons.automirrored.filled.TrendingFlat
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.GpsFixed
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,7 +62,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.button_close
 import clubsrating.composeapp.generated.resources.club_stats_filter_assists
@@ -862,8 +863,8 @@ private fun TopPerformerSection(
         return
     }
 
-    val cardTitles = remember(cards) { cards.mapIndexed { index, item -> "${index + 1}. ${item.playerName}" } }
-    val cardModifier = Modifier.width(statsCardWidth(cardTitles))
+    val cardTitles = remember(cards) { cards.map { it.playerName } }
+    val cardModifier = Modifier.width(statsCardWidth(cardTitles, showRank = true))
     val isPercentage = selectedFilter == ClubTopPerformerFilter.PASS || selectedFilter == ClubTopPerformerFilter.TACKLE
     LazyRow(
         state = lazyListState,
@@ -873,34 +874,13 @@ private fun TopPerformerSection(
     ) {
         itemsIndexed(cards, key = { _, item -> item.playerName }) { index, item ->
             StatsCard(
-                icon = {
-                    when (selectedFilter) {
-                        ClubTopPerformerFilter.SCORER -> {
-                            Text(
-                                "⚽",
-                                fontSize = 16.sp,
-                            )
-                        }
-
-                        ClubTopPerformerFilter.PASS, ClubTopPerformerFilter.TACKLE -> {
-                            Icon(
-                                imageVector = Icons.Default.GpsFixed,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-
-                        else -> {
-                            Icon(
-                                imageVector = Icons.Default.Handshake,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(22.dp),
-                            )
-                        }
-                    }
+                icon = when (selectedFilter) {
+                    ClubTopPerformerFilter.SCORER -> Icons.Default.SportsSoccer
+                    ClubTopPerformerFilter.PASS -> Icons.Rounded.SwapHoriz
+                    ClubTopPerformerFilter.TACKLE -> Icons.Rounded.Shield
+                    ClubTopPerformerFilter.ASSIST -> Icons.Default.Handshake
                 },
+                rank = index + 1,
                 title = cardTitles[index],
                 modifier = onPlayerClick?.let { click ->
                     cardModifier.clickable { click(item.playerName) }

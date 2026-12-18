@@ -32,8 +32,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Handshake
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.HowToVote
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -58,7 +59,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.button_close
 import clubsrating.composeapp.generated.resources.calendar_upcoming_title
@@ -490,7 +490,7 @@ private fun HomePlayerStats(stats: HomePlayerStatsUi?) {
                     title = titles[0],
                     modifier = cardModifier,
                     currentValue = stats.goals,
-                    icon = { Text("⚽", fontSize = 18.sp) },
+                    icon = Icons.Default.SportsSoccer,
                 )
             }
             item {
@@ -498,14 +498,7 @@ private fun HomePlayerStats(stats: HomePlayerStatsUi?) {
                     title = titles[1],
                     modifier = cardModifier,
                     currentValue = stats.assists,
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Default.Handshake,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    },
+                    icon = Icons.Default.Handshake,
                 )
             }
             item {
@@ -514,14 +507,7 @@ private fun HomePlayerStats(stats: HomePlayerStatsUi?) {
                     modifier = cardModifier,
                     percentage = true,
                     currentValue = stats.passSuccessRate,
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Rounded.GpsFixed,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    },
+                    icon = Icons.Rounded.SwapHoriz,
                 )
             }
             item {
@@ -530,14 +516,7 @@ private fun HomePlayerStats(stats: HomePlayerStatsUi?) {
                     modifier = cardModifier,
                     percentage = true,
                     currentValue = stats.tackleSuccessRate,
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Rounded.GpsFixed,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    },
+                    icon = Icons.Rounded.Shield,
                 )
             }
         }
