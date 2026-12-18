@@ -22,6 +22,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -103,145 +105,152 @@ private fun PlayerRatingsDetailScreenContent(
                 CircularProgressIndicator(color = AppColors.PrimaryColor)
             }
         } else {
-            LazyColumn(
-                contentPadding = PaddingValues(
-                    top = DimensionsImplementation.spacing.spacingS,
-                    bottom = floatingBottomBarInset,
-                ),
+            PullToRefreshBox(
+                state = rememberPullToRefreshState(),
+                isRefreshing = state.isLoading,
+                onRefresh = { onEvent(PlayerRatingsDetailScreenEvent.RefreshRatingsScreen) },
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
-                item {
-                    StatsSectionHeader(
-                        title = stringResource(Res.string.player_ratings_team_section_title),
-                        icon = Icons.Rounded.HowToVote,
-                    )
-                }
-                // 1. STATS DASHBOARD (Zwei Karten nebeneinander)
-                item {
-                    Column {
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = stringResource(Res.string.player_ratings_overview),
-                            textAlign = TextAlign.Start,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                LazyColumn(
+                    contentPadding = PaddingValues(
+                        top = DimensionsImplementation.spacing.spacingS,
+                        bottom = floatingBottomBarInset,
+                    ),
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
+                ) {
+                    item {
+                        StatsSectionHeader(
+                            title = stringResource(Res.string.player_ratings_team_section_title),
+                            icon = Icons.Rounded.HowToVote,
                         )
-                        VerticalSpacerS()
-                        Row(
-                            modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Min),
-                            horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
-                        ) {
-                            StatCard(
-                                title = stringResource(Res.string.player_ratings_rating_rounds),
-                                value = state.statistics.pollCount.toString(),
-                                modifier = Modifier.weight(1f),
-                            )
-                            StatCard(
-                                title = stringResource(Res.string.player_ratings_potd),
-                                value = state.statistics.potdTitleCount.toString(),
-                                subtitle = stringResource(Res.string.player_ratings_potd_subtitle),
-                                modifier = Modifier.weight(1f),
-                            )
-                        }
                     }
-                }
-
-                // 2. HIGHLIGHT CARD SLIDER (Letzten 3 Matches mit HorizontalPager)
-                item {
-                    Column {
-                        Text(
-                            modifier = Modifier.fillMaxWidth(),
-                            text = stringResource(Res.string.player_ratings_last_match),
-                            textAlign = TextAlign.Start,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        VerticalSpacerS()
-                        if (recentMatches.isEmpty()) {
-                            // Fallback wenn keine Matches vorhanden sind
-                            PlayerMatchSummaryCard(
-                                matchDate = stringResource(Res.string.player_ratings_no_data),
-                                matchAverage = 0.0,
-                                individualRatings = emptyList(),
-                                onInfoClick = { onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
-                            )
-                        } else {
-                            val pagerState = rememberPagerState { recentMatches.size }
-                            val hasMultipleMatches = recentMatches.size > 1
-                            val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
-                            Column(
+                    // 1. STATS DASHBOARD (Zwei Karten nebeneinander)
+                    item {
+                        Column {
+                            Text(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally,
+                                text = stringResource(Res.string.player_ratings_overview),
+                                textAlign = TextAlign.Start,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            VerticalSpacerS()
+                            Row(
+                                modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .height(IntrinsicSize.Min),
+                                horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
                             ) {
-                                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                                    HorizontalPager(
-                                        contentPadding = PaddingValues(horizontal = if (hasMultipleMatches) maxWidth * 0.095f else 0.dp),
-                                        pageSpacing = DimensionsImplementation.spacing.spacingS,
-                                        state = pagerState,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    ) { pageIndex ->
-                                        val entry = recentMatches[pageIndex]
-                                        Box(
-                                            modifier = Modifier.graphicsLayer {
-                                                val offset = pageIndex - pagerState.currentPage - pagerState.currentPageOffsetFraction
-                                                val distance = if (hasMultipleMatches) abs(offset).coerceIn(0f, 1f) else 0f
-                                                val scale = 1f - (1f - 0.6f / 0.75f) * distance
-                                                scaleX = scale
-                                                scaleY = scale
-                                                transformOrigin = TransformOrigin(
-                                                    pivotFractionX = if ((offset > 0f) == isLtr) 0f else 1f,
-                                                    pivotFractionY = 0.5f,
-                                                )
-                                            },
-                                        ) {
-                                            PlayerMatchSummaryCard(
-                                                matchDate = entry.createdAtLabel,
-                                                matchAverage = entry.average,
-                                                individualRatings = entry.ratings,
-                                                onInfoClick = { onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
-                                            )
-                                        }
-                                    }
-                                }
-                                // Seite Indikator Dots
-                                VerticalSpacerS()
-                                PagerDotIndicator(
-                                    pagerState = pagerState,
-                                    pageCount = recentMatches.size,
+                                StatCard(
+                                    title = stringResource(Res.string.player_ratings_rating_rounds),
+                                    value = state.statistics.pollCount.toString(),
+                                    modifier = Modifier.weight(1f),
+                                )
+                                StatCard(
+                                    title = stringResource(Res.string.player_ratings_potd),
+                                    value = state.statistics.potdTitleCount.toString(),
+                                    subtitle = stringResource(Res.string.player_ratings_potd_subtitle),
+                                    modifier = Modifier.weight(1f),
                                 )
                             }
                         }
                     }
-                }
-                // 3. CHART (fest eingebunden)
-                item {
-                    Column {
-                        LineChart(
-                            entries = allEntries,
-                            enablePointInteraction = true,
+
+                    // 2. HIGHLIGHT CARD SLIDER (Letzten 3 Matches mit HorizontalPager)
+                    item {
+                        Column {
+                            Text(
+                                modifier = Modifier.fillMaxWidth(),
+                                text = stringResource(Res.string.player_ratings_last_match),
+                                textAlign = TextAlign.Start,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            VerticalSpacerS()
+                            if (recentMatches.isEmpty()) {
+                                // Fallback wenn keine Matches vorhanden sind
+                                PlayerMatchSummaryCard(
+                                    matchDate = stringResource(Res.string.player_ratings_no_data),
+                                    matchAverage = 0.0,
+                                    individualRatings = emptyList(),
+                                    onInfoClick = { onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
+                                )
+                            } else {
+                                val pagerState = rememberPagerState { recentMatches.size }
+                                val hasMultipleMatches = recentMatches.size > 1
+                                val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+                                Column(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                                        HorizontalPager(
+                                            contentPadding = PaddingValues(horizontal = if (hasMultipleMatches) maxWidth * 0.095f else 0.dp),
+                                            pageSpacing = DimensionsImplementation.spacing.spacingS,
+                                            state = pagerState,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) { pageIndex ->
+                                            val entry = recentMatches[pageIndex]
+                                            Box(
+                                                modifier = Modifier.graphicsLayer {
+                                                    val offset = pageIndex - pagerState.currentPage - pagerState.currentPageOffsetFraction
+                                                    val distance = if (hasMultipleMatches) abs(offset).coerceIn(0f, 1f) else 0f
+                                                    val scale = 1f - (1f - 0.6f / 0.75f) * distance
+                                                    scaleX = scale
+                                                    scaleY = scale
+                                                    transformOrigin = TransformOrigin(
+                                                        pivotFractionX = if ((offset > 0f) == isLtr) 0f else 1f,
+                                                        pivotFractionY = 0.5f,
+                                                    )
+                                                },
+                                            ) {
+                                                PlayerMatchSummaryCard(
+                                                    matchDate = entry.createdAtLabel,
+                                                    matchAverage = entry.average,
+                                                    individualRatings = entry.ratings,
+                                                    onInfoClick = { onEvent(PlayerRatingsDetailScreenEvent.OnOpenInvalidRatingBottomSheet) },
+                                                )
+                                            }
+                                        }
+                                    }
+                                    // Seite Indikator Dots
+                                    VerticalSpacerS()
+                                    PagerDotIndicator(
+                                        pagerState = pagerState,
+                                        pageCount = recentMatches.size,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    // 3. CHART (fest eingebunden)
+                    item {
+                        Column {
+                            LineChart(
+                                entries = allEntries,
+                                enablePointInteraction = true,
+                            )
+                        }
+                    }
+                    item {
+                        Column {
+                            VerticalSpacerXS()
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                            VerticalSpacerM()
+                            StatsSectionHeader(
+                                title = stringResource(Res.string.player_ratings_ea_section_title),
+                                icon = Icons.Filled.SportsSoccer,
+                            )
+                        }
+                    }
+                    item(key = "recent-match-stats") {
+                        RecentMatchStatsChart(
+                            state = state.recentMatchStats,
+                            onMetricSelected = { onEvent(PlayerRatingsDetailScreenEvent.SelectMatchStatMetric(it)) },
                         )
                     }
-                }
-                item {
-                    Column {
-                        VerticalSpacerXS()
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        VerticalSpacerM()
-                        StatsSectionHeader(
-                            title = stringResource(Res.string.player_ratings_ea_section_title),
-                            icon = Icons.Filled.SportsSoccer,
-                        )
-                    }
-                }
-                item(key = "recent-match-stats") {
-                    RecentMatchStatsChart(
-                        state = state.recentMatchStats,
-                        onMetricSelected = { onEvent(PlayerRatingsDetailScreenEvent.SelectMatchStatMetric(it)) },
-                    )
                 }
             }
         }

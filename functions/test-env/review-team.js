@@ -21,12 +21,12 @@ const admin = require("firebase-admin");
 const { Firestore } = require("@google-cloud/firestore");
 const registry = require("../team-registry");
 const { CLUB, MEMBERS, PLATFORM } = require("./fake-ea");
+const { ratingRounds, potdRounds, DAY_MS } = require("./review-content");
 
 const TEAM_ID = `pt_${PLATFORM}_${CLUB.id}`;
 const ACCOUNTS = [
   "TestHost", ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `TestSpieler${n}`),
 ].map((playerName, index) => ({ email: `test${index + 1}@clubsrating.de`, playerName }));
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 const emulated = Boolean(process.env.FIRESTORE_EMULATOR_HOST);
 if (emulated !== Boolean(process.env.FIREBASE_AUTH_EMULATOR_HOST)) {
@@ -86,28 +86,31 @@ async function remove(auth, db, uids) {
 
 async function fillWithContent(db, names, now) {
   const club = db.doc(`clubs/${TEAM_ID}`);
-  const participants = names.slice(0, 6);
-  let pollId = "";
-  for (const [daysAgo, shift] of [[9, 0], [2, 1]]) {
-    const createdAt = now - daysAgo * DAY_MS;
-    pollId = String(createdAt);
-    const ratings = Object.fromEntries(participants.map((name, index) => [
-      name, [9, 8, 8, 7, 6].map((value) => Math.min(10, value + (index + shift) % 3 - 1)).sort((a, b) => b - a),
-    ]));
+  // The last account never takes part, so one player has no ratings at all.
+  const rounds = ratingRounds(names, now);
+  for (const { pollId, createdAt, ratings, participants } of rounds) {
     await club.collection("poll_rounds").doc(pollId).set({ createdAt, selectedParticipants: participants });
     await club.collection("poll_results").doc(pollId).set({ createdAt, ratings });
   }
+  const latest = rounds.at(-1);
   await club.collection("sessions").doc("current_poll").set({
-    isActive: false, sessionType: "poll", endTime: 0, pollId, hostUid: names[0], selectedParticipants: participants,
+    isActive: false, sessionType: "poll", endTime: 0, pollId: latest.pollId, hostUid: names[0], selectedParticipants: latest.participants,
   });
 
-  const potdId = String(now - DAY_MS);
-  const winner = { playerName: names[5], potdId, voteCount: 4, awardedAt: now - DAY_MS, awardedAtFormatted: new Date(now - DAY_MS).toISOString() };
-  await club.collection("potd_rounds").doc(potdId).set({ createdAt: now - DAY_MS, selectedParticipants: participants });
-  await club.collection("potd_winners").doc(potdId).set(winner);
-  await club.collection("potd_state").doc("current_winner").set(winner);
+  const participants = latest.participants;
+  const potdRoundList = potdRounds(names, now);
+  for (const { potdId, awardedAt, voteCount, playerName } of potdRoundList) {
+    const winner = { playerName, potdId, voteCount, awardedAt, awardedAtFormatted: new Date(awardedAt).toISOString() };
+    await club.collection("potd_rounds").doc(potdId).set({ createdAt: awardedAt, selectedParticipants: participants });
+    await club.collection("potd_winners").doc(potdId).set(winner);
+  }
+  const current = potdRoundList.at(-1);
+  await club.collection("potd_state").doc("current_winner").set({
+    playerName: current.playerName, potdId: current.potdId, voteCount: current.voteCount,
+    awardedAt: current.awardedAt, awardedAtFormatted: new Date(current.awardedAt).toISOString(),
+  });
   await club.collection("sessions").doc("current_potd").set({
-    isActive: false, sessionType: "potd", endTime: 0, potdId, creatorPlayerName: names[0], selectedParticipants: participants,
+    isActive: false, sessionType: "potd", endTime: 0, potdId: current.potdId, creatorPlayerName: names[0], selectedParticipants: participants,
   });
 
   for (const [inDays, type, hour] of [[5, "TRAINING", 20], [12, "LEAGUE_MATCH", 21]]) {

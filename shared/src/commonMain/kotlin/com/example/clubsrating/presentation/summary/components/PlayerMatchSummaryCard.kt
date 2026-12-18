@@ -1,5 +1,7 @@
 package com.example.clubsrating.presentation.summary.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +30,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +66,7 @@ private val EXCLUDED_VOTES_CORNER_RADIUS = 8.dp
 private val HISTOGRAM_BAR_AREA_HEIGHT = 56.dp
 private val HISTOGRAM_MAX_SLOT_WIDTH = 36.dp
 private val HISTOGRAM_COUNT_LABEL_HEIGHT = 20.dp
+private const val HISTOGRAM_ANIMATION_MS = 600
 
 @Composable
 fun PlayerMatchSummaryCard(
@@ -271,6 +276,13 @@ private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
         ) {
             votesByValue.forEach { (value, votes) ->
                 val color = ratingColor(value.toDouble())
+                // Grows from 0 when the card appears and glides to the new height whenever a refresh brings other votes.
+                val animatedFraction = remember { Animatable(0f) }
+                val targetFraction = votes.size.toFloat() / maxVotes
+                LaunchedEffect(targetFraction) {
+                    animatedFraction.animateTo(targetFraction, tween(durationMillis = HISTOGRAM_ANIMATION_MS))
+                }
+                val barFraction = animatedFraction.value
 
                 Column(
                     modifier = Modifier.width(slotWidth),
@@ -294,7 +306,7 @@ private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth(0.62f)
-                                .height(barSpace * (votes.size.toFloat() / maxVotes))
+                                .height(barSpace * barFraction)
                                 .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)),
                         ) {
                             Box(modifier = Modifier.fillMaxSize().background(color))
