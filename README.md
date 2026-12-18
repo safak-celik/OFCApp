@@ -523,7 +523,7 @@ confirmed registration/voting/feedback success versus failure/restoration.
 Der deutschsprachige Entwurf liegt unter
 `privacy-site/datenschutz/index.html`. Firebase Hosting ist in `firebase.json`
 auf dieses Verzeichnis konfiguriert. Nach dem Hosting-Deployment ist die Seite
-unter `https://ofcapp.web.app/datenschutz/` erreichbar. Hosting ist unabhängig
+unter `https://clubsrating.web.app/datenschutz/` erreichbar. Hosting ist unabhängig
 vom App-Release; die URL kann auch vor einer Store-Veröffentlichung bereitgestellt
 und anschließend in Play Console und App Store Connect eingetragen werden.
 
@@ -541,7 +541,7 @@ mindestens Verantwortlicher und Kontakt, konkrete Empfänger, Rechtsgrundlagen,
 tatsächliche Analytics-Erhebung sowie Speicher- und Löschfristen geprüft und ergänzt
 werden. Auch Drittlandübermittlungen sind zu klären. Die Anleitung zur Kontolöschung
 (für Google Play als Web-Link erforderlich) liegt unter `privacy-site/konto-loeschen/index.html`
-und ist nach dem Hosting-Deploy unter `https://ofcapp.web.app/konto-loeschen/` erreichbar. Der HTML-Entwurf enthält dazu Prüfhilfen. Eine rechtliche
+und ist nach dem Hosting-Deploy unter `https://clubsrating.web.app/konto-loeschen/` erreichbar. Der HTML-Entwurf enthält dazu Prüfhilfen. Eine rechtliche
 Prüfung bleibt erforderlich.
 
 Die Seite lässt sich lokal ansehen, ohne sie öffentlich bereitzustellen:
