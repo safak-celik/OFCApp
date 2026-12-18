@@ -279,12 +279,18 @@ private fun PlayerRatingsDetailScreenContent(
                 VerticalSpacerS()
                 PlayerMatchSummaryCard(
                     matchDate = "Match Day",
-                    matchAverage = 8.5,
+                    matchAverage = 9.0,
                     individualRatings =
                     listOf(
+                        IndividualRatingUi(10, true),
+                        IndividualRatingUi(10, true),
+                        IndividualRatingUi(9, true),
+                        IndividualRatingUi(9, true),
                         IndividualRatingUi(9, true),
                         IndividualRatingUi(8, true),
+                        IndividualRatingUi(8, true),
                         IndividualRatingUi(1, false),
+                        IndividualRatingUi(2, false),
                     ),
                     isClickable = false,
                     onInfoClick = {},

@@ -3,17 +3,15 @@ package com.example.clubsrating.presentation.summary.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -36,12 +33,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import clubsrating.composeapp.generated.resources.Res
-import clubsrating.composeapp.generated.resources.player_ratings_excluded_votes
+import clubsrating.composeapp.generated.resources.player_ratings_histogram_excluded_part
+import clubsrating.composeapp.generated.resources.player_ratings_histogram_slot
 import clubsrating.composeapp.generated.resources.player_ratings_individual_votes
 import clubsrating.composeapp.generated.resources.player_ratings_invalid_info_title
 import clubsrating.composeapp.generated.resources.player_ratings_match_average
@@ -68,6 +69,8 @@ private val HISTOGRAM_BAR_AREA_HEIGHT = 56.dp
 private val HISTOGRAM_MAX_SLOT_WIDTH = 36.dp
 private val HISTOGRAM_COUNT_LABEL_HEIGHT = 20.dp
 private const val HISTOGRAM_ANIMATION_MS = 600
+private const val EXCLUDED_BAR_ALPHA = 0.3f
+private val INFO_ICON_SIZE = 20.dp
 
 @Composable
 fun PlayerMatchSummaryCard(
@@ -89,7 +92,12 @@ fun PlayerMatchSummaryCard(
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             MatchHeader(matchDate = matchDate, voteCount = sortedRatings.size)
-            MatchAverage(average = matchAverage, color = matchColor)
+            MatchAverage(
+                average = matchAverage,
+                color = matchColor,
+                // The info icon explains the greyed bars: they are the votes that are not part of this average.
+                onInfoClick = onInfoClick.takeIf { isClickable && sortedRatings.any { !it.isValid } },
+            )
             if (sortedRatings.isNotEmpty()) {
                 IndividualVotes(ratings = sortedRatings, isClickable = isClickable, onInfoClick = onInfoClick)
             }
@@ -138,6 +146,7 @@ private fun MatchHeader(
 private fun MatchAverage(
     average: Double,
     color: Color,
+    onInfoClick: (() -> Unit)?,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
         Text(
@@ -147,6 +156,23 @@ private fun MatchAverage(
             letterSpacing = 1.1.sp,
         )
         Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (onInfoClick != null) {
+                        // The whole line opens the explanation, so the touch target is large while the icon stays small.
+                        Modifier
+                            .clip(RoundedCornerShape(EXCLUDED_VOTES_CORNER_RADIUS))
+                            .focusRing(RoundedCornerShape(12.dp))
+                            .clickable(
+                                role = Role.Button,
+                                onClickLabel = stringResource(Res.string.player_ratings_invalid_info_title),
+                                onClick = onInfoClick,
+                            )
+                    } else {
+                        Modifier
+                    },
+                ),
             verticalAlignment = Alignment.Bottom,
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
         ) {
@@ -161,6 +187,15 @@ private fun MatchAverage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = DimensionsImplementation.spacing.spacing3XS),
             )
+            if (onInfoClick != null) {
+                Spacer(Modifier.weight(1f))
+                Icon(
+                    imageVector = Icons.Outlined.Info,
+                    contentDescription = null,
+                    modifier = Modifier.align(Alignment.CenterVertically).size(INFO_ICON_SIZE),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                )
+            }
         }
         Box(
             modifier = Modifier
@@ -185,108 +220,69 @@ private fun IndividualVotes(
     isClickable: Boolean,
     onInfoClick: () -> Unit,
 ) {
-    val (validRatings, excludedRatings) = ratings.partition { it.isValid }
-
-    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
+    val opensInfo = isClickable && ratings.any { !it.isValid }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            // Tapping the greyed bars opens the explanation too. Without own semantics on purpose: screen readers and the keyboard
+            // reach it through the info button at the average, so it is not offered twice.
+            .then(if (opensInfo) Modifier.pointerInput(onInfoClick) { detectTapGestures { onInfoClick() } } else Modifier),
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
+    ) {
         Text(
             stringResource(Res.string.player_ratings_individual_votes),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        VoteHistogram(ratings = validRatings)
-        if (excludedRatings.isNotEmpty()) {
-            ExcludedVotes(ratings = excludedRatings, isClickable = isClickable, onInfoClick = onInfoClick)
-        }
+        VoteHistogram(ratings = ratings)
     }
 }
 
-/** Votes that do not count towards the average, kept apart from the histogram in one slim row. */
-@Composable
-private fun ExcludedVotes(
-    ratings: List<IndividualRatingUi>,
-    isClickable: Boolean,
-    onInfoClick: () -> Unit,
-) {
-    val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
-    HorizontalDivider(color = mutedColor.copy(alpha = 0.2f))
-    // The whole row opens the explanation, which keeps the touch target large without making the row tall.
-    FlowRow(
-        horizontalArrangement = Arrangement.Center,
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(EXCLUDED_VOTES_CORNER_RADIUS))
-            .focusRing(RoundedCornerShape(12.dp)).clickable(
-                enabled = isClickable,
-                role = Role.Button,
-                onClickLabel = stringResource(Res.string.player_ratings_invalid_info_title),
-                onClick = onInfoClick,
-            )
-            .padding(DimensionsImplementation.spacing.spacingXS),
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            stringResource(Res.string.player_ratings_excluded_votes),
-            style = MaterialTheme.typography.labelMedium,
-            color = mutedColor,
-            modifier = Modifier.padding(end = DimensionsImplementation.spacing.spacing3XS),
-        )
-        ratings.sortedByDescending { it.value }.forEach { rating ->
-            Box(
-                modifier =
-                Modifier
-                    .size(DimensionsImplementation.spacing.spacingM)
-                    .background(mutedColor.copy(alpha = 0.08f), CircleShape)
-                    .border(1.dp, mutedColor.copy(alpha = 0.2f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    rating.value.toString(),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = mutedColor.copy(alpha = 0.6f),
-                )
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        Icon(
-            imageVector = Icons.Outlined.Info,
-            contentDescription = null,
-            modifier = Modifier.size(DimensionsImplementation.spacing.spacingM),
-            tint = mutedColor.copy(alpha = 0.7f),
-        )
-    }
+private data class HistogramSlot(val value: Int, val counted: Int, val excluded: Int) {
+    val total: Int get() = counted + excluded
 }
 
-/** One bar for every rating from 1 to 10; the bar height is the number of votes. Only votes that count towards the average. */
+/**
+ * One bar for every rating from 1 to 10; the bar height is the number of votes. Votes that do not count towards the average
+ * are part of the bar too, as a greyed segment on top of the counted ones.
+ */
 @Composable
 private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
     if (ratings.isEmpty()) return
-    val grouped = ratings.groupBy { it.value }
-    val votesByValue = (MIN_RATING..MAX_RATING_VALUE).map { value -> value to grouped[value].orEmpty() }
-    val maxVotes = votesByValue.maxOf { (_, votes) -> votes.size }
+    val slots = (MIN_RATING..MAX_RATING_VALUE).map { value ->
+        val votes = ratings.filter { it.value == value }
+        HistogramSlot(value = value, counted = votes.count { it.isValid }, excluded = votes.count { !it.isValid })
+    }
+    val maxVotes = slots.maxOf { it.total }
     val barAreaHeight = HISTOGRAM_BAR_AREA_HEIGHT
     val slotSpacing = DimensionsImplementation.spacing.spacing3XS
+    val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
         // Every rating gets a bar, so the distribution is always readable at a glance.
-        val slotWidth = minOf(HISTOGRAM_MAX_SLOT_WIDTH, (maxWidth - slotSpacing * (votesByValue.size - 1)) / votesByValue.size)
+        val slotWidth = minOf(HISTOGRAM_MAX_SLOT_WIDTH, (maxWidth - slotSpacing * (slots.size - 1)) / slots.size)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(slotSpacing, Alignment.CenterHorizontally),
         ) {
-            votesByValue.forEach { (value, votes) ->
-                val color = ratingColor(value.toDouble())
+            slots.forEach { slot ->
+                val color = ratingColor(slot.value.toDouble())
                 // Grows from 0 when the card appears and glides to the new height whenever a refresh brings other votes.
                 val animatedFraction = remember { Animatable(0f) }
-                val targetFraction = votes.size.toFloat() / maxVotes
+                val targetFraction = slot.total.toFloat() / maxVotes
                 LaunchedEffect(targetFraction) {
                     animatedFraction.animateTo(targetFraction, tween(durationMillis = HISTOGRAM_ANIMATION_MS))
                 }
                 val barFraction = animatedFraction.value
+                val description = buildString {
+                    append(pluralStringResource(Res.plurals.player_ratings_histogram_slot, slot.total, slot.value, slot.total))
+                    if (slot.excluded > 0) append(stringResource(Res.string.player_ratings_histogram_excluded_part, slot.excluded))
+                }
 
                 Column(
-                    modifier = Modifier.width(slotWidth),
+                    modifier = Modifier
+                        .width(slotWidth)
+                        .clearAndSetSemantics { contentDescription = description },
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
                 ) {
@@ -295,29 +291,35 @@ private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Bottom,
                     ) {
-                        if (votes.isNotEmpty()) {
+                        if (slot.total > 0) {
                             Text(
-                                votes.size.toString(),
-                                style = MaterialTheme.typography.labelSmall,
+                                slot.total.toString(),
+                                style = AppTextStyles.labelSmall(),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacing4XS))
                         val barSpace = barAreaHeight - HISTOGRAM_COUNT_LABEL_HEIGHT
+                        // The height is fixed, so the weights split exactly this height between the two kinds of votes.
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth(0.62f)
                                 .height(barSpace * barFraction)
                                 .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)),
                         ) {
-                            Box(modifier = Modifier.fillMaxSize().background(color))
+                            if (slot.excluded > 0) {
+                                Box(Modifier.fillMaxWidth().weight(slot.excluded.toFloat()).background(mutedColor.copy(alpha = EXCLUDED_BAR_ALPHA)))
+                            }
+                            if (slot.counted > 0) {
+                                Box(Modifier.fillMaxWidth().weight(slot.counted.toFloat()).background(color))
+                            }
                         }
                     }
                     Text(
-                        value.toString(),
-                        style = MaterialTheme.typography.labelSmall,
+                        slot.value.toString(),
+                        style = AppTextStyles.labelSmall(),
                         fontWeight = FontWeight.Bold,
-                        color = if (votes.isEmpty()) color.copy(alpha = 0.4f) else color,
+                        color = if (slot.total == 0) color.copy(alpha = 0.4f) else color,
                     )
                 }
             }
