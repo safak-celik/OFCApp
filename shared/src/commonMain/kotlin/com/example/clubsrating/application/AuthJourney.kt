@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
@@ -67,7 +68,7 @@ internal fun JourneyStepBanner(
     teamName: String? = null,
 ) {
     Column(
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().semantics(mergeDescendants = true) {}
             .padding(horizontal = DimensionsImplementation.spacing.spacingS, vertical = DimensionsImplementation.spacing.spacingXXS),
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
     ) {

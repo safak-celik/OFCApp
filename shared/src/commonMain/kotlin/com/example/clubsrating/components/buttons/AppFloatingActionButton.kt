@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.example.clubsrating.components.appDesignStyle
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.utils.LocalLiquidGlassEnabled
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ComponentPreviews
@@ -40,7 +41,7 @@ fun AppFloatingActionButton(
         onClick = onClick,
         modifier = modifier
             .then(if (pulsing) Modifier.pulseRing(shape, colors.primary) else Modifier)
-            .border(1.dp, borderColor, shape),
+            .border(1.dp, borderColor, shape).focusRing(shape),
         shape = shape,
         containerColor = containerColor,
         contentColor = contentColor,

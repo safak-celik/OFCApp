@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -56,6 +57,7 @@ import clubsrating.composeapp.generated.resources.delete_entry
 import clubsrating.composeapp.generated.resources.disagree
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.appDesignStyle
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.teamcalendar.CalendarEventUiModel
 import com.example.clubsrating.presentation.teamcalendar.CalendarResponse
@@ -116,7 +118,7 @@ fun TeamCalendarEventCard(
                     )
                 }
                 if (onDelete != null) {
-                    IconButton(onClick = onDelete) {
+                    IconButton(onClick = onDelete, modifier = Modifier.focusRing(CircleShape)) {
                         Icon(
                             Icons.Outlined.Delete,
                             contentDescription = stringResource(Res.string.delete_entry),
@@ -158,7 +160,7 @@ fun TeamCalendarEventCard(
                         onDecline()
                     },
                 )
-                IconButton(onClick = onShowParticipants) {
+                IconButton(onClick = onShowParticipants, modifier = Modifier.focusRing(CircleShape)) {
                     Icon(Icons.Outlined.Groups, contentDescription = stringResource(Res.string.calendar_participants))
                 }
             }
@@ -169,7 +171,7 @@ fun TeamCalendarEventCard(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                OutlinedButton(onClick = { onExport(title) }, enabled = !isResponding, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { onExport(title) }, enabled = !isResponding, modifier = Modifier.fillMaxWidth().focusRing(CircleShape)) {
                     Icon(Icons.Outlined.CalendarMonth, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(
                         stringResource(Res.string.calendar_export_action),
@@ -259,7 +261,7 @@ private fun RsvpButton(
                     Modifier
                 },
             )
-            .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+            .focusRing(RoundedCornerShape(12.dp)).selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = DimensionsImplementation.spacing.spacingS),
         horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -275,7 +277,7 @@ private fun RsvpButton(
     }
 }
 
-private val RSVP_BUTTON_HEIGHT = 44.dp
+private val RSVP_BUTTON_HEIGHT = 48.dp
 
 @ComponentPreviews
 @Composable

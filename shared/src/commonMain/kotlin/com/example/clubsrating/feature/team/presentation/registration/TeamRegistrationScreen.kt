@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -18,7 +19,6 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +32,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -76,11 +80,13 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.registration.EaClub
 import com.example.clubsrating.feature.team.domain.registration.RegisteredTeam
@@ -196,12 +202,14 @@ private fun SearchStep(
     if (state.query.trim().length < 3) {
         HintText(stringResource(Res.string.team_reg_search_hint))
     }
-    if (state.isSearching) CircularProgressIndicator()
+    if (state.isSearching) LoadingSpinner()
     MessageText(state.message)
     state.results.forEach { club ->
         AppCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
-                modifier = Modifier.clickable { onEvent(TeamRegistrationEvent.SelectClub(club)) },
+                modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) {
+                    onEvent(TeamRegistrationEvent.SelectClub(club))
+                },
                 headlineContent = { Text(club.name) },
                 supportingContent = { Text(platformLabel(club.platform)) },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f)),
@@ -236,16 +244,21 @@ private fun PlayerStep(
         )
         return
     }
-    if (state.isLoadingPlayers) CircularProgressIndicator()
+    if (state.isLoadingPlayers) LoadingSpinner()
     state.players.forEach { player ->
         AppCard(modifier = Modifier.fillMaxWidth()) {
             ListItem(
-                modifier = Modifier.clickable { onEvent(TeamRegistrationEvent.PlayerNameChanged(player)) },
+                modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).selectable(
+                    selected = state.playerName == player,
+                    role = Role.RadioButton,
+                    onClick = { onEvent(TeamRegistrationEvent.PlayerNameChanged(player)) },
+                ),
                 headlineContent = { Text(player) },
                 leadingContent = {
                     RadioButton(
                         selected = state.playerName == player,
-                        onClick = { onEvent(TeamRegistrationEvent.PlayerNameChanged(player)) },
+                        // The whole row is the selectable target; the radio only mirrors its state.
+                        onClick = null,
                     )
                 },
                 colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0f)),
@@ -292,7 +305,7 @@ private fun ConfirmStep(
         }
     }
     MessageText(state.message)
-    if (state.isBusy) CircularProgressIndicator()
+    if (state.isBusy) LoadingSpinner()
     PrimaryButton(
         text = stringResource(Res.string.team_reg_title),
         enabled = !state.isBusy,
@@ -328,7 +341,7 @@ private fun DisputeStep(
         singleLine = false,
     )
     MessageText(state.message)
-    if (state.isBusy) CircularProgressIndicator()
+    if (state.isBusy) LoadingSpinner()
     PrimaryButton(
         text = stringResource(Res.string.team_reg_dispute_send),
         enabled = !state.isBusy && state.disputeMessage.isNotBlank(),
@@ -368,7 +381,7 @@ private fun SummaryRow(
     label: String,
     value: String,
 ) {
-    Column {
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
         Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(value, style = MaterialTheme.typography.bodyLarge)
     }
@@ -404,6 +417,7 @@ private fun MessageText(message: TeamRegistrationMessage?) {
                 TeamRegistrationMessage.ERROR -> Res.string.account_error
             },
         ),
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         style = MaterialTheme.typography.bodyMedium,
         color = if (isHint) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
         textAlign = TextAlign.Center,

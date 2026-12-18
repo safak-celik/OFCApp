@@ -9,11 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,13 +24,13 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.common_retry
-import clubsrating.composeapp.generated.resources.team_hub_active
 import clubsrating.composeapp.generated.resources.team_hub_blocked
 import clubsrating.composeapp.generated.resources.team_hub_description
 import clubsrating.composeapp.generated.resources.team_hub_details
@@ -44,11 +45,13 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.SkeletonBlock
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.rememberSkeletonColor
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.membership.TeamMembershipSummary
@@ -113,29 +116,33 @@ internal fun TeamHubScreen(
         when {
             // First load: placeholders in the shape of the team cards. Later refreshes and switching keep the list.
             state.isLoading && state.teams.isEmpty() -> TeamHubSkeleton()
-            state.isLoading || state.isSwitching -> CircularProgressIndicator()
+            state.isLoading || state.isSwitching -> LoadingSpinner()
             state.hasError -> {
-                TextButton(onClick = { onEvent(TeamHubEvent.Refresh) }) { Text(stringResource(Res.string.common_retry)) }
+                TextButton(onClick = {
+                    onEvent(TeamHubEvent.Refresh)
+                }, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.common_retry)) }
             }
             state.teams.isEmpty() -> TeamStatusText(stringResource(Res.string.team_hub_empty), isError = false)
         }
         state.teams.forEach { team ->
-            val isActive = team.teamId == state.activeTeamId
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = !state.isSwitching) { onEvent(TeamHubEvent.Select(team.teamId)) }
+                    modifier = Modifier.fillMaxWidth().focusRing(
+                        RoundedCornerShape(12.dp),
+                    ).clickable(enabled = !state.isSwitching, role = Role.Button) {
+                        onEvent(TeamHubEvent.Select(team.teamId))
+                    }
                         .padding(DimensionsImplementation.spacing.spacingS),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(team.displayName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                        if (isActive) {
-                            Icon(
-                                imageVector = Icons.Rounded.CheckCircle,
-                                contentDescription = stringResource(Res.string.team_hub_active),
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        }
+                        // Marks the card as tappable: it opens the team.
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                     Text(
                         text = stringResource(
@@ -145,13 +152,6 @@ internal fun TeamHubScreen(
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (isActive) {
-                        Text(
-                            text = stringResource(Res.string.team_hub_active),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
                     SecondaryButton(
                         text = stringResource(Res.string.team_hub_details),
                         onClick = { onOpenDetails(team) },

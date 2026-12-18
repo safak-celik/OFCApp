@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -49,6 +50,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -85,6 +87,7 @@ import com.example.clubsrating.components.AppDialogSurface
 import com.example.clubsrating.components.AppGlassSurface
 import com.example.clubsrating.components.appCardContainerColor
 import com.example.clubsrating.components.buttons.FilterButton
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.clubstats.domain.model.ClubMatchDetails
@@ -254,7 +257,7 @@ private fun MatchHeader(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+                IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp).focusRing(CircleShape)) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.club_match_close))
                 }
             }
@@ -296,7 +299,7 @@ private fun MatchHeader(
                     Row(
                         modifier = Modifier
                             .clip(CircleShape)
-                            .clickable(role = Role.Button, onClick = onOpponentClick)
+                            .focusRing(CircleShape).clickable(role = Role.Button, onClick = onOpponentClick)
                             .padding(
                                 horizontal = DimensionsImplementation.spacing.spacingXS,
                                 vertical = DimensionsImplementation.spacing.spacing3XS,
@@ -382,7 +385,10 @@ private fun ComparisonRow(
     ours: Int,
     theirs: Int,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
+    Column(
+        modifier = Modifier.clearAndSetSemantics { contentDescription = "$label: $ours : $theirs" },
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(ours.toString(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
@@ -472,7 +478,7 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
         modifier = Modifier
             .fillMaxWidth()
             .then(if (player.isManOfTheMatch) Modifier.background(AppColors.AccentAmber.copy(alpha = 0.12f)) else Modifier)
-            .clickable(role = Role.Button) { expanded = !expanded }
+            .focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { expanded = !expanded }
             .padding(
                 horizontal = DimensionsImplementation.spacing.spacingS,
                 vertical = DimensionsImplementation.spacing.spacingXS,
@@ -631,7 +637,7 @@ private fun DetailMetric(
     modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = modifier
+        modifier = modifier.semantics(mergeDescendants = true) {}
             .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.06f), MaterialTheme.shapes.small)
             .padding(
                 horizontal = DimensionsImplementation.spacing.spacingXS,

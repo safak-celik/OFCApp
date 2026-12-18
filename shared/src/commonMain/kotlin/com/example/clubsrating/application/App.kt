@@ -8,8 +8,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -36,11 +35,17 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -60,7 +65,10 @@ import clubsrating.composeapp.generated.resources.poll_participant_selection_tit
 import clubsrating.composeapp.generated.resources.poll_title
 import clubsrating.composeapp.generated.resources.potd_participants_title
 import clubsrating.composeapp.generated.resources.potd_title
+import clubsrating.composeapp.generated.resources.settings_account_management_title
 import clubsrating.composeapp.generated.resources.settings_experimental_title
+import clubsrating.composeapp.generated.resources.settings_section_appearance
+import clubsrating.composeapp.generated.resources.settings_team_title
 import clubsrating.composeapp.generated.resources.settings_title
 import clubsrating.composeapp.generated.resources.summary_title
 import clubsrating.composeapp.generated.resources.team_details_delete
@@ -95,6 +103,7 @@ import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.account.domain.AccountSessionInvalidException
+import com.example.clubsrating.feature.account.domain.PersonalAccount
 import com.example.clubsrating.feature.account.domain.PersonalAccountRepository
 import com.example.clubsrating.feature.account.domain.ProviderSignInLaunchers
 import com.example.clubsrating.feature.guidedtour.domain.GuidedTour
@@ -125,6 +134,7 @@ import com.example.clubsrating.presentation.onboarding.AppTourViewModel
 import com.example.clubsrating.presentation.onboarding.googleanalytics.PrivacyConsentEvent
 import com.example.clubsrating.presentation.onboarding.googleanalytics.PrivacyConsentSheet
 import com.example.clubsrating.presentation.onboarding.googleanalytics.PrivacyConsentViewModel
+import com.example.clubsrating.presentation.settings.AccountManagement
 import com.example.clubsrating.presentation.settings.ProfileThemeMode
 import com.example.clubsrating.presentation.settings.SettingsScreenViewModel
 import com.example.clubsrating.presentation.teamcalendar.CalendarEventUiModel
@@ -141,6 +151,7 @@ import com.example.clubsrating.utils.rememberKoinGet
 import com.kashif_e.backdrop.backdrops.layerBackdrop
 import com.kashif_e.backdrop.backdrops.rememberLayerBackdrop
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -197,11 +208,14 @@ fun App(signInProviders: ProviderSignInLaunchers = ProviderSignInLaunchers()) {
         Box(modifier = Modifier.fillMaxSize()) {
             val errorSheet = remember { AppErrorSheetController() }
             CompositionLocalProvider(LocalAppErrorSheet provides errorSheet) {
-                AppMainContent(
-                    signInProviders = signInProviders,
-                    settingsScreenViewModel = settingsScreenViewModel,
-                    darkTheme = resolvedDarkTheme,
-                )
+                // Screen readers must not reach the app behind the maintenance message.
+                Box(modifier = if (appConfigState.isAppActive) Modifier else Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }) {
+                    AppMainContent(
+                        signInProviders = signInProviders,
+                        settingsScreenViewModel = settingsScreenViewModel,
+                        darkTheme = resolvedDarkTheme,
+                    )
+                }
             }
             AppErrorSheetHost(errorSheet)
 
@@ -234,6 +248,12 @@ private fun AppMainContent(
     val teamMembershipRepository: TeamMembershipRepository = rememberKoinGet()
     val personalTeamSessions: PersonalTeamSessions = rememberKoinGet()
     val activeTeam by activeTeamRepository.activeTeam.collectAsState()
+    val scope = rememberCoroutineScope()
+    var personalAccount by remember { mutableStateOf<PersonalAccount?>(null) }
+    // The settings show the signed-in account of the open team.
+    LaunchedEffect(sessionState.isLoggedIn, sessionState.isPersonal) {
+        personalAccount = if (sessionState.isLoggedIn && sessionState.isPersonal) personalAccountRepository.currentAccount().getOrNull() else null
+    }
     var isStartupResolved by remember { mutableStateOf(false) }
     // Restarts whatever the start is waiting for when the user asks to try again.
     var startupAttempt by remember { mutableIntStateOf(0) }
@@ -413,10 +433,41 @@ private fun AppMainContent(
             key(sessionState.isHost) {
                 MainTabs(
                     sessionViewModel = sessionViewModel,
-                    onDeleteAccount = {
-                        // Leave the team first; the deletion flow runs outside the main app.
-                        authFlow.openAccountDeletion()
-                        sessionViewModel.onEvent(TeamSessionEvent.Logout)
+                    account = personalAccount?.let { current ->
+                        AccountManagement(
+                            email = current.email,
+                            canChangeEmail = current.hasPassword,
+                            onChangeEmail = {
+                                // Leave the team first; the account screen runs outside the main app.
+                                authFlow.requestAccountScreen()
+                                sessionViewModel.onEvent(TeamSessionEvent.Logout)
+                            },
+                            onSignOut = {
+                                scope.launch {
+                                    personalAccountRepository.signOut(current.id)
+                                        .onSuccess {
+                                            authFlow.onSignedOut()
+                                            sessionViewModel.onEvent(TeamSessionEvent.Logout)
+                                        }
+                                        .onFailure { teamOpenFailure = it.toAppError() }
+                                }
+                            },
+                            onJoinTeam = {
+                                // Leave the team first; the code entry runs outside the main app and returns to the team overview.
+                                authFlow.openRedeemFromHub()
+                                sessionViewModel.onEvent(TeamSessionEvent.Logout)
+                            },
+                            onRegisterTeam = {
+                                // Leave the team first; the registration runs outside the main app and returns to the team overview.
+                                authFlow.openTeamRegistration()
+                                sessionViewModel.onEvent(TeamSessionEvent.Logout)
+                            },
+                            onDelete = {
+                                // Leave the team first; the deletion flow runs outside the main app.
+                                authFlow.openAccountDeletion()
+                                sessionViewModel.onEvent(TeamSessionEvent.Logout)
+                            },
+                        )
                     },
                     verifiedCalendarRequest = verifiedCalendarRequest,
                     privacyConsentViewModel = privacyConsentViewModel,
@@ -452,18 +503,14 @@ private data class CalendarHomeState(
 
 @Composable
 private fun AppMaintenanceModeOverlay() {
-    val interactionSource = remember { MutableInteractionSource() }
-
     Box(
         modifier =
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = {},
-            ),
+            // Swallows touches without announcing itself as a button.
+            .pointerInput(Unit) { detectTapGestures {} }
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -487,7 +534,7 @@ private fun MainTabs(
     verifiedCalendarRequest: String?,
     privacyConsentViewModel: PrivacyConsentViewModel,
     settingsScreenViewModel: SettingsScreenViewModel,
-    onDeleteAccount: () -> Unit,
+    account: AccountManagement?,
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val pollViewModel: PollViewModel = rememberKoinGet()
@@ -567,6 +614,9 @@ private fun MainTabs(
             TeamCalenderScreenRoute -> stringResource(Res.string.nav_tab_calendar)
             ProfileRoute -> stringResource(Res.string.settings_title)
             ExperimentalSettingsRoute -> stringResource(Res.string.settings_experimental_title)
+            AccountManagementRoute -> stringResource(Res.string.settings_account_management_title)
+            TeamSettingsRoute -> stringResource(Res.string.settings_team_title)
+            AppearanceSettingsRoute -> stringResource(Res.string.settings_section_appearance)
             FeedbackRoute -> stringResource(Res.string.feedback_prompt_title)
             is VotingClosedRoute -> stringResource(Res.string.poll_title)
             TeamMembersRoute -> stringResource(Res.string.team_settings_members)
@@ -696,8 +746,12 @@ private fun MainTabs(
     CompositionLocalProvider(LocalTourTargets provides tourTargets, LocalFullScreenController provides fullScreen) {
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
-                // Screen readers must not reach the app below the tour either.
-                modifier = if (tourStep != null || fullScreen.isVisible) Modifier.clearAndSetSemantics {} else Modifier,
+                // Neither screen readers nor the Tab key may reach the app below the tour or the full-screen view.
+                modifier = if (tourStep != null || fullScreen.isVisible) {
+                    Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }
+                } else {
+                    Modifier
+                },
                 containerColor = appBackgroundColor,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {
@@ -752,7 +806,7 @@ private fun MainTabs(
                                                 potdViewModel = potdViewModel,
                                                 rootPadding = rootPadding,
                                                 onNavigateToSummary = { selectedTabIndex = 1 },
-                                                onDeleteAccount = onDeleteAccount,
+                                                account = account,
                                                 settingsScreenViewModel = settingsScreenViewModel,
                                                 privacyConsentViewModel = privacyConsentViewModel,
                                                 pendingCalendarEventCount = calendarInvitationCount(

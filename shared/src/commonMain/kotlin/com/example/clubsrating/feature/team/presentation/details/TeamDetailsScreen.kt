@@ -7,11 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,6 +21,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.account_error
 import clubsrating.composeapp.generated.resources.button_cancel
@@ -47,10 +49,12 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.management.TeamMember
 import com.example.clubsrating.feature.team.domain.model.TeamRole
@@ -111,7 +115,7 @@ internal fun TeamDetailsScreen(
         )
         // While a confirmation is open, the message is shown inside the dialog instead of behind it.
         if (state.pending == null) TeamDetailsMessageText(state.message)
-        if (state.isLoading || state.isBusy) CircularProgressIndicator()
+        if (state.isLoading || state.isBusy) LoadingSpinner()
 
         if (state.isHost && section == TeamDetailsSection.ALL) {
             PrimaryButton(
@@ -135,7 +139,7 @@ internal fun TeamDetailsScreen(
             )
         }
         if (state.isHost && section.showsDelete) {
-            TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamDetailsEvent.RequestDelete) }) {
+            TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamDetailsEvent.RequestDelete) }, modifier = Modifier.focusRing(CircleShape)) {
                 Text(stringResource(Res.string.team_details_delete), color = MaterialTheme.colorScheme.error)
             }
         }
@@ -185,16 +189,22 @@ private fun MemberCard(
             if (canManage) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
                     if (member.role == TeamRole.HOST) {
-                        TextButton(enabled = enabled, onClick = { onEvent(TeamDetailsEvent.Demote(member)) }) {
+                        TextButton(enabled = enabled, onClick = {
+                            onEvent(TeamDetailsEvent.Demote(member))
+                        }, modifier = Modifier.focusRing(CircleShape)) {
                             Text(stringResource(Res.string.team_details_demote))
                         }
                     } else {
-                        TextButton(enabled = enabled, onClick = { onEvent(TeamDetailsEvent.Promote(member)) }) {
+                        TextButton(enabled = enabled, onClick = {
+                            onEvent(TeamDetailsEvent.Promote(member))
+                        }, modifier = Modifier.focusRing(CircleShape)) {
                             Text(stringResource(Res.string.team_details_promote))
                         }
                     }
                     if (member.canBeRemoved) {
-                        TextButton(enabled = enabled, onClick = { onEvent(TeamDetailsEvent.RequestRemove(member)) }) {
+                        TextButton(enabled = enabled, onClick = {
+                            onEvent(TeamDetailsEvent.RequestRemove(member))
+                        }, modifier = Modifier.focusRing(CircleShape)) {
                             Text(stringResource(Res.string.team_details_remove), color = MaterialTheme.colorScheme.error)
                         }
                     }
@@ -222,6 +232,7 @@ private fun ConfirmationDialog(
                         PendingConfirmation.DeleteTeam -> Res.string.team_details_delete
                     },
                 ),
+                modifier = Modifier.semantics { heading() },
             )
         },
         text = {
@@ -239,6 +250,7 @@ private fun ConfirmationDialog(
                         onValueChange = { onEvent(TeamDetailsEvent.DeleteConfirmNameChanged(it)) },
                         label = stringResource(Res.string.team_details_delete_confirm_label),
                         enabled = !state.isBusy,
+                        onDone = { if (state.canConfirmPending) onEvent(TeamDetailsEvent.Confirm) },
                     )
                 }
                 TeamDetailsMessageText(state.message)
@@ -248,6 +260,7 @@ private fun ConfirmationDialog(
             TextButton(
                 enabled = state.canConfirmPending,
                 onClick = { onEvent(TeamDetailsEvent.Confirm) },
+                modifier = Modifier.focusRing(CircleShape),
             ) {
                 Text(
                     stringResource(
@@ -262,7 +275,7 @@ private fun ConfirmationDialog(
             }
         },
         dismissButton = {
-            TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamDetailsEvent.Cancel) }) {
+            TextButton(enabled = !state.isBusy, onClick = { onEvent(TeamDetailsEvent.Cancel) }, modifier = Modifier.focusRing(CircleShape)) {
                 Text(stringResource(Res.string.button_cancel))
             }
         },

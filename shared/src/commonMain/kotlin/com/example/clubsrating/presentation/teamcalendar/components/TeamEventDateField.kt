@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -28,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.button_close
 import clubsrating.composeapp.generated.resources.calendar_choose_date
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.teamcalendar.TeamCalendarPreviewData
 import com.example.clubsrating.utils.preview.AppPreview
@@ -48,7 +50,7 @@ internal fun TeamEventDateField(
     var pickerOpen by remember(enabled) { mutableStateOf(false) }
     Surface(
         onClick = { pickerOpen = true },
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth().focusRing(MaterialTheme.shapes.medium),
         enabled = enabled,
         shape = MaterialTheme.shapes.medium,
         color = if (enabled) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
@@ -83,7 +85,7 @@ internal fun TeamEventDateField(
             onDismissRequest = { pickerOpen = false },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { pickerOpen = false }) {
+                TextButton(onClick = { pickerOpen = false }, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.button_close))
                 }
             },

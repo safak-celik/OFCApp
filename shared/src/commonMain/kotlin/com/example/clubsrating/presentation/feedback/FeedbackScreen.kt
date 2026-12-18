@@ -21,13 +21,14 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.RateReview
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,9 +63,11 @@ import com.example.clubsrating.analytics.FeatureAnalyticsEvent
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.AppTextStyles
 import com.example.clubsrating.utils.preview.AppPreview
@@ -140,7 +143,7 @@ private fun FeedbackScreenContent(
                 modifier = Modifier.fillMaxWidth().statusBarsPadding(),
                 horizontalArrangement = Arrangement.End,
             ) {
-                IconButton(onClick = onDismiss) {
+                IconButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) {
                     Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.button_close))
                 }
             }
@@ -169,7 +172,7 @@ private fun FeedbackScreenContent(
                 verticalArrangement = Arrangement.spacedBy(spacing.spacingXXS),
             ) {
                 if (state.isSubmitting) {
-                    CircularProgressIndicator()
+                    LoadingSpinner()
                 }
                 PrimaryButton(
                     onClick = { onEvent(FeedbackScreenEvent.SubmitFeedback) },
@@ -283,6 +286,7 @@ private fun FeedbackRatingQuestion(
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
+                            .focusRing(RoundedCornerShape(12.dp))
                             .selectable(
                                 selected = rating == selectedRating,
                                 interactionSource = interactionSource,

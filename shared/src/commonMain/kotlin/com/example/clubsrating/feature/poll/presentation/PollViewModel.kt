@@ -20,7 +20,6 @@ import com.example.clubsrating.feature.poll.domain.usecase.poll.EndPollUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.HasUserVotedUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.IsCurrentUserHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.ObservePollStateUseCase
-import com.example.clubsrating.feature.poll.domain.usecase.poll.ResetAllRatingsAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.StartPollAsHostUseCase
 import com.example.clubsrating.feature.poll.domain.usecase.poll.SubmitRatingsUseCase
 import kotlinx.coroutines.CancellationException
@@ -38,7 +37,6 @@ class PollViewModel(
     private val submitRatingsUseCase: SubmitRatingsUseCase,
     private val observePollStateUseCase: ObservePollStateUseCase,
     private val endPollUseCase: EndPollUseCase,
-    private val resetAllRatingsAsHostUseCase: ResetAllRatingsAsHostUseCase,
     private val hasUserVotedUseCase: HasUserVotedUseCase,
     private val isCurrentUserHostUseCase: IsCurrentUserHostUseCase,
     private val registeredPlayersRefresher: RegisteredPlayersRefresher = RegisteredPlayersRefresher {},
@@ -62,7 +60,6 @@ class PollViewModel(
         when (event) {
             PollEvent.StartPollAsHost -> startPollAsHost()
             PollEvent.EndPollAsHost -> endPollAsHost()
-            PollEvent.ResetAllRatingsAsHost -> resetAllRatingsAsHost()
             is PollEvent.ToggleParticipantSelection -> toggleParticipantSelection(event.playerName)
             PollEvent.SelectAllParticipants -> selectAllParticipants()
             PollEvent.ClearParticipantSelection -> clearParticipantSelection()
@@ -282,31 +279,6 @@ class PollViewModel(
             setLoading(PollAction.END_POLL)
             val result = endPollUseCase()
             handleResult(PollAction.END_POLL, result)
-        }
-    }
-
-    private fun resetAllRatingsAsHost() {
-        launchAction {
-            if (!state.isCurrentUserHost) {
-                updateFailureState(
-                    PollAction.RESET_RATINGS,
-                    AppFailureException(AppError.NO_PERMISSION, "Nur der Host darf alle Bewertungen löschen."),
-                )
-                return@launchAction
-            }
-
-            setLoading(PollAction.RESET_RATINGS)
-            val result = resetAllRatingsAsHostUseCase()
-            handleResult(PollAction.RESET_RATINGS, result) {
-                updateState {
-                    copy(
-                        votingStatus = state.votingStatus.copy(
-                            hasUserVoted = false,
-                            isVoteStatusResolved = true,
-                        ),
-                    )
-                }
-            }
         }
     }
 

@@ -195,7 +195,7 @@ private fun RoundStatusCard(status: SummaryRoundStatus) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = spacing.spacingS)
-            .semantics { liveRegion = LiveRegionMode.Polite },
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),

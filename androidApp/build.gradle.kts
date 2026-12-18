@@ -73,7 +73,9 @@ android {
 
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             val hasSigningCredentials = getSigningProperty("SIGNING_STORE_PASSWORD") != null
             if (hasSigningCredentials) {
                 signingConfig = signingConfigs.getByName("release")

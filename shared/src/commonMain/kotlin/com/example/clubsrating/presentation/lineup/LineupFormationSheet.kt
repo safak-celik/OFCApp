@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
@@ -39,6 +40,7 @@ import clubsrating.composeapp.generated.resources.lineup_filter_one_striker
 import clubsrating.composeapp.generated.resources.lineup_filter_strikers
 import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.appDesignStyle
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.LocalLiquidGlassEnabled
 import com.example.clubsrating.utils.preview.AppPreview
@@ -120,7 +122,7 @@ private fun FormationTile(
     val spacing = DimensionsImplementation.spacing
     val style = appDesignStyle()
     Surface(
-        modifier = Modifier.selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
+        modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         shape = MaterialTheme.shapes.medium,
         color = if (isSelected) style.selectionCardSelectedColor else style.containerColor,
         border = BorderStroke(

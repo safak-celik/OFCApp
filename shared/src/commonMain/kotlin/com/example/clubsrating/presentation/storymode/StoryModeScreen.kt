@@ -28,7 +28,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -39,6 +46,7 @@ import clubsrating.composeapp.generated.resources.onboarding_page_progress
 import clubsrating.composeapp.generated.resources.onboarding_previous_page
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -95,7 +103,21 @@ internal fun StoryModeScreen(
             )
 
             Box(
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    // Arrow keys turn the pages for people with a keyboard; the two halves stay the touch and Tab targets.
+                    .onPreviewKeyEvent { event ->
+                        val step = when (event.key) {
+                            Key.DirectionLeft -> -1
+                            Key.DirectionRight -> 1
+                            else -> return@onPreviewKeyEvent false
+                        }
+                        val target = pagerState.settledPage + step
+                        if (event.type != KeyEventType.KeyDown || target !in 0 until pageCount) return@onPreviewKeyEvent false
+                        coroutineScope.launch { pagerState.animateScrollToPage(target) }
+                        true
+                    },
             ) {
                 HorizontalPager(
                     state = pagerState,
@@ -110,9 +132,11 @@ internal fun StoryModeScreen(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
+                            .focusRing(RectangleShape)
                             .clickable(
                                 enabled = pagerState.settledPage > 0,
                                 onClickLabel = previousPageLabel,
+                                role = Role.Button,
                                 interactionSource = null,
                                 indication = null,
                             ) {
@@ -126,9 +150,11 @@ internal fun StoryModeScreen(
                         Modifier
                             .weight(1f)
                             .fillMaxHeight()
+                            .focusRing(RectangleShape)
                             .clickable(
                                 enabled = pagerState.settledPage < pageCount - 1,
                                 onClickLabel = nextPageLabel,
+                                role = Role.Button,
                                 interactionSource = null,
                                 indication = null,
                             ) {

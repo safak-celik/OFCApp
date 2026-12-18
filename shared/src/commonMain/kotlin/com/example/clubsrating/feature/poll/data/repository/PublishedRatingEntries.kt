@@ -21,3 +21,13 @@ internal fun publishedRatingEntries(
         )
     }
 }
+
+/**
+ * Reads the entries of one round, and gives none for a document that cannot be read (a field missing or of another type).
+ * One broken result then costs only its own round instead of the ratings of the whole team.
+ */
+internal fun entriesOrNone(read: () -> List<PlayerRatingEntry>): List<PlayerRatingEntry> = try {
+    read()
+} catch (_: Exception) {
+    emptyList()
+}

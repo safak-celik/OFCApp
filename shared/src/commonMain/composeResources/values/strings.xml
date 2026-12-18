@@ -435,14 +435,13 @@
     <string name="player_ratings_match_average">DEIN MATCH-SCHNITT</string>
     <string name="player_ratings_individual_votes">Einzelstimmen (Anonym)</string>
     <string name="player_ratings_max_rating">/ 10</string>
-    <string name="player_ratings_excluded_votes">Nicht gewertet</string>
     <plurals name="player_ratings_vote_count">
         <item quantity="one">%1$d Stimme</item>
         <item quantity="other">%1$d Stimmen</item>
     </plurals>
     <string name="player_ratings_no_poll_values">Keine Umfragewerte verfügbar.</string>
     <string name="player_ratings_invalid_info_title">Hinweis zu ausgegrauten Bewertungen</string>
-    <string name="player_ratings_invalid_info_message">Ausgegraute Bewertungswerte werden nicht in die Durchschnittswertung einbezogen.</string>
+    <string name="player_ratings_invalid_info_message">Ausgegraute Balken zeigen Stimmen, die nicht in die Durchschnittswertung einbezogen werden.</string>
 
     <!-- Login / Host Security -->
     <string name="login_host_password_gate_title">Passwort-Übersicht</string>
@@ -458,13 +457,11 @@
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
     <string name="settings_feedback_title">App-Feedback</string>
-    <string name="settings_feedback_description">Teile uns deine Meinung mit und hilf uns, die App zu verbessern.</string>
     <string name="settings_experimental_title">Experimentell</string>
     <string name="settings_experimental_description">Neue Funktionen ausprobieren und testen.</string>
     <string name="settings_experimental_liquid_glass_title">Liquid Glass</string>
     <string name="settings_experimental_liquid_glass_description">Aktiviere das neue Liquid-Glass-Design. Wenn es deaktiviert ist, werden die bisherigen Farbflächen verwendet.</string>
     <string name="privacy_policy_title">Datenschutzerklärung</string>
-    <string name="privacy_policy_description">Informationen zur Verarbeitung deiner Daten.</string>
     <string name="privacy_policy_link">Vollständige Datenschutzerklärung lesen</string>
     <string name="settings_theme_card_title">App-Design</string>
     <string name="settings_theme_card_description">Passe das App-Design nach deiner Wahl an.</string>
@@ -688,7 +685,6 @@
     <string name="team_redeem_already_member">Du bist bereits Mitglied dieser Mannschaft.</string>
     <string name="team_redeem_too_many">Zu viele ungültige Codes. Bitte versuche es in einer Stunde erneut.</string>
     <string name="account_my_teams">Meine Mannschaften</string>
-    <string name="team_hub_active">Aktive Mannschaft</string>
     <string name="team_hub_details">Mannschaft &amp; Mitglieder</string>
     <string name="team_role_host">Host</string>
     <string name="team_role_member">Mitglied</string>
@@ -708,9 +704,22 @@
     <string name="team_details_error_founder">Diese Person hat die Mannschaft gegründet und kann von anderen Hosts nicht entfernt oder herabgestuft werden.</string>
     <string name="team_details_error_confirmation">Der eingegebene Name stimmt nicht mit der Mannschaft überein.</string>
     <string name="settings_switch_team">Mannschaft wechseln</string>
-    <string name="team_switch_manage">Gründen oder beitreten</string>
-    <string name="team_switch_error">Mannschaften konnten nicht geladen oder gewechselt werden.</string>
     <string name="team_hub_blocked">Diese Mannschaft ist aktuell gesperrt.</string>
+    <string name="settings_section_account">Konto</string>
+    <string name="settings_account_signed_in_as">Angemeldet als %1$s</string>
+    <string name="settings_account_sign_out_description">Meldet dich auf diesem Gerät ab. Deine Mannschaften bleiben erhalten.</string>
+    <string name="settings_account_change_email_description">Ändere die E-Mail-Adresse, mit der du dich anmeldest.</string>
+    <string name="settings_sign_out_confirm_title">Abmelden?</string>
+    <string name="settings_sign_out_confirm_text">Du wirst auf diesem Gerät abgemeldet und erhältst hier keine Benachrichtigungen mehr, bis du dich wieder anmeldest.</string>
+    <string name="settings_account_join_team_title">Mannschaft beitreten</string>
+    <string name="settings_account_join_team_description">Gib einen Einladungscode ein, um einer weiteren Mannschaft beizutreten.</string>
+    <string name="settings_account_management_title">Kontoverwaltung</string>
+    <string name="settings_account_management_description">E-Mail-Adresse, Mannschaften, Abmelden und Konto löschen.</string>
+    <string name="settings_account_section_teams">Mannschaften</string>
+    <string name="settings_account_register_team_title">Mannschaft registrieren</string>
+    <string name="settings_account_register_team_description">Registriere deinen EA-Club und werde Host der Mannschaft.</string>
+    <string name="settings_team_title">Mannschaft</string>
+    <string name="settings_team_description">Mitglieder, Einladungen und Mannschaft verlassen.</string>
     <string name="account_delete_title">Konto löschen</string>
     <string name="account_delete_description">Dein Konto und deine Mitgliedschaften werden endgültig gelöscht. Deine Spielerprofile bleiben in den Mannschaften erhalten und können neu vergeben werden.</string>
     <string name="account_delete_teams_description">Du bist der einzige Host dieser Mannschaften. Sie werden mit allen Daten gelöscht. Möchtest du eine Mannschaft behalten, ernenne vorher einen weiteren Host.</string>
@@ -800,7 +809,6 @@
     <string name="guided_tour_done">Fertig</string>
     <string name="guided_tour_progress">Schritt %1$d von %2$d</string>
     <string name="host_tour_settings_title">Host-Tour ansehen</string>
-    <string name="host_tour_settings_description">So lädst du Spieler ein und startest Abstimmungen.</string>
     <string name="host_tour_welcome_title">Du bist Host 👑</string>
     <string name="host_tour_welcome_text">In 2 Minuten zeigen wir dir, wie du Spieler einlädst und Abstimmungen startest. Keine Sorge, während der Tour wird nichts gestartet oder verschickt.</string>
     <string name="host_tour_open_settings_title">Deine Mannschaft verwalten</string>
@@ -822,7 +830,6 @@
     <string name="host_tour_finish_title">Das war’s 🎉</string>
     <string name="host_tour_finish_text">Eine laufende Abstimmung kannst du als Host jederzeit oben rechts beenden. Diese Tour findest du in den Einstellungen wieder.</string>
     <string name="player_tour_entry_title">App-Tour ansehen</string>
-    <string name="player_tour_entry_description">Wir zeigen dir, wo du was in der App findest.</string>
     <string name="player_tour_welcome_title">Willkommen bei %1$s ⚽</string>
     <string name="player_tour_welcome_text">Wir zeigen dir in einer Minute, wo du was in der App findest.</string>
     <string name="player_tour_home_title">Deine Übersicht</string>
@@ -873,4 +880,19 @@
     <string name="lineup_editor_title">Aufstellung bearbeiten</string>
     <string name="lineup_editor_filled">%1$d von %2$d Positionen besetzt</string>
     <string name="lineup_player_done">Fertig</string>
+    <string name="a11y_trend_up">Trend steigend</string>
+    <string name="a11y_trend_flat">Trend gleichbleibend</string>
+    <string name="a11y_trend_down">Trend fallend</string>
+    <string name="a11y_picker_hours">Stunden</string>
+    <string name="a11y_picker_minutes">Minuten</string>
+    <string name="a11y_picker_next">Nächster Wert</string>
+    <string name="a11y_picker_previous">Vorheriger Wert</string>
+    <string name="a11y_loading">Lädt</string>
+    <string name="a11y_refresh">Aktualisieren</string>
+    <string name="a11y_chart_summary">%1$s. Werte: %2$d, erster %3$s, letzter %4$s, niedrigster %5$s, höchster %6$s</string>
+    <plurals name="player_ratings_histogram_slot">
+        <item quantity="one">Bewertung %1$d: %2$d Stimme</item>
+        <item quantity="other">Bewertung %1$d: %2$d Stimmen</item>
+    </plurals>
+    <string name="player_ratings_histogram_excluded_part">, davon %1$d nicht gewertet</string>
 </resources>

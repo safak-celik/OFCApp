@@ -55,11 +55,11 @@ private fun screenErrorFor(
     description = Res.string.error_sheet_unknown_desc.takeIf { isListener && error == AppError.UNKNOWN },
 )
 
-/** What "try again" does. Deleting all ratings is not repeated from an error sheet. */
+/** What "try again" does. */
 internal fun PollAction.retryEvent(): PollEvent? = when (this) {
     PollAction.START_POLL -> PollEvent.StartPollAsHost
     PollAction.END_POLL -> PollEvent.EndPollAsHost
-    PollAction.SUBMIT_RATINGS, PollAction.OBSERVE_POLL, PollAction.RESET_RATINGS -> null
+    PollAction.SUBMIT_RATINGS, PollAction.OBSERVE_POLL -> null
 }
 
 internal fun PotdAction.retryEvent(): PotdEvent? = when (this) {

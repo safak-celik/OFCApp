@@ -83,9 +83,13 @@ internal fun VotingInvitationBanner(
                     ?: stringResource(Res.string.voting_invitation_potd)
         }
 
+    val announcement =
+        stringResource(if (invitation.type == VotingInvitationType.POLL) Res.string.voting_invitation_poll else Res.string.voting_invitation_potd)
+
     NotificationBanner(
         modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
         message = message,
+        announcement = announcement,
         actionLabel = stringResource(Res.string.voting_invitation_join),
         onAction = onJoin,
         onDismiss = onDismiss,

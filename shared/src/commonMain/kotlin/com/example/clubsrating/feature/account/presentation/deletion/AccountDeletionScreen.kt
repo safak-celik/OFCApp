@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -25,6 +25,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -54,6 +56,7 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
@@ -118,6 +121,7 @@ internal fun AccountDeletionScreen(
         onDismiss = { onEvent(AccountDeletionEvent.DismissError) },
         onRetry = if (state.preview == null) ({ onEvent(AccountDeletionEvent.RetryLoad) }) else null,
     )
+    val focusManager = LocalFocusManager.current
     val fieldColor = appDesignStyle().surfaceColor
     val fieldColors = TextFieldDefaults.colors(
         focusedContainerColor = fieldColor,
@@ -164,7 +168,7 @@ internal fun AccountDeletionScreen(
                 textAlign = TextAlign.Center,
             )
         }
-        if (state.isBusy) CircularProgressIndicator()
+        if (state.isBusy) LoadingSpinner()
         if (!state.isBusy && state.step == AccountDeletionStep.REVIEW && state.preview == null) {
             SecondaryButton(
                 text = stringResource(Res.string.common_retry),
@@ -203,7 +207,17 @@ internal fun AccountDeletionScreen(
                 enabled = !state.isBusy,
                 label = { Text(stringResource(Res.string.account_delete_confirm_label, confirmWord)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters, autoCorrectEnabled = false),
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Characters,
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        focusManager.clearFocus()
+                        if (state.canContinue(confirmWord)) onEvent(AccountDeletionEvent.ContinueToReauthentication)
+                    },
+                ),
                 shape = RoundedCornerShape(12.dp),
                 colors = fieldColors,
             )
@@ -225,7 +239,13 @@ internal fun AccountDeletionScreen(
                 label = { Text(stringResource(Res.string.account_password)) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        focusManager.clearFocus()
+                        if (state.canDeleteWithPassword) onEvent(AccountDeletionEvent.DeleteWithPassword)
+                    },
+                ),
                 shape = RoundedCornerShape(12.dp),
                 colors = fieldColors,
             )

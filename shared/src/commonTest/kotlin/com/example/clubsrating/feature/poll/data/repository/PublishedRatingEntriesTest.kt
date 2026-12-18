@@ -36,4 +36,28 @@ class PublishedRatingEntriesTest {
     fun aRoundWithoutPublishedPlayersHasNoEntries() {
         assertTrue(publishedRatingEntries("round1", 1000L, emptyMap()).isEmpty())
     }
+
+    @Test
+    fun aDocumentThatCannotBeReadGivesNoEntries() {
+        assertTrue(entriesOrNone { error("ratings is missing") }.isEmpty())
+        assertTrue(entriesOrNone { throw IllegalArgumentException("wrong type") }.isEmpty())
+    }
+
+    @Test
+    fun aReadableDocumentKeepsItsEntries() {
+        val entries = entriesOrNone { publishedRatingEntries("round1", 1000L, mapOf("Sam" to listOf(9L))) }
+
+        assertEquals(listOf(9), entries.map { it.rating })
+    }
+
+    @Test
+    fun oneBrokenRoundDoesNotHideTheOthers() {
+        val rounds = listOf<() -> List<com.example.clubsrating.feature.poll.domain.model.PlayerRatingEntry>>(
+            { publishedRatingEntries("r1", 1L, mapOf("Sam" to listOf(8L))) },
+            { error("broken") },
+            { publishedRatingEntries("r3", 3L, mapOf("Sam" to listOf(6L))) },
+        )
+
+        assertEquals(listOf(8, 6), rounds.flatMap { read -> entriesOrNone(read) }.map { it.rating })
+    }
 }

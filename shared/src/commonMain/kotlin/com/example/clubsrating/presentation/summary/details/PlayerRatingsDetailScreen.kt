@@ -18,7 +18,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.rounded.HowToVote
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -51,6 +51,7 @@ import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.BottomSheet
 import com.example.clubsrating.components.LineChart
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.StatsSectionHeader
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
@@ -102,7 +103,7 @@ private fun PlayerRatingsDetailScreenContent(
         // Lade- und Leerzustände (vereinfacht dargestellt)
         if (state.isLoading && state.monthGroups.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = AppColors.PrimaryColor)
+                LoadingSpinner(color = AppColors.PrimaryColor)
             }
         } else {
             PullToRefreshBox(
@@ -278,12 +279,18 @@ private fun PlayerRatingsDetailScreenContent(
                 VerticalSpacerS()
                 PlayerMatchSummaryCard(
                     matchDate = "Match Day",
-                    matchAverage = 8.5,
+                    matchAverage = 9.0,
                     individualRatings =
                     listOf(
+                        IndividualRatingUi(10, true),
+                        IndividualRatingUi(10, true),
+                        IndividualRatingUi(9, true),
+                        IndividualRatingUi(9, true),
                         IndividualRatingUi(9, true),
                         IndividualRatingUi(8, true),
+                        IndividualRatingUi(8, true),
                         IndividualRatingUi(1, false),
+                        IndividualRatingUi(2, false),
                     ),
                     isClickable = false,
                     onInfoClick = {},
@@ -343,7 +350,7 @@ fun StatCard(
         modifier =
         modifier
             .fillMaxWidth()
-            .fillMaxHeight(),
+            .fillMaxHeight().semantics(mergeDescendants = true) {},
     ) {
         Column(Modifier.padding(DimensionsImplementation.spacing.spacingS)) {
             Text(

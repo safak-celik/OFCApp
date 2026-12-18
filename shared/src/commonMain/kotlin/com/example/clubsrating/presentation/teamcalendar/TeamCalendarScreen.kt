@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -30,6 +31,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
@@ -70,6 +73,7 @@ import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.components.error.description
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.teamcalendar.components.CalendarEventSkeleton
@@ -347,7 +351,7 @@ private fun TeamCalendarEventList(
                         )
                         TextButton(
                             onClick = { onEvent(TeamCalendarScreenEvent.Refresh) },
-                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            modifier = Modifier.align(Alignment.CenterHorizontally).focusRing(CircleShape),
                         ) {
                             Text(stringResource(Res.string.common_retry))
                         }
@@ -405,10 +409,12 @@ private fun TeamCalendarDialogs(
     if (state.pendingDeletionId != null) {
         AlertDialog(
             onDismissRequest = { onEvent(TeamCalendarScreenEvent.DismissDeleteEvent) },
-            title = { Text(stringResource(Res.string.calendar_delete_title)) },
+            title = { Text(stringResource(Res.string.calendar_delete_title), modifier = Modifier.semantics { heading() }) },
             text = { Text(stringResource(Res.string.calendar_delete_message)) },
             confirmButton = {
-                TextButton(onClick = { onEvent(TeamCalendarScreenEvent.ConfirmDeleteEvent) }, enabled = !state.isDeleting) {
+                TextButton(onClick = {
+                    onEvent(TeamCalendarScreenEvent.ConfirmDeleteEvent)
+                }, enabled = !state.isDeleting, modifier = Modifier.focusRing(CircleShape)) {
                     Text(
                         stringResource(if (state.isDeleting) Res.string.calendar_deleting else Res.string.calendar_delete_action),
                         color = MaterialTheme.colorScheme.error,
@@ -416,7 +422,9 @@ private fun TeamCalendarDialogs(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { onEvent(TeamCalendarScreenEvent.DismissDeleteEvent) }, enabled = !state.isDeleting) {
+                TextButton(onClick = {
+                    onEvent(TeamCalendarScreenEvent.DismissDeleteEvent)
+                }, enabled = !state.isDeleting, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.button_cancel))
                 }
             },

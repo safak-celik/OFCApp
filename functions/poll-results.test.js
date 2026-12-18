@@ -1,6 +1,8 @@
 const { test, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
 const results = require("./poll-results");
+const { deleteApp, getApp, getApps, initializeApp } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 
 // Anonymous poll results: what the server publishes, and what clients may read before and after the switch.
 const host = process.env.FIRESTORE_EMULATOR_HOST;
@@ -11,7 +13,6 @@ const session = `${club}/sessions/current_poll`;
 const round = `${club}/poll_rounds/1000`;
 const result = `${club}/poll_results/1000`;
 const participants = ["Alex", "Sam", "Kim", "Robin"];
-let admin;
 let db;
 let handlers;
 
@@ -19,9 +20,8 @@ before(() => {
   if (!host) return;
   assert.match(host, /^(127\.0\.0\.1|localhost):8089$/);
   process.env.GCLOUD_PROJECT = projectId;
-  admin = require("firebase-admin");
-  admin.initializeApp({ projectId });
-  db = admin.firestore();
+  initializeApp({ projectId });
+  db = getFirestore();
   handlers = require("./index");
   require("firebase-functions").logger.info = () => {};
 });
@@ -39,7 +39,7 @@ beforeEach(async () => {
   await ballot("Robin", { Sam: 7, Kim: 8 });
 });
 after(async () => {
-  if (admin) await admin.app().delete();
+  if (getApps().length) await deleteApp(getApp());
 });
 
 function integration(name, callback) {
@@ -221,9 +221,26 @@ integration("after the switch a host cannot remove a single ballot", async () =>
   assert.equal(await exists(`${round}/user_ratings/Kim`), true);
 });
 
-integration("after the switch a host can still delete whole rounds, which is what a reset does", async () => {
+integration("a cast ballot is final: before the switch as well nobody can remove or change it, hosts and the voter included", async () => {
+  for (const uid of ["alex", "kim", "sam"]) {
+    assert.equal(await remove(uid, `${round}/user_ratings/Kim`), 403);
+    assert.equal(await remove(uid, `${round}/user_ratings/Alex`), 403);
+  }
+  assert.equal(await castVote("kim", "Kim"), 403);
+  assert.equal(await exists(`${round}/user_ratings/Kim`), true);
+  assert.equal(await exists(`${round}/user_ratings/Alex`), true);
+});
+
+integration("a round is final: a host cannot delete it, with the switch off as well, and its ballots stay", async () => {
+  for (const uid of ["alex", "kim", "stranger"]) assert.equal(await remove(uid, round), 403);
+  assert.equal(await exists(round), true);
+  assert.equal(await exists(`${round}/user_ratings/Kim`), true);
+});
+
+integration("after the switch a host cannot delete a round either", async () => {
   await makePrivate();
-  assert.equal(await remove("alex", round), 200);
+  assert.equal(await remove("alex", round), 403);
+  assert.equal(await exists(round), true);
 });
 
 integration("after the switch the old summaries are closed", async () => {

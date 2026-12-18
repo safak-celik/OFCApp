@@ -45,7 +45,7 @@ enum class HostTourStep(
         text = Res.string.host_tour_open_settings_text,
     ),
     OPEN_INVITATIONS(
-        destination = TourDestination.SETTINGS,
+        destination = TourDestination.TEAM_SETTINGS,
         target = TourTarget.SETTINGS_INVITE_PLAYERS,
         title = Res.string.host_tour_open_invitations_title,
         text = Res.string.host_tour_open_invitations_text,

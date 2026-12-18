@@ -5,6 +5,8 @@ const { revokeDevice, sendTeamPush } = require("./push-devices");
 const { deleteAccount } = require("./team-registry");
 const { updateFavorites } = require("./account-favorites");
 const { buildTeamEventNotification } = require("./team-event-notification");
+const { deleteApp, initializeApp } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 
 const host = process.env.FIRESTORE_EMULATOR_HOST;
 const projectId = "demo-favorite-matches";
@@ -19,9 +21,8 @@ const log = { info() {}, error() {} };
 before(async () => {
   if (!host) return;
   assert.match(host, /^(127\.0\.0\.1|localhost):8089$/);
-  const admin = require("firebase-admin");
-  app = admin.initializeApp({ projectId }, "favorite-match-integration-tests");
-  db = app.firestore();
+  app = initializeApp({ projectId }, "favorite-match-integration-tests");
+  db = getFirestore(app);
 });
 beforeEach(async () => {
   if (!host) return;
@@ -30,7 +31,7 @@ beforeEach(async () => {
   store = new FirestoreMatchStore(db, "collector-1");
 });
 after(async () => {
-  if (app) await app.delete();
+  if (app) await deleteApp(app);
 });
 
 function integration(name, callback) {

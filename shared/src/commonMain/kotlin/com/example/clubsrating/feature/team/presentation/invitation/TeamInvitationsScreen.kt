@@ -14,7 +14,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PersonAdd
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -28,6 +27,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -63,12 +63,14 @@ import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppGlassSurface
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.PlayerSelectionCard
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.tour.LocalTourTargets
 import com.example.clubsrating.components.tour.TourTarget
 import com.example.clubsrating.components.tour.tourTarget
@@ -135,7 +137,7 @@ internal fun TeamInvitationsScreen(
             CreatedCodeCard(created = created, playerName = state.createdForPlayer, onDone = { onEvent(TeamInvitationsEvent.DismissCode) })
         }
         InvitationStatusMessages(state)
-        if (state.isLoading || state.isBusy) CircularProgressIndicator()
+        if (state.isLoading || state.isBusy) LoadingSpinner()
 
         val eaImport = state.eaImport
         if (eaImport != null) {
@@ -221,7 +223,7 @@ private fun CreatedCodeCard(
                 onClick = { clipboard.setText(AnnotatedString(formatted)) },
                 modifier = Modifier.fillMaxWidth(),
             )
-            TextButton(onClick = onDone) { Text(stringResource(Res.string.team_inv_done)) }
+            TextButton(onClick = onDone, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.team_inv_done)) }
         }
     }
 }
@@ -379,7 +381,9 @@ private fun RosterPlayerCard(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (activeInvitation != null) {
-                        TextButton(enabled = !isBusy, onClick = { onEvent(TeamInvitationsEvent.Revoke(activeInvitation.id)) }) {
+                        TextButton(enabled = !isBusy, onClick = {
+                            onEvent(TeamInvitationsEvent.Revoke(activeInvitation.id))
+                        }, modifier = Modifier.focusRing(CircleShape)) {
                             Text(stringResource(Res.string.team_inv_revoke))
                         }
                     }
@@ -409,7 +413,7 @@ private fun PlayerInitial(
     }
     val gloss = appDesignStyle().glossBrush
     Box(
-        modifier = Modifier.size(40.dp).clip(CircleShape).background(background).drawBehind { drawRect(gloss) },
+        modifier = Modifier.size(40.dp).clip(CircleShape).background(background).drawBehind { drawRect(gloss) }.clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
         Text(

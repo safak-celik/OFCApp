@@ -6,17 +6,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.settings_experimental_liquid_glass_description
 import clubsrating.composeapp.generated.resources.settings_experimental_liquid_glass_title
 import com.example.clubsrating.components.AppCard
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ScreenPreviews
@@ -33,7 +38,12 @@ fun ExperimentalSettingsScreen(
     ) {
         AppCard(modifier = Modifier.fillMaxWidth()) {
             Row(
-                modifier = Modifier.padding(DimensionsImplementation.spacing.spacingS),
+                // The row is the switch for screen readers; title and description are its name.
+                modifier = Modifier
+                    .focusRing(
+                        RoundedCornerShape(12.dp),
+                    ).toggleable(value = isLiquidGlassEnabled, role = Role.Switch, onValueChange = onLiquidGlassEnabledChanged)
+                    .padding(DimensionsImplementation.spacing.spacingS),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
@@ -55,7 +65,7 @@ fun ExperimentalSettingsScreen(
                 }
                 Switch(
                     checked = isLiquidGlassEnabled,
-                    onCheckedChange = onLiquidGlassEnabledChanged,
+                    onCheckedChange = null,
                 )
             }
         }

@@ -73,8 +73,11 @@ class TeamSessionViewModel(
                 selectedClubKey = session.clubKey,
                 isPersonal = session.isPersonal,
                 isHost = session.isHost,
+                // Keeps the known teams, so the picker does not blink away while the list reloads.
+                switcher = TeamSwitcherState(teams = state.switcher.teams),
             )
         }
+        loadTeams()
     }
 
     private fun loadTeams() {

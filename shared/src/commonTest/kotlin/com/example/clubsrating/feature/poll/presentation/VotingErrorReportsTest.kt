@@ -14,11 +14,6 @@ class VotingErrorReportsTest {
     }
 
     @Test
-    fun deletingAllRatingsIsNeverRepeatedFromTheErrorSheet() {
-        assertNull(PollAction.RESET_RATINGS.retryEvent())
-    }
-
-    @Test
     fun aPotdVoteCanBeRetried() {
         assertEquals(PotdEvent.SubmitVote, PotdAction.SUBMIT_VOTE.retryEvent())
     }

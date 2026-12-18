@@ -26,6 +26,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.rounded.Add
@@ -65,8 +67,13 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -88,6 +95,7 @@ import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.utils.AppColors
@@ -102,6 +110,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun LineupScreen(
@@ -286,7 +295,7 @@ internal fun FootballField(
         )
 
         val itemWidth = FIELD_ITEM_WIDTH
-        val itemHeight = FIELD_ITEM_HEIGHT
+        val markerCenterOffset = FIELD_MARKER_CENTER_OFFSET
         val formationPositions = remember(state.selectedFormation) { state.formationPositions }
         formationPositions.forEach { fieldPosition ->
             val assignedPlayer = state.fieldPositions[fieldPosition.positionId]
@@ -300,9 +309,9 @@ internal fun FootballField(
                     .offset {
                         IntOffset(
                             x = (constraints.maxWidth * fieldPosition.x - itemWidth.toPx() / 2f).roundToInt(),
-                            y = (constraints.maxHeight * fieldPosition.y - itemHeight.toPx() / 2f).roundToInt(),
+                            y = (constraints.maxHeight * fieldPosition.y - markerCenterOffset.toPx()).roundToInt(),
                         )
-                    }.size(itemWidth, itemHeight),
+                    }.size(itemWidth, FIELD_ITEM_HEIGHT),
                 onClick = { onPositionClick(fieldPosition.positionId) },
                 onReadOnlyClick = {
                     assignedPlayer?.let(onReadOnlyPlayerClick)
@@ -405,8 +414,9 @@ private fun FieldPositionItem(
         modifier =
         modifier
             .clip(RoundedCornerShape(16.dp))
-            .clickable(
+            .focusRing(RoundedCornerShape(12.dp)).clickable(
                 enabled = isClickable,
+                role = Role.Button,
                 onClick = {
                     if (isEditable) {
                         onClick()
@@ -416,7 +426,8 @@ private fun FieldPositionItem(
                 },
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS, Alignment.CenterVertically),
+        // Top aligned: the marker keeps its place when the name wraps to a second line.
+        verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS, Alignment.Top),
     ) {
         Box(
             modifier = Modifier
@@ -456,15 +467,10 @@ private fun FieldPositionItem(
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .then(
-                    if (isAssigned) {
-                        Modifier.background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f), RoundedCornerShape(10.dp))
-                    } else {
-                        Modifier
-                    },
-                )
-                .padding(horizontal = DimensionsImplementation.spacing.spacing2XS, vertical = DimensionsImplementation.spacing.spacing4XS),
+            modifier = Modifier.padding(
+                horizontal = DimensionsImplementation.spacing.spacing2XS,
+                vertical = DimensionsImplementation.spacing.spacing4XS,
+            ),
         )
     }
 }
@@ -475,7 +481,10 @@ private val MARKER_SIZE = 44.dp
 private val FIELD_ITEM_WIDTH = 72.dp
 
 // Room for the marker and a name on two lines.
-private val FIELD_ITEM_HEIGHT = 84.dp
+private val FIELD_ITEM_HEIGHT = 92.dp
+
+// Distance from the top of an item to the centre of its marker that keeps a one-line name centred on the formation spot.
+private val FIELD_MARKER_CENTER_OFFSET = 35.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -489,10 +498,11 @@ private fun PlayerSelectionDialog(
     onDismiss: () -> Unit,
 ) {
     var query by remember(positionId) { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
     // The sheet moves on to the next position under the finger, so the second tap of a double tap must not assign.
     var acceptsSelection by remember(positionId) { mutableStateOf(false) }
     LaunchedEffect(positionId) {
-        delay(SELECTION_GUARD_MILLIS)
+        delay(SELECTION_GUARD_MILLIS.milliseconds)
         acceptsSelection = true
     }
     val filteredPlayers = remember(players, query) {
@@ -522,6 +532,7 @@ private fun PlayerSelectionDialog(
         ) {
             Text(
                 text = stringResource(Res.string.lineup_player_dialog_title, positionId.label),
+                modifier = Modifier.semantics { heading() },
                 style = AppTextStyles.headlineSmall(),
             )
             if (assignedPlayer != null) {
@@ -543,12 +554,14 @@ private fun PlayerSelectionDialog(
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
                     shape = MaterialTheme.shapes.medium,
                     label = { Text(stringResource(Res.string.lineup_player_search)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                     trailingIcon = if (query.isNotEmpty()) {
                         {
-                            IconButton(onClick = { query = "" }) {
+                            IconButton(onClick = { query = "" }, modifier = Modifier.focusRing(CircleShape)) {
                                 Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.common_clear_text))
                             }
                         }
@@ -592,11 +605,12 @@ private fun PlayerSelectionDialog(
                     OutlinedButton(
                         onClick = onRemovePlayer,
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        modifier = Modifier.focusRing(CircleShape),
                     ) {
                         Text(stringResource(Res.string.lineup_remove_player))
                     }
                 }
-                TextButton(onClick = onDismiss) {
+                TextButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(if (assignedPlayer == null) Res.string.lineup_player_done else Res.string.lineup_cancel))
                 }
             }
@@ -614,7 +628,9 @@ private fun PlayerSelectionRow(
     val style = appDesignStyle()
     val accent = if (assignedElsewhere != null) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
     Surface(
-        modifier = Modifier.fillMaxWidth().selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
+        modifier = Modifier.fillMaxWidth().focusRing(
+            RoundedCornerShape(12.dp),
+        ).selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick),
         shape = MaterialTheme.shapes.medium,
         color = when {
             isSelected -> style.selectionCardSelectedColor
@@ -641,7 +657,7 @@ private fun PlayerSelectionRow(
             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
         ) {
             Box(
-                modifier = Modifier.size(36.dp).background(accent.copy(alpha = 0.15f), CircleShape),
+                modifier = Modifier.size(36.dp).background(accent.copy(alpha = 0.15f), CircleShape).clearAndSetSemantics {},
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

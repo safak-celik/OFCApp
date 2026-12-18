@@ -71,6 +71,20 @@ class TeamSessionViewModelTest {
     }
 
     @Test
+    fun theTeamsAreLoadedWhenATeamIsEnteredAndThePickerNeedsTwoOfThem() = runTest {
+        val vm = viewModel()
+        vm.onEvent(TeamSessionEvent.Enter(session))
+        assertFalse(vm.state.switcher.hasChoice)
+        advanceUntilIdle()
+        assertTrue(vm.state.switcher.hasChoice)
+
+        switcher.choices = switcher.choices.take(1)
+        vm.onEvent(TeamSessionEvent.LoadTeams)
+        advanceUntilIdle()
+        assertFalse(vm.state.switcher.hasChoice)
+    }
+
+    @Test
     fun teamPickerIsOnlyAvailableForPersonalTeams() = runTest {
         val vm = viewModel()
         vm.onEvent(TeamSessionEvent.Enter(session.copy(isPersonal = false)))
@@ -242,7 +256,7 @@ class TeamSessionViewModelTest {
     ).also { store.put("session", it) }
 
     private class FakeTeamSwitcher : PersonalTeamSwitcher {
-        val choices =
+        var choices =
             listOf(
                 TeamChoice("pt_common-gen5_111", "Pro Clubs United", isActive = true),
                 TeamChoice("pt_common-gen5_222", "Riverside FC", isActive = false),

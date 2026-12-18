@@ -7,6 +7,7 @@ internal val TourDestination.tab: AppTab
     get() = when (this) {
         TourDestination.HOME,
         TourDestination.SETTINGS,
+        TourDestination.TEAM_SETTINGS,
         TourDestination.INVITATIONS,
         TourDestination.POLL_PARTICIPANTS,
         -> AppTab.HOME
@@ -20,7 +21,8 @@ internal val TourDestination.tab: AppTab
 internal fun TourDestination.backStack(): List<NavKey> = when (this) {
     TourDestination.HOME -> listOf(HomeScreenRoute)
     TourDestination.SETTINGS -> listOf(HomeScreenRoute, ProfileRoute)
-    TourDestination.INVITATIONS -> listOf(HomeScreenRoute, ProfileRoute, TeamInvitationsRoute)
+    TourDestination.TEAM_SETTINGS -> listOf(HomeScreenRoute, ProfileRoute, TeamSettingsRoute)
+    TourDestination.INVITATIONS -> listOf(HomeScreenRoute, ProfileRoute, TeamSettingsRoute, TeamInvitationsRoute)
     TourDestination.POLL_PARTICIPANTS -> listOf(HomeScreenRoute, PollParticipantSelectionRoute)
     TourDestination.SUMMARY -> listOf(SummaryScreenRoute)
     TourDestination.CALENDAR -> listOf(TeamCalenderScreenRoute)

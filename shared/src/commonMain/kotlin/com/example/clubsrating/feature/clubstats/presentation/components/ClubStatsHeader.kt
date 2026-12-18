@@ -394,7 +394,7 @@ internal fun HeaderMetric(
         modifier = modifier,
     ) {
         Column(
-            modifier = Modifier.padding(DimensionsImplementation.spacing.spacingXS),
+            modifier = Modifier.semantics(mergeDescendants = true) {}.padding(DimensionsImplementation.spacing.spacingXS),
             verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing4XS),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

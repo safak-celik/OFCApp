@@ -1,5 +1,7 @@
 const { test, before, beforeEach, after } = require("node:test");
 const assert = require("node:assert/strict");
+const { deleteApp, getApp, getApps, initializeApp } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 
 // Runs the real push triggers from index.js against the Firestore emulator. Only FCM is faked; each test invokes
 // the handler with the event Firestore would deliver.
@@ -7,7 +9,6 @@ const host = process.env.FIRESTORE_EMULATOR_HOST;
 const projectId = "demo-favorite-matches";
 const clubId = "pt_common-gen5_100";
 const otherId = "pt_common-gen5_200";
-let admin;
 let db;
 let handlers;
 let sent;
@@ -16,13 +17,9 @@ before(() => {
   if (!host) return;
   assert.match(host, /^(127\.0\.0\.1|localhost):8089$/);
   process.env.GCLOUD_PROJECT = projectId;
-  admin = require("firebase-admin");
-  admin.initializeApp({ projectId });
-  Object.defineProperty(admin, "messaging", {
-    configurable: true,
-    value: () => ({ async send(message) { sent.push(message); } }),
-  });
-  db = admin.firestore();
+  initializeApp({ projectId });
+  require("./admin-services").messaging = () => ({ async send(message) { sent.push(message); } });
+  db = getFirestore();
   handlers = require("./index");
   require("firebase-functions").logger.info = () => {};
 });
@@ -35,7 +32,7 @@ beforeEach(async () => {
   await seedTeam(otherId, { robin: "active" });
 });
 after(async () => {
-  if (admin) await admin.app().delete();
+  if (getApps().length) await deleteApp(getApp());
 });
 
 function integration(name, callback) {
