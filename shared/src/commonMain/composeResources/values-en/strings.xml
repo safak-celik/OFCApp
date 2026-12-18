@@ -247,12 +247,17 @@
     <string name="club_stats_stat_draws">Draws</string>
     <string name="club_stats_stat_losses">Losses</string>
     <string name="club_stats_recent_results_title">Last match results</string>
+    <string name="club_stats_recent_form">Form</string>
+    <string name="club_stats_result_win_short">W</string>
+    <string name="club_stats_result_draw_short">D</string>
+    <string name="club_stats_result_loss_short">L</string>
     <string name="club_stats_recent_results_empty">No matches yet</string>
     <string name="club_stats_recent_results_empty_desc">No matches were found for this match type. Choose another filter or reload the results.</string>
     <string name="club_stats_match_unknown_opponent">Unknown opponent (club %1$s)</string>
     <string name="club_stats_match_time_unavailable">Date and time unavailable</string>
     <string name="club_match_details">Match statistics</string>
     <string name="club_match_close">Close</string>
+    <string name="club_match_view_club">View club</string>
     <string name="club_match_team_comparison">Teams</string>
     <string name="club_match_our_players">%1$s</string>
     <string name="club_match_opponent_players">%1$s</string>

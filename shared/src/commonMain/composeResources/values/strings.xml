@@ -255,12 +255,17 @@
     <string name="club_stats_stat_draws">Remis</string>
     <string name="club_stats_stat_losses">Niederlagen</string>
     <string name="club_stats_recent_results_title">Letzte Spielergebnisse</string>
+    <string name="club_stats_recent_form">Form</string>
+    <string name="club_stats_result_win_short">S</string>
+    <string name="club_stats_result_draw_short">U</string>
+    <string name="club_stats_result_loss_short">N</string>
     <string name="club_stats_recent_results_empty">Noch keine Spiele</string>
     <string name="club_stats_recent_results_empty_desc">Für diesen Spieltyp wurden keine Spiele gefunden. Wähle einen anderen Filter oder lade die Ergebnisse erneut.</string>
     <string name="club_stats_match_unknown_opponent">Unbekannter Gegner (Club %1$s)</string>
     <string name="club_stats_match_time_unavailable">Datum und Uhrzeit nicht verfügbar</string>
     <string name="club_match_details">Spielstatistik</string>
     <string name="club_match_close">Schließen</string>
+    <string name="club_match_view_club">Verein ansehen</string>
     <string name="club_match_team_comparison">Teams</string>
     <string name="club_match_our_players">%1$s</string>
     <string name="club_match_opponent_players">%1$s</string>

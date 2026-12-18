@@ -16,6 +16,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -35,8 +36,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -61,6 +64,7 @@ import clubsrating.composeapp.generated.resources.club_match_rating
 import clubsrating.composeapp.generated.resources.club_match_red_cards
 import clubsrating.composeapp.generated.resources.club_match_shots
 import clubsrating.composeapp.generated.resources.club_match_team_comparison
+import clubsrating.composeapp.generated.resources.club_match_view_club
 import clubsrating.composeapp.generated.resources.club_stats_match_time_unavailable
 import clubsrating.composeapp.generated.resources.club_stats_stat_unavailable
 import clubsrating.composeapp.generated.resources.player_detail_interceptions
@@ -91,11 +95,12 @@ internal fun MatchStatsDialog(
     opponentName: String,
     matchType: ProClubMatchType,
     onDismiss: () -> Unit,
+    onOpponentClick: (() -> Unit)? = null,
 ) {
     val details = match.details ?: return
     val title = stringResource(Res.string.club_match_details)
     AppDialog(onDismissRequest = onDismiss, paneTitle = title) { isWideLayout ->
-        MatchStatsDialogContent(match, club, opponentName, matchType, onDismiss, isWideLayout, details)
+        MatchStatsDialogContent(match, club, opponentName, matchType, onDismiss, isWideLayout, details, onOpponentClick)
     }
 }
 
@@ -124,8 +129,9 @@ private fun ColumnScope.MatchStatsDialogContent(
     onDismiss: () -> Unit,
     isWideLayout: Boolean,
     details: ClubMatchDetails,
+    onOpponentClick: (() -> Unit)? = null,
 ) {
-    MatchHeader(match, club.displayName, opponentName, matchType, onDismiss)
+    MatchHeader(match, club.displayName, opponentName, matchType, onDismiss, onOpponentClick)
     Column(
         modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())
             .padding(
@@ -180,6 +186,7 @@ private fun MatchHeader(
     opponentName: String,
     matchType: ProClubMatchType,
     onDismiss: () -> Unit,
+    onOpponentClick: (() -> Unit)? = null,
 ) {
     AppGlassSurface(
         shape = MaterialTheme.shapes.medium,
@@ -238,6 +245,32 @@ private fun MatchHeader(
                 style = MaterialTheme.typography.labelSmall,
                 textAlign = TextAlign.Center,
             )
+            if (onOpponentClick != null) {
+                // The results list opens these details on a tap, so the opponent's club is reached from here.
+                Row(
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = onOpponentClick)
+                        .padding(
+                            horizontal = DimensionsImplementation.spacing.spacingXS,
+                            vertical = DimensionsImplementation.spacing.spacingXXS,
+                        ),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS),
+                ) {
+                    Text(
+                        stringResource(Res.string.club_match_view_club),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Icon(
+                        Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        contentDescription = null,
+                        modifier = Modifier.size(DimensionsImplementation.spacing.spacingS),
+                    )
+                }
+            }
         }
     }
 }
