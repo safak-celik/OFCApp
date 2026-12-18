@@ -11,11 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.poll_not_eligible_desc
@@ -48,10 +50,12 @@ import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.RatingCard
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.domain.model.user.User
@@ -128,7 +132,7 @@ internal fun SurveyScreenContent(
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS, Alignment.Top),
     ) {
         when {
-            !state.isEligibilityResolved -> CircularProgressIndicator()
+            !state.isEligibilityResolved -> LoadingSpinner()
             !state.isCurrentUserEligibleForCurrentPoll -> NotAllowedToParticipateComponent()
             else -> SurveyComponent(
                 state = state,
@@ -275,13 +279,15 @@ private fun IncompleteBallotDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.survey_incomplete_title)) },
+        title = { Text(stringResource(Res.string.survey_incomplete_title), modifier = Modifier.semantics { heading() }) },
         text = { Text(pluralStringResource(Res.plurals.survey_incomplete_text, missing, missing)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(Res.string.survey_incomplete_submit)) }
+            TextButton(onClick = onConfirm, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.survey_incomplete_submit)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.survey_incomplete_continue)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) {
+                Text(stringResource(Res.string.survey_incomplete_continue))
+            }
         },
     )
 }

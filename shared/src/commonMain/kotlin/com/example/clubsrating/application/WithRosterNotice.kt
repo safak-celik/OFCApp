@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import clubsrating.composeapp.generated.resources.common_retry
 import clubsrating.composeapp.generated.resources.roster_incomplete_notice
 import com.example.clubsrating.auth.PlayerDirectory
 import com.example.clubsrating.components.AppCard
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.membership.EaRosterSource
 import com.example.clubsrating.utils.preview.AppPreview
@@ -86,7 +88,7 @@ private fun RosterNotice(
             if (isRefreshing) {
                 CircularProgressIndicator(Modifier.padding(spacing.spacingXS).size(20.dp), strokeWidth = 2.dp)
             } else {
-                TextButton(onClick = onRetry) { Text(stringResource(Res.string.common_retry)) }
+                TextButton(onClick = onRetry, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.common_retry)) }
             }
         }
     }

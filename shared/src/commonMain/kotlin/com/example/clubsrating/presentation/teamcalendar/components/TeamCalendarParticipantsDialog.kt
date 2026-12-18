@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.button_close
@@ -35,6 +37,7 @@ import clubsrating.composeapp.generated.resources.calendar_time
 import clubsrating.composeapp.generated.resources.no_entries
 import com.example.clubsrating.components.AppDialog
 import com.example.clubsrating.components.AppDialogSurface
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.teamcalendar.CalendarEventParticipantUiModel
 import com.example.clubsrating.presentation.teamcalendar.CalendarEventType
@@ -126,7 +129,7 @@ private fun ParticipantsHeader(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                IconButton(onClick = onDismiss) {
+                IconButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) {
                     Icon(Icons.Rounded.Close, contentDescription = stringResource(Res.string.button_close))
                 }
             }
@@ -135,7 +138,11 @@ private fun ParticipantsHeader(
                 horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingS),
             ) {
                 Icon(type.icon(), contentDescription = null, modifier = Modifier.size(24.dp))
-                Text(calendarEventTypeLabel(type), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(
+                    calendarEventTypeLabel(type),
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
             }
             Text(
                 "$dateLabel · $timeLabel",

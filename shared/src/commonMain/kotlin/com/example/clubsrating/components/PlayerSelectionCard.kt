@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -58,9 +59,15 @@ fun PlayerSelectionCard(
                 .drawBehind { drawRect(style.glossBrush) }
                 .then(
                     if (singleSelection) {
-                        Modifier.selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+                        Modifier.focusRing(
+                            RoundedCornerShape(12.dp),
+                        ).selectable(selected = isSelected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
                     } else {
-                        Modifier.toggleable(value = isSelected, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() })
+                        Modifier.focusRing(
+                            RoundedCornerShape(12.dp),
+                        ).toggleable(value = isSelected, enabled = enabled, role = Role.Checkbox, onValueChange = {
+                            onClick()
+                        })
                     },
                 )
                 .defaultMinSize(minHeight = 64.dp)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material.icons.rounded.Lock
@@ -54,6 +55,7 @@ import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.tour.LocalTourTargets
 import com.example.clubsrating.components.tour.TourTarget
 import com.example.clubsrating.components.tour.tourTarget
@@ -205,7 +207,7 @@ private fun ParticipantList(
                                         icon = Icons.Rounded.Lock,
                                         compact = true,
                                     )
-                                    TextButton(onClick = { onEvent(PollEvent.RefreshHostStatus) }) {
+                                    TextButton(onClick = { onEvent(PollEvent.RefreshHostStatus) }, modifier = Modifier.focusRing(CircleShape)) {
                                         Text(stringResource(Res.string.common_retry))
                                     }
                                 }

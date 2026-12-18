@@ -73,9 +73,13 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,8 +95,10 @@ import clubsrating.composeapp.generated.resources.team_switch_error
 import clubsrating.composeapp.generated.resources.team_switch_manage
 import com.example.clubsrating.components.EndVotingConfirmationDialog
 import com.example.clubsrating.components.EndVotingKind
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.appGlassBackground
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.tour.TourTarget
 import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -104,6 +110,7 @@ import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdActi
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdEvent
 import com.example.clubsrating.feature.poll.presentation.playeroftheday.PotdViewModel
 import com.example.clubsrating.presentation.summary.details.PlayerTrendDirection
+import com.example.clubsrating.presentation.summary.details.descriptionRes
 import com.example.clubsrating.utils.AppColors
 import com.example.clubsrating.utils.AppTextStyles
 import com.example.clubsrating.utils.preview.AppPreview
@@ -117,11 +124,14 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 private val ClassicBottomBarHeight = 76.dp
+
+/** The bar grows with the system font size so the tab labels are not cut off; beyond this scale the labels are truncated. */
+private const val MAX_BOTTOM_BAR_FONT_SCALE = 1.6f
 private val FloatingBottomBarContentClearance = DimensionsImplementation.spacing.spacingM
 private val FloatingBottomBarMaxWidth = 800.dp
 
 @Composable
-internal fun floatingBottomBarHeight(): Dp = ClassicBottomBarHeight
+internal fun floatingBottomBarHeight(): Dp = ClassicBottomBarHeight * LocalDensity.current.fontScale.coerceIn(1f, MAX_BOTTOM_BAR_FONT_SCALE)
 
 @Composable
 internal fun floatingBottomBarReservedSpace(): Dp = floatingBottomBarHeight() + FloatingBottomBarContentClearance
@@ -152,7 +162,7 @@ fun AppNavigationRail(
         Spacer(modifier = Modifier.weight(1f))
         AppTab.entries.forEachIndexed { index, tab ->
             NavigationRailItem(
-                modifier = Modifier.tourTarget(tab.tourTarget),
+                modifier = Modifier.tourTarget(tab.tourTarget).focusRing(RoundedCornerShape(16.dp)),
                 selected = selectedTabIndex == index,
                 onClick = { onSelectTab(index) },
                 icon = {
@@ -285,7 +295,14 @@ internal fun AppTopBarContent(
                                 null -> MaterialTheme.colorScheme.onSurfaceVariant
                             }
 
-                        Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            text = title,
+                            modifier = Modifier.semantics {
+                                heading()
+                            },
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
                         Row(
                             modifier = Modifier.wrapContentWidth(),
                             horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS, Alignment.CenterHorizontally),
@@ -304,7 +321,7 @@ internal fun AppTopBarContent(
                                     PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
                                     else -> Icons.AutoMirrored.Filled.TrendingFlat
                                 },
-                                contentDescription = null,
+                                contentDescription = playerDetailTopBarTrendUi?.trend?.let { stringResource(it.descriptionRes()) },
                                 tint = iconColor,
                                 modifier =
                                 Modifier
@@ -321,7 +338,14 @@ internal fun AppTopBarContent(
                         modifier = Modifier.wrapContentWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            text = title,
+                            modifier = Modifier.semantics {
+                                heading()
+                            },
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
                         Text(
                             text = currentPlayerName,
                             style = MaterialTheme.typography.labelMedium,
@@ -335,7 +359,14 @@ internal fun AppTopBarContent(
                         modifier = Modifier.wrapContentWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(text = title, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+                        Text(
+                            text = title,
+                            modifier = Modifier.semantics {
+                                heading()
+                            },
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.titleLarge,
+                        )
                     }
                 }
 
@@ -365,7 +396,7 @@ internal fun AppTopBarContent(
         },
         navigationIcon = {
             if (showBackButton) {
-                IconButton(onClick = onNavigateBack) {
+                IconButton(onClick = onNavigateBack, modifier = Modifier.focusRing(CircleShape)) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.a11y_back))
                 }
             }
@@ -375,7 +406,7 @@ internal fun AppTopBarContent(
                 ClubStatsRoute,
                 is ClubDetailsRoute,
                 -> {
-                    IconButton(onClick = onNavigateToClubSearch) {
+                    IconButton(onClick = onNavigateToClubSearch, modifier = Modifier.focusRing(CircleShape)) {
                         Icon(Icons.Default.Search, contentDescription = stringResource(Res.string.club_search_title))
                     }
                 }
@@ -385,6 +416,7 @@ internal fun AppTopBarContent(
                         TextButton(
                             onClick = onEndPoll,
                             enabled = !isEndingPoll,
+                            modifier = Modifier.focusRing(CircleShape),
                         ) {
                             Text(stringResource(Res.string.poll_end_action))
                         }
@@ -398,6 +430,7 @@ internal fun AppTopBarContent(
                         TextButton(
                             onClick = onEndPotd,
                             enabled = !isEndingPotd,
+                            modifier = Modifier.focusRing(CircleShape),
                         ) {
                             Text(stringResource(Res.string.poll_end_action))
                         }
@@ -413,7 +446,7 @@ internal fun AppTopBarContent(
                             onManageTeams = onManageTeams,
                         )
                     }
-                    IconButton(onClick = onNavigateToProfile, modifier = Modifier.tourTarget(TourTarget.SETTINGS_BUTTON)) {
+                    IconButton(onClick = onNavigateToProfile, modifier = Modifier.tourTarget(TourTarget.SETTINGS_BUTTON).focusRing(CircleShape)) {
                         Icon(Icons.Default.Settings, contentDescription = stringResource(Res.string.settings_title))
                     }
                 }
@@ -441,6 +474,7 @@ private fun TeamSwitcherButton(
                 expanded = true
                 onOpen()
             },
+            modifier = Modifier.focusRing(CircleShape),
         ) {
             if (state.isSwitching) {
                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -467,7 +501,7 @@ private fun TeamSwitcherButton(
                 state.isLoading && state.teams.isEmpty() -> Box(
                     modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),
                     contentAlignment = Alignment.Center,
-                ) { CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) }
+                ) { LoadingSpinner(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) }
 
                 // A failed switch is answered by the error sheet; this is for a list that could not be loaded.
                 state.hasError && state.teams.isEmpty() -> Text(
@@ -504,6 +538,7 @@ private fun TeamSwitcherButton(
                         expanded = false
                         if (!team.isActive) onSelectTeam(team.teamId)
                     },
+                    modifier = Modifier.focusRing(RectangleShape),
                 )
             }
             HorizontalDivider()
@@ -515,6 +550,7 @@ private fun TeamSwitcherButton(
                     expanded = false
                     onManageTeams()
                 },
+                modifier = Modifier.focusRing(RectangleShape),
             )
         }
     }
@@ -615,6 +651,7 @@ private fun RowScope.AppAnimatedBottomBarItem(
             .weight(1f)
             .fillMaxHeight()
             .tourTarget(tab.tourTarget)
+            .focusRing(RoundedCornerShape(16.dp))
             .selectable(
                 selected = selected,
                 role = Role.Tab,

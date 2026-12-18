@@ -9,11 +9,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Groups
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -23,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -44,11 +46,13 @@ import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.AppStateHeader
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.SkeletonBlock
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.rememberSkeletonColor
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.team.domain.membership.TeamMembershipSummary
@@ -113,9 +117,11 @@ internal fun TeamHubScreen(
         when {
             // First load: placeholders in the shape of the team cards. Later refreshes and switching keep the list.
             state.isLoading && state.teams.isEmpty() -> TeamHubSkeleton()
-            state.isLoading || state.isSwitching -> CircularProgressIndicator()
+            state.isLoading || state.isSwitching -> LoadingSpinner()
             state.hasError -> {
-                TextButton(onClick = { onEvent(TeamHubEvent.Refresh) }) { Text(stringResource(Res.string.common_retry)) }
+                TextButton(onClick = {
+                    onEvent(TeamHubEvent.Refresh)
+                }, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.common_retry)) }
             }
             state.teams.isEmpty() -> TeamStatusText(stringResource(Res.string.team_hub_empty), isError = false)
         }
@@ -123,7 +129,11 @@ internal fun TeamHubScreen(
             val isActive = team.teamId == state.activeTeamId
             AppCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
-                    modifier = Modifier.fillMaxWidth().clickable(enabled = !state.isSwitching) { onEvent(TeamHubEvent.Select(team.teamId)) }
+                    modifier = Modifier.fillMaxWidth().focusRing(
+                        RoundedCornerShape(12.dp),
+                    ).clickable(enabled = !state.isSwitching, role = Role.Button) {
+                        onEvent(TeamHubEvent.Select(team.teamId))
+                    }
                         .padding(DimensionsImplementation.spacing.spacingS),
                     verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS),
                 ) {

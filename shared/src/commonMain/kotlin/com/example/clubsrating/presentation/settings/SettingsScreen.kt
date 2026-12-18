@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -111,6 +114,7 @@ import com.example.clubsrating.auth.LoginSessionStore
 import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.SecondaryButton
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.components.tour.TourTarget
 import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.config.getDisplayAppVersionName
@@ -301,7 +305,7 @@ private fun SettingsScreenContent(
 
         if (onDeleteAccount != null) {
             item {
-                TextButton(onClick = onDeleteAccount, modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = onDeleteAccount, modifier = Modifier.fillMaxWidth().focusRing(CircleShape)) {
                     Text(stringResource(Res.string.account_delete_title), color = MaterialTheme.colorScheme.error)
                 }
             }
@@ -419,7 +423,9 @@ private fun ProfileThemeModeItem(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable { showThemeDialog = true }.padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) {
+                showThemeDialog = true
+            }.padding(DimensionsImplementation.spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -452,6 +458,7 @@ private fun ProfileThemeModeItem(
             title = {
                 Text(
                     text = stringResource(Res.string.settings_theme_dialog_title),
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -464,7 +471,7 @@ private fun ProfileThemeModeItem(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable {
+                                .focusRing(RoundedCornerShape(12.dp)).selectable(selected = mode == selectedMode, role = Role.RadioButton) {
                                     showThemeDialog = false
                                     onModeChanged(mode)
                                 }.padding(
@@ -532,7 +539,9 @@ private fun ProfileThemeColorModeItem(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable { showThemeDialog = true }.padding(DimensionsImplementation.spacing.spacingS),
+            modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) {
+                showThemeDialog = true
+            }.padding(DimensionsImplementation.spacing.spacingS),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -571,6 +580,7 @@ private fun ProfileThemeColorModeItem(
             title = {
                 Text(
                     text = stringResource(Res.string.settings_theme_color_dialog_title),
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -586,7 +596,7 @@ private fun ProfileThemeColorModeItem(
                             Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(10.dp))
-                                .clickable {
+                                .focusRing(RoundedCornerShape(12.dp)).selectable(selected = mode == selectedMode, role = Role.RadioButton) {
                                     showThemeDialog = false
                                     onModeChanged(mode)
                                 }.padding(
@@ -701,7 +711,10 @@ private fun ProfileToggleItem(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.padding(20.dp),
+            // The whole row is the switch for screen readers: title and description become its name.
+            modifier = Modifier.focusRing(
+                RoundedCornerShape(12.dp),
+            ).toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange).padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
@@ -721,7 +734,7 @@ private fun ProfileToggleItem(
             }
             Switch(
                 checked = checked,
-                onCheckedChange = onCheckedChange,
+                onCheckedChange = null,
             )
         }
     }
@@ -739,7 +752,7 @@ private fun ActionCard(
         modifier = modifier.fillMaxWidth(),
     ) {
         Row(
-            modifier = Modifier.clickable { onClick() }.padding(20.dp),
+            modifier = Modifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { onClick() }.padding(20.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {

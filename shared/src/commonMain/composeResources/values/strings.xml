@@ -873,4 +873,14 @@
     <string name="lineup_editor_title">Aufstellung bearbeiten</string>
     <string name="lineup_editor_filled">%1$d von %2$d Positionen besetzt</string>
     <string name="lineup_player_done">Fertig</string>
+    <string name="a11y_trend_up">Trend steigend</string>
+    <string name="a11y_trend_flat">Trend gleichbleibend</string>
+    <string name="a11y_trend_down">Trend fallend</string>
+    <string name="a11y_picker_hours">Stunden</string>
+    <string name="a11y_picker_minutes">Minuten</string>
+    <string name="a11y_picker_next">Nächster Wert</string>
+    <string name="a11y_picker_previous">Vorheriger Wert</string>
+    <string name="a11y_loading">Lädt</string>
+    <string name="a11y_refresh">Aktualisieren</string>
+    <string name="a11y_chart_summary">%1$s. Werte: %2$d, erster %3$s, letzter %4$s, niedrigster %5$s, höchster %6$s</string>
 </resources>

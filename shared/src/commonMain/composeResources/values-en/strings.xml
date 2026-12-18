@@ -861,4 +861,14 @@
     <string name="lineup_editor_title">Edit lineup</string>
     <string name="lineup_editor_filled">%1$d of %2$d positions filled</string>
     <string name="lineup_player_done">Done</string>
+    <string name="a11y_trend_up">Trend rising</string>
+    <string name="a11y_trend_flat">Trend steady</string>
+    <string name="a11y_trend_down">Trend falling</string>
+    <string name="a11y_picker_hours">Hours</string>
+    <string name="a11y_picker_minutes">Minutes</string>
+    <string name="a11y_picker_next">Next value</string>
+    <string name="a11y_picker_previous">Previous value</string>
+    <string name="a11y_loading">Loading</string>
+    <string name="a11y_refresh">Refresh</string>
+    <string name="a11y_chart_summary">%1$s. Values: %2$d, first %3$s, last %4$s, lowest %5$s, highest %6$s</string>
 </resources>

@@ -8,8 +8,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,7 +39,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -197,11 +201,14 @@ fun App(signInProviders: ProviderSignInLaunchers = ProviderSignInLaunchers()) {
         Box(modifier = Modifier.fillMaxSize()) {
             val errorSheet = remember { AppErrorSheetController() }
             CompositionLocalProvider(LocalAppErrorSheet provides errorSheet) {
-                AppMainContent(
-                    signInProviders = signInProviders,
-                    settingsScreenViewModel = settingsScreenViewModel,
-                    darkTheme = resolvedDarkTheme,
-                )
+                // Screen readers must not reach the app behind the maintenance message.
+                Box(modifier = if (appConfigState.isAppActive) Modifier else Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }) {
+                    AppMainContent(
+                        signInProviders = signInProviders,
+                        settingsScreenViewModel = settingsScreenViewModel,
+                        darkTheme = resolvedDarkTheme,
+                    )
+                }
             }
             AppErrorSheetHost(errorSheet)
 
@@ -452,18 +459,14 @@ private data class CalendarHomeState(
 
 @Composable
 private fun AppMaintenanceModeOverlay() {
-    val interactionSource = remember { MutableInteractionSource() }
-
     Box(
         modifier =
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.surface)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = {},
-            ),
+            // Swallows touches without announcing itself as a button.
+            .pointerInput(Unit) { detectTapGestures {} }
+            .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -696,8 +699,12 @@ private fun MainTabs(
     CompositionLocalProvider(LocalTourTargets provides tourTargets, LocalFullScreenController provides fullScreen) {
         Box(modifier = Modifier.fillMaxSize()) {
             Scaffold(
-                // Screen readers must not reach the app below the tour either.
-                modifier = if (tourStep != null || fullScreen.isVisible) Modifier.clearAndSetSemantics {} else Modifier,
+                // Neither screen readers nor the Tab key may reach the app below the tour or the full-screen view.
+                modifier = if (tourStep != null || fullScreen.isVisible) {
+                    Modifier.clearAndSetSemantics {}.focusProperties { canFocus = false }
+                } else {
+                    Modifier
+                },
                 containerColor = appBackgroundColor,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 topBar = {

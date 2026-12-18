@@ -56,6 +56,10 @@ object AppColors {
 
     val NeutralCharcoal = Color(0xFF292929)
 
+    /** Keyboard focus ring: strong blue, at least 5.5:1 against every surface of the matching theme. */
+    val FocusRingLight = Color(0xFF0057D9)
+    val FocusRingDark = Color(0xFF4D9DFF)
+
     data class ThemePalettePreview(val primary: Color, val primaryDark: Color, val primaryDeep: Color, val primaryLight: Color)
 
     fun previewPalette(

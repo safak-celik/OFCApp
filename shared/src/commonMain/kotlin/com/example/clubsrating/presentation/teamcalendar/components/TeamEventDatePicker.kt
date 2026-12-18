@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -35,6 +37,7 @@ import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.next_month
 import clubsrating.composeapp.generated.resources.previous_month
 import com.example.clubsrating.components.AppCard
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.teamcalendar.TeamCalendarPreviewData
 import com.example.clubsrating.presentation.teamcalendar.maxCalendarDate
@@ -75,6 +78,7 @@ internal fun TeamEventDatePicker(
                         onMonthNavigated(false)
                     },
                     enabled = enabled && month > minMonth,
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(Res.string.previous_month))
                 }
@@ -90,6 +94,7 @@ internal fun TeamEventDatePicker(
                         onMonthNavigated(true)
                     },
                     enabled = enabled && month < maxMonth,
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(Res.string.next_month))
                 }
@@ -147,7 +152,7 @@ private fun CalendarDay(
                 MaterialTheme.shapes.small,
             )
             .semantics { contentDescription = label }
-            .selectable(
+            .focusRing(RoundedCornerShape(12.dp)).selectable(
                 selected = selected,
                 enabled = enabled,
                 role = Role.RadioButton,

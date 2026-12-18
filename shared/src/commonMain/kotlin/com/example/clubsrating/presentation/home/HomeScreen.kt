@@ -35,7 +35,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.HowToVote
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SwapHoriz
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -92,6 +91,7 @@ import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.analytics.trackInvitation
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.LineChart
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.StatsCard
 import com.example.clubsrating.components.StatsSectionHeader
 import com.example.clubsrating.components.TwoPaneMinWidth
@@ -100,6 +100,8 @@ import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.AppFloatingActionButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.focusRing
+import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.components.statsCardWidth
 import com.example.clubsrating.components.tour.LocalTourTargets
 import com.example.clubsrating.components.tour.TourTarget
@@ -309,14 +311,14 @@ internal fun HomeScreenContent(
     ) { padding ->
         if (state.isLoading && !state.isRefreshing && state.chartEntries.isEmpty() && state.playerStats == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = AppColors.PrimaryColor)
+                LoadingSpinner(color = AppColors.PrimaryColor)
             }
         } else {
             PullToRefreshBox(
                 state = rememberPullToRefreshState(),
                 isRefreshing = state.isRefreshing,
                 onRefresh = onRefresh,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().refreshAction(onRefresh),
             ) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val contentPadding = PaddingValues(
@@ -611,7 +613,7 @@ private fun HomeVotingActionChip(
     val voteMissingDescription = stringResource(Res.string.home_vote_missing)
     Surface(
         onClick = onClick,
-        modifier = modifier.semantics { if (isVoteMissing) stateDescription = voteMissingDescription },
+        modifier = modifier.focusRing(MaterialTheme.shapes.medium).semantics { if (isVoteMissing) stateDescription = voteMissingDescription },
         shape = MaterialTheme.shapes.medium,
         color = style.homeVotingActionContainerColor,
         contentColor = style.homeVotingActionContentColor,

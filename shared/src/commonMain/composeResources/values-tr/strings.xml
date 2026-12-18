@@ -826,4 +826,14 @@
     <string name="lineup_editor_title">Kadroyu düzenle</string>
     <string name="lineup_editor_filled">%2$d pozisyondan %1$d dolu</string>
     <string name="lineup_player_done">Bitti</string>
+    <string name="a11y_trend_up">Eğilim yükseliyor</string>
+    <string name="a11y_trend_flat">Eğilim sabit</string>
+    <string name="a11y_trend_down">Eğilim düşüyor</string>
+    <string name="a11y_picker_hours">Saat</string>
+    <string name="a11y_picker_minutes">Dakika</string>
+    <string name="a11y_picker_next">Sonraki değer</string>
+    <string name="a11y_picker_previous">Önceki değer</string>
+    <string name="a11y_loading">Yükleniyor</string>
+    <string name="a11y_refresh">Yenile</string>
+    <string name="a11y_chart_summary">%1$s. Değer sayısı: %2$d, ilk %3$s, son %4$s, en düşük %5$s, en yüksek %6$s</string>
 </resources>

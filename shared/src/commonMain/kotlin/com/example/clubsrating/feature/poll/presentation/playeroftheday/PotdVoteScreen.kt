@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -21,6 +20,7 @@ import clubsrating.composeapp.generated.resources.potd_vote_submit_loading
 import com.example.clubsrating.analytics.AnalyticsScreen
 import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.PlayerSelectionCard
 import com.example.clubsrating.components.buttons.PrimaryButton
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -124,7 +124,7 @@ private fun PotdVoteScreenContent(
                 }
                 item {
                     if (isSubmitLoading) {
-                        CircularProgressIndicator()
+                        LoadingSpinner()
                         VerticalSpacerXS()
                     }
 

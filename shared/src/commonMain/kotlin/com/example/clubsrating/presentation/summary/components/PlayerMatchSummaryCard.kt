@@ -48,6 +48,7 @@ import clubsrating.composeapp.generated.resources.player_ratings_match_average
 import clubsrating.composeapp.generated.resources.player_ratings_max_rating
 import clubsrating.composeapp.generated.resources.player_ratings_vote_count
 import com.example.clubsrating.components.AppCard
+import com.example.clubsrating.components.focusRing
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.presentation.summary.details.IndividualRatingUi
 import com.example.clubsrating.utils.AppTextStyles
@@ -214,7 +215,7 @@ private fun ExcludedVotes(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(EXCLUDED_VOTES_CORNER_RADIUS))
-            .clickable(
+            .focusRing(RoundedCornerShape(12.dp)).clickable(
                 enabled = isClickable,
                 role = Role.Button,
                 onClickLabel = stringResource(Res.string.player_ratings_invalid_info_title),

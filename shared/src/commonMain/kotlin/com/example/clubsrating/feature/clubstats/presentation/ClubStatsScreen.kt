@@ -38,7 +38,6 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -59,6 +58,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -96,6 +98,7 @@ import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.application.PlayerDetailTopBarTrendUi
 import com.example.clubsrating.components.AppModalBottomSheet
 import com.example.clubsrating.components.FullScreenOverlay
+import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.StatsCard
 import com.example.clubsrating.components.TwoPaneMinWidth
 import com.example.clubsrating.components.TwoPaneRow
@@ -105,6 +108,8 @@ import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.components.error.description
+import com.example.clubsrating.components.focusRing
+import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.components.statsCardWidth
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
@@ -128,6 +133,7 @@ import com.example.clubsrating.presentation.lineup.LineupViewModel
 import com.example.clubsrating.presentation.lineup.LineupViewState
 import com.example.clubsrating.presentation.lineup.previewLineupState
 import com.example.clubsrating.presentation.summary.details.PlayerTrendDirection
+import com.example.clubsrating.presentation.summary.details.descriptionRes
 import com.example.clubsrating.utils.AppColors
 import com.example.clubsrating.utils.AppTextStyles
 import com.example.clubsrating.utils.preview.AppPreview
@@ -243,7 +249,7 @@ internal fun ProClubStatsScreenContent(
         state = pullToRefreshState,
         isRefreshing = state.isLoading && state.stats != null,
         onRefresh = { onEvent(ClubStatsEvent.Refresh) },
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().refreshAction { onEvent(ClubStatsEvent.Refresh) },
     ) {
         state.selectedLineupPlayerStats?.let { dialogState ->
             LineupPlayerStatsDialog(
@@ -411,7 +417,7 @@ private fun ClubLineupSection(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                IconButton(onClick = onShowInfo, interactionSource = interactionSource) {
+                IconButton(onClick = onShowInfo, interactionSource = interactionSource, modifier = Modifier.focusRing(CircleShape)) {
                     Icon(
                         imageVector = Icons.Outlined.Info,
                         tint = if (pressed) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -447,6 +453,7 @@ private fun ClubLineupHeader(
                 IconButton(
                     enabled = !state.isSaving && !state.isLoading,
                     onClick = { onEvent(LineupEvent.StartEditing) },
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Icon(
                         tint = AppColors.PrimaryColor,
@@ -457,6 +464,7 @@ private fun ClubLineupHeader(
                 IconButton(
                     enabled = !state.isSaving && !state.isSharingLineup,
                     onClick = { onEvent(LineupEvent.ShareLineup) },
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Share,
@@ -488,6 +496,7 @@ private fun PublicLineupInfoDialog(onDismiss: () -> Unit) {
         title = {
             Text(
                 text = stringResource(Res.string.lineup_public_info_title),
+                modifier = Modifier.semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -508,7 +517,7 @@ private fun PublicLineupInfoDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.button_close)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.button_close)) }
         },
     )
 }
@@ -619,6 +628,7 @@ private fun LineupPlayerStatsDialog(
                 }
                 Text(
                     text = stringResource(Res.string.lineup_player_stats_dialog_title, state.playerName),
+                    modifier = Modifier.semantics { heading() },
                     style = AppTextStyles.headlineSmall(),
                 )
             }
@@ -627,7 +637,7 @@ private fun LineupPlayerStatsDialog(
                     modifier = Modifier.fillMaxWidth().padding(DimensionsImplementation.spacing.spacingM),
                     horizontalArrangement = Arrangement.Center,
                 ) {
-                    CircularProgressIndicator()
+                    LoadingSpinner()
                 }
             } else {
                 Surface(
@@ -678,7 +688,7 @@ private fun LineupPlayerStatsDialog(
             }
             TextButton(
                 onClick = onDismiss,
-                modifier = Modifier.align(Alignment.End),
+                modifier = Modifier.align(Alignment.End).focusRing(CircleShape),
             ) {
                 Text(stringResource(Res.string.button_close))
             }
@@ -736,7 +746,7 @@ private fun PlayerRatingTrendRow(trendUi: PlayerDetailTopBarTrendUi) {
                 PlayerTrendDirection.DOWN -> Icons.AutoMirrored.Filled.TrendingDown
                 else -> Icons.AutoMirrored.Filled.TrendingFlat
             },
-            contentDescription = null,
+            contentDescription = trendUi.trend?.let { stringResource(it.descriptionRes()) },
             tint = iconColor,
             modifier = Modifier
                 .size(20.dp)
@@ -753,7 +763,7 @@ private fun PlayerDialogStat(
     modifier: Modifier = Modifier,
 ) {
     Surface(
-        modifier = modifier,
+        modifier = modifier.semantics(mergeDescendants = true) {},
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceVariant,
     ) {
@@ -883,7 +893,7 @@ private fun TopPerformerSection(
                 rank = index + 1,
                 title = cardTitles[index],
                 modifier = onPlayerClick?.let { click ->
-                    cardModifier.clickable { click(item.playerName) }
+                    cardModifier.focusRing(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { click(item.playerName) }
                 } ?: cardModifier,
                 percentage = isPercentage,
                 currentValue = item.value,

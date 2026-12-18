@@ -22,6 +22,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -62,8 +64,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
@@ -123,9 +128,12 @@ import com.example.clubsrating.analytics.TrackScreenView
 import com.example.clubsrating.analytics.trackClubSelected
 import com.example.clubsrating.application.LocalFloatingBottomBarInset
 import com.example.clubsrating.components.AppCard
+import com.example.clubsrating.components.LoadingBar
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.focusRing
+import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -226,13 +234,14 @@ internal fun ClubSearchScreenContent(
         AlertDialog(
             onDismissRequest = { onEvent(ClubSearchEvent.DismissNotificationPrompt) },
             icon = { Icon(Icons.Outlined.NotificationsNone, contentDescription = null) },
-            title = { Text(stringResource(Res.string.club_search_match_notifications_title)) },
+            title = { Text(stringResource(Res.string.club_search_match_notifications_title), modifier = Modifier.semantics { heading() }) },
             text = { Text(stringResource(Res.string.club_search_match_notifications_description, club.displayName)) },
             confirmButton = {
                 TextButton(
                     onClick = { onEvent(ClubSearchEvent.SetMatchNotifications(club, true)) },
                     enabled = !state.isSyncingMatchNotifications &&
                         state.matchNotificationKeys.size < RecentClubsRepository.MATCH_NOTIFICATIONS_LIMIT,
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Text(
                         stringResource(
@@ -246,7 +255,7 @@ internal fun ClubSearchScreenContent(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { onEvent(ClubSearchEvent.DismissNotificationPrompt) }) {
+                TextButton(onClick = { onEvent(ClubSearchEvent.DismissNotificationPrompt) }, modifier = Modifier.focusRing(CircleShape)) {
                     Text(stringResource(Res.string.club_search_match_notifications_later))
                 }
             },
@@ -266,9 +275,12 @@ internal fun ClubSearchScreenContent(
             leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
             trailingIcon = {
                 if (state.query.isNotEmpty()) {
-                    IconButton(onClick = {
-                        onEvent(ClubSearchEvent.UpdateQuery(""))
-                    }) {
+                    IconButton(
+                        onClick = {
+                            onEvent(ClubSearchEvent.UpdateQuery(""))
+                        },
+                        modifier = Modifier.focusRing(CircleShape),
+                    ) {
                         Icon(Icons.Default.Close, contentDescription = stringResource(Res.string.common_clear_text))
                     }
                 }
@@ -282,7 +294,7 @@ internal fun ClubSearchScreenContent(
             state = rememberPullToRefreshState(),
             isRefreshing = state.isRefreshing,
             onRefresh = { onEvent(ClubSearchEvent.Refresh) },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).refreshAction { onEvent(ClubSearchEvent.Refresh) },
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 320.dp),
@@ -322,7 +334,7 @@ internal fun ClubSearchScreenContent(
                             actionLabel = stringResource(Res.string.common_retry),
                             onAction = { onEvent(ClubSearchEvent.LoadHistory) },
                         )
-                        TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
+                        TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }, modifier = Modifier.focusRing(CircleShape)) {
                             Text(stringResource(Res.string.club_search_recent_clear))
                         }
                     }
@@ -341,7 +353,7 @@ internal fun ClubSearchScreenContent(
                 if (state.query.trim().length < 3) {
                     if (state.favoriteClubs.size >= 2) {
                         item(span = { GridItemSpan(maxLineSpan) }) {
-                            TextButton(onClick = { onEvent(ClubSearchEvent.OpenComparison) }) {
+                            TextButton(onClick = { onEvent(ClubSearchEvent.OpenComparison) }, modifier = Modifier.focusRing(CircleShape)) {
                                 Text(stringResource(Res.string.club_compare_title))
                             }
                         }
@@ -356,23 +368,24 @@ internal fun ClubSearchScreenContent(
                                 val pressed by interactionSource.collectIsPressedAsState()
                                 Icon(Icons.Default.Favorite, contentDescription = null, tint = Color(0xFFFF3B5C))
                                 Text(stringResource(Res.string.club_search_favorites_title), style = MaterialTheme.typography.titleMedium)
-                                Icon(
-                                    imageVector = Icons.Outlined.Info,
-                                    contentDescription = stringResource(Res.string.club_search_favorites_info_open),
-                                    tint =
-                                    if (pressed) {
-                                        MaterialTheme.colorScheme.onSurface
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                    modifier = Modifier.size(20.dp).clickable(
-                                        interactionSource = interactionSource,
-                                        indication = null,
-                                        onClick = {
-                                            showFavoritesInfo = true
+                                // IconButton keeps the 48dp touch target and the button role for screen readers.
+                                IconButton(
+                                    onClick = { showFavoritesInfo = true },
+                                    interactionSource = interactionSource,
+                                    modifier = Modifier.focusRing(CircleShape),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Info,
+                                        contentDescription = stringResource(Res.string.club_search_favorites_info_open),
+                                        tint =
+                                        if (pressed) {
+                                            MaterialTheme.colorScheme.onSurface
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
                                         },
-                                    ),
-                                )
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
                             }
                         }
                         items(favoriteSectionClubs, key = { "${it.platform.lowercase()}:${it.eaClubId}" }) { club ->
@@ -415,7 +428,7 @@ internal fun ClubSearchScreenContent(
                                     Icon(Icons.Outlined.History, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                                     Text(stringResource(Res.string.club_search_recent_title), style = MaterialTheme.typography.titleMedium)
                                 }
-                                TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }) {
+                                TextButton(onClick = { onEvent(ClubSearchEvent.ClearHistory) }, modifier = Modifier.focusRing(CircleShape)) {
                                     Text(stringResource(Res.string.club_search_recent_clear))
                                 }
                             }
@@ -454,7 +467,7 @@ internal fun ClubSearchScreenContent(
                             if (state.clubs.isEmpty()) {
                                 ClubListSkeleton(stringResource(Res.string.club_search_loading))
                             } else {
-                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                LoadingBar(modifier = Modifier.fillMaxWidth())
                             }
                         }
                     }
@@ -519,7 +532,7 @@ private fun FavoritesInfoDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text(stringResource(Res.string.club_search_favorites_info_title)) },
+        title = { Text(stringResource(Res.string.club_search_favorites_info_title), modifier = Modifier.semantics { heading() }) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -546,7 +559,7 @@ private fun FavoritesInfoDialog(onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.button_close)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.focusRing(CircleShape)) { Text(stringResource(Res.string.button_close)) }
         },
     )
 }
@@ -557,7 +570,11 @@ private fun FavoritesInfoItem(
     title: String,
     description: String,
 ) {
-    Row(horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS), verticalAlignment = Alignment.Top) {
+    Row(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
+        verticalAlignment = Alignment.Top,
+    ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
         Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacing3XS)) {
             Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
@@ -593,7 +610,12 @@ private fun ClubSearchResultCard(
     AppCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = DimensionsImplementation.spacing.spacingXS)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().focusRing(RoundedCornerShape(12.dp)).clickable(
+                role = Role.Button,
+                onClick = onClick,
+            ).padding(vertical = DimensionsImplementation.spacing.spacingXS),
+        ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(end = DimensionsImplementation.spacing.spacingXXS),
                 verticalAlignment = Alignment.CenterVertically,
@@ -601,7 +623,6 @@ private fun ClubSearchResultCard(
                 Row(
                     modifier = Modifier
                         .weight(1f)
-                        .clickable(onClick = onClick)
                         .padding(
                             start = DimensionsImplementation.spacing.spacingS,
                             top = DimensionsImplementation.spacing.spacingXS,
@@ -615,6 +636,7 @@ private fun ClubSearchResultCard(
                 IconButton(
                     onClick = onFavoriteToggle,
                     enabled = isFavorite || canAddFavorite,
+                    modifier = Modifier.focusRing(CircleShape),
                 ) {
                     Icon(
                         if (isFavorite) Icons.Default.Favorite else Icons.Outlined.FavoriteBorder,
@@ -632,6 +654,7 @@ private fun ClubSearchResultCard(
                     IconButton(
                         onClick = onMatchNotificationsToggle,
                         enabled = !matchNotificationsBusy && (matchNotificationsEnabled || canEnableMatchNotifications),
+                        modifier = Modifier.focusRing(CircleShape),
                     ) {
                         Icon(
                             if (matchNotificationsEnabled) Icons.Default.NotificationsActive else Icons.Outlined.NotificationsNone,
@@ -727,7 +750,7 @@ private fun ClubSearchResultCard(
                     )
                 }
             } else if (summaryResult == null) {
-                LinearProgressIndicator(
+                LoadingBar(
                     modifier = Modifier.fillMaxWidth().padding(
                         horizontal = DimensionsImplementation.spacing.spacingM,
                         vertical = DimensionsImplementation.spacing.spacingXXS,
