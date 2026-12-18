@@ -30,6 +30,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
@@ -405,7 +407,7 @@ private fun TeamCalendarDialogs(
     if (state.pendingDeletionId != null) {
         AlertDialog(
             onDismissRequest = { onEvent(TeamCalendarScreenEvent.DismissDeleteEvent) },
-            title = { Text(stringResource(Res.string.calendar_delete_title)) },
+            title = { Text(stringResource(Res.string.calendar_delete_title), modifier = Modifier.semantics { heading() }) },
             text = { Text(stringResource(Res.string.calendar_delete_message)) },
             confirmButton = {
                 TextButton(onClick = { onEvent(TeamCalendarScreenEvent.ConfirmDeleteEvent) }, enabled = !state.isDeleting) {

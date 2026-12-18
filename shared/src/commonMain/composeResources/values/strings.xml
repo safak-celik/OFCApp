@@ -881,4 +881,5 @@
     <string name="a11y_picker_next">Nächster Wert</string>
     <string name="a11y_picker_previous">Vorheriger Wert</string>
     <string name="a11y_loading">Lädt</string>
+    <string name="a11y_refresh">Aktualisieren</string>
 </resources>

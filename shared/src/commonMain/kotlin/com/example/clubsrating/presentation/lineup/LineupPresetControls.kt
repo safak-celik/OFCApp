@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ExpandMore
@@ -38,8 +40,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
@@ -175,7 +179,18 @@ internal fun LineupLibraryDialogs(
         AlertDialog(
             onDismissRequest = { onEvent(LineupEvent.DismissPresetNameDialog) },
             title = {
-                Text(stringResource(if (dialog == LineupNameDialog.CREATE) Res.string.lineup_preset_create else Res.string.lineup_preset_rename))
+                Text(
+                    stringResource(
+                        if (dialog ==
+                            LineupNameDialog.CREATE
+                        ) {
+                            Res.string.lineup_preset_create
+                        } else {
+                            Res.string.lineup_preset_rename
+                        },
+                    ),
+                    modifier = Modifier.semantics { heading() },
+                )
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
@@ -186,6 +201,8 @@ internal fun LineupLibraryDialogs(
                         supportingText = { Text(stringResource(Res.string.lineup_preset_name_hint)) },
                         singleLine = true,
                         enabled = !state.isSaving,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { if (state.canSubmitPresetName) onEvent(LineupEvent.SavePresetName) }),
                     )
                     state.libraryError?.let { Text(lineupFailureMessage(it), color = MaterialTheme.colorScheme.error) }
                 }
@@ -215,6 +232,7 @@ internal fun LineupLibraryDialogs(
                             else -> Res.string.lineup_preset_discard
                         },
                     ),
+                    modifier = Modifier.semantics { heading() },
                 )
             },
             text = {

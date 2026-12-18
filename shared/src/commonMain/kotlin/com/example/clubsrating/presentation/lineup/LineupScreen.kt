@@ -26,6 +26,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.rounded.Add
@@ -65,10 +67,12 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
@@ -104,6 +108,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun LineupScreen(
@@ -492,10 +497,11 @@ private fun PlayerSelectionDialog(
     onDismiss: () -> Unit,
 ) {
     var query by remember(positionId) { mutableStateOf("") }
+    val focusManager = LocalFocusManager.current
     // The sheet moves on to the next position under the finger, so the second tap of a double tap must not assign.
     var acceptsSelection by remember(positionId) { mutableStateOf(false) }
     LaunchedEffect(positionId) {
-        delay(SELECTION_GUARD_MILLIS)
+        delay(SELECTION_GUARD_MILLIS.milliseconds)
         acceptsSelection = true
     }
     val filteredPlayers = remember(players, query) {
@@ -547,6 +553,8 @@ private fun PlayerSelectionDialog(
                     onValueChange = { query = it },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
                     shape = MaterialTheme.shapes.medium,
                     label = { Text(stringResource(Res.string.lineup_player_search)) },
                     leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },

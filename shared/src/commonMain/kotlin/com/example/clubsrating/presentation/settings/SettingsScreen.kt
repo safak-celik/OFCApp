@@ -455,6 +455,7 @@ private fun ProfileThemeModeItem(
             title = {
                 Text(
                     text = stringResource(Res.string.settings_theme_dialog_title),
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
@@ -574,6 +575,7 @@ private fun ProfileThemeColorModeItem(
             title = {
                 Text(
                     text = stringResource(Res.string.settings_theme_color_dialog_title),
+                    modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )

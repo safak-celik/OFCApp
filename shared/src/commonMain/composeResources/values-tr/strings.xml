@@ -834,4 +834,5 @@
     <string name="a11y_picker_next">Sonraki değer</string>
     <string name="a11y_picker_previous">Önceki değer</string>
     <string name="a11y_loading">Yükleniyor</string>
+    <string name="a11y_refresh">Yenile</string>
 </resources>

@@ -117,6 +117,7 @@ internal fun RedeemInvitationScreen(
             label = stringResource(Res.string.team_redeem_label),
             enabled = !state.isBusy,
             capitalization = KeyboardCapitalization.Characters,
+            onDone = { if (state.canSubmit) onEvent(RedeemInvitationEvent.Submit) },
         )
         state.message?.takeUnless { it == RedeemMessage.ERROR }?.let { message ->
             TeamStatusText(

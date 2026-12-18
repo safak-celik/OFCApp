@@ -100,6 +100,7 @@ import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.AppFloatingActionButton
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
+import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.components.statsCardWidth
 import com.example.clubsrating.components.tour.LocalTourTargets
 import com.example.clubsrating.components.tour.TourTarget
@@ -316,7 +317,7 @@ internal fun HomeScreenContent(
                 state = rememberPullToRefreshState(),
                 isRefreshing = state.isRefreshing,
                 onRefresh = onRefresh,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().refreshAction(onRefresh),
             ) {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
                     val contentPadding = PaddingValues(

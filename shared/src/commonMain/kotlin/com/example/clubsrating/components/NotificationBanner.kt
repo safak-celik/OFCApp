@@ -24,7 +24,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -46,6 +50,9 @@ internal fun NotificationBanner(
     modifier: Modifier = Modifier,
     shadowElevation: Dp = 8.dp,
     icon: ImageVector = Icons.Outlined.Notifications,
+    // What screen readers announce when the banner appears. A message with a running countdown passes a text without the time,
+    // because a live region would read the changed text out again every second.
+    announcement: String = message,
 ) {
     val spacing = DimensionsImplementation.spacing
     val primary = MaterialTheme.colorScheme.primary
@@ -77,7 +84,10 @@ internal fun NotificationBanner(
             ) {
                 Text(
                     message,
-                    modifier = Modifier.padding(top = spacing.spacing3XS),
+                    modifier = Modifier.padding(top = spacing.spacing3XS).semantics {
+                        contentDescription = announcement
+                        liveRegion = LiveRegionMode.Polite
+                    },
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(

@@ -29,6 +29,7 @@ import com.example.clubsrating.components.TwoPaneRow
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.description
+import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.error.AppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -96,7 +97,7 @@ internal fun ClubDetailsScreenContent(
         state = rememberPullToRefreshState(),
         isRefreshing = state.isLoading && state.stats != null,
         onRefresh = { onEvent(ClubDetailsEvent.Refresh) },
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().refreshAction { onEvent(ClubDetailsEvent.Refresh) },
     ) {
         state.selectedTopPerformerMatchStats?.let { dialogState ->
             TopPerformerMatchStatsDialog(

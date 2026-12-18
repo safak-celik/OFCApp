@@ -30,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.poll_not_eligible_desc
@@ -275,7 +277,7 @@ private fun IncompleteBallotDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.survey_incomplete_title)) },
+        title = { Text(stringResource(Res.string.survey_incomplete_title), modifier = Modifier.semantics { heading() }) },
         text = { Text(pluralStringResource(Res.plurals.survey_incomplete_text, missing, missing)) },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(stringResource(Res.string.survey_incomplete_submit)) }

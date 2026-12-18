@@ -20,6 +20,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.account_error
 import clubsrating.composeapp.generated.resources.button_cancel
@@ -222,6 +224,7 @@ private fun ConfirmationDialog(
                         PendingConfirmation.DeleteTeam -> Res.string.team_details_delete
                     },
                 ),
+                modifier = Modifier.semantics { heading() },
             )
         },
         text = {
@@ -239,6 +242,7 @@ private fun ConfirmationDialog(
                         onValueChange = { onEvent(TeamDetailsEvent.DeleteConfirmNameChanged(it)) },
                         label = stringResource(Res.string.team_details_delete_confirm_label),
                         enabled = !state.isBusy,
+                        onDone = { if (state.canConfirmPending) onEvent(TeamDetailsEvent.Confirm) },
                     )
                 }
                 TeamDetailsMessageText(state.message)

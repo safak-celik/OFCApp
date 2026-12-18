@@ -108,6 +108,7 @@ import com.example.clubsrating.components.error.ReportActionError
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
 import com.example.clubsrating.components.error.description
+import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.components.statsCardWidth
 import com.example.clubsrating.config.ActiveClub
 import com.example.clubsrating.config.ClubDefinition
@@ -247,7 +248,7 @@ internal fun ProClubStatsScreenContent(
         state = pullToRefreshState,
         isRefreshing = state.isLoading && state.stats != null,
         onRefresh = { onEvent(ClubStatsEvent.Refresh) },
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().refreshAction { onEvent(ClubStatsEvent.Refresh) },
     ) {
         state.selectedLineupPlayerStats?.let { dialogState ->
             LineupPlayerStatsDialog(

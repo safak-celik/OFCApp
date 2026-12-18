@@ -5,6 +5,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.button_cancel
 import clubsrating.composeapp.generated.resources.end_voting_confirm_action
@@ -34,6 +37,7 @@ fun EndVotingConfirmationDialog(
                         EndVotingKind.PLAYER_OF_THE_DAY -> Res.string.end_voting_confirm_potd_title
                     },
                 ),
+                modifier = Modifier.semantics { heading() },
             )
         },
         text = { Text(stringResource(Res.string.end_voting_confirm_text)) },

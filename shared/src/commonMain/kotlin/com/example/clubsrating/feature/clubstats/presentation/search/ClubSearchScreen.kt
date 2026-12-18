@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -129,6 +130,7 @@ import com.example.clubsrating.components.LoadingBar
 import com.example.clubsrating.components.error.LocalAppErrorSheet
 import com.example.clubsrating.components.error.ReportScreenError
 import com.example.clubsrating.components.error.ScreenError
+import com.example.clubsrating.components.refreshAction
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.core.error.toAppError
 import com.example.clubsrating.dimensions.DimensionsImplementation
@@ -229,7 +231,7 @@ internal fun ClubSearchScreenContent(
         AlertDialog(
             onDismissRequest = { onEvent(ClubSearchEvent.DismissNotificationPrompt) },
             icon = { Icon(Icons.Outlined.NotificationsNone, contentDescription = null) },
-            title = { Text(stringResource(Res.string.club_search_match_notifications_title)) },
+            title = { Text(stringResource(Res.string.club_search_match_notifications_title), modifier = Modifier.semantics { heading() }) },
             text = { Text(stringResource(Res.string.club_search_match_notifications_description, club.displayName)) },
             confirmButton = {
                 TextButton(
@@ -285,7 +287,7 @@ internal fun ClubSearchScreenContent(
             state = rememberPullToRefreshState(),
             isRefreshing = state.isRefreshing,
             onRefresh = { onEvent(ClubSearchEvent.Refresh) },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).refreshAction { onEvent(ClubSearchEvent.Refresh) },
         ) {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 320.dp),
@@ -522,7 +524,7 @@ private fun FavoritesInfoDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Outlined.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-        title = { Text(stringResource(Res.string.club_search_favorites_info_title)) },
+        title = { Text(stringResource(Res.string.club_search_favorites_info_title), modifier = Modifier.semantics { heading() }) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
