@@ -102,6 +102,7 @@ import com.example.clubsrating.utils.cardContainerColor
 import com.example.clubsrating.utils.formatLocalDateTime
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ScreenPreviews
+import com.example.clubsrating.utils.ratingColor
 import org.jetbrains.compose.resources.stringResource
 
 private enum class TeamSide { OURS, OPPONENT }
@@ -591,14 +592,8 @@ private fun PlayerStatsRow(player: ClubMatchPlayerStats) {
     }
 }
 
-/** Same green, yellow and red bands as the rating cards, so a rating reads the same everywhere. */
 @Composable
-private fun ratingTint(rating: Double?): Color = when {
-    rating == null -> MaterialTheme.colorScheme.onSurfaceVariant
-    rating >= 8.0 -> AppColors.PrimaryColor
-    rating >= 5.0 -> AppColors.WarningColor
-    else -> AppColors.ErrorColor
-}
+private fun ratingTint(rating: Double?): Color = rating?.let(::ratingColor) ?: MaterialTheme.colorScheme.onSurfaceVariant
 
 @Composable
 private fun StatBadge(

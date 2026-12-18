@@ -48,7 +48,6 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -218,32 +217,8 @@ private fun StatsCardHeader(
             overflow = TextOverflow.Ellipsis,
         )
         if (rank != null) {
-            RankBadge(rank)
+            RankBadge(rank, size = CardRankBadgeSize)
         }
-    }
-}
-
-/** Position badge; the first three are tinted like medals, the others stay neutral. */
-@Composable
-private fun RankBadge(rank: Int) {
-    val tint = when (rank) {
-        1 -> AppColors.AccentAmber.copy(alpha = 0.45f)
-        2 -> AppColors.AccentAmber.copy(alpha = 0.30f)
-        3 -> AppColors.AccentAmber.copy(alpha = 0.18f)
-        else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.10f)
-    }
-    Box(
-        modifier = Modifier
-            .size(CardRankBadgeSize)
-            .background(tint, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = rank.toString(),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
     }
 }
 
