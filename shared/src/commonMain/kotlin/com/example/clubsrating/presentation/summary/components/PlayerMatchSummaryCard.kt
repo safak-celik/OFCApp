@@ -1,5 +1,7 @@
 package com.example.clubsrating.presentation.summary.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -28,6 +30,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,10 +60,13 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val MAX_RATING = 10.0
+private const val MIN_RATING = 1
+private const val MAX_RATING_VALUE = 10
 private val EXCLUDED_VOTES_CORNER_RADIUS = 8.dp
 private val HISTOGRAM_BAR_AREA_HEIGHT = 56.dp
 private val HISTOGRAM_MAX_SLOT_WIDTH = 36.dp
 private val HISTOGRAM_COUNT_LABEL_HEIGHT = 20.dp
+private const val HISTOGRAM_ANIMATION_MS = 600
 
 @Composable
 fun PlayerMatchSummaryCard(
@@ -250,16 +257,18 @@ private fun ExcludedVotes(
     }
 }
 
-/** One bar per rating that was given; the bar height is the number of votes. Only votes that count towards the average. */
+/** One bar for every rating from 1 to 10; the bar height is the number of votes. Only votes that count towards the average. */
 @Composable
 private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
-    val votesByValue = ratings.groupBy { it.value }.toList().sortedBy { (value, _) -> value }
-    val maxVotes = votesByValue.maxOfOrNull { (_, votes) -> votes.size } ?: return
+    if (ratings.isEmpty()) return
+    val grouped = ratings.groupBy { it.value }
+    val votesByValue = (MIN_RATING..MAX_RATING_VALUE).map { value -> value to grouped[value].orEmpty() }
+    val maxVotes = votesByValue.maxOf { (_, votes) -> votes.size }
     val barAreaHeight = HISTOGRAM_BAR_AREA_HEIGHT
     val slotSpacing = DimensionsImplementation.spacing.spacing3XS
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        // Only the ratings that were given get a bar. Few bars stay slim and centered, many bars share the width.
+        // Every rating gets a bar, so the distribution is always readable at a glance.
         val slotWidth = minOf(HISTOGRAM_MAX_SLOT_WIDTH, (maxWidth - slotSpacing * (votesByValue.size - 1)) / votesByValue.size)
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -267,6 +276,13 @@ private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
         ) {
             votesByValue.forEach { (value, votes) ->
                 val color = ratingColor(value.toDouble())
+                // Grows from 0 when the card appears and glides to the new height whenever a refresh brings other votes.
+                val animatedFraction = remember { Animatable(0f) }
+                val targetFraction = votes.size.toFloat() / maxVotes
+                LaunchedEffect(targetFraction) {
+                    animatedFraction.animateTo(targetFraction, tween(durationMillis = HISTOGRAM_ANIMATION_MS))
+                }
+                val barFraction = animatedFraction.value
 
                 Column(
                     modifier = Modifier.width(slotWidth),
@@ -278,17 +294,19 @@ private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Bottom,
                     ) {
-                        Text(
-                            votes.size.toString(),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                        if (votes.isNotEmpty()) {
+                            Text(
+                                votes.size.toString(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         Spacer(Modifier.height(DimensionsImplementation.spacing.spacing4XS))
                         val barSpace = barAreaHeight - HISTOGRAM_COUNT_LABEL_HEIGHT
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth(0.62f)
-                                .height(barSpace * (votes.size.toFloat() / maxVotes))
+                                .height(barSpace * barFraction)
                                 .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp)),
                         ) {
                             Box(modifier = Modifier.fillMaxSize().background(color))
@@ -298,7 +316,7 @@ private fun VoteHistogram(ratings: List<IndividualRatingUi>) {
                         value.toString(),
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
-                        color = color,
+                        color = if (votes.isEmpty()) color.copy(alpha = 0.4f) else color,
                     )
                 }
             }
