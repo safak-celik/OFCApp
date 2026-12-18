@@ -84,6 +84,7 @@ import com.example.clubsrating.components.AppDialog
 import com.example.clubsrating.components.AppDialogSurface
 import com.example.clubsrating.components.AppGlassSurface
 import com.example.clubsrating.components.appCardContainerColor
+import com.example.clubsrating.components.buttons.FilterButton
 import com.example.clubsrating.config.ClubDefinition
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.feature.clubstats.domain.model.ClubMatchDetails
@@ -102,6 +103,8 @@ import com.example.clubsrating.utils.formatLocalDateTime
 import com.example.clubsrating.utils.preview.AppPreview
 import com.example.clubsrating.utils.preview.ScreenPreviews
 import org.jetbrains.compose.resources.stringResource
+
+private enum class TeamSide { OURS, OPPONENT }
 
 private const val RESULT_TINT = 0.14f
 private const val MIN_BAR_WEIGHT = 0.05f
@@ -182,6 +185,19 @@ private fun ColumnScope.MatchStatsDialogContent(
                     modifier = Modifier.weight(1f),
                 )
             }
+        } else if (hasOurPlayers && hasOpponentPlayers) {
+            // Narrow layout: one team at a time keeps the dialog short instead of two long lists.
+            var selectedTeam by remember(match) { mutableStateOf(TeamSide.OURS) }
+            FilterButton(
+                options = TeamSide.entries,
+                selected = selectedTeam,
+                label = { side -> if (side == TeamSide.OURS) club.displayName else opponentName },
+                onSelected = { selectedTeam = it },
+            )
+            PlayerSection(
+                title = null,
+                players = if (selectedTeam == TeamSide.OURS) details.ourPlayers else details.opponentPlayers,
+            )
         } else {
             if (hasOurPlayers) {
                 PlayerSection(
@@ -418,7 +434,7 @@ private fun SectionTitle(title: String) {
 /** One card per team with plain rows; the man of the match first, then by rating. */
 @Composable
 private fun PlayerSection(
-    title: String,
+    title: String?,
     players: List<ClubMatchPlayerStats>,
     modifier: Modifier = Modifier,
 ) {
@@ -428,7 +444,7 @@ private fun PlayerSection(
         )
     }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXXS)) {
-        SectionTitle(title)
+        title?.let { SectionTitle(it) }
         AppGlassSurface(
             modifier = Modifier.fillMaxWidth(),
             shape = MaterialTheme.shapes.medium,
