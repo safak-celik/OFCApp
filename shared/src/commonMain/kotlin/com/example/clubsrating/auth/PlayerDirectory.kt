@@ -92,11 +92,6 @@ object PlayerDirectory {
     fun hostContactsForClub(clubKey: String = ActiveClub.current.key): List<String> = (hostsByClub[normalizeKey(clubKey)].orEmpty())
         .sortedBy { it.lowercase() }
 
-    fun isPlayerKnown(
-        playerName: String,
-        clubKey: String = ActiveClub.current.key,
-    ): Boolean = normalize(playerName).isNotBlank() && playersForClub(clubKey).any { normalize(it) == normalize(playerName) }
-
     fun isHost(
         playerName: String,
         clubKey: String = ActiveClub.current.key,

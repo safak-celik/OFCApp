@@ -76,7 +76,6 @@
     <string name="calendar_export_invalid_time">Bu saat geçerli saat diliminde mevcut değil. Etkinlik aktarılamıyor.</string>
     <string name="calendar_export_unavailable">Bu etkinlik artık aktarılamıyor.</string>
     <!-- App -->
-    <string name="app_name_full">Clubs Rating App</string>
     <string name="app_session_loading">Oturum yükleniyor...</string>
 
     <!-- Navigation -->
@@ -98,35 +97,10 @@
     <string name="voting_end_after_five_minutes">5 dakika sonra</string>
 
     <!-- Login -->
-    <string name="login_title">Giriş</string>
-    <string name="login_user_label">Kullanıcı</string>
-    <string name="login_password_label">Şifre (6 rakam)</string>
     <string name="login_password_show">Şifreyi göster</string>
     <string name="login_password_hide">Şifreyi gizle</string>
-    <string name="login_locked_seconds">Şifre alanı kilitli: %1$d saniye kaldı</string>
-    <string name="login_submit">Giriş yap</string>
-    <string name="login_club_label">Takım</string>
-    <string name="login_club_search_loading">EA takımları aranıyor...</string>
-    <string name="login_register_team_not_found">Takım bulunamadı mı? Şimdi kaydet</string>
-    <string name="login_host_names_separator">veya</string>
-    <string name="login_non_host_contact_hint">Takımının hostu değilsin. Şifreni almak için takım hostuyla iletişime geç: %1$s</string>
     <string name="login_welcome_title">Hoş geldin Clubs Team Rating App'e</string>
     <string name="login_welcome_personal_account">Kişisel hesap (beta)</string>
-    <string name="register_team_title">Takımı kaydet</string>
-    <string name="register_team_search_label">Takım ara</string>
-    <string name="register_team_players_loading">Oyuncu listesi yükleniyor...</string>
-    <string name="register_team_hosts_title">Host kullanıcıları seç</string>
-    <string name="register_team_hosts_label">Host kullanıcıları</string>
-    <string name="register_team_email_label">Senin e-posta</string>
-    <string name="register_team_continue">Kaydı tamamla</string>
-    <string name="register_team_next">İleri</string>
-    <string name="register_team_step_email_title">Kaydı tamamla</string>
-    <string name="register_team_success_title">Kayıt başarılı</string>
-    <string name="register_team_open_email">E-posta uygulamasını aç</string>
-    <string name="register_team_registration_done">Kayıt tamamlandı. Şifreler e-posta ile gönderildi.</string>
-    <string name="register_team_already_registered">Bu takım zaten kayıtlı. Lütfen giriş ekranını kullan.</string>
-    <string name="register_team_missing_hint">Takım bulunamadı mı? Aramayı kontrol edebilmem için bana kısa bir mesaj gönder.</string>
-    <string name="register_team_contact_missing">Takımı e-posta ile bildir</string>
     <string name="register_team_back">Geri</string>
 
     <!-- Home -->
@@ -222,8 +196,6 @@
 
     <!-- Club Stats -->
     <string name="club_stats_loading">Resmi Pro Club istatistikleri yükleniyor…</string>
-    <string name="club_stats_unavailable_title">Canlı istatistikler şu an kullanılamıyor.</string>
-    <string name="club_stats_unavailable_desc">EA verileri yüklenemedi. Bağlantını kontrol et veya biraz sonra tekrar dene.</string>
     <string name="club_stats_stat_matches">Maçlar</string>
     <string name="club_stats_stat_rank">Top rank</string>
     <string name="club_stats_current_division">Mevcut lig</string>
@@ -334,12 +306,9 @@
     <string name="club_search_favorites_error_desc">Favoriler yüklenemedi veya kaydedilemedi. Tekrar dene.</string>
     <string name="club_search_intro_title">Takımları keşfet</string>
     <string name="club_search_intro_desc">Bir takım ara ve istatistiklerini keşfet. Beş takıma kadar favori kaydet veya geçmişinden takımları yeniden aç.</string>
-    <string name="club_search_error_desc">EA aramasına şu anda ulaşılamıyor. Bağlantını kontrol et ve tekrar dene.</string>
     <string name="club_search_history_error">Geçmiş kullanılamıyor</string>
     <string name="club_stats_cached_data_notice">EA verileri güncellenemedi. %1$s tarihli kayıtlı veriler gösteriliyor.</string>
     <string name="club_search_history_error_desc">Yerel geçmiş yüklenemedi veya kaydedilemedi. Tekrar dene veya geçmişi temizle.</string>
-    <string name="club_search_error">Takım araması şu anda kullanılamıyor.</string>
-    <string name="club_stats_results_unavailable">Sonuçlar kullanılamıyor</string>
     <string name="club_stats_players_unavailable">Oyuncu istatistikleri yüklenemedi. Tekrar denemek için aşağı çekin.</string>
 
     <!-- LineUp -->
@@ -379,7 +348,6 @@
     <string name="lineup_filter_one_striker">1 forvet</string>
     <string name="lineup_filter_strikers">%1$d forvet</string>
     <string name="lineup_share">Kadroyu resim olarak paylaş</string>
-    <string name="lineup_share_button">Paylaş</string>
     <string name="lineup_share_failed">Kadro paylaşılamadı.</string>
     <string name="lineup_public_toggle">Kadroyu diğer takımlara göster</string>
     <string name="lineup_public_hint">Diğer takımlar takımını bulduklarında kayıtlı kadronu görebilir.</string>
@@ -435,18 +403,10 @@
     <string name="player_ratings_invalid_info_title">Gri değerlendirmeler hakkında</string>
     <string name="player_ratings_invalid_info_message">Gri çubuklar, ortalama hesabına dahil edilmeyen oyları gösterir.</string>
 
-    <!-- Login / Host Security -->
-    <string name="login_host_password_gate_title">Şifre özetini</string>
-    <string name="host_password_player_count">%1$d oyuncu</string>
-    <string name="host_password_copy_copied">Kopyalandı</string>
-    <string name="host_password_copy_action">Şifreyi kopyala</string>
-
-
     <!-- Settings -->
     <string name="settings_title">Ayarlar</string>
     <string name="settings_section_privacy">Gizlilik</string>
     <string name="settings_section_appearance">Görünüm</string>
-    <string name="settings_section_team">Takım yönetimi</string>
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Anonim kullanım analizini aç veya kapat.</string>
     <string name="settings_feedback_title">Uygulama Geri Bildirimi</string>
@@ -476,7 +436,6 @@
     <string name="settings_theme_color_mode_cyber_description">Parlak, yüksek kontrastlı ve fütüristik.</string>
     <string name="settings_theme_color_mode_stealth_description">Koyu, sade ve özellikle daha gizli bir görünüm.</string>
     <string name="settings_theme_color_mode_crimson_description">Güçlü, yoğun ve dinamik.</string>
-    <string name="settings_password_search_user">Oyuncu ara</string>
     <string name="settings_app_version">Uygulama sürümü: %1$s</string>
 
     <!-- Accessibility -->
@@ -518,16 +477,11 @@
     <string name="calendar_upcoming_title">Yaklaşan etkinlikler</string>
     <string name="calendar_declined_title">Reddedilen etkinlikler</string>
     <string name="calendar_event_details">Etkinlik ayrıntılarını aç</string>
-    <plurals name="calendar_pending_count">
-        <item quantity="one">%1$d yanıt bekleniyor</item>
-        <item quantity="other">%1$d yanıt bekleniyor</item>
-    </plurals>
     <string name="calendar_response_pending">Yanıt bekleniyor</string>
     <string name="calendar_response_accepted">Katılıyorsun</string>
     <string name="calendar_response_declined">Katılmıyorsun</string>
     <string name="calendar_empty_title">Henüz etkinlik yok</string>
     <string name="calendar_empty_description">Bir yönetici etkinlik oluşturduğunda buradan katılım durumunu bildirebilirsin.</string>
-    <string name="calendar_load_error">Etkinlikler yüklenemedi.</string>
     <string name="calendar_loading">Etkinlikler yükleniyor …</string>
     <string name="calendar_notification_team_unavailable">Takım açılamadı. Üyeliğini ve internet bağlantını kontrol et.</string>
     <string name="calendar_notification_event_unavailable">Etkinlik mevcut değil veya yüklenemedi.</string>

@@ -209,6 +209,5 @@ object AnalyticsParamValue {
     const val NEXT = "next"
     const val LIKE = "like"
     const val DISLIKE = "dislike"
-    const val NEW_PLAYER = "new_player"
     const val EXISTING_PLAYER = "existing_player"
 }
