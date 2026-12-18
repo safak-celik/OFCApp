@@ -457,13 +457,11 @@
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Aktiviere oder deaktiviere anonyme Nutzungsanalyse.</string>
     <string name="settings_feedback_title">App-Feedback</string>
-    <string name="settings_feedback_description">Teile uns deine Meinung mit und hilf uns, die App zu verbessern.</string>
     <string name="settings_experimental_title">Experimentell</string>
     <string name="settings_experimental_description">Neue Funktionen ausprobieren und testen.</string>
     <string name="settings_experimental_liquid_glass_title">Liquid Glass</string>
     <string name="settings_experimental_liquid_glass_description">Aktiviere das neue Liquid-Glass-Design. Wenn es deaktiviert ist, werden die bisherigen Farbflächen verwendet.</string>
     <string name="privacy_policy_title">Datenschutzerklärung</string>
-    <string name="privacy_policy_description">Informationen zur Verarbeitung deiner Daten.</string>
     <string name="privacy_policy_link">Vollständige Datenschutzerklärung lesen</string>
     <string name="settings_theme_card_title">App-Design</string>
     <string name="settings_theme_card_description">Passe das App-Design nach deiner Wahl an.</string>
@@ -720,6 +718,8 @@
     <string name="settings_account_section_teams">Mannschaften</string>
     <string name="settings_account_register_team_title">Mannschaft registrieren</string>
     <string name="settings_account_register_team_description">Registriere deinen EA-Club und werde Host der Mannschaft.</string>
+    <string name="settings_team_title">Mannschaft</string>
+    <string name="settings_team_description">Mitglieder, Einladungen und Mannschaft verlassen.</string>
     <string name="account_delete_title">Konto löschen</string>
     <string name="account_delete_description">Dein Konto und deine Mitgliedschaften werden endgültig gelöscht. Deine Spielerprofile bleiben in den Mannschaften erhalten und können neu vergeben werden.</string>
     <string name="account_delete_teams_description">Du bist der einzige Host dieser Mannschaften. Sie werden mit allen Daten gelöscht. Möchtest du eine Mannschaft behalten, ernenne vorher einen weiteren Host.</string>
@@ -809,7 +809,6 @@
     <string name="guided_tour_done">Fertig</string>
     <string name="guided_tour_progress">Schritt %1$d von %2$d</string>
     <string name="host_tour_settings_title">Host-Tour ansehen</string>
-    <string name="host_tour_settings_description">So lädst du Spieler ein und startest Abstimmungen.</string>
     <string name="host_tour_welcome_title">Du bist Host 👑</string>
     <string name="host_tour_welcome_text">In 2 Minuten zeigen wir dir, wie du Spieler einlädst und Abstimmungen startest. Keine Sorge, während der Tour wird nichts gestartet oder verschickt.</string>
     <string name="host_tour_open_settings_title">Deine Mannschaft verwalten</string>
@@ -831,7 +830,6 @@
     <string name="host_tour_finish_title">Das war’s 🎉</string>
     <string name="host_tour_finish_text">Eine laufende Abstimmung kannst du als Host jederzeit oben rechts beenden. Diese Tour findest du in den Einstellungen wieder.</string>
     <string name="player_tour_entry_title">App-Tour ansehen</string>
-    <string name="player_tour_entry_description">Wir zeigen dir, wo du was in der App findest.</string>
     <string name="player_tour_welcome_title">Willkommen bei %1$s ⚽</string>
     <string name="player_tour_welcome_text">Wir zeigen dir in einer Minute, wo du was in der App findest.</string>
     <string name="player_tour_home_title">Deine Übersicht</string>

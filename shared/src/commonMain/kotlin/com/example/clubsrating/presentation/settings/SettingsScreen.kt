@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
@@ -49,11 +48,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import clubsrating.composeapp.generated.resources.Res
 import clubsrating.composeapp.generated.resources.common_logout
-import clubsrating.composeapp.generated.resources.host_tour_settings_description
 import clubsrating.composeapp.generated.resources.host_tour_settings_title
-import clubsrating.composeapp.generated.resources.player_tour_entry_description
 import clubsrating.composeapp.generated.resources.player_tour_entry_title
-import clubsrating.composeapp.generated.resources.privacy_policy_description
 import clubsrating.composeapp.generated.resources.privacy_policy_title
 import clubsrating.composeapp.generated.resources.settings_account_management_description
 import clubsrating.composeapp.generated.resources.settings_account_management_title
@@ -61,18 +57,14 @@ import clubsrating.composeapp.generated.resources.settings_account_signed_in_as
 import clubsrating.composeapp.generated.resources.settings_analytics_description
 import clubsrating.composeapp.generated.resources.settings_analytics_title
 import clubsrating.composeapp.generated.resources.settings_app_version
-import clubsrating.composeapp.generated.resources.settings_experimental_description
-import clubsrating.composeapp.generated.resources.settings_experimental_title
-import clubsrating.composeapp.generated.resources.settings_feedback_description
 import clubsrating.composeapp.generated.resources.settings_feedback_title
-import clubsrating.composeapp.generated.resources.settings_section_account
 import clubsrating.composeapp.generated.resources.settings_section_appearance
 import clubsrating.composeapp.generated.resources.settings_section_help
 import clubsrating.composeapp.generated.resources.settings_section_privacy
+import clubsrating.composeapp.generated.resources.settings_team_description
+import clubsrating.composeapp.generated.resources.settings_team_title
 import clubsrating.composeapp.generated.resources.settings_theme_card_description
-import clubsrating.composeapp.generated.resources.settings_theme_card_title
 import clubsrating.composeapp.generated.resources.settings_theme_color_card_description
-import clubsrating.composeapp.generated.resources.settings_theme_color_card_title
 import clubsrating.composeapp.generated.resources.settings_theme_color_dialog_title
 import clubsrating.composeapp.generated.resources.settings_theme_color_mode_blue
 import clubsrating.composeapp.generated.resources.settings_theme_color_mode_blue_description
@@ -93,18 +85,6 @@ import clubsrating.composeapp.generated.resources.settings_theme_mode_light
 import clubsrating.composeapp.generated.resources.settings_theme_mode_light_description
 import clubsrating.composeapp.generated.resources.settings_theme_mode_system
 import clubsrating.composeapp.generated.resources.settings_theme_mode_system_description
-import clubsrating.composeapp.generated.resources.team_details_delete
-import clubsrating.composeapp.generated.resources.team_details_description_member
-import clubsrating.composeapp.generated.resources.team_details_leave
-import clubsrating.composeapp.generated.resources.team_settings_delete_description
-import clubsrating.composeapp.generated.resources.team_settings_invite
-import clubsrating.composeapp.generated.resources.team_settings_invite_description
-import clubsrating.composeapp.generated.resources.team_settings_leave_description
-import clubsrating.composeapp.generated.resources.team_settings_members
-import clubsrating.composeapp.generated.resources.team_settings_members_roles
-import clubsrating.composeapp.generated.resources.team_settings_members_roles_description
-import clubsrating.composeapp.generated.resources.team_settings_section_manage
-import clubsrating.composeapp.generated.resources.team_settings_section_mine
 import com.example.clubsrating.analytics.AnalyticsManager
 import com.example.clubsrating.analytics.AnalyticsParamKey
 import com.example.clubsrating.analytics.AnalyticsScreen
@@ -115,8 +95,6 @@ import com.example.clubsrating.components.AppCard
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.buttons.SecondaryButton
 import com.example.clubsrating.components.focusRing
-import com.example.clubsrating.components.tour.TourTarget
-import com.example.clubsrating.components.tour.tourTarget
 import com.example.clubsrating.config.getDisplayAppVersionName
 import com.example.clubsrating.dimensions.DimensionsImplementation
 import com.example.clubsrating.dimensions.VerticalSpacer2XS
@@ -136,10 +114,8 @@ fun SettingsScreen(
     isAnalyticsEnabled: Boolean,
     selectedThemeMode: ProfileThemeMode,
     selectedThemeColorMode: ProfileThemeColorMode,
-    onNavigateToExperimental: () -> Unit,
+    onNavigateToAppearance: () -> Unit,
     onAnalyticsChanged: (Boolean) -> Unit,
-    onThemeModeChanged: (ProfileThemeMode) -> Unit,
-    onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
     onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
     account: AccountSettings? = null,
@@ -152,7 +128,7 @@ fun SettingsScreen(
         isAnalyticsEnabled = isAnalyticsEnabled,
         selectedThemeMode = selectedThemeMode,
         selectedThemeColorMode = selectedThemeColorMode,
-        onNavigateToExperimental = onNavigateToExperimental,
+        onNavigateToAppearance = onNavigateToAppearance,
         appVersionName = appVersionName,
         onConsentSheetOpened = { AnalyticsManager.logEvent(SettingsAnalyticsEvent.ANALYTICS_CONSENT_SHEET_OPENED) },
         onAnalyticsChanged = { enabled ->
@@ -161,20 +137,6 @@ fun SettingsScreen(
                 mapOf(AnalyticsParamKey.ENABLED to enabled),
             )
             onAnalyticsChanged(enabled)
-        },
-        onThemeModeChanged = { mode ->
-            AnalyticsManager.logEvent(
-                SettingsAnalyticsEvent.THEME_MODE_CHANGED,
-                mapOf(AnalyticsParamKey.THEME_MODE to mode.name.lowercase()),
-            )
-            onThemeModeChanged(mode)
-        },
-        onThemeColorModeChanged = { mode ->
-            AnalyticsManager.logEvent(
-                SettingsAnalyticsEvent.THEME_COLOR_MODE_CHANGED,
-                mapOf(AnalyticsParamKey.THEME_COLOR_MODE to mode.name.lowercase()),
-            )
-            onThemeColorModeChanged(mode)
         },
         onNavigateToFeedback = {
             AnalyticsManager.logEvent(SettingsAnalyticsEvent.FEEDBACK_OPENED)
@@ -194,10 +156,8 @@ private fun SettingsScreenContent(
     isAnalyticsEnabled: Boolean,
     selectedThemeMode: ProfileThemeMode,
     selectedThemeColorMode: ProfileThemeColorMode,
-    onNavigateToExperimental: () -> Unit,
+    onNavigateToAppearance: () -> Unit,
     onAnalyticsChanged: (Boolean) -> Unit,
-    onThemeModeChanged: (ProfileThemeMode) -> Unit,
-    onThemeColorModeChanged: (ProfileThemeColorMode) -> Unit,
     onNavigateToFeedback: () -> Unit,
     onLogout: () -> Unit,
     account: AccountSettings? = null,
@@ -218,55 +178,58 @@ private fun SettingsScreenContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(DimensionsImplementation.spacing.spacingXS),
     ) {
-        if (account != null) accountItems(account)
-        if (teamSettings != null) teamSettingsItems(teamSettings)
-
         item {
-            SettingsSectionHeader(stringResource(Res.string.settings_section_appearance))
-        }
-
-        item {
-            ProfileThemeModeItem(
-                title = stringResource(Res.string.settings_theme_card_title),
-                selectedMode = selectedThemeMode,
-                onModeChanged = onThemeModeChanged,
+            SettingsGroup(
+                buildList {
+                    if (account != null) {
+                        add(
+                            SettingsRowItem(
+                                title = stringResource(Res.string.settings_account_management_title),
+                                subtitle = account.email?.let { stringResource(Res.string.settings_account_signed_in_as, it) }
+                                    ?: stringResource(Res.string.settings_account_management_description),
+                                onClick = account.onOpen,
+                            ),
+                        )
+                    }
+                    if (teamSettings != null) {
+                        add(
+                            SettingsRowItem(
+                                title = stringResource(Res.string.settings_team_title),
+                                subtitle = stringResource(Res.string.settings_team_description),
+                                onClick = teamSettings.onOpenTeamSettings,
+                            ),
+                        )
+                    }
+                    add(
+                        SettingsRowItem(
+                            title = stringResource(Res.string.settings_section_appearance),
+                            subtitle = "${stringResource(selectedThemeMode.labelRes())} · ${stringResource(selectedThemeColorMode.labelRes())}",
+                            onClick = onNavigateToAppearance,
+                        ),
+                    )
+                },
             )
         }
 
+        item { SettingsSectionHeader(stringResource(Res.string.settings_section_help)) }
         item {
-            ProfileThemeColorModeItem(
-                title = stringResource(Res.string.settings_theme_color_card_title),
-                selectedThemeMode = selectedThemeMode,
-                selectedMode = selectedThemeColorMode,
-                onModeChanged = onThemeColorModeChanged,
-            )
-        }
-        item {
-            ActionCard(
-                title = stringResource(Res.string.settings_experimental_title),
-                description = stringResource(Res.string.settings_experimental_description),
-                onClick = onNavigateToExperimental,
-            )
-        }
-
-        item {
-            SettingsSectionHeader(stringResource(Res.string.settings_section_help))
-        }
-
-        if (teamSettings != null) tourItems(teamSettings)
-
-        item {
-            ActionCard(
-                title = stringResource(Res.string.settings_feedback_title),
-                description = stringResource(Res.string.settings_feedback_description),
-                onClick = onNavigateToFeedback,
+            SettingsGroup(
+                buildList {
+                    if (teamSettings != null) {
+                        add(SettingsRowItem(stringResource(Res.string.player_tour_entry_title), teamSettings.onStartAppTour))
+                        if (teamSettings.isHost) {
+                            add(
+                                SettingsRowItem(stringResource(Res.string.host_tour_settings_title), teamSettings.onStartHostTour),
+                            )
+                        }
+                    }
+                    add(SettingsRowItem(stringResource(Res.string.settings_feedback_title), onNavigateToFeedback))
+                    add(SettingsRowItem(stringResource(Res.string.privacy_policy_title), { uriHandler.openUri(PRIVACY_POLICY_URL) }))
+                },
             )
         }
 
-        item {
-            SettingsSectionHeader(stringResource(Res.string.settings_section_privacy))
-        }
-
+        item { SettingsSectionHeader(stringResource(Res.string.settings_section_privacy)) }
         item {
             ProfileToggleItem(
                 title = stringResource(Res.string.settings_analytics_title),
@@ -276,14 +239,6 @@ private fun SettingsScreenContent(
                     onConsentSheetOpened()
                     showAnalyticsConsentSheet = true
                 },
-            )
-        }
-
-        item {
-            ActionCard(
-                title = stringResource(Res.string.privacy_policy_title),
-                description = stringResource(Res.string.privacy_policy_description),
-                onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
             )
         }
 
@@ -305,18 +260,6 @@ private fun SettingsScreenContent(
                 )
             }
         }
-
-        // The most destructive action comes last, away from the everyday entries.
-        if (teamSettings?.isHost == true) {
-            item {
-                ActionCard(
-                    title = stringResource(Res.string.team_details_delete),
-                    description = stringResource(Res.string.team_settings_delete_description),
-                    onClick = teamSettings.onOpenDelete,
-                    titleColor = MaterialTheme.colorScheme.error,
-                )
-            }
-        }
     }
 
     if (showAnalyticsConsentSheet) {
@@ -330,75 +273,6 @@ private fun SettingsScreenContent(
                 onAnalyticsChanged(false)
             },
         )
-    }
-}
-
-private fun LazyListScope.accountItems(account: AccountSettings) {
-    item { SettingsSectionHeader(stringResource(Res.string.settings_section_account)) }
-    item {
-        ActionCard(
-            title = stringResource(Res.string.settings_account_management_title),
-            description = account.email?.let { stringResource(Res.string.settings_account_signed_in_as, it) }
-                ?: stringResource(Res.string.settings_account_management_description),
-            onClick = account.onOpen,
-        )
-    }
-}
-
-private fun LazyListScope.teamSettingsItems(team: TeamSettings) {
-    if (team.isHost) {
-        item { SettingsSectionHeader(stringResource(Res.string.team_settings_section_manage)) }
-        item {
-            ActionCard(
-                title = stringResource(Res.string.team_settings_members_roles),
-                description = stringResource(Res.string.team_settings_members_roles_description),
-                onClick = team.onOpenMembers,
-            )
-        }
-        item {
-            ActionCard(
-                title = stringResource(Res.string.team_settings_invite),
-                description = stringResource(Res.string.team_settings_invite_description),
-                onClick = team.onOpenInvitations,
-                modifier = Modifier.tourTarget(TourTarget.SETTINGS_INVITE_PLAYERS),
-            )
-        }
-    }
-    item { SettingsSectionHeader(stringResource(Res.string.team_settings_section_mine)) }
-    if (!team.isHost) {
-        item {
-            ActionCard(
-                title = stringResource(Res.string.team_settings_members),
-                description = stringResource(Res.string.team_details_description_member),
-                onClick = team.onOpenMembers,
-            )
-        }
-    }
-    item {
-        ActionCard(
-            title = stringResource(Res.string.team_details_leave),
-            description = stringResource(Res.string.team_settings_leave_description),
-            onClick = team.onOpenLeave,
-        )
-    }
-}
-
-private fun LazyListScope.tourItems(team: TeamSettings) {
-    item {
-        ActionCard(
-            title = stringResource(Res.string.player_tour_entry_title),
-            description = stringResource(Res.string.player_tour_entry_description),
-            onClick = team.onStartAppTour,
-        )
-    }
-    if (team.isHost) {
-        item {
-            ActionCard(
-                title = stringResource(Res.string.host_tour_settings_title),
-                description = stringResource(Res.string.host_tour_settings_description),
-                onClick = team.onStartHostTour,
-            )
-        }
     }
 }
 
@@ -419,7 +293,7 @@ internal fun SettingsSectionHeader(title: String) {
 }
 
 @Composable
-private fun ProfileThemeModeItem(
+internal fun ProfileThemeModeItem(
     title: String,
     selectedMode: ProfileThemeMode,
     onModeChanged: (ProfileThemeMode) -> Unit,
@@ -527,7 +401,7 @@ private fun ProfileThemeModeItem(
 }
 
 @Composable
-private fun ProfileThemeColorModeItem(
+internal fun ProfileThemeColorModeItem(
     title: String,
     selectedThemeMode: ProfileThemeMode,
     selectedMode: ProfileThemeColorMode,
@@ -677,7 +551,7 @@ private fun ThemePalettePreviewDot(color: Color) {
     )
 }
 
-private fun ProfileThemeMode.labelRes() = when (this) {
+internal fun ProfileThemeMode.labelRes() = when (this) {
     ProfileThemeMode.SYSTEM -> Res.string.settings_theme_mode_system
     ProfileThemeMode.LIGHT -> Res.string.settings_theme_mode_light
     ProfileThemeMode.DARK -> Res.string.settings_theme_mode_dark
@@ -689,7 +563,7 @@ private fun ProfileThemeMode.descriptionRes() = when (this) {
     ProfileThemeMode.DARK -> Res.string.settings_theme_mode_dark_description
 }
 
-private fun ProfileThemeColorMode.labelRes() = when (this) {
+internal fun ProfileThemeColorMode.labelRes() = when (this) {
     ProfileThemeColorMode.GREEN -> Res.string.settings_theme_color_mode_green
     ProfileThemeColorMode.BLUE -> Res.string.settings_theme_color_mode_blue
     ProfileThemeColorMode.ORANGE -> Res.string.settings_theme_color_mode_orange
@@ -795,10 +669,8 @@ private fun SettingsScreenHostPreview() {
             isAnalyticsEnabled = true,
             selectedThemeMode = ProfileThemeMode.SYSTEM,
             selectedThemeColorMode = ProfileThemeColorMode.GREEN,
-            onNavigateToExperimental = {},
+            onNavigateToAppearance = {},
             onAnalyticsChanged = {},
-            onThemeModeChanged = {},
-            onThemeColorModeChanged = {},
             onNavigateToFeedback = {},
             onLogout = {},
             account = AccountSettings(email = "spieler@example.com", onOpen = {}),
@@ -815,10 +687,8 @@ private fun SettingsScreenPlayerPreview() {
             isAnalyticsEnabled = false,
             selectedThemeMode = ProfileThemeMode.DARK,
             selectedThemeColorMode = ProfileThemeColorMode.CYBER,
-            onNavigateToExperimental = {},
+            onNavigateToAppearance = {},
             onAnalyticsChanged = {},
-            onThemeModeChanged = {},
-            onThemeColorModeChanged = {},
             onNavigateToFeedback = {},
             onLogout = {},
             appVersionName = "1.0.0",
@@ -835,13 +705,11 @@ private fun SettingsScreenTeamHostGlassPreview() {
                 isAnalyticsEnabled = true,
                 selectedThemeMode = ProfileThemeMode.SYSTEM,
                 selectedThemeColorMode = ProfileThemeColorMode.GREEN,
-                onNavigateToExperimental = {},
+                onNavigateToAppearance = {},
                 onAnalyticsChanged = {},
-                onThemeModeChanged = {},
-                onThemeColorModeChanged = {},
                 onNavigateToFeedback = {},
                 onLogout = {},
-                teamSettings = TeamSettings(isHost = true, {}, {}, {}, {}, {}, {}),
+                teamSettings = TeamSettings(isHost = true, {}, {}, {}, {}, {}, {}, {}),
                 appVersionName = "1.0.0",
             )
         }
@@ -856,13 +724,11 @@ private fun SettingsScreenTeamMemberPreview() {
             isAnalyticsEnabled = false,
             selectedThemeMode = ProfileThemeMode.SYSTEM,
             selectedThemeColorMode = ProfileThemeColorMode.GREEN,
-            onNavigateToExperimental = {},
+            onNavigateToAppearance = {},
             onAnalyticsChanged = {},
-            onThemeModeChanged = {},
-            onThemeColorModeChanged = {},
             onNavigateToFeedback = {},
             onLogout = {},
-            teamSettings = TeamSettings(isHost = false, {}, {}, {}, {}, {}, {}),
+            teamSettings = TeamSettings(isHost = false, {}, {}, {}, {}, {}, {}, {}),
             appVersionName = "1.0.0",
         )
     }

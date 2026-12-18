@@ -58,11 +58,13 @@ import com.example.clubsrating.presentation.onboarding.googleanalytics.PrivacyCo
 import com.example.clubsrating.presentation.settings.AccountManagement
 import com.example.clubsrating.presentation.settings.AccountManagementScreen
 import com.example.clubsrating.presentation.settings.AccountSettings
+import com.example.clubsrating.presentation.settings.AppearanceSettingsScreen
 import com.example.clubsrating.presentation.settings.ExperimentalSettingsScreen
 import com.example.clubsrating.presentation.settings.SettingsScreen
 import com.example.clubsrating.presentation.settings.SettingsScreenEvent
 import com.example.clubsrating.presentation.settings.SettingsScreenViewModel
 import com.example.clubsrating.presentation.settings.TeamSettings
+import com.example.clubsrating.presentation.settings.TeamSettingsScreen
 import com.example.clubsrating.presentation.summary.SummaryScreen
 import com.example.clubsrating.presentation.summary.SummaryViewModel
 import com.example.clubsrating.presentation.summary.details.PlayerRatingsDetailScreen
@@ -100,6 +102,20 @@ fun HomeTabNavigation(
 ) {
     val loginState = sessionViewModel.state
     val profileSettingsState = settingsScreenViewModel.state
+    val teamSettings = if (loginState.isPersonal) {
+        TeamSettings(
+            isHost = loginState.isHost,
+            onOpenMembers = { backStack.add(TeamMembersRoute) },
+            onOpenInvitations = { backStack.add(TeamInvitationsRoute) },
+            onOpenLeave = { backStack.add(TeamLeaveRoute) },
+            onOpenDelete = { backStack.add(TeamDeleteRoute) },
+            onStartHostTour = { onStartTour(GuidedTour.HOST) },
+            onStartAppTour = { onStartTour(GuidedTour.PLAYER) },
+            onOpenTeamSettings = { backStack.add(TeamSettingsRoute) },
+        )
+    } else {
+        null
+    }
     val privacyConsentState = privacyConsentViewModel.state
     var feedbackClosing by remember { mutableStateOf(false) }
 
@@ -239,7 +255,7 @@ fun HomeTabNavigation(
                     isAnalyticsEnabled = privacyConsentState.isAnalyticsEnabled,
                     selectedThemeMode = profileSettingsState.themeMode,
                     selectedThemeColorMode = profileSettingsState.themeColorMode,
-                    onNavigateToExperimental = { backStack.add(ExperimentalSettingsRoute) },
+                    onNavigateToAppearance = { backStack.add(AppearanceSettingsRoute) },
                     onAnalyticsChanged = { enabled ->
                         privacyConsentViewModel.onEvent(
                             if (enabled) {
@@ -249,28 +265,22 @@ fun HomeTabNavigation(
                             },
                         )
                     },
-                    onThemeModeChanged = { mode ->
-                        settingsScreenViewModel.onEvent(SettingsScreenEvent.SetThemeMode(mode))
-                    },
-                    onThemeColorModeChanged = { mode ->
-                        settingsScreenViewModel.onEvent(SettingsScreenEvent.SetThemeColorMode(mode))
-                    },
                     onNavigateToFeedback = { backStack.add(FeedbackRoute) },
-                    teamSettings = if (loginState.isPersonal) {
-                        TeamSettings(
-                            isHost = loginState.isHost,
-                            onOpenMembers = { backStack.add(TeamMembersRoute) },
-                            onOpenInvitations = { backStack.add(TeamInvitationsRoute) },
-                            onOpenLeave = { backStack.add(TeamLeaveRoute) },
-                            onOpenDelete = { backStack.add(TeamDeleteRoute) },
-                            onStartHostTour = { onStartTour(GuidedTour.HOST) },
-                            onStartAppTour = { onStartTour(GuidedTour.PLAYER) },
-                        )
-                    } else {
-                        null
-                    },
+                    teamSettings = teamSettings,
                     onLogout = { sessionViewModel.onEvent(TeamSessionEvent.Logout) },
                     account = account?.let { AccountSettings(email = it.email, onOpen = { backStack.add(AccountManagementRoute) }) },
+                )
+            }
+            entry<TeamSettingsRoute> {
+                if (teamSettings != null) TeamSettingsScreen(teamSettings)
+            }
+            entry<AppearanceSettingsRoute> {
+                AppearanceSettingsScreen(
+                    selectedThemeMode = profileSettingsState.themeMode,
+                    selectedThemeColorMode = profileSettingsState.themeColorMode,
+                    onThemeModeChanged = { mode -> settingsScreenViewModel.onEvent(SettingsScreenEvent.SetThemeMode(mode)) },
+                    onThemeColorModeChanged = { mode -> settingsScreenViewModel.onEvent(SettingsScreenEvent.SetThemeColorMode(mode)) },
+                    onNavigateToExperimental = { backStack.add(ExperimentalSettingsRoute) },
                 )
             }
             entry<AccountManagementRoute> {

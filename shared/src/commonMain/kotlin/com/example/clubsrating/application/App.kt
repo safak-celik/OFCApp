@@ -67,6 +67,8 @@ import clubsrating.composeapp.generated.resources.potd_participants_title
 import clubsrating.composeapp.generated.resources.potd_title
 import clubsrating.composeapp.generated.resources.settings_account_management_title
 import clubsrating.composeapp.generated.resources.settings_experimental_title
+import clubsrating.composeapp.generated.resources.settings_section_appearance
+import clubsrating.composeapp.generated.resources.settings_team_title
 import clubsrating.composeapp.generated.resources.settings_title
 import clubsrating.composeapp.generated.resources.summary_title
 import clubsrating.composeapp.generated.resources.team_details_delete
@@ -613,6 +615,8 @@ private fun MainTabs(
             ProfileRoute -> stringResource(Res.string.settings_title)
             ExperimentalSettingsRoute -> stringResource(Res.string.settings_experimental_title)
             AccountManagementRoute -> stringResource(Res.string.settings_account_management_title)
+            TeamSettingsRoute -> stringResource(Res.string.settings_team_title)
+            AppearanceSettingsRoute -> stringResource(Res.string.settings_section_appearance)
             FeedbackRoute -> stringResource(Res.string.feedback_prompt_title)
             is VotingClosedRoute -> stringResource(Res.string.poll_title)
             TeamMembersRoute -> stringResource(Res.string.team_settings_members)

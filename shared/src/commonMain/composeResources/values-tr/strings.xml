@@ -450,9 +450,7 @@
     <string name="settings_analytics_title">Google Analytics</string>
     <string name="settings_analytics_description">Anonim kullanım analizini aç veya kapat.</string>
     <string name="settings_feedback_title">Uygulama Geri Bildirimi</string>
-    <string name="settings_feedback_description">Düşüncelerini bizimle paylaş ve uygulamayı geliştirmemize yardımcı ol.</string>
     <string name="privacy_policy_title">Gizlilik politikası</string>
-    <string name="privacy_policy_description">Verilerinin nasıl işlendiği hakkında bilgi.</string>
     <string name="privacy_policy_link">Gizlilik politikasının tamamını oku</string>
     <string name="settings_theme_card_title">Uygulama Tasarımı</string>
     <string name="settings_theme_card_description">Uygulama tasarımını istediğin şekilde özelleştir.</string>
@@ -673,6 +671,8 @@
     <string name="settings_account_section_teams">Takımlar</string>
     <string name="settings_account_register_team_title">Takım kaydet</string>
     <string name="settings_account_register_team_description">EA kulübünü kaydet ve takımın yöneticisi ol.</string>
+    <string name="settings_team_title">Takım</string>
+    <string name="settings_team_description">Üyeler, davetler ve takımdan ayrılma.</string>
     <string name="account_delete_title">Hesabı sil</string>
     <string name="account_delete_description">Hesabın ve üyeliklerin kalıcı olarak silinecek. Oyuncu profillerin takımlarda kalır ve yeniden atanabilir.</string>
     <string name="account_delete_teams_description">Bu takımların tek yöneticisi sensin. Takımlar tüm verileriyle birlikte silinecek. Bir takımı korumak istiyorsan önce başka bir yönetici ata.</string>
@@ -762,7 +762,6 @@
     <string name="guided_tour_done">Bitti</string>
     <string name="guided_tour_progress">Adım %1$d / %2$d</string>
     <string name="host_tour_settings_title">Yönetici turunu göster</string>
-    <string name="host_tour_settings_description">Oyuncuları nasıl davet eder ve oylama başlatırsın.</string>
     <string name="host_tour_welcome_title">Sen yöneticisin 👑</string>
     <string name="host_tour_welcome_text">2 dakikada sana oyuncuları nasıl davet edeceğini ve oylamaları nasıl başlatacağını gösterelim. Merak etme, tur sırasında hiçbir şey başlatılmaz veya gönderilmez.</string>
     <string name="host_tour_open_settings_title">Takımını yönet</string>
@@ -784,7 +783,6 @@
     <string name="host_tour_finish_title">Bu kadar 🎉</string>
     <string name="host_tour_finish_text">Yönetici olarak devam eden bir oylamayı istediğin zaman sağ üstten bitirebilirsin. Bu turu ayarlarda tekrar bulabilirsin.</string>
     <string name="player_tour_entry_title">Uygulama turunu göster</string>
-    <string name="player_tour_entry_description">Uygulamada neyi nerede bulacağını gösterelim.</string>
     <string name="player_tour_welcome_title">%1$s takımına hoş geldin ⚽</string>
     <string name="player_tour_welcome_text">Uygulamada neyi nerede bulacağını bir dakikada gösterelim.</string>
     <string name="player_tour_home_title">Genel bakış</string>
