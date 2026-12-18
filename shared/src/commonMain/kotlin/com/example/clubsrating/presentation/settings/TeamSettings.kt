@@ -9,4 +9,5 @@ data class TeamSettings(
     val onOpenDelete: () -> Unit,
     val onStartHostTour: () -> Unit,
     val onStartAppTour: () -> Unit,
+    val onOpenTeamSettings: () -> Unit,
 )

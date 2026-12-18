@@ -46,7 +46,6 @@ import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -91,11 +90,8 @@ import clubsrating.composeapp.generated.resources.club_search_title
 import clubsrating.composeapp.generated.resources.poll_end_action
 import clubsrating.composeapp.generated.resources.settings_switch_team
 import clubsrating.composeapp.generated.resources.settings_title
-import clubsrating.composeapp.generated.resources.team_switch_error
-import clubsrating.composeapp.generated.resources.team_switch_manage
 import com.example.clubsrating.components.EndVotingConfirmationDialog
 import com.example.clubsrating.components.EndVotingKind
-import com.example.clubsrating.components.LoadingSpinner
 import com.example.clubsrating.components.appDesignStyle
 import com.example.clubsrating.components.appGlassBackground
 import com.example.clubsrating.components.focusRing
@@ -243,10 +239,9 @@ fun AppTopBar(
         onNavigateBack = onNavigateBack,
         onNavigateToProfile = onNavigateToProfile,
         onNavigateToClubSearch = onNavigateToClubSearch,
-        teamSwitcher = sessionViewModel.state.switcher.takeIf { sessionViewModel.state.isPersonal },
+        teamSwitcher = sessionViewModel.state.switcher.takeIf { sessionViewModel.state.isPersonal && it.hasChoice },
         onOpenTeamSwitcher = { sessionViewModel.onEvent(TeamSessionEvent.LoadTeams) },
         onSelectTeam = { sessionViewModel.onEvent(TeamSessionEvent.SwitchTeam(it)) },
-        onManageTeams = { sessionViewModel.onEvent(TeamSessionEvent.Logout) },
         onEndPoll = { endVotingToConfirm = EndVotingKind.POLL },
         onEndPotd = { endVotingToConfirm = EndVotingKind.PLAYER_OF_THE_DAY },
     )
@@ -272,7 +267,6 @@ internal fun AppTopBarContent(
     teamSwitcher: TeamSwitcherState? = null,
     onOpenTeamSwitcher: () -> Unit = {},
     onSelectTeam: (String) -> Unit = {},
-    onManageTeams: () -> Unit = {},
 ) {
     val style = appDesignStyle()
     CenterAlignedTopAppBar(
@@ -443,7 +437,6 @@ internal fun AppTopBarContent(
                             state = teamSwitcher,
                             onOpen = onOpenTeamSwitcher,
                             onSelectTeam = onSelectTeam,
-                            onManageTeams = onManageTeams,
                         )
                     }
                     IconButton(onClick = onNavigateToProfile, modifier = Modifier.tourTarget(TourTarget.SETTINGS_BUTTON).focusRing(CircleShape)) {
@@ -462,7 +455,6 @@ private fun TeamSwitcherButton(
     state: TeamSwitcherState,
     onOpen: () -> Unit,
     onSelectTeam: (String) -> Unit,
-    onManageTeams: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
     val glassContainerColor = appDesignStyle().surfaceColor
@@ -497,20 +489,6 @@ private fun TeamSwitcherButton(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = spacing.spacingS, vertical = spacing.spacingXXS),
             )
-            when {
-                state.isLoading && state.teams.isEmpty() -> Box(
-                    modifier = Modifier.fillMaxWidth().padding(spacing.spacingS),
-                    contentAlignment = Alignment.Center,
-                ) { LoadingSpinner(modifier = Modifier.size(24.dp), strokeWidth = 2.dp) }
-
-                // A failed switch is answered by the error sheet; this is for a list that could not be loaded.
-                state.hasError && state.teams.isEmpty() -> Text(
-                    text = stringResource(Res.string.team_switch_error),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(horizontal = spacing.spacingS, vertical = spacing.spacingXXS),
-                )
-            }
             state.teams.forEach { team ->
                 DropdownMenuItem(
                     text = {
@@ -541,17 +519,6 @@ private fun TeamSwitcherButton(
                     modifier = Modifier.focusRing(RectangleShape),
                 )
             }
-            HorizontalDivider()
-            DropdownMenuItem(
-                text = { Text(stringResource(Res.string.team_switch_manage)) },
-                leadingIcon = { Icon(Icons.Default.Groups, contentDescription = null) },
-                enabled = !state.isSwitching,
-                onClick = {
-                    expanded = false
-                    onManageTeams()
-                },
-                modifier = Modifier.focusRing(RectangleShape),
-            )
         }
     }
 }

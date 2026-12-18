@@ -58,6 +58,8 @@ internal class AuthFlow private constructor(
     var isAccountSignedIn by mutableStateOf(false)
         private set
 
+    private var showAccountOnNextStart = false
+
     // Invitation entered before sign-in; redeemed automatically once the account is verified.
     private var pendingInvitationCode by mutableStateOf(pendingInvitationCode)
 
@@ -112,6 +114,10 @@ internal class AuthFlow private constructor(
     fun onStoredAccount(isVerified: Boolean) {
         when {
             !isVerified -> screen = AuthEntryScreen.ACCOUNT
+            showAccountOnNextStart -> {
+                showAccountOnNextStart = false
+                screen = AuthEntryScreen.ACCOUNT
+            }
             screen == AuthEntryScreen.WELCOME || screen == AuthEntryScreen.ACCOUNT -> screen = AuthEntryScreen.TEAM_HUB
         }
     }
@@ -164,10 +170,19 @@ internal class AuthFlow private constructor(
         screen = AuthEntryScreen.ACCOUNT_DELETION
     }
 
-    fun onAccountDeleted() {
+    fun onAccountDeleted() = onSignedOut()
+
+    /** The settings send the user to the account screen: it opens instead of the team overview once the team is left. */
+    fun requestAccountScreen() {
+        showAccountOnNextStart = true
+    }
+
+    /** Signed out (or deleted): start over at the welcome screen. */
+    fun onSignedOut() {
         pendingInvitationCode = null
         invitationTeamName = null
         intent = null
+        showAccountOnNextStart = false
         screen = AuthEntryScreen.WELCOME
     }
 
